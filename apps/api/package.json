@@ -20,15 +20,15 @@
   "dependencies": {
     "@animeishi/danime-core": "workspace:*",
     "@animeishi/observability": "workspace:*",
-    "@clerk/backend": "^3.2.12",
-    "@clerk/hono": "^0.1.15",
-    "@hono/swagger-ui": "^0.6.1",
+    "@clerk/backend": "^3.33.1",
+    "@clerk/hono": "^0.1.109",
+    "@hono/swagger-ui": "^0.6.2",
     "@hono/zod-openapi": "^1.6.3",
-    "@hono/zod-validator": "^0.7.6",
-    "@sentry/cloudflare": "11.0.0",
-    "drizzle-orm": "^0.45.2",
-    "hono": "^4.10.0",
-    "zod": "^4.3.6"
+    "@hono/zod-validator": "^0.9.1",
+    "@sentry/cloudflare": "11.19.0",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.23",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@0no-co/graphqlsp": "^1.18.0",
@@ -37,7 +37,7 @@
     "@types/better-sqlite3": "^7.6.13",
     "@typescript/native": "catalog:",
     "better-sqlite3": "^12.9.0",
-    "drizzle-kit": "^0.31.1",
+    "drizzle-kit": "^0.31.11",
     "gql.tada": "1.11.5",
     "smol-toml": "1.9.1",
     "typescript": "catalog:",
