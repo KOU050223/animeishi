@@ -1,4 +1,11 @@
-import { useCallback, useMemo, useReducer, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from "react";
 import {
   ActivityIndicator,
   Text,
@@ -217,6 +224,13 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
     editor.draft;
   // 未保存の変更があるか。保存ボタンの活性と「保存済み」表示の出し分けに使う。
   const isDirty = isBoardDirty(editor);
+  // 保存は確認ダイアログや共有メニューを挟むため、ボタンを押した時点ではなく
+  // 承認・実行の時点の盤面を送る。コールバックが掴んだ editor.draft を使うと、
+  // その間の編集やサーバー版への追従を古い盤面で上書きしてしまう。
+  const latestDraftRef = useRef(editor.draft);
+  useEffect(() => {
+    latestDraftRef.current = editor.draft;
+  });
   const [isSharing, setIsSharing] = useState(false);
   // 画像エクスポート用。共有時だけ画面外にスナップショットを描画し、
   // キャプチャ後に null で取り除く。
@@ -453,8 +467,8 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
     // ボタン無効化とは別に中側でも弾く（読み込み完了を待たずに
     // 空の盤面で全置換されるのを防ぐ）。
     if (saveDisabled) return;
-    const sent = editor.draft;
     const doSave = () => {
+      const sent = latestDraftRef.current;
       save.mutate(buildSaveInput(sent), {
         onSuccess: (data) => {
           haptics.success();
@@ -482,7 +496,7 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
   // 共有は「見えている盤面そのもの」を渡したいので、未保存変更があっても
   // 確認ダイアログではなく先に保存してから共有フローへ進む。
   const saveTierListData = async () => {
-    const sent = editor.draft;
+    const sent = latestDraftRef.current;
     const savedData = await save.mutateAsync(buildSaveInput(sent));
     applySaved(sent, savedData);
     return savedData;

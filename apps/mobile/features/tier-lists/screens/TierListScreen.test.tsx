@@ -5,7 +5,7 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import TierListScreen from "@/app/tier-list";
-import { alert } from "@/lib/dialog";
+import { alert, confirm } from "@/lib/dialog";
 import {
   currentSeason,
   toSeasonParam,
@@ -446,6 +446,34 @@ describe("TierListScreen の盤面 hydrate（レンダー中の状態調整）",
 
     expect(mockBoardProps?.assignment.get(9)).toBe("0");
     expect(screen.getByText("v2")).toBeTruthy();
+  });
+});
+
+describe("TierListScreen の確認ダイアログを挟む保存", () => {
+  it("確認の表示中に進めた編集も承認時点の盤面として保存する", async () => {
+    let approve: (() => void) | undefined;
+    jest.mocked(confirm).mockImplementation((_title, _message, onConfirm) => {
+      approve = onConfirm;
+    });
+    mockSavedBySeason[initialSeason] = savedList("v1", []);
+    const { rerender } = await render(<TierListScreen />);
+
+    // 未配置の追加作品があると保存前に確認ダイアログが出る
+    await act(() => mockBoardProps?.onAddItem?.({ id: 99, title: "追加作品" }));
+    await fireEvent.press(screen.getByTestId("tier-list-save"));
+    expect(confirm).toHaveBeenCalled();
+
+    // 確認の表示中に配置を変えてから承認する
+    await act(() => mockBoardProps?.onAssign(7, "1"));
+    await rerender(<TierListScreen />);
+    await act(() => approve?.());
+
+    expect(mockSaveMutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        items: [{ annictWorkId: 7, tierKey: "1" }],
+      }),
+      expect.anything(),
+    );
   });
 });
 
