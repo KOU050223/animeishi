@@ -2,7 +2,7 @@
 # 削除ボタンは画面下部のため scrollUntilVisible で出す。
 # フローは /delete-account 画面の 3 ステップ（理由 → 消えるデータ → 最終確認）。
 # 理由は任意入力なので E2E では「スキップ」で通過する。
-appId: com.animeishi.app
+appId: dev.uomi.animeishi
 ---
 # サインイン直後に iOS の「パスワードを保存しますか？」シートが
 # 被さっているとタブをタップできないため、残っていれば閉じる。

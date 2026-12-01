@@ -211,7 +211,7 @@ trap cleanup EXIT
 # 同じシミュレーターを共有しないようにする。
 WORKTREE_NAME="$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")"
 SIM_NAME="${E2E_SIM_NAME:-animeishi-e2e-$WORKTREE_NAME}"
-APP_BUNDLE_ID="com.animeishi.app"
+APP_BUNDLE_ID="dev.uomi.animeishi"
 DERIVED_DATA="ios/build/e2e-dd"
 SKIP_BUILD="${E2E_SKIP_BUILD:-0}"
 

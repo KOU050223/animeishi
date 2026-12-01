@@ -3,7 +3,7 @@
 # launchApp しないためセッションは phase4-theme-switch-1.yaml から継続。
 # 末尾でテストユーザーを削除して後片付けする（Clerk 開発インスタンスの
 # ユーザー上限対策。DELETE /me を呼ぶため API の起動が前提）。
-appId: com.animeishi.app
+appId: dev.uomi.animeishi
 ---
 - takeScreenshot: phase4-home-after-theme-switch
 
