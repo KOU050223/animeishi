@@ -69,15 +69,18 @@ export function buildMeishiPassJson(input: MeishiPassInput) {
     foregroundColor: "rgb(255, 255, 255)",
     labelColor: "rgb(226, 232, 240)",
     // 名刺は QR で共有する運用。プロフィール URL をエンコードする。
-    barcodes: input.profileUrl
-      ? [
-          {
-            format: "PKBarcodeFormatQR" as const,
-            message: input.profileUrl,
-            messageEncoding: "iso-8859-1" as const,
-          },
-        ]
-      : undefined,
+    // URL が無いときは undefined を入れず、キーごと省く（スキーマは省略可能扱い）。
+    ...(input.profileUrl
+      ? {
+          barcodes: [
+            {
+              format: "PKBarcodeFormatQR" as const,
+              message: input.profileUrl,
+              messageEncoding: "iso-8859-1" as const,
+            },
+          ],
+        }
+      : {}),
     storeCard: {
       primaryFields,
       secondaryFields,
