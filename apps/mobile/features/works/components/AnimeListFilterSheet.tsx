@@ -35,7 +35,7 @@ export function AnimeListFilterSheet({
 }) {
   const { t: translate } = useTranslation();
   // 動的なタグ名を翻訳キーの型集合へ足すと、無関係な画面で型の展開上限を超える。
-  const t = translate as (
+  const t = translate as unknown as (
     key: string,
     options?: Record<string, string | number>,
   ) => string;

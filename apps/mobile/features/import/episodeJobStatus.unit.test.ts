@@ -6,7 +6,7 @@ import type { DanimeEpisodeJob } from "./useDanimeImport";
 
 // i18next 依存を持ち込まず、キーと補間値をそのまま連結して返す偽物。
 const fakeT = ((key: string, opts?: Record<string, unknown>) =>
-  opts ? `${key}|${JSON.stringify(opts)}` : key) as TFunction;
+  opts ? `${key}|${JSON.stringify(opts)}` : key) as unknown as TFunction;
 
 function job(overrides: Partial<DanimeEpisodeJob>): DanimeEpisodeJob {
   return {

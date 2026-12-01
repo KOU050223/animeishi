@@ -40,7 +40,7 @@ export function apiErrorMessageKey(
 /** code に対応する表示文言（翻訳済み）を返す。対応が無ければ undefined。 */
 export function apiErrorMessage(code: string | undefined): string | undefined {
   const key = apiErrorMessageKey(code);
-  // i18next 未初期化の環境（単体テスト等）では t() が undefined を返し得る。
-  // その場合はキー（ja 文言）をそのまま返す。
-  return key ? (i18next.t(key) ?? key) : undefined;
+  // i18next 未初期化の環境（単体テスト等）では t() が空文字列（v26 以前は
+  // undefined）を返す。その場合はキー（ja 文言）をそのまま返す。
+  return key ? i18next.t(key) || key : undefined;
 }

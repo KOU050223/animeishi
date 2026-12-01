@@ -18,7 +18,7 @@ const t = ((key: string, opts?: Record<string, unknown>) => {
     s = s.replaceAll(`{{${k}}}`, String(v));
   }
   return s;
-}) as TFunction;
+}) as unknown as TFunction;
 
 function achievement(overrides: Partial<Achievement>): Achievement {
   return {
