@@ -49,8 +49,10 @@
       "advertising": false,
       "parentalControls": false,
       "gunsOrOtherWeapons": "NONE",
-      "healthOrWellnessTopics": "NONE",
-      "seventeenPlus": false
+      "healthOrWellnessTopics": false,
+      "kidsAgeBand": null,
+      "ageRatingOverride": "NONE",
+      "koreaAgeRatingOverride": "NONE"
     },
     "release": {
       "automaticRelease": true,
