@@ -119,6 +119,7 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
   const pan = useMemo(
     () =>
       Gesture.Pan()
+        .withTestId(`tier-card-gesture-${item.id}`)
         // スクロールとの競合を避けるため、長押ししてから初めてドラッグに入る。
         .activateAfterLongPress(DRAG_ACTIVATE_MS)
         // SharedValue の書き込みは .set() を使う（.value への代入は
@@ -231,7 +232,7 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
       ? [
           {
             name: "activate",
-            label: t("{{title}} の詳細を開く", { title: item.title }),
+            label: t("{{title}} のメニューを開く", { title: item.title }),
           },
         ]
       : []),
@@ -301,7 +302,7 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
           style={{ flex: 1 }}
           accessibilityLabel={
             onPress
-              ? t("{{title}} の詳細を開く", { title: item.title })
+              ? t("{{title}} のメニューを開く", { title: item.title })
               : t("{{title}}（長押しでドラッグ）", { title: item.title })
           }
           accessible={onPress ? true : undefined}
