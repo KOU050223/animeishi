@@ -205,6 +205,38 @@ function createStyles(colors: ThemeColors) {
     // zIndex:0 の stacking context を持つため、祖先ごと持ち上げる必要がある。
     draggingFront: { zIndex: 100 },
 
+    // カードタップで開く移動メニュー。中身は RN 側で組み立て、
+    // シート自体の面は BottomSheet 側のテーマ色に任せる。
+    cardMenuContent: {
+      paddingHorizontal: 8,
+      paddingTop: 4,
+      paddingBottom: 20,
+    },
+    cardMenuTitle: {
+      color: colors.text,
+      fontSize: 14,
+      fontWeight: "700",
+      textAlign: "center",
+      paddingHorizontal: 16,
+      paddingBottom: 8,
+    },
+    cardMenuItem: {
+      borderRadius: 10,
+      paddingHorizontal: 16,
+      paddingVertical: 13,
+    },
+    cardMenuItemText: {
+      color: colors.text,
+      fontSize: 16,
+      textAlign: "center",
+    },
+    cardMenuCancel: {
+      marginTop: 8,
+      borderTopWidth: StyleSheet.hairlineWidth,
+      borderTopColor: colors.border,
+      borderRadius: 0,
+    },
+
     centered: {
       flex: 1,
       alignItems: "center",

@@ -768,14 +768,14 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
         <Text style={styles.headerHint}>
           {kind === "character"
             ? t(
-                "キャラクターは作品のキャストから読み込まれます。長押しドラッグで tier を移動でき、tier 名はタップで変更できます",
+                "キャラクターは作品のキャストから読み込まれます。タップまたは長押しドラッグで tier を移動でき、tier 名はタップで変更できます",
               )
             : kind === "custom"
               ? t(
-                  "作品を検索して追加し、長押しドラッグで tier を移動できます。tier 名はタップで変更できます",
+                  "作品を検索して追加し、タップまたは長押しドラッグで tier を移動できます。tier 名はタップで変更できます",
                 )
               : t(
-                  "作品を長押ししてドラッグすると tier を移動できます。tier 名はタップで変更できます",
+                  "作品をタップしてメニューから移動できます。長押しドラッグでも移動できます。tier 名はタップで変更できます",
                 )}
         </Text>
         <View style={styles.headerActions}>

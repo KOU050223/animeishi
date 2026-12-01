@@ -19,6 +19,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { WorkImage } from "@/components/anime-list/WorkImage";
 import { useThemeColors } from "@/lib/theme";
 import type { TierItem } from "@/features/tier-lists/types";
+import { useCardTapProps } from "./cardTap";
 import type { DropZoneRegistry } from "./dropZones";
 import { useTierListStyles } from "./tierListStyles";
 
@@ -119,6 +120,7 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
   const pan = useMemo(
     () =>
       Gesture.Pan()
+        .withTestId(`tier-card-gesture-${item.id}`)
         // スクロールとの競合を避けるため、長押ししてから初めてドラッグに入る。
         .activateAfterLongPress(DRAG_ACTIVATE_MS)
         // SharedValue の書き込みは .set() を使う（.value への代入は
@@ -189,18 +191,6 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
       item.id,
     ],
   );
-  // GestureDetector へ渡すジェスチャなので参照を固定する。
-  const tap = useMemo(
-    () =>
-      Gesture.Tap().onEnd((_event, success) => {
-        if (success && onPress) scheduleOnRN(onPress, item);
-      }),
-    [onPress, item],
-  );
-  const gesture = useMemo(
-    () => (onPress ? Gesture.Race(pan, tap) : pan),
-    [onPress, pan, tap],
-  );
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [
@@ -231,7 +221,7 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
       ? [
           {
             name: "activate",
-            label: t("{{title}} の詳細を開く", { title: item.title }),
+            label: t("{{title}} のメニューを開く", { title: item.title }),
           },
         ]
       : []),
@@ -250,6 +240,10 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
     const dest = moveDestinations[index];
     if (dest) onMove(item.id, dest.tierKey);
   };
+
+  // タップ検出はプラットフォームで差があるため拡張子分割のモジュールに
+  // 寄せる（native は RN のタッチイベント、web は DOM の click。issue #886）。
+  const cardTapProps = useCardTapProps(onPress, item);
 
   // 行内の挿入位置判定用に自分の矩形をレジストリへ登録する。
   // 計測は DropZone と同じ仕組み（measureInWindow + ずらし世代で遅れ応答を
@@ -286,7 +280,7 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
   }, [registry, item.id, measureCard]);
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={pan}>
       {/* ボタンのロールや読み上げ名はジェスチャを付ける外側ではなく内側の View に
           持たせる。RNGH の Web 実装は role="button" の View では pointer capture を
           しないため、指（マウス）がカードの外に出た時点で pointerup を受け取れず、
@@ -301,7 +295,7 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
           style={{ flex: 1 }}
           accessibilityLabel={
             onPress
-              ? t("{{title}} の詳細を開く", { title: item.title })
+              ? t("{{title}} のメニューを開く", { title: item.title })
               : t("{{title}}（長押しでドラッグ）", { title: item.title })
           }
           accessible={onPress ? true : undefined}
@@ -322,6 +316,7 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
           }
           accessibilityActions={accessibilityActions}
           onAccessibilityAction={handleAccessibilityAction}
+          {...cardTapProps}
         >
           <WorkImage
             uri={item.imageUrl}
