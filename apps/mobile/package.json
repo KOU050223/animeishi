@@ -59,7 +59,7 @@
     "expo-web-browser": "~58.0.7",
     "hono": "^4.7.10",
     "html-to-image": "^1.11.13",
-    "i18next": "^26.3.2",
+    "i18next": "^27.2.10",
     "intl-pluralrules": "^2.0.1",
     "nativewind": "5.0.0-rc.1",
     "posthog-react-native": "^4.87.2",
