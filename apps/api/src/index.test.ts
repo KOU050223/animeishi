@@ -96,7 +96,7 @@ describe("CORS プリフライト", () => {
 
   function preflight(requestMethod: string) {
     return handler.fetch(
-      new Request("https://api.example.test/events/test/participation", {
+      new Request("https://api.example.test/me/exchange-records/1", {
         method: "OPTIONS",
         headers: {
           Origin: "https://animeishi.uomi.dev",

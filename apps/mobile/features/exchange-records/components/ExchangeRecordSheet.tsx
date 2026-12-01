@@ -13,16 +13,9 @@ import {
 import { useTranslation } from "react-i18next";
 import { initialWindowMetrics } from "react-native-safe-area-context";
 import { Input } from "@/components/ui";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
 import { alert } from "@/lib/dialog";
 import { useThemeColors, type ThemeColors } from "@/lib/theme";
-import { featureFlags } from "@/lib/featureFlags";
-import { useEventList } from "@/features/events/useEvents";
 import { resolvePlaceName } from "@/features/exchange-records/exchangePlace";
-import {
-  rankEventCandidates,
-  type RankedEventCandidate,
-} from "@/features/exchange-records/exchangeEventCandidates";
 import type { ExchangeRecordUpdate } from "@/features/exchange-records/useExchangeRecords";
 
 const EXCHANGE_PLACE_MAX_LENGTH = 100;
@@ -100,69 +93,14 @@ function PlaceField({
   );
 }
 
-// 登録イベントの候補チップ。同じ候補を再度押すと選択解除になる。
-function EventCandidateChips({
-  candidates,
-  selectedSlug,
-  colors,
-  onPick,
-}: {
-  candidates: RankedEventCandidate[];
-  selectedSlug: string | null;
-  colors: ThemeColors;
-  onPick: (candidate: RankedEventCandidate) => void;
-}) {
-  if (candidates.length === 0) return null;
-  return (
-    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-      {candidates.map((candidate) => {
-        const selected = selectedSlug === candidate.slug;
-        return (
-          <Pressable
-            key={candidate.slug}
-            onPress={() => onPick(candidate)}
-            accessibilityRole="button"
-            accessibilityLabel={candidate.title}
-            accessibilityState={{ selected }}
-            {...selectionAccessibilityProps(selected)}
-            style={{
-              paddingHorizontal: 12,
-              paddingVertical: 8,
-              borderRadius: 999,
-              borderWidth: 1,
-              borderColor: selected ? colors.primaryBorder : colors.border,
-              backgroundColor: selected ? colors.primary : "transparent",
-            }}
-          >
-            <Text
-              style={{
-                fontSize: 13,
-                color: selected ? colors.onPrimary : colors.text,
-              }}
-            >
-              {candidate.title}
-            </Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
-// イベントの候補チップ + 自由入力欄。
+// イベント名の自由入力欄。
 function EventField({
-  candidates,
-  eventSlug,
   eventName,
   colors,
-  onPick,
   onChangeName,
 }: {
-  candidates: RankedEventCandidate[];
-  eventSlug: string | null;
   eventName: string;
   colors: ThemeColors;
-  onPick: (candidate: RankedEventCandidate) => void;
   onChangeName: (text: string) => void;
 }) {
   const { t } = useTranslation();
@@ -179,12 +117,6 @@ function EventField({
       >
         {t("イベント")}
       </Text>
-      <EventCandidateChips
-        candidates={candidates}
-        selectedSlug={eventSlug}
-        colors={colors}
-        onPick={onPick}
-      />
       <Input
         value={eventName}
         onChangeText={onChangeName}
@@ -195,7 +127,6 @@ function EventField({
           borderColor: colors.border,
           borderRadius: 8,
           padding: 12,
-          marginTop: 8,
           fontSize: 16,
           color: colors.text,
         }}
@@ -210,14 +141,12 @@ function EventField({
  *
  * - 「場所を残す」を押したときだけ位置権限を求め、座標は端末上で
  *   地名に変換して破棄する（resolvePlaceName がテキストだけを返す）。
- * - イベント候補は当日開催中の登録イベント。場所が取れていれば
- *   近いものを先に出し、自由入力も常時受け付ける。
+ * - イベントは自由入力で残す。
  * - スキップ（何も残さず閉じる）は常にできる。
  */
 export function ExchangeRecordSheet({
   visible,
   initialPlaceName,
-  initialEventSlug,
   initialEventName,
   saving = false,
   onClose,
@@ -225,7 +154,6 @@ export function ExchangeRecordSheet({
 }: {
   visible: boolean;
   initialPlaceName: string | null;
-  initialEventSlug: string | null;
   initialEventName: string | null;
   saving?: boolean;
   onClose: () => void;
@@ -233,12 +161,8 @@ export function ExchangeRecordSheet({
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  // イベント機能を隠している間（#750）は登録イベントの候補も出さない。
-  // 永続化キャッシュに以前の一覧が残っていても使わないよう、取得と表示の両方で止める。
-  const events = useEventList({ enabled: featureFlags.events });
 
   const [placeName, setPlaceName] = useState(initialPlaceName ?? "");
-  const [eventSlug, setEventSlug] = useState(initialEventSlug);
   const [eventName, setEventName] = useState(initialEventName ?? "");
   const [resolvingPlace, setResolvingPlace] = useState(false);
   // 場所解決の待機中に手入力があったことを記録する。完了時に
@@ -251,38 +175,23 @@ export function ExchangeRecordSheet({
   const [prevSync, setPrevSync] = useState({
     visible,
     initialPlaceName,
-    initialEventSlug,
     initialEventName,
   });
   if (
     prevSync.visible !== visible ||
     prevSync.initialPlaceName !== initialPlaceName ||
-    prevSync.initialEventSlug !== initialEventSlug ||
     prevSync.initialEventName !== initialEventName
   ) {
     setPrevSync({
       visible,
       initialPlaceName,
-      initialEventSlug,
       initialEventName,
     });
     if (visible) {
       setPlaceName(initialPlaceName ?? "");
-      setEventSlug(initialEventSlug);
       setEventName(initialEventName ?? "");
     }
   }
-
-  // 当日開催中の候補。場所が決まると近い順に並び替わる。
-  // now はシートが開いた時点（= このコンポーネントのマウント）で固定する。
-  const [now] = useState(() => new Date());
-  const candidates: RankedEventCandidate[] = rankEventCandidates(
-    featureFlags.events ? (events.data?.items ?? []) : [],
-    {
-      now,
-      placeName: placeName || null,
-    },
-  );
 
   async function onPressResolvePlace() {
     setResolvingPlace(true);
@@ -321,35 +230,10 @@ export function ExchangeRecordSheet({
     if (resolvingPlace) placeEditedWhileResolving.current = true;
   }
 
-  function onPickEvent(candidate: RankedEventCandidate) {
-    // 同じ候補を再度押すと選択解除。slug だけでなく入力欄の名前も消し、
-    // 保存時に自由入力イベントとして残ってしまうのを防ぐ
-    if (eventSlug === candidate.slug) {
-      setEventSlug(null);
-      setEventName("");
-      return;
-    }
-    setEventSlug(candidate.slug);
-    setEventName("");
-  }
-
-  function onChangeEventName(text: string) {
-    setEventName(text);
-    // 自由入力欄を触った時点で登録イベントの選択は外す
-    // （空にした場合も外し、「slug だけ残って名前が空」にしない）
-    if (eventSlug) setEventSlug(null);
-  }
-
   function onSubmitPressed() {
     const trimmedPlace = placeName.trim() || null;
     const trimmedEvent = eventName.trim() || null;
-    // 登録イベントを選んだときは slug だけ送り、表示名は API が
-    // events.title から写す。自由入力は eventName に入れる。
-    onSubmit({
-      placeName: trimmedPlace,
-      eventSlug,
-      eventName: eventSlug ? null : trimmedEvent,
-    });
+    onSubmit({ placeName: trimmedPlace, eventName: trimmedEvent });
   }
 
   return (
@@ -420,12 +304,9 @@ export function ExchangeRecordSheet({
                 onResolve={onPressResolvePlace}
               />
               <EventField
-                candidates={candidates}
-                eventSlug={eventSlug}
                 eventName={eventName}
                 colors={colors}
-                onPick={onPickEvent}
-                onChangeName={onChangeEventName}
+                onChangeName={setEventName}
               />
 
               <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>

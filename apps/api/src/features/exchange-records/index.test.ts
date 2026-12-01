@@ -8,7 +8,6 @@ import { exchangeRecords } from "./index";
 import {
   users,
   friends,
-  events as eventsTable,
   exchangeRecords as exchangeRecordsTable,
 } from "@/db/schema";
 
@@ -65,7 +64,6 @@ async function insertRecord(
     source?: "qr" | "request" | "manual" | null;
     metAt?: Date;
     placeName?: string | null;
-    eventSlug?: string | null;
     eventName?: string | null;
   },
 ) {
@@ -78,7 +76,6 @@ async function insertRecord(
       source: seed.source ?? "qr",
       metAt: seed.metAt ?? now,
       placeName: seed.placeName ?? null,
-      eventSlug: seed.eventSlug ?? null,
       eventName: seed.eventName ?? null,
       createdAt: now,
       updatedAt: now,
@@ -169,7 +166,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       const res = await postRecord({
         friendId: USER_B,
         placeName: "渋谷のカフェ",
-        eventSlug: null,
         eventName: null,
       });
       expect(res.status).toBe(201);
@@ -193,7 +189,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       const res = await postRecord({
         friendId: "user_stranger",
         placeName: null,
-        eventSlug: null,
         eventName: null,
       });
       expect(res.status).toBe(404);
@@ -214,7 +209,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       const res = await postRecord({
         friendId: USER_B,
         placeName: "東京ビッグサイト",
-        eventSlug: null,
         eventName: null,
       });
       expect(res.status).toBe(200);
@@ -230,7 +224,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       const res = await postRecord({
         friendId: USER_B,
         placeName: "別の場所",
-        eventSlug: null,
         eventName: null,
       });
       expect(res.status).toBe(201);
@@ -241,55 +234,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       ).toHaveLength(2);
     });
 
-    // 「同じイベント」は登録イベントなら slug で判定する。event_name は
-    // 紐付け当時の表示名なので、イベント改名後に event_name まで比較
-    // すると同じイベントの再登録が別記録になってしまう。
-    it("登録イベントの改名後も同日・同じ場所・同じ slug ならまとめる", async () => {
-      signInAs(USER_A);
-      const record = await db.query.exchangeRecords.findFirst({
-        where: (t, { and, eq: eq_ }) =>
-          and(eq_(t.ownerId, USER_A), eq_(t.friendId, USER_B)),
-      });
-      const now = new Date();
-      await db.insert(eventsTable).values({
-        slug: "rename-fes",
-        title: "アニメ祭",
-        startsAt: now,
-        endsAt: now,
-        publishedAt: now,
-        createdAt: now,
-        updatedAt: now,
-      });
-      await db
-        .update(exchangeRecordsTable)
-        .set({
-          placeName: "会場A",
-          eventSlug: "rename-fes",
-          eventName: "アニメ祭",
-        })
-        .where(eq(exchangeRecordsTable.id, record!.id));
-
-      // 記録後にイベントが改名されても、同じ slug の同日登録は
-      // 「同じイベント」としてまとまる（表示名は当時のものを保つ）
-      await db
-        .update(eventsTable)
-        .set({ title: "アニメ祭2026" })
-        .where(eq(eventsTable.slug, "rename-fes"));
-
-      const res = await postRecord({
-        friendId: USER_B,
-        placeName: "会場A",
-        eventSlug: "rename-fes",
-        eventName: null,
-      });
-      expect(res.status).toBe(200);
-      const rows = (await db.query.exchangeRecords.findMany()).filter(
-        (r) => r.ownerId === USER_A,
-      );
-      expect(rows).toHaveLength(1);
-      expect(rows[0]?.eventName).toBe("アニメ祭");
-    });
-
     it("場所・イベントが無い記録同士も同日なら 1 回にまとめる", async () => {
       signInAs(USER_A);
       // 既存の初回記録は場所・イベントが無い。手動でも何も付けずに
@@ -297,7 +241,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       const res = await postRecord({
         friendId: USER_B,
         placeName: null,
-        eventSlug: null,
         eventName: null,
       });
       expect(res.status).toBe(200);
@@ -336,7 +279,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
           const res = await postRecord({
             friendId: USER_B,
             placeName: null,
-            eventSlug: null,
             eventName: null,
           });
           expect(res.status).toBe(200);
@@ -363,7 +305,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
           const res = await postRecord({
             friendId: USER_B,
             placeName: null,
-            eventSlug: null,
             eventName: null,
           });
           expect(res.status).toBe(201);
@@ -387,7 +328,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       const res = await postRecord({
         friendId: USER_B,
         placeName: "どこか",
-        eventSlug: null,
         eventName: null,
       });
       expect(res.status).toBe(201);
@@ -481,7 +421,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
 
       const res = await putRecord(record!.id, {
         placeName: "東京ビッグサイト",
-        eventSlug: null,
         eventName: "コミックマーケット107",
       });
       expect(res.status).toBe(200);
@@ -493,141 +432,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       expect(updated.eventName).toBe("コミックマーケット107");
     });
 
-    it("登録イベントの slug を紐付けると表示名を events.title から写す", async () => {
-      signInAs(USER_A);
-      const record = await myRecord();
-      const now = new Date();
-      await db.insert(eventsTable).values({
-        slug: "animejapan-2027",
-        title: "AnimeJapan 2027",
-        startsAt: now,
-        endsAt: now,
-        publishedAt: now,
-        createdAt: now,
-        updatedAt: now,
-      });
-
-      const res = await putRecord(record!.id, {
-        placeName: null,
-        eventSlug: "animejapan-2027",
-        // slug 指定時は自由入力名は無視して登録イベントの title を写す
-        eventName: "別の名前",
-      });
-      expect(res.status).toBe(200);
-      const updated = (await res.json()) as {
-        eventSlug: string | null;
-        eventName: string | null;
-      };
-      expect(updated.eventSlug).toBe("animejapan-2027");
-      expect(updated.eventName).toBe("AnimeJapan 2027");
-    });
-
-    it("存在しないイベント slug は 400", async () => {
-      signInAs(USER_A);
-      const record = await myRecord();
-
-      const res = await putRecord(record!.id, {
-        placeName: null,
-        eventSlug: "no-such-event",
-        eventName: null,
-      });
-      expect(res.status).toBe(400);
-    });
-
-    // 公開前イベントの slug を指定してタイトルをレスポンス経由で
-    // 読み出す裏口を塞ぐ（紐付けられるのは公開済みイベントだけ）。
-    it("公開前のイベント slug は 400（タイトルを漏らさない）", async () => {
-      signInAs(USER_A);
-      const record = await myRecord();
-      const now = new Date();
-      await db.insert(eventsTable).values({
-        slug: "secret-event-2027",
-        title: "未発表イベント",
-        startsAt: now,
-        endsAt: now,
-        // 公開は未来
-        publishedAt: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
-        createdAt: now,
-        updatedAt: now,
-      });
-
-      const res = await putRecord(record!.id, {
-        placeName: null,
-        eventSlug: "secret-event-2027",
-        eventName: null,
-      });
-      expect(res.status).toBe(400);
-    });
-
-    // 紐付けた後に events.title が改名されても、同じ slug での
-    // 再保存（場所だけの編集など）では記録の表示名を保つ
-    // （「当時の表示名」を記録する仕様）。
-    it("同じ eventSlug の再保存ではイベント改名後も既存の eventName を保つ", async () => {
-      signInAs(USER_A);
-      const record = await myRecord();
-      const now = new Date();
-      await db.insert(eventsTable).values({
-        slug: "renamed-event",
-        title: "旧タイトル",
-        startsAt: now,
-        endsAt: now,
-        publishedAt: now,
-        createdAt: now,
-        updatedAt: now,
-      });
-      const first = await putRecord(record!.id, {
-        placeName: null,
-        eventSlug: "renamed-event",
-        eventName: null,
-      });
-      expect(first.status).toBe(200);
-
-      // イベント側のタイトルを改名してから、場所だけを編集して再保存する
-      await db
-        .update(eventsTable)
-        .set({ title: "新タイトル" })
-        .where(eq(eventsTable.slug, "renamed-event"));
-      const res = await putRecord(record!.id, {
-        placeName: "幕張メッセ",
-        eventSlug: "renamed-event",
-        eventName: null,
-      });
-      expect(res.status).toBe(200);
-      const updated = (await res.json()) as {
-        placeName: string | null;
-        eventName: string | null;
-      };
-      expect(updated.placeName).toBe("幕張メッセ");
-      expect(updated.eventName).toBe("旧タイトル");
-    });
-
-    // 過去に開催が終わっていても公開済みなら紐付けられる
-    // （履歴としての後付けは正当）。
-    it("開催済みの公開イベントは紐付けられる", async () => {
-      signInAs(USER_A);
-      const record = await myRecord();
-      const now = new Date();
-      const past = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-      await db.insert(eventsTable).values({
-        slug: "past-event-2026",
-        title: "過去イベント",
-        startsAt: past,
-        endsAt: past,
-        publishedAt: past,
-        createdAt: now,
-        updatedAt: now,
-      });
-
-      const res = await putRecord(record!.id, {
-        placeName: null,
-        eventSlug: "past-event-2026",
-        eventName: null,
-      });
-      expect(res.status).toBe(200);
-      const updated = (await res.json()) as { eventName: string | null };
-      expect(updated.eventName).toBe("過去イベント");
-    });
-
     it("他人の記録は 404（存在も漏らさない）", async () => {
       signInAs(USER_A);
       const bRecord = await db.query.exchangeRecords.findFirst({
@@ -637,7 +441,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
 
       const res = await putRecord(bRecord!.id, {
         placeName: "のぞき見",
-        eventSlug: null,
         eventName: null,
       });
       expect(res.status).toBe(404);
@@ -653,7 +456,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       signInAs(USER_A);
       const res = await putRecord(99999, {
         placeName: null,
-        eventSlug: null,
         eventName: null,
       });
       expect(res.status).toBe(404);
@@ -664,13 +466,11 @@ describe("交換記録 API（issue #661 / #662）", () => {
       const record = await myRecord();
       await putRecord(record!.id, {
         placeName: "どこか",
-        eventSlug: null,
         eventName: "なにか",
       });
 
       const res = await putRecord(record!.id, {
         placeName: null,
-        eventSlug: null,
         eventName: null,
       });
       expect(res.status).toBe(200);

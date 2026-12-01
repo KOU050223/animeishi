@@ -1,6 +1,6 @@
-import { and, desc, eq, gte, isNull, lt, lte, or, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
 import type { DrizzleDb } from "@/db/client";
-import { events, exchangeRecords } from "@/db/schema";
+import { exchangeRecords } from "@/db/schema";
 import type { ExchangeRecord, ExchangeRecordSource } from "@/db/schema";
 import { jstDayRange } from "@/lib/jst";
 import { copyPublicCardSnapshot } from "./cardSnapshot";
@@ -10,14 +10,6 @@ export class ExchangeRecordNotFoundError extends Error {
   constructor(recordId: number) {
     super(`交換記録が見つかりません: ${recordId}`);
     this.name = "ExchangeRecordNotFoundError";
-  }
-}
-
-/** eventSlug に存在しないイベントを指定したときに投げる。ルート層で 400 に変換する。 */
-export class EventNotFoundError extends Error {
-  constructor(slug: string) {
-    super(`イベントが見つかりません: ${slug}`);
-    this.name = "EventNotFoundError";
   }
 }
 
@@ -106,35 +98,6 @@ export async function listCardSnapshotKeysForUserDeletion(
 }
 
 /**
- * eventSlug の指定から記録に残す表示名を解決する。
- * 紐付けられるのは公開済みの登録イベントだけ（公開前イベントの slug を
- * 指定してタイトルをレスポンス経由で読み出されるのを防ぐ）。過去に
- * 開催された公開済みイベントへの紐付けは記録として正当なため開催期間
- * では絞らない。existing を渡した場合、同じ slug の再保存（場所だけの
- * 編集など）では当時の表示名を保つ（紐付け時の title を記録する仕様）。
- * eventSlug が null なら自由入力の eventName をそのまま返す。
- */
-async function resolveRecordEventName(
-  db: DrizzleDb,
-  input: { eventSlug: string | null; eventName: string | null },
-  existing: { eventSlug: string | null; eventName: string | null } | undefined,
-): Promise<string | null> {
-  if (input.eventSlug === null) return input.eventName;
-  if (existing && input.eventSlug === existing.eventSlug) {
-    return existing.eventName;
-  }
-  const event = await db.query.events.findFirst({
-    where: and(
-      eq(events.slug, input.eventSlug),
-      lte(events.publishedAt, new Date()),
-    ),
-    columns: { title: true },
-  });
-  if (!event) throw new EventNotFoundError(input.eventSlug);
-  return event.title;
-}
-
-/**
  * 「同日・同じ場所／イベント」の既存記録を探す（issue #662 の
  * まとめ判定）。場所もイベントも付いていない記録同士も同日なら
  * 同一とみなす（null 同士は等しいため IS NULL / = を値で振り分ける）。
@@ -147,7 +110,6 @@ async function findSameMeetingRecord(
     friendId: string;
     metAt: Date;
     placeName: string | null;
-    eventSlug: string | null;
     eventName: string | null;
   },
 ): Promise<ExchangeRecord | undefined> {
@@ -161,18 +123,9 @@ async function findSameMeetingRecord(
       opts.placeName === null
         ? isNull(exchangeRecords.placeName)
         : eq(exchangeRecords.placeName, opts.placeName),
-      // 「同じイベント」は登録イベントなら slug で判定する。event_name は
-      // 紐付け当時の表示名なので、slug 指定時に event_name まで比較すると
-      // イベント改名後の同日登録が別記録になってしまう（slug が無い
-      // 自由入力の記録だけ event_name で比較する）。
-      opts.eventSlug === null
-        ? and(
-            isNull(exchangeRecords.eventSlug),
-            opts.eventName === null
-              ? isNull(exchangeRecords.eventName)
-              : eq(exchangeRecords.eventName, opts.eventName),
-          )
-        : eq(exchangeRecords.eventSlug, opts.eventSlug),
+      opts.eventName === null
+        ? isNull(exchangeRecords.eventName)
+        : eq(exchangeRecords.eventName, opts.eventName),
     ),
   });
 }
@@ -183,9 +136,8 @@ async function findSameMeetingRecord(
  * 確認と挿入の間に別リクエストが割り込む二重登録（同時交換の負け側が
  * 先に「再会」記録を積む競合など）を防ぐ。D1 には複数文をまたぐ
  * トランザクションがないため、単文のアトミック性で担保する。
- * 「同じイベント」の判定ルールは findSameMeetingRecord と同じ
- * （登録イベントは slug、自由入力は event_name）。place_name /
- * event_slug / event_name の IS 比較は null 同士を等しいとみなす。
+ * 「同じイベント」の判定ルールは findSameMeetingRecord と同じ。
+ * place_name / event_name の IS 比較は null 同士を等しいとみなす。
  */
 async function ensureMeetingRecord(
   db: DrizzleDb,
@@ -195,7 +147,6 @@ async function ensureMeetingRecord(
     source: ExchangeRecordSource;
     metAt: Date;
     placeName: string | null;
-    eventSlug: string | null;
     eventName: string | null;
   },
 ): Promise<{ record: ExchangeRecord; created: boolean }> {
@@ -207,10 +158,10 @@ async function ensureMeetingRecord(
   const inserted = await db.run(sql`
     INSERT INTO ${exchangeRecords} (
       owner_id, friend_id, source, met_at, place_name,
-      event_slug, event_name, card_snapshot_key, created_at, updated_at
+      event_name, card_snapshot_key, created_at, updated_at
     )
     SELECT ${opts.ownerId}, ${opts.friendId}, ${opts.source},
-      ${sec(opts.metAt)}, ${opts.placeName}, ${opts.eventSlug},
+      ${sec(opts.metAt)}, ${opts.placeName},
       ${opts.eventName}, NULL, ${sec(now)}, ${sec(now)}
     WHERE NOT EXISTS (
       SELECT 1 FROM ${exchangeRecords}
@@ -219,8 +170,7 @@ async function ensureMeetingRecord(
         AND met_at >= ${sec(start)}
         AND met_at < ${sec(end)}
         AND place_name IS ${opts.placeName}
-        AND event_slug IS ${opts.eventSlug}
-        AND (${opts.eventSlug} IS NOT NULL OR event_name IS ${opts.eventName})
+        AND event_name IS ${opts.eventName}
     )
   `);
   const record = await findSameMeetingRecord(db, opts);
@@ -246,7 +196,6 @@ async function createDedupedRecord(
     source: ExchangeRecordSource;
     metAt: Date;
     placeName: string | null;
-    eventSlug: string | null;
     eventName: string | null;
   },
 ): Promise<{ record: ExchangeRecord; created: boolean }> {
@@ -292,7 +241,6 @@ export async function createInitialExchangeRecords(opts: {
     source: opts.source,
     metAt: opts.metAt,
     placeName: null,
-    eventSlug: null,
     eventName: null,
   });
   const forB = await createDedupedRecord(opts.db, opts.avatars, {
@@ -301,7 +249,6 @@ export async function createInitialExchangeRecords(opts: {
     source: opts.source,
     metAt: opts.metAt,
     placeName: null,
-    eventSlug: null,
     eventName: null,
   });
   return { forA: forA.record, forB: forB.record };
@@ -327,7 +274,6 @@ export async function createReunionRecords(opts: {
     source: "qr",
     metAt: opts.metAt,
     placeName: null,
-    eventSlug: null,
     eventName: null,
   });
   const forB = await createDedupedRecord(opts.db, opts.avatars, {
@@ -336,7 +282,6 @@ export async function createReunionRecords(opts: {
     source: "qr",
     metAt: opts.metAt,
     placeName: null,
-    eventSlug: null,
     eventName: null,
   });
   return { forA: forA.record, forB: forB.record };
@@ -384,7 +329,6 @@ export function exchangeRecordsRepository(
       friendId: string,
       input: {
         placeName: string | null;
-        eventSlug: string | null;
         eventName: string | null;
       },
     ): Promise<{ record: ExchangeRecord; created: boolean }> {
@@ -394,15 +338,13 @@ export function exchangeRecordsRepository(
         columns: { id: true },
       });
       if (!friend) throw new NotFriendError(friendId);
-      const eventName = await resolveRecordEventName(db, input, undefined);
       return createDedupedRecord(db, avatars ?? null, {
         ownerId: currentUserId,
         friendId,
         source: "manual",
         metAt: new Date(),
         placeName: input.placeName,
-        eventSlug: input.eventSlug,
-        eventName,
+        eventName: input.eventName,
       });
     },
     /**
@@ -422,16 +364,12 @@ export function exchangeRecordsRepository(
     /**
      * 自分の交換記録の場所・イベントを上書きする。
      * 他人の記録・存在しない記録は ExchangeRecordNotFoundError
-     * （存在も漏らさない）。eventSlug を指定した場合は登録イベントを
-     * 確認し、表示名を events.title から写す（自由入力 eventName は
-     * slug 指定時には無視する）。eventSlug が null なら eventName を
-     * そのまま持つ（両方 null でイベント紐付けを外す）。
+     * （存在も漏らさない）。
      */
     async update(
       recordId: number,
       input: {
         placeName: string | null;
-        eventSlug: string | null;
         eventName: string | null;
       },
     ): Promise<ExchangeRecord> {
@@ -441,18 +379,12 @@ export function exchangeRecordsRepository(
       });
       if (!existing) throw new ExchangeRecordNotFoundError(recordId);
 
-      // 同じイベントへの再保存（場所だけの編集など）では当時の表示名を
-      // 保つ。紐付け時の title を記録する仕様のため、あとから
-      // events.title が改名されても記録を書き換えない。
-      const eventName = await resolveRecordEventName(db, input, existing);
-
       const now = new Date();
       await db
         .update(exchangeRecords)
         .set({
           placeName: input.placeName,
-          eventSlug: input.eventSlug,
-          eventName,
+          eventName: input.eventName,
           updatedAt: now,
         })
         .where(eq(exchangeRecords.id, recordId));

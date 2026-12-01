@@ -14,18 +14,11 @@ exploration:
   exclude:
     # 端末内（AsyncStorage）でランダムに採番される名刺 ID で、事前に値を決められない
     - /meishi/[id]
-    # 本番に公開中の総選挙が無い（公開したら parameters に slug を足して外す）
-    - /election/[slug]
     # OAuth の戻り先。スピナーが自動で遷移するだけで、撮るたびに差分が出る
     - /sso-callback
     # ネイティブではホームへ Redirect するだけの画面
     - /passkey-prompt
 parameters:
-  # 本番 D1 に公開中の記事・イベント（入れ替わったら更新する）
-  /article/[slug]:
-    slug: anisama-fukuoka-2027
-  /event/[slug]:
-    slug: anisama-fukuoka-2027
   # pnpm task review-account:seed が作るアカウントと公開リスト（seed の最後に表示される）
   /user/[uid]:
     uid: user_3MCeDgOXUCOsuLRHWfijsijlBRQ

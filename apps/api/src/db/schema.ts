@@ -22,6 +22,3 @@ export * from "@/features/feed/schema.db";
 export * from "@/features/analysis/schema.db";
 export * from "@/features/work-ratings/schema.db";
 export * from "@/features/feedback/schema.db";
-export * from "@/features/articles/schema.db";
-export * from "@/features/events/schema.db";
-export * from "@/features/elections/schema.db";

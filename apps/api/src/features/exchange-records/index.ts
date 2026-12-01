@@ -3,7 +3,6 @@ import { and, eq } from "drizzle-orm";
 import { requireAuth } from "@/middleware/auth";
 import type { AuthEnv, AuthVariables } from "@/middleware/auth";
 import {
-  EventNotFoundError,
   ExchangeRecordNotFoundError,
   NotFriendError,
   exchangeRecordsRepository,
@@ -47,7 +46,6 @@ function toJson(record: ExchangeRecord, requestUrl: string) {
     source: record.source,
     metAt: record.metAt.toISOString(),
     placeName: record.placeName,
-    eventSlug: record.eventSlug,
     eventName: record.eventName,
     cardSnapshotUrl: record.cardSnapshotKey
       ? cardSnapshotUrl(requestUrl, record.id)
@@ -79,12 +77,6 @@ const exchangeRecords = app
       if (e instanceof NotFriendError) {
         return c.json({ error: "Not friends", code: "not_friends" }, 404);
       }
-      if (e instanceof EventNotFoundError) {
-        return c.json(
-          { error: "Event not found", code: "event_not_found" },
-          400,
-        );
-      }
       throw e;
     }
   })
@@ -113,12 +105,6 @@ const exchangeRecords = app
             code: "exchange_record_not_found",
           },
           404,
-        );
-      }
-      if (e instanceof EventNotFoundError) {
-        return c.json(
-          { error: "Event not found", code: "event_not_found" },
-          400,
         );
       }
       throw e;

@@ -9,11 +9,8 @@ import { handleError, type ObservabilityBindings } from "./observability";
 import { achievements } from "./features/achievements";
 import { analysis } from "./features/analysis";
 import { annict } from "./features/annict";
-import { articles } from "./features/articles";
 import { common } from "./features/common";
-import { elections } from "./features/elections";
 import { episodeRecords, workEpisodes } from "./features/episode-records";
-import { events } from "./features/events";
 import { workRatings } from "./features/work-ratings";
 import { favorites } from "./features/favorites";
 import { feed } from "./features/feed";
@@ -120,9 +117,6 @@ const routes = app
   .route("/me/friend-requests", friendRequests)
   .route("/me/friend-thanks", friendThanks)
   .route("/me/feed", feed)
-  .route("/articles", articles)
-  .route("/events", events)
-  .route("/elections", elections)
   .route("/me/pass", pass)
   .route("/me/tier-lists", tierListsRoute)
   .route("/me/work-lists", workListsRoute)

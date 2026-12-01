@@ -125,65 +125,6 @@ jest.mock("@/features/feed/useFriendWatchStories", () => ({
   FRIEND_WATCH_STORIES_QUERY_KEY: ["friend-watch-stories"],
 }));
 
-// 特集記事（issue #437）はクエリ結果をテストごとに差し替える。
-let mockArticles: {
-  data?:
-    | {
-        items: {
-          slug: string;
-          title: string;
-          coverImageUrl: string | null;
-          publishedAt: string;
-        }[];
-      }
-    | undefined;
-};
-jest.mock("@/features/articles/useArticles", () => ({
-  useLatestArticles: () => mockArticles,
-  ARTICLES_QUERY_KEY: ["articles"],
-}));
-
-// イベント（issue #411）はクエリ結果をテストごとに差し替える。
-let mockEvents: {
-  data?:
-    | {
-        items: {
-          slug: string;
-          title: string;
-          coverImageUrl: string | null;
-          location: string | null;
-          startsAt: string;
-          endsAt: string;
-          participating: boolean;
-        }[];
-      }
-    | undefined;
-};
-jest.mock("@/features/events/useEvents", () => ({
-  useEvents: () => mockEvents,
-  EVENTS_QUERY_KEY: ["events"],
-}));
-
-// 総選挙（issue #438）はクエリ結果をテストごとに差し替える。
-let mockElections: {
-  data?:
-    | {
-        items: {
-          slug: string;
-          title: string;
-          coverImageUrl: string | null;
-          startsAt: string;
-          endsAt: string;
-          voted: boolean;
-        }[];
-      }
-    | undefined;
-};
-jest.mock("@/features/elections/useElections", () => ({
-  useElections: () => mockElections,
-  ELECTIONS_QUERY_KEY: ["elections"],
-}));
-
 // 今期（JST）の seasonName。テスト実行日に依らずレールの今期判定に合わせる。
 const { year, key } = currentSeason();
 const CURRENT_SEASON = `${year}-${key}`;
@@ -225,24 +166,6 @@ beforeEach(async () => {
     refetch: jest.fn(),
   };
   mockFeed = loadedFeed;
-  mockArticles = { data: undefined };
-  mockEvents = { data: undefined };
-  mockElections = { data: undefined };
-});
-
-// 総選挙・イベント・特集記事は既定で隠れている（#750）。レールの表示を
-// 確かめるテストだけ有効にし、afterEach で既定に戻す。
-const CONTENT_FLAGS = ["elections", "events", "articles"] as const;
-function enableContentFlags() {
-  for (const flag of CONTENT_FLAGS) {
-    Object.defineProperty(featureFlags, flag, { value: true });
-  }
-}
-
-afterEach(() => {
-  for (const flag of CONTENT_FLAGS) {
-    Object.defineProperty(featureFlags, flag, { value: false });
-  }
 });
 
 describe("HomeScreen", () => {
@@ -419,146 +342,13 @@ describe("HomeScreen", () => {
     expect(mockPush).toHaveBeenCalledWith("/(tabs)/library?section=history");
   });
 
-  it("フラグ無効（既定）では公開中のものがあっても総選挙・イベント・特集枠を出さない（#750）", async () => {
-    mockArticles = {
-      data: {
-        items: [
-          {
-            slug: "autumn-2026",
-            title: "秋の特集",
-            coverImageUrl: null,
-            publishedAt: "2026-11-01T00:00:00Z",
-          },
-        ],
-      },
-    };
-    mockEvents = {
-      data: {
-        items: [
-          {
-            slug: "comiket-107",
-            title: "コミックマーケット107",
-            coverImageUrl: null,
-            location: "東京ビッグサイト",
-            startsAt: "2026-12-20T10:00:00+09:00",
-            endsAt: "2026-12-21T16:00:00+09:00",
-            participating: false,
-          },
-        ],
-      },
-    };
-    mockElections = {
-      data: {
-        items: [
-          {
-            slug: "megane-2026",
-            title: "みんなが推す眼鏡キャラ総選挙",
-            coverImageUrl: null,
-            startsAt: "2026-11-10T10:00:00+09:00",
-            endsAt: "2026-11-20T18:00:00+09:00",
-            voted: false,
-          },
-        ],
-      },
-    };
-    loggedInUser();
-    await render(<HomeScreen />);
-    expect(screen.queryByTestId("article-rail")).toBeNull();
-    expect(screen.queryByTestId("event-rail")).toBeNull();
-    expect(screen.queryByTestId("election-rail")).toBeNull();
-  });
-
-  it("公開中の記事がないとき特集枠は出さない", async () => {
-    enableContentFlags();
-    loggedInUser();
-    await render(<HomeScreen />);
-    expect(screen.queryByTestId("article-rail")).toBeNull();
-  });
-
-  it("公開中の記事を特集枠に出し、タップで記事詳細へ遷移する", async () => {
-    enableContentFlags();
-    mockArticles = {
-      data: {
-        items: [
-          {
-            slug: "autumn-2026",
-            title: "秋の特集",
-            coverImageUrl: null,
-            publishedAt: "2026-11-01T00:00:00Z",
-          },
-        ],
-      },
-    };
-    loggedInUser();
-    await render(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("article-card-autumn-2026"));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: "/article/[slug]",
-      params: { slug: "autumn-2026" },
-    });
-  });
-
-  it("公開中のイベントをイベント枠に出し、タップでイベント詳細へ遷移する", async () => {
-    enableContentFlags();
-    mockEvents = {
-      data: {
-        items: [
-          {
-            slug: "comiket-107",
-            title: "コミックマーケット107",
-            coverImageUrl: null,
-            location: "東京ビッグサイト",
-            startsAt: "2026-12-20T10:00:00+09:00",
-            endsAt: "2026-12-21T16:00:00+09:00",
-            participating: false,
-          },
-        ],
-      },
-    };
-    loggedInUser();
-    await render(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("event-card-comiket-107"));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: "/event/[slug]",
-      params: { slug: "comiket-107" },
-    });
-  });
-
-  it("公開中の総選挙を総選挙枠に出し、タップで総選挙詳細へ遷移する", async () => {
-    enableContentFlags();
-    mockElections = {
-      data: {
-        items: [
-          {
-            slug: "megane-2026",
-            title: "みんなが推す眼鏡キャラ総選挙",
-            coverImageUrl: null,
-            startsAt: "2026-11-10T10:00:00+09:00",
-            endsAt: "2026-11-20T18:00:00+09:00",
-            voted: false,
-          },
-        ],
-      },
-    };
-    loggedInUser();
-    await render(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("election-card-megane-2026"));
-    expect(mockPush).toHaveBeenCalledWith({
-      pathname: "/election/[slug]",
-      params: { slug: "megane-2026" },
-    });
-  });
-
-  it("ホームへ戻ると特集記事一覧も再取得する", async () => {
+  it("ホームへ戻ると活動フィードを再取得する", async () => {
     loggedInUser();
     const { rerender } = await render(<HomeScreen />);
     // 初回フォーカスでは無効化しない（初回取得と重複するため）
     expect(mockInvalidateQueries).not.toHaveBeenCalled();
     // useFocusEffect のモックは再描画をフォーカス復帰として扱える
     await rerender(<HomeScreen />);
-    expect(mockInvalidateQueries).toHaveBeenCalledWith({
-      queryKey: ["articles"],
-    });
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
       queryKey: ["activity-feed"],
     });
