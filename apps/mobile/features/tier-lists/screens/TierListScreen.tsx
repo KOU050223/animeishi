@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useReducer, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Text,
@@ -33,19 +33,20 @@ import {
 import { TierListMetaFields } from "@/features/tier-lists/components/TierListMetaFields";
 import { useTierListStyles } from "@/features/tier-lists/components/tierListStyles";
 import { useThemeColors } from "@/lib/theme";
+import { mergeBoardItems, toSaveItems } from "@/features/tier-lists/board";
 import {
-  assignItem,
-  mergeBoardItems,
-  parseTiersJson,
-  toAssignment,
-  toSaveItems,
-} from "@/features/tier-lists/board";
+  boardEditorReducer,
+  editorBoardFromSaved,
+  emptyEditorBoard,
+  initialBoardEditorState,
+  isBoardDirty,
+  type BoardEditorAction,
+  type EditorBoard,
+} from "@/features/tier-lists/boardEditor";
 import {
-  DEFAULT_TIERS,
   defaultCharacterTierListTitle,
   defaultTierListTitle,
 } from "@/features/tier-lists/defaults";
-import { renameTier } from "@/features/tier-lists/label";
 import {
   buildTierListShareUrl,
   captureTierListImageFile,
@@ -59,11 +60,7 @@ import {
   shareTierListViaUrl,
   withRenderedTierSnapshot,
 } from "@/features/tier-lists/share/flow";
-import type {
-  TierAssignment,
-  TierItem,
-  TierRow,
-} from "@/features/tier-lists/types";
+import type { TierItem } from "@/features/tier-lists/types";
 import type { TierListKind } from "@/features/tier-lists/useMergedTierLists";
 import type { TierListScope } from "@/lib/queries/tierLists";
 import { useSeasonWorks } from "@/features/tier-lists/useSeasonWorks";
@@ -205,26 +202,21 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
 
   // --- 盤面の状態 ---
 
-  const [tiers, setTiers] = useState<TierRow[]>(DEFAULT_TIERS);
-  const [assignment, setAssignment] = useState<TierAssignment>(new Map());
-  // ＋ボタンの検索シートから手動追加した作品（issue #168）。
-  // シーズン候補に載らない作品を未分類トレイへ並べるための追加枠。
-  // 未配置のままでは保存対象にならずリロードで消えるので、シーズン切替時に
-  // まとめてクリアする。
-  const [manualWorks, setManualWorks] = useState<TierItem[]>([]);
-  const [title, setTitle] = useState(() =>
+  const defaultTitle =
     kind === "season"
       ? defaultTierListTitle(season)
       : kind === "character"
         ? defaultCharacterTierListTitle(workTitle)
-        : "",
+        : "";
+  const [editor, dispatch] = useReducer(
+    boardEditorReducer,
+    defaultTitle,
+    (title) => initialBoardEditorState(emptyEditorBoard(title)),
   );
-  // 表の説明文と、ひろばの公開一覧に載せるか（issue #476）。
-  // 共有 URL（share_token）とは独立した設定。
-  const [description, setDescription] = useState("");
-  const [isPublic, setIsPublic] = useState(false);
+  const { title, description, isPublic, tiers, assignment, addedItems } =
+    editor.draft;
   // 未保存の変更があるか。保存ボタンの活性と「保存済み」表示の出し分けに使う。
-  const [isDirty, setIsDirty] = useState(false);
+  const isDirty = isBoardDirty(editor);
   const [isSharing, setIsSharing] = useState(false);
   // 画像エクスポート用。共有時だけ画面外にスナップショットを描画し、
   // キャプチャ後に null で取り除く。
@@ -236,90 +228,43 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
   // 終えた合図を受け取る。resolve はレンダー内の onReady から呼ぶので
   // ref 経由で promise に逃がす。
   const snapshotReadyRef = useRef<(() => void) | null>(null);
-  // 保存データの組み立て元。保存は確認ダイアログや共有フローを挟むため、
-  // ボタンを押した時点ではなく承認・実行の時点の盤面を送れるよう
-  // 最新値を ref に逃がす（確認表示中の編集が古い配置で上書きされない）。
-  const saveSourceRef = useRef({
-    scope,
-    listId,
-    saved,
-    title,
-    description,
-    isPublic,
-    tiers,
-    assignment,
-  });
-  useEffect(() => {
-    saveSourceRef.current = {
-      scope,
-      listId,
-      saved,
-      title,
-      description,
-      isPublic,
-      tiers,
-      assignment,
-    };
-  });
 
-  // --- 保存済みデータの hydrate ---
-  // effect での同期 setState を避けるためレンダー中に調整する。
-  // 編集中（isDirty）は上書きしない。保存後のキャッシュ更新や
-  // バックグラウンド refetch で saved が変わっても、未保存の並べ替えを
-  // 消さないため。スコープ自体が変わったときは常に反映する。
+  // --- サーバーの版を reducer に取り込む ---
+  // effect での同期 dispatch を避けるためレンダー中に調整する。
   // scope はレンダーごとに新しいオブジェクトになるため、参照ではなく
   // シリアライズした値で変化を判定する。
   const scopeKey = scope === null ? null : JSON.stringify(scope);
-  const [hydrated, setHydrated] = useState<{
-    scopeKey: string | null;
-    saved: typeof saved;
-  } | null>(null);
-  if (
-    !isSavedLoading &&
-    (hydrated?.scopeKey !== scopeKey || (!isDirty && hydrated.saved !== saved))
+  if (isSavedLoading) {
+    if (editor.status !== "loading") dispatch({ type: "serverLoading" });
+  } else if (
+    editor.scopeKey !== scopeKey ||
+    editor.source !== saved ||
+    editor.status !== (isSavedError ? "error" : "ready")
   ) {
-    setHydrated({ scopeKey, saved });
-    if (saved) {
-      setTiers(parseTiersJson(saved.tiersJson) ?? DEFAULT_TIERS);
-      setAssignment(
-        toAssignment(
-          saved.items.map((i) => ({
-            itemId: i.kind === "work" ? i.annictWorkId : i.annictCharacterId,
-            tierKey: i.tierKey,
-          })),
-        ),
-      );
-      setTitle(saved.title);
-      setDescription(saved.description ?? "");
-      setIsPublic(saved.isPublic);
-    } else {
-      setTiers(DEFAULT_TIERS);
-      setAssignment(new Map());
-      setTitle(
-        kind === "season"
-          ? defaultTierListTitle(season)
-          : kind === "character"
-            ? defaultCharacterTierListTitle(workTitle)
-            : "",
-      );
-      setDescription("");
-      setIsPublic(false);
-    }
-    setIsDirty(false);
+    dispatch({
+      type: "serverLoaded",
+      scopeKey,
+      source: saved,
+      board: editorBoardFromSaved(saved, defaultTitle),
+      failed: isSavedError,
+    });
   }
 
   // character: 作品タイトルが遅れて届いた場合、既定タイトルだけを差し替える
   // （保存済みタイトルやユーザーが付けた名前は上書きしない）。
-  const [titleSyncKey, setTitleSyncKey] = useState({ workTitle, saved });
-  if (titleSyncKey.workTitle !== workTitle || titleSyncKey.saved !== saved) {
-    setTitleSyncKey({ workTitle, saved });
-    if (kind === "character" && workTitle && !saved) {
-      setTitle((prev) =>
-        prev === defaultCharacterTierListTitle(null)
-          ? defaultCharacterTierListTitle(workTitle)
-          : prev,
-      );
-    }
+  const unresolvedTitle = defaultCharacterTierListTitle(null);
+  if (
+    kind === "character" &&
+    workTitle &&
+    !saved &&
+    (editor.base.title === unresolvedTitle ||
+      editor.draft.title === unresolvedTitle)
+  ) {
+    dispatch({
+      type: "replaceDefaultTitle",
+      from: unresolvedTitle,
+      to: defaultTitle,
+    });
   }
 
   // --- 盤面に並べるアイテム集合 ---
@@ -345,78 +290,53 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
   const boardItems = useMemo<TierItem[]>(() => {
     if (kind === "character") return workCharacters.characters;
     if (kind === "custom")
-      return mergeBoardItems(savedBoardItems, lookupWorks, manualWorks);
-    return mergeBoardItems(seasonWorks.works, savedBoardItems, manualWorks);
+      return mergeBoardItems(savedBoardItems, lookupWorks, addedItems);
+    return mergeBoardItems(seasonWorks.works, savedBoardItems, addedItems);
   }, [
     kind,
     workCharacters.characters,
     savedBoardItems,
     lookupWorks,
-    manualWorks,
+    addedItems,
     seasonWorks.works,
   ]);
 
   // --- 編集ハンドラ ---
+  // 読み込み中・取得失敗の間の編集は reducer が捨てる。
+  // 共有・保存は「盤面を保存 → 応答を反映」を直列で行うため、その最中の
+  // 編集はここでまとめて止める（保存する盤面と画面の盤面をずらさない）。
+  const isBusy = isSharing || save.isPending;
+  const edit = (action: BoardEditorAction) => {
+    if (!isBusy) dispatch(action);
+  };
 
   // TierBoard 内のドラッグ系コールバックの依存に入るため参照を固定する。
   const handleAssign = useCallback(
     (itemId: number, tierKey: string | null, beforeItemId?: number) => {
-      // 共有・保存は「盤面を保存 → 応答を反映」を直列で行う。
-      // その最中に編集が入ると、保存応答後の isDirty 解除や saved の再反映で
-      // 処理中に行った編集が消えるため、リクエスト中のドロップは受け付けない。
-      if (isSharing || save.isPending) return;
-      setAssignment((prev) => assignItem(prev, itemId, tierKey, beforeItemId));
-      setIsDirty(true);
+      if (!isBusy) dispatch({ type: "assign", itemId, tierKey, beforeItemId });
     },
-    [isSharing, save.isPending],
+    [isBusy],
   );
 
   // 検索シートから選ばれた作品を未分類トレイへ追加する（season / custom）。
   // 追加だけでは保存 items に載らないため、配置までが一連の編集になる。
   const handleAddWork = (work: TierItem) => {
-    if (isSharing || save.isPending) return;
+    if (isBusy) return;
     // 既に盤面にある作品（シーズン候補・保存済み・追加済み）は無視する。
     if (boardItems.some((w) => w.id === work.id)) return;
     // 作品の追加（issue #214）。重複・共有中の早期 return より後で送る。
     trackEvent("tier_work_add");
-    setManualWorks((prev) => [...prev, work]);
-    setIsDirty(true);
+    dispatch({ type: "addItem", item: work });
   };
 
-  const handleChangeTitle = (next: string) => {
-    // 読み込み中・取得失敗時の編集は受け付けない（handleChangeDescription と
-    // 同じく、isDirty が立つと hydrate が止まり空の盤面を保存できてしまう）。
-    if (isSharing || save.isPending || isSavedLoading || isSavedError) return;
-    setTitle(next);
-    setIsDirty(true);
-  };
-
-  const handleChangeDescription = (next: string) => {
-    // ドロップと同じく、共有・保存中の編集は受け付けない。
-    // 読み込み中・取得失敗時も不可（isDirty が立つと hydrate が走らず、
-    // 空の盤面のまま既存配置を上書き保存できてしまうため）。
-    if (isSharing || save.isPending || isSavedLoading || isSavedError) return;
-    setDescription(next);
-    setIsDirty(true);
-  };
-
-  const handleChangeIsPublic = (next: boolean) => {
-    if (isSharing || save.isPending || isSavedLoading || isSavedError) return;
-    setIsPublic(next);
-    setIsDirty(true);
-  };
-
-  const handleRenameTier = (tierKey: string, label: string) => {
-    // ドロップと同じく、共有・保存中の編集は受け付けない。
-    // ここで tiers を変えると保存応答の反映で消えるため。
-    if (isSharing || save.isPending) return;
-    // trim 後に名前が変わっていない（or 存在しない key）なら差分なし。
-    // renameTier が同じ配列を返すので、その場合は未保存扱いにしない。
-    const next = renameTier(tiers, tierKey, label);
-    if (next === tiers) return;
-    setTiers(next);
-    setIsDirty(true);
-  };
+  const handleChangeTitle = (next: string) =>
+    edit({ type: "setTitle", title: next });
+  const handleChangeDescription = (next: string) =>
+    edit({ type: "setDescription", description: next });
+  const handleChangeIsPublic = (next: boolean) =>
+    edit({ type: "setIsPublic", isPublic: next });
+  const handleRenameTier = (tierKey: string, label: string) =>
+    edit({ type: "renameTier", tierKey, label });
 
   const handleBack = () => {
     const goBack = () => {
@@ -471,10 +391,9 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
       return;
     }
     confirmIfDirty(() => {
+      // 手動追加を含む盤面は、切替先の読み込みで丸ごと差し替わる。
       setYear(nextYear);
       setSeasonKey(nextSeasonKey);
-      // 手動追加はシーズン単位の編集なので、切替先へ持ち越さない。
-      setManualWorks([]);
     });
   };
 
@@ -487,19 +406,16 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
   // 前スコープの表へ PUT してしまう。season / character の既存表は
   // スコープクエリの saved だけが正しい id の出どころで、listId を
   // 使うのは POST で id が確定する custom だけに限る。
-  const buildSaveInput = (cur: typeof saveSourceRef.current) => ({
-    id:
-      cur.saved?.id ??
-      (kind === "custom" ? cur.listId : undefined) ??
-      undefined,
+  const buildSaveInput = (board: EditorBoard) => ({
+    id: saved?.id ?? (kind === "custom" ? listId : undefined) ?? undefined,
     kind,
     season: kind === "season" ? season : undefined,
     annictWorkId: kind === "character" ? workIdParam : undefined,
-    title: cur.title,
-    description: cur.description,
-    isPublic: cur.isPublic,
-    tiers: cur.tiers,
-    items: toSaveItems(cur.assignment, cur.tiers).map((i) =>
+    title: board.title,
+    description: board.description,
+    isPublic: board.isPublic,
+    tiers: board.tiers,
+    items: toSaveItems(board.assignment, board.tiers).map((i) =>
       kind === "character"
         ? { annictCharacterId: i.itemId, tierKey: i.tierKey }
         : { annictWorkId: i.itemId, tierKey: i.tierKey },
@@ -518,30 +434,37 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
     savedMissing ||
     (kind === "custom" && title.trim().length === 0);
 
+  // 保存応答の id でスコープを確定させる（custom の新規作成は POST で
+  // id が決まる）。送った盤面が新しい base になる。
+  const applySaved = (sent: EditorBoard, data: { id: number }) => {
+    if (data.id !== listId) setListId(data.id);
+    dispatch({
+      type: "saveSucceeded",
+      scopeKey,
+      savedScopeKey:
+        kind === "custom"
+          ? JSON.stringify({ kind: "custom", id: data.id })
+          : scopeKey,
+      sent,
+    });
+  };
+
   const handleSave = () => {
     // ボタン無効化とは別に中側でも弾く（読み込み完了を待たずに
     // 空の盤面で全置換されるのを防ぐ）。
     if (saveDisabled) return;
-    // 承認コールバックはダイアログを開いた時点ではなく承認時点の盤面で
-    // 保存する（確認の表示中に配置を変えても古い配置で上書きされない）。
+    const sent = editor.draft;
     const doSave = () => {
-      const cur = saveSourceRef.current;
-      save.mutate(buildSaveInput(cur), {
+      save.mutate(buildSaveInput(sent), {
         onSuccess: (data) => {
           haptics.success();
-          if (data.id !== listId) setListId(data.id);
-          setIsDirty(false);
-          // 保存対象外だった未配置の追加分は盤面からも取り除く。
-          // 残しておくと「保存済み」表示と矛盾し、再表示で消える。
-          setManualWorks((prev) =>
-            prev.filter((w) => cur.assignment.has(w.id)),
-          );
+          applySaved(sent, data);
         },
       });
     };
     // ＋で追加したがどの tier にも配置していない作品は保存対象にならず、
     // 画面を離れると消える。「保存したのに消えた」を防ぐため一度だけ確認する。
-    const hasUnassignedAdded = [...manualWorks, ...lookupWorks].some(
+    const hasUnassignedAdded = [...addedItems, ...lookupWorks].some(
       (w) => !assignment.has(w.id),
     );
     if (hasUnassignedAdded) {
@@ -559,14 +482,9 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
   // 共有は「見えている盤面そのもの」を渡したいので、未保存変更があっても
   // 確認ダイアログではなく先に保存してから共有フローへ進む。
   const saveTierListData = async () => {
-    // 共有フローは isSharing で編集を止めるが、開始直前までの編集も
-    // 反映できるよう実行時点の最新値から組み立てる。
-    const cur = saveSourceRef.current;
-    const savedData = await save.mutateAsync(buildSaveInput(cur));
-    if (savedData.id !== listId) setListId(savedData.id);
-    setIsDirty(false);
-    // 保存ボタンと同じく、保存に載らなかった未配置の追加分は盤面から外す。
-    setManualWorks((prev) => prev.filter((w) => cur.assignment.has(w.id)));
+    const sent = editor.draft;
+    const savedData = await save.mutateAsync(buildSaveInput(sent));
+    applySaved(sent, savedData);
     return savedData;
   };
 
