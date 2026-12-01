@@ -10,8 +10,9 @@
 import type { GestureResponderEvent } from "react-native";
 import type { TierItem } from "../../types";
 
-/** カードの内側の View にスプレッドするタップ検出用の props。 */
-export type CardTapViewProps = {
+// カードの内側の View にスプレッドするタップ検出用の props。
+// 外部から名前で参照する必要はないため export しない（knip）。
+type CardTapViewProps = {
   onTouchStart?: (event: GestureResponderEvent) => void;
   onTouchEnd?: (event: GestureResponderEvent) => void;
   onTouchCancel?: (event: GestureResponderEvent) => void;
