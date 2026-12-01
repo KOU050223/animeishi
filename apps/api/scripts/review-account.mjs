@@ -370,7 +370,7 @@ async function makeFriends(reviewApi, friendApi, reviewUserId, friendUserId) {
 // users.public_list_exclusion に書く（issue #580）。Clerk の
 // demoAccount メタデータと同じ「デモ用アカウント」の印だが、一覧の
 // 絞り込みは D1 側のカラムを見るためここで同期する。運営操作を受ける
-// API は無いため、publish-article.mjs と同じく wrangler d1 execute で書く。
+// API は無いため、wrangler d1 execute で書く。
 // 対象の D1 は API の向き先（API_URL）から推測する。
 function d1Target(apiUrl) {
   const host = new URL(apiUrl).hostname;
@@ -407,7 +407,7 @@ function parseD1Json(stdout) {
 // 更新・検証とも結果が返る --command で実行する。
 function d1Execute(apiDir, dbName, args, sql) {
   // wrangler は apps/api にだけ入っているため、どこから呼んでも
-  // apps/api で実行する（publish-article.mjs と同じ考え方）。
+  // apps/api で実行する。
   const result = spawnSync(
     "pnpm",
     ["wrangler", "d1", "execute", dbName, ...args, "--command", sql, "--json"],

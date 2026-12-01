@@ -13,7 +13,6 @@ import {
   FRIEND_REQUESTS_QUERY_KEY,
 } from "@/features/friends/useFriends";
 import { COMMON_POINTS_QUERY_KEY } from "@/features/users/useCommonPoints";
-import { EVENT_PARTICIPANTS_QUERY_KEY } from "@/features/events/useEvents";
 import { PUBLIC_WORK_LISTS_KEY } from "@/features/work-lists/useWorkLists";
 import { PUBLIC_TIER_LISTS_KEY } from "@/features/tier-lists/usePublicTierLists";
 import { PUBLIC_USERS_KEY } from "@/features/users/usePublicUsers";
@@ -111,11 +110,6 @@ export function useBlockUser() {
       // 公開 tier 表・公開名刺も同じ可視条件（issue #418）。
       void queryClient.invalidateQueries({ queryKey: PUBLIC_TIER_LISTS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_USERS_KEY });
-      // イベントの参加者一覧・「参加しているフレンド」欄からも除く
-      // （issue #440）。
-      void queryClient.invalidateQueries({
-        queryKey: EVENT_PARTICIPANTS_QUERY_KEY,
-      });
       // お礼もブロックで消える（issue #694）。
       void queryClient.invalidateQueries({
         queryKey: FRIEND_THANKS_QUERY_KEY,
@@ -152,9 +146,6 @@ export function useUnblockUser() {
       void queryClient.invalidateQueries({ queryKey: PUBLIC_WORK_LISTS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_TIER_LISTS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_USERS_KEY });
-      void queryClient.invalidateQueries({
-        queryKey: EVENT_PARTICIPANTS_QUERY_KEY,
-      });
     },
   });
 }

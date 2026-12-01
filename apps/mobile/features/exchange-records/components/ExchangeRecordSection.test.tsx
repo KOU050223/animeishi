@@ -20,7 +20,6 @@ function makeRecord(overrides: Record<string, unknown>) {
     source: "qr" as const,
     metAt: "2026-11-20T12:00:00.000Z",
     placeName: null,
-    eventSlug: null,
     eventName: null,
     cardSnapshotUrl: null,
     createdAt: "2026-11-20T12:00:00.000Z",
@@ -58,7 +57,6 @@ jest.mock("@/features/exchange-records/components/ExchangeRecordSheet", () => {
       visible: boolean;
       onSubmit: (update: {
         placeName: string | null;
-        eventSlug: string | null;
         eventName: string | null;
       }) => void;
     }) =>
@@ -68,7 +66,6 @@ jest.mock("@/features/exchange-records/components/ExchangeRecordSheet", () => {
             onPress: () =>
               onSubmit({
                 placeName: "渋谷のカフェ",
-                eventSlug: null,
                 eventName: null,
               }),
           })
@@ -142,7 +139,6 @@ describe("ExchangeRecordSection（issue #661 / #662）", () => {
         friendId: FRIEND_ID,
         record: {
           placeName: "渋谷のカフェ",
-          eventSlug: null,
           eventName: null,
         },
       },

@@ -18,13 +18,7 @@ import { FriendStoryRail } from "@/features/feed/components/FriendStoryRail";
 import { CurrentSeasonWatchingRail } from "@/features/watch-history/components/CurrentSeasonWatchingRail";
 import { MeishiCompletionCard } from "@/features/meishi/components/MeishiCompletionCard";
 import { ActivityFeedSection } from "@/features/feed/components/ActivityFeedSection";
-import { ArticleRail } from "@/features/articles/components/ArticleRail";
-import { ElectionRail } from "@/features/elections/components/ElectionRail";
-import { EventRail } from "@/features/events/components/EventRail";
 import { ACTIVITY_FEED_QUERY_KEY } from "@/features/feed/useActivityFeed";
-import { ARTICLES_QUERY_KEY } from "@/features/articles/useArticles";
-import { ELECTIONS_QUERY_KEY } from "@/features/elections/useElections";
-import { EVENTS_QUERY_KEY } from "@/features/events/useEvents";
 import { FRIEND_WATCH_STORIES_QUERY_KEY } from "@/features/feed/useFriendWatchStories";
 import { WATCH_HISTORY_QUERY_KEY } from "@/features/watch-history/useWatchHistory";
 import { ANIME_LIST_QUERY_KEY } from "@/features/works/useAnimeList";
@@ -51,8 +45,7 @@ export function HomeScreen() {
   const router = useRouter();
 
   // タブ切替では画面のマウントが維持され stale のまま残る。活動フィードは
-  // staleTime（5 分）内だと再取得されず、特集記事もタブ復帰では再取得の
-  // 契機が無いため、ホーム復帰のタイミングでだけ無効化する。
+  // staleTime（5 分）内だと再取得されないため、ホーム復帰のタイミングでだけ無効化する。
   // 初回フォーカスは初回取得と重複するので飛ばす（FriendStoryRail 等と同じ仕組み）。
   const hasFocused = useRef(false);
   // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
@@ -61,15 +54,6 @@ export function HomeScreen() {
       if (hasFocused.current) {
         void queryClient.invalidateQueries({
           queryKey: ACTIVITY_FEED_QUERY_KEY,
-        });
-        void queryClient.invalidateQueries({
-          queryKey: ARTICLES_QUERY_KEY,
-        });
-        void queryClient.invalidateQueries({
-          queryKey: EVENTS_QUERY_KEY,
-        });
-        void queryClient.invalidateQueries({
-          queryKey: ELECTIONS_QUERY_KEY,
         });
       }
       hasFocused.current = true;
@@ -85,9 +69,6 @@ export function HomeScreen() {
       queryClient.invalidateQueries({
         queryKey: FRIEND_WATCH_STORIES_QUERY_KEY,
       }),
-      queryClient.invalidateQueries({ queryKey: ARTICLES_QUERY_KEY }),
-      queryClient.invalidateQueries({ queryKey: EVENTS_QUERY_KEY }),
-      queryClient.invalidateQueries({ queryKey: ELECTIONS_QUERY_KEY }),
     ]);
   }
 
@@ -114,15 +95,6 @@ export function HomeScreen() {
           <View>
             <FriendStoryRail />
             <CurrentSeasonWatchingRail />
-            {/* 総選挙枠（issue #438）。投票期限のある参加型企画のため、 */}
-            {/* 目に留めてもらいやすいレール群の先頭に置く */}
-            {featureFlags.elections && <ElectionRail />}
-            {/* イベント枠（issue #411）。参加表明したいイベントを会期前に */}
-            {/* 目に留める位置のため、フィード上部のレール群に置く */}
-            {featureFlags.events && <EventRail />}
-            {/* 特集記事（issue #437）。フィードの下に置くと、フレンドの動きが */}
-            {/* 多いときに辿り着けないため、イベントの下に置く */}
-            {featureFlags.articles && <ArticleRail />}
             <MeishiCompletionCard />
 
             {featureFlags.debugPanel && (

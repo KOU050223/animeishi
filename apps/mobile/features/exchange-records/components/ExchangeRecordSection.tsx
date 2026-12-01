@@ -215,7 +215,6 @@ export function ExchangeRecordSection({ uid }: { uid: string }) {
         <ExchangeRecordSheet
           visible
           initialPlaceName={editing.placeName}
-          initialEventSlug={editing.eventSlug}
           initialEventName={editing.eventName}
           saving={update.isPending}
           onClose={() => setEditing(null)}
@@ -226,7 +225,6 @@ export function ExchangeRecordSection({ uid }: { uid: string }) {
         <ExchangeRecordSheet
           visible
           initialPlaceName={null}
-          initialEventSlug={null}
           initialEventName={null}
           saving={create.isPending}
           onClose={() => setAdding(false)}

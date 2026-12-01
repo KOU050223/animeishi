@@ -415,24 +415,19 @@ describe("プリレンダ HTML と SPA フォールバック", () => {
     },
   );
 
-  it.each([
-    "/",
-    "/sign-in",
-    "/article",
-    "/article/example",
-    "/event",
-    "/event/example",
-    "/election",
-  ])("%s の HTML に noindex を付ける", async (path) => {
-    const env = makeEnv({ assetsResponse: () => shellResponse() });
-    const res = await worker.fetch(
-      req(`https://animeishi.uomi.dev${path}`, {
-        headers: { cookie: "__session=token" },
-      }),
-      env,
-    );
-    expect(await res.text()).toContain('name="robots" content="noindex"');
-  });
+  it.each(["/", "/sign-in", "/anime-list", "/blocked-users"])(
+    "%s の HTML に noindex を付ける",
+    async (path) => {
+      const env = makeEnv({ assetsResponse: () => shellResponse() });
+      const res = await worker.fetch(
+        req(`https://animeishi.uomi.dev${path}`, {
+          headers: { cookie: "__session=token" },
+        }),
+        env,
+      );
+      expect(await res.text()).toContain('name="robots" content="noindex"');
+    },
+  );
 
   it("HTML 以外のアセットは書き換えない", async () => {
     const env = makeEnv({
@@ -456,12 +451,9 @@ describe("wrangler.toml の run_worker_first", () => {
     "utf8",
   );
 
-  it.each(["/article", "/event", "/election"])(
-    "一覧パス %s が Worker 経由になる",
-    (path) => {
-      expect(wranglerToml).toContain(`"${path}"`);
-    },
-  );
+  it.each(["/meishi"])("一覧パス %s が Worker 経由になる", (path) => {
+    expect(wranglerToml).toContain(`"${path}"`);
+  });
 
   // Workers の _headers では CSP の許可先（Clerk・Sentry）を環境ごとに
   // 組み立てられないため、公開ページも Worker を通す（issue #714）。

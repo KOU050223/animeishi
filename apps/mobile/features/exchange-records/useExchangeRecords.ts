@@ -12,7 +12,6 @@ export type { ExchangeRecordItem } from "@/lib/queries/exchangeRecords";
 
 export type ExchangeRecordUpdate = {
   placeName: string | null;
-  eventSlug: string | null;
   eventName: string | null;
 };
 

@@ -1,5 +1,4 @@
 import { integer, sqliteTable, text, index } from "drizzle-orm/sqlite-core";
-import { events } from "@/features/events/schema.db";
 import { users } from "@/features/users/schema.db";
 
 // ---- exchange_records (交換記録。issue #661、#662 の土台) ----
@@ -30,13 +29,7 @@ export const exchangeRecords = sqliteTable(
     metAt: integer("met_at", { mode: "timestamp" }).notNull(),
     // 地名・施設名のテキスト（端末で座標を地名化したもの。座標自体は保存しない）。
     placeName: text("place_name"),
-    // 紐付けた登録イベント。自由入力の場合は NULL。イベントが削除されたら
-    // SET NULL になるが event_name は残るため履歴は読める。
-    eventSlug: text("event_slug").references(() => events.slug, {
-      onDelete: "set null",
-    }),
-    // イベントの表示名。登録イベントを選んだ場合は投入時の title を写し、
-    // 自由入力の場合は入力文字列をそのまま持つ。
+    // イベントの表示名（自由入力の文字列）。
     eventName: text("event_name"),
     // 交換当時の相手の名刺コピーの R2 キー（issue #662）。公開配信される
     // meishi-assets/ とは別の exchange-card-snapshots/{ownerId}/ 配下に

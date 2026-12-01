@@ -9,8 +9,7 @@ import { EXCHANGE_RECORD_SOURCES } from "@/db/schema";
 // 交換記録（issue #661）の 1 件。本人の名刺帳にだけ残る私的な履歴で、
 // owner フィールドは常に認証ユーザー自身のためレスポンスには含めない。
 // metAt が「会った日時」、placeName は地名・施設名のテキスト（座標は
-// 保存しない）、eventSlug / eventName は紐付けた登録イベントまたは
-// 自由入力名（登録イベントを選んだ場合も当時の表示名を eventName に写す）。
+// 保存しない）、eventName は自由入力のイベント名。
 // cardSnapshotUrl は交換当時の名刺コピー（issue #662）の配信 URL で、
 // 本人認証付きのエンドポイントだけが返す（未コピーなら null）。
 const exchangeRecordSchema = z.object({
@@ -21,7 +20,6 @@ const exchangeRecordSchema = z.object({
   source: z.enum(EXCHANGE_RECORD_SOURCES).nullable(),
   metAt: z.string(),
   placeName: z.string().nullable(),
-  eventSlug: z.string().nullable(),
   eventName: z.string().nullable(),
   cardSnapshotUrl: z.string().nullable(),
   createdAt: z.string(),
@@ -40,15 +38,11 @@ const snapshotRecordIdParamSchema = z.object({
 
 // PUT /me/exchange-records/{recordId} のボディ。編集できるのは
 // 場所・イベントだけ（会った日時・経路は書き換えない）。
-// eventSlug を指定すると登録イベントに紐付け、表示名は API が
-// events.title から写す。eventSlug を null にすると自由入力の
-// eventName が使われる。両方 null でイベント紐付けを外す。
 const exchangeRecordUpdateSchema = z.object({
   placeName: z
     .string()
     .max(100, "Location must be 100 characters or less")
     .nullable(),
-  eventSlug: z.string().min(1).nullable(),
   eventName: z
     .string()
     .max(100, "Event name must be 100 characters or less")
@@ -62,9 +56,6 @@ const jsonError = (description: string) => ({
 
 // POST /me/exchange-records のボディ（issue #662 の手動「会った」）。
 // 自分だけの記録で、相手への通知・相手側の履歴への記録は行わない。
-// eventSlug を指定すると登録イベントに紐付け、表示名は API が
-// events.title から写す。eventSlug を null にすると自由入力の
-// eventName が使われる。
 const exchangeRecordCreateSchema = z.object({
   friendId: z.string().min(1),
   placeName: z
@@ -72,7 +63,6 @@ const exchangeRecordCreateSchema = z.object({
     .max(100, "Location must be 100 characters or less")
     .nullable()
     .default(null),
-  eventSlug: z.string().min(1).nullable().default(null),
   eventName: z
     .string()
     .max(100, "Event name must be 100 characters or less")
@@ -106,7 +96,7 @@ export const createExchangeRecordRoute = createRoute({
       },
       description: "作成した交換記録",
     },
-    400: jsonError("入力エラー / 存在しないイベント slug"),
+    400: jsonError("入力エラー"),
     401: jsonError("未認証"),
     404: jsonError("フレンドではない"),
   },
@@ -147,7 +137,7 @@ export const updateExchangeRecordRoute = createRoute({
       content: { "application/json": { schema: exchangeRecordSchema } },
       description: "更新した交換記録",
     },
-    400: jsonError("入力エラー / 存在しないイベント slug"),
+    400: jsonError("入力エラー"),
     401: jsonError("未認証"),
     404: jsonError("記録が存在しない（または自分の記録ではない）"),
   },

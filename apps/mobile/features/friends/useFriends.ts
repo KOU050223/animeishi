@@ -3,10 +3,6 @@ import { useAuth } from "@clerk/expo";
 import { apiClient, apiFetch } from "@/lib/api";
 import { ApiRequestError, readApiErrorCode } from "@/lib/apiError";
 import { ACTIVITY_FEED_QUERY_KEY } from "@/features/feed/useActivityFeed";
-import {
-  EVENT_EXCHANGED_FRIENDS_QUERY_KEY,
-  EVENT_PARTICIPANTS_QUERY_KEY,
-} from "@/features/events/useEvents";
 import { FRIEND_WATCH_STORIES_QUERY_KEY } from "@/features/feed/useFriendWatchStories";
 import { EXCHANGE_RECORDS_QUERY_KEY } from "@/features/exchange-records/useExchangeRecords";
 import { FRIEND_THANKS_QUERY_KEY } from "@/features/friend-thanks/useFriendThanks";
@@ -50,15 +46,6 @@ export function invalidateFriendRelatedQueries(
   void queryClient.invalidateQueries({ queryKey: FRIEND_THANKS_QUERY_KEY });
   void queryClient.invalidateQueries({
     queryKey: FRIEND_WATCH_STORIES_QUERY_KEY,
-  });
-  // イベント詳細の「このイベントで交換した名刺」（issue #411）と
-  // 「参加しているフレンド」欄（issue #440）もフレンド関係の変化で
-  // 変わる。slug ごとのキーなので prefix で全イベント分を無効化する。
-  void queryClient.invalidateQueries({
-    queryKey: EVENT_EXCHANGED_FRIENDS_QUERY_KEY,
-  });
-  void queryClient.invalidateQueries({
-    queryKey: EVENT_PARTICIPANTS_QUERY_KEY,
   });
   // 公開プロフィールに載る SNS リンクの可視範囲は閲覧者とのフレンド関係で
   // 変わる（issue #658）ため、全プロフィール分を prefix で無効化する。

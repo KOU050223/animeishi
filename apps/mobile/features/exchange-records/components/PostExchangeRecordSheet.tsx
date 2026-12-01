@@ -57,7 +57,6 @@ export function PostExchangeRecordSheet({
     <ExchangeRecordSheet
       visible
       initialPlaceName={target.placeName}
-      initialEventSlug={target.eventSlug}
       initialEventName={target.eventName}
       // 一覧の再取得中は target が古いキャッシュの記録を指しうるため
       // 保存を無効にする（旧記録の上書きを防ぐ）。

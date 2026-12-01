@@ -130,14 +130,12 @@ const DDL_STATEMENTS = [
     source TEXT,
     met_at INTEGER NOT NULL,
     place_name TEXT,
-    event_slug TEXT,
     event_name TEXT,
     card_snapshot_key TEXT,
     created_at INTEGER NOT NULL,
     updated_at INTEGER NOT NULL,
     FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (friend_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (event_slug) REFERENCES events(slug) ON DELETE SET NULL
+    FOREIGN KEY (friend_id) REFERENCES users(id) ON DELETE CASCADE
   )`,
   `CREATE INDEX IF NOT EXISTS exchange_records_owner_friend_idx ON exchange_records (owner_id, friend_id)`,
   `CREATE INDEX IF NOT EXISTS exchange_records_owner_idx ON exchange_records (owner_id)`,
@@ -421,84 +419,6 @@ const DDL_STATEMENTS = [
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   )`,
   `CREATE INDEX IF NOT EXISTS feedbacks_user_created_idx ON feedbacks (user_id, created_at)`,
-  `CREATE TABLE IF NOT EXISTS articles (
-    slug TEXT PRIMARY KEY NOT NULL,
-    title TEXT NOT NULL,
-    body TEXT NOT NULL,
-    cover_image_url TEXT,
-    published_at INTEGER NOT NULL,
-    unpublished_at INTEGER,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
-  )`,
-  `CREATE INDEX IF NOT EXISTS articles_published_idx ON articles (published_at)`,
-  `CREATE TABLE IF NOT EXISTS events (
-    slug TEXT PRIMARY KEY NOT NULL,
-    title TEXT NOT NULL,
-    body TEXT,
-    cover_image_url TEXT,
-    location TEXT,
-    official_url TEXT,
-    starts_at INTEGER NOT NULL,
-    ends_at INTEGER NOT NULL,
-    published_at INTEGER NOT NULL,
-    unpublished_at INTEGER,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
-  )`,
-  `CREATE INDEX IF NOT EXISTS events_published_idx ON events (published_at)`,
-  `CREATE TABLE IF NOT EXISTS event_participations (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    event_slug TEXT NOT NULL,
-    user_id TEXT NOT NULL,
-    visibility TEXT DEFAULT 'private' NOT NULL,
-    created_at INTEGER NOT NULL,
-    FOREIGN KEY (event_slug) REFERENCES events(slug) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS event_participations_event_user_unique ON event_participations (event_slug, user_id)`,
-  `CREATE INDEX IF NOT EXISTS event_participations_user_idx ON event_participations (user_id)`,
-  `CREATE TABLE IF NOT EXISTS elections (
-    slug TEXT PRIMARY KEY NOT NULL,
-    title TEXT NOT NULL,
-    body TEXT,
-    cover_image_url TEXT,
-    starts_at INTEGER NOT NULL,
-    ends_at INTEGER NOT NULL,
-    published_at INTEGER NOT NULL,
-    unpublished_at INTEGER,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
-  )`,
-  `CREATE INDEX IF NOT EXISTS elections_published_idx ON elections (published_at)`,
-  `CREATE TABLE IF NOT EXISTS election_candidates (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    election_slug TEXT NOT NULL,
-    kind TEXT NOT NULL,
-    annict_id INTEGER NOT NULL,
-    name TEXT NOT NULL,
-    image_url TEXT,
-    position INTEGER NOT NULL,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    CONSTRAINT election_candidates_kind_check CHECK (kind IN ('character', 'work')),
-    FOREIGN KEY (election_slug) REFERENCES elections(slug) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS election_candidates_election_kind_annict_unique ON election_candidates (election_slug, kind, annict_id)`,
-  `CREATE INDEX IF NOT EXISTS election_candidates_election_idx ON election_candidates (election_slug)`,
-  `CREATE TABLE IF NOT EXISTS election_votes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    election_slug TEXT NOT NULL,
-    candidate_id INTEGER NOT NULL,
-    user_id TEXT NOT NULL,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    FOREIGN KEY (election_slug) REFERENCES elections(slug) ON DELETE CASCADE,
-    FOREIGN KEY (candidate_id) REFERENCES election_candidates(id) ON DELETE CASCADE,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS election_votes_election_user_unique ON election_votes (election_slug, user_id)`,
-  `CREATE INDEX IF NOT EXISTS election_votes_candidate_idx ON election_votes (candidate_id)`,
 ];
 
 // テスト間でデータをリセットするための削除（外部キー制約のある順番）。
@@ -533,18 +453,12 @@ const RESET_STATEMENTS = [
   "DELETE FROM episode_records",
   "DELETE FROM deletion_feedbacks",
   "DELETE FROM feedbacks",
-  "DELETE FROM election_votes",
-  "DELETE FROM election_candidates",
-  "DELETE FROM elections",
-  "DELETE FROM event_participations",
-  "DELETE FROM events",
-  "DELETE FROM articles",
   "DELETE FROM users",
   "DELETE FROM annict_work_casts",
   "DELETE FROM annict_characters",
   "DELETE FROM annict_works",
   // AUTOINCREMENTカウンターをリセット
-  "DELETE FROM sqlite_sequence WHERE name IN ('watch_history', 'episode_records', 'favorites', 'work_ratings', 'friends', 'friend_requests', 'friend_notes', 'exchange_records', 'friend_thanks', 'user_genres', 'tier_lists', 'tier_list_items', 'work_lists', 'work_list_items', 'work_list_likes', 'reports', 'blocks', 'activities', 'deletion_feedbacks', 'feedbacks', 'event_participations', 'election_candidates', 'election_votes', 'danime_episode_import_works', 'danime_episode_import_items')",
+  "DELETE FROM sqlite_sequence WHERE name IN ('watch_history', 'episode_records', 'favorites', 'work_ratings', 'friends', 'friend_requests', 'friend_notes', 'exchange_records', 'friend_thanks', 'user_genres', 'tier_lists', 'tier_list_items', 'work_lists', 'work_list_items', 'work_list_likes', 'reports', 'blocks', 'activities', 'deletion_feedbacks', 'feedbacks', 'danime_episode_import_works', 'danime_episode_import_items')",
 ];
 
 /**

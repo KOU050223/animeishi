@@ -12,12 +12,6 @@ export const featureFlags = {
   // 指摘された場合は EXPO_PUBLIC_FEATURE_DANIME_IMPORT_NATIVE=false で
   // ビルドし直して再提出する。
   danimeImport,
-  // 総選挙・イベント・特集記事。公開作業が本番 D1 の手作業に頼っている
-  // （#743）ため v1.0 では既定非表示（#746）。Web も同じ扱い。
-  // EXPO_PUBLIC_FEATURE_ELECTIONS / _EVENTS / _ARTICLES=true で有効化する。
-  elections: process.env.EXPO_PUBLIC_FEATURE_ELECTIONS === "true",
-  events: process.env.EXPO_PUBLIC_FEATURE_EVENTS === "true",
-  articles: process.env.EXPO_PUBLIC_FEATURE_ARTICLES === "true",
   // キャラクター・自由作成 tier 表（#724）。v1.0 ではシーズン版のみ公開
   // するため既定非表示。有効化は
   // EXPO_PUBLIC_FEATURE_CHARACTER_TIER_LIST / _CUSTOM_TIER_LIST=true。
