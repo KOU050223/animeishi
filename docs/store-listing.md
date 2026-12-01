@@ -150,6 +150,11 @@ eas metadata:push   # store.config.json を App Store Connect に反映
 ```
 
 - 新規アプリの場合、先に `eas submit -p ios` でバイナリを 1 回提出してからでないと `metadata:push` は失敗する。
+- eas-cli 20.5.1 の `metadata:push` は、2026-12 時点の App Store Connect API に対して次の 3 つが失敗する（カテゴリと既存ロケールの名前・サブタイトルは通る）。失敗した分は asc CLI（API キーで動き、Apple ログイン不要）で入れた。
+  - バージョン情報（`versionString` 必須）→ `asc versions update --version-id ... --version 1.0.0 --release-type AFTER_APPROVAL`
+  - 新しいロケール（en-US）の追加と、バージョン側の説明文・キーワード → `store.config.json` から JSON を作って `asc metadata apply --app 6841388254 --version 1.0.0 --dir <dir>`（`<dir>/app-info/<locale>.json` に name・subtitle・privacyPolicyUrl、`<dir>/version/<version>/<locale>.json` に description・keywords・marketingUrl・supportUrl）
+  - 年齢レーティング（`socialMedia` など新しい必須項目が eas のスキーマにない）→ `asc age-rating edit --app 6841388254 ...`。2026-12-01 の回答は `store.config.json` の `advisory` に加えて socialMedia=true・socialMediaAgeRestricted=false・sharedLocation / datingAndRelationships / lootBox / ageAssurance=false
+- App Review の連絡先とデモアカウントは個人情報・秘密を含むので `store.config.json` に書かず、ASC に直接登録している（`asc review details-update`。パスワードは `apps/api/.env` の `REVIEW_ACCOUNT_PASSWORD` を `@env:` で渡す）。
 
 ## App Review Notes (English draft)
 
