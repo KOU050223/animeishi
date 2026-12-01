@@ -36,7 +36,7 @@
     "@cloudflare/workers-types": "^5.20261125.1",
     "@types/better-sqlite3": "^7.6.13",
     "@typescript/native": "catalog:",
-    "better-sqlite3": "^12.9.0",
+    "better-sqlite3": "^13.2.0",
     "drizzle-kit": "^0.31.1",
     "gql.tada": "1.11.5",
     "smol-toml": "1.9.1",
