@@ -271,8 +271,5 @@ Runs only on tapping "Analyze", "Analyze again" or "Get recommendations", on Clo
 ## TODO（ストア提出前に要解決・オーナー作業）
 
 - リリース時に MAL へ通知する（MAL API License Agreement 4(b)。#245）
-- App Review 用連絡先（氏名・メール・電話番号）を決め、`store.config.json` の `apple.review` と App Store Connect に登録する
-- デモアカウントの認証情報を App Store Connect のサインイン情報に入力する（アカウント本体は `pnpm task review-account:seed` で作成済みのはず。パスワードを変えたら seed を再実行）
 - dアニメ取り込みの操作画面録画を撮影し、App Review Information の添付ファイルとして提出に含める（審査担当は dアカウントを持たないため。#751。手順は上の「補足」参照）
-- 著作権表記の確定: `store.config.json` の `apple.copyright` は現在 `2026 アニ名刺製作委員会`。issue #512 の方針（`2026 Kohei Uozumi` に揃えるか）を確定して更新する
 - Apple Wallet 追加（#81 / #103）が完成したら説明文への追記を検討（現状 pkpass 署名未設定のため未提供。審査ガイドライン 2.3 抵触回避のため掲載文言からは除外済み）
