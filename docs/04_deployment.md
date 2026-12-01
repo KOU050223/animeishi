@@ -282,7 +282,7 @@ EAS Build は gitignore された `.env` をアップロードしないため、
 
 `preview` / `production` の `env` には API / Web の URL・Clerk publishable key・Annict Client ID・Sentry DSN を設定済み（GitHub Actions の同名 Variables と同じ値）。`EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY` は現状 `pk_test_*` を埋め込んでおり、本番用 `pk_live_*` への切り替えは #136 で行う。
 
-`submit` の iOS 提出用の値（`appleId` / `ascAppId` / `appleTeamId`）だけは `REPLACE_WITH_*` プレースホルダのまま（#107 で対応）。`EXPO_PUBLIC_SENTRY_DSN` は未設定やプレースホルダでもビルド・起動は通る（SDK が no-op になる）が、Sentry への送信は行われない。
+`submit` には iOS 提出用の値（`appleId` / `ascAppId` / `appleTeamId`）を設定済み。Bundle ID は `dev.uomi.animeishi`。`EXPO_PUBLIC_SENTRY_DSN` は未設定やプレースホルダでもビルド・起動は通る（SDK が no-op になる）が、Sentry への送信は行われない。
 
 ### Sentry（ネイティブビルドの source map アップロード）
 
@@ -374,4 +374,4 @@ DSN 未設定の環境ではどちらも SDK は no-op になる。
 - [x] Sentry プロジェクト `animeishi-mobile` を作成し、`EXPO_PUBLIC_SENTRY_DSN` を GitHub Variables と `eas.json` に登録、Discord Alert を設定
 - [x] `SENTRY_AUTH_TOKEN` を EAS の sensitive 環境変数に登録（ネイティブビルドの source map アップロード用）
 - [ ] Web のドメイン確定後、API の `ALLOWED_ORIGINS` に Web オリジンを設定して再デプロイ
-- [ ] `eas.json` の `submit` の `REPLACE_WITH_*` を実値で置き換える（iOS 提出前・#107）
+- [x] `eas.json` の `submit` の `REPLACE_WITH_*` を実値で置き換える（iOS 提出前・#107）

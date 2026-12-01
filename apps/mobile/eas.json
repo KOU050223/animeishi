@@ -64,14 +64,14 @@
     "production": {
       "ios": {
         "appleId": "kouhei20050223@icloud.com",
-        "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID",
+        "ascAppId": "6841388254",
         "appleTeamId": "NTDS7PZMDX"
       }
     },
     "preview": {
       "ios": {
         "appleId": "kouhei20050223@icloud.com",
-        "ascAppId": "REPLACE_WITH_APP_STORE_CONNECT_APP_ID",
+        "ascAppId": "6841388254",
         "appleTeamId": "NTDS7PZMDX"
       }
     }
