@@ -19,6 +19,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { WorkImage } from "@/components/anime-list/WorkImage";
 import { useThemeColors } from "@/lib/theme";
 import type { TierItem } from "@/features/tier-lists/types";
+import { useCardTapProps } from "./cardTap";
 import type { DropZoneRegistry } from "./dropZones";
 import { useTierListStyles } from "./tierListStyles";
 
@@ -28,13 +29,6 @@ import { useTierListStyles } from "./tierListStyles";
 // 200ms は体感で「待たされる」ため、掴んだ感触を損なわない下限まで詰めている。
 // これ以上短くすると、スクロールしようとした指がカードを掴んでしまう。
 const DRAG_ACTIVATE_MS = 80;
-
-/**
- * タップとみなす指離しの上限（ms・px）。これより短く小さい触れ方は
- * ドラッグ未発動のタップとして onPress を呼ぶ。
- */
-const TAP_MAX_MS = 400;
-const TAP_MAX_DISTANCE = 10;
 
 /** ドラッグ以外での移動先。スイッチ操作などの支援技術から選ばせる。 */
 export type TierMoveDestination = {
@@ -247,14 +241,9 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
     if (dest) onMove(item.id, dest.tierKey);
   };
 
-  // タップ判定は RN 自身のタッチイベントで行う。pan（RNGH）に乗せると
-  // 長押し発動前の素早い指離しでコールバックが来ないことがあり、
-  // Gesture.Race の Tap と併用しても発動しない環境がある（issue #886）。
-  // こちらはジェスチャの成否に関わらず指の情報がそのまま届く受け身の
-  // リスナーなので、ドラッグとは独立にタップだけを拾える。
-  const touchStartRef = useRef<{ at: number; x: number; y: number } | null>(
-    null,
-  );
+  // タップ検出はプラットフォームで差があるため拡張子分割のモジュールに
+  // 寄せる（native は RN のタッチイベント、web は DOM の click。issue #886）。
+  const cardTapProps = useCardTapProps(onPress, item);
 
   // 行内の挿入位置判定用に自分の矩形をレジストリへ登録する。
   // 計測は DropZone と同じ仕組み（measureInWindow + ずらし世代で遅れ応答を
@@ -327,35 +316,7 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
           }
           accessibilityActions={accessibilityActions}
           onAccessibilityAction={handleAccessibilityAction}
-          onTouchStart={
-            onPress
-              ? (event) => {
-                  const touch = event.nativeEvent;
-                  touchStartRef.current = {
-                    at: Date.now(),
-                    x: touch.locationX,
-                    y: touch.locationY,
-                  };
-                }
-              : undefined
-          }
-          onTouchEnd={
-            onPress
-              ? (event) => {
-                  const start = touchStartRef.current;
-                  touchStartRef.current = null;
-                  if (!start) return;
-                  const touch = event.nativeEvent;
-                  if (
-                    Date.now() - start.at <= TAP_MAX_MS &&
-                    Math.abs(touch.locationX - start.x) <= TAP_MAX_DISTANCE &&
-                    Math.abs(touch.locationY - start.y) <= TAP_MAX_DISTANCE
-                  ) {
-                    onPress(item);
-                  }
-                }
-              : undefined
-          }
+          {...cardTapProps}
         >
           <WorkImage
             uri={item.imageUrl}

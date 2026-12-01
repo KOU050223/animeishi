@@ -1,0 +1,1 @@
+export { useCardTapProps } from "./cardTap";
