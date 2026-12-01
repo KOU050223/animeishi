@@ -1,6 +1,9 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import {
+  Modal,
+  Pressable,
   ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
   View,
@@ -18,8 +21,8 @@ import { DropZone } from "./DropZone";
 import { useDropZoneRegistry } from "./dropZones";
 import { TierLabelEditSheet } from "./TierLabelEditSheet";
 import { WorkAddSheet } from "./WorkAddSheet";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
 import { useTierListStyles } from "./tierListStyles";
+import { useThemeColors } from "@/lib/theme";
 import { trackEvent } from "@/lib/events";
 import { haptics } from "@/lib/haptics";
 import {
@@ -105,6 +108,7 @@ export function TierBoard({
 }: TierBoardProps) {
   const { t } = useTranslation();
   const styles = useTierListStyles();
+  const colors = useThemeColors();
   const registry = useDropZoneRegistry();
   // ドラッグ中に指が乗っている行。ハイライト表示だけに使う。
   // undefined は「どの行にも乗っていない」、null は「未分類トレイの上」。
@@ -122,10 +126,6 @@ export function TierBoard({
   const [addSheetOpen, setAddSheetOpen] = useState(false);
   // タップで開くカードメニューの対象。null のときメニューは閉じている。
   const [menuItemId, setMenuItemId] = useState<number | null>(null);
-  // メニューを閉じ切ってから作品詳細を開くための保留中の対象。
-  // ネイティブシートの退場中に次のシートを出すと iOS で表示が競合するため。
-  const [detailAfterMenuClose, setDetailAfterMenuClose] =
-    useState<TierItem | null>(null);
 
   // 同じ id のアイテムが複数入ってきても盤面には 1 件だけ出す。
   // シーズン版・自由作成版は呼び出し側で既に mergeBoardItems 済みだが、
@@ -168,7 +168,6 @@ export function TierBoard({
       setEditingTier(null);
       setAddSheetOpen(false);
       setMenuItemId(null);
-      setDetailAfterMenuClose(null);
     }
   }
 
@@ -556,59 +555,95 @@ export function TierBoard({
           />
         ) : null}
 
-        <BottomSheet
+        <Modal
+          transparent
           visible={!!menuItem}
-          onClose={() => setMenuItemId(null)}
-          onClosed={() => {
-            if (detailAfterMenuClose && onItemPress) {
-              onItemPress(detailAfterMenuClose);
-            }
-            setDetailAfterMenuClose(null);
-          }}
-          testID="tier-card-menu-sheet"
+          animationType="slide"
+          onRequestClose={() => setMenuItemId(null)}
         >
-          <View style={styles.cardMenuContent} testID="tier-card-menu">
-            <Text style={styles.cardMenuTitle}>{menuItem?.title}</Text>
-            {onItemPress ? (
-              <TouchableOpacity
-                style={styles.cardMenuItem}
-                onPress={() => {
-                  if (menuItem) setDetailAfterMenuClose(menuItem);
-                  setMenuItemId(null);
-                }}
-                accessibilityRole="button"
-                testID="tier-card-menu-detail"
-              >
-                <Text style={styles.cardMenuItemText}>{t("作品の詳細")}</Text>
-              </TouchableOpacity>
-            ) : null}
-            {menuDestinations.map((destination) => (
-              <TouchableOpacity
-                key={destination.tierKey ?? "unassigned"}
-                style={styles.cardMenuItem}
-                onPress={() => {
-                  if (menuItem) {
-                    haptics.impactLight();
-                    onAssign(menuItem.id, destination.tierKey);
-                  }
-                  setMenuItemId(null);
-                }}
-                accessibilityRole="button"
-                testID={`tier-card-menu-move-${destination.tierKey ?? "unassigned"}`}
-              >
-                <Text style={styles.cardMenuItemText}>{destination.label}</Text>
-              </TouchableOpacity>
-            ))}
-            <TouchableOpacity
-              style={[styles.cardMenuItem, styles.cardMenuCancel]}
+          <View
+            style={{
+              flex: 1,
+              justifyContent: "flex-end",
+              alignItems: "center",
+            }}
+          >
+            <Pressable
               onPress={() => setMenuItemId(null)}
               accessibilityRole="button"
-              testID="tier-card-menu-cancel"
+              accessibilityLabel={t("メニューを閉じる")}
+              style={[
+                StyleSheet.absoluteFill,
+                { backgroundColor: colors.scrim },
+              ]}
+            />
+            {/* 中身のタップがスクリムへ伝わって閉じないよう、カードも
+                Pressable で受ける（TierLabelEditSheet と同じ構造）。 */}
+            <Pressable
+              onPress={() => {}}
+              accessibilityRole="none"
+              style={{
+                backgroundColor: colors.surface,
+                borderTopLeftRadius: 16,
+                borderTopRightRadius: 16,
+                width: "100%",
+                maxWidth: 560,
+              }}
             >
-              <Text style={styles.cardMenuItemText}>{t("キャンセル")}</Text>
-            </TouchableOpacity>
+              <View style={styles.cardMenuContent} testID="tier-card-menu">
+                <Text style={styles.cardMenuTitle}>{menuItem?.title}</Text>
+                {onItemPress ? (
+                  <TouchableOpacity
+                    style={styles.cardMenuItem}
+                    onPress={() => {
+                      const item = menuItem;
+                      setMenuItemId(null);
+                      // シートの退場中に次のシートを出すと iOS で表示が
+                      // 競合して開かないことがあるため、閉じ切る見込み時間だけ
+                      // 遅らせる（ui/bottom-sheet の useDeferredOnClosed と同じ考え方）。
+                      if (item) {
+                        setTimeout(() => onItemPress(item), 500);
+                      }
+                    }}
+                    accessibilityRole="button"
+                    testID="tier-card-menu-detail"
+                  >
+                    <Text style={styles.cardMenuItemText}>
+                      {t("作品の詳細")}
+                    </Text>
+                  </TouchableOpacity>
+                ) : null}
+                {menuDestinations.map((destination) => (
+                  <TouchableOpacity
+                    key={destination.tierKey ?? "unassigned"}
+                    style={styles.cardMenuItem}
+                    onPress={() => {
+                      if (menuItem) {
+                        haptics.impactLight();
+                        onAssign(menuItem.id, destination.tierKey);
+                      }
+                      setMenuItemId(null);
+                    }}
+                    accessibilityRole="button"
+                    testID={`tier-card-menu-move-${destination.tierKey ?? "unassigned"}`}
+                  >
+                    <Text style={styles.cardMenuItemText}>
+                      {destination.label}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity
+                  style={[styles.cardMenuItem, styles.cardMenuCancel]}
+                  onPress={() => setMenuItemId(null)}
+                  accessibilityRole="button"
+                  testID="tier-card-menu-cancel"
+                >
+                  <Text style={styles.cardMenuItemText}>{t("キャンセル")}</Text>
+                </TouchableOpacity>
+              </View>
+            </Pressable>
           </View>
-        </BottomSheet>
+        </Modal>
       </ScrollView>
     </View>
   );

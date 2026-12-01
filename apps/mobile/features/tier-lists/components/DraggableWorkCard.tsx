@@ -29,6 +29,13 @@ import { useTierListStyles } from "./tierListStyles";
 // これ以上短くすると、スクロールしようとした指がカードを掴んでしまう。
 const DRAG_ACTIVATE_MS = 80;
 
+/**
+ * タップとみなす指離しの上限（ms・px）。これより短く小さい触れ方は
+ * ドラッグ未発動のタップとして onPress を呼ぶ。
+ */
+const TAP_MAX_MS = 400;
+const TAP_MAX_DISTANCE = 10;
+
 /** ドラッグ以外での移動先。スイッチ操作などの支援技術から選ばせる。 */
 export type TierMoveDestination = {
   /** 移動先の tier キー。null は未分類トレイへ戻す。 */
@@ -190,18 +197,6 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
       item.id,
     ],
   );
-  // GestureDetector へ渡すジェスチャなので参照を固定する。
-  const tap = useMemo(
-    () =>
-      Gesture.Tap().onEnd((_event, success) => {
-        if (success && onPress) scheduleOnRN(onPress, item);
-      }),
-    [onPress, item],
-  );
-  const gesture = useMemo(
-    () => (onPress ? Gesture.Race(pan, tap) : pan),
-    [onPress, pan, tap],
-  );
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [
@@ -252,6 +247,15 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
     if (dest) onMove(item.id, dest.tierKey);
   };
 
+  // タップ判定は RN 自身のタッチイベントで行う。pan（RNGH）に乗せると
+  // 長押し発動前の素早い指離しでコールバックが来ないことがあり、
+  // Gesture.Race の Tap と併用しても発動しない環境がある（issue #886）。
+  // こちらはジェスチャの成否に関わらず指の情報がそのまま届く受け身の
+  // リスナーなので、ドラッグとは独立にタップだけを拾える。
+  const touchStartRef = useRef<{ at: number; x: number; y: number } | null>(
+    null,
+  );
+
   // 行内の挿入位置判定用に自分の矩形をレジストリへ登録する。
   // 計測は DropZone と同じ仕組み（measureInWindow + ずらし世代で遅れ応答を
   // 弾く）。ドラッグ中の自分の矩形は transform 分ずれ得るため、ヒットテスト
@@ -287,7 +291,7 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
   }, [registry, item.id, measureCard]);
 
   return (
-    <GestureDetector gesture={gesture}>
+    <GestureDetector gesture={pan}>
       {/* ボタンのロールや読み上げ名はジェスチャを付ける外側ではなく内側の View に
           持たせる。RNGH の Web 実装は role="button" の View では pointer capture を
           しないため、指（マウス）がカードの外に出た時点で pointerup を受け取れず、
@@ -323,6 +327,35 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
           }
           accessibilityActions={accessibilityActions}
           onAccessibilityAction={handleAccessibilityAction}
+          onTouchStart={
+            onPress
+              ? (event) => {
+                  const touch = event.nativeEvent;
+                  touchStartRef.current = {
+                    at: Date.now(),
+                    x: touch.locationX,
+                    y: touch.locationY,
+                  };
+                }
+              : undefined
+          }
+          onTouchEnd={
+            onPress
+              ? (event) => {
+                  const start = touchStartRef.current;
+                  touchStartRef.current = null;
+                  if (!start) return;
+                  const touch = event.nativeEvent;
+                  if (
+                    Date.now() - start.at <= TAP_MAX_MS &&
+                    Math.abs(touch.locationX - start.x) <= TAP_MAX_DISTANCE &&
+                    Math.abs(touch.locationY - start.y) <= TAP_MAX_DISTANCE
+                  ) {
+                    onPress(item);
+                  }
+                }
+              : undefined
+          }
         >
           <WorkImage
             uri={item.imageUrl}

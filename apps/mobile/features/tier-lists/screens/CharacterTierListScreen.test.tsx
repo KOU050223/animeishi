@@ -308,7 +308,7 @@ describe("TierListScreen の案内文言（issue #606）", () => {
     ).toBeTruthy();
     expect(
       screen.getByText(
-        "キャラクターは作品のキャストから読み込まれます。長押しドラッグで tier を移動でき、tier 名はタップで変更できます",
+        "キャラクターは作品のキャストから読み込まれます。タップまたは長押しドラッグで tier を移動でき、tier 名はタップで変更できます",
       ),
     ).toBeTruthy();
   });

@@ -137,33 +137,6 @@ jest.mock("./WorkAddSheet", () => {
 });
 
 // ネイティブシートは jest では描画できないため、visible のときだけ
-// children を出す軽量スタブに差し替える。メニュー項目の選択肢と
-// 遷移だけを検証する。
-const mockBottomSheetClosedHolder = new Map<
-  "latest",
-  (() => void) | undefined
->();
-jest.mock("@/components/ui/bottom-sheet", () => {
-  const { View } =
-    jest.requireActual<typeof import("react-native")>("react-native");
-  return {
-    BottomSheet: ({
-      visible,
-      onClosed,
-      children,
-      testID,
-    }: {
-      visible: boolean;
-      onClosed?: () => void;
-      children: React.ReactNode;
-      testID?: string;
-    }) => {
-      mockBottomSheetClosedHolder.set("latest", onClosed);
-      return visible ? <View testID={testID}>{children}</View> : null;
-    },
-  };
-});
-
 const TIERS: TierRow[] = [
   { key: "0", label: "S", color: "#ff0000" },
   { key: "1", label: "A", color: "#ff8000" },
@@ -718,8 +691,9 @@ describe("カードタップの移動メニュー", () => {
     await fireEvent.press(getByTestId("tier-card-menu-detail"));
     expect(onItemPress).not.toHaveBeenCalled();
 
+    // シートの退場を待つ遅延（500ms）が過ぎると詳細が開かれる。
     await act(async () => {
-      mockBottomSheetClosedHolder.get("latest")?.();
+      await new Promise((resolve) => setTimeout(resolve, 600));
     });
     expect(onItemPress).toHaveBeenCalledWith(ITEMS[0]);
   });
