@@ -2,7 +2,10 @@
   "configVersion": 0,
   "apple": {
     "copyright": "2026 アニ名刺製作委員会",
-    "categories": ["ENTERTAINMENT", "SOCIAL_NETWORKING"],
+    "categories": [
+      "ENTERTAINMENT",
+      "SOCIAL_NETWORKING"
+    ],
     "info": {
       "ja": {
         "title": "アニ名刺 - アニメ視聴記録と名刺交換",
@@ -49,8 +52,10 @@
       "advertising": false,
       "parentalControls": false,
       "gunsOrOtherWeapons": "NONE",
-      "healthOrWellnessTopics": "NONE",
-      "seventeenPlus": false
+      "healthOrWellnessTopics": false,
+      "kidsAgeBand": null,
+      "ageRatingOverride": "NONE",
+      "koreaAgeRatingOverride": "NONE"
     },
     "release": {
       "automaticRelease": true,
