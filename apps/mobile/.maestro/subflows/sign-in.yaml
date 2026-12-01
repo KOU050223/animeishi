@@ -1,5 +1,5 @@
 # サインイン画面で EMAIL/PASSWORD を入力してホームへ進む部品。
-appId: com.animeishi.app
+appId: dev.uomi.animeishi
 ---
 - extendedWaitUntil:
     visible:

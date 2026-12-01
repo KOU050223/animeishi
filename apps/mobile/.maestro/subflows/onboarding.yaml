@@ -2,7 +2,7 @@
 # 各画面右上の「スキップ」で最速脱出し、完了/スキップ記録を残す。
 # オンボーディングが表示されていなければ何もしない
 # （sign-in 等の他経路から誤用されても無害にする）。
-appId: com.animeishi.app
+appId: dev.uomi.animeishi
 ---
 - extendedWaitUntil:
     visible:

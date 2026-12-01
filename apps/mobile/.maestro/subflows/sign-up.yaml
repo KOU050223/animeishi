@@ -5,7 +5,7 @@
 # +clerk_test アドレスの test_mode では認証が自動スキップされ status=complete で
 # ホームへ直行することもあるため、verification-code-input が出た時だけ
 # 固定コード 424242 を入力する。
-appId: com.animeishi.app
+appId: dev.uomi.animeishi
 ---
 - tapOn:
     id: sign-up-link

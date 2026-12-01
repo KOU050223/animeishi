@@ -7,7 +7,7 @@
 #     （アカウント削除は DELETE /me を呼ぶため）
 #   - EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY に pk_test が埋め込まれた
 #     シミュレータービルドであること（task e2e:ios が面倒を見る）
-appId: com.animeishi.app
+appId: dev.uomi.animeishi
 ---
 # 毎回ユニークなテストユーザーを生成する。
 # メールは +clerk_test サフィックスで Clerk テストモード（OTP 424242）が有効になる。

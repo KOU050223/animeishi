@@ -2,7 +2,7 @@ mode: deterministic
 app:
   name: Animeishi
   platform: ios
-  bundleId: com.animeishi.app
+  bundleId: dev.uomi.animeishi
   easProfile: explore
   scheme: animeishi
 navigation:

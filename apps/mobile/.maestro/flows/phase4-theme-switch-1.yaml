@@ -10,7 +10,7 @@
 #   - localhost:8787 で API が起動していること（パート2の削除処理で必要）。
 #   - 別テーマでも撮る場合は外観を戻してパート1からやり直す
 #     （パート2の末尾でテストユーザーを削除するため）。
-appId: com.animeishi.app
+appId: dev.uomi.animeishi
 ---
 - evalScript: ${output.email = 'e2e' + Date.now() + '+clerk_test@example.com'}
 - evalScript: ${output.username = 'e2e' + Date.now()}

@@ -8,7 +8,7 @@
 #     clearKeychain はシミュレーター全体の Keychain を消すため
 #     （docs/development/e2e-ios.md）。
 #   - localhost:8787 で API が起動していること（末尾のアカウント削除で必要）。
-appId: com.animeishi.app
+appId: dev.uomi.animeishi
 ---
 - evalScript: ${output.email = 'e2e' + Date.now() + '+clerk_test@example.com'}
 - evalScript: ${output.username = 'e2e' + Date.now()}
