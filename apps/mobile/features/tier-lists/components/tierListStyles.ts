@@ -94,6 +94,20 @@ function createStyles(colors: ThemeColors) {
     },
     // ドラッグ中のカードが乗っている行のハイライト。落とす先を視覚的に示す。
     tierDropAreaActive: { backgroundColor: colors.tierDropAreaActive },
+    tierAddButton: {
+      minHeight: 40,
+      marginTop: 4,
+      borderRadius: 6,
+      backgroundColor: colors.surfaceMuted,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    tierAddButtonDisabled: { opacity: 0.5 },
+    tierAddButtonText: {
+      color: colors.text,
+      fontSize: 13,
+      fontWeight: "600",
+    },
 
     trayHeaderRow: {
       flexDirection: "row",

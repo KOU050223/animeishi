@@ -2,12 +2,13 @@ import type { SavedTierListResponse } from "@/lib/queries/tierLists";
 import {
   assignItem,
   parseTiersJson,
+  pruneAssignment,
   sameBoard,
   toAssignment,
   toSaveItems,
   type BoardSnapshot,
 } from "./board";
-import { DEFAULT_TIERS } from "./defaults";
+import { DEFAULT_TIERS, MAX_TIER_COUNT, MIN_TIER_COUNT } from "./defaults";
 import { renameTier } from "./label";
 import type { TierAssignment, TierItem, TierRow } from "./types";
 
@@ -60,6 +61,9 @@ export type BoardEditorAction =
   | { type: "setDescription"; description: string }
   | { type: "setIsPublic"; isPublic: boolean }
   | { type: "renameTier"; tierKey: string; label: string }
+  | { type: "addTier" }
+  | { type: "deleteTier"; tierKey: string }
+  | { type: "moveTier"; tierKey: string; direction: "up" | "down" }
   | { type: "replaceDefaultTitle"; from: string; to: string }
   | {
       type: "saveSucceeded";
@@ -225,7 +229,10 @@ export function boardEditorReducer(
     case "setTitle":
     case "setDescription":
     case "setIsPublic":
-    case "renameTier": {
+    case "renameTier":
+    case "addTier":
+    case "deleteTier":
+    case "moveTier": {
       if (state.status !== "ready") return state;
       const draft = applyEdit(state.draft, action);
       return draft === state.draft ? state : { ...state, draft };
@@ -242,9 +249,35 @@ type EditAction = Extract<
       | "setTitle"
       | "setDescription"
       | "setIsPublic"
-      | "renameTier";
+      | "renameTier"
+      | "addTier"
+      | "deleteTier"
+      | "moveTier";
   }
 >;
+
+function nextTierKey(tiers: TierRow[]): string {
+  const keys = new Set(tiers.map((tier) => tier.key));
+  for (let n = 0; ; n += 1) {
+    const key = String(n);
+    if (!keys.has(key)) return key;
+  }
+}
+
+function addedTierRow(tiers: TierRow[]): TierRow {
+  const key = nextTierKey(tiers);
+  const index = tiers.length;
+  const template = DEFAULT_TIERS[index % DEFAULT_TIERS.length] ?? {
+    key,
+    label: "S",
+    color: "#ff0000",
+  };
+  const label =
+    index < DEFAULT_TIERS.length
+      ? template.label
+      : String.fromCharCode("E".charCodeAt(0) + index - DEFAULT_TIERS.length);
+  return { key, label, color: template.color };
+}
 
 function applyEdit(draft: EditorBoard, action: EditAction): EditorBoard {
   switch (action.type) {
@@ -270,6 +303,36 @@ function applyEdit(draft: EditorBoard, action: EditAction): EditorBoard {
     case "renameTier": {
       const tiers = renameTier(draft.tiers, action.tierKey, action.label);
       return tiers === draft.tiers ? draft : { ...draft, tiers };
+    }
+    case "addTier": {
+      if (draft.tiers.length >= MAX_TIER_COUNT) return draft;
+      return { ...draft, tiers: [...draft.tiers, addedTierRow(draft.tiers)] };
+    }
+    case "deleteTier": {
+      if (draft.tiers.length <= MIN_TIER_COUNT) return draft;
+      const tiers = draft.tiers.filter((tier) => tier.key !== action.tierKey);
+      if (tiers.length === draft.tiers.length) return draft;
+      return {
+        ...draft,
+        tiers,
+        assignment: pruneAssignment(draft.assignment, tiers),
+      };
+    }
+    case "moveTier": {
+      const index = draft.tiers.findIndex(
+        (tier) => tier.key === action.tierKey,
+      );
+      const target = action.direction === "up" ? index - 1 : index + 1;
+      if (index < 0 || target < 0 || target >= draft.tiers.length) {
+        return draft;
+      }
+      const tiers = [...draft.tiers];
+      const current = tiers[index];
+      const adjacent = tiers[target];
+      if (!current || !adjacent) return draft;
+      tiers[index] = adjacent;
+      tiers[target] = current;
+      return { ...draft, tiers };
     }
   }
 }

@@ -9,6 +9,10 @@ export const DEFAULT_TIERS: TierRow[] = [
   { key: "4", label: "D", color: "#0000ff" },
 ];
 
+/** tier 数の下限・上限。API の tierListFields.tiers と同じ制約。 */
+export const MIN_TIER_COUNT = 1;
+export const MAX_TIER_COUNT = 12;
+
 /**
  * 未分類（どの tier にも入れていない）作品を置くトレイのラベル。
  * トレイは tiers に含まれない暗黙の領域として扱う。

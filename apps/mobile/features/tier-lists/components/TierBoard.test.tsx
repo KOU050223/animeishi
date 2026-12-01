@@ -188,19 +188,26 @@ const boardElement = (
     labelsEditable?: boolean;
     onAssign?: jest.Mock;
     onRenameTier?: jest.Mock;
+    onAddTier?: jest.Mock;
+    onDeleteTier?: jest.Mock;
+    onMoveTier?: jest.Mock;
     onAddItem?: jest.Mock;
     onItemPress?: jest.Mock;
     items?: TierItem[];
     assignment?: TierAssignment;
+    tiers?: TierRow[];
     header?: React.ReactNode;
   } = {},
 ) => (
   <TierBoard
-    tiers={TIERS}
+    tiers={props.tiers ?? TIERS}
     items={props.items ?? []}
     assignment={props.assignment ?? new Map()}
     onAssign={props.onAssign ?? jest.fn()}
     onRenameTier={props.onRenameTier ?? jest.fn()}
+    onAddTier={props.onAddTier ?? jest.fn()}
+    onDeleteTier={props.onDeleteTier ?? jest.fn()}
+    onMoveTier={props.onMoveTier ?? jest.fn()}
     onAddItem={props.onAddItem ?? jest.fn()}
     {...(props.onItemPress ? { onItemPress: props.onItemPress } : {})}
     labelsEditable={props.labelsEditable ?? true}
@@ -316,6 +323,31 @@ describe("TierBoard の tier 名編集", () => {
     expect(onRenameTier).toHaveBeenCalledWith("1", "神");
   });
 
+  it("シートの上へ / 下へで onMoveTier が呼ばれる", async () => {
+    const onMoveTier = jest.fn();
+    const tiers: TierRow[] = [
+      ...TIERS,
+      { key: "2", label: "B", color: "#ffff00" },
+    ];
+    const { getByTestId } = await render(boardElement({ onMoveTier, tiers }));
+
+    await fireEvent.press(getByTestId("tier-label-1"));
+    await fireEvent.press(getByTestId("tier-move-up"));
+    await fireEvent.press(getByTestId("tier-move-down"));
+
+    expect(onMoveTier).toHaveBeenNthCalledWith(1, "1", "up");
+    expect(onMoveTier).toHaveBeenNthCalledWith(2, "1", "down");
+  });
+
+  it("最上段のシートでは上へボタンが無効になる", async () => {
+    const { getByTestId } = await render(boardElement());
+
+    await fireEvent.press(getByTestId("tier-label-0"));
+
+    expect(getByTestId("tier-move-up")).toBeDisabled();
+    expect(getByTestId("tier-move-down")).not.toBeDisabled();
+  });
+
   it("labelsEditable=false の間はラベルをタップしてもシートが開かない", async () => {
     const { getByTestId, queryByTestId } = await render(
       boardElement({ labelsEditable: false }),
@@ -332,6 +364,39 @@ describe("TierBoard の tier 名編集", () => {
 
     await rerender(boardElement({ labelsEditable: false }));
     expect(queryByTestId("tier-label-input")).toBeNull();
+  });
+});
+
+describe("TierBoard の段追加", () => {
+  it("盤面下部の＋ボタンで onAddTier が呼ばれる", async () => {
+    const onAddTier = jest.fn();
+    const { getByTestId } = await render(boardElement({ onAddTier }));
+
+    await fireEvent.press(getByTestId("tier-add"));
+
+    expect(onAddTier).toHaveBeenCalledTimes(1);
+  });
+
+  it("labelsEditable=false の間は段追加ボタンが無効になる", async () => {
+    const onAddTier = jest.fn();
+    const { getByTestId } = await render(
+      boardElement({ labelsEditable: false, onAddTier }),
+    );
+
+    expect(getByTestId("tier-add")).toBeDisabled();
+    await fireEvent.press(getByTestId("tier-add"));
+    expect(onAddTier).not.toHaveBeenCalled();
+  });
+
+  it("段が 12 あるときは段追加ボタンが無効になる", async () => {
+    const tiers: TierRow[] = Array.from({ length: 12 }, (_, i) => ({
+      key: String(i),
+      label: `T${i}`,
+      color: "#ff0000",
+    }));
+    const { getByTestId } = await render(boardElement({ tiers }));
+
+    expect(getByTestId("tier-add")).toBeDisabled();
   });
 });
 
