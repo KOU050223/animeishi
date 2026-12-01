@@ -13,13 +13,13 @@
     "fmt:check": "vp fmt --check --ignore-path ../../.oxfmtignore ."
   },
   "dependencies": {
-    "hono": "^4.12.14"
+    "hono": "^4.13.23"
   },
   "devDependencies": {
     "@animeishi/api": "workspace:*",
-    "@cloudflare/workers-types": "^5.20261125.1",
+    "@cloudflare/workers-types": "^5.20261123.1",
     "@types/node": "^24.19.2",
     "@typescript/native": "catalog:",
-    "tsx": "^4.21.0"
+    "tsx": "^4.23.15"
   }
 }
