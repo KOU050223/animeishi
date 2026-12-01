@@ -78,6 +78,9 @@ let mockBoardProps: {
   items: TierItem[];
   assignment: TierAssignment;
   onAssign: (itemId: number, tierKey: string | null) => void;
+  onAddTier: () => void;
+  onDeleteTier: (tierKey: string) => void;
+  onMoveTier: (tierKey: string, direction: "up" | "down") => void;
   onAddItem?: (item: TierItem) => void;
 } | null = null;
 jest.mock("@/features/tier-lists/components/TierBoard", () => ({
@@ -365,6 +368,39 @@ describe("TierListScreen の盤面 hydrate（レンダー中の状態調整）",
 
     expect(screen.getByText("保存済みの盤面")).toBeTruthy();
     expect(mockBoardProps?.assignment.get(42)).toBe("0");
+  });
+
+  it("段の追加・並べ替え・削除を reducer の編集として盤面へ反映する", async () => {
+    await render(<TierListScreen />);
+
+    await act(() => mockBoardProps?.onAddTier());
+    expect(mockBoardProps?.tiers.map((tier) => tier.key)).toEqual([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+    ]);
+
+    await act(() => mockBoardProps?.onMoveTier("5", "up"));
+    expect(mockBoardProps?.tiers.map((tier) => tier.key)).toEqual([
+      "0",
+      "1",
+      "2",
+      "3",
+      "5",
+      "4",
+    ]);
+
+    await act(() => mockBoardProps?.onDeleteTier("5"));
+    expect(mockBoardProps?.tiers.map((tier) => tier.key)).toEqual([
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+    ]);
   });
 
   it("同じ saved で再レンダーしても盤面を再適用しない", async () => {

@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { Input } from "@/components/ui";
 import { initialWindowMetrics } from "react-native-safe-area-context";
+import { confirm } from "@/lib/dialog";
 import { useThemeColors } from "@/lib/theme";
 import {
   TIER_LABEL_MAX_LENGTH,
@@ -26,11 +27,23 @@ import {
 export function TierLabelEditSheet({
   visible,
   initialValue,
+  canMoveUp,
+  canMoveDown,
+  canDelete,
+  onMoveUp,
+  onMoveDown,
+  onDelete,
   onClose,
   onSubmit,
 }: {
   visible: boolean;
   initialValue: string;
+  canMoveUp: boolean;
+  canMoveDown: boolean;
+  canDelete: boolean;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onDelete: () => void;
   onClose: () => void;
   onSubmit: (value: string) => void;
 }) {
@@ -47,6 +60,24 @@ export function TierLabelEditSheet({
   }
 
   const error = tierLabelError(value);
+
+  const handleDelete = () => {
+    confirm(
+      t("段を削除しますか？"),
+      t("「{{tier}}」を削除します。この段に置いたカードは未分類に戻ります。", {
+        tier: initialValue,
+      }),
+      () => {
+        onDelete();
+        onClose();
+      },
+      {
+        confirmLabel: t("削除する"),
+        cancelLabel: t("キャンセル"),
+        destructive: true,
+      },
+    );
+  };
 
   return (
     <Modal
@@ -98,6 +129,69 @@ export function TierLabelEditSheet({
             >
               {t("tier 名を編集")}
             </Text>
+            <View style={{ flexDirection: "row", gap: 8, marginBottom: 12 }}>
+              <Pressable
+                onPress={onMoveUp}
+                disabled={!canMoveUp}
+                accessibilityRole="button"
+                accessibilityLabel={t("段を上へ移動")}
+                accessibilityState={{ disabled: !canMoveUp }}
+                testID="tier-move-up"
+                style={{
+                  flex: 1,
+                  paddingVertical: 8,
+                  borderRadius: 8,
+                  backgroundColor: colors.surfaceMuted,
+                  alignItems: "center",
+                  opacity: canMoveUp ? 1 : 0.4,
+                }}
+              >
+                <Text style={{ fontWeight: "600", color: colors.text }}>
+                  {t("↑ 上へ")}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={onMoveDown}
+                disabled={!canMoveDown}
+                accessibilityRole="button"
+                accessibilityLabel={t("段を下へ移動")}
+                accessibilityState={{ disabled: !canMoveDown }}
+                testID="tier-move-down"
+                style={{
+                  flex: 1,
+                  paddingVertical: 8,
+                  borderRadius: 8,
+                  backgroundColor: colors.surfaceMuted,
+                  alignItems: "center",
+                  opacity: canMoveDown ? 1 : 0.4,
+                }}
+              >
+                <Text style={{ fontWeight: "600", color: colors.text }}>
+                  {t("↓ 下へ")}
+                </Text>
+              </Pressable>
+              <Pressable
+                onPress={handleDelete}
+                disabled={!canDelete}
+                accessibilityRole="button"
+                accessibilityLabel={t("段を削除")}
+                accessibilityState={{ disabled: !canDelete }}
+                testID="tier-delete"
+                style={{
+                  flex: 1,
+                  paddingVertical: 8,
+                  borderRadius: 8,
+                  borderWidth: 1,
+                  borderColor: colors.danger,
+                  alignItems: "center",
+                  opacity: canDelete ? 1 : 0.4,
+                }}
+              >
+                <Text style={{ fontWeight: "600", color: colors.danger }}>
+                  {t("削除")}
+                </Text>
+              </Pressable>
+            </View>
             <Input
               value={value}
               onChangeText={setValue}

@@ -351,6 +351,11 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
     edit({ type: "setIsPublic", isPublic: next });
   const handleRenameTier = (tierKey: string, label: string) =>
     edit({ type: "renameTier", tierKey, label });
+  const handleAddTier = () => edit({ type: "addTier" });
+  const handleDeleteTier = (tierKey: string) =>
+    edit({ type: "deleteTier", tierKey });
+  const handleMoveTier = (tierKey: string, direction: "up" | "down") =>
+    edit({ type: "moveTier", tierKey, direction });
 
   const handleBack = () => {
     const goBack = () => {
@@ -900,6 +905,9 @@ export function TierListScreen({ params }: { params: TierListScreenParams }) {
           assignment={assignment}
           onAssign={handleAssign}
           onRenameTier={handleRenameTier}
+          onAddTier={handleAddTier}
+          onDeleteTier={handleDeleteTier}
+          onMoveTier={handleMoveTier}
           labelsEditable={!isSharing && !save.isPending}
           trayEmptyLabel={
             kind === "character"

@@ -21,7 +21,11 @@ import { WorkAddSheet } from "./WorkAddSheet";
 import { useTierListStyles } from "./tierListStyles";
 import { trackEvent } from "@/lib/events";
 import { haptics } from "@/lib/haptics";
-import { UNASSIGNED_LABEL } from "@/features/tier-lists/defaults";
+import {
+  MAX_TIER_COUNT,
+  MIN_TIER_COUNT,
+  UNASSIGNED_LABEL,
+} from "@/features/tier-lists/defaults";
 import {
   mergeBoardItems,
   unassignedItems,
@@ -56,6 +60,9 @@ export type TierBoardProps = {
   onItemPress?: (item: TierItem) => void;
   /** tier 名の編集確定時。呼び出し側で tiers を差し替える。 */
   onRenameTier: (tierKey: string, label: string) => void;
+  onAddTier: () => void;
+  onDeleteTier: (tierKey: string) => void;
+  onMoveTier: (tierKey: string, direction: "up" | "down") => void;
   /**
    * 検索シートで選ばれたアイテムを未分類トレイへ追加するとき。
    * 呼び出し側で items に追加する（既にある id は無視する想定）。
@@ -88,6 +95,9 @@ export function TierBoard({
   onAssign,
   onItemPress,
   onRenameTier,
+  onAddTier,
+  onDeleteTier,
+  onMoveTier,
   onAddItem,
   labelsEditable,
   trayEmptyLabel,
@@ -325,9 +335,10 @@ export function TierBoard({
   // 編集対象は開いた時点の tier ではなく最新の tiers から引く。
   // シーズン切替などで tiers が差し替わっても、閉じるまで古い行を
   // 編集し続けて反映が消える事故を避けるため。見つからなければ閉じる。
-  const editing = editingTier
-    ? tiers.find((tier) => tier.key === editingTier.key)
-    : undefined;
+  const editingIndex = editingTier
+    ? tiers.findIndex((tier) => tier.key === editingTier.key)
+    : -1;
+  const editing = editingIndex >= 0 ? tiers[editingIndex] : undefined;
 
   return (
     // ScrollView の ref には measureInWindow が無いため、同じ大きさの View で
@@ -413,6 +424,23 @@ export function TierBoard({
               </View>
             );
           })}
+          <TouchableOpacity
+            style={[
+              styles.tierAddButton,
+              (!labelsEditable || tiers.length >= MAX_TIER_COUNT) &&
+                styles.tierAddButtonDisabled,
+            ]}
+            onPress={onAddTier}
+            disabled={!labelsEditable || tiers.length >= MAX_TIER_COUNT}
+            accessibilityRole="button"
+            accessibilityLabel={t("段を追加")}
+            accessibilityState={{
+              disabled: !labelsEditable || tiers.length >= MAX_TIER_COUNT,
+            }}
+            testID="tier-add"
+          >
+            <Text style={styles.tierAddButtonText}>{t("＋ 段を追加")}</Text>
+          </TouchableOpacity>
         </View>
 
         <View style={styles.trayHeaderRow}>
@@ -470,6 +498,18 @@ export function TierBoard({
         <TierLabelEditSheet
           visible={!!editing}
           initialValue={editing?.label ?? ""}
+          canMoveUp={editingIndex > 0}
+          canMoveDown={editingIndex >= 0 && editingIndex < tiers.length - 1}
+          canDelete={tiers.length > MIN_TIER_COUNT}
+          onMoveUp={() => {
+            if (editing) onMoveTier(editing.key, "up");
+          }}
+          onMoveDown={() => {
+            if (editing) onMoveTier(editing.key, "down");
+          }}
+          onDelete={() => {
+            if (editing) onDeleteTier(editing.key);
+          }}
           onClose={() => setEditingTier(null)}
           onSubmit={(value) => {
             if (editing) onRenameTier(editing.key, value);
