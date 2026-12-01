@@ -21,6 +21,7 @@
 //   CLERK_PUBLISHABLE_KEY    省略可。既定は本番の pk_live（Frontend API のホスト名を取り出す）
 
 import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -52,12 +53,14 @@ const ACCOUNTS = {
   review: {
     clerkUsername: "animeishi_demo",
     profile: {
-      username: "アニ名刺デモ",
-      bio: "App Store 審査用のデモアカウントです。名刺・ティア表・作品リストを試せます。",
+      username: "アニ",
+      bio: "推しは日常系と音楽アニメ。見た作品はぜんぶ名刺に載せてます。イベントで見かけたら声かけてね。",
       favoriteQuote: "好きなものを、好きと言える場所。",
       selectedGenres: ["日常系", "SF", "音楽", "ドラマ"],
       isPublic: true,
     },
+    // ストアのスクリーンショットにも写るので、権利の問題がない自前のアプリアイコンを使う。
+    avatar: "../../mobile/assets/images/icon.png",
     favorites: [
       WORKS.bocchi,
       WORKS.hyouka,
@@ -113,8 +116,8 @@ const ACCOUNTS = {
   friend: {
     clerkUsername: "animeishi_demo_friend",
     profile: {
-      username: "デモのフレンド",
-      bio: "デモアカウントのフレンド表示を確認するためのアカウントです。",
+      username: "メイシャ",
+      bio: "オフ会で名刺を配りまくってます。好きなジャンルはファンタジー。おすすめ作品、教えてください！",
       favoriteQuote: "冒険はまだ終わらない。",
       selectedGenres: ["ファンタジー", "アドベンチャー"],
       isPublic: true,
@@ -252,7 +255,7 @@ async function openSession(clerk, fapiHost, userId) {
 }
 
 function apiClient(apiUrl, getJwt) {
-  return async (method, path, body) =>
+  const api = async (method, path, body) =>
     request(
       `${apiUrl}${path}`,
       {
@@ -265,6 +268,20 @@ function apiClient(apiUrl, getJwt) {
       },
       `API ${method} ${path}`,
     );
+  api.putBinary = async (path, contentType, bytes) =>
+    request(
+      `${apiUrl}${path}`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${await getJwt()}`,
+          "Content-Type": contentType,
+        },
+        body: bytes,
+      },
+      `API PUT ${path}`,
+    );
+  return api;
 }
 
 // 既定のデモデータを追加・更新する。同じタイトルの作品リストとティア表は上書きするが、
@@ -274,6 +291,12 @@ async function seedAccount(api, spec) {
   const ids = { publicWorkListId: null, tierListId: null };
   await api("PUT", "/me/profile", spec.profile);
   console.log("  プロフィール");
+
+  if (spec.avatar) {
+    const file = resolve(dirname(fileURLToPath(import.meta.url)), spec.avatar);
+    await api.putBinary("/me/profile/avatar", "image/png", readFileSync(file));
+    console.log("  プロフィール画像");
+  }
 
   for (const id of spec.favorites) await api("POST", `/me/favorites/${id}`);
   console.log(`  お気に入り ${spec.favorites.length} 件`);
