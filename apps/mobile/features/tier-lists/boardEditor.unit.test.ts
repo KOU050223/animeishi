@@ -171,4 +171,106 @@ describe("boardEditorReducer", () => {
     expect(saved.draft.addedItems).toEqual([]);
     expect(isBoardDirty(saved)).toBe(false);
   });
+
+  it("段の追加は既存と重ならない key を採番し、既定の並びから色を選ぶ", () => {
+    const state = run(ready(), { type: "addTier" });
+
+    expect(state.draft.tiers).toHaveLength(6);
+    expect(state.draft.tiers[5]).toEqual({
+      key: "5",
+      label: "E",
+      color: "#ff0000",
+    });
+    expect(isBoardDirty(state)).toBe(true);
+  });
+
+  it("段の追加は連番の空きがある key を使う", () => {
+    const custom = {
+      ...board("v1"),
+      tiers: [
+        { key: "0", label: "S", color: "#ff0000" },
+        { key: "custom", label: "押し", color: "#ff8000" },
+      ],
+    };
+    const state = run(ready(custom), { type: "addTier" });
+
+    expect(state.draft.tiers.map((tier) => tier.key)).toEqual([
+      "0",
+      "custom",
+      "1",
+    ]);
+  });
+
+  it("段が 12 あるときは追加しない", () => {
+    const full = {
+      ...board("v1"),
+      tiers: Array.from({ length: 12 }, (_, i) => ({
+        key: String(i),
+        label: `T${i}`,
+        color: "#ff0000",
+      })),
+    };
+    const state = ready(full);
+
+    expect(run(state, { type: "addTier" })).toBe(state);
+  });
+
+  it("段の削除はその段に置いたカードを未分類へ戻す", () => {
+    const state = run(
+      ready(
+        board("v1", [
+          [1, "0"],
+          [2, "1"],
+        ]),
+      ),
+      { type: "deleteTier", tierKey: "0" },
+    );
+
+    expect(state.draft.tiers.map((tier) => tier.key)).toEqual([
+      "1",
+      "2",
+      "3",
+      "4",
+    ]);
+    expect(state.draft.assignment.has(1)).toBe(false);
+    expect(state.draft.assignment.get(2)).toBe("1");
+  });
+
+  it("最後の 1 段は削除しない", () => {
+    const single = {
+      ...board("v1"),
+      tiers: [{ key: "0", label: "S", color: "#ff0000" }],
+    };
+    const state = ready(single);
+
+    expect(run(state, { type: "deleteTier", tierKey: "0" })).toBe(state);
+  });
+
+  it("段の並べ替えは隣と入れ替え、配置は変えない", () => {
+    const state = run(ready(board("v1", [[1, "1"]])), {
+      type: "moveTier",
+      tierKey: "1",
+      direction: "up",
+    });
+
+    expect(state.draft.tiers.map((tier) => tier.key)).toEqual([
+      "1",
+      "0",
+      "2",
+      "3",
+      "4",
+    ]);
+    expect(state.draft.assignment.get(1)).toBe("1");
+  });
+
+  it("上下端の段の並べ替えは無操作にする", () => {
+    const state = ready();
+
+    expect(
+      run(state, { type: "moveTier", tierKey: "0", direction: "up" }),
+    ).toBe(state);
+    expect(
+      run(state, { type: "moveTier", tierKey: "4", direction: "down" }),
+    ).toBe(state);
+  });
 });
