@@ -25,7 +25,6 @@ jest.mock("@/lib/featureFlags", () => ({
   get featureFlags() {
     return {
       debugPanel: false,
-      wallet: false,
       danimeImport: mockDanimeImport,
       characterTierList: true,
       customTierList: true,

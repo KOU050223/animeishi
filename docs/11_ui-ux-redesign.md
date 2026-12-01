@@ -77,7 +77,7 @@ issue #395 で行う。
 ## Phase 3: 仕上げ横断
 
 - 絵文字10箇所を Ionicons に置換
-  （🎨→color-palette-outline、📷→qr-code-outline、🍎→wallet-outline 等）
+  （🎨→color-palette-outline、📷→qr-code-outline等）
 - ハプティクス適用：保存成功=notification success、削除=warning、
   セグメント/ピッカー切替=selection、tier ドロップ吸着=light impact。
   スクロール中・連続イベントには付けない

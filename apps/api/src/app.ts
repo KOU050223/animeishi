@@ -26,7 +26,6 @@ import { health } from "./features/health";
 import { images } from "./features/images";
 import { importRoute } from "./features/import";
 import { avatar, me, meishiAssets } from "./features/me";
-import { pass } from "./features/pass";
 import { publicTierListsRoute } from "./features/public-tier-lists";
 import { share } from "./features/share";
 import { tierListsRoute } from "./features/tier-lists";
@@ -123,7 +122,6 @@ const routes = app
   .route("/articles", articles)
   .route("/events", events)
   .route("/elections", elections)
-  .route("/me/pass", pass)
   .route("/me/tier-lists", tierListsRoute)
   .route("/me/work-lists", workListsRoute)
   .route("/work-lists", publicWorkListsRoute)
