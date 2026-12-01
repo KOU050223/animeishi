@@ -144,7 +144,6 @@ JSON を返すルートはすべて `createRoute` + `.openapi()` で定義し、
 恒久的な例外（JSON を返さない）:
 - `share`（共有ページの HTML）
 - `images`、`me` の `avatar`・`meishi-assets` 配信（画像バイナリ）
-- `me/pass/meishi.pkpass`（Apple Wallet の pkpass）
 - `/doc`・`/ui`（OpenAPI ドキュメント自体）
 
 一時的な例外:

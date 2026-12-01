@@ -12,7 +12,6 @@ import {
 } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -34,8 +33,6 @@ import { ApiRequestError } from "@/lib/apiError";
 import { useProfileAvatarUpload } from "@/features/me/useProfileAvatar";
 import { useMeishiLibrary } from "@/features/meishi/useMeishiLibrary";
 import { buildProfileUrl } from "@/lib/profileUrl";
-import { useAddToAppleWallet } from "@/features/pass";
-import type { AddToWalletResult } from "@/features/pass";
 import { featureFlags } from "@/lib/featureFlags";
 import { useDanimeImportEnabled } from "@/lib/featureFlags/useDanimeImportEnabled";
 import { useDanimeEpisodeJob } from "@/features/import/useDanimeImport";
@@ -59,34 +56,6 @@ import { usePublicSettings } from "@/features/me/usePublicSettings";
 import { useSocialLinks } from "@/features/social-links/socialLinks";
 
 type Toast = { type: "success" | "error"; message: string };
-
-// Apple Wallet 追加の結果コードを、この画面で表示する文言へマッピングする。
-// 文言は低レベル基盤 (features/pass) には持たせず、呼び出し側で組み立てる。
-// 成功・非対応端末 (ボタン非表示) はトーストを出さないため null を返す。
-// t はキー補完つきの厳密な型（ReturnType<typeof useTranslation>["t"]）ではなく
-// TFunction で受ける。キー数が増えると厳密な型の展開が TypeScript の
-// インスタンス化上限（TS2589）に達してこの呼び出しがエラーになるため
-// （issue #599 で翻訳キーを追加した際に到達）。他画面の t 引数と同じ形。
-function walletErrorMessage(
-  result: AddToWalletResult,
-  t: TFunction,
-): string | null {
-  switch (result.type) {
-    case "success":
-    case "not-supported":
-      return null;
-    case "not-configured":
-      return t(
-        "サーバー側で pkpass 署名が未設定のため Wallet に追加できません",
-      );
-    case "auth-failed":
-      return t("認証トークンが取得できませんでした");
-    case "request-failed":
-      return t("Wallet 追加リクエストが失敗しました ({{status}})", {
-        status: result.status,
-      });
-  }
-}
 
 export function ProfileScreen() {
   const { t } = useTranslation();
@@ -114,13 +83,6 @@ export function ProfileScreen() {
     useMeishiLibrary();
   const meishiDoc = meishiDefaultCard?.document ?? null;
   const router = useRouter();
-  const {
-    addToWallet,
-    isPending: isWalletPending,
-    canUse: canUseWallet,
-  } = useAddToAppleWallet();
-  // pkpass 署名が未実装（#103）の間はフラグでボタン自体を出さない。
-  const showWalletButton = featureFlags.wallet && canUseWallet;
 
   // 画面上部の連携ステータス行（#424）をタップしたとき、詳細・解除を持つ
   // 従来の連携カードの位置までスクロールするための参照。
@@ -404,40 +366,6 @@ export function ProfileScreen() {
                   </Text>
                 </View>
               </TouchableOpacity>
-
-              {showWalletButton ? (
-                <TouchableOpacity
-                  testID="add-to-wallet-button"
-                  // Apple Wallet ボタンはブランド上黒を維持。dark で背景に埋もれないよう枠を足す。
-                  className="mt-2 items-center rounded-xl bg-black dark:border dark:border-slate-700 py-3"
-                  onPress={() => {
-                    void addToWallet().then((result) => {
-                      const message = walletErrorMessage(result, t);
-                      if (message) {
-                        showToast({ type: "error", message });
-                      }
-                    });
-                  }}
-                  disabled={isWalletPending}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("Apple Wallet に名刺を追加")}
-                >
-                  {isWalletPending ? (
-                    <ActivityIndicator color={colors.onPrimary} />
-                  ) : (
-                    <View className="flex-row items-center gap-1.5">
-                      <Ionicons
-                        name="wallet-outline"
-                        size={16}
-                        color={colors.onPrimary}
-                      />
-                      <Text className="font-semibold text-white">
-                        {t("Apple Wallet に追加")}
-                      </Text>
-                    </View>
-                  )}
-                </TouchableOpacity>
-              ) : null}
             </View>
 
             <View className="mt-6 px-4">

@@ -24,7 +24,7 @@ export type PlannedFeature = {
   issue?: number;
 };
 
-// 現状ユーザーが使える機能。未提供の機能（Apple Wallet 追加などフラグ未満のもの）は
+// 現状ユーザーが使える機能。未提供の機能（フラグで隠しているもの・未着手のもの）は
 // ここには書かず PLANNED_FEATURES 側に置く。
 export const FEATURES: FeatureItem[] = [
   {
@@ -231,5 +231,4 @@ export const PLANNED_FEATURES: PlannedFeature[] = [
   { title: "Google / Sign in with Apple でのログイン", issue: 513 },
   { title: "dアニメ取り込みで話数ごとに記録", issue: 477 },
   { title: "フレンドの活動のプッシュ通知", issue: 410 },
-  { title: "Apple Wallet への名刺追加", issue: 103 },
 ];

@@ -191,7 +191,7 @@ export type MeishiCardData = {
 
 // 端末内（AsyncStorage）に保持する名刺ライブラリ。
 // 外に出る「名刺」はすべて defaultCardId が指す 1 枚
-// （共有ページ・OGP・Wallet・フレンド表示・QR はプロフィール由来の
+// （共有ページ・OGP・フレンド表示・QR はプロフィール由来の
 // 公開面であり、ドキュメント自体は端末から出ない。issue #427 の決定）。
 export type MeishiLibrary = {
   version: 1;
