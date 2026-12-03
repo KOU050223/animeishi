@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { Stack, useRouter } from "expo-router";
 import { useAuth } from "@clerk/expo";
 import { useQuery } from "@tanstack/react-query";
@@ -49,7 +49,7 @@ import {
   useReportUser,
 } from "@/features/users/useModeration";
 import type { ReportReason } from "@/features/users/useModeration";
-import { useFriends } from "@/features/friends/useFriends";
+import { useFriends, type FriendItem } from "@/features/friends/useFriends";
 import {
   useAcceptFriendRequest,
   useDeleteFriendRequest,
@@ -92,15 +92,12 @@ export function PublicProfileScreen({
   const [selectedWork, setSelectedWork] =
     useState<WorkDetailSheetTarget | null>(null);
 
-  // 他人の名刺にだけ通報・ブロックを出す。未サインイン時も出さない
-  // （両方とも認証必須の API のため）。
-  const canModerate = !!data && !!isSignedIn && userId !== uid;
-
-  // 共有 URL から開いた人がそのままフレンド申請できる導線（issue #413）。
-  // リモート経由の追加は申請→承認制（issue #417）。申請 API は認証必須なので
-  // 未サインインでは出さず、自分自身の名刺でも出さない。ブロック関係の相手は
-  // 公開プロフィール自体が 404 になるため、この時点では考慮不要。
-  const showFriendAction = !!data && !!isSignedIn && !!userId && userId !== uid;
+  const { canModerate, showFriendAction } = viewerActions({
+    loaded: !!data,
+    isSignedIn: !!isSignedIn,
+    viewerId: userId,
+    uid,
+  });
 
   // 共有 URL / QR のディープリンクで開く公開ページのため遷移履歴が無いことが
   // 多い。その場合はホーム（認証状態に応じて AuthGuard が振り分ける）へ戻す。
@@ -145,54 +142,13 @@ export function PublicProfileScreen({
   }
 
   if (error || !data) {
-    if (error?.message === "not_found" && relation.friend) {
-      return (
-        <SafeAreaView
-          className="flex-1 bg-white dark:bg-slate-900"
-          edges={["bottom"]}
-        >
-          {screenOptions}
-          <ScrollView
-            className="flex-1"
-            contentContainerStyle={{ alignItems: "center", padding: 24 }}
-          >
-            {relation.friend.profileImageUrl ? (
-              <Image
-                source={{ uri: relation.friend.profileImageUrl }}
-                className="w-20 h-20 rounded-full"
-              />
-            ) : null}
-            <Text className="text-xl font-bold text-foreground mt-3">
-              {relation.friend.username}
-            </Text>
-            {relation.friend.bio ? (
-              <Text className="text-secondary mt-2">{relation.friend.bio}</Text>
-            ) : null}
-            <CommonPoints uid={uid} />
-            {/* 公開プロフィールが 404 の相手でも、本人の交換記録は
-                名刺帳側のデータなので編集できるようにする（issue #661） */}
-            <ExchangeRecordSection uid={uid} />
-            {/* お礼も同様にフレンド宛の機能なので、プロフィールが
-                非公開でも送信・届いた分の表示を出す（issue #694） */}
-            <FriendThanksSection uid={uid} />
-          </ScrollView>
-        </SafeAreaView>
-      );
-    }
-    const message =
-      error?.message === "not_found"
-        ? t("このプロフィールは存在しないか、非公開です。")
-        : t("プロフィールの取得に失敗しました。");
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["bottom"]}
-      >
-        {screenOptions}
-        <View className="flex-1 items-center justify-center px-6">
-          <Text className="text-muted text-center">{message}</Text>
-        </View>
-      </SafeAreaView>
+      <PublicProfileUnavailable
+        uid={uid}
+        notFound={error?.message === "not_found"}
+        friend={relation.friend}
+        screenOptions={screenOptions}
+      />
     );
   }
 
@@ -202,33 +158,7 @@ export function PublicProfileScreen({
       edges={["bottom"]}
     >
       {screenOptions}
-      {friendActions.exchangeUid ? (
-        // すでにこの画面（user/[uid]）にいるため「プロフィールを見る」は出さない。
-        // この画面の成立は申請→承認の初回交換だけ（解除で記録は消え、
-        // 再承認は再会に数えない）ため「◯回目」は常に 1。
-        <ExchangeSuccessOverlay
-          uid={friendActions.exchangeUid}
-          showProfileLink={false}
-          meetingCount={1}
-          onClose={friendActions.dismissExchange}
-          onRecordPress={friendActions.openRecordSheet}
-          onSendThanks={friendActions.openThanksSheet}
-        />
-      ) : null}
-      {friendActions.recordSheetVisible && uid ? (
-        <PostExchangeRecordSheet
-          uid={uid}
-          onClose={friendActions.closeRecordSheet}
-        />
-      ) : null}
-      {friendActions.thanksSheetVisible && uid ? (
-        <FriendThanksSheet
-          visible
-          sending={friendActions.isSendingThanks}
-          onClose={friendActions.closeThanksSheet}
-          onSubmit={friendActions.sendThanks}
-        />
-      ) : null}
+      <ExchangeLayers uid={uid} friendActions={friendActions} />
       <ScrollView className="flex-1">
         <View className="items-center pt-4 pb-6 px-6">
           {/* 受け取った側にまず名刺そのものを見せる（issue #675）。
@@ -259,21 +189,7 @@ export function PublicProfileScreen({
 
           <ProfileDetails profile={data} />
           <SocialLinksList links={data.socialLinks ?? []} />
-          {relation.isFriend ? <CommonPoints uid={uid} /> : null}
-
-          {/* 名刺帳の相手の近況（issue #660）の「最近」欄。
-              フレンドの詳細にだけ出し、相手が非公開なら API が空を返す */}
-          {relation.isFriend ? <FriendUpdatesSection uid={uid} /> : null}
-
-          {/* 名刺帳の私用メモ（issue #659）。フレンドの詳細にだけ出す */}
-          {relation.isFriend ? <FriendNoteSection uid={uid} /> : null}
-
-          {/* 出会いの記録（issue #661）。本人の名刺帳にだけ残る */}
-          {relation.isFriend ? <ExchangeRecordSection uid={uid} /> : null}
-
-          {/* 名刺交換のお礼（issue #694）。届いたお礼の表示と送信。
-              フレンド以外には送れないので詳細にだけ出す */}
-          {relation.isFriend ? <FriendThanksSection uid={uid} /> : null}
+          {relation.isFriend ? <FriendOnlySections uid={uid} /> : null}
 
           {canModerate ? (
             <ModerationSection
@@ -300,6 +216,155 @@ export function PublicProfileScreen({
         onClose={() => setSelectedWork(null)}
       />
     </SafeAreaView>
+  );
+}
+
+// 閲覧者に出す操作。
+function viewerActions({
+  loaded,
+  isSignedIn,
+  viewerId,
+  uid,
+}: {
+  loaded: boolean;
+  isSignedIn: boolean;
+  viewerId: string | null | undefined;
+  uid: string;
+}) {
+  const isOther = loaded && isSignedIn && viewerId !== uid;
+  return {
+    // 他人の名刺にだけ通報・ブロックを出す。未サインイン時も出さない
+    // （両方とも認証必須の API のため）。
+    canModerate: isOther,
+    // 共有 URL から開いた人がそのままフレンド申請できる導線（issue #413）。
+    // リモート経由の追加は申請→承認制（issue #417）。申請 API は認証必須なので
+    // 未サインインでは出さず、自分自身の名刺でも出さない。ブロック関係の相手は
+    // 公開プロフィール自体が 404 になるため、この時点では考慮不要。
+    showFriendAction: isOther && !!viewerId,
+  };
+}
+
+function PublicProfileUnavailable({
+  uid,
+  notFound,
+  friend,
+  screenOptions,
+}: {
+  uid: string;
+  notFound: boolean;
+  friend: FriendItem | undefined;
+  screenOptions: ReactNode;
+}) {
+  const { t } = useTranslation();
+  if (notFound && friend) {
+    return (
+      <SafeAreaView
+        className="flex-1 bg-white dark:bg-slate-900"
+        edges={["bottom"]}
+      >
+        {screenOptions}
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ alignItems: "center", padding: 24 }}
+        >
+          {friend.profileImageUrl ? (
+            <Image
+              source={{ uri: friend.profileImageUrl }}
+              className="w-20 h-20 rounded-full"
+            />
+          ) : null}
+          <Text className="text-xl font-bold text-foreground mt-3">
+            {friend.username}
+          </Text>
+          {friend.bio ? (
+            <Text className="text-secondary mt-2">{friend.bio}</Text>
+          ) : null}
+          <CommonPoints uid={uid} />
+          {/* 公開プロフィールが 404 の相手でも、本人の交換記録は
+              名刺帳側のデータなので編集できるようにする（issue #661） */}
+          <ExchangeRecordSection uid={uid} />
+          {/* お礼も同様にフレンド宛の機能なので、プロフィールが
+              非公開でも送信・届いた分の表示を出す（issue #694） */}
+          <FriendThanksSection uid={uid} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+  const message = notFound
+    ? t("このプロフィールは存在しないか、非公開です。")
+    : t("プロフィールの取得に失敗しました。");
+  return (
+    <SafeAreaView
+      className="flex-1 bg-white dark:bg-slate-900"
+      edges={["bottom"]}
+    >
+      {screenOptions}
+      <View className="flex-1 items-center justify-center px-6">
+        <Text className="text-muted text-center">{message}</Text>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function ExchangeLayers({
+  uid,
+  friendActions,
+}: {
+  uid: string;
+  friendActions: ReturnType<typeof useFriendActions>;
+}) {
+  return (
+    <>
+      {friendActions.exchangeUid ? (
+        // すでにこの画面（user/[uid]）にいるため「プロフィールを見る」は出さない。
+        // この画面の成立は申請→承認の初回交換だけ（解除で記録は消え、
+        // 再承認は再会に数えない）ため「◯回目」は常に 1。
+        <ExchangeSuccessOverlay
+          uid={friendActions.exchangeUid}
+          showProfileLink={false}
+          meetingCount={1}
+          onClose={friendActions.dismissExchange}
+          onRecordPress={friendActions.openRecordSheet}
+          onSendThanks={friendActions.openThanksSheet}
+        />
+      ) : null}
+      {friendActions.recordSheetVisible && uid ? (
+        <PostExchangeRecordSheet
+          uid={uid}
+          onClose={friendActions.closeRecordSheet}
+        />
+      ) : null}
+      {friendActions.thanksSheetVisible && uid ? (
+        <FriendThanksSheet
+          visible
+          sending={friendActions.isSendingThanks}
+          onClose={friendActions.closeThanksSheet}
+          onSubmit={friendActions.sendThanks}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function FriendOnlySections({ uid }: { uid: string }) {
+  return (
+    <>
+      <CommonPoints uid={uid} />
+
+      {/* 名刺帳の相手の近況（issue #660）の「最近」欄。
+          フレンドの詳細にだけ出し、相手が非公開なら API が空を返す */}
+      <FriendUpdatesSection uid={uid} />
+
+      {/* 名刺帳の私用メモ（issue #659）。フレンドの詳細にだけ出す */}
+      <FriendNoteSection uid={uid} />
+
+      {/* 出会いの記録（issue #661）。本人の名刺帳にだけ残る */}
+      <ExchangeRecordSection uid={uid} />
+
+      {/* 名刺交換のお礼（issue #694）。届いたお礼の表示と送信。
+          フレンド以外には送れないので詳細にだけ出す */}
+      <FriendThanksSection uid={uid} />
+    </>
   );
 }
 
