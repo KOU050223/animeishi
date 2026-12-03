@@ -114,28 +114,16 @@ export function AnimeWorkDetailSheet({
   isTogglingFavorite: boolean;
   onOpenCharacterTierList: (work: WorkDetailSheetTarget) => void;
 }) {
-  const queryClient = useQueryClient();
   const router = useRouter();
-  const { userId } = useAuth();
   const { height } = useWindowDimensions();
-  const colors = useThemeColors();
   const { t } = useTranslation();
   const detail = useWorkDetail(work?.annictWorkId ?? null);
-  const upsert = useUpsertWatchHistory();
-  const remove = useDeleteWatchHistory();
   // 未連携が確定しているときはステータス欄を連携導線に差し替える（issue #423）。
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
   // 連携済み判定でもトークン失効なら API が annict_token_required /
   // annict_token_invalid を返す。その場合はその場で再連携できるダイアログを出す。
   const promptAnnictTokenError = useAnnictTokenErrorPrompt("work_detail_sheet");
 
-  // ステータス変更はサーバー応答（viewerStatusState の取り直し）が遅いため、
-  // 選択値を楽観表示する。開く作品が変わったら前の楽観値は下ろす
-  // （レンダー中の派生 state リセットパターン。effect 同期は避ける）。
-  const [optimistic, setOptimistic] = useState<{
-    workId: number;
-    state: WatchState | null;
-  } | null>(null);
   const [listTarget, setListTarget] = useState<WorkDetailSheetTarget | null>(
     null,
   );
@@ -146,6 +134,160 @@ export function AnimeWorkDetailSheet({
   useEffect(() => {
     if (work != null) pendingListTarget.current = null;
   }, [work]);
+  const status = useWorkStatus({
+    work,
+    detail,
+    onTokenError: promptAnnictTokenError,
+  });
+
+  function openCharacterTierList() {
+    if (!work) return;
+    // 先に閉じないと Tier 表から戻ったとき一覧の上にシートが残る
+    // （issue #347 レビュー指摘）。
+    onClose();
+    onOpenCharacterTierList(work);
+  }
+
+  // 放送シーズンのチップから、そのシーズン / 年通年の作品一覧
+  // （ライブラリタブのアニメ一覧の絞り込み）へ移る（issue #535）。
+  // どの画面のシートからでも同じ導線にするため遷移はシート側が持つ。
+  function openSeasonList(seasonParam: string) {
+    // 先に閉じないと一覧へ移ったあともシートが残る（上の Tier 表と同じ理由）。
+    onClose();
+    router.push(seasonListHref(seasonParam));
+  }
+
+  function openWorkPage() {
+    if (!work) return;
+    // 先に閉じないと作品ページから戻ったとき一覧の上にシートが残る
+    // （上の Tier 表と同じ理由）。
+    onClose();
+    router.push({
+      pathname: "/work/[id]",
+      params: { id: String(work.annictWorkId) },
+    });
+  }
+
+  const detailWork = detail.data?.work;
+  const mediaLabel = workMediaLabel(detailWork?.media, t);
+
+  return (
+    <>
+      <BottomSheet
+        visible={work != null}
+        onClose={onClose}
+        onClosed={() => {
+          if (pendingListTarget.current) {
+            setListTarget(pendingListTarget.current);
+            pendingListTarget.current = null;
+          }
+        }}
+        scrimAccessibilityLabel={t("背景をタップして作品詳細を閉じる")}
+        closeButtonAccessibilityLabel={t("作品詳細を閉じる")}
+        testID="anime-work-detail-sheet"
+        snapPoints={[{ fraction: 0.8 }, "full"]}
+      >
+        {work ? (
+          <ScrollView style={{ maxHeight: height * 0.8 }}>
+            <View className="px-6 pt-6 pb-10 gap-5">
+              <WorkDetailHeader
+                work={work}
+                mediaLabel={mediaLabel}
+                onOpenSeasonList={openSeasonList}
+              />
+              {work.annictWorkId ? (
+                <WorkPageLink work={work} onOpen={openWorkPage} />
+              ) : null}
+              <WorkStatusArea
+                isConnectionLoading={isConnectionLoading}
+                isConnected={isConnected}
+                currentState={status.currentState}
+                disabled={status.isSaving}
+                onSelect={status.selectStatus}
+                feedback={status.feedback}
+              />
+              {
+                // 評価は作品への意見なので、視聴状態を戻しても D1 の評価は残す
+                // （issue #416）。そのため出し分けは「視聴済み、または既に評価が
+                // ある」作品: 視聴中に戻した作品でも評価を外せるようにする。
+                // API 側も視聴状態では拒否しない。
+                // 視聴済みかの判定が Annict 由来の state に依存するため、未連携
+                // では評価済み作品しかセクションは出ない。
+                <RatingSection
+                  work={work}
+                  isWatched={status.currentState === "WATCHED"}
+                />
+              }
+              {isConnected ? (
+                // 話数記録は Annict 連携必須（record の読み書きを API 経由で
+                // Annict に行うため。issue #439）。未連携は上の連携導線を使う。
+                <EpisodeSection
+                  work={work}
+                  isWatched={status.currentState === "WATCHED"}
+                  onTokenError={promptAnnictTokenError}
+                  onEpisodesRecorded={status.handleEpisodesRecorded}
+                />
+              ) : null}
+              <ActionRow
+                title={work.title}
+                isFavorite={isFavorite}
+                isTogglingFavorite={isTogglingFavorite}
+                onToggleFavorite={onToggleFavorite}
+                onOpenCharacterTierList={openCharacterTierList}
+              />
+              <WorkLinkRow
+                title={work.title}
+                onAddToList={() => {
+                  pendingListTarget.current = work;
+                  onClose();
+                }}
+              />
+              <WorkDetailInfo detail={detail} />
+            </View>
+          </ScrollView>
+        ) : null}
+      </BottomSheet>
+      {listTarget ? (
+        <AddToWorkListSheet
+          work={{
+            annictWorkId: listTarget.annictWorkId,
+            title: listTarget.title,
+          }}
+          onClose={() => setListTarget(null)}
+        />
+      ) : null}
+    </>
+  );
+}
+
+type WorkDetailQuery = ReturnType<typeof useWorkDetail>;
+
+/**
+ * 作品の視聴ステータス。選択を楽観表示し、保存の進捗を出す。
+ * 話数の記録が終わったときの自動更新（issue #467）もここで持つ。
+ */
+function useWorkStatus({
+  work,
+  detail,
+  onTokenError,
+}: {
+  work: WorkDetailSheetTarget | null;
+  detail: WorkDetailQuery;
+  onTokenError: (error: unknown) => boolean;
+}) {
+  const queryClient = useQueryClient();
+  const { userId } = useAuth();
+  const { t } = useTranslation();
+  const upsert = useUpsertWatchHistory();
+  const remove = useDeleteWatchHistory();
+  const promptAnnictTokenError = onTokenError;
+  // ステータス変更はサーバー応答（viewerStatusState の取り直し）が遅いため、
+  // 選択値を楽観表示する。開く作品が変わったら前の楽観値は下ろす
+  // （レンダー中の派生 state リセットパターン。effect 同期は避ける）。
+  const [optimistic, setOptimistic] = useState<{
+    workId: number;
+    state: WatchState | null;
+  } | null>(null);
   const [statusFeedback, setStatusFeedback] = useState<{
     workId: number;
     session: number;
@@ -277,209 +419,158 @@ export function AnimeWorkDetailSheet({
     }
   }
 
-  function openCharacterTierList() {
-    if (!work) return;
-    // 先に閉じないと Tier 表から戻ったとき一覧の上にシートが残る
-    // （issue #347 レビュー指摘）。
-    onClose();
-    onOpenCharacterTierList(work);
+  return {
+    currentState,
+    isSaving: upsert.isPending || remove.isPending,
+    feedback:
+      work &&
+      statusFeedback?.workId === work.annictWorkId &&
+      statusFeedback.session === statusSession.revision
+        ? statusFeedback.state
+        : null,
+    selectStatus,
+    handleEpisodesRecorded,
+  };
+}
+
+function WorkPageLink({
+  work,
+  onOpen,
+}: {
+  work: WorkDetailSheetTarget;
+  onOpen: () => void;
+}) {
+  const { userId } = useAuth();
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  if (userId == null) {
+    return (
+      // 未ログイン（公開プロフィールの閲覧者）は作品ページも詳細情報も
+      // 開けない（AuthGuard と useWorkDetail がサインインを要求する）ため、
+      // 作品を追える唯一の導線として Annict リンクを出す。
+      <DetailLink
+        label={t("Annict で見る")}
+        url={annictWorkUrl(work.annictWorkId)}
+        color={colors.primaryText}
+      />
+    );
   }
-
-  // 放送シーズンのチップから、そのシーズン / 年通年の作品一覧
-  // （ライブラリタブのアニメ一覧の絞り込み）へ移る（issue #535）。
-  // どの画面のシートからでも同じ導線にするため遷移はシート側が持つ。
-  function openSeasonList(seasonParam: string) {
-    // 先に閉じないと一覧へ移ったあともシートが残る（上の Tier 表と同じ理由）。
-    onClose();
-    router.push(seasonListHref(seasonParam));
-  }
-
-  function openWorkPage() {
-    if (!work) return;
-    // 先に閉じないと作品ページから戻ったとき一覧の上にシートが残る
-    // （上の Tier 表と同じ理由）。
-    onClose();
-    router.push({
-      pathname: "/work/[id]",
-      params: { id: String(work.annictWorkId) },
-    });
-  }
-
-  const detailWork = detail.data?.work;
-  const mediaLabel = workMediaLabel(detailWork?.media, t);
-
   return (
-    <>
-      <BottomSheet
-        visible={work != null}
-        onClose={onClose}
-        onClosed={() => {
-          if (pendingListTarget.current) {
-            setListTarget(pendingListTarget.current);
-            pendingListTarget.current = null;
-          }
-        }}
-        scrimAccessibilityLabel={t("背景をタップして作品詳細を閉じる")}
-        closeButtonAccessibilityLabel={t("作品詳細を閉じる")}
-        testID="anime-work-detail-sheet"
-        snapPoints={[{ fraction: 0.8 }, "full"]}
-      >
-        {work ? (
-          <ScrollView style={{ maxHeight: height * 0.8 }}>
-            <View className="px-6 pt-6 pb-10 gap-5">
-              <WorkDetailHeader
-                work={work}
-                mediaLabel={mediaLabel}
-                onOpenSeasonList={openSeasonList}
-              />
-              {!work.annictWorkId ? null : userId == null ? (
-                // 未ログイン（公開プロフィールの閲覧者）は作品ページも詳細情報も
-                // 開けない（AuthGuard と useWorkDetail がサインインを要求する）ため、
-                // 作品を追える唯一の導線として Annict リンクを出す。
-                <DetailLink
-                  label={t("Annict で見る")}
-                  url={annictWorkUrl(work.annictWorkId)}
-                  color={colors.primaryText}
-                />
-              ) : (
-                <TouchableOpacity
-                  className="flex-row items-center justify-center gap-1.5 rounded-lg bg-indigo-600 py-3"
-                  onPress={openWorkPage}
-                  accessibilityRole="link"
-                  accessibilityLabel={t("{{title}}の作品ページを見る", {
-                    title: work.title,
-                  })}
-                  testID="work-detail-open-page"
-                >
-                  <Text className="text-sm font-semibold text-white">
-                    {t("作品ページを見る")}
-                  </Text>
-                  <Ionicons name="chevron-forward" size={16} color="#ffffff" />
-                </TouchableOpacity>
-              )}
-              {isConnectionLoading ? (
-                // 連携状態が確定するまでチップ/ゲートのどちらも出さない
-                // （連携済みユーザーに一瞬ゲートを見せないため。一覧と同じ扱い）。
-                // ラベルは付けない: 読み上げは詳細情報側のスケルトンが担う。
-                <StatusSectionFrame>
-                  {/* 実側のチップ列と同じく横スクロール枠に入れる
+    <TouchableOpacity
+      className="flex-row items-center justify-center gap-1.5 rounded-lg bg-indigo-600 py-3"
+      onPress={onOpen}
+      accessibilityRole="link"
+      accessibilityLabel={t("{{title}}の作品ページを見る", {
+        title: work.title,
+      })}
+      testID="work-detail-open-page"
+    >
+      <Text className="text-sm font-semibold text-white">
+        {t("作品ページを見る")}
+      </Text>
+      <Ionicons name="chevron-forward" size={16} color="#ffffff" />
+    </TouchableOpacity>
+  );
+}
+
+function WorkStatusArea({
+  isConnectionLoading,
+  isConnected,
+  currentState,
+  disabled,
+  onSelect,
+  feedback,
+}: {
+  isConnectionLoading: boolean;
+  isConnected: boolean;
+  currentState: WatchState | null;
+  disabled: boolean;
+  onSelect: (state: WatchState) => void;
+  feedback: SaveFeedbackState | null;
+}) {
+  if (isConnectionLoading) {
+    return (
+      // 連携状態が確定するまでチップ/ゲートのどちらも出さない
+      // （連携済みユーザーに一瞬ゲートを見せないため。一覧と同じ扱い）。
+      // ラベルは付けない: 読み上げは詳細情報側のスケルトンが担う。
+      <StatusSectionFrame>
+        {/* 実側のチップ列と同じく横スクロール枠に入れる
                     （5 枚並ぶと狭い画面で幅をはみ出すため）。
                     骨は muted にしない: シートの面は surface で、
                     dark では skeletonMuted と同色になり消えてしまう。 */}
-                  <SkeletonGroup testID="work-detail-status-skeleton">
-                    <ScrollView
-                      horizontal
-                      showsHorizontalScrollIndicator={false}
-                    >
-                      <View className="flex-row gap-2">
-                        {WATCH_STATUSES.map((s) => (
-                          <Skeleton key={s} className="h-9 w-16 rounded-full" />
-                        ))}
-                      </View>
-                    </ScrollView>
-                  </SkeletonGroup>
-                </StatusSectionFrame>
-              ) : !isConnected ? (
-                // 未連携でステータスを選んでも API が必ず失敗するため、
-                // チップではなくその場で連携できる導線に差し替える。
-                <StatusSectionFrame>
-                  <AnnictSoftGate
-                    variant="compact"
-                    description="視聴ステータスの変更には Annict との連携が必要です。連携すると視聴記録を残せます。"
-                    surface="work_detail_sheet"
-                    testID="work-detail-status-gate"
-                  />
-                </StatusSectionFrame>
-              ) : (
-                <StatusSection
-                  currentState={currentState}
-                  disabled={upsert.isPending || remove.isPending}
-                  onSelect={selectStatus}
-                  feedback={
-                    statusFeedback?.workId === work.annictWorkId &&
-                    statusFeedback.session === statusSession.revision
-                      ? statusFeedback.state
-                      : null
-                  }
-                />
-              )}
-              {
-                // 評価は作品への意見なので、視聴状態を戻しても D1 の評価は残す
-                // （issue #416）。そのため出し分けは「視聴済み、または既に評価が
-                // ある」作品: 視聴中に戻した作品でも評価を外せるようにする。
-                // API 側も視聴状態では拒否しない。
-                // 視聴済みかの判定が Annict 由来の state に依存するため、未連携
-                // では評価済み作品しかセクションは出ない。
-                <RatingSection
-                  work={work}
-                  isWatched={currentState === "WATCHED"}
-                />
-              }
-              {isConnected ? (
-                // 話数記録は Annict 連携必須（record の読み書きを API 経由で
-                // Annict に行うため。issue #439）。未連携は上の連携導線を使う。
-                <EpisodeSection
-                  work={work}
-                  isWatched={currentState === "WATCHED"}
-                  onTokenError={promptAnnictTokenError}
-                  onEpisodesRecorded={handleEpisodesRecorded}
-                />
-              ) : null}
-              <ActionRow
-                title={work.title}
-                isFavorite={isFavorite}
-                isTogglingFavorite={isTogglingFavorite}
-                onToggleFavorite={onToggleFavorite}
-                onOpenCharacterTierList={openCharacterTierList}
-              />
-              <View className="flex-row gap-3">
-                <TouchableOpacity
-                  className="flex-1 items-center rounded-lg bg-indigo-50 py-2.5 dark:bg-indigo-950"
-                  onPress={() => {
-                    pendingListTarget.current = work;
-                    onClose();
-                  }}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("{{title}}をリストに追加", {
-                    title: work.title,
-                  })}
-                  testID="work-detail-add-to-list"
-                >
-                  <Text className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-                    {t("リストに追加")}
-                  </Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  className="flex-1 items-center rounded-lg bg-indigo-50 py-2.5 dark:bg-indigo-950"
-                  onPress={() =>
-                    void Linking.openURL(buildDanimeWorkSearchUrl(work.title))
-                  }
-                  accessibilityRole="link"
-                  accessibilityLabel={t("{{title}}をdアニメストアで検索", {
-                    title: work.title,
-                  })}
-                  testID="work-detail-danime-search"
-                >
-                  <Text className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-                    {t("dアニメストアで検索")}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-              <WorkDetailInfo detail={detail} />
+        <SkeletonGroup testID="work-detail-status-skeleton">
+          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+            <View className="flex-row gap-2">
+              {WATCH_STATUSES.map((s) => (
+                <Skeleton key={s} className="h-9 w-16 rounded-full" />
+              ))}
             </View>
           </ScrollView>
-        ) : null}
-      </BottomSheet>
-      {listTarget ? (
-        <AddToWorkListSheet
-          work={{
-            annictWorkId: listTarget.annictWorkId,
-            title: listTarget.title,
-          }}
-          onClose={() => setListTarget(null)}
+        </SkeletonGroup>
+      </StatusSectionFrame>
+    );
+  }
+  if (!isConnected) {
+    return (
+      // 未連携でステータスを選んでも API が必ず失敗するため、
+      // チップではなくその場で連携できる導線に差し替える。
+      <StatusSectionFrame>
+        <AnnictSoftGate
+          variant="compact"
+          description="視聴ステータスの変更には Annict との連携が必要です。連携すると視聴記録を残せます。"
+          surface="work_detail_sheet"
+          testID="work-detail-status-gate"
         />
-      ) : null}
-    </>
+      </StatusSectionFrame>
+    );
+  }
+  return (
+    <StatusSection
+      currentState={currentState}
+      disabled={disabled}
+      onSelect={onSelect}
+      feedback={feedback}
+    />
+  );
+}
+
+function WorkLinkRow({
+  title,
+  onAddToList,
+}: {
+  title: string;
+  onAddToList: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View className="flex-row gap-3">
+      <TouchableOpacity
+        className="flex-1 items-center rounded-lg bg-indigo-50 py-2.5 dark:bg-indigo-950"
+        onPress={onAddToList}
+        accessibilityRole="button"
+        accessibilityLabel={t("{{title}}をリストに追加", {
+          title,
+        })}
+        testID="work-detail-add-to-list"
+      >
+        <Text className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+          {t("リストに追加")}
+        </Text>
+      </TouchableOpacity>
+      <TouchableOpacity
+        className="flex-1 items-center rounded-lg bg-indigo-50 py-2.5 dark:bg-indigo-950"
+        onPress={() => void Linking.openURL(buildDanimeWorkSearchUrl(title))}
+        accessibilityRole="link"
+        accessibilityLabel={t("{{title}}をdアニメストアで検索", {
+          title,
+        })}
+        testID="work-detail-danime-search"
+      >
+        <Text className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+          {t("dアニメストアで検索")}
+        </Text>
+      </TouchableOpacity>
+    </View>
   );
 }
 

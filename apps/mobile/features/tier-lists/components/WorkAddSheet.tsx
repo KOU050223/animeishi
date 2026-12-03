@@ -68,18 +68,7 @@ export function WorkAddSheet({
 
   // シートは Modal 内で常時マウントされるため、閉じている間は enabled で
   // 検索を無効化する（デバウンス済みの旧語で再フェッチが走らないように）。
-  const {
-    works,
-    hasQuery,
-    hasMore,
-    isFetching,
-    isError,
-    resultsStale,
-    refetch,
-  } = useWorkSearch(query, visible);
-
-  // 検索応答内に同じ作品が複数載る場合に備えて id で潰しておく（issue #521）。
-  const displayWorks = dedupeWorksById(works);
+  const search = useWorkSearch(query, visible);
 
   return (
     <Modal
@@ -160,184 +149,13 @@ export function WorkAddSheet({
               }}
             />
             <View style={{ flex: 1, marginTop: 8 }}>
-              {!hasQuery ? (
-                <Text
-                  style={{
-                    color: colors.textMuted,
-                    fontSize: 13,
-                    textAlign: "center",
-                    marginTop: 24,
-                  }}
-                >
-                  {t("追加する作品のタイトルを入力してください")}
-                </Text>
-              ) : works.length === 0 && (isFetching || resultsStale) ? (
-                <View style={{ alignItems: "center", marginTop: 24, gap: 8 }}>
-                  <ActivityIndicator color={colors.textMuted} />
-                  <Text style={{ color: colors.textMuted, fontSize: 13 }}>
-                    {t("検索しています")}
-                  </Text>
-                </View>
-              ) : isError ? (
-                <View style={{ alignItems: "center", marginTop: 24, gap: 8 }}>
-                  <Text style={{ color: colors.danger, fontSize: 13 }}>
-                    {t("検索に失敗しました")}
-                  </Text>
-                  <TouchableOpacity
-                    onPress={() => refetch()}
-                    accessibilityRole="button"
-                    accessibilityLabel={t("作品検索を再試行")}
-                    testID="work-add-retry"
-                    style={{
-                      backgroundColor: colors.primary,
-                      borderRadius: 8,
-                      paddingHorizontal: 16,
-                      paddingVertical: 8,
-                    }}
-                  >
-                    <Text
-                      style={{ color: colors.onPrimary, fontWeight: "600" }}
-                    >
-                      {t("再試行")}
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              ) : works.length === 0 ? (
-                <Text
-                  style={{
-                    color: colors.textMuted,
-                    fontSize: 13,
-                    textAlign: "center",
-                    marginTop: 24,
-                  }}
-                >
-                  {t("見つかりませんでした")}
-                </Text>
-              ) : (
-                <FlatList
-                  data={displayWorks}
-                  keyExtractor={(item) => String(item.annictWorkId)}
-                  keyboardShouldPersistTaps="handled"
-                  ListFooterComponent={
-                    // タイトル検索は先頭ページのみ取得するため、末尾に
-                    // さらなる絞り込みを促す。
-                    hasMore ? (
-                      <Text
-                        style={{
-                          color: colors.textMuted,
-                          fontSize: 12,
-                          textAlign: "center",
-                          paddingVertical: 12,
-                        }}
-                      >
-                        {t(
-                          "上位の結果のみを表示しています。タイトルを絞り込んでください",
-                        )}
-                      </Text>
-                    ) : undefined
-                  }
-                  renderItem={({ item }) => {
-                    const added = existingWorkIds.has(item.annictWorkId);
-                    // 検索語を変えた直後は前の語の結果を仮表示している
-                    // （デバウンス待ち / keepPreviousData）。その一覧は
-                    // 新しい語の結果ではないので、入れ替わるまで追加操作を
-                    // 受け付けない。
-                    const disabled = added || resultsStale;
-                    const seasonText = formatYearSeason(
-                      item.seasonYear,
-                      item.seasonName?.includes("-")
-                        ? item.seasonName.split("-")[1]
-                        : item.seasonName,
-                      t,
-                    );
-                    return (
-                      <TouchableOpacity
-                        onPress={() =>
-                          onAdd({
-                            id: item.annictWorkId,
-                            title: item.title,
-                            imageUrl: item.hostedImageUrl,
-                          })
-                        }
-                        disabled={disabled}
-                        accessibilityRole="button"
-                        accessibilityLabel={t("{{title}}を{{action}}", {
-                          title: item.title,
-                          action: actionLabel,
-                        })}
-                        accessibilityState={{ disabled }}
-                        testID={`work-add-item-${item.annictWorkId}`}
-                        style={{
-                          flexDirection: "row",
-                          alignItems: "center",
-                          gap: 10,
-                          paddingVertical: 8,
-                          borderBottomWidth: 1,
-                          borderBottomColor: colors.borderMuted,
-                          opacity: disabled ? 0.5 : 1,
-                        }}
-                      >
-                        <WorkImage
-                          uri={item.hostedImageUrl}
-                          style={{
-                            width: 36,
-                            height: 50,
-                            borderRadius: 4,
-                            backgroundColor: colors.surfaceMuted,
-                          }}
-                          placeholder={
-                            <View
-                              style={{
-                                width: 36,
-                                height: 50,
-                                borderRadius: 4,
-                                backgroundColor: colors.surfaceMuted,
-                                alignItems: "center",
-                                justifyContent: "center",
-                              }}
-                            >
-                              <Ionicons
-                                name="film-outline"
-                                size={14}
-                                color={colors.textMuted}
-                              />
-                            </View>
-                          }
-                        />
-                        <View style={{ flex: 1 }}>
-                          <Text
-                            style={{ fontSize: 14, color: colors.text }}
-                            numberOfLines={2}
-                          >
-                            {item.title}
-                          </Text>
-                          {seasonText ? (
-                            <Text
-                              style={{
-                                fontSize: 11,
-                                color: colors.textMuted,
-                              }}
-                            >
-                              {seasonText}
-                            </Text>
-                          ) : null}
-                        </View>
-                        <Text
-                          style={{
-                            fontSize: 13,
-                            fontWeight: "600",
-                            color: added
-                              ? colors.textMuted
-                              : colors.primaryText,
-                          }}
-                        >
-                          {added ? t("追加済み") : actionLabel}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  }}
-                />
-              )}
+              <WorkSearchResults
+                search={search}
+                works={dedupeWorksById(search.works)}
+                existingWorkIds={existingWorkIds}
+                actionLabel={actionLabel}
+                onAdd={onAdd}
+              />
             </View>
             <Pressable
               onPress={onClose}
@@ -360,5 +178,209 @@ export function WorkAddSheet({
         </View>
       </KeyboardAvoidingView>
     </Modal>
+  );
+}
+
+type WorkSearch = ReturnType<typeof useWorkSearch>;
+type SearchWork = WorkSearch["works"][number];
+
+function WorkSearchResults({
+  search,
+  works,
+  existingWorkIds,
+  actionLabel,
+  onAdd,
+}: {
+  search: WorkSearch;
+  /** 検索応答内に同じ作品が複数載る場合に備えて id で潰したもの（issue #521）。 */
+  works: SearchWork[];
+  existingWorkIds: ReadonlySet<number>;
+  actionLabel: string;
+  onAdd: (work: TierItem) => void;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const messageStyle = {
+    color: colors.textMuted,
+    fontSize: 13,
+    textAlign: "center" as const,
+    marginTop: 24,
+  };
+  if (!search.hasQuery) {
+    return (
+      <Text style={messageStyle}>
+        {t("追加する作品のタイトルを入力してください")}
+      </Text>
+    );
+  }
+  if (search.works.length === 0 && (search.isFetching || search.resultsStale)) {
+    return (
+      <View style={{ alignItems: "center", marginTop: 24, gap: 8 }}>
+        <ActivityIndicator color={colors.textMuted} />
+        <Text style={{ color: colors.textMuted, fontSize: 13 }}>
+          {t("検索しています")}
+        </Text>
+      </View>
+    );
+  }
+  if (search.isError) {
+    return (
+      <View style={{ alignItems: "center", marginTop: 24, gap: 8 }}>
+        <Text style={{ color: colors.danger, fontSize: 13 }}>
+          {t("検索に失敗しました")}
+        </Text>
+        <TouchableOpacity
+          onPress={() => search.refetch()}
+          accessibilityRole="button"
+          accessibilityLabel={t("作品検索を再試行")}
+          testID="work-add-retry"
+          style={{
+            backgroundColor: colors.primary,
+            borderRadius: 8,
+            paddingHorizontal: 16,
+            paddingVertical: 8,
+          }}
+        >
+          <Text style={{ color: colors.onPrimary, fontWeight: "600" }}>
+            {t("再試行")}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+  if (search.works.length === 0) {
+    return <Text style={messageStyle}>{t("見つかりませんでした")}</Text>;
+  }
+  return (
+    <FlatList
+      data={works}
+      keyExtractor={(item) => String(item.annictWorkId)}
+      keyboardShouldPersistTaps="handled"
+      ListFooterComponent={
+        // タイトル検索は先頭ページのみ取得するため、末尾に
+        // さらなる絞り込みを促す。
+        search.hasMore ? (
+          <Text
+            style={{
+              color: colors.textMuted,
+              fontSize: 12,
+              textAlign: "center",
+              paddingVertical: 12,
+            }}
+          >
+            {t("上位の結果のみを表示しています。タイトルを絞り込んでください")}
+          </Text>
+        ) : undefined
+      }
+      renderItem={({ item }) => (
+        <WorkSearchRow
+          work={item}
+          added={existingWorkIds.has(item.annictWorkId)}
+          // 検索語を変えた直後は前の語の結果を仮表示している
+          // （デバウンス待ち / keepPreviousData）。その一覧は
+          // 新しい語の結果ではないので、入れ替わるまで追加操作を
+          // 受け付けない。
+          stale={search.resultsStale}
+          actionLabel={actionLabel}
+          onAdd={onAdd}
+        />
+      )}
+    />
+  );
+}
+
+function WorkSearchRow({
+  work,
+  added,
+  stale,
+  actionLabel,
+  onAdd,
+}: {
+  work: SearchWork;
+  added: boolean;
+  stale: boolean;
+  actionLabel: string;
+  onAdd: (work: TierItem) => void;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const disabled = added || stale;
+  const seasonText = formatYearSeason(
+    work.seasonYear,
+    work.seasonName?.includes("-")
+      ? work.seasonName.split("-")[1]
+      : work.seasonName,
+    t,
+  );
+  return (
+    <TouchableOpacity
+      onPress={() =>
+        onAdd({
+          id: work.annictWorkId,
+          title: work.title,
+          imageUrl: work.hostedImageUrl,
+        })
+      }
+      disabled={disabled}
+      accessibilityRole="button"
+      accessibilityLabel={t("{{title}}を{{action}}", {
+        title: work.title,
+        action: actionLabel,
+      })}
+      accessibilityState={{ disabled }}
+      testID={`work-add-item-${work.annictWorkId}`}
+      style={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 10,
+        paddingVertical: 8,
+        borderBottomWidth: 1,
+        borderBottomColor: colors.borderMuted,
+        opacity: disabled ? 0.5 : 1,
+      }}
+    >
+      <WorkImage
+        uri={work.hostedImageUrl}
+        style={{
+          width: 36,
+          height: 50,
+          borderRadius: 4,
+          backgroundColor: colors.surfaceMuted,
+        }}
+        placeholder={
+          <View
+            style={{
+              width: 36,
+              height: 50,
+              borderRadius: 4,
+              backgroundColor: colors.surfaceMuted,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Ionicons name="film-outline" size={14} color={colors.textMuted} />
+          </View>
+        }
+      />
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: 14, color: colors.text }} numberOfLines={2}>
+          {work.title}
+        </Text>
+        {seasonText ? (
+          <Text style={{ fontSize: 11, color: colors.textMuted }}>
+            {seasonText}
+          </Text>
+        ) : null}
+      </View>
+      <Text
+        style={{
+          fontSize: 13,
+          fontWeight: "600",
+          color: added ? colors.textMuted : colors.primaryText,
+        }}
+      >
+        {added ? t("追加済み") : actionLabel}
+      </Text>
+    </TouchableOpacity>
   );
 }

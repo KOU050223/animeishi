@@ -147,73 +147,21 @@ export function FriendsSection() {
 
   const list = friends ?? [];
 
-  // 絞り込み候補は記録に付いたイベント名（重複を除き出現順）。
-  const eventNames = [
-    ...new Set(
-      (exchangeRecords ?? [])
-        .map((r) => r.eventName)
-        .filter((name): name is string => !!name),
-    ),
-  ];
-  // 選択中のイベントが候補から消えた（対象の記録が消えた等）場合は
-  // 絞り込みを無効化する。残すと候補チップ自体が消えて
-  // 解除不能な空一覧になる（issue #661 レビュー指摘）。
-  const effectiveFilter =
-    eventFilter && eventNames.includes(eventFilter) ? eventFilter : null;
-  // 選択中のイベントで会った相手の ID。フレンド解除で記録が消えると
-  // この集合も自然に小さくなる。
-  const filteredIds = effectiveFilter
-    ? new Set(
-        (exchangeRecords ?? [])
-          .filter((r) => r.eventName === effectiveFilter)
-          .map((r) => r.friendId),
-      )
-    : null;
-  const visibleList = filteredIds
-    ? list.filter((f) => filteredIds.has(f.friendId))
-    : list;
+  const { eventNames, effectiveFilter, visibleList } = filterFriendsByEvent(
+    list,
+    exchangeRecords ?? [],
+    eventFilter,
+  );
 
   return (
     <View className="flex-1 bg-white dark:bg-slate-900">
-      <View className="px-4 pt-1 pb-3">
-        {unreadThanksCount > 0 ? (
-          <TouchableOpacity
-            onPress={() => router.push("/thanks")}
-            accessibilityRole="button"
-            accessibilityLabel={t("新しいお礼が {{count}} 件", {
-              count: unreadThanksCount,
-            })}
-            testID="unread-thanks-banner"
-            className="mb-2"
-          >
-            <Text className="text-sm font-medium text-primary-text">
-              {t("新しいお礼が {{count}} 件", { count: unreadThanksCount })}
-            </Text>
-          </TouchableOpacity>
-        ) : null}
-        <Text className="text-xs text-muted">
-          {t("{{count}} 人のフレンド", { count: visibleList.length })}
-        </Text>
-        {eventNames.length > 0 ? (
-          <View className="flex-row flex-wrap gap-2 mt-2">
-            <EventFilterChip
-              label={t("すべて")}
-              selected={effectiveFilter === null}
-              onPress={() => setEventFilter(null)}
-            />
-            {eventNames.map((name) => (
-              <EventFilterChip
-                key={name}
-                label={name}
-                selected={effectiveFilter === name}
-                onPress={() =>
-                  setEventFilter(effectiveFilter === name ? null : name)
-                }
-              />
-            ))}
-          </View>
-        ) : null}
-      </View>
+      <FriendsListHeader
+        unreadThanksCount={unreadThanksCount}
+        visibleCount={visibleList.length}
+        eventNames={eventNames}
+        effectiveFilter={effectiveFilter}
+        onChangeFilter={setEventFilter}
+      />
 
       <FlatList
         data={visibleList}
@@ -227,42 +175,11 @@ export function FriendsSection() {
         ]}
         refreshing={refreshing}
         onRefresh={onRefresh}
-        ListHeaderComponent={
-          received.length > 0 || sent.length > 0 ? (
-            <View className="mb-4">
-              {received.length > 0 ? (
-                <FriendRequestGroup
-                  label={t("届いたフレンド申請")}
-                  requests={received}
-                  statusLabel={t("フレンド申請が届いています")}
-                  makeAccessibilityLabel={(request) =>
-                    t("{{username}}からのフレンド申請", {
-                      username: request.username,
-                    })
-                  }
-                  testIDPrefix="friend-request-item"
-                  onPress={openProfile}
-                />
-              ) : null}
-              {sent.length > 0 ? (
-                <View {...(received.length > 0 ? { className: "mt-4" } : {})}>
-                  <FriendRequestGroup
-                    label={t("送ったフレンド申請")}
-                    requests={sent}
-                    statusLabel={t("フレンド申請中")}
-                    makeAccessibilityLabel={(request) =>
-                      t("{{username}}へのフレンド申請", {
-                        username: request.username,
-                      })
-                    }
-                    testIDPrefix="sent-friend-request-item"
-                    onPress={openProfile}
-                  />
-                </View>
-              ) : null}
-            </View>
-          ) : undefined
-        }
+        ListHeaderComponent=<FriendRequestsHeader
+          received={received}
+          sent={sent}
+          onPressRequest={openProfile}
+        />
         renderItem={({ item }) => (
           <FriendCard
             friend={item}
@@ -280,6 +197,153 @@ export function FriendsSection() {
           </View>
         }
       />
+    </View>
+  );
+}
+
+type ExchangeRecord = NonNullable<
+  ReturnType<typeof useExchangeRecords>["data"]
+>[number];
+
+// イベント絞り込み（issue #661）。並び順は変えず、選択中のイベントで
+// 会った相手だけに間引く。
+function filterFriendsByEvent(
+  list: FriendItem[],
+  exchangeRecords: readonly ExchangeRecord[],
+  eventFilter: string | null,
+) {
+  // 絞り込み候補は記録に付いたイベント名（重複を除き出現順）。
+  const eventNames = [
+    ...new Set(
+      exchangeRecords
+        .map((r) => r.eventName)
+        .filter((name): name is string => !!name),
+    ),
+  ];
+  // 選択中のイベントが候補から消えた（対象の記録が消えた等）場合は
+  // 絞り込みを無効化する。残すと候補チップ自体が消えて
+  // 解除不能な空一覧になる（issue #661 レビュー指摘）。
+  const effectiveFilter =
+    eventFilter && eventNames.includes(eventFilter) ? eventFilter : null;
+  if (!effectiveFilter)
+    return { eventNames, effectiveFilter, visibleList: list };
+  // 選択中のイベントで会った相手の ID。フレンド解除で記録が消えると
+  // この集合も自然に小さくなる。
+  const filteredIds = new Set(
+    exchangeRecords
+      .filter((r) => r.eventName === effectiveFilter)
+      .map((r) => r.friendId),
+  );
+  return {
+    eventNames,
+    effectiveFilter,
+    visibleList: list.filter((f) => filteredIds.has(f.friendId)),
+  };
+}
+
+// 届いたお礼の未読・人数・イベント絞り込みチップ。
+function FriendsListHeader({
+  unreadThanksCount,
+  visibleCount,
+  eventNames,
+  effectiveFilter,
+  onChangeFilter,
+}: {
+  unreadThanksCount: number;
+  visibleCount: number;
+  eventNames: string[];
+  effectiveFilter: string | null;
+  onChangeFilter: (filter: string | null) => void;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <View className="px-4 pt-1 pb-3">
+      {unreadThanksCount > 0 ? (
+        <TouchableOpacity
+          onPress={() => router.push("/thanks")}
+          accessibilityRole="button"
+          accessibilityLabel={t("新しいお礼が {{count}} 件", {
+            count: unreadThanksCount,
+          })}
+          testID="unread-thanks-banner"
+          className="mb-2"
+        >
+          <Text className="text-sm font-medium text-primary-text">
+            {t("新しいお礼が {{count}} 件", { count: unreadThanksCount })}
+          </Text>
+        </TouchableOpacity>
+      ) : null}
+      <Text className="text-xs text-muted">
+        {t("{{count}} 人のフレンド", { count: visibleCount })}
+      </Text>
+      {eventNames.length > 0 ? (
+        <View className="flex-row flex-wrap gap-2 mt-2">
+          <EventFilterChip
+            label={t("すべて")}
+            selected={effectiveFilter === null}
+            onPress={() => onChangeFilter(null)}
+          />
+          {eventNames.map((name) => (
+            <EventFilterChip
+              key={name}
+              label={name}
+              selected={effectiveFilter === name}
+              onPress={() =>
+                onChangeFilter(effectiveFilter === name ? null : name)
+              }
+            />
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+// 届いた・送ったフレンド申請（issue #417、#603）。どちらも無ければ何も出さない。
+function FriendRequestsHeader({
+  received,
+  sent,
+  onPressRequest,
+}: {
+  received: FriendRequestItem[];
+  sent: FriendRequestItem[];
+  onPressRequest: (userId: string) => void;
+}) {
+  const { t } = useTranslation();
+  if (received.length === 0 && sent.length === 0) return null;
+  return (
+    <View className="mb-4">
+      {received.length > 0 ? (
+        <FriendRequestGroup
+          label={t("届いたフレンド申請")}
+          requests={received}
+          statusLabel={t("フレンド申請が届いています")}
+          makeAccessibilityLabel={(request) =>
+            t("{{username}}からのフレンド申請", {
+              username: request.username,
+            })
+          }
+          testIDPrefix="friend-request-item"
+          onPress={onPressRequest}
+        />
+      ) : null}
+      {sent.length > 0 ? (
+        <View {...(received.length > 0 ? { className: "mt-4" } : {})}>
+          <FriendRequestGroup
+            label={t("送ったフレンド申請")}
+            requests={sent}
+            statusLabel={t("フレンド申請中")}
+            makeAccessibilityLabel={(request) =>
+              t("{{username}}へのフレンド申請", {
+                username: request.username,
+              })
+            }
+            testIDPrefix="sent-friend-request-item"
+            onPress={onPressRequest}
+          />
+        </View>
+      ) : null}
     </View>
   );
 }

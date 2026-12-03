@@ -111,20 +111,14 @@ export function QrSection() {
 
 function GenerateView() {
   const { userId, isSignedIn } = useAuth();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   // セクションは非表示の間アンマウントされるが、所属タブへの再訪でも
   // 発火させるためフォーカスも見る。
   const isFocused = useIsFocused();
   const { t } = useTranslation();
-  // 画像で保存のキャプチャ対象（画面外に描画したトークン無しの QR カード）。
-  const qrSaveCardRef = useRef<ViewInstance>(null);
   // 対面で見せる QR の値（qt / ot / ミニ名刺付き）。近づけて交換で相手へ
   // 送るデータと同じものを使う（issue #693）。
   const { qrValue } = useExchangeQrValue();
-  const [copied, setCopied] = useState(false);
-  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [isSavingImage, setIsSavingImage] = useState(false);
   const { data: profile } = useProfile();
   // 渡す名刺（issue #595）。外に出る名刺は常に既定の 1 枚（issue #427）
   // だが、対面で画面に見せる名刺は端末内の一覧から選べる。選択は
@@ -165,13 +159,6 @@ function GenerateView() {
     }, [reloadMeishi, refetchOwnPublicProfile, isSignedIn, userId]),
   );
 
-  useEffect(
-    () => () => {
-      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
-    },
-    [],
-  );
-
   // マイ QR の表示 = 名刺の共有面。サインイン済みで QR が実際に出た時だけ
   // 計測する（issue #214）。
   useEffect(() => {
@@ -179,15 +166,6 @@ function GenerateView() {
       trackEvent("meishi_share", undefined, { screen: "social" });
     }
   }, [isFocused, isSignedIn, userId]);
-
-  function showCopied() {
-    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
-    setCopied(true);
-    copiedTimerRef.current = setTimeout(
-      () => setCopied(false),
-      COPIED_LABEL_MS,
-    );
-  }
 
   if (!isSignedIn || !userId) {
     return (
@@ -221,55 +199,6 @@ function GenerateView() {
       document={displayCard?.document ?? null}
     />
   );
-
-  async function onShareLink() {
-    try {
-      // native は OS 共有シート、web は Web Share API → クリップボードの順に
-      // フォールバックする（features/tier-lists/share の ShareTierListUrl）。
-      const result = await shareTierListUrl(shareUrl);
-      if (result === "copied") {
-        showCopied();
-      } else if (result === "blocked") {
-        // 自動で渡せなかった（Web のユーザー操作期限切れ等）。
-        // URL 自体を見せて手動コピーしてもらう。
-        alert(t("共有できませんでした"), shareUrl, { okLabel: "OK" });
-      }
-    } catch {
-      alert(t("共有できませんでした"), t("時間をおいて再度お試しください。"), {
-        okLabel: "OK",
-      });
-    }
-  }
-
-  async function onCopyLink() {
-    try {
-      await Clipboard.setStringAsync(shareUrl);
-      showCopied();
-    } catch {
-      alert(t("コピーできませんでした"), shareUrl, { okLabel: "OK" });
-    }
-  }
-
-  async function onSaveImage() {
-    setIsSavingImage(true);
-    try {
-      // QR カードの白背景に合わせて PNG の下地も白にする（web のみで使う）。
-      // 撮るのは画面外の qrSaveCardRef 側。表示中の QR には qt/ot が載って
-      // おり、保存画像に残すと画像経由で誰でも期限内にフレンドを成立
-      // できてしまうため、トークン無しの URL を撮る（issue #680 レビュー）。
-      await saveQrImage(qrSaveCardRef, {
-        title: t("マイ QR"),
-        backgroundColor: "#ffffff",
-      });
-    } catch {
-      alert(
-        t("画像の保存に失敗しました"),
-        t("時間をおいて再度お試しください。"),
-        { okLabel: "OK" },
-      );
-    }
-    setIsSavingImage(false);
-  }
 
   return (
     // カード＋共有ボタンはコンテナをはみ出すことがある（低いウィンドウや
@@ -323,49 +252,12 @@ function GenerateView() {
         {profile?.username ?? userId}
       </Text>
       {/* 複数の名刺があるときは渡す 1 枚を選べる（issue #427 連携）。 */}
-      {meishiCards.length > 1 ? (
-        <View className="mt-3 self-stretch" testID="qr-meishi-picker">
-          <Text className="mb-1.5 text-xs text-muted">{t("渡す名刺")}</Text>
-          <FlatList
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerClassName="gap-2"
-            data={meishiCards}
-            keyExtractor={(card) => card.id}
-            renderItem={({ item: card }) => {
-              const active = card.id === displayCard?.id;
-              return (
-                <TouchableOpacity
-                  className={`rounded-full border px-3 py-1.5 ${
-                    active
-                      ? "border-indigo-600 bg-indigo-600"
-                      : "border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-800"
-                  }`}
-                  onPress={() => setSelectedCardId(card.id)}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("{{name}}を渡す名刺にする", {
-                    name: card.name,
-                  })}
-                  accessibilityState={{ selected: active }}
-                  {...selectionAccessibilityProps(active)}
-                  testID={`qr-meishi-pick-${card.id}`}
-                >
-                  <Text
-                    className={`text-xs font-medium ${
-                      active ? "text-white" : "text-secondary"
-                    }`}
-                  >
-                    {card.name}
-                    {card.id === meishiDefaultCard?.id
-                      ? `（${t("既定")}）`
-                      : ""}
-                  </Text>
-                </TouchableOpacity>
-              );
-            }}
-          />
-        </View>
-      ) : null}
+      <MeishiPicker
+        cards={meishiCards}
+        selectedId={displayCard?.id}
+        defaultId={meishiDefaultCard?.id}
+        onSelect={setSelectedCardId}
+      />
       {/* QR コードは読み取り精度のため常に白いカードに描画する
           （周囲の quiet zone も白が前提）。dark でも白のままにする。 */}
       <View
@@ -383,31 +275,7 @@ function GenerateView() {
           渡す側が気づけるよう、QR の隣に警告と公開設定への導線を出す。
           取得中（undefined）は出さず、isPublic === false が確定した
           ときだけ表示する。 */}
-      {profile?.isPublic === false ? (
-        <View
-          className="mt-4 flex-row items-center self-stretch rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 dark:border-amber-800 dark:bg-amber-950"
-          accessibilityRole="alert"
-          testID="qr-private-warning"
-        >
-          <Ionicons name="warning-outline" size={16} color="#d97706" />
-          <Text className="ml-2 flex-1 text-xs text-amber-800 dark:text-amber-200">
-            {t(
-              "プロフィールが非公開のため、アプリを持っていない相手には名刺が表示されません",
-            )}
-          </Text>
-          <TouchableOpacity
-            className="ml-2 rounded-md border border-amber-300 bg-white px-2.5 py-1.5 dark:border-amber-700 dark:bg-amber-900"
-            onPress={() => router.push("/(tabs)/profile")}
-            accessibilityRole="button"
-            accessibilityLabel={t("公開設定を開く")}
-            testID="qr-private-warning-open-settings"
-          >
-            <Text className="text-xs font-medium text-amber-700 dark:text-amber-300">
-              {t("公開設定を開く")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : null}
+      {profile?.isPublic === false ? <PrivateProfileWarning /> : null}
       <Text className="text-muted text-sm mt-6 text-center">
         {t("この QR コードを相手に読み取ってもらうと")}
         {"\n"}
@@ -415,6 +283,193 @@ function GenerateView() {
       </Text>
       {/* 離れた相手とも名刺交換できるよう、リンク・画像での共有導線を置く
           （issue #413）。 */}
+      <QrShareActions shareUrl={shareUrl} />
+    </ScrollView>
+  );
+}
+
+function MeishiPicker({
+  cards,
+  selectedId,
+  defaultId,
+  onSelect,
+}: {
+  cards: ReturnType<typeof useMeishiLibrary>["cards"];
+  selectedId: string | undefined;
+  defaultId: string | undefined;
+  onSelect: (id: string) => void;
+}) {
+  const { t } = useTranslation();
+  // 複数の名刺があるときは渡す 1 枚を選べる（issue #427 連携）。
+  if (cards.length <= 1) return null;
+  return (
+    <View className="mt-3 self-stretch" testID="qr-meishi-picker">
+      <Text className="mb-1.5 text-xs text-muted">{t("渡す名刺")}</Text>
+      <FlatList
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerClassName="gap-2"
+        data={cards}
+        keyExtractor={(card) => card.id}
+        renderItem={({ item: card }) => (
+          <MeishiPickerChip
+            name={card.name}
+            active={card.id === selectedId}
+            isDefault={card.id === defaultId}
+            onPress={() => onSelect(card.id)}
+            testID={`qr-meishi-pick-${card.id}`}
+          />
+        )}
+      />
+    </View>
+  );
+}
+
+function MeishiPickerChip({
+  name,
+  active,
+  isDefault,
+  onPress,
+  testID,
+}: {
+  name: string;
+  active: boolean;
+  isDefault: boolean;
+  onPress: () => void;
+  testID: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <TouchableOpacity
+      className={`rounded-full border px-3 py-1.5 ${
+        active
+          ? "border-indigo-600 bg-indigo-600"
+          : "border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-800"
+      }`}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={t("{{name}}を渡す名刺にする", { name })}
+      accessibilityState={{ selected: active }}
+      {...selectionAccessibilityProps(active)}
+      testID={testID}
+    >
+      <Text
+        className={`text-xs font-medium ${active ? "text-white" : "text-secondary"}`}
+      >
+        {name}
+        {isDefault ? `（${t("既定")}）` : ""}
+      </Text>
+    </TouchableOpacity>
+  );
+}
+
+function PrivateProfileWarning() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <View
+      className="mt-4 flex-row items-center self-stretch rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5 dark:border-amber-800 dark:bg-amber-950"
+      accessibilityRole="alert"
+      testID="qr-private-warning"
+    >
+      <Ionicons name="warning-outline" size={16} color="#d97706" />
+      <Text className="ml-2 flex-1 text-xs text-amber-800 dark:text-amber-200">
+        {t(
+          "プロフィールが非公開のため、アプリを持っていない相手には名刺が表示されません",
+        )}
+      </Text>
+      <TouchableOpacity
+        className="ml-2 rounded-md border border-amber-300 bg-white px-2.5 py-1.5 dark:border-amber-700 dark:bg-amber-900"
+        onPress={() => router.push("/(tabs)/profile")}
+        accessibilityRole="button"
+        accessibilityLabel={t("公開設定を開く")}
+        testID="qr-private-warning-open-settings"
+      >
+        <Text className="text-xs font-medium text-amber-700 dark:text-amber-300">
+          {t("公開設定を開く")}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+function QrShareActions({ shareUrl }: { shareUrl: string }) {
+  const { t } = useTranslation();
+  // 画像で保存のキャプチャ対象（画面外に描画したトークン無しの QR カード）。
+  const qrSaveCardRef = useRef<ViewInstance>(null);
+  const [copied, setCopied] = useState(false);
+  const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [isSavingImage, setIsSavingImage] = useState(false);
+
+  useEffect(
+    () => () => {
+      if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+    },
+    [],
+  );
+
+  function showCopied() {
+    if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+    setCopied(true);
+    copiedTimerRef.current = setTimeout(
+      () => setCopied(false),
+      COPIED_LABEL_MS,
+    );
+  }
+
+  async function onShareLink() {
+    try {
+      // native は OS 共有シート、web は Web Share API → クリップボードの順に
+      // フォールバックする（features/tier-lists/share の ShareTierListUrl）。
+      const result = await shareTierListUrl(shareUrl);
+      if (result === "copied") {
+        showCopied();
+      } else if (result === "blocked") {
+        // 自動で渡せなかった（Web のユーザー操作期限切れ等）。
+        // URL 自体を見せて手動コピーしてもらう。
+        alert(t("共有できませんでした"), shareUrl, { okLabel: "OK" });
+      }
+    } catch {
+      alert(t("共有できませんでした"), t("時間をおいて再度お試しください。"), {
+        okLabel: "OK",
+      });
+    }
+  }
+
+  async function onCopyLink() {
+    try {
+      await Clipboard.setStringAsync(shareUrl);
+      showCopied();
+    } catch {
+      alert(t("コピーできませんでした"), shareUrl, { okLabel: "OK" });
+    }
+  }
+
+  async function onSaveImage() {
+    setIsSavingImage(true);
+    try {
+      // QR カードの白背景に合わせて PNG の下地も白にする（web のみで使う）。
+      // 撮るのは画面外の qrSaveCardRef 側。表示中の QR には qt/ot が載って
+      // おり、保存画像に残すと画像経由で誰でも期限内にフレンドを成立
+      // できてしまうため、トークン無しの URL を撮る（issue #680 レビュー）。
+      await saveQrImage(qrSaveCardRef, {
+        title: t("マイ QR"),
+        backgroundColor: "#ffffff",
+      });
+    } catch {
+      alert(
+        t("画像の保存に失敗しました"),
+        t("時間をおいて再度お試しください。"),
+        {
+          okLabel: "OK",
+        },
+      );
+    }
+    setIsSavingImage(false);
+  }
+
+  return (
+    <>
       <View className="flex-row gap-2 mt-4 self-stretch">
         <TouchableOpacity
           className="flex-1 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-lg py-2 items-center"
@@ -465,7 +520,7 @@ function GenerateView() {
       >
         <QRCode value={shareUrl} size={240} testID="qr-code-save" />
       </View>
-    </ScrollView>
+    </>
   );
 }
 
@@ -544,7 +599,10 @@ function ScanView({ onShowMyQr }: { onShowMyQr: () => void }) {
                   alert(
                     t("追加できませんでした"),
                     t("フレンド追加に失敗しました"),
-                    { okLabel: "OK", onClose: reset },
+                    {
+                      okLabel: "OK",
+                      onClose: reset,
+                    },
                   );
                 });
               return;

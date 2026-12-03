@@ -84,6 +84,263 @@ export type TierBoardProps = {
   trayEmptyLabel: string;
 };
 
+type DropHit = string | null | undefined;
+type DropResult =
+  | { kind: "none" }
+  | {
+      kind: "assign";
+      tierKey: string | null;
+      /** カードの上に落としたときだけ持つ挿入位置（undefined は行末）。 */
+      anchor?: { beforeItemId: number | undefined };
+      haptic: boolean;
+    };
+
+/**
+ * 離した位置から配置の変更を決める。hit は行（null は未分類トレイ、
+ * undefined は盤面の外）、hitCard は指の下のカード。
+ */
+function resolveDrop({
+  itemId,
+  x,
+  hit,
+  hitCard,
+  assignment,
+  boardItems,
+}: {
+  itemId: number;
+  x: number;
+  hit: DropHit;
+  hitCard: { itemId: number; rect: { x: number; width: number } } | undefined;
+  assignment: TierAssignment;
+  boardItems: TierItem[];
+}): DropResult {
+  // どの行にも当たらなかった（盤面の外で離した）なら配置は変えない。
+  if (hit === undefined) return { kind: "none" };
+  // 未分類トレイは順序を持たないため、そのまま未配置へ戻す。
+  // すでに未配置のカードをトレイに戻すだけでは配置が変わらないため鳴らさない。
+  if (hit === null) {
+    return { kind: "assign", tierKey: null, haptic: assignment.has(itemId) };
+  }
+  // 指の下のカードの前半ならそのカードの前、後半なら次のカードの前に
+  // 挿入する（issue #218）。
+  if (hitCard === undefined) {
+    // カード以外（カードの隙間・行末の余白・掴んでいたカードの元の位置）に
+    // 落とした。同じ行なら位置は変えず（元の場所に戻しただけで末尾に
+    // 飛ばさない）、別の行なら従来通り末尾へ追加する。
+    if (assignment.get(itemId) === hit) return { kind: "none" };
+    return { kind: "assign", tierKey: hit, haptic: true };
+  }
+  const tierIds = itemsInTier(boardItems, assignment, hit).map(
+    (item) => item.id,
+  );
+  const beforeItemId = dropInsertAnchor(
+    tierIds,
+    hitCard.itemId,
+    x < hitCard.rect.x + hitCard.rect.width / 2,
+  );
+  // 挿入位置が今の位置かその直後（直後のカードの前半・自分が末尾での
+  // 末尾追加など）なら順序は変わらない。配置が同じでも onAssign まで
+  // 通すと呼び出し側で未保存フラグだけが立つため、ここで捌く。
+  const fromIndex = tierIds.indexOf(itemId);
+  const insertIndex =
+    beforeItemId === undefined ? tierIds.length : tierIds.indexOf(beforeItemId);
+  if (
+    fromIndex >= 0 &&
+    (insertIndex === fromIndex || insertIndex === fromIndex + 1)
+  ) {
+    return { kind: "none" };
+  }
+  return {
+    kind: "assign",
+    tierKey: hit,
+    anchor: { beforeItemId },
+    haptic: true,
+  };
+}
+
+/**
+ * カードの長押しドラッグ。指の下の行のハイライト、端での自動スクロール、
+ * 離したときの配置確定を受け持つ。
+ */
+function useTierBoardDrag({
+  assignment,
+  boardItems,
+  onAssign,
+}: {
+  assignment: TierAssignment;
+  boardItems: TierItem[];
+  onAssign: TierBoardProps["onAssign"];
+}) {
+  const registry = useDropZoneRegistry();
+  // ドラッグ中に指が乗っている行。ハイライト表示だけに使う。
+  // undefined は「どの行にも乗っていない」、null は「未分類トレイの上」。
+  const [hoverKey, setHoverKey] = useState<DropHit>(undefined);
+  const [draggingId, setDraggingId] = useState<number | null>(null);
+  // ジェスチャ由来のコールバックはクロージャに古い state を掴み得るため、
+  // ドラッグ中の workId は ref でも同期して持つ。
+  // 2 指で別カードを同時に掴んだ場合の弾きに使う。
+  const draggingIdRef = useRef<number | null>(null);
+
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const viewportRef = useRef<ViewInstance>(null);
+  // ドラッグ中の自動スクロール累積量。動いた分だけ掴んでいるカードを
+  // 指に追従させるため、全カードへ渡してドラッグ中のものだけが加算する。
+  const scrollCompensation = useSharedValue(0);
+  // 補正を受けるカードの item id（-1 = ドラッグ中なし）。
+  // 2 指で別カードを掴んだ場合、そのカードの isDragging も立つため、
+  // 非アクティブ側に補正が乗らないようカード側で照合する。
+  const dragOwnerId = useSharedValue(-1);
+
+  const autoScroll = useEdgeAutoScroll({
+    scrollRef,
+    viewportRef,
+    registry,
+    scrollCompensation,
+    onScrolled: (x, y) => {
+      // 指を止めていても自動スクロールで指の下の行が変わるため、
+      // ずらした矩形でヒットテストをやり直してハイライトを追従させる。
+      const hit = registry.hitTest(x, y);
+      setHoverKey((prev) => (prev === hit ? prev : hit));
+    },
+  });
+
+  // ジェスチャ worklet から scheduleOnRN 経由で呼ばれるため参照を固定する。
+  const handleDragMove = useCallback(
+    (workId: number, x: number, y: number) => {
+      // 開始を弾いたドラッグ（2 指目）からの更新は拾わない。
+      if (workId !== draggingIdRef.current) return;
+      autoScroll.onDragMove(x, y);
+      const hit = registry.hitTest(x, y);
+      // ハイライトは行が変わったときだけ更新する。毎フレーム setState すると
+      // ドラッグ中に盤面全体が再レンダリングされてカクつく。
+      setHoverKey((prev) => (prev === hit ? prev : hit));
+    },
+    [autoScroll, registry],
+  );
+
+  // ドラッグの終了・キャンセルに共通の後始末。
+  const finishDrag = useCallback(() => {
+    draggingIdRef.current = null;
+    dragOwnerId.set(-1);
+    setHoverKey(undefined);
+    setDraggingId(null);
+    autoScroll.onDragEnd();
+    // 自動スクロール中は矩形をずらしているだけなので、実測値に戻して誤差を清算する。
+    registry.remeasureAll();
+  }, [autoScroll, dragOwnerId, registry]);
+
+  // ジェスチャ worklet から scheduleOnRN 経由で呼ばれるため参照を固定する。
+  const handleDragEnd = useCallback(
+    (itemId: number, x: number, y: number) => {
+      // 開始を弾いたドラッグからの終了通知は、進行中のドラッグ状態を
+      // 壊さないよう無視する。
+      if (itemId !== draggingIdRef.current) return;
+      const hit = registry.hitTest(x, y);
+      // 行内の挿入位置判定用に、指の下のカードも同じ座標で引いておく
+      // （ドラッグ中のカード自身は指に追従して矩形がずれ得るため除外する）。
+      const hitCard =
+        typeof hit === "string"
+          ? registry.hitTestCard(x, y, itemId)
+          : undefined;
+      finishDrag();
+      const drop = resolveDrop({
+        itemId,
+        x,
+        hit,
+        hitCard,
+        assignment,
+        boardItems,
+      });
+      if (drop.kind === "none") return;
+      if (drop.haptic) haptics.impactLight();
+      if (drop.anchor) {
+        onAssign(itemId, drop.tierKey, drop.anchor.beforeItemId);
+      } else {
+        onAssign(itemId, drop.tierKey);
+      }
+    },
+    [assignment, boardItems, finishDrag, onAssign, registry],
+  );
+
+  // ジェスチャが onEnd を通らずキャンセルされたときの後始末。
+  // これを戻さないと draggingId が残り、重なり順とスクロール停止が戻らない。
+  // キャンセルの原因が盤面のスクロール横取り等だと矩形がずれているため測り直す。
+  const handleDragCancel = useCallback(
+    // ジェスチャ worklet から scheduleOnRN 経由で呼ばれるため参照を固定する。
+    (workId: number) => {
+      if (workId !== draggingIdRef.current) return;
+      finishDrag();
+    },
+    [finishDrag],
+  );
+
+  const handleDragStart = useCallback(
+    // ジェスチャ worklet から scheduleOnRN 経由で呼ばれるため参照を固定する。
+    (itemId: number) => {
+      // 別カードのドラッグ中に発火した開始（2 指操作）は無視する。
+      // 受け付けると補正量やタイマーがリセットされ、進行中のカードが跳ぶ。
+      if (draggingIdRef.current !== null) return;
+      draggingIdRef.current = itemId;
+      dragOwnerId.set(itemId);
+      setDraggingId(itemId);
+      // スクロールしていると onLayout 時に測った矩形が実際の位置とズレる
+      // （onLayout はスクロールでは発火しない）。掴んだ瞬間に測り直して、
+      // ドロップ先の判定を今の画面状態に合わせる。
+      registry.remeasureAll();
+      autoScroll.onDragStart();
+    },
+    [autoScroll, dragOwnerId, registry],
+  );
+
+  return {
+    registry,
+    autoScroll,
+    scrollRef,
+    viewportRef,
+    hoverKey,
+    draggingId,
+    scrollCompensation,
+    dragOwnerId,
+    handleDragStart,
+    handleDragMove,
+    handleDragEnd,
+    handleDragCancel,
+  };
+}
+
+// 段名の編集シート・作品追加シート・カードメニューの開閉。
+function useBoardSheets(labelsEditable: boolean) {
+  // 名前編集中の tier。null のとき編集シートは閉じている。
+  const [editingTier, setEditingTier] = useState<TierRow | null>(null);
+  // 作品追加の検索シートが開いているか。
+  const [addSheetOpen, setAddSheetOpen] = useState(false);
+  // タップで開くカードメニューの対象。null のときメニューは閉じている。
+  const [menuItemId, setMenuItemId] = useState<number | null>(null);
+
+  // 編集不可（共有処理中など）になったら開いているシートも閉じる。
+  // 開きっぱなしにすると、確定しても捨てられる入力を残してしまう。
+  // effect での同期 setState を避けるため、前回値との比較で
+  // レンダー中に閉じる。
+  const [prevLabelsEditable, setPrevLabelsEditable] = useState(labelsEditable);
+  if (prevLabelsEditable !== labelsEditable) {
+    setPrevLabelsEditable(labelsEditable);
+    if (!labelsEditable) {
+      setEditingTier(null);
+      setAddSheetOpen(false);
+      setMenuItemId(null);
+    }
+  }
+
+  return {
+    editingTier,
+    setEditingTier,
+    addSheetOpen,
+    setAddSheetOpen,
+    menuItemId,
+    setMenuItemId,
+  };
+}
+
 /**
  * tier 表の盤面。各 tier 行と未分類トレイがドロップ先になり、
  * 作品カードを長押しドラッグして行間を移動できる。
@@ -108,24 +365,14 @@ export function TierBoard({
 }: TierBoardProps) {
   const { t } = useTranslation();
   const styles = useTierListStyles();
-  const colors = useThemeColors();
-  const registry = useDropZoneRegistry();
-  // ドラッグ中に指が乗っている行。ハイライト表示だけに使う。
-  // undefined は「どの行にも乗っていない」、null は「未分類トレイの上」。
-  const [hoverKey, setHoverKey] = useState<string | null | undefined>(
-    undefined,
-  );
-  const [draggingId, setDraggingId] = useState<number | null>(null);
-  // ジェスチャ由来のコールバックはクロージャに古い state を掴み得るため、
-  // ドラッグ中の workId は ref でも同期して持つ。
-  // 2 指で別カードを同時に掴んだ場合の弾きに使う。
-  const draggingIdRef = useRef<number | null>(null);
-  // 名前編集中の tier。null のとき編集シートは閉じている。
-  const [editingTier, setEditingTier] = useState<TierRow | null>(null);
-  // 作品追加の検索シートが開いているか。
-  const [addSheetOpen, setAddSheetOpen] = useState(false);
-  // タップで開くカードメニューの対象。null のときメニューは閉じている。
-  const [menuItemId, setMenuItemId] = useState<number | null>(null);
+  const {
+    editingTier,
+    setEditingTier,
+    addSheetOpen,
+    setAddSheetOpen,
+    menuItemId,
+    setMenuItemId,
+  } = useBoardSheets(labelsEditable);
 
   // 同じ id のアイテムが複数入ってきても盤面には 1 件だけ出す。
   // シーズン版・自由作成版は呼び出し側で既に mergeBoardItems 済みだが、
@@ -133,161 +380,20 @@ export function TierBoard({
   // 表示の境界であるここでも潰す（issue #521）。
   // ジェスチャ worklet 経由で呼ばれる handleDragEnd の依存に使うため参照を固定する。
   const boardItems = useMemo(() => mergeBoardItems(items), [items]);
-
-  const scrollRef = useRef<ScrollViewInstance>(null);
-  const viewportRef = useRef<ViewInstance>(null);
-  // ドラッグ中の自動スクロール累積量。動いた分だけ掴んでいるカードを
-  // 指に追従させるため、全カードへ渡してドラッグ中のものだけが加算する。
-  const dragScrollCompensation = useSharedValue(0);
-  // 補正を受けるカードの item id（-1 = ドラッグ中なし）。
-  // 2 指で別カードを掴んだ場合、そのカードの isDragging も立つため、
-  // 非アクティブ側に補正が乗らないようカード側で照合する。
-  const dragOwnerId = useSharedValue(-1);
-
-  const autoScroll = useEdgeAutoScroll({
+  const {
+    registry,
+    autoScroll,
     scrollRef,
     viewportRef,
-    registry,
-    scrollCompensation: dragScrollCompensation,
-    onScrolled: (x, y) => {
-      // 指を止めていても自動スクロールで指の下の行が変わるため、
-      // ずらした矩形でヒットテストをやり直してハイライトを追従させる。
-      const hit = registry.hitTest(x, y);
-      setHoverKey((prev) => (prev === hit ? prev : hit));
-    },
-  });
-
-  // 編集不可（共有処理中など）になったら開いているシートも閉じる。
-  // 開きっぱなしにすると、確定しても捨てられる入力を残してしまう。
-  // effect での同期 setState を避けるため、前回値との比較で
-  // レンダー中に閉じる。
-  const [prevLabelsEditable, setPrevLabelsEditable] = useState(labelsEditable);
-  if (prevLabelsEditable !== labelsEditable) {
-    setPrevLabelsEditable(labelsEditable);
-    if (!labelsEditable) {
-      setEditingTier(null);
-      setAddSheetOpen(false);
-      setMenuItemId(null);
-    }
-  }
-
-  // ジェスチャ worklet から scheduleOnRN 経由で呼ばれるため参照を固定する。
-  const handleDragMove = useCallback(
-    (workId: number, x: number, y: number) => {
-      // 開始を弾いたドラッグ（2 指目）からの更新は拾わない。
-      if (workId !== draggingIdRef.current) return;
-      autoScroll.onDragMove(x, y);
-      const hit = registry.hitTest(x, y);
-      // ハイライトは行が変わったときだけ更新する。毎フレーム setState すると
-      // ドラッグ中に盤面全体が再レンダリングされてカクつく。
-      setHoverKey((prev) => (prev === hit ? prev : hit));
-    },
-    [autoScroll, registry],
-  );
-
-  // ジェスチャ worklet から scheduleOnRN 経由で呼ばれるため参照を固定する。
-  const handleDragEnd = useCallback(
-    (itemId: number, x: number, y: number) => {
-      // 開始を弾いたドラッグからの終了通知は、進行中のドラッグ状態を
-      // 壊さないよう無視する。
-      if (itemId !== draggingIdRef.current) return;
-      draggingIdRef.current = null;
-      dragOwnerId.set(-1);
-      const hit = registry.hitTest(x, y);
-      // 行内の挿入位置判定用に、指の下のカードも同じ座標で引いておく
-      // （ドラッグ中のカード自身は指に追従して矩形がずれ得るため除外する）。
-      const hitCard =
-        typeof hit === "string"
-          ? registry.hitTestCard(x, y, itemId)
-          : undefined;
-      setHoverKey(undefined);
-      setDraggingId(null);
-      autoScroll.onDragEnd();
-      // 自動スクロール中は矩形をずらしているだけなので、実測値に戻して誤差を清算する。
-      registry.remeasureAll();
-      // どの行にも当たらなかった（盤面の外で離した）なら配置は変えない。
-      if (hit === undefined) return;
-      // 未分類トレイは順序を持たないため、そのまま未配置へ戻す。
-      if (hit === null) {
-        // すでに未配置のカードをトレイに戻すだけでは配置が変わらないため鳴らさない。
-        if (assignment.has(itemId)) haptics.impactLight();
-        onAssign(itemId, null);
-        return;
-      }
-      // 指の下のカードの前半ならそのカードの前、後半なら次のカードの前に
-      // 挿入する（issue #218）。
-      if (hitCard === undefined) {
-        // カード以外（カードの隙間・行末の余白・掴んでいたカードの元の位置）に
-        // 落とした。同じ行なら位置は変えず（元の場所に戻しただけで末尾に
-        // 飛ばさない）、別の行なら従来通り末尾へ追加する。
-        if (assignment.get(itemId) !== hit) {
-          haptics.impactLight();
-          onAssign(itemId, hit);
-        }
-        return;
-      }
-      const tierIds = itemsInTier(boardItems, assignment, hit).map(
-        (item) => item.id,
-      );
-      const beforeItemId = dropInsertAnchor(
-        tierIds,
-        hitCard.itemId,
-        x < hitCard.rect.x + hitCard.rect.width / 2,
-      );
-      // 挿入位置が今の位置かその直後（直後のカードの前半・自分が末尾での
-      // 末尾追加など）なら順序は変わらない。配置が同じでも onAssign まで
-      // 通すと呼び出し側で未保存フラグだけが立つため、ここで捌く。
-      const fromIndex = tierIds.indexOf(itemId);
-      const insertIndex =
-        beforeItemId === undefined
-          ? tierIds.length
-          : tierIds.indexOf(beforeItemId);
-      if (
-        fromIndex >= 0 &&
-        (insertIndex === fromIndex || insertIndex === fromIndex + 1)
-      ) {
-        return;
-      }
-      haptics.impactLight();
-      onAssign(itemId, hit, beforeItemId);
-    },
-    [autoScroll, assignment, boardItems, dragOwnerId, onAssign, registry],
-  );
-
-  // ジェスチャが onEnd を通らずキャンセルされたときの後始末。
-  // これを戻さないと draggingId が残り、重なり順とスクロール停止が戻らない。
-  const handleDragCancel = useCallback(
-    // ジェスチャ worklet から scheduleOnRN 経由で呼ばれるため参照を固定する。
-    (workId: number) => {
-      if (workId !== draggingIdRef.current) return;
-      draggingIdRef.current = null;
-      dragOwnerId.set(-1);
-      setHoverKey(undefined);
-      setDraggingId(null);
-      autoScroll.onDragEnd();
-      // キャンセルの原因が盤面のスクロール横取り等だと矩形がずれているため測り直す。
-      registry.remeasureAll();
-    },
-    [autoScroll, dragOwnerId, registry],
-  );
-
-  const handleDragStart = useCallback(
-    // ジェスチャ worklet から scheduleOnRN 経由で呼ばれるため参照を固定する。
-    (itemId: number) => {
-      // 別カードのドラッグ中に発火した開始（2 指操作）は無視する。
-      // 受け付けると補正量やタイマーがリセットされ、進行中のカードが跳ぶ。
-      if (draggingIdRef.current !== null) return;
-      draggingIdRef.current = itemId;
-      dragOwnerId.set(itemId);
-      setDraggingId(itemId);
-      // スクロールしていると onLayout 時に測った矩形が実際の位置とズレる
-      // （onLayout はスクロールでは発火しない）。掴んだ瞬間に測り直して、
-      // ドロップ先の判定を今の画面状態に合わせる。
-      registry.remeasureAll();
-      autoScroll.onDragStart();
-    },
-    [autoScroll, dragOwnerId, registry],
-  );
+    draggingId,
+    hoverKey,
+    scrollCompensation,
+    dragOwnerId,
+    handleDragStart,
+    handleDragMove,
+    handleDragEnd,
+    handleDragCancel,
+  } = useTierBoardDrag({ assignment, boardItems, onAssign });
 
   // 支援技術からの移動用に、全 tier 行と未分類トレイを移動先として並べる。
   // memo したカードへ渡すため参照を固定する（変わると全カードが描き直される）。
@@ -307,9 +413,12 @@ export function TierBoard({
 
   // カードのタップは全カードでメニューを開く。詳細への遷移はメニュー内の
   // 1 項目にするため、ここでは onItemPress を直接渡さない。
-  const handleCardPress = useCallback((item: TierItem) => {
-    setMenuItemId(item.id);
-  }, []);
+  const handleCardPress = useCallback(
+    (item: TierItem) => {
+      setMenuItemId(item.id);
+    },
+    [setMenuItemId],
+  );
 
   // カードへ渡す props はカード間で共有する参照だけにする（カード単位の
   // クロージャを作らない）。理由は DraggableWorkCardProps の上のコメント参照。
@@ -325,7 +434,7 @@ export function TierBoard({
       onDragCancel={handleDragCancel}
       moveDestinations={moveDestinations}
       onMove={onAssign}
-      scrollCompensation={dragScrollCompensation}
+      scrollCompensation={scrollCompensation}
       scrollCompensationOwner={dragOwnerId}
       // 行内の挿入位置判定に使う矩形を登録するのは tier 行のカードだけ。
       // トレイのカードは順序を持たないため計測しない。
@@ -338,15 +447,6 @@ export function TierBoard({
     menuItemId === null
       ? undefined
       : boardItems.find((item) => item.id === menuItemId);
-  const menuCurrentTierKey = menuItem
-    ? (assignment.get(menuItem.id) ?? null)
-    : null;
-  const menuDestinations = moveDestinations.filter(
-    (destination) => destination.tierKey !== menuCurrentTierKey,
-  );
-
-  // 追加シートの「追加済み」判定用。盤面に載っているアイテムは再追加させない。
-  const existingItemIds = new Set(boardItems.map((item) => item.id));
 
   // ドラッグ中のカードを含む層（行・盤面・トレイ）を最前面に持ち上げる。
   // カード自身が付ける zIndex は同じ DropZone 内の兄弟にしか効かず、
@@ -356,14 +456,7 @@ export function TierBoard({
   const draggingInTray =
     draggingId !== null && tray.some((item) => item.id === draggingId);
   const draggingInBoard = draggingId !== null && !draggingInTray;
-
-  // 編集対象は開いた時点の tier ではなく最新の tiers から引く。
-  // シーズン切替などで tiers が差し替わっても、閉じるまで古い行を
-  // 編集し続けて反映が消える事故を避けるため。見つからなければ閉じる。
-  const editingIndex = editingTier
-    ? tiers.findIndex((tier) => tier.key === editingTier.key)
-    : -1;
-  const editing = editingIndex >= 0 ? tiers[editingIndex] : undefined;
+  const canAddTier = labelsEditable && tiers.length < MAX_TIER_COUNT;
 
   return (
     // ScrollView の ref には measureInWindow が無いため、同じ大きさの View で
@@ -398,107 +491,45 @@ export function TierBoard({
           style={[styles.board, draggingInBoard && styles.draggingFront]}
           testID="tier-board"
         >
-          {tiers.map((tier) => {
-            const rowItems = itemsInTier(boardItems, assignment, tier.key);
-            const isDraggingRow = rowItems.some(
-              (item) => item.id === draggingId,
-            );
-            return (
-              <View
-                key={tier.key}
-                style={[styles.tierRow, isDraggingRow && styles.draggingFront]}
-                testID={`tier-row-${tier.key}`}
-              >
-                <TouchableOpacity
-                  style={[
-                    styles.tierLabelCell,
-                    { backgroundColor: tier.color },
-                  ]}
-                  onPress={() => setEditingTier(tier)}
-                  disabled={!labelsEditable}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("{{tier}} の名前を編集", {
-                    tier: tier.label,
-                  })}
-                  accessibilityState={{ disabled: !labelsEditable }}
-                  testID={`tier-label-${tier.key}`}
-                >
-                  <Text
-                    style={[
-                      styles.tierLabelText,
-                      {
-                        fontSize: tierLabelFontSize(tier.label, 13),
-                        color: tierLabelTextColor(tier.color),
-                      },
-                    ]}
-                    numberOfLines={3}
-                  >
-                    {tier.label}
-                  </Text>
-                </TouchableOpacity>
-                <DropZone
-                  zoneKey={tier.key}
-                  registry={registry}
-                  style={[
-                    styles.tierDropArea,
-                    hoverKey === tier.key && styles.tierDropAreaActive,
-                  ]}
-                >
-                  {rowItems.map((item) => renderCard(item, tier.key))}
-                </DropZone>
-              </View>
-            );
-          })}
+          {tiers.map((tier) => (
+            <TierBoardRow
+              key={tier.key}
+              tier={tier}
+              rowItems={itemsInTier(boardItems, assignment, tier.key)}
+              draggingId={draggingId}
+              highlighted={hoverKey === tier.key}
+              labelsEditable={labelsEditable}
+              registry={registry}
+              onEditLabel={() => setEditingTier(tier)}
+              renderCard={renderCard}
+            />
+          ))}
           <TouchableOpacity
             style={[
               styles.tierAddButton,
-              (!labelsEditable || tiers.length >= MAX_TIER_COUNT) &&
-                styles.tierAddButtonDisabled,
+              !canAddTier && styles.tierAddButtonDisabled,
             ]}
             onPress={onAddTier}
-            disabled={!labelsEditable || tiers.length >= MAX_TIER_COUNT}
+            disabled={!canAddTier}
             accessibilityRole="button"
             accessibilityLabel={t("段を追加")}
-            accessibilityState={{
-              disabled: !labelsEditable || tiers.length >= MAX_TIER_COUNT,
-            }}
+            accessibilityState={{ disabled: !canAddTier }}
             testID="tier-add"
           >
             <Text style={styles.tierAddButtonText}>{t("＋ 段を追加")}</Text>
           </TouchableOpacity>
         </View>
 
-        <View style={styles.trayHeaderRow}>
-          <Text style={styles.trayHeader}>
-            {t("{{label}}（{{count}}）", {
-              label: t(UNASSIGNED_LABEL),
-              count: tray.length,
-            })}
-          </Text>
-          {/* シーズン候補に載らない作品を検索で追加する入口（issue #168）。
-              編集ロック中（共有処理中など）は無効化する。
-              onAddItem を持たないボード（キャラクター tier 表）では出さない。 */}
-          {onAddItem ? (
-            <TouchableOpacity
-              style={[
-                styles.trayAddButton,
-                !labelsEditable && styles.trayAddButtonDisabled,
-              ]}
-              onPress={() => {
-                // 作品追加シートを開く操作を計測する（issue #214）。
-                trackEvent("tier_work_add_open");
-                setAddSheetOpen(true);
-              }}
-              disabled={!labelsEditable}
-              accessibilityRole="button"
-              accessibilityLabel={t("作品を検索して追加")}
-              accessibilityState={{ disabled: !labelsEditable }}
-              testID="tier-tray-add"
-            >
-              <Text style={styles.trayAddButtonText}>{t("＋ 追加")}</Text>
-            </TouchableOpacity>
-          ) : null}
-        </View>
+        <TrayHeader
+          count={tray.length}
+          canAddItem={!!onAddItem}
+          labelsEditable={labelsEditable}
+          onOpenAddSheet={() => {
+            // 作品追加シートを開く操作を計測する（issue #214）。
+            trackEvent("tier_work_add_open");
+            setAddSheetOpen(true);
+          }}
+        />
         <DropZone
           zoneKey={null}
           registry={registry}
@@ -515,37 +546,25 @@ export function TierBoard({
                 ? t("シーズンの候補がありません。＋から作品を追加できます")
                 : trayEmptyLabel}
             </Text>
-          ) : (
-            tray.map((item) => renderCard(item, null))
-          )}
+          ) : null}
+          {tray.map((item) => renderCard(item, null))}
         </DropZone>
 
-        <TierLabelEditSheet
-          visible={!!editing}
-          initialValue={editing?.label ?? ""}
-          canMoveUp={editingIndex > 0}
-          canMoveDown={editingIndex >= 0 && editingIndex < tiers.length - 1}
-          canDelete={tiers.length > MIN_TIER_COUNT}
-          onMoveUp={() => {
-            if (editing) onMoveTier(editing.key, "up");
-          }}
-          onMoveDown={() => {
-            if (editing) onMoveTier(editing.key, "down");
-          }}
-          onDelete={() => {
-            if (editing) onDeleteTier(editing.key);
-          }}
+        <TierEditSheet
+          tiers={tiers}
+          editingTier={editingTier}
           onClose={() => setEditingTier(null)}
-          onSubmit={(value) => {
-            if (editing) onRenameTier(editing.key, value);
-          }}
+          onRenameTier={onRenameTier}
+          onDeleteTier={onDeleteTier}
+          onMoveTier={onMoveTier}
         />
         {onAddItem ? (
           <WorkAddSheet
             visible={addSheetOpen}
             onClose={() => setAddSheetOpen(false)}
             onAdd={onAddItem}
-            existingWorkIds={existingItemIds}
+            // 盤面に載っているアイテムは「追加済み」にして再追加させない。
+            existingWorkIds={new Set(boardItems.map((item) => item.id))}
             heading={t("作品を追加")}
             description={t(
               "シーズンの候補にない作品をタイトルで検索して未分類に追加できます。\n保存対象は tier に配置した作品です",
@@ -555,96 +574,275 @@ export function TierBoard({
           />
         ) : null}
 
-        <Modal
-          transparent
-          visible={!!menuItem}
-          animationType="slide"
-          onRequestClose={() => setMenuItemId(null)}
-        >
-          <View
-            style={{
-              flex: 1,
-              justifyContent: "flex-end",
-              alignItems: "center",
-            }}
-          >
-            <Pressable
-              onPress={() => setMenuItemId(null)}
-              accessibilityRole="button"
-              accessibilityLabel={t("メニューを閉じる")}
-              style={[
-                StyleSheet.absoluteFill,
-                { backgroundColor: colors.scrim },
-              ]}
-            />
-            {/* 中身のタップがスクリムへ伝わって閉じないよう、カードも
-                Pressable で受ける（TierLabelEditSheet と同じ構造）。 */}
-            <Pressable
-              onPress={() => {}}
-              accessibilityRole="none"
-              style={{
-                backgroundColor: colors.surface,
-                borderTopLeftRadius: 16,
-                borderTopRightRadius: 16,
-                width: "100%",
-                maxWidth: 560,
-              }}
-            >
-              <View style={styles.cardMenuContent} testID="tier-card-menu">
-                <Text style={styles.cardMenuTitle}>{menuItem?.title}</Text>
-                {onItemPress ? (
-                  <TouchableOpacity
-                    style={styles.cardMenuItem}
-                    onPress={() => {
-                      const item = menuItem;
-                      setMenuItemId(null);
-                      // シートの退場中に次のシートを出すと iOS で表示が
-                      // 競合して開かないことがあるため、閉じ切る見込み時間だけ
-                      // 遅らせる（ui/bottom-sheet の useDeferredOnClosed と同じ考え方）。
-                      if (item) {
-                        setTimeout(() => onItemPress(item), 500);
-                      }
-                    }}
-                    accessibilityRole="button"
-                    testID="tier-card-menu-detail"
-                  >
-                    <Text style={styles.cardMenuItemText}>
-                      {t("作品の詳細")}
-                    </Text>
-                  </TouchableOpacity>
-                ) : null}
-                {menuDestinations.map((destination) => (
-                  <TouchableOpacity
-                    key={destination.tierKey ?? "unassigned"}
-                    style={styles.cardMenuItem}
-                    onPress={() => {
-                      if (menuItem) {
-                        haptics.impactLight();
-                        onAssign(menuItem.id, destination.tierKey);
-                      }
-                      setMenuItemId(null);
-                    }}
-                    accessibilityRole="button"
-                    testID={`tier-card-menu-move-${destination.tierKey ?? "unassigned"}`}
-                  >
-                    <Text style={styles.cardMenuItemText}>
-                      {destination.label}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-                <TouchableOpacity
-                  style={[styles.cardMenuItem, styles.cardMenuCancel]}
-                  onPress={() => setMenuItemId(null)}
-                  accessibilityRole="button"
-                  testID="tier-card-menu-cancel"
-                >
-                  <Text style={styles.cardMenuItemText}>{t("キャンセル")}</Text>
-                </TouchableOpacity>
-              </View>
-            </Pressable>
-          </View>
-        </Modal>
+        <TierCardMenu
+          item={menuItem}
+          destinations={moveDestinations}
+          assignment={assignment}
+          onClose={() => setMenuItemId(null)}
+          onItemPress={onItemPress}
+          onAssign={onAssign}
+        />
       </ScrollView>
     </View>
+  );
+}
+
+function TierBoardRow({
+  tier,
+  rowItems,
+  draggingId,
+  highlighted,
+  labelsEditable,
+  registry,
+  onEditLabel,
+  renderCard,
+}: {
+  tier: TierRow;
+  rowItems: TierItem[];
+  draggingId: number | null;
+  highlighted: boolean;
+  labelsEditable: boolean;
+  registry: ReturnType<typeof useDropZoneRegistry>;
+  onEditLabel: () => void;
+  renderCard: (item: TierItem, currentTierKey: string | null) => ReactNode;
+}) {
+  const { t } = useTranslation();
+  const styles = useTierListStyles();
+  const isDraggingRow = rowItems.some((item) => item.id === draggingId);
+  return (
+    <View
+      style={[styles.tierRow, isDraggingRow && styles.draggingFront]}
+      testID={`tier-row-${tier.key}`}
+    >
+      <TouchableOpacity
+        style={[styles.tierLabelCell, { backgroundColor: tier.color }]}
+        onPress={onEditLabel}
+        disabled={!labelsEditable}
+        accessibilityRole="button"
+        accessibilityLabel={t("{{tier}} の名前を編集", {
+          tier: tier.label,
+        })}
+        accessibilityState={{ disabled: !labelsEditable }}
+        testID={`tier-label-${tier.key}`}
+      >
+        <Text
+          style={[
+            styles.tierLabelText,
+            {
+              fontSize: tierLabelFontSize(tier.label, 13),
+              color: tierLabelTextColor(tier.color),
+            },
+          ]}
+          numberOfLines={3}
+        >
+          {tier.label}
+        </Text>
+      </TouchableOpacity>
+      <DropZone
+        zoneKey={tier.key}
+        registry={registry}
+        style={[styles.tierDropArea, highlighted && styles.tierDropAreaActive]}
+      >
+        {rowItems.map((item) => renderCard(item, tier.key))}
+      </DropZone>
+    </View>
+  );
+}
+
+function TrayHeader({
+  count,
+  canAddItem,
+  labelsEditable,
+  onOpenAddSheet,
+}: {
+  count: number;
+  canAddItem: boolean;
+  labelsEditable: boolean;
+  onOpenAddSheet: () => void;
+}) {
+  const { t } = useTranslation();
+  const styles = useTierListStyles();
+  return (
+    <View style={styles.trayHeaderRow}>
+      <Text style={styles.trayHeader}>
+        {t("{{label}}（{{count}}）", {
+          label: t(UNASSIGNED_LABEL),
+          count,
+        })}
+      </Text>
+      {/* シーズン候補に載らない作品を検索で追加する入口（issue #168）。
+          編集ロック中（共有処理中など）は無効化する。
+          onAddItem を持たないボード（キャラクター tier 表）では出さない。 */}
+      {canAddItem ? (
+        <TouchableOpacity
+          style={[
+            styles.trayAddButton,
+            !labelsEditable && styles.trayAddButtonDisabled,
+          ]}
+          onPress={onOpenAddSheet}
+          disabled={!labelsEditable}
+          accessibilityRole="button"
+          accessibilityLabel={t("作品を検索して追加")}
+          accessibilityState={{ disabled: !labelsEditable }}
+          testID="tier-tray-add"
+        >
+          <Text style={styles.trayAddButtonText}>{t("＋ 追加")}</Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+function TierEditSheet({
+  tiers,
+  editingTier,
+  onClose,
+  onRenameTier,
+  onDeleteTier,
+  onMoveTier,
+}: {
+  tiers: TierRow[];
+  editingTier: TierRow | null;
+  onClose: () => void;
+  onRenameTier: TierBoardProps["onRenameTier"];
+  onDeleteTier: TierBoardProps["onDeleteTier"];
+  onMoveTier: TierBoardProps["onMoveTier"];
+}) {
+  // 編集対象は開いた時点の tier ではなく最新の tiers から引く。
+  // シーズン切替などで tiers が差し替わっても、閉じるまで古い行を
+  // 編集し続けて反映が消える事故を避けるため。見つからなければ閉じる。
+  const editingIndex = editingTier
+    ? tiers.findIndex((tier) => tier.key === editingTier.key)
+    : -1;
+  const editing = editingIndex >= 0 ? tiers[editingIndex] : undefined;
+  return (
+    <TierLabelEditSheet
+      visible={!!editing}
+      initialValue={editing?.label ?? ""}
+      canMoveUp={editingIndex > 0}
+      canMoveDown={editingIndex >= 0 && editingIndex < tiers.length - 1}
+      canDelete={tiers.length > MIN_TIER_COUNT}
+      onMoveUp={() => {
+        if (editing) onMoveTier(editing.key, "up");
+      }}
+      onMoveDown={() => {
+        if (editing) onMoveTier(editing.key, "down");
+      }}
+      onDelete={() => {
+        if (editing) onDeleteTier(editing.key);
+      }}
+      onClose={onClose}
+      onSubmit={(value) => {
+        if (editing) onRenameTier(editing.key, value);
+      }}
+    />
+  );
+}
+
+function TierCardMenu({
+  item,
+  destinations: allDestinations,
+  assignment,
+  onClose,
+  onItemPress,
+  onAssign,
+}: {
+  item: TierItem | undefined;
+  destinations: TierMoveDestination[];
+  assignment: TierAssignment;
+  onClose: () => void;
+  onItemPress: TierBoardProps["onItemPress"];
+  onAssign: TierBoardProps["onAssign"];
+}) {
+  const { t } = useTranslation();
+  const styles = useTierListStyles();
+  const colors = useThemeColors();
+  // 今いる行は移動先から外す。
+  const currentTierKey = item ? (assignment.get(item.id) ?? null) : null;
+  const destinations = allDestinations.filter(
+    (destination) => destination.tierKey !== currentTierKey,
+  );
+  return (
+    <Modal
+      transparent
+      visible={!!item}
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "flex-end",
+          alignItems: "center",
+        }}
+      >
+        <Pressable
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={t("メニューを閉じる")}
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
+        />
+        {/* 中身のタップがスクリムへ伝わって閉じないよう、カードも
+            Pressable で受ける（TierLabelEditSheet と同じ構造）。 */}
+        <Pressable
+          onPress={() => {}}
+          accessibilityRole="none"
+          style={{
+            backgroundColor: colors.surface,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            width: "100%",
+            maxWidth: 560,
+          }}
+        >
+          <View style={styles.cardMenuContent} testID="tier-card-menu">
+            <Text style={styles.cardMenuTitle}>{item?.title}</Text>
+            {onItemPress ? (
+              <TouchableOpacity
+                style={styles.cardMenuItem}
+                onPress={() => {
+                  onClose();
+                  // シートの退場中に次のシートを出すと iOS で表示が
+                  // 競合して開かないことがあるため、閉じ切る見込み時間だけ
+                  // 遅らせる（ui/bottom-sheet の useDeferredOnClosed と同じ考え方）。
+                  if (item) {
+                    setTimeout(() => onItemPress(item), 500);
+                  }
+                }}
+                accessibilityRole="button"
+                testID="tier-card-menu-detail"
+              >
+                <Text style={styles.cardMenuItemText}>{t("作品の詳細")}</Text>
+              </TouchableOpacity>
+            ) : null}
+            {destinations.map((destination) => (
+              <TouchableOpacity
+                key={destination.tierKey ?? "unassigned"}
+                style={styles.cardMenuItem}
+                onPress={() => {
+                  if (item) {
+                    haptics.impactLight();
+                    onAssign(item.id, destination.tierKey);
+                  }
+                  onClose();
+                }}
+                accessibilityRole="button"
+                testID={`tier-card-menu-move-${destination.tierKey ?? "unassigned"}`}
+              >
+                <Text style={styles.cardMenuItemText}>{destination.label}</Text>
+              </TouchableOpacity>
+            ))}
+            <TouchableOpacity
+              style={[styles.cardMenuItem, styles.cardMenuCancel]}
+              onPress={onClose}
+              accessibilityRole="button"
+              testID="tier-card-menu-cancel"
+            >
+              <Text style={styles.cardMenuItemText}>{t("キャンセル")}</Text>
+            </TouchableOpacity>
+          </View>
+        </Pressable>
+      </View>
+    </Modal>
   );
 }

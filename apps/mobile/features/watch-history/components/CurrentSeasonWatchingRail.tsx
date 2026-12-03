@@ -24,7 +24,6 @@ const SEASON_I18N_KEYS: Record<SeasonKey, TranslationKey> = {
 
 export function CurrentSeasonWatchingRail() {
   const { t } = useTranslation();
-  const router = useRouter();
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
   const { data, isLoading, isError, refetch } = useWatchHistory();
   // 初回フォーカスは useQuery の初回取得と重複するため再取得を飛ばす
@@ -69,86 +68,134 @@ export function CurrentSeasonWatchingRail() {
       <Text className="mb-2 text-xs text-muted">
         {t("{{season}}アニメのうち「視聴中」", { season: seasonLabel })}
       </Text>
-      {isConnectionLoading ? (
-        <WatchingRailSkeleton />
-      ) : !isConnected ? (
-        // 閉じるボタンを付けない: 連携すれば自然に消えるため（#424 の決定）
-        <CurrentSeasonConnectCard
-          description="Annict と連携すると、ここに今期視聴中の作品が並びます"
-          connectLabel="Annict と連携する"
-          surface="home_current_season"
-        />
-      ) : isLoading ? (
-        <WatchingRailSkeleton />
-      ) : isError ? (
-        <View className="flex-row items-center gap-3">
-          <Text className="text-sm text-muted">
-            {t("視聴履歴を取得できませんでした")}
+      <WatchingRailBody
+        isConnectionLoading={isConnectionLoading}
+        isConnected={isConnected}
+        isLoading={isLoading}
+        isError={isError}
+        works={works}
+        seasonLabel={seasonLabel}
+        onRetry={() => void refetch()}
+      />
+    </View>
+  );
+}
+
+type WatchingWork = NonNullable<
+  ReturnType<typeof useWatchHistory>["data"]
+>[number];
+
+// 連携状態・取得状態ごとにレールの中身を出し分ける。
+function WatchingRailBody({
+  isConnectionLoading,
+  isConnected,
+  isLoading,
+  isError,
+  works,
+  seasonLabel,
+  onRetry,
+}: {
+  isConnectionLoading: boolean;
+  isConnected: boolean;
+  isLoading: boolean;
+  isError: boolean;
+  works: WatchingWork[];
+  seasonLabel: string;
+  onRetry: () => void;
+}) {
+  if (isConnectionLoading) return <WatchingRailSkeleton />;
+  if (!isConnected) {
+    // 閉じるボタンを付けない: 連携すれば自然に消えるため（#424 の決定）
+    return (
+      <CurrentSeasonConnectCard
+        description="Annict と連携すると、ここに今期視聴中の作品が並びます"
+        connectLabel="Annict と連携する"
+        surface="home_current_season"
+      />
+    );
+  }
+  if (isLoading) return <WatchingRailSkeleton />;
+  if (isError) return <WatchingRailError onRetry={onRetry} />;
+  if (works.length === 0)
+    return <WatchingRailEmpty seasonLabel={seasonLabel} />;
+  return (
+    <FlatList
+      horizontal
+      data={works}
+      keyExtractor={(work) => String(work.annictWorkId)}
+      renderItem={({ item: work }) => (
+        <WorkDetailPressable
+          work={work}
+          className="w-24"
+          testID={`home-watching-work-${work.annictWorkId}`}
+        >
+          <WorkThumbnail
+            uri={work.hostedImageUrl}
+            title={work.title}
+            width={96}
+            height={136}
+            radius={8}
+          />
+          <Text className="mt-1 text-xs text-secondary" numberOfLines={2}>
+            {work.title}
           </Text>
-          <TouchableOpacity
-            onPress={() => void refetch()}
-            accessibilityRole="button"
-            accessibilityLabel={t("視聴履歴を再取得")}
-          >
-            <Text className="text-sm font-semibold text-primary-text">
-              {t("再試行")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : works.length === 0 ? (
-        // 空表示では「今期」の範囲外に残っている視聴中作品（過去シーズンの
-        // ステータス等）がどこで確認できるかまで示す（issue #598）。
-        <View>
-          <Text className="text-sm text-muted">
-            {t("{{season}}アニメで「視聴中」の作品はありません", {
-              season: seasonLabel,
-            })}
-          </Text>
-          <Text className="mt-1 text-xs text-muted">
-            {t(
-              "過去のシーズンを含むすべての「視聴中」作品はライブラリの視聴履歴で確認できます",
-            )}
-          </Text>
-          <TouchableOpacity
-            className="mt-2 self-start"
-            onPress={() => router.push("/(tabs)/library?section=history")}
-            accessibilityRole="button"
-            accessibilityLabel={t("ライブラリの視聴履歴を見る")}
-            testID="home-current-season-library-link"
-          >
-            <Text className="text-sm font-semibold text-primary-text">
-              {t("ライブラリの視聴履歴を見る")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
-        <FlatList
-          horizontal
-          data={works}
-          keyExtractor={(work) => String(work.annictWorkId)}
-          renderItem={({ item: work }) => (
-            <WorkDetailPressable
-              work={work}
-              className="w-24"
-              testID={`home-watching-work-${work.annictWorkId}`}
-            >
-              <WorkThumbnail
-                uri={work.hostedImageUrl}
-                title={work.title}
-                width={96}
-                height={136}
-                radius={8}
-              />
-              <Text className="mt-1 text-xs text-secondary" numberOfLines={2}>
-                {work.title}
-              </Text>
-            </WorkDetailPressable>
-          )}
-          ItemSeparatorComponent={() => <View className="w-3" />}
-          showsHorizontalScrollIndicator={false}
-          testID="home-current-season-rail"
-        />
+        </WorkDetailPressable>
       )}
+      ItemSeparatorComponent={() => <View className="w-3" />}
+      showsHorizontalScrollIndicator={false}
+      testID="home-current-season-rail"
+    />
+  );
+}
+
+function WatchingRailError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <View className="flex-row items-center gap-3">
+      <Text className="text-sm text-muted">
+        {t("視聴履歴を取得できませんでした")}
+      </Text>
+      <TouchableOpacity
+        onPress={onRetry}
+        accessibilityRole="button"
+        accessibilityLabel={t("視聴履歴を再取得")}
+      >
+        <Text className="text-sm font-semibold text-primary-text">
+          {t("再試行")}
+        </Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+// 空表示では「今期」の範囲外に残っている視聴中作品（過去シーズンの
+// ステータス等）がどこで確認できるかまで示す（issue #598）。
+function WatchingRailEmpty({ seasonLabel }: { seasonLabel: string }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <View>
+      <Text className="text-sm text-muted">
+        {t("{{season}}アニメで「視聴中」の作品はありません", {
+          season: seasonLabel,
+        })}
+      </Text>
+      <Text className="mt-1 text-xs text-muted">
+        {t(
+          "過去のシーズンを含むすべての「視聴中」作品はライブラリの視聴履歴で確認できます",
+        )}
+      </Text>
+      <TouchableOpacity
+        className="mt-2 self-start"
+        onPress={() => router.push("/(tabs)/library?section=history")}
+        accessibilityRole="button"
+        accessibilityLabel={t("ライブラリの視聴履歴を見る")}
+        testID="home-current-season-library-link"
+      >
+        <Text className="text-sm font-semibold text-primary-text">
+          {t("ライブラリの視聴履歴を見る")}
+        </Text>
+      </TouchableOpacity>
     </View>
   );
 }
