@@ -347,30 +347,28 @@ export function AnimeListContent({
         refreshing={refreshing}
         onRefresh={onRefresh}
         showsVerticalScrollIndicator={false}
-        ListHeaderComponent={
-          <AnimeListHeader
-            contentWidth={contentWidth}
-            isWide={isWide}
-            query={query}
-            onChangeQuery={setQuery}
-            summary={resultSummaryText(t, {
-              query,
-              seasonLabel: formatSeasonLabel(filterYear, filterSeason, t),
-              loading: showLoading,
-              count: sorted.length,
-              countText: resultCountText(t, {
-                hasQuery: query.trim().length > 0,
-                filterActive,
-                visible: sorted.length,
-                total: allWorks.length,
-              }),
-            })}
-            sort={sort}
-            filterCount={animeListFilterCount(filters)}
-            onOpenFilter={() => setFilterSheetOpen(true)}
-            seasonFilter={seasonFilter}
-          />
-        }
+        ListHeaderComponent=<AnimeListHeader
+          contentWidth={contentWidth}
+          isWide={isWide}
+          query={query}
+          onChangeQuery={setQuery}
+          summary={resultSummaryText(t, {
+            query,
+            seasonLabel: formatSeasonLabel(filterYear, filterSeason, t),
+            loading: showLoading,
+            count: sorted.length,
+            countText: resultCountText(t, {
+              hasQuery: query.trim().length > 0,
+              filterActive,
+              visible: sorted.length,
+              total: allWorks.length,
+            }),
+          })}
+          sort={sort}
+          filterCount={animeListFilterCount(filters)}
+          onOpenFilter={() => setFilterSheetOpen(true)}
+          seasonFilter={seasonFilter}
+        />
         renderItem={renderItem}
         ListEmptyComponent={
           <AnimeListEmpty
