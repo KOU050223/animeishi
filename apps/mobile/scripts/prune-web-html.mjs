@@ -26,6 +26,4 @@ async function prune(directory) {
 }
 
 await prune(dist);
-for (const file of publicHtml) {
-  await access(path.join(dist, file));
-}
+await Promise.all([...publicHtml].map((file) => access(path.join(dist, file))));

@@ -3,7 +3,7 @@
  *
  * トークンストレージはプラットフォームで実装が分かれる:
  * - storage.native.ts ... iOS/Android (expo-secure-store)
- * - storage.web.ts    ... Web (localStorage フォールバック)
+ * - storage.web.ts    ... Web（保存しない。トークンはサーバーの D1 が持つ）
  *
  * 呼び出し側は常に `@/features/annict` から import する。
  */

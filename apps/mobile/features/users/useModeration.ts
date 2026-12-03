@@ -47,6 +47,7 @@ export const REPORT_REASONS = [
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
 export function useReportUser() {
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- 通報は送信のみで、読み直すクエリがない
   return useMutation({
     mutationFn: async (input: { userId: string; reason: string }) => {
       const res = await apiClient.users[":id"].report.$post(

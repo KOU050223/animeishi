@@ -20,6 +20,7 @@ export type SendFeedbackInput = {
 };
 
 export function useSendFeedback() {
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- 送信のみで、読み直すクエリがない
   return useMutation({
     mutationFn: async (input: SendFeedbackInput) => {
       const res = await apiClient.feedback.$post(

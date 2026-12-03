@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@clerk/expo";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import {
   annictErrorKey,
   ANNICT_CONNECTION_QUERY_KEY,
@@ -34,8 +34,9 @@ export function AnnictCallbackWebScreen() {
   const { userId } = useAuth();
   const queryClient = useQueryClient();
   const [phase, setPhase] = useState<Phase>({ kind: "processing" });
-  // React 18 の StrictMode / 再マウントで exchange を二重実行しないためのガード。
-  const handledRef = useRef(false);
+  // code は 1 回しか交換できないため、StrictMode の再マウントでも exchange を
+  // 二重実行しないよう Promise を ref に持ち、effect ごとに結果を購読する。
+  const exchangeRef = useRef<Promise<Phase | null> | null>(null);
   // /annict 着地直後は Clerk がセッション復元中で userId が未解決なことがある。
   // ファネル計測の user_key は結果確定時の最新値を使いたいため ref 経由で渡す。
   const userIdRef = useRef(userId);
@@ -44,53 +45,21 @@ export function AnnictCallbackWebScreen() {
   }, [userId]);
 
   useEffect(() => {
-    if (handledRef.current) return;
-    handledRef.current = true;
-
-    // 登録済みの正規 redirect_uri で受け取った code を、state に埋め込まれた
-    // 本来のオリジン（プレビュー等）へ中継する。state が sessionStorage にあるのは
-    // 戻り先側なので、ここでは照合せず許可済みオリジンへそのまま転送するだけ。
-    const relayTarget = resolveAnnictRelayTarget(
-      window.location.href,
-      window.location.origin,
-    );
-    if (relayTarget) {
-      window.location.replace(relayTarget);
-      return;
-    }
-
-    void (async () => {
-      const result = await exchangeAnnictWebCallback(
-        window.location.href,
-        clerkSessionToken,
-        // ファネル計測（issue #64）の oauth_result にハッシュ化して使う。
-        { getUserId: () => userIdRef.current },
+    if (!exchangeRef.current) {
+      exchangeRef.current = completeAnnictWebCallback(
+        queryClient,
+        () => userIdRef.current,
       );
-      if (result.status !== "success") {
-        setPhase({
-          kind: "error",
-          reason: result.status === "error" ? result.reason : "unexpected",
-        });
-        return;
-      }
-      // 連携状態を再取得させてから元画面へ戻す。評価クエリも捨てる —
-      // 連携後は Annict レビュー由来の初期評価（annictRating）を GET で
-      // 拾えるため（issue #416 レビュー）。キーは useWorkRating の
-      // WORK_RATING_QUERY_KEY と一致させる（import すると循環参照になる）。
-      // 実績クエリも捨てる — 今期完走は Annict トークンが無いと判定不可
-      // で返るため（issue #415）。キーは useAchievements の
-      // ACHIEVEMENTS_QUERY_KEY と一致。
-      await Promise.all([
-        queryClient.invalidateQueries({
-          queryKey: ANNICT_CONNECTION_QUERY_KEY,
-        }),
-        queryClient.invalidateQueries({ queryKey: ["work-ratings"] }),
-        queryClient.invalidateQueries({ queryKey: ["achievements"] }),
-        refetchWorksAfterAnnictConnect(queryClient),
-      ]);
-      setPhase({ kind: "success" });
-      router.replace(RETURN_PATH);
-    })();
+    }
+    let ignore = false;
+    void exchangeRef.current.then((next) => {
+      if (ignore || !next) return;
+      setPhase(next);
+      if (next.kind === "success") router.replace(RETURN_PATH);
+    });
+    return () => {
+      ignore = true;
+    };
   }, [queryClient, router]);
 
   return (
@@ -124,4 +93,54 @@ export function AnnictCallbackWebScreen() {
       )}
     </View>
   );
+}
+
+/**
+ * コールバック URL の code を交換し、表示すべき結果を返す。
+ * 別オリジンへ中継したときは画面を切り替えないため null を返す。
+ */
+async function completeAnnictWebCallback(
+  queryClient: QueryClient,
+  getUserId: () => string | null | undefined,
+): Promise<Phase | null> {
+  // 登録済みの正規 redirect_uri で受け取った code を、state に埋め込まれた
+  // 本来のオリジン（プレビュー等）へ中継する。state が sessionStorage にあるのは
+  // 戻り先側なので、ここでは照合せず許可済みオリジンへそのまま転送するだけ。
+  const relayTarget = resolveAnnictRelayTarget(
+    window.location.href,
+    window.location.origin,
+  );
+  if (relayTarget) {
+    window.location.replace(relayTarget);
+    return null;
+  }
+
+  const result = await exchangeAnnictWebCallback(
+    window.location.href,
+    clerkSessionToken,
+    // ファネル計測（issue #64）の oauth_result にハッシュ化して使う。
+    { getUserId },
+  );
+  if (result.status !== "success") {
+    return {
+      kind: "error",
+      reason: result.status === "error" ? result.reason : "unexpected",
+    };
+  }
+  // 連携状態を再取得させてから元画面へ戻す。評価クエリも捨てる —
+  // 連携後は Annict レビュー由来の初期評価（annictRating）を GET で
+  // 拾えるため（issue #416 レビュー）。キーは useWorkRating の
+  // WORK_RATING_QUERY_KEY と一致させる（import すると循環参照になる）。
+  // 実績クエリも捨てる — 今期完走は Annict トークンが無いと判定不可
+  // で返るため（issue #415）。キーは useAchievements の
+  // ACHIEVEMENTS_QUERY_KEY と一致。
+  await Promise.all([
+    queryClient.invalidateQueries({
+      queryKey: ANNICT_CONNECTION_QUERY_KEY,
+    }),
+    queryClient.invalidateQueries({ queryKey: ["work-ratings"] }),
+    queryClient.invalidateQueries({ queryKey: ["achievements"] }),
+    refetchWorksAfterAnnictConnect(queryClient),
+  ]);
+  return { kind: "success" };
 }

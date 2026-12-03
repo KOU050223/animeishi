@@ -75,57 +75,59 @@ export function SignInScreen() {
     setLoading(true);
     setError(null);
 
-    try {
-      // 別アカウントへログインし直す場合、既存セッションが残っていると
-      // Clerk が "You're already signed in." を返すため、先にサインアウトする
-      if (isSignedIn) {
-        await signOut();
-      }
-
-      // Core 3 のシグナル API は例外ではなく { error } を返す。
-      // 下の catch ベースの処理（session_exists 復旧・エラー文言変換）を
-      // そのまま使うため、throwIfAuthError で例外へ戻す。
-      // 結果は戻り値ではなく signIn リソースの status / createdSessionId に反映される。
-      const { error: signInError } = await signIn.password({
-        identifier: parsed.output.email,
-        password: parsed.output.password,
-      });
-      throwIfAuthError(signInError);
-
-      if (signIn.status === "complete") {
-        await finishSignIn();
-      } else if (signIn.status === "needs_client_trust") {
-        await handleNewDevice(parsed.output.email, parsed.output.password);
-      } else {
-        setError(getIncompleteSignInMessage(signIn.status, t));
-      }
-    } catch (err: unknown) {
-      // session_exists は有効なセッションが既に残っている状態
-      // （サインアップ直後にセッションだけ作成されたケース等）。
-      // client 上にセッションがあっても isSignedIn=false だと
-      // 遷移するだけでは AuthGuard に戻されてループするため、
-      // 既存セッションを活性化してから遷移する。
-      if (getClerkErrorCode(err) === "session_exists") {
-        const recovered = await recoverExistingSession({
-          client,
-          setActive,
-          signOut,
-        });
-        if (recovered === "activated") {
-          router.replace("/");
-        } else {
-          setError(
-            t(
-              "既存のセッションを復元できませんでした。もう一度お試しください。",
-            ),
-          );
+    // React Compiler は try/finally を扱えずコンポーネントの最適化を諦めるため、
+    // 後始末は Promise の finally で行う。
+    await (async () => {
+      try {
+        // 別アカウントへログインし直す場合、既存セッションが残っていると
+        // Clerk が "You're already signed in." を返すため、先にサインアウトする
+        if (isSignedIn) {
+          await signOut();
         }
-        return;
+
+        // Core 3 のシグナル API は例外ではなく { error } を返す。
+        // 下の catch ベースの処理（session_exists 復旧・エラー文言変換）を
+        // そのまま使うため、throwIfAuthError で例外へ戻す。
+        // 結果は戻り値ではなく signIn リソースの status / createdSessionId に反映される。
+        const { error: signInError } = await signIn.password({
+          identifier: parsed.output.email,
+          password: parsed.output.password,
+        });
+        throwIfAuthError(signInError);
+
+        if (signIn.status === "complete") {
+          await finishSignIn();
+        } else if (signIn.status === "needs_client_trust") {
+          await handleNewDevice(parsed.output.email, parsed.output.password);
+        } else {
+          setError(getIncompleteSignInMessage(signIn.status, t));
+        }
+      } catch (err: unknown) {
+        // session_exists は有効なセッションが既に残っている状態
+        // （サインアップ直後にセッションだけ作成されたケース等）。
+        // client 上にセッションがあっても isSignedIn=false だと
+        // 遷移するだけでは AuthGuard に戻されてループするため、
+        // 既存セッションを活性化してから遷移する。
+        if (getClerkErrorCode(err) === "session_exists") {
+          const recovered = await recoverExistingSession({
+            client,
+            setActive,
+            signOut,
+          });
+          if (recovered === "activated") {
+            router.replace("/");
+          } else {
+            setError(
+              t(
+                "既存のセッションを復元できませんでした。もう一度お試しください。",
+              ),
+            );
+          }
+          return;
+        }
+        setError(toAuthErrorMessage(err, t, "サインインに失敗しました"));
       }
-      setError(toAuthErrorMessage(err, t, "サインインに失敗しました"));
-    } finally {
-      setLoading(false);
-    }
+    })().finally(() => setLoading(false));
   }
 
   async function finishSignIn() {

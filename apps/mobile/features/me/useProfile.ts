@@ -59,6 +59,7 @@ export async function submitDeletionFeedback(input: {
  * 片付けて signOut まで行うこと（profile 画面の削除導線を参照）。
  */
 export function useDeleteAccount() {
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- 成功後に呼び出し側が queryClient.clear() する
   return useMutation({
     mutationFn: async () => {
       await apiClient.me.$delete(

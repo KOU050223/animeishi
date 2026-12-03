@@ -7,7 +7,7 @@ import {
   Text,
   Image,
   TouchableOpacity,
-  ScrollView,
+  FlatList,
   StyleSheet,
 } from "react-native";
 import { useFriendWatchStories } from "@/features/feed/useFriendWatchStories";
@@ -60,20 +60,21 @@ export function FriendStoryRail() {
 
   return (
     <View className="mt-3" testID="friend-story-rail">
-      <ScrollView
+      <FlatList
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerClassName="gap-3 px-1"
-      >
-        {friends.map((friend) => (
+        data={friends}
+        keyExtractor={(friend) => friend.actor.userId}
+        extraData={seenMap}
+        renderItem={({ item: friend }) => (
           <StoryRing
-            key={friend.actor.userId}
             friend={friend}
             unread={isFriendUnread(friend, seenMap)}
             onPress={() => openFriend(friend)}
           />
-        ))}
-      </ScrollView>
+        )}
+      />
       {viewing && (
         <FriendStoryViewer friend={viewing} onClose={() => setViewing(null)} />
       )}

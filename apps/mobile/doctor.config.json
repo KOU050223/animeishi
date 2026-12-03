@@ -15,6 +15,14 @@
       "metro.config.ts",
       "babel.config.js",
       "postcss.config.mjs"
+    ],
+    "overrides": [
+      {
+        // expo-router は静的レンダリング用の generateMetadata をルートファイルから
+        // export させるため、ルートでは非コンポーネントの export を避けられない。
+        "files": ["app/**"],
+        "rules": ["react-doctor/only-export-components"]
+      }
     ]
   }
   // React Native 向けエスケープハッチ:

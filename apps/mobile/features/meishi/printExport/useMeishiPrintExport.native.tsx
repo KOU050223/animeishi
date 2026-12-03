@@ -60,6 +60,7 @@ export const useMeishiPrintExport: UseMeishiPrintExport = ({
           ...options,
           fileName: "meishi-front",
         });
+        // react-doctor-disable-next-line react-doctor/server-sequential-independent-await -- 上記のとおり意図して逐次にしている
         const backUri = await captureRef(back, {
           ...options,
           fileName: "meishi-back",

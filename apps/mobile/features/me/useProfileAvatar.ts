@@ -4,6 +4,7 @@ import * as ImagePicker from "expo-image-picker";
 import { apiClient, apiFetch } from "@/lib/api";
 import { compressAvatarImage } from "@/lib/imageCompression";
 import { PROFILE_QUERY_KEY } from "@/features/me/useProfile";
+import { readLocalFileBlob } from "@/lib/readLocalFileBlob";
 
 /** apiClient のベース URL を取得する。バイナリ body の PUT は RPC では扱いにくいため fetch で直接送る。 */
 const AVATAR_UPLOAD_URL = apiClient.me.profile.avatar.$url().toString();
@@ -53,8 +54,7 @@ export function useProfileAvatarUpload() {
       });
 
       // 圧縮後のローカルファイルを取得して body として送る。
-      const fileRes = await fetch(compressed.uri);
-      const blob = await fileRes.blob();
+      const blob = await readLocalFileBlob(compressed.uri);
 
       const res = await apiFetch({
         errorMessage: "画像のアップロードに失敗しました",

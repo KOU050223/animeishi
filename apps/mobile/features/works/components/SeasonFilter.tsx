@@ -117,6 +117,7 @@ export function SeasonFilter(props: SeasonFilterProps) {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.filterScroll}
         >
+          {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- 季節チップは数件の固定値 */}
           {seasonChips.map((key) => {
             const active = key === season;
             // 通年はその年に選べる期が 1 つでもあれば選べる。

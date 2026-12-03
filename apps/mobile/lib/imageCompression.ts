@@ -3,6 +3,7 @@ import {
   resolveImageOutputFormat,
   type ImageOutputFormat,
 } from "@/lib/imageOutputFormat";
+import { readLocalFileBlob } from "./readLocalFileBlob";
 
 /** アバター画像の最大辺の長さ（px）。これを超える画像は縮小される。 */
 export const AVATAR_MAX_DIMENSION = 512;
@@ -75,8 +76,7 @@ const MEISHI_IMAGE_ATTEMPTS: readonly {
 ];
 
 async function readByteLength(uri: string): Promise<number> {
-  const res = await fetch(uri);
-  const blob = await res.blob();
+  const blob = await readLocalFileBlob(uri);
   return blob.size;
 }
 

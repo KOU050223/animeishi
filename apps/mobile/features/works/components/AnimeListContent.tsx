@@ -183,11 +183,9 @@ export function AnimeListContent({
     // 条件でのみ再取得する。検索語が空でも今期アニメを取りに行くので hasQuery は問わない。
     if (!canBrowseWorks) return;
     setRefreshing(true);
-    try {
-      await refetch();
-    } finally {
-      setRefreshing(false);
-    }
+    // React Compiler は try/finally を扱えずコンポーネントの最適化を諦めるため、
+    // 後始末は Promise の finally で行う。
+    await refetch().finally(() => setRefreshing(false));
   }
 
   function toggleSort(key: SortKey) {

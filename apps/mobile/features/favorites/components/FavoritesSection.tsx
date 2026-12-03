@@ -58,8 +58,7 @@ export function FavoritesSection() {
 
   async function onRefresh() {
     setRefreshing(true);
-    await refetch();
-    setRefreshing(false);
+    await refetch().finally(() => setRefreshing(false));
   }
 
   function confirmRemove(annictWorkId: number) {

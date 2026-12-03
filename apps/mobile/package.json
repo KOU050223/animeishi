@@ -92,8 +92,6 @@
     "@typescript/native": "catalog:",
     "babel-jest": "~30.5.2",
     "babel-preset-expo": "~58.0.22",
-    "eas-cli": "^27.11.0",
-    "expo-modules-core": "~58.2.0",
     "jest": "~30.5.2",
     "jest-environment-jsdom": "~30.5.2",
     "jest-expo": "~58.0.16",

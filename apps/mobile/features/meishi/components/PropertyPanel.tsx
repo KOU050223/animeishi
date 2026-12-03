@@ -863,6 +863,7 @@ function SegmentedControl<T extends string>({
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ gap: 6 }}
     >
+      {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- 選択肢は数件の固定値 */}
       {options.map((opt) => {
         const active = opt.value === value;
         return (
