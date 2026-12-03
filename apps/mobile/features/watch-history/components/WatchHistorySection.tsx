@@ -313,6 +313,9 @@ export function WatchHistorySection() {
   // クエリを無効化しているため、ここで連携誘導を出して導線を与える。
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
   const { data: histories, isLoading, isError, refetch } = useWatchHistory();
+  // 並び替え・絞り込みは連携状態や読み込みの切り替えで一覧が作り直されても
+  // 残すため、分岐より上で持つ。
+  const view = useWatchHistoryView();
 
   // 連携状態の確定前はスピナー（未連携かどうかが分かるまで履歴 UI を出さない）。
   if (isConnectionLoading || (isConnected && isLoading)) {
@@ -354,15 +357,31 @@ export function WatchHistorySection() {
     );
   }
 
-  return <WatchHistoryList histories={histories ?? []} refetch={refetch} />;
+  return (
+    <WatchHistoryList
+      histories={histories ?? []}
+      refetch={refetch}
+      view={view}
+    />
+  );
+}
+
+function useWatchHistoryView() {
+  const [sortKey, setSortKey] = useState<WatchHistorySortKey>("updatedAt");
+  const [filters, setFilters] = useState<WatchHistoryFilters>(
+    NO_WATCH_HISTORY_FILTERS,
+  );
+  return { sortKey, setSortKey, filters, setFilters };
 }
 
 function WatchHistoryList({
   histories,
   refetch,
+  view,
 }: {
   histories: WatchHistoryItem[];
   refetch: () => Promise<unknown>;
+  view: ReturnType<typeof useWatchHistoryView>;
 }) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -371,10 +390,7 @@ function WatchHistoryList({
   // 「リストに追加」シートの対象作品（issue #379）。
   const [listTarget, setListTarget] = useState<WatchHistoryItem | null>(null);
   const [detailWork, setDetailWork] = useState<WatchHistoryItem | null>(null);
-  const [sortKey, setSortKey] = useState<WatchHistorySortKey>("updatedAt");
-  const [filters, setFilters] = useState<WatchHistoryFilters>(
-    NO_WATCH_HISTORY_FILTERS,
-  );
+  const { sortKey, setSortKey, filters, setFilters } = view;
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const mutations = useWatchHistoryMutations(histories);
   // Web の広い幅では行一覧を複数列にする（issue #602）。Platform.OS ではなく

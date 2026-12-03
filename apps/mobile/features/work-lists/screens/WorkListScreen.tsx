@@ -144,39 +144,27 @@ function useWorkListDraft(
 type WorkListDraft = ReturnType<typeof useWorkListDraft>;
 
 export function WorkListScreen({ params }: { params: WorkListScreenParams }) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const colors = useThemeColors();
-  const { canBrowseWorks, isLoading: isAccessLoading } = useWorkCatalogAccess();
+  return <WorkListEditor initialId={positiveIdOrNull(params.id)} />;
+}
 
-  if (isAccessLoading || !canBrowseWorks) {
+// 作品の検索・追加は本人の Annict トークンか共用トークンが要る（issue #561）。
+// どちらも無いと作品を集められないため、連携誘導を最優先で出す（tier-list（kind=custom）と同じ）。
+function WorkListAccessGate({ loading }: { loading: boolean }) {
+  const colors = useThemeColors();
+  if (loading) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["bottom"]}
-      >
-        <WorkListScreenOptions
-          onBack={() => goBackFromWorkList(router)}
-          title={t("作品リスト")}
-        />
-        {isAccessLoading ? (
-          <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={colors.textMuted} />
-          </View>
-        ) : (
-          // 作品の検索・追加は本人の Annict トークンか共用トークンが要る（issue #561）。
-          // どちらも無いと作品を集められないため、連携誘導を最優先で出す（tier-list（kind=custom）と同じ）。
-          <AnnictSoftGate
-            description="作品リストには Annict との連携が必要です。連携すると作品を検索して追加できます。"
-            surface="work_list"
-            testID="work-list-soft-gate"
-          />
-        )}
-      </SafeAreaView>
+      <View className="flex-1 items-center justify-center">
+        <ActivityIndicator color={colors.textMuted} />
+      </View>
     );
   }
-
-  return <WorkListEditor initialId={positiveIdOrNull(params.id)} />;
+  return (
+    <AnnictSoftGate
+      description="作品リストには Annict との連携が必要です。連携すると作品を検索して追加できます。"
+      surface="work_list"
+      testID="work-list-soft-gate"
+    />
+  );
 }
 
 function goBackFromWorkList(router: ReturnType<typeof useRouter>) {
@@ -215,9 +203,39 @@ function WorkListScreenOptions({
   );
 }
 
+function workListActionState({
+  listId,
+  saved,
+  isSavedLoading,
+  title,
+  isDirty,
+  isSaving,
+  isSharing,
+}: {
+  listId: number | null;
+  saved: SavedWorkList;
+  isSavedLoading: boolean;
+  title: string;
+  isDirty: boolean;
+  isSaving: boolean;
+  isSharing: boolean;
+}) {
+  // 詳細取得の完了前に保存すると空の内容で全置換し、既存の作品が消える。
+  // 404（削除済み）のリストも PUT が失敗するだけなので、id 指定では
+  // saved が確定するまで保存・共有を開始させない（tier-list（kind=custom）と同じ）。
+  const savedMissing = listId !== null && !isSavedLoading && !saved;
+  const inputDisabled =
+    isSavedLoading || savedMissing || title.trim().length === 0;
+  return {
+    saveDisabled: !isDirty || isSaving || inputDisabled,
+    shareDisabled: isSharing || isSaving || inputDisabled,
+  };
+}
+
 function WorkListEditor({ initialId }: { initialId: number | null }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const { canBrowseWorks, isLoading: isAccessLoading } = useWorkCatalogAccess();
 
   // 新規作成の最初の保存（POST）で id が確定する。以降の保存は PUT に
   // 切り替わるよう、確定した id を画面状態として持つ（tier-list（kind=custom）
@@ -275,14 +293,15 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
     );
   };
 
-  // 詳細取得の完了前に保存すると空の内容で全置換し、既存の作品が消える。
-  // 404（削除済み）のリストも PUT が失敗するだけなので、id 指定では
-  // saved が確定するまで保存・共有を開始させない（tier-list（kind=custom）と同じ）。
-  const savedMissing = listId !== null && !isSavedLoading && !saved;
-  const inputDisabled =
-    isSavedLoading || savedMissing || title.trim().length === 0;
-  const saveDisabled = !isDirty || save.isPending || inputDisabled;
-  const shareDisabled = isSharing || save.isPending || inputDisabled;
+  const { saveDisabled, shareDisabled } = workListActionState({
+    listId,
+    saved,
+    isSavedLoading,
+    title,
+    isDirty,
+    isSaving: save.isPending,
+    isSharing,
+  });
 
   const saveInput = (cur: typeof saveSourceRef.current) => ({
     id: cur.listId ?? undefined,
@@ -341,6 +360,20 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
   };
 
   const shareToken = saved?.shareToken ?? null;
+
+  // 連携の確認中・未連携の間もこのコンポーネントは残し、下書きを捨てない
+  // （連携状態が揺れて戻ったときに未保存の編集が消えないようにする）。
+  if (isAccessLoading || !canBrowseWorks) {
+    return (
+      <SafeAreaView
+        className="flex-1 bg-white dark:bg-slate-900"
+        edges={["bottom"]}
+      >
+        <WorkListScreenOptions onBack={handleBack} title={t("作品リスト")} />
+        <WorkListAccessGate loading={isAccessLoading} />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView
