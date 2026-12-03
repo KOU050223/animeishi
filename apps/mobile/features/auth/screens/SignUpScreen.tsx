@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
   ScrollView,
 } from "react-native";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   GUEST_CTA_SOURCE_PARAM,
   normalizeGuestCtaSource,
@@ -44,7 +44,6 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
   const signOut = useSignOut();
   const { client, setActive } = useClerk();
   const router = useRouter();
-  const colors = useThemeColors();
   useTrackSharePageCtaTap(params);
 
   const [email, setEmail] = useState("");
@@ -221,68 +220,105 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
 
   if (pendingVerification) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["top", "bottom"]}
-      >
-        <KeyboardAvoidingView
-          className="flex-1"
-          behavior={Platform.OS === "ios" ? "padding" : "height"}
-        >
-          <ScrollView
-            contentContainerClassName="flex-grow justify-center px-6 py-10"
-            keyboardShouldPersistTaps="handled"
-          >
-            <View className="w-full max-w-[420px] self-center md:rounded-2xl md:border md:border-slate-200 md:dark:border-slate-700 md:p-8">
-              <Text className="text-xl font-semibold mb-2 text-foreground">
-                {t("メールを確認してください")}
-              </Text>
-              <Text className="text-muted mb-6">
-                {t("{{email}} に送信された認証コードを入力してください", {
-                  email,
-                })}
-              </Text>
-
-              <Input
-                className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base tracking-widest text-center text-foreground"
-                placeholder={t("認証コード")}
-                value={code}
-                onChangeText={setCode}
-                keyboardType="number-pad"
-                testID="verification-code-input"
-              />
-
-              {error && (
-                <Text
-                  className="text-danger text-sm mb-4"
-                  testID="error-message"
-                >
-                  {error}
-                </Text>
-              )}
-
-              <TouchableOpacity
-                className="bg-indigo-600 rounded-lg py-4 items-center"
-                onPress={handleVerify}
-                disabled={loading}
-                accessibilityRole="button"
-                testID="verify-button"
-              >
-                {loading ? (
-                  <ActivityIndicator color={colors.onPrimary} />
-                ) : (
-                  <Text className="text-white font-semibold text-base">
-                    {t("確認")}
-                  </Text>
-                )}
-              </TouchableOpacity>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </SafeAreaView>
+      <AuthFormShell>
+        <VerifyEmailForm
+          email={email}
+          code={code}
+          onChangeCode={setCode}
+          error={error}
+          loading={loading}
+          onSubmit={handleVerify}
+        />
+      </AuthFormShell>
     );
   }
 
+  return (
+    <AuthFormShell>
+      <Text className="text-3xl font-bold text-center mb-8 text-foreground">
+        {t("アニ名刺")}
+      </Text>
+
+      <Text className="text-xl font-semibold mb-6 text-foreground">
+        {t("アカウント作成")}
+      </Text>
+
+      <Input
+        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
+        placeholder={t("メールアドレス")}
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        testID="email-input"
+      />
+
+      <Input
+        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
+        placeholder={t("ユーザー名")}
+        value={username}
+        onChangeText={setUsername}
+        autoCapitalize="none"
+        testID="username-input"
+      />
+
+      <Input
+        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
+        placeholder={t("パスワード（英字+数字、8文字以上）")}
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoComplete="new-password"
+        testID="password-input"
+      />
+
+      <Input
+        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
+        placeholder={t("パスワード（確認）")}
+        value={passwordConfirmation}
+        onChangeText={setPasswordConfirmation}
+        secureTextEntry
+        testID="password-confirmation-input"
+      />
+
+      <ErrorMessage error={error} />
+
+      {Platform.OS === "web" && (
+        <View
+          id="clerk-captcha"
+          className="mb-4 items-center"
+          testID="clerk-captcha"
+        />
+      )}
+
+      <SubmitButton
+        label={t("アカウント作成")}
+        loading={loading}
+        onPress={handleSignUp}
+        className="mb-4"
+        testID="sign-up-button"
+      />
+
+      {/* 外部プロバイダでのサインアップ。本番で未設定の間はフラグで隠す */}
+      {featureFlags.googleSignIn && (
+        <>
+          <View className="flex-row items-center mb-4">
+            <View className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+            <Text className="mx-3 text-sm text-muted">{t("または")}</Text>
+            <View className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+          </View>
+          <GoogleAuthButton onError={setError} />
+        </>
+      )}
+
+      <SignUpLegalLinks />
+    </AuthFormShell>
+  );
+}
+
+// PC (Web) で横に間延びしないよう幅を制限し、md 以上はカード表示
+function AuthFormShell({ children }: { children: ReactNode }) {
   return (
     <SafeAreaView
       className="flex-1 bg-white dark:bg-slate-900"
@@ -296,127 +332,132 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
           contentContainerClassName="flex-grow justify-center px-6 py-10"
           keyboardShouldPersistTaps="handled"
         >
-          {/* PC (Web) で横に間延びしないよう幅を制限し、md 以上はカード表示 */}
           <View className="w-full max-w-[420px] self-center md:rounded-2xl md:border md:border-slate-200 md:dark:border-slate-700 md:p-8">
-            <Text className="text-3xl font-bold text-center mb-8 text-foreground">
-              {t("アニ名刺")}
-            </Text>
-
-            <Text className="text-xl font-semibold mb-6 text-foreground">
-              {t("アカウント作成")}
-            </Text>
-
-            <Input
-              className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
-              placeholder={t("メールアドレス")}
-              value={email}
-              onChangeText={setEmail}
-              keyboardType="email-address"
-              autoCapitalize="none"
-              autoComplete="email"
-              testID="email-input"
-            />
-
-            <Input
-              className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
-              placeholder={t("ユーザー名")}
-              value={username}
-              onChangeText={setUsername}
-              autoCapitalize="none"
-              testID="username-input"
-            />
-
-            <Input
-              className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
-              placeholder={t("パスワード（英字+数字、8文字以上）")}
-              value={password}
-              onChangeText={setPassword}
-              secureTextEntry
-              autoComplete="new-password"
-              testID="password-input"
-            />
-
-            <Input
-              className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
-              placeholder={t("パスワード（確認）")}
-              value={passwordConfirmation}
-              onChangeText={setPasswordConfirmation}
-              secureTextEntry
-              testID="password-confirmation-input"
-            />
-
-            {error && (
-              <Text className="text-danger text-sm mb-4" testID="error-message">
-                {error}
-              </Text>
-            )}
-
-            {Platform.OS === "web" && (
-              <View
-                id="clerk-captcha"
-                className="mb-4 items-center"
-                testID="clerk-captcha"
-              />
-            )}
-
-            <TouchableOpacity
-              className="bg-indigo-600 rounded-lg py-4 items-center mb-4"
-              onPress={handleSignUp}
-              disabled={loading}
-              accessibilityRole="button"
-              testID="sign-up-button"
-            >
-              {loading ? (
-                <ActivityIndicator color={colors.onPrimary} />
-              ) : (
-                <Text className="text-white font-semibold text-base">
-                  {t("アカウント作成")}
-                </Text>
-              )}
-            </TouchableOpacity>
-
-            {/* 外部プロバイダでのサインアップ。本番で未設定の間はフラグで隠す */}
-            {featureFlags.googleSignIn && (
-              <>
-                <View className="flex-row items-center mb-4">
-                  <View className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
-                  <Text className="mx-3 text-sm text-muted">{t("または")}</Text>
-                  <View className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
-                </View>
-                <GoogleAuthButton onError={setError} />
-              </>
-            )}
-
-            <Text className="text-center text-xs text-muted mb-2">
-              {t("アカウントを作成することで、以下に同意したものとみなします")}
-            </Text>
-            <View className="flex-row justify-center gap-4 mb-4">
-              <Link href="/terms" testID="terms-link">
-                <Text className="text-primary-text font-semibold">
-                  {t("利用規約")}
-                </Text>
-              </Link>
-              <Link href="/privacy" testID="privacy-link">
-                <Text className="text-primary-text font-semibold">
-                  {t("プライバシーポリシー")}
-                </Text>
-              </Link>
-            </View>
-
-            <View className="flex-row justify-center">
-              <Text className="text-secondary">
-                {t("すでにアカウントをお持ちの方は ")}
-              </Text>
-              <Link href="/(auth)/sign-in" testID="sign-in-link">
-                <Text className="text-primary-text font-semibold">
-                  {t("サインイン")}
-                </Text>
-              </Link>
-            </View>
+            {children}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>
+  );
+}
+
+function ErrorMessage({ error }: { error: string | null }) {
+  if (!error) return null;
+  return (
+    <Text className="text-danger text-sm mb-4" testID="error-message">
+      {error}
+    </Text>
+  );
+}
+
+function SubmitButton({
+  label,
+  loading,
+  onPress,
+  className,
+  testID,
+}: {
+  label: string;
+  loading: boolean;
+  onPress: () => void;
+  className?: string;
+  testID: string;
+}) {
+  const colors = useThemeColors();
+  return (
+    <TouchableOpacity
+      className={`bg-indigo-600 rounded-lg py-4 items-center ${className ?? ""}`}
+      onPress={onPress}
+      disabled={loading}
+      accessibilityRole="button"
+      testID={testID}
+    >
+      {loading ? (
+        <ActivityIndicator color={colors.onPrimary} />
+      ) : (
+        <Text className="text-white font-semibold text-base">{label}</Text>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+function VerifyEmailForm({
+  email,
+  code,
+  onChangeCode,
+  error,
+  loading,
+  onSubmit,
+}: {
+  email: string;
+  code: string;
+  onChangeCode: (next: string) => void;
+  error: string | null;
+  loading: boolean;
+  onSubmit: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Text className="text-xl font-semibold mb-2 text-foreground">
+        {t("メールを確認してください")}
+      </Text>
+      <Text className="text-muted mb-6">
+        {t("{{email}} に送信された認証コードを入力してください", { email })}
+      </Text>
+
+      <Input
+        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base tracking-widest text-center text-foreground"
+        placeholder={t("認証コード")}
+        value={code}
+        onChangeText={onChangeCode}
+        keyboardType="number-pad"
+        testID="verification-code-input"
+      />
+
+      <ErrorMessage error={error} />
+
+      <SubmitButton
+        label={t("確認")}
+        loading={loading}
+        onPress={onSubmit}
+        testID="verify-button"
+      />
+    </>
+  );
+}
+
+function SignUpLegalLinks() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Text className="text-center text-xs text-muted mb-2">
+        {t("アカウントを作成することで、以下に同意したものとみなします")}
+      </Text>
+      <View className="flex-row justify-center gap-4 mb-4">
+        <Link href="/terms" testID="terms-link">
+          <Text className="text-primary-text font-semibold">
+            {t("利用規約")}
+          </Text>
+        </Link>
+        <Link href="/privacy" testID="privacy-link">
+          <Text className="text-primary-text font-semibold">
+            {t("プライバシーポリシー")}
+          </Text>
+        </Link>
+      </View>
+
+      <View className="flex-row justify-center">
+        <Text className="text-secondary">
+          {t("すでにアカウントをお持ちの方は ")}
+        </Text>
+        <Link href="/(auth)/sign-in" testID="sign-in-link">
+          <Text className="text-primary-text font-semibold">
+            {t("サインイン")}
+          </Text>
+        </Link>
+      </View>
+    </>
   );
 }
 
