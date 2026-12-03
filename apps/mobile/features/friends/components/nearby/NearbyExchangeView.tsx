@@ -159,16 +159,14 @@ export function NearbyExchangeView({ onShowQr }: { onShowQr: () => void }) {
       incoming={incoming}
       landed={landed}
       registration={registration}
-      myCard={
-        <MeishiCard
-          username={profile?.username}
-          bio={profile?.bio}
-          favoriteQuote={profile?.favoriteQuote}
-          profileImageUrl={profile?.profileImageUrl}
-          profileUrl={shareUrl}
-          document={defaultCard?.document ?? null}
-        />
-      }
+      myCard=<MeishiCard
+        username={profile?.username}
+        bio={profile?.bio}
+        favoriteQuote={profile?.favoriteQuote}
+        profileImageUrl={profile?.profileImageUrl}
+        profileUrl={shareUrl}
+        document={defaultCard?.document ?? null}
+      />
       showFailureNotice={showFailureNotice}
       showOutcomeNotice={showOutcomeNotice}
       onLanded={onLanded}

@@ -111,7 +111,6 @@ export function QrSection() {
 
 function GenerateView() {
   const { userId, isSignedIn } = useAuth();
-  const router = useRouter();
   const insets = useSafeAreaInsets();
   // セクションは非表示の間アンマウントされるが、所属タブへの再訪でも
   // 発火させるためフォーカスも見る。

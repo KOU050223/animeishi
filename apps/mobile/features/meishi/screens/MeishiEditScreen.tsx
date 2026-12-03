@@ -56,79 +56,20 @@ import type {
 
 export type MeishiEditScreenParams = { id?: string; create?: string };
 
-export function MeishiEditScreen({
-  params,
-}: {
-  params: MeishiEditScreenParams;
-}) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const colors = useThemeColors();
-  const styles = createStyles(colors);
-  const { height: windowHeight } = useWindowDimensions();
+// 一覧（/meishi）からの導線: id 指定でそのカードを、create=1 で新規カードを編集する。
+// パラメータ無し（旧来の /meishi/edit 直叩き・ホームのヘッダーアイコン）は既定カードを編集する。
+function documentTarget(params: MeishiEditScreenParams) {
+  if (params.create === "1") return { fresh: true } as const;
+  if (params.id) return { cardId: params.id };
+  return undefined;
+}
+
+// 名刺の描画に使うプロフィール・アニメ・実績の情報。
+function useMeishiRenderContext() {
   const { data: profile } = useProfile();
   const { data: favorites } = useFavorites();
   const { data: watchHistory } = useWatchHistory();
   const { data: achievements } = useAchievements();
-  // 一覧（/meishi）からの導線: id 指定でそのカードを、create=1 で新規カードを編集する。
-  // パラメータ無し（旧来の /meishi/edit 直叩き・ホームのヘッダーアイコン）は既定カードを編集する。
-  const {
-    doc,
-    loaded,
-    setDocFromTemplate,
-    beginGesture,
-    setElementTransformLive,
-    updateElement,
-    addElement,
-    removeElement,
-    duplicateElement,
-    bringToFront,
-    sendToBack,
-    undo,
-    redo,
-    canUndo,
-    canRedo,
-    saveDocument,
-  } = useMeishiDocument(
-    params.create === "1"
-      ? { fresh: true }
-      : params.id
-        ? { cardId: params.id }
-        : undefined,
-  );
-
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [canvasAreaSize, setCanvasAreaSize] = useState<{
-    width: number;
-    height: number;
-  } | null>(null);
-  const [addSheet, setAddSheet] = useState(false);
-  // 画像要素の追加・差し替えフロー（端末アップロード / アニメ画像ピッカー）
-  const {
-    animePickerTarget,
-    setAnimePickerTarget,
-    pickUploadImage,
-    pickAnimeImage,
-  } = useMeishiImageElements({ addElement, updateElement, setSelectedId });
-  const [textSheet, setTextSheet] = useState(false);
-  const [templatePicker, setTemplatePicker] = useState(false);
-  const [initialTemplateShown, setInitialTemplateShown] = useState(false);
-  const [saveFeedbackVisible, setSaveFeedbackVisible] = useState(false);
-  const saveFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  // ドキュメントの読み込み完了後、空ならテンプレ選択を 1 回だけ開く。
-  // effect での同期 setState を避けるためレンダー中に調整する。
-  if (loaded && !doc && !initialTemplateShown) {
-    setInitialTemplateShown(true);
-    setTemplatePicker(true);
-  }
-
-  useEffect(() => {
-    return () => {
-      if (saveFeedbackTimer.current) clearTimeout(saveFeedbackTimer.current);
-    };
-  }, []);
-
   const context: MeishiRenderContext = {
     profile: {
       username: profile?.username,
@@ -140,6 +81,66 @@ export function MeishiEditScreen({
     ...buildMeishiAnimeContext({ favorites, watchHistory }),
     achievements: achievements?.achievements,
   };
+  return {
+    context,
+    favorites: favorites ?? [],
+    watchHistory: watchHistory ?? [],
+  };
+}
+
+// 保存後のトースト。トースト内の「画像で共有」ボタンを押せるよう、
+// 少し長めに出す（issue #425）。
+function useSaveFeedback() {
+  const [visible, setVisible] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => {
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+  }, []);
+  const show = (message: string) => {
+    setVisible(true);
+    AccessibilityInfo.announceForAccessibility(message);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setVisible(false), 4000);
+  };
+  return { visible, show };
+}
+
+export function MeishiEditScreen({
+  params,
+}: {
+  params: MeishiEditScreenParams;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
+  const { height: windowHeight } = useWindowDimensions();
+  const { context, favorites, watchHistory } = useMeishiRenderContext();
+  const editor = useMeishiDocument(documentTarget(params));
+  const { doc, loaded, setDocFromTemplate, addElement, updateElement } = editor;
+
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [addSheet, setAddSheet] = useState(false);
+  // 画像要素の追加・差し替えフロー（端末アップロード / アニメ画像ピッカー）
+  const {
+    animePickerTarget,
+    setAnimePickerTarget,
+    pickUploadImage,
+    pickAnimeImage,
+  } = useMeishiImageElements({ addElement, updateElement, setSelectedId });
+  const [textSheet, setTextSheet] = useState(false);
+  const [templatePicker, setTemplatePicker] = useState(false);
+  const [initialTemplateShown, setInitialTemplateShown] = useState(false);
+  const saveFeedback = useSaveFeedback();
+
+  // ドキュメントの読み込み完了後、空ならテンプレ選択を 1 回だけ開く。
+  // effect での同期 setState を避けるためレンダー中に調整する。
+  if (loaded && !doc && !initialTemplateShown) {
+    setInitialTemplateShown(true);
+    setTemplatePicker(true);
+  }
 
   // 名刺の画像共有（issue #425）。保存トースト内のボタンから起動する。
   const {
@@ -157,44 +158,6 @@ export function MeishiEditScreen({
 
   const selected = doc?.elements.find((e) => e.id === selectedId) ?? null;
   const inspectorHeight = getInspectorHeight(windowHeight);
-
-  // tapCanvasBackdrop のジェスチャ依存なので参照を固定する。
-  const onSelect = useCallback((id: string | null) => setSelectedId(id), []);
-
-  // 名刺の外側（灰色の領域）のタップでも要素選択を解除する（issue #494）。
-  // Pressable ではなく Tap ジェスチャにする: 要素側は RNGH ジェスチャで
-  // RN のレスポンダを取らないため、Pressable だと要素タップでも発火して
-  // 選択が即座に解除されてしまう。Tap ジェスチャなら子側のジェスチャが
-  // 優先され、ドラッグ・リサイズ中は Tap が成立しないので誤解除しない。
-  // GestureDetector へ渡すため参照を固定する。
-  const tapCanvasBackdrop = useMemo(
-    () =>
-      Gesture.Tap()
-        .withTestId("meishi-canvas-backdrop-tap")
-        // コールバックは UI スレッドで動くため JS 関数は scheduleOnRN 経由（issue #784）。
-        .onEnd(() => scheduleOnRN(onSelect, null)),
-    [onSelect],
-  );
-
-  // ジェスチャ由来の変形通知はここでは直接ライブ更新に流す。
-  // beginGesture はキャンバス側で「操作開始した時点」を検出できないため、
-  // 最初の onTransform が来たタイミングで beginGesture を呼ぶ。
-  const gestureActiveRef = useMeishiGestureFlag();
-  // EditorCanvas 内の pan/tap ジェスチャの依存なので参照を固定する。
-  const onTransform = useCallback(
-    (id: string, transform: MeishiElement["transform"]) => {
-      if (!gestureActiveRef.current) {
-        gestureActiveRef.current = true;
-        beginGesture();
-      }
-      setElementTransformLive(id, transform);
-    },
-    [beginGesture, setElementTransformLive, gestureActiveRef],
-  );
-  // EditorCanvas 内の pan ジェスチャの依存なので参照を固定する。
-  const onCommit = useCallback(() => {
-    gestureActiveRef.current = false;
-  }, [gestureActiveRef]);
 
   if (!loaded) {
     return (
@@ -242,7 +205,7 @@ export function MeishiEditScreen({
   const onSave = async () => {
     // 名刺エディタの保存ボタン押下を計測する（issue #214）。
     trackEvent("meishi_save");
-    const savedId = await saveDocument();
+    const savedId = await editor.saveDocument();
     void loadMeishiLibrary()
       .then((library) => {
         if (savedId && savedId === library?.defaultCardId)
@@ -252,15 +215,7 @@ export function MeishiEditScreen({
         console.warn("Public meishi snapshot upload failed", error),
       );
     haptics.success();
-    const message = t("名刺を保存しました");
-    setSaveFeedbackVisible(true);
-    AccessibilityInfo.announceForAccessibility(message);
-    if (saveFeedbackTimer.current) clearTimeout(saveFeedbackTimer.current);
-    // トースト内の「画像で共有」ボタンを押せるよう、少し長めに出す（issue #425）
-    saveFeedbackTimer.current = setTimeout(
-      () => setSaveFeedbackVisible(false),
-      4000,
-    );
+    saveFeedback.show(t("名刺を保存しました"));
   };
 
   const handleBack = () => {
@@ -277,193 +232,46 @@ export function MeishiEditScreen({
       edges={["top", "bottom", "left", "right"]}
     >
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.header}>
-        <BackButton onPress={handleBack} accessibilityLabel={t("戻る")} />
-        <Text style={styles.headerTitle}>{t("名刺エディタ")}</Text>
-        <View style={{ flexDirection: "row", gap: 4 }}>
-          <Pressable
-            onPress={undo}
-            disabled={!canUndo}
-            style={[styles.headerBtn, !canUndo && { opacity: 0.3 }]}
-            accessibilityRole="button"
-            accessibilityLabel={t("元に戻す")}
-          >
-            <Text style={styles.headerBtnText}>↶</Text>
-          </Pressable>
-          <Pressable
-            onPress={redo}
-            disabled={!canRedo}
-            style={[styles.headerBtn, !canRedo && { opacity: 0.3 }]}
-            accessibilityRole="button"
-            accessibilityLabel={t("やり直し")}
-          >
-            <Text style={styles.headerBtnText}>↷</Text>
-          </Pressable>
-          <Pressable
-            onPress={onSave}
-            style={[styles.headerBtn, styles.saveBtn]}
-            accessibilityRole="button"
-            accessibilityLabel={t("保存")}
-          >
-            <Text style={[styles.headerBtnText, { color: colors.onPrimary }]}>
-              {t("保存")}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+      <EditorHeader
+        onBack={handleBack}
+        onUndo={editor.undo}
+        onRedo={editor.redo}
+        canUndo={editor.canUndo}
+        canRedo={editor.canRedo}
+        onSave={onSave}
+      />
 
-      <View style={styles.subHeader}>
-        <Pressable
-          onPress={() => setTemplatePicker(true)}
-          style={styles.subBtn}
-          accessibilityRole="button"
-          accessibilityLabel={t("テンプレートを選ぶ")}
-        >
-          <View style={styles.subBtnContent}>
-            <Ionicons name="albums-outline" size={13} color={colors.text} />
-            <Text style={styles.subBtnText}>{t("テンプレ")}</Text>
-          </View>
-        </Pressable>
-        <Pressable
-          onPress={() => {
-            // 直前の画面が一覧とは限らない（全画面表示経由もある）ので、
-            // back せず一覧のルートへ明示的に遷移する。
-            router.dismissTo("/meishi");
-          }}
-          style={styles.subBtn}
-          accessibilityRole="button"
-          accessibilityLabel={t("名刺一覧を開く")}
-        >
-          <View style={styles.subBtnContent}>
-            <Ionicons name="layers-outline" size={13} color={colors.text} />
-            <Text style={styles.subBtnText}>{t("名刺一覧")}</Text>
-          </View>
-        </Pressable>
-        <Pressable
-          onPress={() => void exportPrintImages()}
-          disabled={!doc || isPrintExporting}
-          style={[
-            styles.subBtn,
-            (!doc || isPrintExporting) && { opacity: 0.5 },
-          ]}
-          accessibilityRole="button"
-          accessibilityLabel={t("印刷用に書き出す")}
-          testID="meishi-print-export"
-        >
-          <View style={styles.subBtnContent}>
-            <Ionicons name="print-outline" size={13} color={colors.text} />
-            <Text style={styles.subBtnText}>{t("印刷用")}</Text>
-          </View>
-        </Pressable>
-      </View>
+      <EditorSubHeader
+        onOpenTemplates={() => setTemplatePicker(true)}
+        onExportPrint={() => void exportPrintImages()}
+        printDisabled={!doc || isPrintExporting}
+      />
 
       <View style={styles.editorBody} testID="meishi-editor-body">
-        <GestureDetector gesture={tapCanvasBackdrop}>
-          <View
-            testID="meishi-canvas-area"
-            style={[styles.canvasArea, { paddingBottom: inspectorHeight + 12 }]}
-            onLayout={(event) => {
-              const { width, height } = event.nativeEvent.layout;
-              setCanvasAreaSize((previous) =>
-                previous?.width === width && previous.height === height
-                  ? previous
-                  : { width, height },
-              );
-            }}
-          >
-            {/* Tap ジェスチャはスクリーンリーダーから実行できないため、
-                選択中だけアクセシブルな解除導線を置く */}
-            {selectedId ? (
-              <Pressable
-                style={styles.visuallyHidden}
-                accessibilityLabel={t("要素の選択を解除")}
-                accessibilityRole="button"
-                onPress={() => onSelect(null)}
-              />
-            ) : null}
-            <View
-              testID="meishi-canvas-wrapper"
-              style={[
-                styles.canvasWrapper,
-                doc && canvasAreaSize
-                  ? {
-                      width: getFittedCanvasWidth(
-                        canvasAreaSize.width,
-                        canvasAreaSize.height,
-                        inspectorHeight,
-                        doc.canvas.aspectRatio,
-                      ),
-                    }
-                  : null,
-              ]}
-            >
-              {doc ? (
-                <EditorCanvas
-                  document={doc}
-                  context={context}
-                  selectedId={selectedId}
-                  onSelect={onSelect}
-                  onTransform={onTransform}
-                  onCommit={onCommit}
-                />
-              ) : (
-                <View style={{ alignItems: "center", padding: 24 }}>
-                  <Text style={{ color: colors.textMuted }}>
-                    {t("テンプレートを選んでください")}
-                  </Text>
-                </View>
-              )}
-            </View>
-          </View>
-        </GestureDetector>
+        <EditorCanvasArea
+          editor={editor}
+          context={context}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          inspectorHeight={inspectorHeight}
+        />
 
-        <View
-          style={[
-            selected ? styles.inspectorSlot : styles.addDockSlot,
-            { height: inspectorHeight },
-          ]}
-          pointerEvents="box-none"
-        >
-          {selected ? (
-            <PropertyPanel
-              element={selected}
-              context={context}
-              canvasAspectRatio={doc?.canvas.aspectRatio}
-              style={styles.propertyPanel}
-              onChange={(patch) => updateElement(selected.id, patch)}
-              onOpenTextEdit={() => setTextSheet(true)}
-              onDelete={() => {
-                removeElement(selected.id);
-                setSelectedId(null);
-              }}
-              onDuplicate={() => {
-                const nid = newId();
-                duplicateElement(selected.id, nid);
-                setSelectedId(nid);
-              }}
-              onBringToFront={() => bringToFront(selected.id)}
-              onSendToBack={() => sendToBack(selected.id)}
-              onReplaceImage={(kind) => {
-                if (kind === "anime") {
-                  setAnimePickerTarget(selected.id);
-                } else {
-                  void pickUploadImage(selected.id);
-                }
-              }}
-            />
-          ) : (
-            <View style={styles.bottomBar}>
-              <Pressable
-                onPress={() => setAddSheet(true)}
-                style={styles.addBtn}
-                accessibilityRole="button"
-                accessibilityLabel={t("要素を追加")}
-              >
-                <Text style={styles.addBtnText}>{t("＋ 要素を追加")}</Text>
-              </Pressable>
-            </View>
-          )}
-        </View>
+        <EditorInspector
+          editor={editor}
+          selected={selected}
+          context={context}
+          height={inspectorHeight}
+          onSelect={setSelectedId}
+          onOpenTextEdit={() => setTextSheet(true)}
+          onOpenAddSheet={() => setAddSheet(true)}
+          onReplaceImage={(id, kind) => {
+            if (kind === "anime") {
+              setAnimePickerTarget(id);
+            } else {
+              void pickUploadImage(id);
+            }
+          }}
+        />
 
         {/* Web 版は editorBody 内オーバーレイとして描画される。ヘッダーの
             戻るボタンを覆わないよう editorBody の中に置く（issue #528） */}
@@ -484,8 +292,8 @@ export function MeishiEditScreen({
           visible
           onClose={() => setAnimePickerTarget(null)}
           onPick={pickAnimeImage}
-          favorites={favorites ?? []}
-          watchHistory={watchHistory ?? []}
+          favorites={favorites}
+          watchHistory={watchHistory}
         />
       ) : null}
 
@@ -503,59 +311,393 @@ export function MeishiEditScreen({
         warningMessage={doc ? t("現在の編集内容は上書きされます") : undefined}
       />
 
-      {selected &&
-      (selected.type === "text" ||
-        (selected.type === "qr" && selected.source === "custom")) ? (
-        <TextEditSheet
-          visible={textSheet}
-          initialValue={
-            selected.type === "text" ? selected.text : selected.data
-          }
-          onClose={() => setTextSheet(false)}
-          onSubmit={(value) => {
-            if (selected.type === "text") {
-              updateElement(selected.id, { text: value, source: "custom" });
-            } else if (selected.type === "qr") {
-              updateElement(selected.id, { data: value });
-            }
-          }}
-        />
-      ) : null}
+      <SelectedTextEditSheet
+        selected={selected}
+        visible={textSheet}
+        onClose={() => setTextSheet(false)}
+        updateElement={updateElement}
+      />
 
-      <View
-        testID="meishi-save-feedback-layer"
-        pointerEvents="box-none"
-        style={styles.saveFeedbackLayer}
-      >
-        {saveFeedbackVisible ? (
-          <View
-            style={styles.saveFeedback}
-            accessibilityRole="alert"
-            accessibilityLiveRegion="polite"
-          >
-            <Text style={styles.saveFeedbackText}>
-              {t("名刺を保存しました")}
-            </Text>
-            <Pressable
-              onPress={() => void shareMeishiImage()}
-              style={styles.saveFeedbackShareBtn}
-              accessibilityRole="button"
-              accessibilityLabel={t("画像で共有")}
-              testID="meishi-save-share-image"
-            >
-              <Text style={styles.saveFeedbackShareText}>
-                {t("画像で共有")}
-              </Text>
-            </Pressable>
-          </View>
-        ) : null}
-      </View>
+      <SaveFeedback
+        visible={saveFeedback.visible}
+        onShare={() => void shareMeishiImage()}
+      />
 
       {/* 画像共有用の画面外スナップショット（共有実行中のみ描画される） */}
       {meishiSnapshotElement}
       {publicSnapshotElement}
       {printSnapshotElement}
     </SafeAreaView>
+  );
+}
+
+function EditorHeader({
+  onBack,
+  onUndo,
+  onRedo,
+  canUndo,
+  canRedo,
+  onSave,
+}: {
+  onBack: () => void;
+  onUndo: () => void;
+  onRedo: () => void;
+  canUndo: boolean;
+  canRedo: boolean;
+  onSave: () => void;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
+  return (
+    <View style={styles.header}>
+      <BackButton onPress={onBack} accessibilityLabel={t("戻る")} />
+      <Text style={styles.headerTitle}>{t("名刺エディタ")}</Text>
+      <View style={{ flexDirection: "row", gap: 4 }}>
+        <Pressable
+          onPress={onUndo}
+          disabled={!canUndo}
+          style={[styles.headerBtn, !canUndo && { opacity: 0.3 }]}
+          accessibilityRole="button"
+          accessibilityLabel={t("元に戻す")}
+        >
+          <Text style={styles.headerBtnText}>↶</Text>
+        </Pressable>
+        <Pressable
+          onPress={onRedo}
+          disabled={!canRedo}
+          style={[styles.headerBtn, !canRedo && { opacity: 0.3 }]}
+          accessibilityRole="button"
+          accessibilityLabel={t("やり直し")}
+        >
+          <Text style={styles.headerBtnText}>↷</Text>
+        </Pressable>
+        <Pressable
+          onPress={onSave}
+          style={[styles.headerBtn, styles.saveBtn]}
+          accessibilityRole="button"
+          accessibilityLabel={t("保存")}
+        >
+          <Text style={[styles.headerBtnText, { color: colors.onPrimary }]}>
+            {t("保存")}
+          </Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+function EditorSubHeader({
+  onOpenTemplates,
+  onExportPrint,
+  printDisabled,
+}: {
+  onOpenTemplates: () => void;
+  onExportPrint: () => void;
+  printDisabled: boolean;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
+  return (
+    <View style={styles.subHeader}>
+      <Pressable
+        onPress={onOpenTemplates}
+        style={styles.subBtn}
+        accessibilityRole="button"
+        accessibilityLabel={t("テンプレートを選ぶ")}
+      >
+        <View style={styles.subBtnContent}>
+          <Ionicons name="albums-outline" size={13} color={colors.text} />
+          <Text style={styles.subBtnText}>{t("テンプレ")}</Text>
+        </View>
+      </Pressable>
+      <Pressable
+        onPress={() => {
+          // 直前の画面が一覧とは限らない（全画面表示経由もある）ので、
+          // back せず一覧のルートへ明示的に遷移する。
+          router.dismissTo("/meishi");
+        }}
+        style={styles.subBtn}
+        accessibilityRole="button"
+        accessibilityLabel={t("名刺一覧を開く")}
+      >
+        <View style={styles.subBtnContent}>
+          <Ionicons name="layers-outline" size={13} color={colors.text} />
+          <Text style={styles.subBtnText}>{t("名刺一覧")}</Text>
+        </View>
+      </Pressable>
+      <Pressable
+        onPress={onExportPrint}
+        disabled={printDisabled}
+        style={[styles.subBtn, printDisabled && { opacity: 0.5 }]}
+        accessibilityRole="button"
+        accessibilityLabel={t("印刷用に書き出す")}
+        testID="meishi-print-export"
+      >
+        <View style={styles.subBtnContent}>
+          <Ionicons name="print-outline" size={13} color={colors.text} />
+          <Text style={styles.subBtnText}>{t("印刷用")}</Text>
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+function EditorCanvasArea({
+  editor,
+  context,
+  selectedId,
+  onSelect,
+  inspectorHeight,
+}: {
+  editor: UseMeishiDocument;
+  context: MeishiRenderContext;
+  selectedId: string | null;
+  onSelect: (id: string | null) => void;
+  inspectorHeight: number;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const styles = createStyles(colors);
+  const { doc, beginGesture, setElementTransformLive } = editor;
+  const [canvasAreaSize, setCanvasAreaSize] = useState<{
+    width: number;
+    height: number;
+  } | null>(null);
+
+  // 名刺の外側（灰色の領域）のタップでも要素選択を解除する（issue #494）。
+  // Pressable ではなく Tap ジェスチャにする: 要素側は RNGH ジェスチャで
+  // RN のレスポンダを取らないため、Pressable だと要素タップでも発火して
+  // 選択が即座に解除されてしまう。Tap ジェスチャなら子側のジェスチャが
+  // 優先され、ドラッグ・リサイズ中は Tap が成立しないので誤解除しない。
+  // GestureDetector へ渡すため参照を固定する。
+  const tapCanvasBackdrop = useMemo(
+    () =>
+      Gesture.Tap()
+        .withTestId("meishi-canvas-backdrop-tap")
+        // コールバックは UI スレッドで動くため JS 関数は scheduleOnRN 経由（issue #784）。
+        .onEnd(() => scheduleOnRN(onSelect, null)),
+    [onSelect],
+  );
+
+  // ジェスチャ由来の変形通知はここでは直接ライブ更新に流す。
+  // beginGesture はキャンバス側で「操作開始した時点」を検出できないため、
+  // 最初の onTransform が来たタイミングで beginGesture を呼ぶ。
+  const gestureActiveRef = useMeishiGestureFlag();
+  // EditorCanvas 内の pan/tap ジェスチャの依存なので参照を固定する。
+  const onTransform = useCallback(
+    (id: string, transform: MeishiElement["transform"]) => {
+      if (!gestureActiveRef.current) {
+        gestureActiveRef.current = true;
+        beginGesture();
+      }
+      setElementTransformLive(id, transform);
+    },
+    [beginGesture, setElementTransformLive, gestureActiveRef],
+  );
+  // EditorCanvas 内の pan ジェスチャの依存なので参照を固定する。
+  const onCommit = useCallback(() => {
+    gestureActiveRef.current = false;
+  }, [gestureActiveRef]);
+
+  return (
+    <GestureDetector gesture={tapCanvasBackdrop}>
+      <View
+        testID="meishi-canvas-area"
+        style={[styles.canvasArea, { paddingBottom: inspectorHeight + 12 }]}
+        onLayout={(event) => {
+          const { width, height } = event.nativeEvent.layout;
+          setCanvasAreaSize((previous) =>
+            previous?.width === width && previous.height === height
+              ? previous
+              : { width, height },
+          );
+        }}
+      >
+        {/* Tap ジェスチャはスクリーンリーダーから実行できないため、
+            選択中だけアクセシブルな解除導線を置く */}
+        {selectedId ? (
+          <Pressable
+            style={styles.visuallyHidden}
+            accessibilityLabel={t("要素の選択を解除")}
+            accessibilityRole="button"
+            onPress={() => onSelect(null)}
+          />
+        ) : null}
+        <View
+          testID="meishi-canvas-wrapper"
+          style={[
+            styles.canvasWrapper,
+            doc && canvasAreaSize
+              ? {
+                  width: getFittedCanvasWidth(
+                    canvasAreaSize.width,
+                    canvasAreaSize.height,
+                    inspectorHeight,
+                    doc.canvas.aspectRatio,
+                  ),
+                }
+              : null,
+          ]}
+        >
+          {doc ? (
+            <EditorCanvas
+              document={doc}
+              context={context}
+              selectedId={selectedId}
+              onSelect={onSelect}
+              onTransform={onTransform}
+              onCommit={onCommit}
+            />
+          ) : (
+            <View style={{ alignItems: "center", padding: 24 }}>
+              <Text style={{ color: colors.textMuted }}>
+                {t("テンプレートを選んでください")}
+              </Text>
+            </View>
+          )}
+        </View>
+      </View>
+    </GestureDetector>
+  );
+}
+
+function EditorInspector({
+  editor,
+  selected,
+  context,
+  height,
+  onSelect,
+  onOpenTextEdit,
+  onOpenAddSheet,
+  onReplaceImage,
+}: {
+  editor: UseMeishiDocument;
+  selected: MeishiElement | null;
+  context: MeishiRenderContext;
+  height: number;
+  onSelect: (id: string | null) => void;
+  onOpenTextEdit: () => void;
+  onOpenAddSheet: () => void;
+  onReplaceImage: (id: string, kind: "anime" | "upload") => void;
+}) {
+  const { t } = useTranslation();
+  const styles = createStyles(useThemeColors());
+  return (
+    <View
+      style={[selected ? styles.inspectorSlot : styles.addDockSlot, { height }]}
+      pointerEvents="box-none"
+    >
+      {selected ? (
+        <PropertyPanel
+          element={selected}
+          context={context}
+          canvasAspectRatio={editor.doc?.canvas.aspectRatio}
+          style={styles.propertyPanel}
+          onChange={(patch) => editor.updateElement(selected.id, patch)}
+          onOpenTextEdit={onOpenTextEdit}
+          onDelete={() => {
+            editor.removeElement(selected.id);
+            onSelect(null);
+          }}
+          onDuplicate={() => {
+            const nid = newId();
+            editor.duplicateElement(selected.id, nid);
+            onSelect(nid);
+          }}
+          onBringToFront={() => editor.bringToFront(selected.id)}
+          onSendToBack={() => editor.sendToBack(selected.id)}
+          onReplaceImage={(kind) => onReplaceImage(selected.id, kind)}
+        />
+      ) : (
+        <View style={styles.bottomBar}>
+          <Pressable
+            onPress={onOpenAddSheet}
+            style={styles.addBtn}
+            accessibilityRole="button"
+            accessibilityLabel={t("要素を追加")}
+          >
+            <Text style={styles.addBtnText}>{t("＋ 要素を追加")}</Text>
+          </Pressable>
+        </View>
+      )}
+    </View>
+  );
+}
+
+// テキスト要素と、自由入力の QR 要素だけが文字列の編集シートを持つ。
+function SelectedTextEditSheet({
+  selected,
+  visible,
+  onClose,
+  updateElement,
+}: {
+  selected: MeishiElement | null;
+  visible: boolean;
+  onClose: () => void;
+  updateElement: UseMeishiDocument["updateElement"];
+}) {
+  if (selected?.type === "text") {
+    return (
+      <TextEditSheet
+        visible={visible}
+        initialValue={selected.text}
+        onClose={onClose}
+        onSubmit={(value) =>
+          updateElement(selected.id, { text: value, source: "custom" })
+        }
+      />
+    );
+  }
+  if (selected?.type === "qr" && selected.source === "custom") {
+    return (
+      <TextEditSheet
+        visible={visible}
+        initialValue={selected.data}
+        onClose={onClose}
+        onSubmit={(value) => updateElement(selected.id, { data: value })}
+      />
+    );
+  }
+  return null;
+}
+
+function SaveFeedback({
+  visible,
+  onShare,
+}: {
+  visible: boolean;
+  onShare: () => void;
+}) {
+  const { t } = useTranslation();
+  const styles = createStyles(useThemeColors());
+  return (
+    <View
+      testID="meishi-save-feedback-layer"
+      pointerEvents="box-none"
+      style={styles.saveFeedbackLayer}
+    >
+      {visible ? (
+        <View
+          style={styles.saveFeedback}
+          accessibilityRole="alert"
+          accessibilityLiveRegion="polite"
+        >
+          <Text style={styles.saveFeedbackText}>{t("名刺を保存しました")}</Text>
+          <Pressable
+            onPress={onShare}
+            style={styles.saveFeedbackShareBtn}
+            accessibilityRole="button"
+            accessibilityLabel={t("画像で共有")}
+            testID="meishi-save-share-image"
+          >
+            <Text style={styles.saveFeedbackShareText}>{t("画像で共有")}</Text>
+          </Pressable>
+        </View>
+      ) : null}
+    </View>
   );
 }
 

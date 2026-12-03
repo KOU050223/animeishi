@@ -175,13 +175,11 @@ export function FriendsSection() {
         ]}
         refreshing={refreshing}
         onRefresh={onRefresh}
-        ListHeaderComponent={
-          <FriendRequestsHeader
-            received={received}
-            sent={sent}
-            onPressRequest={openProfile}
-          />
-        }
+        ListHeaderComponent=<FriendRequestsHeader
+          received={received}
+          sent={sent}
+          onPressRequest={openProfile}
+        />
         renderItem={({ item }) => (
           <FriendCard
             friend={item}
