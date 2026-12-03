@@ -67,53 +67,55 @@ export function GoogleAuthButton({ onError }: Props) {
       );
     };
 
-    try {
-      // メール/パスワードのサインインと同じく、別アカウントへの切替のため
-      // 既存セッションが残っていれば先にサインアウトする。
-      if (isSignedIn) {
-        await signOut();
-      }
-
-      const result = await startGoogleAuth();
-
-      if (result.status === "session-created") {
-        // Google 経由の新規登録だけ初回オンボーディングへ（issue #412）。
-        // setActive で isSignedIn が立つと AuthGuard の
-        // 「サインイン済みは (auth) からホームへ」が発火しうるため、
-        // メール/パスワード登録と同じく setActive より先に pending を立てる。
-        // setActive が失敗したときはフラグを戻す（ガード抑止が残ると
-        // サインイン後も (auth) から追い出されなくなる）。
-        // 失敗を throw で外側の catch に乗せると React Compiler が
-        // try/catch 内の throw を扱えず最適化を諦めるため、
-        // ここで直接 reportFailure を呼ぶ。
-        if (result.isNewUser) onboardingPending.current = true;
-        let activationError: unknown;
-        let activationFailed = false;
-        try {
-          await setActive({ session: result.sessionId });
-        } catch (err) {
-          activationFailed = true;
-          activationError = err;
+    // React Compiler は try/finally を扱えずコンポーネントの最適化を諦めるため、
+    // 後始末は Promise の finally で行う。
+    await (async () => {
+      try {
+        // メール/パスワードのサインインと同じく、別アカウントへの切替のため
+        // 既存セッションが残っていれば先にサインアウトする。
+        if (isSignedIn) {
+          await signOut();
         }
-        if (activationFailed) {
-          onboardingPending.current = false;
-          await reportFailure(activationError);
-          return;
+
+        const result = await startGoogleAuth();
+
+        if (result.status === "session-created") {
+          // Google 経由の新規登録だけ初回オンボーディングへ（issue #412）。
+          // setActive で isSignedIn が立つと AuthGuard の
+          // 「サインイン済みは (auth) からホームへ」が発火しうるため、
+          // メール/パスワード登録と同じく setActive より先に pending を立てる。
+          // setActive が失敗したときはフラグを戻す（ガード抑止が残ると
+          // サインイン後も (auth) から追い出されなくなる）。
+          // 失敗を throw で外側の catch に乗せると React Compiler が
+          // try/catch 内の throw を扱えず最適化を諦めるため、
+          // ここで直接 reportFailure を呼ぶ。
+          if (result.isNewUser) onboardingPending.current = true;
+          let activationError: unknown;
+          let activationFailed = false;
+          try {
+            await setActive({ session: result.sessionId });
+          } catch (err) {
+            activationFailed = true;
+            activationError = err;
+          }
+          if (activationFailed) {
+            onboardingPending.current = false;
+            await reportFailure(activationError);
+            return;
+          }
+          router.replace(result.isNewUser ? "/onboarding" : "/");
+        } else if (result.status === "incomplete") {
+          onError(
+            t(
+              "Google でのサインインを完了できませんでした。もう一度お試しください。",
+            ),
+          );
         }
-        router.replace(result.isNewUser ? "/onboarding" : "/");
-      } else if (result.status === "incomplete") {
-        onError(
-          t(
-            "Google でのサインインを完了できませんでした。もう一度お試しください。",
-          ),
-        );
+        // cancelled（ユーザーが閉じた）/ redirected（Web 遷移中）は表示しない。
+      } catch (err: unknown) {
+        await reportFailure(err);
       }
-      // cancelled（ユーザーが閉じた）/ redirected（Web 遷移中）は表示しない。
-    } catch (err: unknown) {
-      await reportFailure(err);
-    } finally {
-      setLoading(false);
-    }
+    })().finally(() => setLoading(false));
   }
 
   return (

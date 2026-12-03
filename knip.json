@@ -29,9 +29,6 @@
         "jest.jsdom-env.cjs"
       ],
       "ignoreDependencies": [
-        // EAS Build / Submit を手動で実行するための CLI（eas.json あり）。
-        // package.json scripts からは呼ばれない。
-        "eas-cli",
         // jest-expo の babel-jest トランスフォームが解決するバージョンを
         // Jest 30 系に揃えるための直接依存（jest-config 経由の推移的依存に
         // 委ねると解決バージョンが変わり得る）。

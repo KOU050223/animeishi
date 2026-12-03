@@ -24,6 +24,7 @@ export function ColorGrid({
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={{ gap: 6 }}
     >
+      {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- 固定の色パレットで件数が少ない */}
       {COLOR_PALETTE.map(({ value: c, name }) => {
         const selected = c.toLowerCase() === value.toLowerCase();
         return (

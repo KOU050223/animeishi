@@ -42,53 +42,55 @@ export function PasskeySignInButton({ onError }: Props) {
     setLoading(true);
     onError(null);
 
-    try {
-      if (isSignedIn) {
-        await signOut();
-      }
+    // React Compiler は try/finally を扱えずコンポーネントの最適化を諦めるため、
+    // 後始末は Promise の finally で行う。
+    await (async () => {
+      try {
+        if (isSignedIn) {
+          await signOut();
+        }
 
-      // Core 3 のシグナル API は例外ではなく { error } を返す。
-      // 下の catch ベースの処理をそのまま使うため例外へ戻す。
-      const { error } = await signIn.passkey({ flow: "discoverable" });
-      throwIfAuthError(error);
+        // Core 3 のシグナル API は例外ではなく { error } を返す。
+        // 下の catch ベースの処理をそのまま使うため例外へ戻す。
+        const { error } = await signIn.passkey({ flow: "discoverable" });
+        throwIfAuthError(error);
 
-      if (signIn.status === "complete" && signIn.createdSessionId) {
-        // finalize() は作成済みセッションの setActive を内部で行う。
-        const { error: finalizeError } = await signIn.finalize();
-        throwIfAuthError(finalizeError);
-        router.replace("/");
-      } else {
-        onError(t("パスキーでのサインインを完了できませんでした"));
-      }
-    } catch (err: unknown) {
-      // WebAuthn の NotAllowedError は「キャンセル / タイムアウト / 未登録」を
-      // まとめて含むため、ユーザー操作のキャンセルとして静かに握りつぶす。
-      if (err instanceof Error && err.name === "NotAllowedError") {
-        return;
-      }
-      if (getClerkErrorCode(err) === "session_exists") {
-        const recovered = await recoverExistingSession({
-          client,
-          setActive,
-          signOut,
-        });
-        if (recovered === "activated") {
+        if (signIn.status === "complete" && signIn.createdSessionId) {
+          // finalize() は作成済みセッションの setActive を内部で行う。
+          const { error: finalizeError } = await signIn.finalize();
+          throwIfAuthError(finalizeError);
           router.replace("/");
         } else {
-          onError(
-            t(
-              "既存のセッションを復元できませんでした。もう一度お試しください。",
-            ),
-          );
+          onError(t("パスキーでのサインインを完了できませんでした"));
         }
-        return;
+      } catch (err: unknown) {
+        // WebAuthn の NotAllowedError は「キャンセル / タイムアウト / 未登録」を
+        // まとめて含むため、ユーザー操作のキャンセルとして静かに握りつぶす。
+        if (err instanceof Error && err.name === "NotAllowedError") {
+          return;
+        }
+        if (getClerkErrorCode(err) === "session_exists") {
+          const recovered = await recoverExistingSession({
+            client,
+            setActive,
+            signOut,
+          });
+          if (recovered === "activated") {
+            router.replace("/");
+          } else {
+            onError(
+              t(
+                "既存のセッションを復元できませんでした。もう一度お試しください。",
+              ),
+            );
+          }
+          return;
+        }
+        onError(
+          toAuthErrorMessage(err, t, "パスキーでのサインインに失敗しました"),
+        );
       }
-      onError(
-        toAuthErrorMessage(err, t, "パスキーでのサインインに失敗しました"),
-      );
-    } finally {
-      setLoading(false);
-    }
+    })().finally(() => setLoading(false));
   }
 
   return (

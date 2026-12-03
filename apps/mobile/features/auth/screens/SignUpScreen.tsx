@@ -117,68 +117,71 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
     setLoading(true);
     setError(null);
 
-    try {
-      // Core 3 のシグナル API は例外ではなく { error } を返す。
-      // 下の catch ベースの処理（session_exists 復旧・エラー文言変換）を
-      // そのまま使うため、throwIfAuthError で例外へ戻す。
-      // 結果は戻り値ではなく signUp リソースの status 等に反映される。
-      const { error: signUpError } = await signUp.password({
-        emailAddress: parsed.output.email,
-        password: parsed.output.password,
-        username: parsed.output.username,
-      });
-      throwIfAuthError(signUpError);
-
-      // メール認証が必須でない Clerk 設定では password() の時点で complete になる。
-      // その場合は認証コード入力を挟まず、そのままセッションを有効化して完了する。
-      if (signUp.status === "complete" && signUp.createdSessionId) {
-        throwIfAuthError(await activateSessionAndContinue());
-        return;
-      }
-
-      // メール認証が求められているときだけ認証コード画面へ進む。
-      // 認証不要なインスタンスで無条件に sendEmailCode すると
-      // 400 になるため、unverified/missing に email_address があるかで分岐する。
-      const emailNeedsVerification =
-        signUp.unverifiedFields?.includes("email_address") ||
-        signUp.missingFields?.includes("email_address");
-      if (emailNeedsVerification) {
-        const { error: sendError } = await signUp.verifications.sendEmailCode();
-        throwIfAuthError(sendError);
-        setPendingVerification(true);
-        return;
-      }
-
-      // complete でもメール認証待ちでもない（他の必須項目不足等）は継続できない。
-      setError(
-        t("サインアップを完了できませんでした。もう一度お試しください。"),
-      );
-    } catch (err: unknown) {
-      // 既に有効なセッションがある場合は新規作成を再試行しても失敗するだけ。
-      // client 上にセッションがあっても isSignedIn=false だと
-      // 遷移するだけでは AuthGuard に戻されてループするため、
-      // 既存セッションを活性化してから遷移する。
-      if (getClerkErrorCode(err) === "session_exists") {
-        const recovered = await recoverExistingSession({
-          client,
-          setActive,
-          signOut,
+    // React Compiler は try/finally を扱えずコンポーネントの最適化を諦めるため、
+    // 後始末は Promise の finally で行う。
+    await (async () => {
+      try {
+        // Core 3 のシグナル API は例外ではなく { error } を返す。
+        // 下の catch ベースの処理（session_exists 復旧・エラー文言変換）を
+        // そのまま使うため、throwIfAuthError で例外へ戻す。
+        // 結果は戻り値ではなく signUp リソースの status 等に反映される。
+        const { error: signUpError } = await signUp.password({
+          emailAddress: parsed.output.email,
+          password: parsed.output.password,
+          username: parsed.output.username,
         });
-        if (recovered === "activated") {
-          router.replace("/");
-        } else {
-          setError(
-            t(
-              "既存のセッションを復元できませんでした。もう一度お試しください。",
-            ),
-          );
+        throwIfAuthError(signUpError);
+
+        // メール認証が必須でない Clerk 設定では password() の時点で complete になる。
+        // その場合は認証コード入力を挟まず、そのままセッションを有効化して完了する。
+        if (signUp.status === "complete" && signUp.createdSessionId) {
+          throwIfAuthError(await activateSessionAndContinue());
+          return;
         }
-        return;
+
+        // メール認証が求められているときだけ認証コード画面へ進む。
+        // 認証不要なインスタンスで無条件に sendEmailCode すると
+        // 400 になるため、unverified/missing に email_address があるかで分岐する。
+        const emailNeedsVerification =
+          signUp.unverifiedFields?.includes("email_address") ||
+          signUp.missingFields?.includes("email_address");
+        if (emailNeedsVerification) {
+          const { error: sendError } =
+            await signUp.verifications.sendEmailCode();
+          throwIfAuthError(sendError);
+          setPendingVerification(true);
+          return;
+        }
+
+        // complete でもメール認証待ちでもない（他の必須項目不足等）は継続できない。
+        setError(
+          t("サインアップを完了できませんでした。もう一度お試しください。"),
+        );
+      } catch (err: unknown) {
+        // 既に有効なセッションがある場合は新規作成を再試行しても失敗するだけ。
+        // client 上にセッションがあっても isSignedIn=false だと
+        // 遷移するだけでは AuthGuard に戻されてループするため、
+        // 既存セッションを活性化してから遷移する。
+        if (getClerkErrorCode(err) === "session_exists") {
+          const recovered = await recoverExistingSession({
+            client,
+            setActive,
+            signOut,
+          });
+          if (recovered === "activated") {
+            router.replace("/");
+          } else {
+            setError(
+              t(
+                "既存のセッションを復元できませんでした。もう一度お試しください。",
+              ),
+            );
+          }
+          return;
+        }
+        setError(toAuthErrorMessage(err, t, "サインアップに失敗しました"));
       }
-      setError(toAuthErrorMessage(err, t, "サインアップに失敗しました"));
-    } finally {
-      setLoading(false);
-    }
+    })().finally(() => setLoading(false));
   }
 
   async function handleVerify() {
@@ -187,19 +190,20 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
     setLoading(true);
     setError(null);
 
-    try {
-      const { error: verifyError } = await signUp.verifications.verifyEmailCode(
-        { code },
-      );
-      throwIfAuthError(verifyError);
-      if (signUp.status === "complete" && signUp.createdSessionId) {
-        throwIfAuthError(await activateSessionAndContinue());
+    // React Compiler は try/finally を扱えずコンポーネントの最適化を諦めるため、
+    // 後始末は Promise の finally で行う。
+    await (async () => {
+      try {
+        const { error: verifyError } =
+          await signUp.verifications.verifyEmailCode({ code });
+        throwIfAuthError(verifyError);
+        if (signUp.status === "complete" && signUp.createdSessionId) {
+          throwIfAuthError(await activateSessionAndContinue());
+        }
+      } catch (err: unknown) {
+        setError(toAuthErrorMessage(err, t, "認証コードの検証に失敗しました"));
       }
-    } catch (err: unknown) {
-      setError(toAuthErrorMessage(err, t, "認証コードの検証に失敗しました"));
-    } finally {
-      setLoading(false);
-    }
+    })().finally(() => setLoading(false));
   }
 
   if (pendingPasskeyPrompt) {

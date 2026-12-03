@@ -19,7 +19,9 @@ export function usePublicSettings() {
   async function toggle(key: string, visibility: PublicSettingVisibility) {
     if (pendingKey) return;
     setPendingKey(key);
-    try {
+    // React Compiler は try/finally を扱えずコンポーネントの最適化を諦めるため、
+    // 後始末は Promise の finally で行う。
+    await (async () => {
       if (key === "profile") {
         // is_public だけを更新する専用エンドポイント。PUT /me/profile は
         // 未送信の項目を消すため、公開範囲の切り替えには使えない。
@@ -37,9 +39,7 @@ export function usePublicSettings() {
       } else {
         throw new Error(`未知の公開設定キーです: ${key}`);
       }
-    } finally {
-      setPendingKey(null);
-    }
+    })().finally(() => setPendingKey(null));
   }
 
   return { profileVisibility, pendingKey, toggle };

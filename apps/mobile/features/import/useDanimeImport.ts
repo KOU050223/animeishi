@@ -118,6 +118,7 @@ function demoteAmbiguousExactAcrossChunks(
 }
 
 export function useDanimeMatch() {
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- 照合結果を返すだけでサーバーの状態を変えない
   return useMutation({
     mutationFn: async ({
       lists,

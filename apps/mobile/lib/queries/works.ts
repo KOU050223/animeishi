@@ -312,6 +312,7 @@ export const workQueries = {
           const works: WorksLookupResponse["works"] = [];
           for (let i = 0; i < args.ids.length; i += LOOKUP_ID_CHUNK) {
             works.push(
+              // react-doctor-disable-next-line react-doctor/async-await-in-loop -- 上記のとおり意図して直列にしている
               ...(await fetchBatch(args.ids.slice(i, i + LOOKUP_ID_CHUNK))),
             );
           }

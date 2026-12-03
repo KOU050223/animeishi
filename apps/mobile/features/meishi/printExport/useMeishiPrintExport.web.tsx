@@ -57,6 +57,7 @@ export const useMeishiPrintExport: UseMeishiPrintExport = ({
           backgroundColor: "#ffffff",
           pixelRatio: 1,
         });
+        // react-doctor-disable-next-line react-doctor/server-sequential-independent-await -- 上記のとおり意図して逐次にしている
         const backFile = await captureTierListImageFile(back, {
           title: "meishi-back",
           backgroundColor: "#ffffff",

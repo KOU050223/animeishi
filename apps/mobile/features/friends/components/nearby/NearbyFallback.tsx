@@ -40,6 +40,7 @@ export function NearbyFallback({
         alignItems: "center",
         paddingHorizontal: 24,
         paddingTop: 16,
+        // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
         paddingBottom: 16 + insets.bottom,
       }}
       testID={`nearby-fallback-${reason}`}

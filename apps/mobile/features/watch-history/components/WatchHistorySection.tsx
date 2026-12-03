@@ -431,6 +431,7 @@ export function WatchHistorySection() {
         // 隠れないようタブバー分の inset を余白へ足す（issue #462）。
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{
+          // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
           paddingBottom: 32 + insets.bottom,
           ...(isGrid ? { alignItems: "center" as const } : null),
         }}
@@ -498,6 +499,7 @@ export function WatchHistorySection() {
               contentContainerStyle={{ gap: 8 }}
               testID="watch-history-sort-row"
             >
+              {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- 並び替えキーは数件の固定値 */}
               {WATCH_HISTORY_SORT_KEYS.map((key) => (
                 <SelectChip
                   key={key}

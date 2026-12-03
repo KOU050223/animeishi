@@ -8,6 +8,7 @@ import {
 } from "@/lib/apiError";
 import { apiErrorMessage } from "@/lib/apiErrorMessages";
 import { compressMeishiImage } from "@/lib/imageCompression";
+import { readLocalFileBlob } from "@/lib/readLocalFileBlob";
 
 /** apiClient のベース URL を取得する。バイナリ body の POST は RPC では扱いにくいため fetch で直接送る。 */
 const MEISHI_ASSET_UPLOAD_URL = apiClient.me["meishi-assets"].$url().toString();
@@ -43,6 +44,7 @@ export async function pickMeishiImage(): Promise<ImagePicker.ImagePickerAsset | 
 export function useMeishiAssetUpload() {
   // アップロード結果（URL）は名刺ドキュメントの要素に直接書き込むため、
   // 無効化すべきクエリキャッシュは存在しない（サーバー側に一覧 API もない）。
+  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation
   return useMutation({
     mutationFn: async (asset: ImagePicker.ImagePickerAsset) => {
       const compressed = await compressMeishiImage(asset.uri, {
@@ -50,13 +52,9 @@ export function useMeishiAssetUpload() {
         height: asset.height,
       });
 
-      // ローカル file:// の読み取りは HTTP ではないため status でなく
-      // 中身の有無で成否を判定する（file:// の status は環境により 0 になる）。
-      const fileRes = await fetch(compressed.uri);
-      const blob = await fileRes.blob();
-      if (blob.size === 0) {
+      const blob = await readLocalFileBlob(compressed.uri).catch(() => {
         throw new Error("画像の読み込みに失敗しました");
-      }
+      });
 
       const res = await apiFetch({
         // API は { error, code } を返す（サイズ超過・非対応形式など）。

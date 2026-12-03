@@ -15,6 +15,9 @@ import type {
 } from "./types";
 import { trackEvent } from "@/lib/events";
 
+// 履歴操作は常に新しいオブジェクトを返す（history.ts）ので、初期値は共有してよい。
+const INITIAL_HISTORY = emptyHistory();
+
 export type UseMeishiDocument = ReturnType<typeof useMeishiDocument>;
 
 export type UseMeishiDocumentOptions = {
@@ -51,7 +54,7 @@ export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
   const [loaded, setLoaded] = useState(false);
   // 編集対象カード。fresh / 未作成なら null（保存時に新規カードになる）。
   const [boundCardId, setBoundCardId] = useState<string | null>(null);
-  const historyRef = useRef<History>(emptyHistory());
+  const historyRef = useRef<History>(INITIAL_HISTORY);
   // canUndo / canRedo はレンダー中に historyRef.current を読めないため、
   // 履歴を変えるたびに呼ばれる bumpHistoryVersion で state へ同期する。
   const [historyFlags, setHistoryFlags] = useState({

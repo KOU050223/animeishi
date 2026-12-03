@@ -71,16 +71,6 @@ export function QrSection() {
     }
   }, [isFocused]);
 
-  // スキャン開始。タブ切替（onPress による mode 遷移）と、スキャン状態の
-  // ままタブを離れて再訪した場合の両方を isFocused && mode で捉える。
-  // モードが "scan" に変わった時だけ発火するので、スキャン中の再タップや
-  // generate への遷移では送らない。
-  useEffect(() => {
-    if (isFocused && mode === "scan") {
-      trackEvent("qr_scan_start", undefined, { screen: "social" });
-    }
-  }, [isFocused, mode]);
-
   return (
     <View className="flex-1 bg-white dark:bg-slate-900">
       <SegmentedControl
@@ -298,6 +288,7 @@ function GenerateView() {
         justifyContent: "center",
         paddingHorizontal: 32,
         paddingTop: 16,
+        // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
         paddingBottom: 16 + insets.bottom,
       }}
       testID="qr-generate-scroll"
@@ -485,6 +476,15 @@ function ScanView({ onShowMyQr }: { onShowMyQr: () => void }) {
   const isFocused = useIsFocused();
   const router = useRouter();
   const addFriend = useAddFriend();
+
+  // スキャン開始。ScanView はスキャンモードの間だけマウントされるので、
+  // タブ切替でのモード遷移と、スキャン状態のままタブを離れて再訪した場合の
+  // 両方をマウント中のフォーカスで捉える。スキャン中の再タップでは送らない。
+  useEffect(() => {
+    if (isFocused) {
+      trackEvent("qr_scan_start", undefined, { screen: "social" });
+    }
+  }, [isFocused]);
   // 交換の結果。非 null の間は成立演出（issue #414）か、オフラインで
   // キューへ積んだ受付画面（issue #681）と、その後のシートを出す。
   const [exchangeResult, setExchangeResult] = useState<ExchangeResult | null>(

@@ -84,6 +84,7 @@ export function TemplatePicker({
             ) : null}
           </View>
           <ScrollView contentContainerStyle={{ padding: 12, gap: 12 }}>
+            {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- テンプレートは数件の固定値 */}
             {MEISHI_TEMPLATES.map((tpl) => {
               const doc = tpl.build();
               return (

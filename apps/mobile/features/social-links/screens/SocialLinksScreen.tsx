@@ -106,6 +106,7 @@ export function SocialLinksScreen() {
           <Text className="text-sm text-secondary">
             {t("リンクごとに公開範囲を選べます。既定は交換した相手だけです。")}
           </Text>
+          {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- 入力欄を含むフォームで件数も上限があるため仮想化しない */}
           {items.map((item, index) => (
             <View
               key={item.key}

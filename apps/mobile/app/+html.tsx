@@ -25,6 +25,8 @@ export default function Html({ children }: PropsWithChildren) {
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
+            // JSON.stringify は "<" をエスケープしないため、"</script>" で
+            // script 要素を抜けられないよう \u003c に置き換える。
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
@@ -33,7 +35,7 @@ export default function Html({ children }: PropsWithChildren) {
               url: "https://animeishi.uomi.dev/",
               description:
                 "アニメの視聴記録がそのまま名刺に。好きな作品や推しを共有して、アニメ好きとつながろう。",
-            }),
+            }).replace(/</g, "\\u003c"),
           }}
         />
         {headNodes}

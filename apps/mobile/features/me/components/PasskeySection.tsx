@@ -28,18 +28,20 @@ export function PasskeySection({ onSuccess, onError }: Props) {
   async function handleRegister() {
     if (!user) return;
     setLoading(true);
-    try {
-      await user.createPasskey();
-      onSuccess(t("パスキーを登録しました"));
-    } catch (err: unknown) {
-      // NotAllowedError はダイアログのキャンセル等を含むため静かに握りつぶす。
-      if (err instanceof Error && err.name === "NotAllowedError") {
-        return;
+    // React Compiler は try/finally を扱えずコンポーネントの最適化を諦めるため、
+    // 後始末は Promise の finally で行う。
+    await (async () => {
+      try {
+        await user.createPasskey();
+        onSuccess(t("パスキーを登録しました"));
+      } catch (err: unknown) {
+        // NotAllowedError はダイアログのキャンセル等を含むため静かに握りつぶす。
+        if (err instanceof Error && err.name === "NotAllowedError") {
+          return;
+        }
+        onError(toAuthErrorMessage(err, t, "パスキーの登録に失敗しました"));
       }
-      onError(toAuthErrorMessage(err, t, "パスキーの登録に失敗しました"));
-    } finally {
-      setLoading(false);
-    }
+    })().finally(() => setLoading(false));
   }
 
   return (
