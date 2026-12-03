@@ -227,7 +227,8 @@ function filterFriendsByEvent(
   // 解除不能な空一覧になる（issue #661 レビュー指摘）。
   const effectiveFilter =
     eventFilter && eventNames.includes(eventFilter) ? eventFilter : null;
-  if (!effectiveFilter) return { eventNames, effectiveFilter, visibleList: list };
+  if (!effectiveFilter)
+    return { eventNames, effectiveFilter, visibleList: list };
   // 選択中のイベントで会った相手の ID。フレンド解除で記録が消えると
   // この集合も自然に小さくなる。
   const filteredIds = new Set(

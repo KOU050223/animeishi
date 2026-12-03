@@ -313,7 +313,10 @@ function TierRailCard({
           {kindLabel}
         </Text>
       </View>
-      <Text className="mt-2 text-sm font-medium text-foreground" numberOfLines={2}>
+      <Text
+        className="mt-2 text-sm font-medium text-foreground"
+        numberOfLines={2}
+      >
         {item.title}
       </Text>
       {status.length > 0 ? (

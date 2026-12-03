@@ -1,6 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+} from "react";
 import { Text, View } from "react-native";
 import { useIsFocused } from "expo-router";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { MeishiCard } from "@/features/meishi/components/MeishiCard";
@@ -19,6 +27,7 @@ import {
   selectTargetPeer,
   useNearbyExchangeSession,
 } from "@/features/friends/nearbyExchange";
+import type { NearbySessionState } from "@/features/friends/nearbyExchange/exchangeSession";
 import { parseQrPayload, type QrPayload } from "@/features/friends/qrParser";
 import { useExchangeQrValue } from "@/features/friends/useExchangeQrValue";
 import { useAddFriend } from "@/features/friends/useFriends";
@@ -58,7 +67,6 @@ function parseIncoming(raw: string | null): QrPayload | null {
 export function NearbyExchangeView({ onShowQr }: { onShowQr: () => void }) {
   const { t } = useTranslation();
   const isFocused = useIsFocused();
-  const insets = useSafeAreaInsets();
   const { data: profile } = useProfile();
   const { qrValue, nearbyPayload, shareUrl } = useExchangeQrValue();
   const { defaultCard } = useMeishiLibrary();
@@ -145,6 +153,154 @@ export function NearbyExchangeView({ onShowQr }: { onShowQr: () => void }) {
     );
   }
 
+  return (
+    <NearbyActiveView
+      state={state}
+      incoming={incoming}
+      landed={landed}
+      registration={registration}
+      myCard={
+        <MeishiCard
+          username={profile?.username}
+          bio={profile?.bio}
+          favoriteQuote={profile?.favoriteQuote}
+          profileImageUrl={profile?.profileImageUrl}
+          profileUrl={shareUrl}
+          document={defaultCard?.document ?? null}
+        />
+      }
+      showFailureNotice={showFailureNotice}
+      showOutcomeNotice={showOutcomeNotice}
+      onLanded={onLanded}
+      onRequest={requestExchange}
+      onCancelRequest={cancelRequest}
+      onRespond={respond}
+      onDone={() => resetExchange(true)}
+      onShowQr={onShowQr}
+    />
+  );
+}
+
+type SessionControls = ReturnType<typeof useNearbyExchangeSession>;
+
+function NearbyActiveView({
+  state,
+  incoming,
+  landed,
+  registration,
+  myCard,
+  showFailureNotice,
+  showOutcomeNotice,
+  onLanded,
+  onRequest,
+  onCancelRequest,
+  onRespond,
+  onDone,
+  onShowQr,
+}: {
+  state: NearbySessionState;
+  incoming: QrPayload | null;
+  landed: boolean;
+  registration: Registration | null;
+  myCard: ReactElement;
+  showFailureNotice: boolean;
+  showOutcomeNotice: boolean;
+  onLanded: () => void;
+  onRequest: SessionControls["requestExchange"];
+  onCancelRequest: SessionControls["cancelRequest"];
+  onRespond: SessionControls["respond"];
+  onDone: () => void;
+  onShowQr: () => void;
+}) {
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const swapping = state.exchange.kind === "swapping";
+  const {
+    target,
+    tapPeers,
+    phase,
+    incomingPeer,
+    peerName,
+    title,
+    subtitle,
+    result,
+  } = deriveActiveView(t, state, { incoming, landed, registration });
+  const showTapList = !swapping && tapPeers.length > 0;
+
+  return (
+    <View className="flex-1" testID="nearby-exchange-view">
+      {!state.selfUwb ? <TapModeBanner /> : null}
+      <NearbyExchangeStage
+        phase={phase}
+        progress={swapping ? 1 : approachProgress(target?.meters ?? null)}
+        received={incoming != null}
+        peerName={peerName}
+        onLanded={onLanded}
+        compact={showTapList}
+        myCard={myCard}
+      />
+      <NearbyHintPanel
+        title={title}
+        subtitle={subtitle}
+        landed={landed}
+        bottom={insets.bottom + 72}
+      >
+        {showTapList ? (
+          <View className="mt-3 self-stretch">
+            <NearbyTapList
+              peers={tapPeers}
+              request={state.request}
+              disabled={swapping}
+              onRequest={onRequest}
+              onCancel={onCancelRequest}
+            />
+          </View>
+        ) : null}
+        <NearbyNotices
+          outcome={showOutcomeNotice && !swapping ? state.lastOutcome : null}
+          failed={showFailureNotice && !swapping}
+        />
+      </NearbyHintPanel>
+      <ShowQrLink
+        bottom={insets.bottom + 24}
+        disabled={swapping}
+        onPress={onShowQr}
+      />
+      {incomingPeer ? (
+        <NearbyRequestCard
+          name={incomingPeer.displayName}
+          onAccept={() => onRespond(true)}
+          onDecline={() => onRespond(false)}
+        />
+      ) : null}
+      {result ? (
+        <ExchangeResultLayer
+          key={`${result.kind}-${result.uid}`}
+          result={result}
+          onDone={onDone}
+          onShowMyQr={onShowQr}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+/** 交換中（active）の画面に出す値を、セッションの状態と登録結果から決める。 */
+function deriveActiveView(
+  t: TFunction,
+  state: NearbySessionState,
+  {
+    incoming,
+    landed,
+    registration,
+  }: {
+    incoming: QrPayload | null;
+    landed: boolean;
+    registration: Registration | null;
+  },
+) {
+  const exchange = state.exchange;
+  const swapping = exchange.kind === "swapping";
   const target = selectTargetPeer(state);
   const tapPeers = selectTapPeers(state);
   const phase: StagePhase = swapping ? "swap" : target ? "found" : "search";
@@ -166,70 +322,16 @@ export function NearbyExchangeView({ onShowQr }: { onShowQr: () => void }) {
   });
   const result =
     landed && registration?.status === "done" ? registration.result : null;
-
-  return (
-    <View className="flex-1" testID="nearby-exchange-view">
-      {!state.selfUwb ? <TapModeBanner /> : null}
-      <NearbyExchangeStage
-        phase={phase}
-        progress={swapping ? 1 : approachProgress(target?.meters ?? null)}
-        received={incoming != null}
-        peerName={peerName}
-        onLanded={onLanded}
-        compact={!swapping && tapPeers.length > 0}
-        myCard=<MeishiCard
-          username={profile?.username}
-          bio={profile?.bio}
-          favoriteQuote={profile?.favoriteQuote}
-          profileImageUrl={profile?.profileImageUrl}
-          profileUrl={shareUrl}
-          document={defaultCard?.document ?? null}
-        />
-      />
-      <NearbyHintPanel
-        title={title}
-        subtitle={subtitle}
-        landed={landed}
-        bottom={insets.bottom + 72}
-      >
-        {!swapping && tapPeers.length > 0 ? (
-          <View className="mt-3 self-stretch">
-            <NearbyTapList
-              peers={tapPeers}
-              request={state.request}
-              disabled={swapping}
-              onRequest={requestExchange}
-              onCancel={cancelRequest}
-            />
-          </View>
-        ) : null}
-        <NearbyNotices
-          outcome={showOutcomeNotice && !swapping ? state.lastOutcome : null}
-          failed={showFailureNotice && !swapping}
-        />
-      </NearbyHintPanel>
-      <ShowQrLink
-        bottom={insets.bottom + 24}
-        disabled={swapping}
-        onPress={onShowQr}
-      />
-      {incomingPeer ? (
-        <NearbyRequestCard
-          name={incomingPeer.displayName}
-          onAccept={() => respond(true)}
-          onDecline={() => respond(false)}
-        />
-      ) : null}
-      {result ? (
-        <ExchangeResultLayer
-          key={`${result.kind}-${result.uid}`}
-          result={result}
-          onDone={() => resetExchange(true)}
-          onShowMyQr={onShowQr}
-        />
-      ) : null}
-    </View>
-  );
+  return {
+    target,
+    tapPeers,
+    phase,
+    incomingPeer,
+    peerName,
+    title,
+    subtitle,
+    result,
+  };
 }
 
 /**

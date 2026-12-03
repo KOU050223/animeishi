@@ -116,7 +116,8 @@ function WatchingRailBody({
   }
   if (isLoading) return <WatchingRailSkeleton />;
   if (isError) return <WatchingRailError onRetry={onRetry} />;
-  if (works.length === 0) return <WatchingRailEmpty seasonLabel={seasonLabel} />;
+  if (works.length === 0)
+    return <WatchingRailEmpty seasonLabel={seasonLabel} />;
   return (
     <FlatList
       horizontal

@@ -135,13 +135,15 @@ function GenerateView() {
   // 同じ画像を出すため、公開プロフィールの meishiSnapshotUrl をそのまま使う。
   // 非公開プロフィールは 404 になるが、配信側も非公開なら 404 なので
   // どのみち画像は取れず、端末内レンダリングにフォールバックする。
-  const { data: ownPublicProfile, refetch: refetchOwnPublicProfile } = useQuery({
-    ...publicProfileQueries.detail.query({
-      uid: userId ?? "",
-      viewerId: userId,
-    }),
-    enabled: !!isSignedIn && !!userId,
-  });
+  const { data: ownPublicProfile, refetch: refetchOwnPublicProfile } = useQuery(
+    {
+      ...publicProfileQueries.detail.query({
+        uid: userId ?? "",
+        viewerId: userId,
+      }),
+      enabled: !!isSignedIn && !!userId,
+    },
+  );
 
   // 名刺エディタで内容が変わっていることがあるため、フォーカスのたびに
   // ライブラリを読み直す（プロフィール画面と同じ作法）。
@@ -179,7 +181,8 @@ function GenerateView() {
   const shareUrl = buildProfileUrl(userId) ?? userId;
   // 表示する名刺。選択中のカードが削除・切替済みなら既定の名刺に戻る
   // （さらにライブラリが空なら MeishiCard 側の classic テンプレに落ちる）。
-  const displayCard = meishiCards.find((card) => card.id === selectedCardId) ?? meishiDefaultCard;
+  const displayCard =
+    meishiCards.find((card) => card.id === selectedCardId) ?? meishiDefaultCard;
   // 公開スナップショットは既定の名刺の分だけが存在する（issue #593）。
   // 選択中の名刺が既定なら相手が受け取るのと同じ画像を表示し、
   // 既定以外やスナップショット未作成のときは端末内レンダリングに留める。
@@ -225,7 +228,11 @@ function GenerateView() {
           カードをプロフィール情報で描画する。既定の名刺では公開
           スナップショット画像を出し、読み込み中・失敗・未作成では
           端末内レンダリングにフォールバックする。 */}
-      <View className="w-full" style={styles.meishiCard} testID="qr-meishi-card">
+      <View
+        className="w-full"
+        style={styles.meishiCard}
+        testID="qr-meishi-card"
+      >
         {/* uri が null（既定以外・スナップショット未作成）なら中で
             fallback に落ちる。?v= で URL が変わると内部状態が
             リセットされるため key は不要。 */}
@@ -239,7 +246,10 @@ function GenerateView() {
       </View>
       {/* スクリーンショットでも誰の QR か分かるよう名を添える
           （issue #595）。 */}
-      <Text className="mt-2 text-base font-semibold text-foreground" testID="qr-owner-username">
+      <Text
+        className="mt-2 text-base font-semibold text-foreground"
+        testID="qr-owner-username"
+      >
         {profile?.username ?? userId}
       </Text>
       {/* 複数の名刺があるときは渡す 1 枚を選べる（issue #427 連携）。 */}
@@ -344,7 +354,9 @@ function MeishiPickerChip({
       {...selectionAccessibilityProps(active)}
       testID={testID}
     >
-      <Text className={`text-xs font-medium ${active ? "text-white" : "text-secondary"}`}>
+      <Text
+        className={`text-xs font-medium ${active ? "text-white" : "text-secondary"}`}
+      >
         {name}
         {isDefault ? `（${t("既定")}）` : ""}
       </Text>
@@ -363,7 +375,9 @@ function PrivateProfileWarning() {
     >
       <Ionicons name="warning-outline" size={16} color="#d97706" />
       <Text className="ml-2 flex-1 text-xs text-amber-800 dark:text-amber-200">
-        {t("プロフィールが非公開のため、アプリを持っていない相手には名刺が表示されません")}
+        {t(
+          "プロフィールが非公開のため、アプリを持っていない相手には名刺が表示されません",
+        )}
       </Text>
       <TouchableOpacity
         className="ml-2 rounded-md border border-amber-300 bg-white px-2.5 py-1.5 dark:border-amber-700 dark:bg-amber-900"
@@ -398,7 +412,10 @@ function QrShareActions({ shareUrl }: { shareUrl: string }) {
   function showCopied() {
     if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
     setCopied(true);
-    copiedTimerRef.current = setTimeout(() => setCopied(false), COPIED_LABEL_MS);
+    copiedTimerRef.current = setTimeout(
+      () => setCopied(false),
+      COPIED_LABEL_MS,
+    );
   }
 
   async function onShareLink() {
@@ -441,9 +458,13 @@ function QrShareActions({ shareUrl }: { shareUrl: string }) {
         backgroundColor: "#ffffff",
       });
     } catch {
-      alert(t("画像の保存に失敗しました"), t("時間をおいて再度お試しください。"), {
-        okLabel: "OK",
-      });
+      alert(
+        t("画像の保存に失敗しました"),
+        t("時間をおいて再度お試しください。"),
+        {
+          okLabel: "OK",
+        },
+      );
     }
     setIsSavingImage(false);
   }
@@ -458,7 +479,9 @@ function QrShareActions({ shareUrl }: { shareUrl: string }) {
           accessibilityLabel={t("リンクを共有")}
           testID="qr-share-link"
         >
-          <Text className="text-xs text-primary-text font-medium">{t("リンクを共有")}</Text>
+          <Text className="text-xs text-primary-text font-medium">
+            {t("リンクを共有")}
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity
           className="flex-1 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-lg py-2 items-center"
@@ -520,14 +543,22 @@ function ScanView({ onShowMyQr }: { onShowMyQr: () => void }) {
   }, [isFocused]);
   // 交換の結果。非 null の間は成立演出（issue #414）か、オフラインで
   // キューへ積んだ受付画面（issue #681）と、その後のシートを出す。
-  const [exchangeResult, setExchangeResult] = useState<ExchangeResult | null>(null);
+  const [exchangeResult, setExchangeResult] = useState<ExchangeResult | null>(
+    null,
+  );
   // カメラの起動失敗（権限は通ったが映像が取れない。Web でカメラ無し・
   // ブラウザ非対応のときに起きる）。失敗後は再マウントできるよう
   // カメラの key を持つ。
   const [mountError, setMountError] = useState(false);
   const [cameraKey, setCameraKey] = useState(0);
 
-  const { permission, requestPermission, scanned, handleBarcodeScanned, reset } = useQrScanner({
+  const {
+    permission,
+    requestPermission,
+    scanned,
+    handleBarcodeScanned,
+    reset,
+  } = useQrScanner({
     onScanned: ({ userId, qrToken, offlineToken, miniMeishi }) => {
       if (!qrToken && !offlineToken) {
         openProfile(userId);
@@ -566,10 +597,14 @@ function ScanView({ onShowMyQr }: { onShowMyQr: () => void }) {
                   });
                 })
                 .catch(() => {
-                  alert(t("追加できませんでした"), t("フレンド追加に失敗しました"), {
-                    okLabel: "OK",
-                    onClose: reset,
-                  });
+                  alert(
+                    t("追加できませんでした"),
+                    t("フレンド追加に失敗しました"),
+                    {
+                      okLabel: "OK",
+                      onClose: reset,
+                    },
+                  );
                 });
               return;
             }
@@ -651,7 +686,10 @@ function ScanView({ onShowMyQr }: { onShowMyQr: () => void }) {
       )}
       {/* bottom-12 (48px) はタブバー＋ホームインジケータ (~83px) より浅く、
           ヒントがその下に隠れるためタブバー分の inset を足す（issue #462）。 */}
-      <View className="absolute left-0 right-0 items-center" style={{ bottom: insets.bottom + 16 }}>
+      <View
+        className="absolute left-0 right-0 items-center"
+        style={{ bottom: insets.bottom + 16 }}
+      >
         <Text className="text-white text-sm bg-black/50 px-4 py-2 rounded-full">
           {addFriend.isPending
             ? t("フレンド登録中...")

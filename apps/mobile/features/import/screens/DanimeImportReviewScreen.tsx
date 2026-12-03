@@ -45,6 +45,7 @@ import {
   decideDanimeImport,
   toMatchWorks,
   type DanimeAnnictWork,
+  type DanimeExtractedLists,
   type DanimeMatchItem,
 } from "@animeishi/danime-core";
 import {
@@ -189,37 +190,256 @@ function noteText(note: RowNote, t: TFunction): string {
   }
 }
 
-export function DanimeImportReviewScreen() {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const colors = useThemeColors();
-  const lists = useDanimeImportStore((s) => s.lists);
-  const setLists = useDanimeImportStore((s) => s.setLists);
-  const danimeImportEnabled = useDanimeImportEnabled();
+// 照合結果から行を組み立てる。currentStates / historyUnknown は既存ステータス
+// による降格防止（initialRowState）に使う。
+function buildRows(
+  results: DanimeMatchItem[],
+  currentStates: Map<number, string>,
+  historyUnknown: boolean,
+): Row[] {
+  const built = results.map((item) => {
+    const selected = item.status === "exact" ? item.work : null;
+    const state = initialRowState(
+      item,
+      selected,
+      currentStateOf(selected, currentStates, historyUnknown),
+    );
+    return { item, selected, ...state };
+  });
+  // 異なる dアニメ workId の行が同じ Annict 作品にマッチした場合、
+  // WATCHED と WATCHING の両方を送ると後勝ちで降格する。
+  // WATCHED 側を残し、WATCHING 側は既定で外す。
+  const watchedIds = new Set(
+    built
+      .filter((r) => r.checked && r.item.targetState === "WATCHED")
+      .map((r) => r.selected!.annictWorkId),
+  );
+  return built.map((r) =>
+    r.item.targetState === "WATCHING" &&
+    r.selected &&
+    watchedIds.has(r.selected.annictWorkId)
+      ? {
+          ...r,
+          checked: false,
+          note: { kind: "watched_duplicate" as const },
+        }
+      : r,
+  );
+}
 
-  const match = useDanimeMatch();
+// 選んだ作品の Annict 上の現在ステータス。履歴が未取得なら undefined（不明）、
+// 未登録なら null。
+function currentStateOf(
+  work: DanimeAnnictWork | null,
+  currentStates: Map<number, string>,
+  historyUnknown: boolean,
+): string | null | undefined {
+  if (!work || historyUnknown) return undefined;
+  return currentStates.get(work.annictWorkId) ?? null;
+}
+
+// same_state（Annict に同じ状態で登録済み）は作品登録の既定チェックが
+// 外れているが、話の記録は対象にする。チェック済み作品だけだと
+// Annict 利用者の大半の話がジョブに載らない（issue #691）。
+// ユーザーが既定チェックを自分で外した作品は checked/note とも対象外のまま。
+function collectEpisodeWorks(
+  rows: Row[],
+  lists: DanimeExtractedLists,
+): DanimeEpisodeJobWorkInput[] {
+  return rows
+    .filter(
+      (r) =>
+        r.item.status === "exact" &&
+        r.selected &&
+        (r.checked || r.locked || r.note?.kind === "same_state"),
+    )
+    .map((r) => ({
+      danimeWorkId: r.item.danimeWorkId,
+      annictWorkId: r.selected!.annictWorkId,
+      episodes: lists.episodes?.[r.item.danimeWorkId] ?? [],
+    }))
+    .filter((w) => w.episodes.some((e) => e.watched));
+}
+
+// 同一 Annict 作品への重複登録は WATCHED を優先して 1 件に潰す
+// （buildRows の UI 側除外とは別の最終防衛線）。
+function toRegisterEntries(rows: Row[]): BulkRegisterEntry[] {
+  const byId = new Map<number, BulkRegisterEntry>();
+  for (const r of rows) {
+    if (!r.checked || !r.selected) continue;
+    const prev = byId.get(r.selected.annictWorkId);
+    if (
+      prev &&
+      !(prev.state === "WATCHING" && r.item.targetState === "WATCHED")
+    )
+      continue;
+    byId.set(r.selected.annictWorkId, {
+      annictWorkId: r.selected.annictWorkId,
+      state: r.item.targetState,
+    });
+  }
+  return [...byId.values()];
+}
+
+const EMPTY_BULK_RESULT: BulkRegisterResult = {
+  results: [],
+  aborted: false,
+  requestError: null,
+  requestErrorStatus: null,
+  elapsedMs: 0,
+};
+
+// 「抽出 X秒 / 照合 Y秒（検索 N回）」形式のフェーズ所要時間サマリ。
+// 取れている分だけ連結する（抽出時間は旧 payload / 手動貼り付けで欠け得る）。
+function buildTimingSummary(
+  t: TFunction,
+  lists: DanimeExtractedLists | null,
+  matchTiming: MatchTiming | null,
+  doneResult: DoneResult | null,
+): string {
+  const parts: string[] = [];
+  if (lists?.extractElapsedMs != null) {
+    parts.push(
+      t("抽出: {{duration}}", {
+        duration: formatSec(lists.extractElapsedMs, t),
+      }),
+    );
+  }
+  if (matchTiming) {
+    parts.push(
+      t("照合: {{duration}}", {
+        duration: formatSec(matchTiming.elapsedMs, t),
+      }) + matchStatsSuffix(t, matchTiming.stats),
+    );
+  }
+  if (doneResult) {
+    parts.push(
+      t("登録: {{duration}}", {
+        duration: formatSec(doneResult.elapsedMs, t),
+      }),
+    );
+  }
+  return parts.join(" / ");
+}
+
+function matchStatsSuffix(
+  t: TFunction,
+  stats: DanimeMatchStats | undefined,
+): string {
+  if (!stats) return "";
+  const searches = stats.firstPassSearches + stats.secondPassSearches;
+  const retries =
+    stats.retries > 0
+      ? `・${t("リトライ {{count}} 回", { count: stats.retries })}`
+      : "";
+  return `（${t("Annict 検索 {{count}} 回", { count: searches })}${retries}）`;
+}
+
+// 作品の一括登録と、続けて登録する話記録ジョブ（issue #477）の進行を持つ。
+function useImportRegistration(episodeWorks: DanimeEpisodeJobWorkInput[]) {
   const bulk = useBulkRegisterWatchHistory();
   const episodeJob = useCreateDanimeEpisodeJob();
-  // isLoading はクエリ無効化（Annict 未連携）時も false になるため、
-  // 「ロード完了 or 無効 or 失敗」= !isLoading を待機条件に使う。
-  const { data: histories, isLoading: isHistoriesLoading } = useWatchHistory();
-
-  const [rows, setRows] = useState<Row[] | null>(null);
   const [progress, setProgress] = useState<{
     done: number;
     total: number;
   } | null>(null);
   const [doneResult, setDoneResult] = useState<DoneResult | null>(null);
   const [episodeJobPending, setEpisodeJobPending] = useState(false);
+
+  async function createEpisodeJob(
+    eligibleWorks: DanimeEpisodeJobWorkInput[],
+  ): Promise<boolean | null> {
+    // 話数記録は Web 連携のサーバー保存トークン前提のジョブのため、
+    // ネイティブでは送らない（features/import/episodeJobSupported.ts 参照）。
+    if (!episodeJobSupported || eligibleWorks.length === 0) return null;
+    setEpisodeJobPending(true);
+    // ジョブ登録の失敗は作品登録の成功を巻き戻さない。
+    // null のまま残し、結果画面では話記録を表示しない。
+    const created = await episodeJob
+      .mutateAsync({ works: eligibleWorks })
+      .then((out) => out.created)
+      .catch(() => null)
+      .finally(() => setEpisodeJobPending(false));
+    return created;
+  }
+
+  async function finishRegistration(
+    res: BulkRegisterResult,
+    attemptedIds: Set<number>,
+  ) {
+    const okWorkIds = new Set(
+      res.results.filter((r) => r.ok).map((r) => r.annictWorkId),
+    );
+    const eligibleWorks = episodeWorks.filter(
+      (w) => !attemptedIds.has(w.annictWorkId) || okWorkIds.has(w.annictWorkId),
+    );
+    const episodeJobCreated = await createEpisodeJob(eligibleWorks);
+    const succeeded = res.results.filter((r) => r.ok).length;
+    const failed = res.results.filter((r) => !r.ok).length;
+    // オンボーディングの完了率（issue #758）。結果画面に到達した時点を完了とする。
+    trackEvent("danime_import_complete", {
+      [TRACK_EVENT_KEYS.succeeded]: String(succeeded),
+      [TRACK_EVENT_KEYS.failed]: String(failed),
+    });
+    setDoneResult({
+      succeeded,
+      failed,
+      aborted: res.aborted,
+      requestError: res.requestError,
+      requestErrorStatus: res.requestErrorStatus,
+      elapsedMs: res.elapsedMs,
+      episodeJobCreated,
+      episodeJobSkipped: !episodeJobSupported && eligibleWorks.length > 0,
+    });
+  }
+
+  const busy = progress !== null || episodeJobPending;
+
+  function register(rows: Row[]) {
+    if (busy) return;
+    const entries = toRegisterEntries(rows);
+    if (entries.length === 0) {
+      if (episodeWorks.length > 0) {
+        void finishRegistration(EMPTY_BULK_RESULT, new Set());
+      }
+      return;
+    }
+    setProgress({ done: 0, total: entries.length });
+    bulk.mutate(
+      {
+        entries,
+        onProgress: (done, total) => setProgress({ done, total }),
+      },
+      {
+        onSuccess: (res) => {
+          void finishRegistration(
+            res,
+            new Set(entries.map((entry) => entry.annictWorkId)),
+          );
+        },
+        onSettled: () => setProgress(null),
+      },
+    );
+  }
+
+  return {
+    progress,
+    doneResult,
+    busy,
+    bulkError: bulk.isError ? bulk.error : null,
+    register,
+  };
+}
+
+// 照合を 1 度だけ実行し、結果の行と所要時間を持つ。
+function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
+  const match = useDanimeMatch();
+  // isLoading はクエリ無効化（Annict 未連携）時も false になるため、
+  // 「ロード完了 or 無効 or 失敗」= !isLoading を待機条件に使う。
+  const { data: histories, isLoading: isHistoriesLoading } = useWatchHistory();
+  const [rows, setRows] = useState<Row[] | null>(null);
   const [matchTiming, setMatchTiming] = useState<MatchTiming | null>(null);
   const startedRef = useRef(false);
-
-  // 照合対象の作品数（照合中の進捗表示用）。
-  const workCount = lists ? toMatchWorks(lists).length : 0;
-  const matchingActive =
-    rows === null && (match.isPending || isHistoriesLoading);
-  const matchElapsedSec = useElapsedSeconds(matchingActive);
-  const registerElapsedSec = useElapsedSeconds(progress !== null);
 
   // 履歴が届いていない（クエリ失敗・未連携）なら既存ステータスは不明として扱う。
   const historyUnknown = histories === undefined;
@@ -239,40 +459,17 @@ export function DanimeImportReviewScreen() {
     [histories],
   );
 
-  const buildRows = (results: DanimeMatchItem[]): Row[] => {
-    const built = results.map((item) => {
-      const selected = item.status === "exact" ? item.work : null;
-      const state = initialRowState(
-        item,
-        selected,
-        selected
-          ? historyUnknown
-            ? undefined
-            : (currentStates.get(selected.annictWorkId) ?? null)
-          : undefined,
-      );
-      return { item, selected, ...state };
-    });
-    // 異なる dアニメ workId の行が同じ Annict 作品にマッチした場合、
-    // WATCHED と WATCHING の両方を送ると後勝ちで降格する。
-    // WATCHED 側を残し、WATCHING 側は既定で外す。
-    const watchedIds = new Set(
-      built
-        .filter((r) => r.checked && r.item.targetState === "WATCHED")
-        .map((r) => r.selected!.annictWorkId),
+  function runMatch(target: DanimeExtractedLists) {
+    match.mutate(
+      { lists: target, registeredWorkIds },
+      {
+        onSuccess: (out) => {
+          setMatchTiming({ elapsedMs: out.elapsedMs, stats: out.stats });
+          setRows(buildRows(out.items, currentStates, historyUnknown));
+        },
+      },
     );
-    return built.map((r) =>
-      r.item.targetState === "WATCHING" &&
-      r.selected &&
-      watchedIds.has(r.selected.annictWorkId)
-        ? {
-            ...r,
-            checked: false,
-            note: { kind: "watched_duplicate" as const },
-          }
-        : r,
-    );
-  };
+  }
 
   // マッチングは 1 度だけ実行（StrictMode の二重 effect 対策）。
   // 既存ステータスによる降格防止を正しく効かせるため、履歴クエリの
@@ -280,17 +477,15 @@ export function DanimeImportReviewScreen() {
   useEffect(() => {
     if (!lists || startedRef.current || isHistoriesLoading) return;
     startedRef.current = true;
-    match.mutate(
-      { lists, registeredWorkIds },
-      {
-        onSuccess: (out) => {
-          setMatchTiming({ elapsedMs: out.elapsedMs, stats: out.stats });
-          setRows(buildRows(out.items));
-        },
-      },
-    );
+    runMatch(lists);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lists, isHistoriesLoading, registeredWorkIds]);
+
+  function retryMatch() {
+    if (!lists) return;
+    match.reset();
+    runMatch(lists);
+  }
 
   // kept renderRow の依存なので参照を固定する。
   const toggleRow = useCallback((index: number) => {
@@ -314,9 +509,7 @@ export function DanimeImportReviewScreen() {
             const { note, locked } = initialRowState(
               r.item,
               work,
-              historyUnknown
-                ? undefined
-                : (currentStates.get(work.annictWorkId) ?? null),
+              currentStateOf(work, currentStates, historyUnknown),
             );
             // 候補選択は「登録したい」意思表示なのでチェック ON にする。
             // ダウングレード等の注意は note として残す。ただし保護対象
@@ -327,6 +520,47 @@ export function DanimeImportReviewScreen() {
     },
     [currentStates, historyUnknown],
   );
+
+  return {
+    rows,
+    matchTiming,
+    matching: rows === null && (match.isPending || isHistoriesLoading),
+    matchError: match.error,
+    currentStates,
+    retryMatch,
+    toggleRow,
+    selectCandidate,
+  };
+}
+
+export function DanimeImportReviewScreen() {
+  const lists = useDanimeImportStore((s) => s.lists);
+  const danimeImportEnabled = useDanimeImportEnabled();
+
+  // フラグ無効時（#751 の env 切り戻し）・停止スイッチ（#758）中は、
+  // 直接遷移されてもホームへ戻す。
+  if (!danimeImportEnabled) {
+    return <Redirect href="/(tabs)/library?section=history" />;
+  }
+
+  if (!lists) {
+    // ストアが空 = 取込画面を経ずに来た → 取込画面へ戻す。
+    return <Redirect href="/danime-import" />;
+  }
+
+  return <DanimeImportReview lists={lists} />;
+}
+
+function DanimeImportReview({ lists }: { lists: DanimeExtractedLists }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const setLists = useDanimeImportStore((s) => s.setLists);
+  const review = useDanimeReviewRows(lists);
+  const { rows, currentStates, toggleRow, selectCandidate } = review;
+
+  const episodeWorks = collectEpisodeWorks(rows ?? [], lists);
+  const registration = useImportRegistration(episodeWorks);
+  const matchElapsedSec = useElapsedSeconds(review.matching);
 
   // FlatList の renderItem は行の再描画を抑えるため参照を固定する。
   const renderRow = useCallback<ListRenderItem<Row>>(
@@ -342,343 +576,54 @@ export function DanimeImportReviewScreen() {
     [currentStates, toggleRow, selectCandidate],
   );
 
-  // フラグ無効時（#751 の env 切り戻し）・停止スイッチ（#758）中は、
-  // 直接遷移されてもホームへ戻す。
-  if (!danimeImportEnabled) {
-    return <Redirect href="/(tabs)/library?section=history" />;
-  }
-
-  if (!lists) {
-    // ストアが空 = 取込画面を経ずに来た → 取込画面へ戻す。
-    return <Redirect href="/danime-import" />;
-  }
-
-  const checkedCount = rows?.filter((r) => r.checked && r.selected).length ?? 0;
-  // same_state（Annict に同じ状態で登録済み）は作品登録の既定チェックが
-  // 外れているが、話の記録は対象にする。チェック済み作品だけだと
-  // Annict 利用者の大半の話がジョブに載らない（issue #691）。
-  // ユーザーが既定チェックを自分で外した作品は checked/note とも対象外のまま。
-  const episodeWorks: DanimeEpisodeJobWorkInput[] = (rows ?? [])
-    .filter(
-      (r) =>
-        r.item.status === "exact" &&
-        r.selected &&
-        (r.checked || r.locked || r.note?.kind === "same_state"),
-    )
-    .map((r) => ({
-      danimeWorkId: r.item.danimeWorkId,
-      annictWorkId: r.selected!.annictWorkId,
-      episodes: lists.episodes?.[r.item.danimeWorkId] ?? [],
-    }))
-    .filter((w) => w.episodes.some((e) => e.watched));
-  const episodeCount = episodeWorks.reduce(
-    (count, work) => count + work.episodes.filter((e) => e.watched).length,
-    0,
+  const timingSummary = buildTimingSummary(
+    t,
+    lists,
+    review.matchTiming,
+    registration.doneResult,
   );
-
-  async function finishRegistration(
-    res: BulkRegisterResult,
-    attemptedIds: Set<number>,
-  ) {
-    const okWorkIds = new Set(
-      res.results.filter((r) => r.ok).map((r) => r.annictWorkId),
-    );
-    const eligibleWorks = episodeWorks.filter(
-      (w) => !attemptedIds.has(w.annictWorkId) || okWorkIds.has(w.annictWorkId),
-    );
-    let episodeJobCreated: boolean | null = null;
-    // 話数記録は Web 連携のサーバー保存トークン前提のジョブのため、
-    // ネイティブでは送らない（features/import/episodeJobSupported.ts 参照）。
-    if (episodeJobSupported && eligibleWorks.length > 0) {
-      setEpisodeJobPending(true);
-      try {
-        const out = await episodeJob.mutateAsync({ works: eligibleWorks });
-        episodeJobCreated = out.created;
-      } catch {
-        // ジョブ登録の失敗は作品登録の成功を巻き戻さない。
-        // null のまま残し、結果画面では話記録を表示しない。
-      }
-      setEpisodeJobPending(false);
-    }
-    const succeeded = res.results.filter((r) => r.ok).length;
-    const failed = res.results.filter((r) => !r.ok).length;
-    // オンボーディングの完了率（issue #758）。結果画面に到達した時点を完了とする。
-    trackEvent("danime_import_complete", {
-      [TRACK_EVENT_KEYS.succeeded]: String(succeeded),
-      [TRACK_EVENT_KEYS.failed]: String(failed),
-    });
-    setDoneResult({
-      succeeded,
-      failed,
-      aborted: res.aborted,
-      requestError: res.requestError,
-      requestErrorStatus: res.requestErrorStatus,
-      elapsedMs: res.elapsedMs,
-      episodeJobCreated,
-      episodeJobSkipped: !episodeJobSupported && eligibleWorks.length > 0,
-    });
-  }
-
-  function register() {
-    if (!rows || progress !== null || episodeJobPending) return;
-    // 同一 Annict 作品への重複登録は WATCHED を優先して 1 件に潰す
-    // （buildRows の UI 側除外とは別の最終防衛線）。
-    const byId = new Map<number, BulkRegisterEntry>();
-    for (const r of rows) {
-      if (!r.checked || !r.selected) continue;
-      const prev = byId.get(r.selected.annictWorkId);
-      if (
-        prev &&
-        !(prev.state === "WATCHING" && r.item.targetState === "WATCHED")
-      )
-        continue;
-      byId.set(r.selected.annictWorkId, {
-        annictWorkId: r.selected.annictWorkId,
-        state: r.item.targetState,
-      });
-    }
-    const entries = [...byId.values()];
-    if (entries.length === 0) {
-      if (episodeWorks.length > 0) {
-        void finishRegistration(
-          {
-            results: [],
-            aborted: false,
-            requestError: null,
-            requestErrorStatus: null,
-            elapsedMs: 0,
-          },
-          new Set(),
-        );
-      }
-      return;
-    }
-    setProgress({ done: 0, total: entries.length });
-    bulk.mutate(
-      {
-        entries,
-        onProgress: (done, total) => setProgress({ done, total }),
-      },
-      {
-        onSuccess: (res) => {
-          void finishRegistration(
-            res,
-            new Set(entries.map((entry) => entry.annictWorkId)),
-          );
-        },
-        onSettled: () => setProgress(null),
-      },
-    );
-  }
 
   function close() {
     setLists(null);
     router.replace("/(tabs)/library?section=history");
   }
 
-  function retryMatch() {
-    match.reset();
-    match.mutate(
-      { lists: lists!, registeredWorkIds },
-      {
-        onSuccess: (out) => {
-          setMatchTiming({ elapsedMs: out.elapsedMs, stats: out.stats });
-          setRows(buildRows(out.items));
-        },
-      },
-    );
-  }
-
-  // 「抽出 X秒 / 照合 Y秒（検索 N回）」形式のフェーズ所要時間サマリ。
-  // 取れている分だけ連結する（抽出時間は旧 payload / 手動貼り付けで欠け得る）。
-  const timingSummary = (() => {
-    const parts: string[] = [];
-    if (lists?.extractElapsedMs != null) {
-      parts.push(
-        t("抽出: {{duration}}", {
-          duration: formatSec(lists.extractElapsedMs, t),
-        }),
-      );
-    }
-    if (matchTiming) {
-      const s = matchTiming.stats;
-      const searches = s ? s.firstPassSearches + s.secondPassSearches : 0;
-      parts.push(
-        t("照合: {{duration}}", {
-          duration: formatSec(matchTiming.elapsedMs, t),
-        }) +
-          (s
-            ? `（${t("Annict 検索 {{count}} 回", { count: searches })}${s.retries > 0 ? `・${t("リトライ {{count}} 回", { count: s.retries })}` : ""}）`
-            : ""),
-      );
-    }
-    if (doneResult) {
-      parts.push(
-        t("登録: {{duration}}", {
-          duration: formatSec(doneResult.elapsedMs, t),
-        }),
-      );
-    }
-    return parts.join(" / ");
-  })();
-
-  // ---- 結果画面 ----
-  if (doneResult) {
+  if (registration.doneResult) {
     return (
-      <SafeAreaView className="flex-1 bg-white dark:bg-slate-900 items-center justify-center px-8">
-        <Text className="text-lg font-bold text-foreground">
-          {t("登録結果")}
-        </Text>
-        <Text className="text-sm text-secondary mt-3 text-center">
-          {t("成功: {{succeeded}} 件 / 失敗・未処理: {{failed}} 件", {
-            succeeded: doneResult.succeeded,
-            failed: doneResult.failed,
-          })}
-        </Text>
-        {timingSummary !== "" && (
-          <Text className="text-[11px] text-muted mt-2 text-center">
-            {timingSummary}
-          </Text>
-        )}
-        {doneResult.aborted && (
-          <Text className="text-xs text-danger mt-2 text-center">
-            {t(
-              "Annict 連携が切れたため途中で中断されました。連携を確認して再度お試しください。",
-            )}
-          </Text>
-        )}
-        {doneResult.requestError && (
-          <Text className="text-xs text-danger mt-2 text-center">
-            {t(doneResult.requestError, {
-              status: doneResult.requestErrorStatus,
-            })}
-          </Text>
-        )}
-        {doneResult.episodeJobCreated === true && (
-          <View className="mt-4 self-stretch">
-            <DanimeEpisodeJobStatus />
-          </View>
-        )}
-        {doneResult.episodeJobCreated === false && (
-          <Text className="text-xs text-amber-700 dark:text-amber-300 mt-3 text-center">
-            {t(
-              "実行中の話数記録ジョブがあるため、今回の話数は登録されませんでした。完了後にもう一度お試しください。",
-            )}
-          </Text>
-        )}
-        {doneResult.episodeJobSkipped && (
-          <Text className="text-xs text-muted mt-3 text-center">
-            {t(
-              "話数の記録はアプリ版では利用できません。Web 版で取り込みを実行すると記録できます。",
-            )}
-          </Text>
-        )}
-        <TouchableOpacity
-          className="mt-6 bg-indigo-600 rounded-xl px-8 py-3"
-          onPress={close}
-          accessibilityRole="button"
-          accessibilityLabel={t("視聴履歴へ戻る")}
-        >
-          <Text className="text-white font-semibold">
-            {t("視聴履歴へ戻る")}
-          </Text>
-        </TouchableOpacity>
-      </SafeAreaView>
+      <ImportResultView
+        result={registration.doneResult}
+        timingSummary={timingSummary}
+        onClose={close}
+      />
     );
   }
 
-  // ---- マッチング中 ----
-  if (rows === null && (match.isPending || isHistoriesLoading)) {
+  if (review.matching) {
     return (
-      <SafeAreaView className="flex-1 bg-white dark:bg-slate-900 items-center justify-center px-8">
-        <ActivityIndicator size="large" color={colors.primaryText} />
-        <Text className="text-sm text-muted mt-4">
-          {t("Annict の作品と照合しています…")}
-        </Text>
-        <Text className="text-[11px] text-muted mt-2">
-          {t("{{count}} 件 / {{seconds}} 秒経過", {
-            count: workCount,
-            seconds: matchElapsedSec,
-          })}
-        </Text>
-      </SafeAreaView>
+      <MatchingView
+        workCount={toMatchWorks(lists).length}
+        elapsedSec={matchElapsedSec}
+      />
     );
   }
 
-  // ---- 照合失敗 ----
-  // エラー文言は code ごとのユーザー向け案内に変換する（API のエラー JSON を
-  // そのまま出さない。詳細は useDanimeMatch がコンソールに残す）。
-  // BackButton は他の画面と同じく左上のヘッダー位置（issue #219）。
   if (rows === null) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["top", "bottom"]}
-      >
-        <BackButton
-          className="ml-2 self-start"
-          onPress={() => router.back()}
-          accessibilityLabel={t("戻る")}
-        />
-        <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-sm text-danger text-center">
-            {t(danimeMatchErrorMessage(match.error) as TranslationKey)}
-          </Text>
-          <TouchableOpacity
-            className="mt-4 bg-indigo-600 rounded-xl px-8 py-3"
-            onPress={retryMatch}
-            accessibilityRole="button"
-            accessibilityLabel={t("再試行")}
-          >
-            <Text className="text-white font-semibold">{t("再試行")}</Text>
-          </TouchableOpacity>
-        </View>
-      </SafeAreaView>
+      <MatchErrorView error={review.matchError} onRetry={review.retryMatch} />
     );
   }
 
-  // ---- レビュー一覧 ----
   return (
     <SafeAreaView
       className="flex-1 bg-white dark:bg-slate-900"
       edges={["top", "bottom"]}
     >
-      <View className="px-4 pb-3 border-b border-slate-100 dark:border-slate-800">
-        <BackButton
-          className="-ml-2 self-start"
-          onPress={() => router.back()}
-          accessibilityLabel={t("戻る")}
-        />
-        <Text className="text-xl font-bold text-foreground">
-          {t("インポート内容の確認")}
-        </Text>
-        <Text className="text-xs text-muted mt-1">
-          {t("{{total}} 件中 {{selected}} 件を登録します", {
-            selected: checkedCount,
-            total: rows.length,
-          })}
-        </Text>
-        {episodeCount > 0 && (
-          <Text className="text-xs text-muted mt-1">
-            {episodeJobSupported
-              ? t(
-                  "視聴済み {{episodes}} 話のうち、対応付けできた話を Annict に記録します",
-                  {
-                    episodes: episodeCount,
-                  },
-                )
-              : t(
-                  "視聴済み {{episodes}} 話の記録はアプリ版では利用できません（Web 版の取り込みで記録できます）",
-                  {
-                    episodes: episodeCount,
-                  },
-                )}
-          </Text>
-        )}
-        {timingSummary !== "" && (
-          <Text className="text-[10px] text-muted mt-0.5">{timingSummary}</Text>
-        )}
-      </View>
+      <ReviewHeader
+        checkedCount={rows.filter((r) => r.checked && r.selected).length}
+        total={rows.length}
+        episodeWorks={episodeWorks}
+        timingSummary={timingSummary}
+      />
 
       <FlatList
         data={rows}
@@ -687,59 +632,281 @@ export function DanimeImportReviewScreen() {
         renderItem={renderRow}
       />
 
-      <View className="px-4 py-3 border-t border-slate-100 dark:border-slate-800">
-        {progress !== null && (
-          <Text className="text-xs text-muted text-center mb-2">
-            {t("登録中… {{done}} / {{total}}（{{seconds}} 秒経過）", {
-              done: progress.done,
-              total: progress.total,
-              seconds: registerElapsedSec,
-            })}
-          </Text>
-        )}
-        {bulk.isError && (
-          <Text className="text-xs text-danger text-center mb-2">
-            {t(bulk.error.message, { defaultValue: bulk.error.message })}
-          </Text>
-        )}
-        <TouchableOpacity
-          className={`rounded-xl py-3 items-center ${
-            (checkedCount > 0 || episodeWorks.length > 0) &&
-            progress === null &&
-            !episodeJobPending
-              ? "bg-indigo-600"
-              : "bg-slate-300 dark:bg-slate-700"
-          }`}
-          onPress={register}
-          disabled={
-            (checkedCount === 0 && episodeWorks.length === 0) ||
-            progress !== null ||
-            episodeJobPending
-          }
-          accessibilityRole="button"
-          accessibilityLabel={t("Annict に登録")}
-          testID="danime-register-button"
-        >
-          {progress !== null || episodeJobPending ? (
-            <ActivityIndicator size="small" color={colors.onPrimary} />
-          ) : (
-            <Text
-              className={`font-semibold ${
-                (checkedCount > 0 || episodeWorks.length > 0) &&
-                progress === null &&
-                !episodeJobPending
-                  ? "text-white"
-                  : "text-foreground"
-              }`}
-            >
-              {episodeCount > 0
-                ? t("Annict に登録")
-                : t("{{count}} 件を Annict に登録", { count: checkedCount })}
-            </Text>
+      <RegisterFooter
+        checkedCount={rows.filter((r) => r.checked && r.selected).length}
+        hasEpisodes={episodeWorks.length > 0}
+        registration={registration}
+        onRegister={() => registration.register(rows)}
+      />
+    </SafeAreaView>
+  );
+}
+
+// ---- 結果画面 ----
+function ImportResultView({
+  result,
+  timingSummary,
+  onClose,
+}: {
+  result: DoneResult;
+  timingSummary: string;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <SafeAreaView className="flex-1 bg-white dark:bg-slate-900 items-center justify-center px-8">
+      <Text className="text-lg font-bold text-foreground">{t("登録結果")}</Text>
+      <Text className="text-sm text-secondary mt-3 text-center">
+        {t("成功: {{succeeded}} 件 / 失敗・未処理: {{failed}} 件", {
+          succeeded: result.succeeded,
+          failed: result.failed,
+        })}
+      </Text>
+      {timingSummary !== "" && (
+        <Text className="text-[11px] text-muted mt-2 text-center">
+          {timingSummary}
+        </Text>
+      )}
+      {result.aborted && (
+        <Text className="text-xs text-danger mt-2 text-center">
+          {t(
+            "Annict 連携が切れたため途中で中断されました。連携を確認して再度お試しください。",
           )}
+        </Text>
+      )}
+      {result.requestError && (
+        <Text className="text-xs text-danger mt-2 text-center">
+          {t(result.requestError, {
+            status: result.requestErrorStatus,
+          })}
+        </Text>
+      )}
+      <EpisodeJobResult result={result} />
+      <TouchableOpacity
+        className="mt-6 bg-indigo-600 rounded-xl px-8 py-3"
+        onPress={onClose}
+        accessibilityRole="button"
+        accessibilityLabel={t("視聴履歴へ戻る")}
+      >
+        <Text className="text-white font-semibold">{t("視聴履歴へ戻る")}</Text>
+      </TouchableOpacity>
+    </SafeAreaView>
+  );
+}
+
+function EpisodeJobResult({ result }: { result: DoneResult }) {
+  const { t } = useTranslation();
+  if (result.episodeJobCreated === true) {
+    return (
+      <View className="mt-4 self-stretch">
+        <DanimeEpisodeJobStatus />
+      </View>
+    );
+  }
+  if (result.episodeJobCreated === false) {
+    return (
+      <Text className="text-xs text-amber-700 dark:text-amber-300 mt-3 text-center">
+        {t(
+          "実行中の話数記録ジョブがあるため、今回の話数は登録されませんでした。完了後にもう一度お試しください。",
+        )}
+      </Text>
+    );
+  }
+  if (result.episodeJobSkipped) {
+    return (
+      <Text className="text-xs text-muted mt-3 text-center">
+        {t(
+          "話数の記録はアプリ版では利用できません。Web 版で取り込みを実行すると記録できます。",
+        )}
+      </Text>
+    );
+  }
+  return null;
+}
+
+// ---- マッチング中 ----
+function MatchingView({
+  workCount,
+  elapsedSec,
+}: {
+  workCount: number;
+  elapsedSec: number;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  return (
+    <SafeAreaView className="flex-1 bg-white dark:bg-slate-900 items-center justify-center px-8">
+      <ActivityIndicator size="large" color={colors.primaryText} />
+      <Text className="text-sm text-muted mt-4">
+        {t("Annict の作品と照合しています…")}
+      </Text>
+      <Text className="text-[11px] text-muted mt-2">
+        {t("{{count}} 件 / {{seconds}} 秒経過", {
+          count: workCount,
+          seconds: elapsedSec,
+        })}
+      </Text>
+    </SafeAreaView>
+  );
+}
+
+// ---- 照合失敗 ----
+// エラー文言は code ごとのユーザー向け案内に変換する（API のエラー JSON を
+// そのまま出さない。詳細は useDanimeMatch がコンソールに残す）。
+// BackButton は他の画面と同じく左上のヘッダー位置（issue #219）。
+function MatchErrorView({
+  error,
+  onRetry,
+}: {
+  error: unknown;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <SafeAreaView
+      className="flex-1 bg-white dark:bg-slate-900"
+      edges={["top", "bottom"]}
+    >
+      <BackButton
+        className="ml-2 self-start"
+        onPress={() => router.back()}
+        accessibilityLabel={t("戻る")}
+      />
+      <View className="flex-1 items-center justify-center px-8">
+        <Text className="text-sm text-danger text-center">
+          {t(danimeMatchErrorMessage(error) as TranslationKey)}
+        </Text>
+        <TouchableOpacity
+          className="mt-4 bg-indigo-600 rounded-xl px-8 py-3"
+          onPress={onRetry}
+          accessibilityRole="button"
+          accessibilityLabel={t("再試行")}
+        >
+          <Text className="text-white font-semibold">{t("再試行")}</Text>
         </TouchableOpacity>
       </View>
     </SafeAreaView>
+  );
+}
+
+// ---- レビュー一覧 ----
+function ReviewHeader({
+  checkedCount,
+  total,
+  episodeWorks,
+  timingSummary,
+}: {
+  checkedCount: number;
+  total: number;
+  episodeWorks: DanimeEpisodeJobWorkInput[];
+  timingSummary: string;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const episodeCount = countWatchedEpisodes(episodeWorks);
+  return (
+    <View className="px-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+      <BackButton
+        className="-ml-2 self-start"
+        onPress={() => router.back()}
+        accessibilityLabel={t("戻る")}
+      />
+      <Text className="text-xl font-bold text-foreground">
+        {t("インポート内容の確認")}
+      </Text>
+      <Text className="text-xs text-muted mt-1">
+        {t("{{total}} 件中 {{selected}} 件を登録します", {
+          selected: checkedCount,
+          total,
+        })}
+      </Text>
+      {episodeCount > 0 && (
+        <Text className="text-xs text-muted mt-1">
+          {episodeJobSupported
+            ? t(
+                "視聴済み {{episodes}} 話のうち、対応付けできた話を Annict に記録します",
+                {
+                  episodes: episodeCount,
+                },
+              )
+            : t(
+                "視聴済み {{episodes}} 話の記録はアプリ版では利用できません（Web 版の取り込みで記録できます）",
+                {
+                  episodes: episodeCount,
+                },
+              )}
+        </Text>
+      )}
+      {timingSummary !== "" && (
+        <Text className="text-[10px] text-muted mt-0.5">{timingSummary}</Text>
+      )}
+    </View>
+  );
+}
+
+function countWatchedEpisodes(works: DanimeEpisodeJobWorkInput[]): number {
+  return works.reduce(
+    (count, work) => count + work.episodes.filter((e) => e.watched).length,
+    0,
+  );
+}
+
+function RegisterFooter({
+  checkedCount,
+  hasEpisodes,
+  registration,
+  onRegister,
+}: {
+  checkedCount: number;
+  hasEpisodes: boolean;
+  registration: ReturnType<typeof useImportRegistration>;
+  onRegister: () => void;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const { progress, busy, bulkError } = registration;
+  const registerElapsedSec = useElapsedSeconds(progress !== null);
+  const enabled = (checkedCount > 0 || hasEpisodes) && !busy;
+  return (
+    <View className="px-4 py-3 border-t border-slate-100 dark:border-slate-800">
+      {progress !== null && (
+        <Text className="text-xs text-muted text-center mb-2">
+          {t("登録中… {{done}} / {{total}}（{{seconds}} 秒経過）", {
+            done: progress.done,
+            total: progress.total,
+            seconds: registerElapsedSec,
+          })}
+        </Text>
+      )}
+      {bulkError && (
+        <Text className="text-xs text-danger text-center mb-2">
+          {t(bulkError.message, { defaultValue: bulkError.message })}
+        </Text>
+      )}
+      <TouchableOpacity
+        className={`rounded-xl py-3 items-center ${
+          enabled ? "bg-indigo-600" : "bg-slate-300 dark:bg-slate-700"
+        }`}
+        onPress={onRegister}
+        disabled={!enabled}
+        accessibilityRole="button"
+        accessibilityLabel={t("Annict に登録")}
+        testID="danime-register-button"
+      >
+        {busy ? (
+          <ActivityIndicator size="small" color={colors.onPrimary} />
+        ) : (
+          <Text
+            className={`font-semibold ${enabled ? "text-white" : "text-foreground"}`}
+          >
+            {hasEpisodes
+              ? t("Annict に登録")
+              : t("{{count}} 件を Annict に登録", { count: checkedCount })}
+          </Text>
+        )}
+      </TouchableOpacity>
+    </View>
   );
 }
 
