@@ -37,9 +37,9 @@ jest.mock("@/lib/api", () => ({
   clerkSessionToken: async () => "clerk_jwt",
 }));
 
-const { apiClient } = jest.requireMock("@/lib/api") as {
+const { apiClient } = jest.requireMock<{
   apiClient: { me: { annict: { exchange: { $post: jest.Mock } } } };
-};
+}>("@/lib/api");
 
 const funnelCalls = () =>
   jest

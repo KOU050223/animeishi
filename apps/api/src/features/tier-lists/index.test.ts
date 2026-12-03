@@ -180,7 +180,7 @@ describe("tier 表 API", () => {
       const res = await createSeasonList(app);
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as TierListBody;
+      const body = await res.json<TierListBody>();
       expect(body.kind).toBe("season");
       expect(body.season).toBe(SEASON);
       expect(body.title).toBe("2026年春アニメ Tier");
@@ -197,7 +197,7 @@ describe("tier 表 API", () => {
     it("POST: 同じシーズンへの再保存は upsert になり、古い配置は残らない", async () => {
       const app = buildApp();
       const first = await createSeasonList(app);
-      const firstBody = (await first.json()) as TierListBody;
+      const firstBody = await first.json<TierListBody>();
 
       const res = await app.request(
         "/me/tier-lists",
@@ -212,7 +212,7 @@ describe("tier 表 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as TierListBody;
+      const body = await res.json<TierListBody>();
       // スコープキーでの upsert なので id は変わらない
       expect(body.id).toBe(firstBody.id);
       expect(body.title).toBe("更新後のタイトル");
@@ -232,7 +232,7 @@ describe("tier 表 API", () => {
       );
 
       expect(res.status).toBe(400);
-      const body = (await res.json()) as { annictWorkIds: number[] };
+      const body = await res.json<{ annictWorkIds: number[] }>();
       expect(body.annictWorkIds).toEqual([999999]);
     });
 
@@ -294,7 +294,7 @@ describe("tier 表 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as TierListBody;
+      const body = await res.json<TierListBody>();
       expect(body.kind).toBe("character");
       expect(body.annictWorkId).toBe(WORK_A);
       expect(body.items[0]?.kind).toBe("character");
@@ -316,7 +316,7 @@ describe("tier 表 API", () => {
       );
 
       expect(res.status).toBe(400);
-      const body = (await res.json()) as { annictCharacterIds: number[] };
+      const body = await res.json<{ annictCharacterIds: number[] }>();
       expect(body.annictCharacterIds).toEqual([CHAR_B]);
     });
 
@@ -358,8 +358,8 @@ describe("tier 表 API", () => {
 
       expect(first.status).toBe(200);
       expect(second.status).toBe(200);
-      const firstBody = (await first.json()) as TierListBody;
-      const secondBody = (await second.json()) as TierListBody;
+      const firstBody = await first.json<TierListBody>();
+      const secondBody = await second.json<TierListBody>();
       expect(firstBody.id).not.toBe(secondBody.id);
       expect(firstBody.kind).toBe("custom");
     });
@@ -380,7 +380,7 @@ describe("tier 表 API", () => {
 
       const all = await app.request("/me/tier-lists", {}, TEST_BINDINGS);
       expect(all.status).toBe(200);
-      const allBody = (await all.json()) as TierListBody[];
+      const allBody = await all.json<TierListBody[]>();
       expect(allBody).toHaveLength(2);
 
       const customOnly = await app.request(
@@ -388,7 +388,7 @@ describe("tier 表 API", () => {
         {},
         TEST_BINDINGS,
       );
-      const customBody = (await customOnly.json()) as TierListBody[];
+      const customBody = await customOnly.json<TierListBody[]>();
       expect(customBody).toHaveLength(1);
       expect(customBody[0]?.kind).toBe("custom");
 
@@ -397,16 +397,14 @@ describe("tier 表 API", () => {
         {},
         TEST_BINDINGS,
       );
-      const seasonLists = (await bySeason.json()) as TierListBody[];
+      const seasonLists = await bySeason.json<TierListBody[]>();
       expect(seasonLists).toHaveLength(1);
       expect(seasonLists[0]?.season).toBe(SEASON);
     });
 
     it("GET /:id: 保存済みの表を配置ごと取得できる。未作成は 404", async () => {
       const app = buildApp();
-      const created = (await (
-        await createSeasonList(app)
-      ).json()) as TierListBody;
+      const created = await (await createSeasonList(app)).json<TierListBody>();
 
       const res = await app.request(
         `/me/tier-lists/${created.id}`,
@@ -414,7 +412,7 @@ describe("tier 表 API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as TierListBody;
+      const body = await res.json<TierListBody>();
       expect(body.items).toHaveLength(2);
 
       const missing = await app.request(
@@ -427,9 +425,7 @@ describe("tier 表 API", () => {
 
     it("PUT /:id: 表を丸ごと置き換える。他ユーザーの表は 404", async () => {
       const app = buildApp();
-      const created = (await (
-        await createSeasonList(app)
-      ).json()) as TierListBody;
+      const created = await (await createSeasonList(app)).json<TierListBody>();
 
       const res = await app.request(
         `/me/tier-lists/${created.id}`,
@@ -441,7 +437,7 @@ describe("tier 表 API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as TierListBody;
+      const body = await res.json<TierListBody>();
       expect(body.title).toBe("置き換え後");
       expect(body.items).toHaveLength(1);
       expect(body.items[0]?.annictWorkId).toBe(WORK_B);
@@ -459,9 +455,7 @@ describe("tier 表 API", () => {
 
     it("DELETE /:id: 削除すると取得できなくなり、その表へのいいね行も消える", async () => {
       const app = buildApp();
-      const created = (await (
-        await createSeasonList(app)
-      ).json()) as TierListBody;
+      const created = await (await createSeasonList(app)).json<TierListBody>();
       await db.insert(tierListLikes).values({
         userId: OTHER_USER_ID,
         tierListId: created.id,
@@ -493,7 +487,7 @@ describe("tier 表 API", () => {
         userId: OTHER_USER_ID,
       } as ReturnType<typeof getAuth>);
       const res = await app.request("/me/tier-lists", {}, TEST_BINDINGS);
-      const body = (await res.json()) as TierListBody[];
+      const body = await res.json<TierListBody[]>();
       expect(body).toHaveLength(0);
     });
 
@@ -501,7 +495,7 @@ describe("tier 表 API", () => {
       it("POST: 省略時は非公開・説明なしで作成される", async () => {
         const app = buildApp();
         const res = await createSeasonList(app);
-        const body = (await res.json()) as TierListBody;
+        const body = await res.json<TierListBody>();
         expect(body.isPublic).toBe(false);
         expect(body.description).toBeNull();
       });
@@ -519,14 +513,14 @@ describe("tier 表 API", () => {
           ),
           TEST_BINDINGS,
         );
-        const body = (await res.json()) as TierListBody;
+        const body = await res.json<TierListBody>();
         expect(body.description).toBe("今期の評価です");
         expect(body.isPublic).toBe(true);
       });
 
       it("PUT: 更新で省略した項目は既存値を維持し、空文字の説明文は消去される", async () => {
         const app = buildApp();
-        const created = (await (
+        const created = await (
           await app.request(
             "/me/tier-lists",
             jsonBody(
@@ -535,7 +529,7 @@ describe("tier 表 API", () => {
             ),
             TEST_BINDINGS,
           )
-        ).json()) as TierListBody;
+        ).json<TierListBody>();
 
         const res = await app.request(
           `/me/tier-lists/${created.id}`,
@@ -547,7 +541,7 @@ describe("tier 表 API", () => {
           }),
           TEST_BINDINGS,
         );
-        const body = (await res.json()) as TierListBody;
+        const body = await res.json<TierListBody>();
         expect(body.description).toBeNull();
         // isPublic を送らなかったので既存値（true）が維持される
         expect(body.isPublic).toBe(true);
@@ -557,9 +551,9 @@ describe("tier 表 API", () => {
     describe("共有", () => {
       it("POST /:id/share: 共有トークンを発行し、再発行は同じ値を返す", async () => {
         const app = buildApp();
-        const created = (await (
+        const created = await (
           await createSeasonList(app)
-        ).json()) as TierListBody;
+        ).json<TierListBody>();
 
         const res = await app.request(
           `/me/tier-lists/${created.id}/share`,
@@ -567,7 +561,7 @@ describe("tier 表 API", () => {
           TEST_BINDINGS,
         );
         expect(res.status).toBe(200);
-        const { shareToken } = (await res.json()) as { shareToken: string };
+        const { shareToken } = await res.json<{ shareToken: string }>();
         expect(typeof shareToken).toBe("string");
 
         const again = await app.request(
@@ -575,15 +569,15 @@ describe("tier 表 API", () => {
           { method: "POST" },
           TEST_BINDINGS,
         );
-        const againBody = (await again.json()) as { shareToken: string };
+        const againBody = await again.json<{ shareToken: string }>();
         expect(againBody.shareToken).toBe(shareToken);
       });
 
       it("DELETE /:id/share: 共有をやめられる", async () => {
         const app = buildApp();
-        const created = (await (
+        const created = await (
           await createSeasonList(app)
-        ).json()) as TierListBody;
+        ).json<TierListBody>();
         await app.request(
           `/me/tier-lists/${created.id}/share`,
           { method: "POST" },
@@ -619,9 +613,9 @@ describe("tier 表 API", () => {
 
       it("POST /:id/share: 共有発行時に活動（tier_list_shared）を記録し、再発行では記録しない", async () => {
         const app = buildApp();
-        const created = (await (
+        const created = await (
           await createSeasonList(app)
-        ).json()) as TierListBody;
+        ).json<TierListBody>();
 
         await app.request(
           `/me/tier-lists/${created.id}/share`,

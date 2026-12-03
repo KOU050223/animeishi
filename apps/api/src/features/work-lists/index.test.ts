@@ -138,12 +138,12 @@ describe("作品リスト API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         id: number;
         title: string;
         description: string | null;
         items: { annictWorkId: number; position: number; title: string }[];
-      };
+      }>();
       expect(body.id).toBeGreaterThan(0);
       expect(body.title).toBe("必修アニメリスト");
       expect(body.description).toBe("まずこれを見てほしい");
@@ -170,7 +170,7 @@ describe("作品リスト API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { description: string | null };
+      const body = await res.json<{ description: string | null }>();
       expect(body.description).toBeNull();
     });
 
@@ -181,8 +181,8 @@ describe("作品リスト API", () => {
       expect(res1.status).toBe(200);
       expect(res2.status).toBe(200);
 
-      const { id: id1 } = (await res1.json()) as { id: number };
-      const { id: id2 } = (await res2.json()) as { id: number };
+      const { id: id1 } = await res1.json<{ id: number }>();
+      const { id: id2 } = await res2.json<{ id: number }>();
       expect(id2).not.toBe(id1);
 
       const listRes = await app.request(
@@ -200,7 +200,7 @@ describe("作品リスト API", () => {
       });
 
       expect(res.status).toBe(400);
-      const body = (await res.json()) as { annictWorkIds: number[] };
+      const body = await res.json<{ annictWorkIds: number[] }>();
       expect(body.annictWorkIds).toEqual([999999]);
     });
 
@@ -223,7 +223,7 @@ describe("作品リスト API", () => {
     it("GET /:id: 保存済みのリストを内容ごと取得できる", async () => {
       const app = buildApp();
       const created = await createList(app);
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
 
       const res = await app.request(
         `/me/work-lists/${id}`,
@@ -232,9 +232,9 @@ describe("作品リスト API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         items: { annictWorkId: number; title: string }[];
-      };
+      }>();
       expect(body.items).toEqual([
         expect.objectContaining({ annictWorkId: WORK_A, title: "アニメA" }),
       ]);
@@ -243,7 +243,7 @@ describe("作品リスト API", () => {
     it("GET /:id: 未作成・他人のリストは 404 を返す", async () => {
       const app = buildApp();
       const created = await createList(app);
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
 
       const missing = await app.request(
         "/me/work-lists/999999",
@@ -278,10 +278,12 @@ describe("作品リスト API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
-        title: string;
-        itemCount: number;
-      }[];
+      const body = await res.json<
+        {
+          title: string;
+          itemCount: number;
+        }[]
+      >();
       const byTitle = Object.fromEntries(
         body.map((row) => [row.title, row.itemCount]),
       );
@@ -307,10 +309,12 @@ describe("作品リスト API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
-        title: string;
-        containsWork: boolean;
-      }[];
+      const body = await res.json<
+        {
+          title: string;
+          containsWork: boolean;
+        }[]
+      >();
       const byTitle = Object.fromEntries(
         body.map((row) => [row.title, row.containsWork]),
       );
@@ -328,7 +332,7 @@ describe("作品リスト API", () => {
         TEST_BINDINGS,
       );
 
-      const body = (await res.json()) as { containsWork: boolean }[];
+      const body = await res.json<{ containsWork: boolean }[]>();
       expect(body[0]?.containsWork).toBe(false);
     });
 
@@ -337,7 +341,7 @@ describe("作品リスト API", () => {
       const created = await createList(app, {
         items: [{ annictWorkId: WORK_A }],
       });
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
 
       const res = await app.request(
         `/me/work-lists/${id}/items`,
@@ -346,9 +350,9 @@ describe("作品リスト API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         items: { annictWorkId: number; position: number }[];
-      };
+      }>();
       expect(body.items).toEqual([
         expect.objectContaining({ annictWorkId: WORK_A, position: 0 }),
         expect.objectContaining({ annictWorkId: WORK_B, position: 1 }),
@@ -360,7 +364,7 @@ describe("作品リスト API", () => {
       const created = await createList(app, {
         items: [{ annictWorkId: WORK_A }],
       });
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
 
       const res = await app.request(
         `/me/work-lists/${id}/items`,
@@ -369,14 +373,14 @@ describe("作品リスト API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { items: unknown[] };
+      const body = await res.json<{ items: unknown[] }>();
       expect(body.items).toHaveLength(1);
     });
 
     it("POST /:id/items: annict_works に無い作品は 400、他人のリストは 404", async () => {
       const app = buildApp();
       const created = await createList(app);
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
 
       const unknown = await app.request(
         `/me/work-lists/${id}/items`,
@@ -402,7 +406,7 @@ describe("作品リスト API", () => {
         title: "初回",
         items: [{ annictWorkId: WORK_A }, { annictWorkId: WORK_B }],
       });
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
 
       const res = await app.request(
         `/me/work-lists/${id}`,
@@ -415,11 +419,11 @@ describe("作品リスト API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         title: string;
         description: string | null;
         items: { annictWorkId: number; position: number }[];
-      };
+      }>();
       expect(body.title).toBe("2回目");
       expect(body.description).toBe("説明を足した");
       expect(body.items).toEqual([
@@ -430,7 +434,7 @@ describe("作品リスト API", () => {
     it("PUT /:id: 未作成・他人のリストは 404 を返す", async () => {
       const app = buildApp();
       const created = await createList(app);
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
       const body = () => jsonBody("PUT", { title: "更新", items: [] });
 
       const missing = await app.request(
@@ -454,7 +458,7 @@ describe("作品リスト API", () => {
     it("DELETE /:id: 削除すると取得できなくなる", async () => {
       const app = buildApp();
       const created = await createList(app);
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
 
       const delRes = await app.request(
         `/me/work-lists/${id}`,
@@ -482,7 +486,7 @@ describe("作品リスト API", () => {
     it("POST /:id/share: トークンを発行し、再発行は同じトークンを返す", async () => {
       const app = buildApp();
       const created = await createList(app);
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
 
       const res1 = await app.request(
         `/me/work-lists/${id}/share`,
@@ -490,9 +494,9 @@ describe("作品リスト API", () => {
         TEST_BINDINGS,
       );
       expect(res1.status).toBe(200);
-      const { shareToken: token1 } = (await res1.json()) as {
+      const { shareToken: token1 } = await res1.json<{
         shareToken: string;
-      };
+      }>();
       expect(token1).toBeTruthy();
 
       const res2 = await app.request(
@@ -500,16 +504,16 @@ describe("作品リスト API", () => {
         { method: "POST" },
         TEST_BINDINGS,
       );
-      const { shareToken: token2 } = (await res2.json()) as {
+      const { shareToken: token2 } = await res2.json<{
         shareToken: string;
-      };
+      }>();
       expect(token2).toBe(token1);
     });
 
     it("POST /:id/share: 他人のリストは 404 を返す", async () => {
       const app = buildApp();
       const created = await createList(app);
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
 
       vi.mocked(getAuth).mockReturnValue({
         userId: OTHER_USER_ID,
@@ -525,16 +529,16 @@ describe("作品リスト API", () => {
     it("DELETE /:id/share: 解除すると再発行で別トークンになる", async () => {
       const app = buildApp();
       const created = await createList(app);
-      const { id } = (await created.json()) as { id: number };
+      const { id } = await created.json<{ id: number }>();
 
       const shareRes = await app.request(
         `/me/work-lists/${id}/share`,
         { method: "POST" },
         TEST_BINDINGS,
       );
-      const { shareToken: token1 } = (await shareRes.json()) as {
+      const { shareToken: token1 } = await shareRes.json<{
         shareToken: string;
-      };
+      }>();
 
       const delRes = await app.request(
         `/me/work-lists/${id}/share`,
@@ -548,9 +552,9 @@ describe("作品リスト API", () => {
         { method: "POST" },
         TEST_BINDINGS,
       );
-      const { shareToken: token2 } = (await reshare.json()) as {
+      const { shareToken: token2 } = await reshare.json<{
         shareToken: string;
-      };
+      }>();
       expect(token2).not.toBe(token1);
     });
   });

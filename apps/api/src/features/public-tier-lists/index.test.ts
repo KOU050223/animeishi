@@ -245,7 +245,7 @@ describe("公開 Tier 表 API", () => {
 
       const res = await getPublic(app);
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { items: PublicListItem[] };
+      const body = await res.json<{ items: PublicListItem[] }>();
       expect(body.items.map((i) => i.kind).toSorted()).toEqual([
         "character",
         "custom",
@@ -280,7 +280,7 @@ describe("公開 Tier 表 API", () => {
       });
 
       const res = await getPublic(app);
-      const body = (await res.json()) as { items: PublicListItem[] };
+      const body = await res.json<{ items: PublicListItem[] }>();
       const season = body.items.find((i) => i.kind === "season");
       expect(season?.thumbnails).toEqual([
         expect.objectContaining({
@@ -325,7 +325,7 @@ describe("公開 Tier 表 API", () => {
       });
 
       const res = await getPublic(app);
-      const body = (await res.json()) as { items: PublicListItem[] };
+      const body = await res.json<{ items: PublicListItem[] }>();
       expect(body.items.map((i) => i.title)).toEqual(["3人目の公開表"]);
     });
 
@@ -345,7 +345,7 @@ describe("公開 Tier 表 API", () => {
         .where(eq(users.id, OTHER_USER_ID));
 
       const res = await getPublic(app);
-      const body = (await res.json()) as { items: PublicListItem[] };
+      const body = await res.json<{ items: PublicListItem[] }>();
       expect(body.items.map((i) => i.title)).toEqual(["通常ユーザーの表"]);
 
       // 除外は一覧への露出だけ（unlisted 扱い）。デモアカウントの
@@ -381,7 +381,7 @@ describe("公開 Tier 表 API", () => {
       });
 
       const res = await getPublic(app);
-      const body = (await res.json()) as { items: PublicListItem[] };
+      const body = await res.json<{ items: PublicListItem[] }>();
       expect(body.items).toHaveLength(0);
     });
 
@@ -408,10 +408,10 @@ describe("公開 Tier 表 API", () => {
       });
 
       const page1 = await getPublic(app, "?sort=likes&limit=2");
-      const body1 = (await page1.json()) as {
+      const body1 = await page1.json<{
         items: PublicListItem[];
         nextCursor: string | null;
-      };
+      }>();
       // season(1 いいね) → custom → character（0 同率は id 降順）
       expect(body1.items.map((i) => [i.kind, i.id] as const)).toEqual([
         ["season", seasonId],
@@ -424,10 +424,10 @@ describe("公開 Tier 表 API", () => {
         app,
         `?sort=likes&limit=2&cursor=${body1.nextCursor}`,
       );
-      const body2 = (await page2.json()) as {
+      const body2 = await page2.json<{
         items: PublicListItem[];
         nextCursor: string | null;
-      };
+      }>();
       expect(body2.items.map((i) => [i.kind, i.id] as const)).toEqual([
         ["character", characterId],
       ]);
@@ -456,10 +456,10 @@ describe("公開 Tier 表 API", () => {
       });
 
       const page1 = await getPublic(app, "?sort=new&limit=2");
-      const body1 = (await page1.json()) as {
+      const body1 = await page1.json<{
         items: PublicListItem[];
         nextCursor: string | null;
-      };
+      }>();
       expect(body1.items.map((i) => [i.kind, i.id] as const)).toEqual([
         ["character", characterId],
         ["season", seasonId],
@@ -469,10 +469,10 @@ describe("公開 Tier 表 API", () => {
         app,
         `?sort=new&limit=2&cursor=${body1.nextCursor}`,
       );
-      const body2 = (await page2.json()) as {
+      const body2 = await page2.json<{
         items: PublicListItem[];
         nextCursor: string | null;
-      };
+      }>();
       expect(body2.items.map((i) => [i.kind, i.id] as const)).toEqual([
         ["custom", customId],
       ]);
@@ -515,7 +515,7 @@ describe("公開 Tier 表 API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         kind: string;
         title: string;
         season: string;
@@ -529,7 +529,7 @@ describe("公開 Tier 表 API", () => {
           title: string;
           hostedImageUrl: string;
         }[];
-      };
+      }>();
       expect(body.kind).toBe("season");
       expect(body.title).toBe("詳細を見たい表");
       expect(body.season).toBe("2026-spring");
@@ -558,7 +558,7 @@ describe("公開 Tier 表 API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         kind: string;
         workTitle: string;
         items: {
@@ -567,7 +567,7 @@ describe("公開 Tier 表 API", () => {
           name: string;
           imageUrl: string | null;
         }[];
-      };
+      }>();
       expect(body.kind).toBe("character");
       expect(body.workTitle).toBe("アニメA");
       expect(body.items[0]?.kind).toBe("character");
@@ -895,7 +895,7 @@ describe("公開 Tier 表 API", () => {
         TEST_BINDINGS,
       );
       expect(second.status).toBe(429);
-      const body = (await second.json()) as { code: string };
+      const body = await second.json<{ code: string }>();
       expect(body.code).toBe("duplicate_target");
 
       // ユーザー通報・別リスト通報は重複扱いにならない

@@ -341,7 +341,7 @@ async function fetchKitsuAnimeCategories(
 
   let json: KitsuAnimeCategoriesResponse;
   try {
-    json = (await res.json()) as KitsuAnimeCategoriesResponse;
+    json = await res.json<KitsuAnimeCategoriesResponse>();
   } catch {
     return { hits: [], complete: false };
   }
@@ -477,7 +477,7 @@ async function fetchMalGenres(
     });
     if (res.status === 404) return { names: [], failed: false };
     if (!res.ok) return { names: [], failed: true };
-    json = (await res.json()) as MalAnimeGenresResponse;
+    json = await res.json<MalAnimeGenresResponse>();
   } catch {
     return { names: [], failed: true };
   } finally {

@@ -382,7 +382,7 @@ async function fetchMalPicture(
     });
     if (res.status === 404) return { url: null, failed: false };
     if (!res.ok) return { url: null, failed: true };
-    json = (await res.json()) as MalAnimeResponse;
+    json = await res.json<MalAnimeResponse>();
   } catch {
     return { url: null, failed: true };
   } finally {
@@ -454,7 +454,7 @@ async function fetchKitsuAnimePosters(
 
   let json: KitsuAnimeListResponse;
   try {
-    json = (await res.json()) as KitsuAnimeListResponse;
+    json = await res.json<KitsuAnimeListResponse>();
   } catch {
     return { hits: [], complete: false };
   }
@@ -596,7 +596,7 @@ async function fetchKitsuMappingEntries(
 
     let json: KitsuMappingsResponse;
     try {
-      json = (await res.json()) as KitsuMappingsResponse;
+      json = await res.json<KitsuMappingsResponse>();
     } catch {
       return { entries: out, complete: false };
     }

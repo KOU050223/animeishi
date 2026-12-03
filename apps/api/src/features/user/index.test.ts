@@ -169,13 +169,13 @@ describe("GET /user/:uid", () => {
       TEST_BINDINGS,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       id: string;
       username: string;
       bio: string;
       favoriteQuote: string;
       genres: string[];
-    };
+    }>();
     expect(body.id).toBe("user_public001");
     expect(body.username).toBe("公開ユーザー");
     expect(body.bio).toBe("自己紹介です");
@@ -294,7 +294,7 @@ describe("GET /user/:uid", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         watchSummary: {
           watchedCount: number;
           watchingCount: number;
@@ -303,7 +303,7 @@ describe("GET /user/:uid", () => {
           favoriteTitles: string[];
           syncedAt: string | null;
         };
-      };
+      }>();
       expect(body.watchSummary.watchedCount).toBe(2);
       expect(body.watchSummary.watchingCount).toBe(1);
       expect(body.watchSummary.wannaWatchCount).toBe(0);
@@ -426,7 +426,7 @@ describe("GET /user/:uid", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         nowWatching: {
           annictWorkId: number;
           annictEpisodeId: number;
@@ -437,7 +437,7 @@ describe("GET /user/:uid", () => {
           hostedImageUrl: string | null;
           recordedAt: string;
         } | null;
-      };
+      }>();
       expect(body.nowWatching).not.toBeNull();
       expect(body.nowWatching?.annictWorkId).toBe(3002);
       expect(body.nowWatching?.annictEpisodeId).toBe(502);
@@ -471,7 +471,7 @@ describe("GET /user/:uid", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { nowWatching: unknown };
+      const body = await res.json<{ nowWatching: unknown }>();
       expect(body.nowWatching).toBeNull();
     });
 
@@ -485,7 +485,7 @@ describe("GET /user/:uid", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { nowWatching: unknown };
+      const body = await res.json<{ nowWatching: unknown }>();
       expect(body.nowWatching).toBeNull();
     });
   });
@@ -639,7 +639,7 @@ describe("GET /user/:uid", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { meishiSnapshotUrl: string | null };
+      const body = await res.json<{ meishiSnapshotUrl: string | null }>();
       expect(body.meishiSnapshotUrl).toContain(
         `/me/meishi-assets/${snapshotKey(uid)}`,
       );

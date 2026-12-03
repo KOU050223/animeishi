@@ -190,10 +190,10 @@ describe("dアニメ話記録ジョブ API", () => {
       bindings,
     );
     expect(res.status).toBe(201);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       created: boolean;
       job: { id: string; status: string; total: number };
-    };
+    }>();
     expect(body.created).toBe(true);
     expect(body.job.status).toBe("matching");
     // Workflow には平文トークンを載せず、識別子だけを渡す。
@@ -220,7 +220,7 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const firstJob = (await first.json()) as { job: { id: string } };
+    const firstJob = await first.json<{ job: { id: string } }>();
 
     const second = await app.request(
       "/me/import/danime/episode-jobs",
@@ -232,10 +232,10 @@ describe("dアニメ話記録ジョブ API", () => {
       bindings,
     );
     expect(second.status).toBe(200);
-    const body = (await second.json()) as {
+    const body = await second.json<{
       created: boolean;
       job: { id: string };
-    };
+    }>();
     expect(body.created).toBe(false);
     expect(body.job.id).toBe(firstJob.job.id);
     expect(wf.created).toHaveLength(1);
@@ -283,9 +283,9 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings,
     );
-    const body = (await res.json()) as {
+    const body = await res.json<{
       job: { status: string; total: number; done: number };
-    };
+    }>();
     expect(body.job.status).toBe("matching");
     expect(body.job).toMatchObject({ total: 0, done: 0, failed: 0 });
   });
@@ -308,7 +308,7 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const { job } = (await created.json()) as { job: { id: string } };
+    const { job } = await created.json<{ job: { id: string } }>();
     // 引き継ぎ後の状態を再現（書き込み中・pending 残り）。
     // workflowInstanceId 未設定の旧ジョブは初回インスタンス（job.id）しか
     // 見えないため、complete でも引き継ぎ中かもしれず緩く扱う。
@@ -330,7 +330,7 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings,
     );
-    const body = (await res.json()) as { job: { status: string } };
+    const body = await res.json<{ job: { status: string } }>();
     expect(body.job.status).toBe("writing");
   });
 
@@ -351,7 +351,7 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const { job } = (await created.json()) as { job: { id: string } };
+    const { job } = await created.json<{ job: { id: string } }>();
     await db
       .update(danimeEpisodeImportJobs)
       .set({ workflowInstanceId: null })
@@ -362,7 +362,7 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings,
     );
-    const body = (await res.json()) as { job: { status: string } };
+    const body = await res.json<{ job: { status: string } }>();
     expect(body.job.status).toBe("matching");
   });
 
@@ -380,7 +380,7 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const { job } = (await created.json()) as { job: { id: string } };
+    const { job } = await created.json<{ job: { id: string } }>();
     await db
       .update(danimeEpisodeImportJobs)
       .set({ status: "writing" })
@@ -391,7 +391,7 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings,
     );
-    const body = (await res.json()) as { job: { status: string } };
+    const body = await res.json<{ job: { status: string } }>();
     expect(body.job.status).toBe("completed");
   });
 
@@ -415,9 +415,9 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings,
     );
-    const body = (await res.json()) as {
+    const body = await res.json<{
       job: { status: string; error: string | null };
-    };
+    }>();
     expect(body.job.status).toBe("failed");
     expect(body.job.error).toBe("boom");
   });
@@ -439,7 +439,7 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const { job } = (await created.json()) as { job: { id: string } };
+    const { job } = await created.json<{ job: { id: string } }>();
     const handoffId = `${job.id}-h1`;
     await db
       .update(danimeEpisodeImportJobs)
@@ -458,9 +458,9 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings,
     );
-    const body = (await res.json()) as {
+    const body = await res.json<{
       job: { status: string; error: string | null };
-    };
+    }>();
     expect(body.job.status).toBe("failed");
     expect(body.job.error).toBe("boom");
     // 初回インスタンスではなく記録された引き継ぎ先を見ている
@@ -490,7 +490,7 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings,
     );
-    const body = (await res.json()) as { job: { status: string } };
+    const body = await res.json<{ job: { status: string } }>();
     expect(body.job.status).toBe("failed");
   });
 
@@ -510,7 +510,7 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const { job } = (await created.json()) as { job: { id: string } };
+    const { job } = await created.json<{ job: { id: string } }>();
     const goneId = `${job.id}-h1`;
     const wf = workflowStub({ missing: [goneId] });
     const app2 = applyApiErrorHandling(new Hono<TestEnv>());
@@ -527,7 +527,7 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings2,
     );
-    const freshBody = (await fresh.json()) as { job: { status: string } };
+    const freshBody = await fresh.json<{ job: { status: string } }>();
     expect(freshBody.job.status).toBe("matching");
 
     // 記録が古いままインスタンスが存在しないジョブは failed
@@ -540,7 +540,7 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings2,
     );
-    const body = (await res.json()) as { job: { status: string } };
+    const body = await res.json<{ job: { status: string } }>();
     expect(body.job.status).toBe("failed");
   });
 
@@ -563,7 +563,7 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const { job } = (await created.json()) as { job: { id: string } };
+    const { job } = await created.json<{ job: { id: string } }>();
     // 旧ジョブ相当にする（追跡列なし・最終活動は 20 分前）
     await db
       .update(danimeEpisodeImportJobs)
@@ -578,9 +578,9 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings,
     );
-    const body = (await res.json()) as {
+    const body = await res.json<{
       job: { status: string; error: string | null };
-    };
+    }>();
     expect(body.job.status).toBe("failed");
     expect(body.job.error).toBe("boom");
   });
@@ -603,7 +603,7 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const { job } = (await created.json()) as { job: { id: string } };
+    const { job } = await created.json<{ job: { id: string } }>();
     await db
       .update(danimeEpisodeImportJobs)
       .set({
@@ -617,7 +617,7 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings,
     );
-    const body = (await res.json()) as { job: { status: string } };
+    const body = await res.json<{ job: { status: string } }>();
     expect(body.job.status).toBe("failed");
   });
 
@@ -639,7 +639,7 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const { job } = (await created.json()) as { job: { id: string } };
+    const { job } = await created.json<{ job: { id: string } }>();
     const nextId = `${job.id}-h1`;
     // 照合がインスタンス状態を取る直前に、引き継ぎ側が追跡先を
     // 次インスタンスへ書き換えた状態を再現する。
@@ -658,7 +658,7 @@ describe("dアニメ話記録ジョブ API", () => {
       {},
       bindings,
     );
-    const body = (await res.json()) as { job: { status: string } };
+    const body = await res.json<{ job: { status: string } }>();
     // 旧インスタンスの complete を見ても failed にならない
     expect(body.job.status).toBe("matching");
     const row = await db.query.danimeEpisodeImportJobs.findFirst({
@@ -684,7 +684,7 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const { job } = (await created.json()) as { job: { id: string } };
+    const { job } = await created.json<{ job: { id: string } }>();
     const recorded = async () =>
       (
         await db.query.danimeEpisodeImportJobs.findFirst({
@@ -728,9 +728,9 @@ describe("dアニメ話記録ジョブ API", () => {
       },
       bindings,
     );
-    const firstBody = (await first.json()) as {
+    const firstBody = await first.json<{
       job: { id: string; status: string };
-    };
+    }>();
     expect(firstBody.job.status).toBe("matching");
 
     const second = await app.request(
@@ -743,10 +743,10 @@ describe("dアニメ話記録ジョブ API", () => {
       bindings,
     );
     expect(second.status).toBe(201);
-    const secondBody = (await second.json()) as {
+    const secondBody = await second.json<{
       created: boolean;
       job: { id: string; status: string };
-    };
+    }>();
     // 止まっていたジョブは failed に倒され、新しいジョブが作られる
     expect(secondBody.created).toBe(true);
     expect(secondBody.job.id).not.toBe(firstBody.job.id);

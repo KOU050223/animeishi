@@ -407,7 +407,7 @@ function useRegisterIncoming({
       },
     );
     // addFriend・onInvalid は毎レンダー新しい参照になるため依存に入れない。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [receivedRaw, incoming, t]);
 
   const registration =

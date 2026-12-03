@@ -36,9 +36,8 @@ jest.mock("./OnboardingScaffold", () => ({
     children: React.ReactNode;
     footer: React.ReactNode;
   }) => {
-    const { createElement, Fragment } = jest.requireActual(
-      "react",
-    ) as typeof React;
+    const { createElement, Fragment } =
+      jest.requireActual<typeof React>("react");
     return createElement(Fragment, null, children, footer);
   },
 }));

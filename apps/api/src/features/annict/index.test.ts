@@ -138,7 +138,7 @@ describe("Annict ルート (Web 連携)", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as Record<string, unknown>;
+    const body = await res.json<Record<string, unknown>>();
     expect(body).toEqual({
       connected: true,
       scope: "read write",
@@ -176,7 +176,7 @@ describe("Annict ルート (Web 連携)", () => {
 
     const res = await app.request("/me/annict", {}, TEST_BINDINGS);
     expect(res.status).toBe(200);
-    const body = (await res.json()) as Record<string, unknown>;
+    const body = await res.json<Record<string, unknown>>();
     expect(body.connected).toBe(true);
     expect(body.annictUserId).toBe(42);
   });
@@ -202,7 +202,7 @@ describe("Annict ルート (Web 連携)", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as Record<string, unknown>;
+    const body = await res.json<Record<string, unknown>>();
     expect(body.accessToken).toBe("native_tok");
     // native では D1 に保存しない。
     const row = await db.query.annictTokens.findFirst({

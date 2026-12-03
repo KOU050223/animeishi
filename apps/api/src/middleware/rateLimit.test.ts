@@ -155,7 +155,7 @@ describe("ユーザー単位の流量制限（issue #715）", () => {
       );
       expect(res.status).toBe(429);
       expect(res.headers.get("Retry-After")).toBe("60");
-      const body = (await res.json()) as { error?: string; code?: string };
+      const body = await res.json<{ error?: string; code?: string }>();
       expect(body.code).toBe("rate_limited");
       expect(rateLimiter.limit).toHaveBeenCalledWith({ key: USER_A });
 

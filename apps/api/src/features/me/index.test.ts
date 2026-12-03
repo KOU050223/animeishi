@@ -120,7 +120,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
       );
 
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { error: string };
+      const body = await res.json<{ error: string }>();
       expect(body.error).toBe("Unauthorized");
     });
   });
@@ -151,7 +151,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { id: string; username: string };
+      const body = await res.json<{ id: string; username: string }>();
       expect(body.id).toBe(USER_ID);
       expect(body.username).toBe(USER_ID);
     });
@@ -177,7 +177,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { username: string; bio: string };
+      const body = await res.json<{ username: string; bio: string }>();
       expect(body.username).toBe("テストユーザー");
       expect(body.bio).toBe("自己紹介");
     });
@@ -202,14 +202,14 @@ describe("GET /me/profile & PUT /me/profile", () => {
       // 使用できない文字（issue #838: mobile は code から表示文言を引く）
       const res = await put("名前!");
       expect(res.status).toBe(400);
-      const body = (await res.json()) as { error: string; code: string };
+      const body = await res.json<{ error: string; code: string }>();
       expect(body.code).toBe("username_invalid_chars");
       expect(body.error).toBe("Username contains invalid characters");
 
       // 1 文字は too_short、予約語は username_reserved
       const codeOf = async (username: string) => {
         const r = await put(username);
-        const b = (await r.json()) as { code: string };
+        const b = await r.json<{ code: string }>();
         return b.code;
       };
       expect(await codeOf("a")).toBe("username_too_short");
@@ -232,7 +232,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
         },
       );
       expect(res.status).toBe(400);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("comment_too_long");
     });
 
@@ -261,7 +261,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { username: string; id: string };
+      const body = await res.json<{ username: string; id: string }>();
       expect(body.id).toBe(USER_ID);
       expect(body.username).toBe("既存ユーザー");
     });
@@ -319,7 +319,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
         const app = buildApp();
         const res = await app.request("/me/profile", {}, bindings());
         expect(res.status).toBe(200);
-        const body = (await res.json()) as {
+        const body = await res.json<{
           nowWatching: {
             annictWorkId: number;
             annictEpisodeId: number;
@@ -327,7 +327,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
             hostedImageUrl: string | null;
             recordedAt: string;
           } | null;
-        };
+        }>();
         expect(body.nowWatching?.annictWorkId).toBe(3101);
         expect(body.nowWatching?.annictEpisodeId).toBe(601);
         expect(body.nowWatching?.title).toBe("いま見ている作品");
@@ -360,7 +360,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
         const app = buildApp();
         const res = await app.request("/me/profile", {}, bindings());
         expect(res.status).toBe(200);
-        const body = (await res.json()) as { nowWatching: unknown };
+        const body = await res.json<{ nowWatching: unknown }>();
         expect(body.nowWatching).toBeNull();
       });
     });
@@ -395,10 +395,10 @@ describe("GET /me/profile & PUT /me/profile", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         username: string;
         isPublic: boolean;
-      };
+      }>();
       expect(body.username).toBe("新ユーザー名");
       expect(body.isPublic).toBe(false);
     });
@@ -431,11 +431,11 @@ describe("GET /me/profile & PUT /me/profile", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         username: string;
         bio: string | null;
         isPublic: boolean;
-      };
+      }>();
       expect(body.bio).toBe("自己紹介を更新");
       expect(body.isPublic).toBe(false);
     });
@@ -468,13 +468,13 @@ describe("GET /me/profile & PUT /me/profile", () => {
         );
 
         expect(res.status).toBe(200);
-        const body = (await res.json()) as {
+        const body = await res.json<{
           username: string;
           bio: string | null;
           favoriteQuote: string | null;
           isPublic: boolean;
           profileImageUrl: string | null;
-        };
+        }>();
         expect(body.isPublic).toBe(false);
         expect(body.username).toBe("表示名そのまま");
         expect(body.bio).toBe("自己紹介そのまま");
@@ -504,7 +504,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
         );
 
         expect(res.status).toBe(200);
-        const body = (await res.json()) as { isPublic: boolean };
+        const body = await res.json<{ isPublic: boolean }>();
         expect(body.isPublic).toBe(true);
       });
 
@@ -555,7 +555,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { username: string; bio: string };
+      const body = await res.json<{ username: string; bio: string }>();
       expect(body.username).toBe("kou050223@メイン垢");
       expect(body.bio).toBe("更新できた");
     });
@@ -616,7 +616,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { profileImageUrl: string };
+      const body = await res.json<{ profileImageUrl: string }>();
       expect(body.profileImageUrl).toContain("/me/profile/avatar/avatars/");
       expect(body.profileImageUrl).toContain(USER_ID);
       expect(body.profileImageUrl).toMatch(/\.webp$/);
@@ -664,9 +664,9 @@ describe("GET /me/profile & PUT /me/profile", () => {
         },
         testBindings(),
       );
-      const { profileImageUrl } = (await putRes.json()) as {
+      const { profileImageUrl } = await putRes.json<{
         profileImageUrl: string;
-      };
+      }>();
       const path = new URL(profileImageUrl).pathname;
 
       // 配信は未認証でも取得できる
@@ -694,7 +694,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
         },
         testBindings(),
       );
-      const firstUrl = (await first.json()) as { profileImageUrl: string };
+      const firstUrl = await first.json<{ profileImageUrl: string }>();
       const firstPath = new URL(firstUrl.profileImageUrl).pathname;
 
       // Date.now() ベースのキー衝突を避けるため、確実に別キーになるよう少し待つ
@@ -710,7 +710,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
         },
         testBindings(),
       );
-      const secondUrl = (await second.json()) as { profileImageUrl: string };
+      const secondUrl = await second.json<{ profileImageUrl: string }>();
       const secondPath = new URL(secondUrl.profileImageUrl).pathname;
       expect(secondPath).not.toBe(firstPath);
 
@@ -892,7 +892,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
       );
 
       expect(res.status).toBe(201);
-      const body = (await res.json()) as { url: string };
+      const body = await res.json<{ url: string }>();
       const url = new URL(body.url);
       // 配信パス + R2 キー（meishi-assets/{userId}/…）の二重プレフィックスになる
       expect(url.pathname).toContain(

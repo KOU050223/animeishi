@@ -230,7 +230,7 @@ describe("POST /me/watch-histories/bulk", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as BulkBody;
+      const body = await res.json<BulkBody>();
       expect(body.aborted).toBe(false);
       expect(body.results).toEqual([
         { annictWorkId: 1, ok: true },
@@ -272,7 +272,7 @@ describe("POST /me/watch-histories/bulk", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as BulkBody;
+      const body = await res.json<BulkBody>();
       expect(body.results[0]?.ok).toBe(true);
       expect(body.results[1]).toEqual({
         annictWorkId: 2,
@@ -308,7 +308,7 @@ describe("POST /me/watch-histories/bulk", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as BulkBody;
+      const body = await res.json<BulkBody>();
       expect(body.aborted).toBe(true);
       // 処理中だった分は自身の 401 を、未着手分は aborted を返す。
       expect(
@@ -339,7 +339,7 @@ describe("POST /me/watch-histories/bulk", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as BulkBody;
+      const body = await res.json<BulkBody>();
       expect(body.results.every((r) => r.ok)).toBe(true);
       // 逐次なら 1 のまま。並列なら 2 以上に達する。
       expect(inflight.max).toBeGreaterThanOrEqual(2);
@@ -445,7 +445,7 @@ describe("POST /me/watch-histories/bulk", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as BulkBody;
+      const body = await res.json<BulkBody>();
       // 結果は入力件数分（重複込み・入力順）で返り、重複分は同じ結果を共有する。
       expect(body.results).toEqual([
         { annictWorkId: 1, ok: true },
@@ -487,7 +487,7 @@ describe("POST /me/watch-histories/bulk", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as BulkBody;
+      const body = await res.json<BulkBody>();
       expect(body.results).toEqual([
         { annictWorkId: 1, ok: true },
         { annictWorkId: 2, ok: false, error: "internal_error" },
@@ -518,7 +518,7 @@ describe("POST /me/watch-histories/bulk", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as BulkBody;
+      const body = await res.json<BulkBody>();
       expect(body.results).toEqual([
         { annictWorkId: 1, ok: false, error: "state_protected" },
         { annictWorkId: 2, ok: false, error: "state_protected" },
@@ -557,7 +557,7 @@ describe("POST /me/watch-histories/bulk", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as BulkBody;
+      const body = await res.json<BulkBody>();
       expect(body.results).toEqual([
         { annictWorkId: 1, ok: true },
         { annictWorkId: 2, ok: true },
@@ -586,7 +586,7 @@ describe("POST /me/watch-histories/bulk", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as BulkBody;
+      const body = await res.json<BulkBody>();
       expect(body.results).toEqual([{ annictWorkId: 1, ok: true }]);
 
       const updateCalls = fetchMock.mock.calls.filter((c) =>

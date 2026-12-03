@@ -24,9 +24,9 @@ function toOpenApiPath(path: string): string {
 
 async function documentedOperations(): Promise<Set<string>> {
   const res = await routes.request("/doc", {}, {});
-  const doc = (await res.json()) as {
+  const doc = await res.json<{
     paths: Record<string, Record<string, unknown>>;
-  };
+  }>();
   return new Set(
     Object.entries(doc.paths).flatMap(([path, operations]) =>
       Object.keys(operations).map(

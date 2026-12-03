@@ -135,9 +135,9 @@ describe("公開名刺 API", () => {
       asUser(USER_ID);
       const res = await getPublic(buildApp());
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         items: Array<{ id: string; meishiSnapshotUrl: string | null }>;
-      };
+      }>();
       expect(
         body.items.find((item) => item.id === OTHER_USER_ID)?.meishiSnapshotUrl,
       ).toContain("v=test-version");
@@ -150,7 +150,7 @@ describe("公開名刺 API", () => {
     it("公開プロフィール（is_public=true）だけがジャンルつきで返る", async () => {
       const res = await getPublic(buildApp());
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { items: PublicUserItem[] };
+      const body = await res.json<{ items: PublicUserItem[] }>();
       const ids = body.items.map((i) => i.id);
       expect(ids).toContain(OTHER_USER_ID);
       expect(ids).toContain(THIRD_USER_ID);
@@ -178,7 +178,7 @@ describe("公開名刺 API", () => {
 
       const res = await getPublic(buildApp());
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { items: PublicUserItem[] };
+      const body = await res.json<{ items: PublicUserItem[] }>();
       const ids = body.items.map((i) => i.id);
       expect(ids).not.toContain(OTHER_USER_ID);
       expect(ids).toContain(THIRD_USER_ID);
@@ -199,7 +199,7 @@ describe("公開名刺 API", () => {
       });
 
       const res = await getPublic(buildApp());
-      const body = (await res.json()) as { items: PublicUserItem[] };
+      const body = await res.json<{ items: PublicUserItem[] }>();
       const ids = body.items.map((i) => i.id);
       expect(ids).toEqual([USER_ID]);
     });
@@ -213,7 +213,7 @@ describe("公開名刺 API", () => {
       ]);
 
       const res = await getPublic(buildApp(), "?sort=likes");
-      const body = (await res.json()) as { items: PublicUserItem[] };
+      const body = await res.json<{ items: PublicUserItem[] }>();
       expect(body.items[0]?.id).toBe(OTHER_USER_ID);
       expect(body.items[0]?.likeCount).toBe(2);
       expect(body.items[0]?.likedByMe).toBe(true);
@@ -237,10 +237,10 @@ describe("公開名刺 API", () => {
         .where(eq(users.id, USER_ID));
 
       const page1 = await getPublic(buildApp(), "?sort=new&limit=2");
-      const body1 = (await page1.json()) as {
+      const body1 = await page1.json<{
         items: PublicUserItem[];
         nextCursor: string | null;
-      };
+      }>();
       expect(body1.items.map((i) => i.id)).toEqual([OTHER_USER_ID, USER_ID]);
       expect(body1.nextCursor).not.toBeNull();
 
@@ -248,10 +248,10 @@ describe("公開名刺 API", () => {
         buildApp(),
         `?sort=new&limit=2&cursor=${body1.nextCursor}`,
       );
-      const body2 = (await page2.json()) as {
+      const body2 = await page2.json<{
         items: PublicUserItem[];
         nextCursor: string | null;
-      };
+      }>();
       expect(body2.items.map((i) => i.id)).toEqual([THIRD_USER_ID]);
       expect(body2.nextCursor).toBeNull();
     });

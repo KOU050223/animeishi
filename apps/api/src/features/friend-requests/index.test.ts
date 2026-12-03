@@ -72,7 +72,7 @@ async function listRequests(
     { method: "GET" },
     TEST_BINDINGS,
   );
-  return (await res.json()) as RequestList;
+  return await res.json<RequestList>();
 }
 
 describe("フレンド申請 API", () => {
@@ -139,7 +139,7 @@ describe("フレンド申請 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as RequestList;
+      const body = await res.json<RequestList>();
       expect(body).toEqual({ received: [], sent: [] });
     });
 
@@ -148,10 +148,10 @@ describe("フレンド申請 API", () => {
       const res = await postRequest(app, USER_B);
 
       expect(res.status).toBe(201);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         status: string;
         request: { requesterId: string; addresseeId: string } | null;
-      };
+      }>();
       expect(body.status).toBe("pending");
       expect(body.request?.requesterId).toBe(USER_A);
       expect(body.request?.addresseeId).toBe(USER_B);
@@ -231,7 +231,7 @@ describe("フレンド申請 API", () => {
       signInAs(USER_A);
       const res = await postRequest(app, USER_B);
       expect(res.status).toBe(201);
-      const body = (await res.json()) as { status: string };
+      const body = await res.json<{ status: string }>();
       expect(body.status).toBe("accepted");
 
       // 申請行は両方向とも消え、双方向にフレンドが登録される

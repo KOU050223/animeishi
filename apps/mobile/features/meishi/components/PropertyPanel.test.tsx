@@ -98,12 +98,12 @@ describe("PropertyPanel", () => {
         nativeEvent: { source: { width: 240, height: 120 } },
       });
     });
-    const { getPanEnd } = jest.requireMock("react-native-gesture-handler") as {
+    const { getPanEnd } = jest.requireMock<{
       getPanEnd: () => (event: {
         translationX: number;
         translationY: number;
       }) => void;
-    };
+    }>("react-native-gesture-handler");
     await act(async () => {
       getPanEnd()({ translationX: 30, translationY: 0 });
     });

@@ -89,7 +89,7 @@ async function createList(
     }),
     TEST_BINDINGS,
   );
-  const created = (await res.json()) as { id: number };
+  const created = await res.json<{ id: number }>();
   return created.id;
 }
 
@@ -171,7 +171,7 @@ describe("公開作品リスト API", () => {
 
       const res = await getPublic(app);
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { items: PublicListItem[] };
+      const body = await res.json<{ items: PublicListItem[] }>();
       expect(body.items.map((i) => i.title)).toEqual(["公開リスト"]);
       expect(body.items[0]?.owner.username).toBe("リスト所有者");
       expect(body.items[0]?.likedByMe).toBe(false);
@@ -192,7 +192,7 @@ describe("公開作品リスト API", () => {
       asUser(USER_ID);
 
       const res = await getPublic(app);
-      const body = (await res.json()) as { items: PublicListItem[] };
+      const body = await res.json<{ items: PublicListItem[] }>();
       expect(body.items).toHaveLength(0);
     });
 
@@ -210,7 +210,7 @@ describe("公開作品リスト API", () => {
 
       const res = await getPublic(app);
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { items: PublicListItem[] };
+      const body = await res.json<{ items: PublicListItem[] }>();
       expect(body.items.map((i) => i.title)).toEqual(["通常ユーザーのリスト"]);
 
       // 除外は一覧への露出だけ（unlisted 扱い）。デモアカウントの
@@ -246,7 +246,7 @@ describe("公開作品リスト API", () => {
       });
 
       const res = await getPublic(app);
-      const body = (await res.json()) as { items: PublicListItem[] };
+      const body = await res.json<{ items: PublicListItem[] }>();
       expect(body.items).toHaveLength(0);
     });
 
@@ -259,10 +259,10 @@ describe("公開作品リスト API", () => {
       asUser(USER_ID);
 
       const page1 = await getPublic(app, "?sort=new&limit=2");
-      const body1 = (await page1.json()) as {
+      const body1 = await page1.json<{
         items: PublicListItem[];
         nextCursor: string | null;
-      };
+      }>();
       expect(body1.items.map((i) => i.id)).toEqual([id3, id2]);
       expect(body1.nextCursor).toBe(String(id2));
 
@@ -270,10 +270,10 @@ describe("公開作品リスト API", () => {
         app,
         `?sort=new&limit=2&cursor=${body1.nextCursor}`,
       );
-      const body2 = (await page2.json()) as {
+      const body2 = await page2.json<{
         items: PublicListItem[];
         nextCursor: string | null;
-      };
+      }>();
       expect(body2.items.map((i) => i.id)).toEqual([id1]);
       expect(body2.nextCursor).toBeNull();
     });
@@ -293,10 +293,10 @@ describe("公開作品リスト API", () => {
       asUser(USER_ID);
 
       const page1 = await getPublic(app, "?sort=likes&limit=2");
-      const body1 = (await page1.json()) as {
+      const body1 = await page1.json<{
         items: PublicListItem[];
         nextCursor: string | null;
-      };
+      }>();
       expect(body1.items.map((i) => i.id)).toEqual([id2, id3]);
       expect(body1.items[0]?.likeCount).toBe(2);
       // USER_ID は id2 / id3 どちらもいいね済み
@@ -308,10 +308,10 @@ describe("公開作品リスト API", () => {
         app,
         `?sort=likes&limit=2&cursor=${body1.nextCursor}`,
       );
-      const body2 = (await page2.json()) as {
+      const body2 = await page2.json<{
         items: PublicListItem[];
         nextCursor: string | null;
-      };
+      }>();
       expect(body2.items.map((i) => i.id)).toEqual([id1]);
       expect(body2.items[0]?.likeCount).toBe(0);
       expect(body2.items[0]?.likedByMe).toBe(false);
@@ -360,7 +360,7 @@ describe("公開作品リスト API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         id: number;
         title: string;
         owner: { userId: string; username: string };
@@ -368,7 +368,7 @@ describe("公開作品リスト API", () => {
         likeCount: number;
         likedByMe: boolean;
         items: { annictWorkId: number; title: string }[];
-      };
+      }>();
       expect(body.id).toBe(id);
       expect(body.title).toBe("詳細が見たいリスト");
       expect(body.owner.userId).toBe(OTHER_USER_ID);
@@ -401,7 +401,7 @@ describe("公開作品リスト API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await res.json()) as { likedByMe: boolean };
+      const body = await res.json<{ likedByMe: boolean }>();
       expect(body.likedByMe).toBe(true);
     });
 
@@ -637,7 +637,7 @@ describe("公開作品リスト API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { isPublic: boolean };
+      const body = await res.json<{ isPublic: boolean }>();
       expect(body.isPublic).toBe(true);
     });
 
@@ -650,12 +650,12 @@ describe("公開作品リスト API", () => {
         jsonBody("PUT", { title: "非公開に戻す", isPublic: false, items: [] }),
         TEST_BINDINGS,
       );
-      const body = (await res.json()) as { isPublic: boolean };
+      const body = await res.json<{ isPublic: boolean }>();
       expect(body.isPublic).toBe(false);
 
       asUser(OTHER_USER_ID);
       const listRes = await getPublic(app);
-      const list = (await listRes.json()) as { items: PublicListItem[] };
+      const list = await listRes.json<{ items: PublicListItem[] }>();
       expect(list.items).toHaveLength(0);
     });
   });
@@ -728,7 +728,7 @@ describe("公開作品リスト API", () => {
         TEST_BINDINGS,
       );
       expect(second.status).toBe(429);
-      const body = (await second.json()) as { code: string };
+      const body = await second.json<{ code: string }>();
       expect(body.code).toBe("duplicate_target");
       expect(second.headers.get("Retry-After")).toBeTruthy();
     });

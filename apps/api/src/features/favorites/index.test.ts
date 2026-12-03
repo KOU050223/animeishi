@@ -98,7 +98,7 @@ describe("お気に入り API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as unknown[];
+      const body = await res.json<unknown[]>();
       expect(body).toEqual([]);
     });
 
@@ -111,7 +111,7 @@ describe("お気に入り API", () => {
       );
 
       expect(res.status).toBe(201);
-      const body = (await res.json()) as { annictWorkId: number };
+      const body = await res.json<{ annictWorkId: number }>();
       expect(body.annictWorkId).toBe(ANNICT_WORK_ID);
     });
 
@@ -136,7 +136,7 @@ describe("お気に入り API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await getRes.json()) as unknown[];
+      const body = await getRes.json<unknown[]>();
       expect(body).toHaveLength(1);
     });
 
@@ -156,7 +156,7 @@ describe("お気に入り API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { annictWorkId: number }[];
+      const body = await res.json<{ annictWorkId: number }[]>();
       expect(body).toHaveLength(1);
       expect(body[0]?.annictWorkId).toBe(ANNICT_WORK_ID);
     });
@@ -182,7 +182,7 @@ describe("お気に入り API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await getRes.json()) as unknown[];
+      const body = await getRes.json<unknown[]>();
       expect(body).toHaveLength(0);
     });
 
@@ -232,7 +232,7 @@ describe("お気に入り API", () => {
       );
 
       expect(res.status).toBe(201);
-      const body = (await res.json()) as { annictWorkId: number };
+      const body = await res.json<{ annictWorkId: number }>();
       expect(body.annictWorkId).toBe(UNCACHED);
 
       // searchWorks が叩かれ、解決した作品メタがキャッシュへ補充されている。
@@ -307,7 +307,7 @@ describe("お気に入り API", () => {
       );
 
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { code?: string };
+      const body = await res.json<{ code?: string }>();
       expect(body.code).toBe("annict_token_invalid");
       fetchMock.mockRestore();
     });
@@ -416,7 +416,7 @@ describe("お気に入り API", () => {
       );
 
       expect(res.status).toBe(201);
-      const body = (await res.json()) as { annictWorkId: number };
+      const body = await res.json<{ annictWorkId: number }>();
       expect(body.annictWorkId).toBe(ANNICT_WORK_ID);
     });
   });

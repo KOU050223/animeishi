@@ -123,7 +123,7 @@ export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
     };
     // ルートパラメータは画面の生存中変わらない前提（違うカードを開くときは
     // 別画面として push される）。cardId/fresh の変化での再読み込みはしない。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, []);
 
   // 履歴を積むコミット

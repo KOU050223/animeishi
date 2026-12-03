@@ -108,7 +108,7 @@ async function getFeed(query = ""): Promise<FeedBody> {
   const app = buildApp();
   const res = await app.request(`/me/feed${query}`, {}, TEST_BINDINGS);
   expect(res.status).toBe(200);
-  return (await res.json()) as FeedBody;
+  return await res.json<FeedBody>();
 }
 
 type StoriesBody = {
@@ -136,7 +136,7 @@ async function getStories(): Promise<StoriesBody> {
   const app = buildApp();
   const res = await app.request("/me/feed/stories", {}, TEST_BINDINGS);
   expect(res.status).toBe(200);
-  return (await res.json()) as StoriesBody;
+  return await res.json<StoriesBody>();
 }
 
 describe("活動フィード API", () => {

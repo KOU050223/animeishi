@@ -39,6 +39,7 @@ export function useExchangeQrValue(): {
   // 1 ティック後に ot へ切り替わる。
   const [nowMs, setNowMs] = useState(0);
   useEffect(() => {
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
     const expMs = qrToken.data ? qrToken.data.expiresAt * 1000 : null;
     // setTimeout の遅延は 32bit 上限（約 24.8 日）まで。超えると即時
     // 発火扱いになるためキャップする（qt の実際の TTL は 5 分で、
@@ -64,7 +65,6 @@ export function useExchangeQrValue(): {
       cancelled = true;
       clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [userId, qrToken.dataUpdatedAt, qrToken.errorUpdatedAt]);
 
   if (!isSignedIn || !userId) {

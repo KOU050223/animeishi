@@ -137,10 +137,10 @@ describe("作品評価 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         rating: string | null;
         annictRating: string | null;
-      };
+      }>();
       expect(body).toEqual({ rating: null, annictRating: null });
     });
 
@@ -156,10 +156,10 @@ describe("作品評価 API", () => {
         TEST_BINDINGS,
       );
       expect(putRes.status).toBe(200);
-      const putBody = (await putRes.json()) as {
+      const putBody = await putRes.json<{
         annictWorkId: number;
         rating: string;
-      };
+      }>();
       expect(putBody).toEqual({
         annictWorkId: ANNICT_WORK_ID,
         rating: "great",
@@ -170,7 +170,7 @@ describe("作品評価 API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const getBody = (await getRes.json()) as { rating: string | null };
+      const getBody = await getRes.json<{ rating: string | null }>();
       expect(getBody.rating).toBe("great");
     });
 
@@ -193,7 +193,7 @@ describe("作品評価 API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await getRes.json()) as { rating: string | null };
+      const body = await getRes.json<{ rating: string | null }>();
       expect(body.rating).toBe("great");
 
       const rows = await db.query.workRatings.findMany();
@@ -221,7 +221,7 @@ describe("作品評価 API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await res.json()) as { rating: string | null };
+      const body = await res.json<{ rating: string | null }>();
       expect(body.rating).toBeNull();
     });
 
@@ -249,7 +249,7 @@ describe("作品評価 API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await getRes.json()) as { rating: string | null };
+      const body = await getRes.json<{ rating: string | null }>();
       expect(body.rating).toBeNull();
     });
 
@@ -358,10 +358,10 @@ describe("作品評価 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         rating: string | null;
         annictRating: string | null;
-      };
+      }>();
       // average・bad は「イマイチ」(bad) にマップされる
       expect(body).toEqual({ rating: null, annictRating: "bad" });
       fetchMock.mockRestore();
@@ -387,7 +387,7 @@ describe("作品評価 API", () => {
           { method: "GET", headers: { "X-Annict-Token": "tok_test" } },
           TEST_BINDINGS,
         );
-        const body = (await res.json()) as { annictRating: string | null };
+        const body = await res.json<{ annictRating: string | null }>();
         expect(body.annictRating).toBe(expected);
         fetchMock.mockRestore();
       }
@@ -412,10 +412,10 @@ describe("作品評価 API", () => {
         TEST_BINDINGS,
       );
 
-      const body = (await res.json()) as {
+      const body = await res.json<{
         rating: string | null;
         annictRating: string | null;
-      };
+      }>();
       expect(body.rating).toBe("bad");
       // D1 優先なら Annict への問い合わせ自体が不要
       expect(fetchMock).not.toHaveBeenCalled();
@@ -433,7 +433,7 @@ describe("作品評価 API", () => {
         { method: "GET", headers: { "X-Annict-Token": "tok_test" } },
         TEST_BINDINGS,
       );
-      const body = (await res.json()) as { annictRating: string | null };
+      const body = await res.json<{ annictRating: string | null }>();
       expect(body.annictRating).toBeNull();
       fetchMock.mockRestore();
     });
@@ -465,7 +465,7 @@ describe("作品評価 API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { annictRating: string | null };
+      const body = await res.json<{ annictRating: string | null }>();
       expect(body.annictRating).toBeNull();
       fetchMock.mockRestore();
     });

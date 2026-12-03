@@ -13,11 +13,11 @@ jest.mock("expo-observe", () => ({
 
 // メソッドシグネチャではなく jest.Mock として参照する
 // （unbound-method 回避のためモック側の形でキャストする）
-const mock = jest.requireMock("expo-observe") as {
+const mock = jest.requireMock<{
   Observe: { configure: jest.Mock };
   ObserveRoot: { wrap: jest.Mock };
   useObserve: jest.Mock;
-};
+}>("expo-observe");
 
 describe("configureObserve", () => {
   test("expo-router 連携を有効化し、OAuth コード・state・ユーザー ID を計測パラメータから除外する", () => {

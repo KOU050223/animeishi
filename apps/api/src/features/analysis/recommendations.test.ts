@@ -228,7 +228,7 @@ describe("AI おすすめ生成 API", () => {
     it("GET: 未実行なら recommendations=null", async () => {
       const res = await getRecommendations();
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { recommendations: unknown };
+      const body = await res.json<{ recommendations: unknown }>();
       expect(body.recommendations).toBeNull();
     });
 
@@ -242,7 +242,7 @@ describe("AI おすすめ生成 API", () => {
       await seedHistory([101]);
       const res = await postRecommendations(null);
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_token_required");
       expect(aiRun).not.toHaveBeenCalled();
       const row = await db.query.recommendations.findFirst({
@@ -288,7 +288,7 @@ describe("AI おすすめ生成 API", () => {
           },
         },
       });
-      const body = (await res.json()) as {
+      const body = await res.json<{
         recommendations: {
           works: {
             annictWorkId: number;
@@ -299,7 +299,7 @@ describe("AI おすすめ生成 API", () => {
           generatedAt: string;
         };
         cached: boolean;
-      };
+      }>();
       expect(body.cached).toBe(false);
       // 履歴にある 9002 は除外され、理由は対応する候補のものが残る。
       expect(body.recommendations.works.map((w) => w.annictWorkId)).toEqual([
@@ -415,7 +415,7 @@ describe("AI おすすめ生成 API", () => {
       await insertAnalysis(await currentInputHash());
 
       const res = await postRecommendations();
-      const body = (await res.json()) as { cached: boolean };
+      const body = await res.json<{ cached: boolean }>();
       expect(body.cached).toBe(false);
       expect(aiRun).toHaveBeenCalledTimes(2);
       // 再生成は新しい分析文をプロンプトに含める。
@@ -431,7 +431,7 @@ describe("AI おすすめ生成 API", () => {
       const callsAfterFirst = fetchMock.mock.calls.length;
       const second = await postRecommendations(null); // トークン無しでもキャッシュは返る
       expect(second.status).toBe(200);
-      const body = (await second.json()) as { cached: boolean };
+      const body = await second.json<{ cached: boolean }>();
       expect(body.cached).toBe(true);
       expect(aiRun).toHaveBeenCalledTimes(1);
       // キャッシュ応答では Annict を呼ばない。
@@ -450,7 +450,7 @@ describe("AI おすすめ生成 API", () => {
         .where(eq(watchHistory.userId, USER_ID));
 
       const res = await postRecommendations();
-      const body = (await res.json()) as { cached: boolean };
+      const body = await res.json<{ cached: boolean }>();
       expect(body.cached).toBe(false);
       expect(aiRun).toHaveBeenCalledTimes(2);
     });
@@ -465,7 +465,7 @@ describe("AI おすすめ生成 API", () => {
 
       const res = await postRecommendations();
       expect(res.status).toBe(429);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("generation_limit");
       const retryAfter = Number(res.headers.get("Retry-After"));
       expect(retryAfter).toBeGreaterThan(0);
@@ -498,7 +498,7 @@ describe("AI おすすめ生成 API", () => {
       const res = await postRecommendations();
       expect(res.status).toBe(502);
       const getRes = await getRecommendations();
-      const body = (await getRes.json()) as { recommendations: unknown };
+      const body = await getRes.json<{ recommendations: unknown }>();
       expect(body.recommendations).toBeNull();
       // 失敗した生成は枠を消費しない（issue #463）。
       const row = await db.query.recommendations.findFirst({
@@ -577,7 +577,7 @@ describe("AI おすすめ生成 API", () => {
 
       const res = await postRecommendations();
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_token_invalid");
       const row = await db.query.recommendations.findFirst({
         where: eq(recommendations.userId, USER_ID),
@@ -611,7 +611,7 @@ describe("AI おすすめ生成 API", () => {
         userId: OTHER_USER_ID,
       } as ReturnType<typeof getAuth>);
       const res = await getRecommendations();
-      const body = (await res.json()) as { recommendations: unknown };
+      const body = await res.json<{ recommendations: unknown }>();
       expect(body.recommendations).toBeNull();
     });
   });

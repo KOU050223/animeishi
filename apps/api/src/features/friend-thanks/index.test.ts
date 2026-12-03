@@ -182,19 +182,19 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
         body: "また話そうね",
       });
       expect(res.status).toBe(201);
-      const sent = (await res.json()) as ThanksListBody["sent"][number];
+      const sent = await res.json<ThanksListBody["sent"][number]>();
       expect(sent.userId).toBe(USER_B);
       expect(sent.username).toBe("ユーザーB");
       expect(sent.presetKey).toBe("enjoyed_talking");
       expect(sent.body).toBe("また話そうね");
 
       // 送り手の一覧では sent に、受け手の一覧では received に出る
-      const listA = (await (await getThanks(app)).json()) as ThanksListBody;
+      const listA = await (await getThanks(app)).json<ThanksListBody>();
       expect(listA.sent).toHaveLength(1);
       expect(listA.received).toHaveLength(0);
 
       signInAs(USER_B);
-      const listB = (await (await getThanks(app)).json()) as ThanksListBody;
+      const listB = await (await getThanks(app)).json<ThanksListBody>();
       expect(listB.received).toHaveLength(1);
       expect(listB.received[0]?.userId).toBe(USER_A);
       expect(listB.received[0]?.body).toBe("また話そうね");
@@ -207,7 +207,7 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
 
       const res = await postThanks(app, USER_B);
       expect(res.status).toBe(201);
-      const body = (await res.json()) as { body: string | null };
+      const body = await res.json<{ body: string | null }>();
       expect(body.body).toBeNull();
     });
 
@@ -217,7 +217,7 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
 
       const res = await postThanks(app, USER_B, { body: "   " });
       expect(res.status).toBe(201);
-      const body = (await res.json()) as { body: string | null };
+      const body = await res.json<{ body: string | null }>();
       expect(body.body).toBeNull();
     });
 
@@ -294,7 +294,7 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       expect((await postThanks(app, USER_B)).status).toBe(201);
       const res = await postThanks(app, USER_B);
       expect(res.status).toBe(409);
-      const body = (await res.json()) as { code?: string };
+      const body = await res.json<{ code?: string }>();
       expect(body.code).toBe("daily_limit");
     });
 
@@ -359,7 +359,7 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       await postThanks(app, USER_B, { body: "内緒のひとこと" });
 
       signInAs(USER_C);
-      const list = (await (await getThanks(app)).json()) as ThanksListBody;
+      const list = await (await getThanks(app)).json<ThanksListBody>();
       expect(list.received).toHaveLength(0);
       expect(list.sent).toHaveLength(0);
     });
@@ -369,7 +369,7 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       await makeFriends(db);
       await postThanks(app, USER_B);
 
-      const list = (await (await getThanks(app)).json()) as ThanksListBody;
+      const list = await (await getThanks(app)).json<ThanksListBody>();
       expect(list.sent).toHaveLength(1);
       expect("readAt" in (list.sent[0] ?? {})).toBe(false);
     });
@@ -382,7 +382,7 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       signInAs(USER_B);
       await postThanks(app, USER_A, { presetKey: "see_you_again" });
 
-      const list = (await (await getThanks(app)).json()) as ThanksListBody;
+      const list = await (await getThanks(app)).json<ThanksListBody>();
       expect(list.received.map((r) => r.presetKey)).toEqual([
         "thanks_for_card",
       ]);
@@ -408,7 +408,7 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       );
       expect(mark.status).toBe(200);
 
-      const list = (await (await getThanks(app)).json()) as ThanksListBody;
+      const list = await (await getThanks(app)).json<ThanksListBody>();
       expect(list.received[0]?.readAt).not.toBeNull();
     });
 
@@ -441,7 +441,7 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       );
       expect(mark.status).toBe(200);
 
-      const list = (await (await getThanks(app)).json()) as ThanksListBody;
+      const list = await (await getThanks(app)).json<ThanksListBody>();
       expect(list.received).toHaveLength(2);
       const fromB = list.received.find((r) => r.userId === USER_B);
       const fromC = list.received.find((r) => r.userId === USER_C);
@@ -454,9 +454,11 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
     it("送り手は自分が送ったお礼を削除できる", async () => {
       const app = buildApp();
       await makeFriends(db);
-      const created = (await (await postThanks(app, USER_B)).json()) as {
+      const created = await (
+        await postThanks(app, USER_B)
+      ).json<{
         id: number;
-      };
+      }>();
 
       const res = await app.request(
         `/me/friend-thanks/${created.id}`,
@@ -467,16 +469,18 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
 
       // 受け手側からも消える
       signInAs(USER_B);
-      const list = (await (await getThanks(app)).json()) as ThanksListBody;
+      const list = await (await getThanks(app)).json<ThanksListBody>();
       expect(list.received).toHaveLength(0);
     });
 
     it("受け手・第三者は削除できない（404）", async () => {
       const app = buildApp();
       await makeFriends(db);
-      const created = (await (await postThanks(app, USER_B)).json()) as {
+      const created = await (
+        await postThanks(app, USER_B)
+      ).json<{
         id: number;
-      };
+      }>();
 
       signInAs(USER_B);
       const asRecipient = await app.request(
@@ -496,16 +500,18 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
 
       // 行は残っている
       signInAs(USER_B);
-      const list = (await (await getThanks(app)).json()) as ThanksListBody;
+      const list = await (await getThanks(app)).json<ThanksListBody>();
       expect(list.received).toHaveLength(1);
     });
 
     it("取り消し済みのお礼を再度取り消すと 404（冪等にはしない）", async () => {
       const app = buildApp();
       await makeFriends(db);
-      const created = (await (await postThanks(app, USER_B)).json()) as {
+      const created = await (
+        await postThanks(app, USER_B)
+      ).json<{
         id: number;
-      };
+      }>();
       await app.request(
         `/me/friend-thanks/${created.id}`,
         { method: "DELETE" },
@@ -523,9 +529,11 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
     it("取り消しても同日は再送できない（論理削除で 1 日 1 通を維持する）", async () => {
       const app = buildApp();
       await makeFriends(db);
-      const created = (await (await postThanks(app, USER_B)).json()) as {
+      const created = await (
+        await postThanks(app, USER_B)
+      ).json<{
         id: number;
-      };
+      }>();
       await app.request(
         `/me/friend-thanks/${created.id}`,
         { method: "DELETE" },
@@ -536,23 +544,25 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       // 物理削除だとこのチェックをすり抜けて同日再送できてしまう。
       const res = await postThanks(app, USER_B);
       expect(res.status).toBe(409);
-      const body = (await res.json()) as { code?: string };
+      const body = await res.json<{ code?: string }>();
       expect(body.code).toBe("daily_limit");
     });
 
     it("取り消すと送り手の sent 一覧からも消え、行は deleted_at だけが立って残る", async () => {
       const app = buildApp();
       await makeFriends(db);
-      const created = (await (await postThanks(app, USER_B)).json()) as {
+      const created = await (
+        await postThanks(app, USER_B)
+      ).json<{
         id: number;
-      };
+      }>();
       await app.request(
         `/me/friend-thanks/${created.id}`,
         { method: "DELETE" },
         TEST_BINDINGS,
       );
 
-      const list = (await (await getThanks(app)).json()) as ThanksListBody;
+      const list = await (await getThanks(app)).json<ThanksListBody>();
       expect(list.sent).toHaveLength(0);
       const rows = await db.select().from(friendThanksTable);
       expect(rows).toHaveLength(1);

@@ -79,7 +79,7 @@ describe("OpenAPI ドキュメント", () => {
     const res = await buildApp().request("/doc", {}, {});
 
     expect(res.status).toBe(200);
-    const doc = (await res.json()) as DocBody;
+    const doc = await res.json<DocBody>();
     expect(doc.openapi).toBe("3.0.0");
     expect(doc.paths["/ping"]?.get).toBeDefined();
     // ドキュメントの公開に認証は要らないが、認証必須ルートの
@@ -100,7 +100,7 @@ describe("OpenAPI ドキュメント", () => {
     const res = await app.request("/doc", {}, {});
 
     expect(res.status).toBe(200);
-    const doc = (await res.json()) as DocBody;
+    const doc = await res.json<DocBody>();
     expect(doc.paths["/me/ping"]?.get).toBeDefined();
   });
 
@@ -244,7 +244,7 @@ describe("OpenAPI 3.1 契約", () => {
   it("OpenAPI 3.0 の /doc では画像の生バイトを format: binary で宣言する", async () => {
     const res = await routes.request("/doc", {}, {});
     expect(res.status).toBe(200);
-    const doc = (await res.json()) as OpenApiDocument;
+    const doc = await res.json<OpenApiDocument>();
     const schemaOf = (mediaTypeObject: unknown) =>
       (mediaTypeObject as { schema?: unknown } | undefined)?.schema;
     const binarySchema = { type: "string", format: "binary" };
@@ -287,7 +287,7 @@ describe("openapiValidationHook", () => {
     const res = await buildApp().request("/ping", {}, {});
 
     expect(res.status).toBe(400);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(typeof body.error).toBe("string");
   });
 });
@@ -305,7 +305,7 @@ describe("createOpenApiApp のエラー応答", () => {
     );
 
     expect(res.status).toBe(415);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(typeof body.error).toBe("string");
   });
 
@@ -321,7 +321,7 @@ describe("createOpenApiApp のエラー応答", () => {
     );
 
     expect(res.status).toBe(400);
-    const body = (await res.json()) as { error: string };
+    const body = await res.json<{ error: string }>();
     expect(typeof body.error).toBe("string");
   });
 });

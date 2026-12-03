@@ -196,7 +196,7 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_token_required");
     });
 
@@ -233,7 +233,7 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { works: { annictWorkId: number }[] };
+      const body = await res.json<{ works: { annictWorkId: number }[] }>();
       expect(body.works[0]?.annictWorkId).toBe(99);
     });
 
@@ -313,10 +313,10 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         works: { annictWorkId: number }[];
         hasNextPage: boolean;
-      };
+      }>();
       // issue #163: 先頭 50 件（1 ページ目）で打ち切らず全件を返す
       expect(body.works.map((w) => w.annictWorkId)).toEqual([1, 2, 3]);
       expect(body.hasNextPage).toBe(false);
@@ -346,10 +346,10 @@ describe("作品検索 API", () => {
         TEST_BINDINGS,
       );
       expect(res2.status).toBe(200);
-      const body = (await res2.json()) as {
+      const body = await res2.json<{
         works: { annictWorkId: number }[];
         hasNextPage: boolean;
-      };
+      }>();
       expect(body.works[0]?.annictWorkId).toBe(11);
       expect(body.hasNextPage).toBe(false);
       // 2 回目はキャッシュヒットするため Annict への fetch は 1 回だけ
@@ -400,7 +400,7 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { works: { annictWorkId: number }[] };
+      const body = await res.json<{ works: { annictWorkId: number }[] }>();
       expect(body.works).toHaveLength(120);
       // 先頭・末尾の作品が annict_works にキャッシュされている
       const row = await createDb(env.DB).query.annictWorks.findFirst({
@@ -437,11 +437,11 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         works: { annictWorkId: number; nodeId: string; title: string }[];
         hasNextPage: boolean;
         endCursor: string | null;
-      };
+      }>();
       expect(body.works).toHaveLength(2);
       expect(body.works[0]?.annictWorkId).toBe(1);
       expect(body.works[0]?.nodeId).toBe("node-1");
@@ -489,7 +489,7 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { works: unknown[] };
+      const body = await res.json<{ works: unknown[] }>();
       expect(body.works).toHaveLength(0);
     });
 
@@ -519,9 +519,9 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         works: { annictWorkId: number; resolvedImageUrl: string | null }[];
-      };
+      }>();
       // 初回レスポンスで解決済み URL が返る（非同期解決待ちにならない）
       expect(body.works[0]?.resolvedImageUrl).toBe(
         "https://s4.anilist.co/1234.jpg",
@@ -567,9 +567,9 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         works: { annictWorkId: number; resolvedImageUrl: string | null }[];
-      };
+      }>();
       const byId = new Map(body.works.map((w) => [w.annictWorkId, w]));
       // Kitsu ヒットはその場で解決、miss は未解決のまま返す
       expect(byId.get(777)?.resolvedImageUrl).toBe(
@@ -681,9 +681,9 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         works: { hostedImageUrl: string | null }[];
-      };
+      }>();
       // リクエスト先オリジン（テストでは http://localhost）上のプロキシ URL
       expect(body.works[0]?.hostedImageUrl).toBe(
         "http://localhost/images/works/950",
@@ -706,9 +706,9 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         works: { annictWorkId: number; hostedImageUrl: string | null }[];
-      };
+      }>();
       const byId = new Map(body.works.map((w) => [w.annictWorkId, w]));
       expect(byId.get(951)?.hostedImageUrl).toBeNull();
       expect(byId.get(952)?.hostedImageUrl).toBe(
@@ -743,7 +743,7 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { works: { annictWorkId: number }[] };
+      const body = await res.json<{ works: { annictWorkId: number }[] }>();
       // title null の作品もレスポンス自体には含める
       expect(body.works.map((w) => w.annictWorkId)).toEqual([778, 779]);
       const db = createDb(env.DB);
@@ -773,7 +773,7 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(502);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_upstream");
 
       // キャッシュに部分結果が残っていない（再リクエストで Annict に届く）
@@ -816,9 +816,9 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         works: { resolvedImageUrl: string | null }[];
-      };
+      }>();
       // 永続化は失敗するが、解決できた URL はレスポンスには載せる
       expect(body.works[0]?.resolvedImageUrl).toBe(
         "https://s4.anilist.co/1235.jpg",
@@ -846,7 +846,7 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_token_invalid");
     });
 
@@ -863,7 +863,7 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(502);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_upstream");
     });
   });
@@ -992,14 +992,14 @@ describe("GET /works/lookup（作品 ID のメタ解決。issue #348）", () => 
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       works: {
         annictWorkId: number;
         title: string;
         resolvedImageUrl: string | null;
         hostedImageUrl: string | null;
       }[];
-    };
+    }>();
     expect(body.works).toEqual([
       expect.objectContaining({
         annictWorkId: 101,
@@ -1030,9 +1030,9 @@ describe("GET /works/lookup（作品 ID のメタ解決。issue #348）", () => 
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       works: { annictWorkId: number; title: string }[];
-    };
+    }>();
     // リクエストの ID 順で返す（引き継ぎ元リストの並びを保つため）
     expect(body.works.map((w) => w.annictWorkId)).toEqual([201, 202]);
     expect(body.works[1]?.title).toBe("外部作品");
@@ -1059,7 +1059,7 @@ describe("GET /works/lookup（作品 ID のメタ解決。issue #348）", () => 
       TEST_BINDINGS,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { works: unknown[] };
+    const body = await res.json<{ works: unknown[] }>();
     expect(body.works).toHaveLength(0);
   });
 
@@ -1134,9 +1134,9 @@ describe("GET /works/candidates（作品候補一覧。issue #412）", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       works: { annictWorkId: number; watchersCount: number | null }[];
-    };
+    }>();
     // watchersCount 降順、null は末尾
     expect(body.works.map((w) => w.annictWorkId)).toEqual([1, 2, 3]);
     // キャッシュ参照のみで Annict にはアクセスしない
@@ -1154,9 +1154,9 @@ describe("GET /works/candidates（作品候補一覧。issue #412）", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       works: { annictWorkId: number; title: string }[];
-    };
+    }>();
     expect(body.works.map((w) => w.annictWorkId)).toEqual([1, 2]);
   });
 
@@ -1171,9 +1171,9 @@ describe("GET /works/candidates（作品候補一覧。issue #412）", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       works: { annictWorkId: number }[];
-    };
+    }>();
     expect(body.works.map((w) => w.annictWorkId)).toEqual([1]);
   });
 
@@ -1188,9 +1188,9 @@ describe("GET /works/candidates（作品候補一覧。issue #412）", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       works: { annictWorkId: number }[];
-    };
+    }>();
     expect(body.works.map((w) => w.annictWorkId)).toEqual([1]);
   });
 
@@ -1212,9 +1212,9 @@ describe("GET /works/candidates（作品候補一覧。issue #412）", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       works: { annictWorkId: number }[];
-    };
+    }>();
     expect(body.works.map((w) => w.annictWorkId)).toEqual([4]);
   });
 
@@ -1228,7 +1228,7 @@ describe("GET /works/candidates（作品候補一覧。issue #412）", () => {
       TEST_BINDINGS,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { works: unknown[] };
+    const body = await res.json<{ works: unknown[] }>();
     expect(body.works).toHaveLength(2);
 
     const bad = await app.request(
@@ -1308,14 +1308,14 @@ describe("キャラクター一覧 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       work: { annictWorkId: number; title: string };
       characters: {
         annictCharacterId: number;
         name: string;
         imageUrl: string | null;
       }[];
-    };
+    }>();
     expect(body.work).toMatchObject({
       annictWorkId: CHAR_WORK_ID,
       title: "対象アニメ",
@@ -1369,9 +1369,9 @@ describe("キャラクター一覧 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       characters: { annictCharacterId: number; sortNumber: number }[];
-    };
+    }>();
     expect(body.characters).toHaveLength(1);
     expect(body.characters[0]).toMatchObject({
       annictCharacterId: 3001,
@@ -1412,9 +1412,9 @@ describe("キャラクター一覧 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       characters: { imageUrl: string | null }[];
-    };
+    }>();
     expect(body.characters[0]?.imageUrl).toBeNull();
     // MAL ID が無ければ名寄せできないため Kitsu には問い合わせない
     expect(
@@ -1479,9 +1479,9 @@ describe("キャラクター一覧 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       characters: { annictCharacterId: number; imageUrl: string | null }[];
-    };
+    }>();
     expect(body.characters[0]?.annictCharacterId).toBe(3001);
     expect(body.characters[0]?.imageUrl).toBeNull();
   });
@@ -1514,9 +1514,9 @@ describe("キャラクター一覧 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       characters: { imageUrl: string | null }[];
-    };
+    }>();
     expect(body.characters[0]?.imageUrl).toBe(
       "https://media.kitsu.app/cached.png",
     );
@@ -1563,9 +1563,9 @@ describe("キャラクター一覧 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       characters: { imageUrl: string | null }[];
-    };
+    }>();
     expect(body.characters[0]?.imageUrl).toBe(
       "https://media.kitsu.app/fresh.png",
     );
@@ -1603,9 +1603,9 @@ describe("キャラクター一覧 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       characters: { imageUrl: string | null }[];
-    };
+    }>();
     expect(body.characters[0]?.imageUrl).toBe(
       "https://s4.anilist.co/stale.png",
     );
@@ -1658,9 +1658,9 @@ describe("キャラクター一覧 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       characters: { imageUrl: string | null }[];
-    };
+    }>();
     expect(body.characters[0]?.imageUrl).toBe(
       "https://media.kitsu.app/characters/images/1/original.jpg",
     );
@@ -1703,9 +1703,9 @@ describe("キャラクター一覧 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       characters: { imageUrl: string | null }[];
-    };
+    }>();
     // Kitsu に問い合わせず、キャッシュの派生 URL をそのまま返す
     expect(body.characters[0]?.imageUrl).toBe(
       "https://media.kitsu.app/character/1/image/large-deadbeef.jpeg",
@@ -1889,7 +1889,7 @@ describe("作品詳細 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       work: {
         annictWorkId: number;
         title: string;
@@ -1905,7 +1905,7 @@ describe("作品詳細 API", () => {
         twitterHashtag: string | null;
         hostedImageUrl: string | null;
       };
-    };
+    }>();
     expect(body.work).toMatchObject({
       annictWorkId: DETAIL_WORK_ID,
       title: "詳細アニメ",
@@ -1936,7 +1936,7 @@ describe("作品詳細 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       work: {
         staffs: {
           annictStaffId: number;
@@ -1952,7 +1952,7 @@ describe("作品詳細 API", () => {
           sortNumber: number;
         }[];
       };
-    };
+    }>();
     expect(body.work.staffs).toEqual([
       {
         annictStaffId: 501,
@@ -2004,9 +2004,9 @@ describe("作品詳細 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       work: { staffs: unknown[]; casts: unknown[] };
-    };
+    }>();
     expect(body.work.staffs).toEqual([]);
     expect(body.work.casts).toEqual([]);
   });
@@ -2022,7 +2022,7 @@ describe("作品詳細 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { work: { state: string | null } };
+    const body = await res.json<{ work: { state: string | null } }>();
     expect(body.work.state).toBeNull();
   });
 
@@ -2061,7 +2061,7 @@ describe("作品詳細 API", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { works: { annictWorkId: number }[] };
+    const body = await res.json<{ works: { annictWorkId: number }[] }>();
     expect(body.works[0]?.annictWorkId).toBe(99);
   });
 });
