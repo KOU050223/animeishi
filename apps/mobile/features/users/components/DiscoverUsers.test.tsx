@@ -18,6 +18,17 @@ jest.mock("@/lib/profileUrl", () => ({
   buildProfileUrl: (id: string) => `https://example.com/user/${id}`,
 }));
 
+let mockWindowWidth = 375;
+jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
+  __esModule: true,
+  default: () => ({
+    width: mockWindowWidth,
+    height: 900,
+    scale: 2,
+    fontScale: 1,
+  }),
+}));
+
 jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
 
 const mockPush = jest.fn();
@@ -111,6 +122,7 @@ beforeEach(() => {
   mockLoading = false;
   mockError = false;
   mockHasNextPage = false;
+  mockWindowWidth = 375;
 });
 
 describe("DiscoverUsers", () => {
@@ -308,5 +320,23 @@ describe("DiscoverUsers", () => {
       "いいねの更新に失敗しました",
       { okLabel: "OK" },
     );
+  });
+
+  describe("画面幅", () => {
+    it("スマホ幅では名刺カードを全幅で 1 列に並べる", async () => {
+      await render(<DiscoverUsers />);
+      expect(screen.getByTestId("public-user-other-user")).not.toHaveStyle({
+        width: expect.any(Number),
+      });
+    });
+
+    it("PC 幅では名刺カードを 3 列に縮めて並べる", async () => {
+      mockWindowWidth = 1600;
+      await render(<DiscoverUsers />);
+      // 内容幅 1440 から列間 14 × 2 を引いて 3 等分する
+      expect(screen.getByTestId("public-user-other-user")).toHaveStyle({
+        width: (1440 - 14 * 2) / 3,
+      });
+    });
   });
 });

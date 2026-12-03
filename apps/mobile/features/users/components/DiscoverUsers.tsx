@@ -4,6 +4,7 @@ import {
   FlatList,
   Text,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
@@ -12,6 +13,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAuth } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
 import { SegmentedControl } from "@/components/ui";
+import {
+  GRID_GAP,
+  getRowListGridLayout,
+} from "@/components/anime-list/animeListUtils";
 import { MeishiCard } from "@/features/meishi/components/MeishiCard";
 import { MeishiSnapshotImage } from "@/features/meishi/components/MeishiSnapshotImage";
 import { buildProfileUrl } from "@/lib/profileUrl";
@@ -41,6 +46,9 @@ export function DiscoverUsers() {
   const [sort, setSort] = useState<PublicUsersSort>("likes");
   const [refreshing, setRefreshing] = useState(false);
   const [reportTarget, setReportTarget] = useState<PublicUserItem | null>(null);
+  const { width } = useWindowDimensions();
+  const grid = getRowListGridLayout(width);
+  const isGrid = grid.numColumns > 1;
 
   const list = usePublicUsers(sort);
   const toggleLike = useToggleUserLike();
@@ -127,7 +135,10 @@ export function DiscoverUsers() {
         </View>
       ) : (
         <FlatList
+          // numColumns の途中変更は未対応なので、列数が変わるたびに再マウントする
+          key={`public-users-${grid.numColumns}`}
           data={items}
+          numColumns={grid.numColumns}
           keyExtractor={(item) => item.id}
           refreshing={refreshing}
           onRefresh={onRefresh}
@@ -136,16 +147,23 @@ export function DiscoverUsers() {
           // 下端はネイティブのタブバーに潜り込むため、最後の行がその下に
           // 隠れないようタブバー分の inset を余白へ足す（issue #462）。
           contentInsetAdjustmentBehavior="never"
-          contentContainerStyle={{
-            gap: 12,
-            paddingHorizontal: 16,
-            // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
-            paddingBottom: 32 + insets.bottom,
-            paddingTop: 8,
-          }}
+          contentContainerStyle={[
+            {
+              gap: 12,
+              paddingHorizontal: 16,
+              // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
+              paddingBottom: 32 + insets.bottom,
+              paddingTop: 8,
+            },
+            isGrid && { paddingHorizontal: 0, alignItems: "center" },
+          ]}
+          columnWrapperStyle={
+            isGrid ? { width: grid.contentWidth, gap: GRID_GAP } : undefined
+          }
           testID="hiroba-user-list"
           renderItem={({ item }) => (
             <PublicUserCard
+              width={isGrid ? grid.columnWidth : undefined}
               item={item}
               isOwn={item.id === userId}
               likePending={toggleLike.isPending}
@@ -189,6 +207,7 @@ export function DiscoverUsers() {
 }
 
 function PublicUserCard({
+  width,
   item,
   isOwn,
   likePending,
@@ -196,6 +215,7 @@ function PublicUserCard({
   onPressLike,
   onPressReport,
 }: {
+  width: number | undefined;
   item: PublicUserItem;
   isOwn: boolean;
   likePending: boolean;
@@ -219,6 +239,7 @@ function PublicUserCard({
   return (
     <View
       className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+      style={width === undefined ? undefined : { width }}
       testID={`public-user-${item.id}`}
     >
       <TouchableOpacity
