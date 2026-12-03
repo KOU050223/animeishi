@@ -44,7 +44,7 @@ export async function readWorkCache<T>(
     if (!cache) return null;
     const res = await cache.match(url);
     if (!res) return null;
-    const payload = (await res.json()) as CachePayload<T>;
+    const payload = await res.json<CachePayload<T>>();
     // 鮮度は Cache-Control 任せにせず payload 内の時刻でも自前判定する
     // （実行環境による鮮度管理の差異を吸収するため）。
     if (Date.now() - payload.fetchedAt > ttlMs) return null;

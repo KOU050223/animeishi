@@ -87,7 +87,7 @@ async function seedTierList(app: ReturnType<typeof buildApp>) {
     }),
     TEST_BINDINGS,
   );
-  const { id } = (await res.json()) as { id: number };
+  const { id } = await res.json<{ id: number }>();
   return id;
 }
 
@@ -138,9 +138,9 @@ describe("tier 表の共有", () => {
       TEST_BINDINGS,
     );
     expect(res1.status).toBe(200);
-    const { shareToken: token1 } = (await res1.json()) as {
+    const { shareToken: token1 } = await res1.json<{
       shareToken: string;
-    };
+    }>();
     expect(token1).toBeTruthy();
 
     const res2 = await app.request(
@@ -148,9 +148,9 @@ describe("tier 表の共有", () => {
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken: token2 } = (await res2.json()) as {
+    const { shareToken: token2 } = await res2.json<{
       shareToken: string;
-    };
+    }>();
     expect(token2).toBe(token1);
 
     // GET /:season のレスポンスにも shareToken が含まれ、共有中か判別できる
@@ -159,7 +159,7 @@ describe("tier 表の共有", () => {
       { method: "GET" },
       TEST_BINDINGS,
     );
-    const saved = (await getRes.json()) as { shareToken: string | null };
+    const saved = await getRes.json<{ shareToken: string | null }>();
     expect(saved.shareToken).toBe(token1);
   });
 
@@ -182,12 +182,12 @@ describe("tier 表の共有", () => {
         TEST_BINDINGS,
       ),
     ]);
-    const { shareToken: token1 } = (await res1.json()) as {
+    const { shareToken: token1 } = await res1.json<{
       shareToken: string;
-    };
-    const { shareToken: token2 } = (await res2.json()) as {
+    }>();
+    const { shareToken: token2 } = await res2.json<{
       shareToken: string;
-    };
+    }>();
     expect(token1).toBeTruthy();
     expect(token2).toBe(token1);
 
@@ -208,7 +208,7 @@ describe("tier 表の共有", () => {
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken } = (await shareRes.json()) as { shareToken: string };
+    const { shareToken } = await shareRes.json<{ shareToken: string }>();
 
     // getAuth を null にして認証なしを再現する
     vi.mocked(getAuth).mockReturnValue(
@@ -221,13 +221,13 @@ describe("tier 表の共有", () => {
       TEST_BINDINGS,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       title: string;
       season: string;
       tiers: { key: string; label: string; color: string }[];
       owner: { username: string };
       items: { annictWorkId: number; tierKey: string; title: string }[];
-    };
+    }>();
     expect(body.title).toBe("2026春のTier表");
     expect(body.season).toBe(SEASON);
     expect(body.tiers).toEqual(TIERS);
@@ -240,7 +240,7 @@ describe("tier 表の共有", () => {
 
   it("GET /share/tier-lists/:token: 説明文が JSON と HTML に出る（issue #476）", async () => {
     const app = buildApp();
-    const created = (await (
+    const created = await (
       await app.request(
         "/me/tier-lists",
         postBody({
@@ -253,21 +253,21 @@ describe("tier 表の共有", () => {
         }),
         TEST_BINDINGS,
       )
-    ).json()) as { id: number };
+    ).json<{ id: number }>();
     const listId = created.id;
     const shareRes = await app.request(
       `/me/tier-lists/${listId}/share`,
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken } = (await shareRes.json()) as { shareToken: string };
+    const { shareToken } = await shareRes.json<{ shareToken: string }>();
 
     const res = await app.request(
       `/share/tier-lists/${shareToken}`,
       { method: "GET", headers: { Accept: "application/json" } },
       TEST_BINDINGS,
     );
-    const body = (await res.json()) as { description: string | null };
+    const body = await res.json<{ description: string | null }>();
     expect(body.description).toBe("このシーズンの推し");
 
     const htmlRes = await app.request(
@@ -297,9 +297,9 @@ describe("tier 表の共有", () => {
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken: token1 } = (await shareRes.json()) as {
+    const { shareToken: token1 } = await shareRes.json<{
       shareToken: string;
-    };
+    }>();
 
     const delRes = await app.request(
       `/me/tier-lists/${listId}/share`,
@@ -320,9 +320,9 @@ describe("tier 表の共有", () => {
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken: token2 } = (await reshare.json()) as {
+    const { shareToken: token2 } = await reshare.json<{
       shareToken: string;
-    };
+    }>();
     expect(token2).not.toBe(token1);
   });
 
@@ -334,7 +334,7 @@ describe("tier 表の共有", () => {
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken } = (await shareRes.json()) as { shareToken: string };
+    const { shareToken } = await shareRes.json<{ shareToken: string }>();
 
     const res = await app.request(
       `/share/tier-lists/${shareToken}`,
@@ -379,7 +379,7 @@ describe("tier 表の共有", () => {
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken } = (await shareRes.json()) as { shareToken: string };
+    const { shareToken } = await shareRes.json<{ shareToken: string }>();
 
     // JSON 応答: items の hostedImageUrl は作品単位のプロキシ URL
     const jsonRes = await app.request(
@@ -387,9 +387,9 @@ describe("tier 表の共有", () => {
       { method: "GET", headers: { Accept: "application/json" } },
       TEST_BINDINGS,
     );
-    const jsonBody = (await jsonRes.json()) as {
+    const jsonBody = await jsonRes.json<{
       items: { annictWorkId: number; hostedImageUrl: string | null }[];
-    };
+    }>();
     expect(
       jsonBody.items.find((i) => i.annictWorkId === WORK_A)?.hostedImageUrl,
     ).toBe(`http://localhost/images/works/${WORK_A}`);
@@ -422,7 +422,7 @@ describe("tier 表の共有", () => {
       resolvedImageUrl: "javascript:alert(1)",
       updatedAt: new Date(),
     });
-    const created = (await (
+    const created = await (
       await app.request(
         "/me/tier-lists",
         postBody({
@@ -434,14 +434,14 @@ describe("tier 表の共有", () => {
         }),
         TEST_BINDINGS,
       )
-    ).json()) as { id: number };
+    ).json<{ id: number }>();
     const listId = created.id;
     const shareRes = await app.request(
       `/me/tier-lists/${listId}/share`,
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken } = (await shareRes.json()) as { shareToken: string };
+    const { shareToken } = await shareRes.json<{ shareToken: string }>();
 
     const res = await app.request(
       `/share/tier-lists/${shareToken}`,
@@ -466,7 +466,7 @@ describe("tier 表の共有", () => {
       imageUrl: "https://cdn.example.com/poster.png",
       updatedAt: new Date(),
     });
-    const created = (await (
+    const created = await (
       await app.request(
         "/me/tier-lists",
         postBody({
@@ -478,14 +478,14 @@ describe("tier 表の共有", () => {
         }),
         TEST_BINDINGS,
       )
-    ).json()) as { id: number };
+    ).json<{ id: number }>();
     const listId = created.id;
     const shareRes = await app.request(
       `/me/tier-lists/${listId}/share`,
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken } = (await shareRes.json()) as { shareToken: string };
+    const { shareToken } = await shareRes.json<{ shareToken: string }>();
 
     const res = await app.request(
       `/share/tier-lists/${shareToken}`,
@@ -551,7 +551,7 @@ describe("自由作成 tier 表の共有（issue #348）", () => {
       },
       TEST_BINDINGS,
     );
-    const { id } = (await res.json()) as { id: number };
+    const { id } = await res.json<{ id: number }>();
     return id;
   }
 
@@ -561,7 +561,7 @@ describe("自由作成 tier 表の共有（issue #348）", () => {
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken } = (await res.json()) as { shareToken: string };
+    const { shareToken } = await res.json<{ shareToken: string }>();
     return shareToken;
   }
 
@@ -580,7 +580,7 @@ describe("自由作成 tier 表の共有（issue #348）", () => {
       TEST_BINDINGS,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       title: string;
       season: string | null;
       tiers: { key: string; label: string; color: string }[];
@@ -591,7 +591,7 @@ describe("自由作成 tier 表の共有（issue #348）", () => {
         title: string;
         hostedImageUrl: string | null;
       }[];
-    };
+    }>();
     expect(body.title).toBe("歴代で好きなアニメ");
     expect(body.tiers).toEqual(TIERS);
     expect(body.owner.username).toBe("テストユーザー");
@@ -624,7 +624,7 @@ describe("自由作成 tier 表の共有（issue #348）", () => {
       },
       TEST_BINDINGS,
     );
-    const { id } = (await res.json()) as { id: number };
+    const { id } = await res.json<{ id: number }>();
     const shareToken = await issueShareToken(app, id);
 
     const jsonRes = await app.request(
@@ -632,7 +632,7 @@ describe("自由作成 tier 表の共有（issue #348）", () => {
       { method: "GET", headers: { Accept: "application/json" } },
       TEST_BINDINGS,
     );
-    const body = (await jsonRes.json()) as { description: string | null };
+    const body = await jsonRes.json<{ description: string | null }>();
     expect(body.description).toBe("このジャンルのベスト");
 
     const htmlRes = await app.request(
@@ -743,7 +743,7 @@ describe("作品リストの共有（issue #349）", () => {
       },
       TEST_BINDINGS,
     );
-    const { id } = (await res.json()) as { id: number };
+    const { id } = await res.json<{ id: number }>();
     return id;
   }
 
@@ -753,7 +753,7 @@ describe("作品リストの共有（issue #349）", () => {
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken } = (await res.json()) as { shareToken: string };
+    const { shareToken } = await res.json<{ shareToken: string }>();
     return shareToken;
   }
 
@@ -772,7 +772,7 @@ describe("作品リストの共有（issue #349）", () => {
       TEST_BINDINGS,
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       title: string;
       description: string | null;
       owner: { username: string };
@@ -782,7 +782,7 @@ describe("作品リストの共有（issue #349）", () => {
         title: string;
         hostedImageUrl: string | null;
       }[];
-    };
+    }>();
     expect(body.title).toBe("必修アニメリスト");
     expect(body.description).toBe("まずこれを見てほしい");
     expect(body.owner.username).toBe("テストユーザー");
@@ -1307,7 +1307,7 @@ describe("視聴履歴の共有", () => {
       TEST_BINDINGS,
     );
     expect(res.status).toBe(200);
-    const { shareToken } = (await res.json()) as { shareToken: string };
+    const { shareToken } = await res.json<{ shareToken: string }>();
     return shareToken;
   }
 
@@ -1661,7 +1661,7 @@ describe("共有ページの og:url / canonical（issue #408）", () => {
       { method: "POST" },
       TEST_BINDINGS,
     );
-    const { shareToken } = (await shareRes.json()) as { shareToken: string };
+    const { shareToken } = await shareRes.json<{ shareToken: string }>();
     return shareToken;
   }
 

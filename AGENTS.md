@@ -93,6 +93,7 @@ vp -C apps/mobile exec jest --findRelatedTests lib/foo.ts components/Bar.tsx
 vp -C apps/mobile exec jest --changedSince=main
 vp -C apps/mobile exec vitest related --run lib/foo.ts
 vp -C apps/mobile exec vitest run --changed main
+vp -C apps/mobile exec vitest run --since-last-run   # 前回実行以降に変わったファイルだけ（Git 不要・experimental）
 ```
 
 ### api

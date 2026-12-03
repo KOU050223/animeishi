@@ -316,7 +316,7 @@ describe("ユーザー通報・ブロック API", () => {
         const res = await reportTarget(app, USER_B);
         expect(res.status).toBe(429);
         expect(Number(res.headers.get("Retry-After"))).toBeGreaterThan(0);
-        const body = (await res.json()) as { code?: string };
+        const body = await res.json<{ code?: string }>();
         expect(body.code).toBe("duplicate_target");
 
         // 拒否された分は記録されず、運営通知も重複して飛ばない
@@ -367,7 +367,7 @@ describe("ユーザー通報・ブロック API", () => {
 
         const res = await reportTarget(app, targets[HOURLY_LIMIT]!);
         expect(res.status).toBe(429);
-        const body = (await res.json()) as { code?: string };
+        const body = await res.json<{ code?: string }>();
         expect(body.code).toBe("hourly_limit");
       });
 
@@ -459,10 +459,12 @@ describe("ユーザー通報・ブロック API", () => {
         TEST_BINDINGS,
       );
       expect(listRes.status).toBe(200);
-      const list = (await listRes.json()) as {
-        blockedId: string;
-        username: string;
-      }[];
+      const list = await listRes.json<
+        {
+          blockedId: string;
+          username: string;
+        }[]
+      >();
       expect(list).toHaveLength(1);
       expect(list[0]?.blockedId).toBe(USER_B);
       expect(list[0]?.username).toBe("ユーザーB");
@@ -638,7 +640,7 @@ describe("ユーザー通報・ブロック API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const bodyC = (await resC.json()) as { friendId: string }[];
+      const bodyC = await resC.json<{ friendId: string }[]>();
       expect(bodyC.map((f) => f.friendId)).not.toContain(USER_A);
 
       signInAs(USER_A);
@@ -647,7 +649,7 @@ describe("ユーザー通報・ブロック API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const bodyA = (await resA.json()) as { friendId: string }[];
+      const bodyA = await resA.json<{ friendId: string }[]>();
       expect(bodyA.map((f) => f.friendId)).not.toContain(USER_C);
       expect(bodyA.map((f) => f.friendId)).toContain(USER_B);
     });
@@ -681,7 +683,7 @@ describe("ユーザー通報・ブロック API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const bodyA = (await resA.json()) as { friendId: string }[];
+      const bodyA = await resA.json<{ friendId: string }[]>();
       expect(bodyA.map((f) => f.friendId)).not.toContain(USER_C);
     });
 

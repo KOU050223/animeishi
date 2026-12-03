@@ -16,9 +16,9 @@ packages:
 catalog:
   "@typescript/native": npm:typescript@^7.0.2
   typescript: npm:@typescript/typescript6@^6.0.2
-  vite: npm:@voidzero-dev/vite-plus-core@1.4.0
-  vite-plus: 1.4.0
-  vitest: 5.0.5
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+  vitest: 5.1.2
 
 # pnpm 10 はビルドスクリプトをデフォルトでブロックする。
 # テスト/実行に必要なネイティブビルドのみ許可する。

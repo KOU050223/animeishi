@@ -169,10 +169,10 @@ describe("交換記録 API（issue #661 / #662）", () => {
         eventName: null,
       });
       expect(res.status).toBe(201);
-      const created = (await res.json()) as {
+      const created = await res.json<{
         source: string | null;
         placeName: string | null;
-      };
+      }>();
       expect(created.source).toBe("manual");
       expect(created.placeName).toBe("渋谷のカフェ");
 
@@ -331,7 +331,7 @@ describe("交換記録 API（issue #661 / #662）", () => {
         eventName: null,
       });
       expect(res.status).toBe(201);
-      const created = (await res.json()) as { id: number };
+      const created = await res.json<{ id: number }>();
       const row = await db.query.exchangeRecords.findFirst({
         where: (t, { eq: eq_ }) => eq_(t.id, created.id),
       });
@@ -355,11 +355,13 @@ describe("交換記録 API（issue #661 / #662）", () => {
 
       const res = await app.request("/me/exchange-records", {}, TEST_BINDINGS);
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
-        id: number;
-        friendId: string;
-        metAt: string;
-      }[];
+      const body = await res.json<
+        {
+          id: number;
+          friendId: string;
+          metAt: string;
+        }[]
+      >();
       // A の記録は 2 件（B 側の記録は返らない）
       expect(body).toHaveLength(2);
       expect(body.every((r) => r.friendId === USER_B)).toBe(true);
@@ -381,11 +383,13 @@ describe("交換記録 API（issue #661 / #662）", () => {
       signInAs(USER_B);
       const app = buildApp();
       const res = await app.request("/me/exchange-records", {}, TEST_BINDINGS);
-      const body = (await res.json()) as {
-        placeName: string | null;
-        eventName: string | null;
-        friendId: string;
-      }[];
+      const body = await res.json<
+        {
+          placeName: string | null;
+          eventName: string | null;
+          friendId: string;
+        }[]
+      >();
       expect(body).toHaveLength(1);
       expect(body[0]!.friendId).toBe(USER_A);
       // B の記録には A が書いた場所・イベントは入らない
@@ -424,10 +428,10 @@ describe("交換記録 API（issue #661 / #662）", () => {
         eventName: "コミックマーケット107",
       });
       expect(res.status).toBe(200);
-      const updated = (await res.json()) as {
+      const updated = await res.json<{
         placeName: string | null;
         eventName: string | null;
-      };
+      }>();
       expect(updated.placeName).toBe("東京ビッグサイト");
       expect(updated.eventName).toBe("コミックマーケット107");
     });
@@ -474,10 +478,10 @@ describe("交換記録 API（issue #661 / #662）", () => {
         eventName: null,
       });
       expect(res.status).toBe(200);
-      const updated = (await res.json()) as {
+      const updated = await res.json<{
         placeName: string | null;
         eventName: string | null;
-      };
+      }>();
       expect(updated.placeName).toBeNull();
       expect(updated.eventName).toBeNull();
     });
@@ -596,10 +600,12 @@ describe("交換記録 API（issue #661 / #662）", () => {
       signInAs(USER_A);
       const app = buildApp();
       const list = await app.request("/me/exchange-records", {}, TEST_BINDINGS);
-      const body = (await list.json()) as {
-        id: number;
-        cardSnapshotUrl: string | null;
-      }[];
+      const body = await list.json<
+        {
+          id: number;
+          cardSnapshotUrl: string | null;
+        }[]
+      >();
       const item = body.find((r) => r.id === record.id)!;
       expect(item.cardSnapshotUrl).toContain(
         `/me/exchange-records/${record.id}/snapshot`,
@@ -611,9 +617,11 @@ describe("交換記録 API（issue #661 / #662）", () => {
         {},
         TEST_BINDINGS,
       );
-      const bodyB = (await listB.json()) as {
-        cardSnapshotUrl: string | null;
-      }[];
+      const bodyB = await listB.json<
+        {
+          cardSnapshotUrl: string | null;
+        }[]
+      >();
       expect(bodyB.every((r) => r.cardSnapshotUrl === null)).toBe(true);
     });
   });

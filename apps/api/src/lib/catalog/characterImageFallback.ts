@@ -148,7 +148,7 @@ async function fetchRelatedAnimeIds(
   );
   if (!res?.ok) return [];
   try {
-    const json = (await res.json()) as KitsuMediaRelationshipsResponse;
+    const json = await res.json<KitsuMediaRelationshipsResponse>();
     return (json.data ?? []).flatMap((row) => {
       const destination = row?.relationships?.destination?.data;
       return KITSU_RELATED_ROLES.has(row?.attributes?.role ?? "") &&
@@ -194,7 +194,7 @@ async function fetchCharactersForAnime(
 
     let json: KitsuMediaCharactersResponse;
     try {
-      json = (await res.json()) as KitsuMediaCharactersResponse;
+      json = await res.json<KitsuMediaCharactersResponse>();
     } catch {
       break;
     }

@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi, type Mock } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
@@ -188,11 +188,11 @@ describe("実績 API", () => {
     it("データが無くても全実績を返し、Annict 未連携時は今期完走のみ判定不可", async () => {
       const res = await getAchievements();
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         achievements: AchievementBody[];
         season: string;
         stats: { watchedCount: number };
-      };
+      }>();
       const m = byId(body.achievements);
       expect(body.season).toBe(currentAnnictSeason());
       // 視聴数・連続記録はデータ不足でも判定自体は可能（未獲得）
@@ -216,7 +216,7 @@ describe("実績 API", () => {
       await seedWatchHistories(states);
 
       const res = await getAchievements();
-      const body = (await res.json()) as { achievements: AchievementBody[] };
+      const body = await res.json<{ achievements: AchievementBody[] }>();
       const m = byId(body.achievements);
       expect(m.get("watch_count_10")?.earned).toBe(true);
       expect(m.get("watch_count_50")?.earned).toBe(false);
@@ -261,10 +261,10 @@ describe("実績 API", () => {
       });
 
       const res = await getAchievements();
-      const body = (await res.json()) as {
+      const body = await res.json<{
         achievements: AchievementBody[];
         stats: { currentStreakWeeks: number; bestStreakWeeks: number };
-      };
+      }>();
       const m = byId(body.achievements);
       expect(body.stats.bestStreakWeeks).toBe(3);
       expect(body.stats.currentStreakWeeks).toBe(3);
@@ -314,7 +314,7 @@ describe("実績 API", () => {
 
       const res = await getAchievements(ANNICT_HEADER);
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { achievements: AchievementBody[] };
+      const body = await res.json<{ achievements: AchievementBody[] }>();
       const a = byId(body.achievements).get("season_completion");
       expect(a?.available).toBe(true);
       expect(a?.earned).toBe(true);
@@ -344,7 +344,7 @@ describe("実績 API", () => {
       mockAnnictEpisodeIds({ 5000: [31, 32, 33, 34] });
 
       const res = await getAchievements(ANNICT_HEADER);
-      const body = (await res.json()) as { achievements: AchievementBody[] };
+      const body = await res.json<{ achievements: AchievementBody[] }>();
       const a = byId(body.achievements).get("season_completion");
       expect(a?.earned).toBe(false);
       expect(a?.progress).toEqual({ current: 2, target: 4 });
@@ -399,7 +399,7 @@ describe("実績 API", () => {
 
       const res = await getAchievements(ANNICT_HEADER);
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { achievements: AchievementBody[] };
+      const body = await res.json<{ achievements: AchievementBody[] }>();
       const a = byId(body.achievements).get("season_completion");
       expect(a?.earned).toBe(true);
       expect(a?.work?.annictWorkId).toBe(9060);
@@ -413,10 +413,9 @@ describe("実績 API", () => {
     });
 
     it("Annict 障害時は今期完走だけ判定不可に倒し、他の実績は返す", async () => {
-      const fetchMock: Mock<typeof fetch> = vi
-        .spyOn(globalThis, "fetch")
-        .mockImplementation(async () => new Response("error", { status: 500 }));
-      void fetchMock;
+      vi.spyOn(globalThis, "fetch").mockImplementation(
+        async () => new Response("error", { status: 500 }),
+      );
       const season = currentAnnictSeason();
       const now = new Date();
       await db.insert(annictWorks).values({
@@ -434,7 +433,7 @@ describe("実績 API", () => {
 
       const res = await getAchievements(ANNICT_HEADER);
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { achievements: AchievementBody[] };
+      const body = await res.json<{ achievements: AchievementBody[] }>();
       const m = byId(body.achievements);
       expect(m.get("season_completion")?.available).toBe(false);
       expect(m.get("watch_count_10")?.available).toBe(true);

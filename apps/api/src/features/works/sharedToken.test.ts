@@ -178,7 +178,7 @@ describe("共用トークンでの作品情報取得（issue #561）", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { works: { annictWorkId: number }[] };
+    const body = await res.json<{ works: { annictWorkId: number }[] }>();
     expect(body.works.map((w) => w.annictWorkId)).toEqual([WORK_ID]);
     expect(calls).toHaveLength(1);
     expect(calls[0]?.authorization).toBe(`Bearer ${SHARED_TOKEN}`);
@@ -231,9 +231,9 @@ describe("共用トークンでの作品情報取得（issue #561）", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         work: { annictWorkId: number; state: string | null };
-      };
+      }>();
       expect(body.work).toMatchObject({ annictWorkId: WORK_ID, state: null });
       expect(calls[0]?.authorization).toBe(`Bearer ${SHARED_TOKEN}`);
       expect(calls[0]?.query).not.toMatch(/viewer/i);
@@ -260,7 +260,7 @@ describe("共用トークンでの作品情報取得（issue #561）", () => {
         SHARED_BINDINGS,
       );
 
-      const body = (await res.json()) as { work: { state: string | null } };
+      const body = await res.json<{ work: { state: string | null } }>();
       expect(body.work.state).toBe("WATCHING");
       expect(calls).toHaveLength(2);
       expect(calls[0]?.query).toContain("viewerStatusState");
@@ -276,9 +276,9 @@ describe("共用トークンでの作品情報取得（issue #561）", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as {
+    const body = await res.json<{
       characters: { annictCharacterId: number }[];
-    };
+    }>();
     expect(body.characters.map((c) => c.annictCharacterId)).toEqual([21]);
     expect(calls[0]?.authorization).toBe(`Bearer ${SHARED_TOKEN}`);
   });
@@ -292,7 +292,7 @@ describe("共用トークンでの作品情報取得（issue #561）", () => {
     );
 
     expect(res.status).toBe(200);
-    const body = (await res.json()) as { works: { annictWorkId: number }[] };
+    const body = await res.json<{ works: { annictWorkId: number }[] }>();
     expect(body.works.map((w) => w.annictWorkId)).toEqual([WORK_ID]);
     expect(calls[0]?.authorization).toBe(`Bearer ${SHARED_TOKEN}`);
   });

@@ -241,7 +241,7 @@ export async function searchKitsuAnimeByTitle(
           signal: controller.signal,
         });
         if (!res.ok) return null;
-        json = (await res.json()) as KitsuAnimeSearchResponse;
+        json = await res.json<KitsuAnimeSearchResponse>();
       } catch {
         return null;
       } finally {

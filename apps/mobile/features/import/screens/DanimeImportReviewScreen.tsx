@@ -477,8 +477,8 @@ function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
   useEffect(() => {
     if (!lists || startedRef.current || isHistoriesLoading) return;
     startedRef.current = true;
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
     runMatch(lists);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lists, isHistoriesLoading, registeredWorkIds]);
 
   function retryMatch() {

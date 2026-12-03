@@ -59,9 +59,8 @@ describe("SortButton (web DOM)", () => {
     document.body.appendChild(container);
     const root = createRoot(container);
     roots.push(root);
-    const { createElement, Fragment } = jest.requireActual(
-      "react",
-    ) as typeof import("react");
+    const { createElement, Fragment } =
+      jest.requireActual<typeof import("react")>("react");
 
     await act(async () => {
       root.render(

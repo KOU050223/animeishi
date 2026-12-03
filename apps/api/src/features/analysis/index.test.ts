@@ -214,7 +214,7 @@ describe("視聴傾向分析 API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { analysis: unknown };
+      const body = await res.json<{ analysis: unknown }>();
       expect(body.analysis).toBeNull();
     });
 
@@ -230,7 +230,7 @@ describe("視聴傾向分析 API", () => {
 
       const res = await postAnalysis();
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         analysis: {
           summary: string;
           recommendedGenres: string[];
@@ -238,7 +238,7 @@ describe("視聴傾向分析 API", () => {
           workCount: number;
         };
         cached: boolean;
-      };
+      }>();
       expect(body.cached).toBe(false);
       expect(body.analysis.summary).toBe(AI_PAYLOAD.summary);
       expect(body.analysis.recommendedGenres).toEqual(
@@ -323,7 +323,7 @@ describe("視聴傾向分析 API", () => {
       aiRun.mockResolvedValue(aiChatCompletion(AI_PAYLOAD));
 
       const first = await postAnalysis();
-      const firstBody = (await first.json()) as { cached: boolean };
+      const firstBody = await first.json<{ cached: boolean }>();
       expect(firstBody.cached).toBe(false);
 
       // 評価の変更は入力ハッシュを変えるため、キャッシュではなく再生成になる。
@@ -332,7 +332,7 @@ describe("視聴傾向分析 API", () => {
         .set({ rating: "bad" })
         .where(eq(workRatings.userId, USER_ID));
       const second = await postAnalysis();
-      const secondBody = (await second.json()) as { cached: boolean };
+      const secondBody = await second.json<{ cached: boolean }>();
       expect(secondBody.cached).toBe(false);
       expect(aiRun).toHaveBeenCalledTimes(2);
     });
@@ -348,9 +348,9 @@ describe("視聴傾向分析 API", () => {
       );
       const res = await postAnalysis();
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         analysis: { recommendedGenres: string[] };
-      };
+      }>();
       expect(body.analysis.recommendedGenres).toEqual(["SF"]);
     });
 
@@ -386,7 +386,7 @@ describe("視聴傾向分析 API", () => {
 
       const res = await postAnalysis();
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         analysis: {
           sections: {
             key: string;
@@ -400,7 +400,7 @@ describe("視聴傾向分析 API", () => {
             }[];
           }[];
         };
-      };
+      }>();
       expect(body.analysis.sections.map((s) => s.key)).toEqual(
         expect.arrayContaining([
           "genres",
@@ -470,9 +470,9 @@ describe("視聴傾向分析 API", () => {
 
       const res = await postAnalysis();
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         analysis: { sections: { key: string; insight: string }[] };
-      };
+      }>();
       const genres = body.analysis.sections.find((s) => s.key === "genres")!;
       // フォールバックは集計値から組み立てた事実文（数字は捏造されない）。
       expect(genres.insight).toContain("Action");
@@ -494,7 +494,7 @@ describe("視聴傾向分析 API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await getRes.json()) as {
+      const body = await getRes.json<{
         analysis: {
           sections: {
             key: string;
@@ -503,7 +503,7 @@ describe("視聴傾向分析 API", () => {
             evidenceWorks: unknown[];
           }[];
         } | null;
-      };
+      }>();
       const genres = body.analysis?.sections.find((s) => s.key === "genres");
       expect(genres?.insight).toBe("アクション中心の傾向です");
       expect(genres?.facts.length).toBeGreaterThan(0);
@@ -518,7 +518,7 @@ describe("視聴傾向分析 API", () => {
       expect(first.status).toBe(200);
       const second = await postAnalysis();
       expect(second.status).toBe(200);
-      const body = (await second.json()) as { cached: boolean };
+      const body = await second.json<{ cached: boolean }>();
       expect(body.cached).toBe(true);
       expect(aiRun).toHaveBeenCalledTimes(1);
     });
@@ -536,7 +536,7 @@ describe("視聴傾向分析 API", () => {
 
       const res = await postAnalysis();
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { cached: boolean };
+      const body = await res.json<{ cached: boolean }>();
       expect(body.cached).toBe(false);
       expect(aiRun).toHaveBeenCalledTimes(2);
     });
@@ -569,10 +569,10 @@ describe("視聴傾向分析 API", () => {
       resolveA(aiChatCompletion({ ...AI_PAYLOAD, summary: "古い結果" }));
       const resA = await reqA;
       expect(resA.status).toBe(200);
-      const bodyA = (await resA.json()) as {
+      const bodyA = await resA.json<{
         analysis: { summary: string };
         cached: boolean;
-      };
+      }>();
       expect(bodyA.cached).toBe(true);
       expect(bodyA.analysis.summary).toBe("新しい結果");
 
@@ -581,9 +581,9 @@ describe("視聴傾向分析 API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await getRes.json()) as {
+      const body = await getRes.json<{
         analysis: { summary: string } | null;
-      };
+      }>();
       expect(body.analysis?.summary).toBe("新しい結果");
     });
 
@@ -658,7 +658,7 @@ describe("視聴傾向分析 API", () => {
         .where(eq(analyses.userId, USER_ID));
 
       const res = await postAnalysis();
-      const body = (await res.json()) as { cached: boolean };
+      const body = await res.json<{ cached: boolean }>();
       expect(body.cached).toBe(false);
       expect(aiRun).toHaveBeenCalledTimes(2);
     });
@@ -674,7 +674,7 @@ describe("視聴傾向分析 API", () => {
 
       const res = await postAnalysis();
       expect(res.status).toBe(429);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("generation_limit");
       const retryAfter = Number(res.headers.get("Retry-After"));
       expect(retryAfter).toBeGreaterThan(0);
@@ -712,7 +712,7 @@ describe("視聴傾向分析 API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await getRes.json()) as { analysis: unknown };
+      const body = await getRes.json<{ analysis: unknown }>();
       expect(body.analysis).toBeNull();
 
       // 失敗した生成は枠を消費しない（issue #463）。ユーザーは障害を
@@ -828,7 +828,7 @@ describe("視聴傾向分析 API", () => {
 
       const res = await postAnalysis();
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { analysis: { summary: string } };
+      const body = await res.json<{ analysis: { summary: string } }>();
       expect(body.analysis.summary).toBe("作品 </think> の感想");
     });
 
@@ -871,9 +871,9 @@ describe("視聴傾向分析 API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await getRes.json()) as {
+      const body = await getRes.json<{
         analysis: { workCount: number } | null;
-      };
+      }>();
       expect(body.analysis?.workCount).toBe(1);
     });
   });

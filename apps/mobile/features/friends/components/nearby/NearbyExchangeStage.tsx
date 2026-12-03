@@ -221,7 +221,7 @@ function useStageTimeline({
       clearTimeout(doneTimer);
     };
     // onLanded の参照が変わっても演出をやり直さない。
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [receiving, reduceMotion, recv, land]);
 
   return { approach, found, send, recv, land, spin };

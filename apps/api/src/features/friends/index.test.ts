@@ -174,7 +174,7 @@ describe("フレンド API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as unknown[];
+      const body = await res.json<unknown[]>();
       expect(body).toEqual([]);
     });
 
@@ -183,7 +183,7 @@ describe("フレンド API", () => {
       const res = await postFriend(app, USER_B);
 
       expect(res.status).toBe(201);
-      const body = (await res.json()) as { friendId: string };
+      const body = await res.json<{ friendId: string }>();
       expect(body.friendId).toBe(USER_B);
     });
 
@@ -197,7 +197,7 @@ describe("フレンド API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const bodyA = (await resA.json()) as { friendId: string }[];
+      const bodyA = await resA.json<{ friendId: string }[]>();
       expect(bodyA).toHaveLength(1);
       expect(bodyA[0]?.friendId).toBe(USER_B);
 
@@ -208,7 +208,7 @@ describe("フレンド API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const bodyB = (await resB.json()) as { friendId: string }[];
+      const bodyB = await resB.json<{ friendId: string }[]>();
       expect(bodyB).toHaveLength(1);
       expect(bodyB[0]?.friendId).toBe(USER_A);
     });
@@ -222,7 +222,7 @@ describe("フレンド API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await res.json()) as { username: string }[];
+      const body = await res.json<{ username: string }[]>();
       expect(body[0]?.username).toBe("ユーザーB");
     });
 
@@ -237,7 +237,7 @@ describe("フレンド API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await getRes.json()) as unknown[];
+      const body = await getRes.json<unknown[]>();
       expect(body).toHaveLength(1);
     });
 
@@ -345,7 +345,7 @@ describe("フレンド API", () => {
 
       const res = await postFriend(app, USER_B);
       expect(res.status).toBe(201);
-      const body = (await res.json()) as { meetingCount: number };
+      const body = await res.json<{ meetingCount: number }>();
       expect(body.meetingCount).toBe(2);
 
       const records = await db.query.exchangeRecords.findMany();
@@ -357,16 +357,18 @@ describe("フレンド API", () => {
 
     it("POST /me/friends: 同日の QR 再交換は記録を増やさない（1 回にまとめる）", async () => {
       const app = buildApp();
-      const first = (await (await postFriend(app, USER_B)).json()) as {
+      const first = await (
+        await postFriend(app, USER_B)
+      ).json<{
         recordId: number;
-      };
+      }>();
       // 同日の再交換。場所・イベントの無い初回記録と同じまとめ対象。
       const res = await postFriend(app, USER_B);
       expect(res.status).toBe(201);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         meetingCount: number;
         recordId: number;
-      };
+      }>();
       expect(body.meetingCount).toBe(1);
       // 今回の交換で対象になった記録の id を返す。まとめ先は初回記録
       // （成立直後シートが「一覧の先頭」ではなくこの記録を編集する）。
@@ -397,7 +399,7 @@ describe("フレンド API", () => {
         vi.setSystemTime(new Date("2026-11-22T00:00:00Z"));
         const res = await postFriend(app, USER_B);
         expect(res.status).toBe(201);
-        const body = (await res.json()) as { meetingCount: number };
+        const body = await res.json<{ meetingCount: number }>();
         expect(body.meetingCount).toBe(1);
         expect(await db.query.exchangeRecords.findMany()).toHaveLength(2);
       } finally {
@@ -653,11 +655,13 @@ describe("フレンド API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await res.json()) as {
-        friendId: string;
-        source: string | null;
-        meishiSnapshotUrl: string | null;
-      }[];
+      const body = await res.json<
+        {
+          friendId: string;
+          source: string | null;
+          meishiSnapshotUrl: string | null;
+        }[]
+      >();
       expect(body[0]?.source).toBe("qr");
       expect(body[0]?.meishiSnapshotUrl).toContain(
         `/me/meishi-assets/meishi-assets/${USER_B}/public-snapshot.png`,
@@ -676,9 +680,11 @@ describe("フレンド API", () => {
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = (await res.json()) as {
-        meishiSnapshotUrl: string | null;
-      }[];
+      const body = await res.json<
+        {
+          meishiSnapshotUrl: string | null;
+        }[]
+      >();
       expect(body[0]?.meishiSnapshotUrl).toBeNull();
     });
   });
@@ -729,22 +735,26 @@ describe("フレンド API", () => {
 
       const put = await putNote(app, USER_B, "コミケで会った人");
       expect(put.status).toBe(200);
-      const saved = (await put.json()) as { body: string; updatedAt: string };
+      const saved = await put.json<{ body: string; updatedAt: string }>();
       expect(saved.body).toBe("コミケで会った人");
       expect(saved.updatedAt).not.toBeNull();
 
-      const got = (await (await getNote(app, USER_B)).json()) as {
+      const got = await (
+        await getNote(app, USER_B)
+      ).json<{
         body: string;
         updatedAt: string;
-      };
+      }>();
       expect(got.body).toBe("コミケで会った人");
 
       const put2 = await putNote(app, USER_B, "2 回目も会った");
-      const updated = (await put2.json()) as { body: string };
+      const updated = await put2.json<{ body: string }>();
       expect(updated.body).toBe("2 回目も会った");
-      const got2 = (await (await getNote(app, USER_B)).json()) as {
+      const got2 = await (
+        await getNote(app, USER_B)
+      ).json<{
         body: string;
-      };
+      }>();
       expect(got2.body).toBe("2 回目も会った");
     });
 
@@ -764,7 +774,7 @@ describe("フレンド API", () => {
       await putNote(app, USER_A, "B だけのメモ");
       signInAs(USER_A);
       const resA = await getNote(app, USER_B);
-      const noteA = (await resA.json()) as { body: string; updatedAt: string };
+      const noteA = await resA.json<{ body: string; updatedAt: string }>();
       expect(noteA.body).toBe("A だけのメモ");
       expect(noteA.updatedAt).not.toBeNull();
     });
@@ -922,7 +932,7 @@ describe("フレンド API", () => {
 
       const res = await getUpdates(app, USER_B);
       expect(res.status).toBe(200);
-      const body = (await res.json()) as UpdatesBody;
+      const body = await res.json<UpdatesBody>();
       expect(body.items).toHaveLength(2);
       expect(body.items[0]?.type).toBe("watch_status");
       expect(body.items[0]?.work?.title).toBe("テストアニメ");
@@ -956,9 +966,7 @@ describe("フレンド API", () => {
         annictWorkId: PAST_WORK_ID,
       });
 
-      const body = (await (
-        await getUpdates(app, USER_B)
-      ).json()) as UpdatesBody;
+      const body = await (await getUpdates(app, USER_B)).json<UpdatesBody>();
       expect(body.items.map((item) => item.type)).toEqual(["favorite_added"]);
     });
 
@@ -976,9 +984,7 @@ describe("フレンド API", () => {
         annictWorkId: WORK_ID,
       });
 
-      const body = (await (
-        await getUpdates(app, USER_B)
-      ).json()) as UpdatesBody;
+      const body = await (await getUpdates(app, USER_B)).json<UpdatesBody>();
       expect(body.items).toHaveLength(1);
       expect(body.items[0]?.type).toBe("favorite_added");
     });
@@ -991,9 +997,7 @@ describe("フレンド API", () => {
         new Uint8Array([1, 2, 3]),
       );
 
-      const body = (await (
-        await getUpdates(app, USER_B)
-      ).json()) as UpdatesBody;
+      const body = await (await getUpdates(app, USER_B)).json<UpdatesBody>();
       const meishi = body.items.find((item) => item.type === "meishi_updated");
       expect(meishi).toBeDefined();
       // R2 オブジェクトの uploaded（= 撮り直し時刻）が createdAt になる。
@@ -1018,9 +1022,7 @@ describe("フレンド API", () => {
         new Uint8Array([1, 2, 3]),
       );
 
-      const body = (await (
-        await getUpdates(app, USER_B)
-      ).json()) as UpdatesBody;
+      const body = await (await getUpdates(app, USER_B)).json<UpdatesBody>();
       expect(body.items.map((item) => item.type)).toEqual([
         "meishi_updated",
         "favorite_added",
@@ -1059,7 +1061,7 @@ describe("フレンド API", () => {
 
       const res = await getUpdates(app, USER_B);
       expect(res.status).toBe(200);
-      const body = (await res.json()) as UpdatesBody;
+      const body = await res.json<UpdatesBody>();
       expect(body.items).toEqual([]);
     });
 
@@ -1106,12 +1108,12 @@ describe("フレンド API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         token: string;
         expiresAt: number;
         offlineToken: string;
         offlineExpiresAt: number;
-      };
+      }>();
       expect(body.token.split(".")).toHaveLength(2);
       expect(body.expiresAt).toBeGreaterThan(Date.now() / 1000);
       // オフライン交換用の長寿命トークン（ot）も同時に返す（issue #663）
@@ -1148,7 +1150,7 @@ describe("フレンド API", () => {
       );
 
       expect(res.status).toBe(403);
-      const body = (await res.json()) as { code?: string };
+      const body = await res.json<{ code?: string }>();
       expect(body.code).toBe("qr_exchange_required");
     });
 
@@ -1174,7 +1176,7 @@ describe("フレンド API", () => {
       });
 
       expect(res.status).toBe(403);
-      const body = (await res.json()) as { code?: string };
+      const body = await res.json<{ code?: string }>();
       expect(body.code).toBe("qr_exchange_required");
     });
 
@@ -1197,7 +1199,7 @@ describe("フレンド API", () => {
       );
 
       expect(res.status).toBe(201);
-      const body = (await res.json()) as { friendId: string };
+      const body = await res.json<{ friendId: string }>();
       expect(body.friendId).toBe(USER_B);
     });
 
@@ -1220,7 +1222,7 @@ describe("フレンド API", () => {
       );
 
       expect(res.status).toBe(403);
-      const body = (await res.json()) as { code?: string };
+      const body = await res.json<{ code?: string }>();
       expect(body.code).toBe("qr_exchange_required");
     });
 
@@ -1256,7 +1258,7 @@ describe("フレンド API", () => {
         TEST_BINDINGS,
       );
       expect(asQr.status).toBe(403);
-      const body = (await asQr.json()) as { code?: string };
+      const body = await asQr.json<{ code?: string }>();
       expect(body.code).toBe("qr_exchange_required");
     });
   });

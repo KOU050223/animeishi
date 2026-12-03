@@ -227,7 +227,7 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_token_required");
     });
 
@@ -241,7 +241,7 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as unknown[];
+      const body = await res.json<unknown[]>();
       expect(body).toEqual([]);
     });
 
@@ -270,10 +270,12 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
-        annictWorkId: number;
-        state: string;
-      }[];
+      const body = await res.json<
+        {
+          annictWorkId: number;
+          state: string;
+        }[]
+      >();
       expect(body).toHaveLength(2);
       expect(body.find((h) => h.annictWorkId === ANNICT_WORK_ID)?.state).toBe(
         "WATCHED",
@@ -330,10 +332,12 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
-        annictWorkId: number;
-        state: string;
-      }[];
+      const body = await res.json<
+        {
+          annictWorkId: number;
+          state: string;
+        }[]
+      >();
       expect(body).toEqual(
         expect.arrayContaining([
           expect.objectContaining({
@@ -383,10 +387,12 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
-        annictWorkId: number;
-        state: string;
-      }[];
+      const body = await res.json<
+        {
+          annictWorkId: number;
+          state: string;
+        }[]
+      >();
       expect(body).toEqual([
         expect.objectContaining({
           annictWorkId: MISSING_WORK_ID,
@@ -410,10 +416,12 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
-        annictWorkId: number;
-        watchersCount: number | null;
-      }[];
+      const body = await res.json<
+        {
+          annictWorkId: number;
+          watchersCount: number | null;
+        }[]
+      >();
       expect(body).toHaveLength(1);
       expect(body[0]?.watchersCount).toBe(1234);
 
@@ -437,7 +445,7 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { annictWorkId: number }[];
+      const body = await res.json<{ annictWorkId: number }[]>();
       expect(body).toHaveLength(1);
       expect(body[0]?.annictWorkId).toBe(ANNICT_WORK_ID);
     });
@@ -486,7 +494,7 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_token_invalid");
     });
 
@@ -503,7 +511,7 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(502);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_upstream");
     });
 
@@ -521,10 +529,10 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         annictWorkId: number;
         state: string;
-      };
+      }>();
       expect(body.annictWorkId).toBe(ANNICT_WORK_ID);
       expect(body.state).toBe("WATCHING");
 
@@ -568,7 +576,7 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as { state: string };
+      const body = await res.json<{ state: string }>();
       expect(body.state).toBe("WATCHED");
     });
 
@@ -585,7 +593,7 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_token_required");
     });
 
@@ -659,7 +667,7 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_token_invalid");
     });
 
@@ -679,7 +687,7 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(502);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_upstream");
     });
 
@@ -763,7 +771,7 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(401);
-      const body = (await res.json()) as { code: string };
+      const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_token_required");
     });
 

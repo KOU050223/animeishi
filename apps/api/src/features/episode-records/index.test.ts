@@ -356,7 +356,7 @@ describe("話数記録 API", () => {
           TEST_BINDINGS,
         );
         expect(res.status).toBe(401);
-        const body = (await res.json()) as { code: string };
+        const body = await res.json<{ code: string }>();
         expect(body.code).toBe("annict_token_required");
       });
 
@@ -394,7 +394,7 @@ describe("話数記録 API", () => {
         );
 
         expect(res.status).toBe(200);
-        const body = (await res.json()) as {
+        const body = await res.json<{
           episodes: {
             annictEpisodeId: number;
             numberText: string | null;
@@ -402,7 +402,7 @@ describe("話数記録 API", () => {
             recordsCount: number;
             lastRecordedAt: string | null;
           }[];
-        };
+        }>();
         expect(body.episodes.map((e) => e.annictEpisodeId)).toEqual([
           501, 502, 503,
         ]);
@@ -739,9 +739,9 @@ describe("話数記録 API", () => {
         // D1 同期は best-effort（次回取得で収束する）。話数一覧の表示を
         // 壊さないよう 200 を返す。
         expect(res.status).toBe(200);
-        const body = (await res.json()) as {
+        const body = await res.json<{
           episodes: { watched: boolean }[];
-        };
+        }>();
         expect(body.episodes[0]?.watched).toBe(true);
       });
 
@@ -765,7 +765,7 @@ describe("話数記録 API", () => {
           TEST_BINDINGS,
         );
         expect(res.status).toBe(401);
-        const body = (await res.json()) as { code: string };
+        const body = await res.json<{ code: string }>();
         expect(body.code).toBe("annict_token_invalid");
       });
     });
@@ -779,7 +779,7 @@ describe("話数記録 API", () => {
           TEST_BINDINGS,
         );
         expect(res.status).toBe(401);
-        const body = (await res.json()) as { code: string };
+        const body = await res.json<{ code: string }>();
         expect(body.code).toBe("annict_token_required");
       });
 
@@ -797,10 +797,10 @@ describe("話数記録 API", () => {
         );
 
         expect(res.status).toBe(200);
-        const body = (await res.json()) as {
+        const body = await res.json<{
           recorded: boolean;
           annictRecordId: number;
-        };
+        }>();
         expect(body.recorded).toBe(true);
         expect(body.annictRecordId).toBe(900);
 
@@ -848,7 +848,7 @@ describe("話数記録 API", () => {
         );
 
         expect(res.status).toBe(200);
-        const body = (await res.json()) as { recorded: boolean };
+        const body = await res.json<{ recorded: boolean }>();
         expect(body.recorded).toBe(false);
         expect(
           fetchMock.mock.calls.some((call) =>

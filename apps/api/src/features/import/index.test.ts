@@ -158,7 +158,7 @@ describe("dアニメインポート API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         results: {
           danimeWorkId: string;
           status: string;
@@ -171,7 +171,7 @@ describe("dアニメインポート API", () => {
           retries: number;
           elapsedMs: number;
         };
-      };
+      }>();
       expect(body.results).toHaveLength(3);
       expect(body.results[0]?.status).toBe("exact");
       expect(body.results[0]?.work?.annictWorkId).toBe(1);
@@ -234,10 +234,10 @@ describe("dアニメインポート API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         results: { status: string }[];
         stats: { retries: number };
-      };
+      }>();
       expect(body.results[0]?.status).toBe("exact");
       expect(body.stats.retries).toBe(1);
     });
@@ -308,9 +308,9 @@ describe("dアニメインポート API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         results: { danimeWorkId: string; status: string }[];
-      };
+      }>();
       expect(body.results.find((r) => r.danimeWorkId === "1")?.status).toBe(
         "exact",
       );
@@ -390,9 +390,9 @@ describe("dアニメインポート API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         results: { danimeWorkId: string; status: string }[];
-      };
+      }>();
       expect(body.results.find((r) => r.danimeWorkId === "1")?.status).toBe(
         "exact",
       );
@@ -472,9 +472,9 @@ describe("dアニメインポート API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         results: { danimeWorkId: string; status: string }[];
-      };
+      }>();
       expect(body.results.find((r) => r.danimeWorkId === "bad")?.status).toBe(
         "none",
       );
@@ -577,13 +577,13 @@ describe("dアニメインポート API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         results: {
           status: string;
           work: { annictWorkId: number; nodeId: string | null } | null;
         }[];
         stats: { localPassSearches: number };
-      };
+      }>();
       expect(body.results[0]?.status).toBe("exact");
       expect(body.results[0]?.work?.annictWorkId).toBe(1);
       // D1 由来の候補は node_id 未取得（null）でも照合できる
@@ -624,9 +624,9 @@ describe("dアニメインポート API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         results: { status: string }[];
-      };
+      }>();
       expect(body.results[0]?.status).toBe("exact");
       expect(fetchSpy).not.toHaveBeenCalled();
     });
@@ -662,9 +662,9 @@ describe("dアニメインポート API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         results: { danimeWorkId: string; status: string }[];
-      };
+      }>();
       expect(body.results.find((r) => r.danimeWorkId === "1")?.status).toBe(
         "exact",
       );
@@ -703,10 +703,10 @@ describe("dアニメインポート API", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = (await res.json()) as {
+      const body = await res.json<{
         results: { status: string }[];
         stats: { pending: number; retries: number };
-      };
+      }>();
       const pending = body.results.filter((r) => r.status === "pending");
       expect(pending.length).toBeGreaterThan(0);
       expect(body.stats.pending).toBe(pending.length);

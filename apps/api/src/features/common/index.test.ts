@@ -94,7 +94,7 @@ describe("共通点 API", () => {
       { DB: env.DB },
     );
     expect(res.status).toBe(200);
-    const body = (await res.json()) as Record<string, unknown>;
+    const body = await res.json<Record<string, unknown>>();
     expect(body).toMatchObject({
       watchingTogether: [{ annictWorkId: 1, title: "一緒に視聴中" }],
       watchedTogetherCount: 1,
