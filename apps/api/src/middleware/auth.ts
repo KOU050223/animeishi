@@ -43,11 +43,10 @@ export type OptionalAuthEnv = OptionalAuthVariables & {
 };
 
 /**
- * CLERK_AUTHORIZED_PARTIES（カンマ区切り）を clerkMiddleware の
- * authorizedParties オプションに変換する。azp クレームを持つトークン
- * （Web ブラウザ発行）が許可オリジン以外から来ていないか検証する用途。
- * 未設定・空の場合は undefined を返し、azp 検証自体を無効にする。
- * azp を持たないネイティブアプリのトークンは設定の有無に関わらず通過する。
+ * CLERK_AUTHORIZED_PARTIES（カンマ区切り）を配列に変換する。
+ * azp クレームを持つトークン（Web ブラウザ発行）が許可オリジン以外から
+ * 来ていないか検証する用途。未設定・空の場合は undefined を返し、
+ * azp 検証自体を無効にする。
  */
 function resolveAuthorizedParties(
   raw: string | undefined,
@@ -57,6 +56,13 @@ function resolveAuthorizedParties(
     .map((p) => p.trim())
     .filter(Boolean);
   return parties.length > 0 ? parties : undefined;
+}
+
+function isAuthorizedParty(
+  azp: string | undefined,
+  authorizedParties: string[] | undefined,
+): boolean {
+  return !azp || !authorizedParties || authorizedParties.includes(azp);
 }
 
 // tombstone 書込〜Clerk 削除完了の間に発行されたトークンを自己修復の
@@ -84,8 +90,8 @@ export const requireAuth = createMiddleware<AuthEnv>(async (c, next) => {
   const middleware = clerkMiddleware({
     secretKey: c.env.CLERK_SECRET_KEY,
     publishableKey: c.env.CLERK_PUBLISHABLE_KEY,
-    // exactOptionalPropertyTypes のため未設定時はキー自体を渡さない
-    ...(authorizedParties ? { authorizedParties } : {}),
+    // Clerk 3.33 以降は authorizedParties を渡すと azp の無いトークンも
+    // 拒否するため、azp の有無で分岐できるよう middleware には渡さない。
   });
 
   let userId: string;
@@ -100,6 +106,9 @@ export const requireAuth = createMiddleware<AuthEnv>(async (c, next) => {
     }
     const auth = getAuth(c as unknown as Context);
     if (!auth?.userId) {
+      return c.json({ error: "Unauthorized", code: "unauthorized" }, 401);
+    }
+    if (!isAuthorizedParty(auth.sessionClaims?.azp, authorizedParties)) {
       return c.json({ error: "Unauthorized", code: "unauthorized" }, 401);
     }
     userId = auth.userId;
@@ -233,8 +242,8 @@ export const optionalAuth = createMiddleware<OptionalAuthEnv>(
     const middleware = clerkMiddleware({
       secretKey: c.env.CLERK_SECRET_KEY,
       publishableKey: c.env.CLERK_PUBLISHABLE_KEY,
-      // exactOptionalPropertyTypes のため未設定時はキー自体を渡さない
-      ...(authorizedParties ? { authorizedParties } : {}),
+      // requireAuth と同じく、azp の無いネイティブアプリのトークンを
+      // Clerk 3.33 以降の authorizedParties 検証で落とさないため渡さない。
     });
     try {
       // handshake 応答（Response が返り next が呼ばれない）や
@@ -242,7 +251,10 @@ export const optionalAuth = createMiddleware<OptionalAuthEnv>(
       // 公開エンドポイントなので Clerk のリダイレクトは返さない。
       if (!(await middleware(c, async () => {}))) {
         const auth = getAuth(c as unknown as Context);
-        if (auth?.userId) {
+        if (
+          auth?.userId &&
+          isAuthorizedParty(auth.sessionClaims?.azp, authorizedParties)
+        ) {
           c.set("clerkUserId", auth.userId);
         }
       }
