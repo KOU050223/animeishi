@@ -88,9 +88,12 @@ jest.mock("react-native-gesture-handler", () => {
 
 // 名刺帳の既定のモック相手。createdAt / source は名刺カードの
 // 交換日表示に使う（issue #659）。
+// createdAt を UTC 0 時ちょうどにすると西側のタイムゾーンではローカル日付が
+// 前日になりテストが落ちる（issue #893）。UTC+14（Kiritimati）でも同日になる
+// UTC 08:00 以上 10:00 未満の範囲に置く。
 const mockFriend = {
   friendId: "friend_1",
-  createdAt: "2026-11-10T00:00:00.000Z",
+  createdAt: "2026-11-10T09:00:00.000Z",
   source: "qr" as "qr" | "request" | null,
   username: "友達A",
   bio: null,
