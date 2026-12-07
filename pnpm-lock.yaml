@@ -60,11 +60,11 @@ importers:
         specifier: workspace:*
         version: link:../../packages/observability
       '@clerk/backend':
-        specifier: ^3.2.12
-        version: 3.2.12(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: ^3.36.2
+        version: 3.36.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@clerk/hono':
-        specifier: ^0.1.15
-        version: 0.1.15(hono@4.13.23)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+        specifier: ^1.0.2
+        version: 1.0.2(hono@4.13.23)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@hono/swagger-ui':
         specifier: ^0.6.2
         version: 0.6.2(hono@4.13.23)
@@ -158,7 +158,7 @@ importers:
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7)(bufferutil@4.1.0)(utf-8-validate@6.0.6))(@types/react@19.3.0)(bufferutil@4.1.0)(react@19.3.0)(utf-8-validate@6.0.6))
       '@sentry/react-native':
         specifier: ~8.38.0
-        version: 8.38.0(c9442110d8e93052fe6cdb433a3230a6)
+        version: 8.38.0(e9d7c64e218556e797b16283eb981220)
       '@tanstack/query-async-storage-persister':
         specifier: ^5.108.4
         version: 5.108.4
@@ -1092,12 +1092,8 @@ packages:
   '@blazediff/core@1.10.0':
     resolution: {integrity: sha512-AOQff0zgR7cGsZL+4E7hVkmujoPUpm0J9xzWGWZj5wCjd3gmxESXAPfKyuzs93VdpQNFhHlBhfOjrcZ+XTERtQ==}
 
-  '@clerk/backend@3.2.12':
-    resolution: {integrity: sha512-pTuD3+3IvLrjx9XMYdbqpttTltrWc7npxkOIDzhtID5/+IOomxZAzsnxU1G1hvOeBoR1Jl68ZgKQw66aZ+DRFQ==}
-    engines: {node: '>=20.9.0'}
-
-  '@clerk/backend@3.2.13':
-    resolution: {integrity: sha512-E4ir94gs9Cxh+v20SGVLXblb0coVUd2La5o1Lmz7olNOBimMEsZ7T6MpGFNJveEH1sQ+HhSf1a1uLm9pMiK/tg==}
+  '@clerk/backend@3.36.2':
+    resolution: {integrity: sha512-U8HLvzyRc24ZjNKMBemdxthLptF2dvuYWsMh4GcWXvJ7AQ50jkeU2jsTrkm8bogACpyrQxNZGuAASk5J4mVPXg==}
     engines: {node: '>=20.9.0'}
 
   '@clerk/clerk-js@6.50.1':
@@ -1158,11 +1154,11 @@ packages:
       react-native-webview:
         optional: true
 
-  '@clerk/hono@0.1.15':
-    resolution: {integrity: sha512-hkyhtSmaImKel3CP3T2z76F3Ro9xyBrxsxcXa7BFkXsw7J1R6F0mWitSO9mTfUoNgfWqopEzyRtZ+pT2ItkE9g==}
+  '@clerk/hono@1.0.2':
+    resolution: {integrity: sha512-iGjWKR5nD3O3Ftw3n3xY2Kgc7i8tJu2NG6+pYPBn6/1UG3PJYNmEEF4+gU5D9SxfkeyY+a1V36MC72RDQi6Qcw==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
-      hono: '>=4'
+      hono: ^4.0.0 || ^5.0.0
 
   '@clerk/react@6.20.1':
     resolution: {integrity: sha512-++G/32CH21hbFiKUxR3I+HXrWDlpxPWhcSB7bhf3mryLcJSxJHqjf7s6RlEeHKhbi0leEnq8mkWbty3PFK74uA==}
@@ -1173,18 +1169,6 @@ packages:
 
   '@clerk/shared@4.53.0':
     resolution: {integrity: sha512-fbpVahNF7PS3qx6j0YNnQMFrplhty1w0xjcRxI9OVJ4pwPyYT1DwXTYxtxKveHouYrtCC19eOc/zcJy52eCG3w==}
-    engines: {node: '>=20.9.0'}
-    peerDependencies:
-      react: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
-      react-dom: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
-    peerDependenciesMeta:
-      react:
-        optional: true
-      react-dom:
-        optional: true
-
-  '@clerk/shared@4.8.2':
-    resolution: {integrity: sha512-kBFDNeLdiNZkOHavTkOB00NMuqsmOGgVtDlzCS0/yivxsCUZXk3AT6+UsTfeSBGV7QD80YxjeFMNSrpqnSv4Gg==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       react: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
@@ -3881,9 +3865,6 @@ packages:
   '@tanstack/query-core@5.108.4':
     resolution: {integrity: sha512-2Ks5dlLWz4eXJrthOyG0qW3SLt3xx0RrQmAmN0rnmogiaaOYuWiAe6HAm9KE2b2v8nig+vraNz8fsfZ6fF6zFg==}
 
-  '@tanstack/query-core@5.90.16':
-    resolution: {integrity: sha512-MvtWckSVufs/ja463/K4PyJeqT+HMlJWtw6PrCpywznd2NSgO3m4KwO9RqbFqGg6iDE8vVMFWMeQI4Io3eEYww==}
-
   '@tanstack/query-persist-client-core@5.108.4':
     resolution: {integrity: sha512-ZsATTbw5zRsbjobn2s24TA8v4WhPVz2X5X8d4F3ws+H3DmygPQx3JUOg4W8ym6RbLPd7JXgCzYTOaMlAbfcKXA==}
 
@@ -6484,10 +6465,6 @@ packages:
     resolution: {integrity: sha512-AC/7JofJvZGrrneWNaEnJeOLUx+JlGt7tNa0wZiRPT4MY1wmfKjt2+6O2p2uz2+skll8OZZmJMNqeke7kKbNgQ==}
     hasBin: true
 
-  js-cookie@3.0.5:
-    resolution: {integrity: sha512-cEiJEAEoIbWfCZYKWhVwFuvPX1gETRYPw6LlaTKoxD3s2AkXzkCjnp6h0V77ozyqj0jakteJ4YqDJT830+lVGw==}
-    engines: {node: '>=14'}
-
   js-cookie@3.0.8:
     resolution: {integrity: sha512-yeJd4aNAdYZQjaon2bpD/Gb0B/omw7HQOsynXXcOiWVCacbBcPlgn8S/d1X6blFSaHao7ozqtW7NZW19xpCtIw==}
 
@@ -7945,9 +7922,6 @@ packages:
     resolution: {integrity: sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw==}
     engines: {node: '>= 0.8'}
 
-  std-env@3.10.0:
-    resolution: {integrity: sha512-5GS12FdOZNliM5mAOxFRg7Ir0pWz8MdpYm6AY6VPkGpbA7ZzmbzNcBJQ0GPvvyWgcY7QAhCgf9Uy89I03faLkg==}
-
   std-env@4.3.0:
     resolution: {integrity: sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==}
 
@@ -8177,9 +8151,6 @@ packages:
         optional: true
       '@swc/wasm':
         optional: true
-
-  tslib@2.8.1:
-    resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
 
   tslib@2.9.1:
     resolution: {integrity: sha512-a4Ux9VKuIMHsOS7ENbEq6hK2ZGYIT27Rtl0E4eD9KqwxhKiQeMZE/9xb3IdYwWaSOyIBQLExhQgXDTYoiCxnWA==}
@@ -9522,20 +9493,10 @@ snapshots:
 
   '@blazediff/core@1.10.0': {}
 
-  '@clerk/backend@3.2.12(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@clerk/backend@3.36.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@clerk/shared': 4.8.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@clerk/shared': 4.53.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       standardwebhooks: 1.0.0
-      tslib: 2.8.1
-    transitivePeerDependencies:
-      - react
-      - react-dom
-
-  '@clerk/backend@3.2.13(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
-    dependencies:
-      '@clerk/shared': 4.8.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      standardwebhooks: 1.0.0
-      tslib: 2.8.1
     transitivePeerDependencies:
       - react
       - react-dom
@@ -9594,10 +9555,10 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@clerk/hono@0.1.15(hono@4.13.23)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@clerk/hono@1.0.2(hono@4.13.23)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@clerk/backend': 3.2.13(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@clerk/shared': 4.8.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@clerk/backend': 3.36.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@clerk/shared': 4.53.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       hono: 4.13.23
     transitivePeerDependencies:
       - react
@@ -9615,17 +9576,6 @@ snapshots:
       dequal: 2.0.3
       glob-to-regexp: 0.4.1
       js-cookie: 3.0.8
-    optionalDependencies:
-      react: 19.3.0
-      react-dom: 19.3.0(react@19.3.0)
-
-  '@clerk/shared@4.8.2(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
-    dependencies:
-      '@tanstack/query-core': 5.90.16
-      dequal: 2.0.3
-      glob-to-regexp: 0.4.1
-      js-cookie: 3.0.5
-      std-env: 3.10.0
     optionalDependencies:
       react: 19.3.0
       react-dom: 19.3.0(react@19.3.0)
@@ -11800,7 +11750,7 @@ snapshots:
       '@sentry/conventions': 0.23.0
       '@sentry/core': 11.0.0
 
-  '@sentry/react-native@8.38.0(c9442110d8e93052fe6cdb433a3230a6)':
+  '@sentry/react-native@8.38.0(e9d7c64e218556e797b16283eb981220)':
     dependencies:
       '@sentry/browser': 10.78.0
       '@sentry/bundler-plugins': 10.78.0
@@ -11959,8 +11909,6 @@ snapshots:
       '@tanstack/query-persist-client-core': 5.108.4
 
   '@tanstack/query-core@5.108.4': {}
-
-  '@tanstack/query-core@5.90.16': {}
 
   '@tanstack/query-persist-client-core@5.108.4':
     dependencies:
@@ -14776,8 +14724,6 @@ snapshots:
 
   jiti@2.7.0: {}
 
-  js-cookie@3.0.5: {}
-
   js-cookie@3.0.8: {}
 
   js-tokens@4.0.0: {}
@@ -16511,8 +16457,6 @@ snapshots:
 
   statuses@2.0.2: {}
 
-  std-env@3.10.0: {}
-
   std-env@4.3.0: {}
 
   stream-buffers@2.2.0: {}
@@ -16724,8 +16668,6 @@ snapshots:
       v8-compile-cache-lib: 3.0.1
       yn: 3.1.1
     optional: true
-
-  tslib@2.8.1: {}
 
   tslib@2.9.1: {}
 

@@ -20,8 +20,8 @@
   "dependencies": {
     "@animeishi/danime-core": "workspace:*",
     "@animeishi/observability": "workspace:*",
-    "@clerk/backend": "^3.2.12",
-    "@clerk/hono": "^0.1.15",
+    "@clerk/backend": "^3.36.2",
+    "@clerk/hono": "^1.0.2",
     "@hono/swagger-ui": "^0.6.2",
     "@hono/zod-openapi": "^1.6.3",
     "@hono/zod-validator": "^0.9.1",
