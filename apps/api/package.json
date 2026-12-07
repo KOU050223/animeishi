@@ -34,7 +34,7 @@
     "@0no-co/graphqlsp": "^1.18.0",
     "@cloudflare/vitest-plugin": "^1.10.3",
     "@cloudflare/workers-types": "^5.20261123.1",
-    "@types/better-sqlite3": "^7.6.13",
+    "@types/better-sqlite3": "^9.6.0",
     "@typescript/native": "catalog:",
     "better-sqlite3": "^13.2.0",
     "drizzle-kit": "^0.31.11",
