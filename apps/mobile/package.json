@@ -62,7 +62,7 @@
     "i18next": "^27.2.10",
     "intl-pluralrules": "^2.0.1",
     "nativewind": "5.0.0-rc.1",
-    "posthog-react-native": "^4.87.3",
+    "posthog-react-native": "^5.0.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-i18next": "^18.0.3",
