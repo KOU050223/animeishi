@@ -38,7 +38,7 @@
     "@typescript/native": "catalog:",
     "better-sqlite3": "^13.2.0",
     "drizzle-kit": "^0.31.11",
-    "gql.tada": "1.11.5",
+    "gql.tada": "1.11.6",
     "smol-toml": "1.9.1",
     "typescript": "catalog:",
     "vite": "catalog:",
