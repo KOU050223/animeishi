@@ -5,9 +5,9 @@
     "prepare": "vp config --no-agent && vp run @animeishi/api-contract#typegen"
   },
   "devDependencies": {
-    "@go-task/cli": "3.54.0",
+    "@go-task/cli": "3.55.0",
     "@typescript/native": "catalog:",
-    "knip": "^6.48.0",
+    "knip": "^6.51.0",
     "oxlint-config-universe": "0.2.0",
     "vite-plus": "catalog:"
   },
