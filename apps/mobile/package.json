@@ -61,7 +61,7 @@
     "html-to-image": "^1.11.13",
     "i18next": "^27.2.10",
     "intl-pluralrules": "^2.0.1",
-    "nativewind": "5.0.0-rc.1",
+    "nativewind": "5.0.0-rc.2",
     "posthog-react-native": "^4.87.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
