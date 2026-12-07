@@ -108,6 +108,3 @@ updates:
       # lightningcss 1.33 は react-native-css のコンパイラと噛み合わず、
       # Metro バンドルが "failed to deserialize ... Specifier" で落ちる。
       - dependency-name: "lightningcss"
-      # @sentry/cloudflare 11.19 にすると、アプリ全体を読み込むテストで workerd が
-      # 起動途中に落ちる（全プロジェクト同時実行時）。
-      - dependency-name: "@sentry/cloudflare"
