@@ -25,8 +25,6 @@ vi.mock("@sentry/cloudflare", () => ({
   captureException: vi.fn(),
 }));
 
-// notifyUserReport が scope に載せる fingerprint / タグを検証するため、
-// withScope に渡す scope を共通化して spy する。
 const sentryScope = vi.hoisted(() => ({
   setTag: vi.fn(),
   setContext: vi.fn(),
@@ -108,10 +106,6 @@ const put = (
   bindings: object = TEST_BINDINGS,
 ) => app.request(path, { method: "PUT" }, bindings);
 
-// 書き込み系 API のユーザー単位流量制限（issue #715）。binding を拒否する
-// モックに差し替えて、各エンドポイントで 429 が返ることを確認する。
-// 通報・フィードバックには別系統の DB 制限もあるため、ここで検証する
-// 429 は edge のミドルウェア由来（body.code = "rate_limited"）。
 describe("ユーザー単位の流量制限（issue #715）", () => {
   let db: Awaited<ReturnType<typeof setupTestDb>>;
 
@@ -159,7 +153,6 @@ describe("ユーザー単位の流量制限（issue #715）", () => {
       expect(body.code).toBe("rate_limited");
       expect(rateLimiter.limit).toHaveBeenCalledWith({ key: USER_A });
 
-      // ハンドラには到達しない（記録・運営通知ともに無し）
       expect(await db.select().from(reports)).toHaveLength(0);
       expect(vi.mocked(captureMessage)).not.toHaveBeenCalled();
     });

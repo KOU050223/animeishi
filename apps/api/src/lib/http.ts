@@ -1,21 +1,5 @@
-// 外部リソースへ fetch する経路で共有する HTTP ユーティリティ。
-
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
-/**
- * 公開インターネット上の画像 URL か（SSRF 対策、Devin Review 指摘）。
- * 画像 URL は上流 API（Annict/AniList/Jikan）や DB 由来とはいえ、
- * 悪意ある/壊れたデータで内部アドレスを指されると、その応答を
- * 公開配信してしまう。画像 CDN は必ず https の公開ドメイン名かつ
- * 標準ポートのため、以下を拒否する:
- *   * https 以外のスキーム
- *   * IP リテラル（IPv4・[v6]・0x/10進混在表記を含め、数字・16進・
- *     ドット・コロンのみで構成されるホスト）
- *   * ドット無し / localhost / .local / .internal / .lan / .home / .corp
- *   * 標準外ポート（443・暗黙ポート以外）
- * 公開ドメインの DNS が内部 IP を指すリバインディングは fetch 層では防げず、
- * 残余リスクとして残る。/share/image-proxy と作品画像 prefetch で共通利用。
- */
 export function isPublicImageUrl(url: string): boolean {
   let parsed: URL;
   try {
@@ -56,12 +40,6 @@ export type RedirectFollowResult =
         | "too_many_redirects";
     };
 
-/**
- * redirect: "manual" でリダイレクトを 1 ホップずつ追う共通ループ。
- * 遷移先 URL は isAllowed で都度検証し、通らない宛先には行かない
- * （リダイレクト経由で内部宛先・許可外ホストへ連れて行かれる SSRF を防ぐ）。
- * 初期 URL の検証は呼び出し側が行い、isAllowed は遷移先にだけ適用する。
- */
 export async function fetchFollowingRedirects(
   initialUrl: string,
   options: {
@@ -104,13 +82,6 @@ export async function fetchFollowingRedirects(
   return { kind: "failed", reason: "too_many_redirects" };
 }
 
-/**
- * レスポンスボディを maxBytes までストリーム読みする。
- * 超過が確定した時点で reader.cancel() して中断し、残りを受け取らない。
- * 読み取り自体の失敗（切断・シグナル発火）は tooLarge: false の失敗として返す。
- * content-length の無い応答を arrayBuffer() で読むと全量メモリに乗るため、
- * 外部から画像等を取り込む経路ではこちらを使う。
- */
 export async function readBodyWithLimit(
   stream: ReadableStream<Uint8Array> | null,
   maxBytes: number,

@@ -195,7 +195,6 @@ describe("fetchAnnictLibraryEntries", () => {
         title: `作品${annictId}`,
         titleKana: null,
         titleEn: null,
-        // Annict GraphQL の Work.seasonName は年を含まない enum
         seasonName: "SPRING",
         seasonYear: 2026,
         image: { recommendedImageUrl: `https://img/${annictId}.jpg` },
@@ -231,7 +230,6 @@ describe("fetchAnnictLibraryEntries", () => {
     expect(entries[0]?.imageUrl).toBe("https://img/1.jpg");
     expect(entries[0]?.seasonName).toBe("2026-spring");
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    // 2 ページ目は前ページの endCursor を after に載せる
     const secondBody = JSON.parse(fetchMock.mock.calls[1]![1].body);
     expect(secondBody.variables.after).toBe("cursor1");
   });
@@ -338,8 +336,6 @@ describe("fetchAnnictLibraryEntries", () => {
   });
 
   it("同一 endCursor が再出現したら AnnictApiError(502) で失敗（部分同期を成功扱いにしない）", async () => {
-    // 壊れたページング: 常に hasNextPage=true で同じ cursor を返し続ける。
-    // ここで break して部分データを返すと、呼び出し側の全置換で履歴が欠ける。
     // Response の body は一度しか読めないため、呼び出しごとに新しい Response を返す。
     const fetchMock = vi.fn().mockImplementation(() =>
       libraryPage([node(1, "WATCHING")], {
@@ -481,7 +477,6 @@ describe("searchAnnictWorksByTitle", () => {
     expect(result.hasNextPage).toBe(true);
     expect(result.endCursor).toBe("cursor1");
 
-    // GraphQL 変数に titles と after が載る
     const body = JSON.parse(fetchMock.mock.calls[0]![1].body);
     expect(body.variables.titles).toEqual(["進撃"]);
     expect(body.variables.after).toBeNull();
@@ -633,14 +628,9 @@ describe("searchAnnictWorksByTitles", () => {
     await searchAnnictWorksByTitles("tok", ["作品1"], fetchMock);
 
     const body = JSON.parse(fetchMock.mock.calls[0]![1].body);
-    // 人気順にするとタイトルが近い無名作品が候補圏外に押し出されるため、
-    // 照合は Annict 既定の関連度順にする（issue #346 レビュー）。
     expect(body.query).not.toContain("orderBy");
   });
 
-  // issue #219: Annict の title_cont は DB の LIKE 部分一致なので、
-  // 制御文字（\u0000 等）は Postgres が「invalid byte sequence」で弾き、
-  // HTTP 200 の GraphQL errors として返る。そのまま送ると 502 化する。
   it("LIKE が解釈できない制御文字を取り除いて検索する", async () => {
     const fetchMock = vi.fn().mockResolvedValue(searchPage([workNode(1)]));
 
@@ -670,15 +660,12 @@ describe("searchAnnictWorksByTitles", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  // issue #219: union クエリが落ちても、悪いタイトルだけを未マッチにして
-  // 残りの作品は照合できるようにする（チャンク全体の 502 を防ぐ）。
   it("union クエリが GraphQL エラーで落ちたらタイトルごとに検索し直し、失敗したタイトルだけを落とす", async () => {
     const fetchMock = vi.fn().mockImplementation(async (_input, init) => {
       const body = JSON.parse((init?.body as string) ?? "{}") as {
         variables: { titles: string[] };
       };
       const titles = body.variables.titles;
-      // union（2 件以上）と「壊れた作品」の単発だけ GraphQL エラーにする
       if (titles.length > 1 || titles.includes("壊れた作品")) {
         return graphqlErrors("syntax error at or near");
       }
@@ -691,7 +678,6 @@ describe("searchAnnictWorksByTitles", () => {
       fetchMock,
     );
 
-    // union 1 回 + タイトルごとの再検索 3 回
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(titlesOf(fetchMock, 1)).toEqual(["作品1"]);
     expect(titlesOf(fetchMock, 2)).toEqual(["壊れた作品"]);
@@ -708,12 +694,9 @@ describe("searchAnnictWorksByTitles", () => {
     await expect(
       searchAnnictWorksByTitles("tok", ["作品1", "作品2"], fetchMock),
     ).rejects.toMatchObject({ name: "AnnictApiError" });
-    // union + 2 件の再検索まで試す
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
-  // 単一検索語の失敗はフォールバック先が無い = 全滅と同じ。
-  // 空配列にすると上流障害を「未マッチ」に見せてしまうため投げる。
   it("単一タイトルのクエリが GraphQL エラーなら全滅としてエラーを投げる", async () => {
     const fetchMock = vi
       .fn()
@@ -725,8 +708,6 @@ describe("searchAnnictWorksByTitles", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  // HTTP 200 でも JSON が壊れている応答は GraphQL errors ではなく応答異常。
-  // タイトル由来の失敗と誤認してフォールバックしない。
   it("HTTP 200 の不正 JSON 応答はフォールバックせずそのまま投げる", async () => {
     const fetchMock = vi
       .fn()
@@ -749,7 +730,6 @@ describe("searchAnnictWorksByTitles", () => {
       await expect(
         searchAnnictWorksByTitles("tok", ["作品1", "作品2"], fetchMock),
       ).rejects.toMatchObject({ status });
-      // union の 1 回だけでフォールバックしない
       expect(fetchMock).toHaveBeenCalledTimes(1);
     }
   });
@@ -809,7 +789,6 @@ describe("searchAnnictWorksBySeason", () => {
     expect(result.hasNextPage).toBe(false);
     expect(result.endCursor).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    // 各ページに seasons を載せ、2 ページ目は前ページの endCursor を after に載せる。
     const first = JSON.parse(fetchMock.mock.calls[0]![1].body);
     const second = JSON.parse(fetchMock.mock.calls[1]![1].body);
     expect(first.variables.seasons).toEqual(["2026-spring"]);
@@ -836,8 +815,6 @@ describe("searchAnnictWorksBySeason", () => {
   });
 
   it("同一 endCursor が再出現したら AnnictApiError(502) で失敗（部分結果を全件扱いしない）", async () => {
-    // 壊れたページング: 常に hasNextPage=true で同じ cursor を返し続ける。
-    // 部分結果を返すと呼び出し側のシーズンキャッシュに欠損データが残るため失敗にする。
     const fetchMock = vi
       .fn()
       .mockImplementation(() =>
@@ -1171,7 +1148,6 @@ describe("fetchAnnictViewerRecords", () => {
 
     expect(result.complete).toBe(true);
     expect(result.records.map((r) => r.annictRecordId)).toEqual([1]);
-    // 次ページがあるが、期待件数が集まったので辿らない
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -1434,7 +1410,6 @@ describe("fetchAnnictWorkDetail のスタッフ役職", () => {
                   },
                 ],
               },
-              // roleOther が null の行は Annict がエラーと一緒に null で返す
               staffRoleOthers: {
                 nodes: [
                   null,

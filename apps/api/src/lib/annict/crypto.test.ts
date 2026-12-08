@@ -1,8 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { encryptToken, decryptToken } from "./crypto";
 
-// テスト用の 32byte 鍵（base64）を実行時に生成する。固定の base64 文字列を埋め込むと
-// シークレットスキャン（Betterleaks 等）に誤検知され、本物の漏えいが埋もれるため。
 function generateKey(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   return btoa(String.fromCharCode(...bytes));
@@ -29,7 +27,6 @@ describe("encryptToken / decryptToken", () => {
     const a = await encryptToken(plain, TEST_KEY);
     const b = await encryptToken(plain, TEST_KEY);
     expect(a).not.toBe(b);
-    // どちらも正しく復号できる。
     expect(await decryptToken(a, TEST_KEY)).toBe(plain);
     expect(await decryptToken(b, TEST_KEY)).toBe(plain);
   });

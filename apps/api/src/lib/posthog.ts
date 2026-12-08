@@ -1,9 +1,3 @@
-// サーバー側のプロダクト計測（issue #758）。成立をクライアントの送信に
-// 頼ると送信漏れで率がぶれるイベント（SERVER_TRACKED_EVENTS）を、
-// Worker から PostHog の capture API へ直接送る。
-// POSTHOG_KEY（Workers Secret）が未設定なら何もしない。
-// distinct_id は mobile の identify と同じ擬似キー（Clerk userId のソルト付き
-// ハッシュ）にして、同一ユーザーのイベントとして突き合わせられるようにする。
 import type { Context } from "hono";
 import {
   resolveEnvironment,
@@ -12,7 +6,6 @@ import {
   type ServerTrackedEventName,
 } from "@animeishi/observability";
 
-// mobile の DEFAULT_POSTHOG_HOST（apps/mobile/lib/analytics/client.ts）と揃える。
 export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
 
 export type PostHogBindings = {
@@ -32,7 +25,6 @@ export async function hashedUserKey(userId: string): Promise<string> {
   return userKeyFromDigest(hex);
 }
 
-// 送信に失敗しても reject しない（応答・本体処理に影響させない）。
 export async function sendServerEvent(
   env: PostHogBindings,
   event: ServerTrackedEventName,
@@ -71,7 +63,6 @@ export async function sendServerEvent(
   }
 }
 
-// ルートハンドラから呼ぶ。応答は待たせず waitUntil で送る。
 export function captureServerEvent(
   c: Context,
   event: ServerTrackedEventName,
@@ -85,6 +76,5 @@ export function captureServerEvent(
     c.executionCtx.waitUntil(task);
   } catch {
     // ExecutionContext の無い環境（テストの app.request 等）。
-    // sendServerEvent は reject しないのでそのまま流す。
   }
 }

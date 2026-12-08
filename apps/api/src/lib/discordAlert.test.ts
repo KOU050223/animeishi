@@ -28,7 +28,6 @@ const db500: ApiFailure = {
   method: "GET",
 };
 
-// KV の最小フェイク。put の TTL も記録する。
 function fakeKv() {
   const store = new Map<string, string>();
   const ttls = new Map<string, number | undefined>();
@@ -150,7 +149,6 @@ describe("notifyApiFailures", () => {
 
   it("失敗理由に Webhook のトークン断片だけが含まれても伏せる", async () => {
     const fetchImpl = vi.fn(async () => {
-      // URL 全体ではなくトークン部分だけがメッセージに混ざるケース
       throw new Error("secret-token rejected");
     });
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
@@ -239,7 +237,6 @@ describe("notifyApiFailures", () => {
   });
 
   it("同時に走った同じ障害の通知は KV を待たずに 1 通にする", async () => {
-    // KV の get が遅く、どちらも印を読む前に走り出すケース。
     const store = new Map<string, string>();
     const slowKv = {
       get: vi.fn(async (key: string) => {
@@ -416,7 +413,6 @@ describe("notifyCronFailure / clearCronFailures", () => {
     raw.get.mockClear();
     await clearCronFailures(env, "mal_id_search");
 
-    // この isolate が失敗を記録しているので get せずに消す。
     expect(raw.get).not.toHaveBeenCalled();
     expect(raw.delete).toHaveBeenCalledWith("cron_fail_count:mal_id_search");
     expect(store.has("cron_fail_count:mal_id_search")).toBe(false);
@@ -468,7 +464,6 @@ describe("notifyCronFailure / clearCronFailures", () => {
 
     await notifyCronFailure(env, "mal_id_search", fetchImpl);
     await notifyCronFailure(env, "mal_id_search", fetchImpl);
-    // mal_id_search は 2 回到達済み、image_fallback はこれが 1 回目。
     const otherJob = await notifyCronFailure(env, "image_fallback", fetchImpl);
 
     expect(otherJob).toBe(false);
@@ -481,8 +476,6 @@ describe("notifyCronFailure / clearCronFailures", () => {
     const env = { DISCORD_WEBHOOK_URL: WEBHOOK, ALERT_STATE: kv };
 
     await notifyCronFailure(env, "mal_id_search", fetchImpl);
-    // 別 isolate での成功を模す: KV のカウントだけ消え、
-    // この isolate のローカルカウントは残る。
     await raw.delete("cron_fail_count:mal_id_search");
 
     const sent = await notifyCronFailure(env, "mal_id_search", fetchImpl);
@@ -607,7 +600,6 @@ describe("notifyUserReport", () => {
     await notifyUserReport(env, fetchImpl);
     await notifyUserReport(env, fetchImpl);
     await notifyUserReport(env, fetchImpl);
-    // 抑止印の TTL 失効を模す（isolate 内の印は時計を進め、KV の印は消す）。
     vi.setSystemTime(Date.now() + REPORT_SUPPRESS_SECONDS * 1000 + 1000);
     await raw.delete("user_report");
 
@@ -615,7 +607,6 @@ describe("notifyUserReport", () => {
 
     expect(sent).toBe(true);
     expect(fetchImpl).toHaveBeenCalledTimes(2);
-    // 抑止中の 2 件 + 今回の 1 件。
     expect(sentBody(fetchImpl, 1).content).toContain("直近 3 件");
     expect(store.get("user_report_pending")).toBeUndefined();
   });
@@ -645,7 +636,6 @@ describe("notifyUserReport", () => {
 
     await notifyUserReport(env, fetchImpl);
     await notifyUserReport(env, fetchImpl);
-    // 別 isolate が通知して KV の積算をドレインした状態を模す。
     await raw.delete("user_report_pending");
     vi.setSystemTime(Date.now() + REPORT_SUPPRESS_SECONDS * 1000 + 1000);
     await raw.delete("user_report");
@@ -679,10 +669,8 @@ describe("notifyUserReport", () => {
 
     await notifyUserReport(env, fetchImpl);
     failPut = true;
-    // 抑止中・put 失敗: KV に残らないためメモリに退避する。
     await notifyUserReport(env, fetchImpl);
     failPut = false;
-    // 抑止中・put 成功: KV に 1 件積まれる。
     await notifyUserReport(env, fetchImpl);
     vi.setSystemTime(Date.now() + REPORT_SUPPRESS_SECONDS * 1000 + 1000);
     store.delete("user_report");
@@ -690,7 +678,6 @@ describe("notifyUserReport", () => {
     const sent = await notifyUserReport(env, fetchImpl);
 
     expect(sent).toBe(true);
-    // KV の 1 件 + メモリの 1 件 + 今回の 1 件。
     expect(sentBody(fetchImpl, 1).content).toContain("直近 3 件");
     warn.mockRestore();
   });

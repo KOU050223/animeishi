@@ -2,12 +2,6 @@ import { withAnnictRetry } from "../retry";
 import { AnnictApiError, annictGraphQL, requireAnnictNodes } from "./graphql";
 import type { AnnictResult } from "./tada";
 
-// --- viewer.records（本人のエピソード記録, issue #439） ---
-//
-// Annict 側の既存記録を D1 の episode_records ログに合わせる読み込み経路。
-// Record には viewer フィルタが無いため viewer.records を CREATED_AT 降順で
-// 辿り、呼び出し側の filter で対象（作品・話）を選ぶ。期待件数（対象話の
-// viewerRecordsCount 合計）が集まった時点で打ち切る。
 const VIEWER_RECORDS_QUERY = `
 query ViewerRecords($after: String) {
   viewer {
@@ -27,28 +21,16 @@ query ViewerRecords($after: String) {
 
 type ViewerRecordsResponse = AnnictResult<typeof VIEWER_RECORDS_QUERY>;
 
-/** 本人のエピソード記録 1 件（D1 episode_records への書き込み単位）。 */
 export type AnnictViewerRecord = {
   annictRecordId: number;
   recordNodeId: string;
-  // Annict DateTime（ISO 8601 文字列）。D1 では Unix epoch に変換して持つ。
   createdAt: string;
   annictEpisodeId: number;
   annictWorkId: number;
 };
 
-// viewer.records のページング上限（50 件 × 10 = 500 記録まで遡る）。
-// 対象作品の記録が古いほど深くなるが、サブリクエスト上限のため無制限には
-// 辿らない。打ち切った場合は complete=false で呼び出し側が「部分同期」と
-// 判断できるようにする（削除反映の reconcile を行わない）。
 const DEFAULT_MAX_RECORD_PAGES = 10;
 
-/**
- * 本人の viewer.records を CREATED_AT 降順で辿り、filter に合う記録を返す。
- * expectedCount 件集まる・コネクションを辿り切る・maxPages 到達のいずれかで止まる。
- * complete は「対象の記録を全件拾えた」場合に true（= expectedCount 達成
- * または connection 枯渇）。maxPages 打ち切りの部分取得では false。
- */
 export async function fetchAnnictViewerRecords(
   accessToken: string,
   options: {
@@ -68,9 +50,6 @@ export async function fetchAnnictViewerRecords(
   const seenCursors = new Set<string>();
   let after: string | null = null;
   let viewerAnnictId: number | null = null;
-  // null 要素・episode/work を欠く記録は filter を評価できない。
-  // 拾えた分を「全件」とすると呼び出し側の reconcile が未取得の
-  // 既存記録を消しうるため、部分取得扱いにする（拾える分は拾い続ける）。
   let sawNullRecord = false;
 
   for (let page = 0; page < maxPages; page++) {
@@ -85,7 +64,6 @@ export async function fetchAnnictViewerRecords(
     viewerAnnictId = data.viewer?.annictId ?? null;
 
     const connection = data.viewer?.records;
-    // コネクション・nodes の欠損は内容不明のページとして部分取得扱いにする
     if (connection?.nodes == null) sawNullRecord = true;
     for (const node of connection?.nodes ?? []) {
       if (!node?.episode || !node.work) {
@@ -110,14 +88,9 @@ export async function fetchAnnictViewerRecords(
       endCursor: null,
     };
     if (!hasNextPage) {
-      // viewer.records を辿り切った = 対象の記録は全件拾えている。
-      // ただし評価不能な記録があったなら漏れが否定できず部分扱いにする。
       return { records, complete: !sawNullRecord, viewerAnnictId };
     }
     if (!endCursor || seenCursors.has(endCursor)) {
-      // 壊れたページングはエラーにせず、取れた分を「部分」として返す。
-      // 記録の読み込みはベストエフォート（D1 ログの同期）で、チェック一覧の
-      // 表示は viewerDidTrack が担保するため。
       return { records, complete: false, viewerAnnictId };
     }
     seenCursors.add(endCursor);
@@ -131,13 +104,9 @@ export async function fetchAnnictViewerRecords(
   };
 }
 
-// --- viewer の作品レビュー評価（評価の初期値取得, issue #416） ---
-
 // Annict には「viewer の特定作品へのレビュー」を直接引くフィールドがない
 // （User.reviews は存在せず、Work.reviews は全ユーザーのレビュー）。
 // 対象作品のレビューを新しい順に辿り、viewer.annictId と一致するものを探す。
-// サブリクエスト上限（Free プラン 50/req）のため無制限には辿らず、
-// 上限内で見つからなければ「初期値なし」の null を返す（ベストエフォート）。
 const MAX_WORK_REVIEW_PAGES = 4;
 
 const WORK_REVIEWS_QUERY = `
@@ -155,11 +124,6 @@ query ViewerWorkReview($annictIds: [Int!], $after: String) {
 
 type WorkReviewsResponse = AnnictResult<typeof WORK_REVIEWS_QUERY>;
 
-/**
- * viewer が対象作品に付けたレビューの総合評価（RatingState）を返す。
- * レビュー自体が無い・上限ページ内に見つからない場合は null。
- * 評価の読み取りのみで、Annict への書き込みは行わない。
- */
 export async function fetchAnnictViewerWorkRating(
   accessToken: string,
   annictWorkId: number,
@@ -178,8 +142,6 @@ export async function fetchAnnictViewerWorkRating(
     );
     const viewerId = data.viewer?.annictId;
     const connection = data.searchWorks?.nodes?.[0]?.reviews;
-    // レビューはユーザー×作品で 1 件。見つけた時点で打ち止める
-    // （ratingOverallState が null なら「評価なし」の null を返す）。
     if (viewerId != null) {
       const own = connection
         ? requireAnnictNodes(connection.nodes, "Work.reviews").find(
@@ -199,8 +161,6 @@ export async function fetchAnnictViewerWorkRating(
   return null;
 }
 
-// --- createRecord / deleteRecord（話の記録・取消, issue #439） ---
-
 const CREATE_RECORD_MUTATION = `
 mutation CreateRecord($episodeId: ID!) {
   createRecord(input: { episodeId: $episodeId }) {
@@ -214,11 +174,6 @@ mutation CreateRecord($episodeId: ID!) {
 
 type CreateRecordResponse = AnnictResult<typeof CREATE_RECORD_MUTATION>;
 
-/**
- * 話に記録を付ける（Annict createRecord。write スコープ必須）。
- * episodeNodeId は Annict GraphQL の Episode Node ID。
- * 成功時は作成された record の ID・作成日時を返す（D1 ログの入力）。
- */
 export async function createAnnictRecord(
   accessToken: string,
   episodeNodeId: string,
@@ -254,10 +209,6 @@ mutation DeleteRecord($recordId: ID!) {
 
 type DeleteRecordResponse = AnnictResult<typeof DELETE_RECORD_MUTATION>;
 
-/**
- * Annict の記録を削除する（deleteRecord。write スコープ必須）。
- * recordNodeId は Annict GraphQL の Record Node ID。
- */
 export async function deleteAnnictRecord(
   accessToken: string,
   recordNodeId: string,
@@ -269,9 +220,6 @@ export async function deleteAnnictRecord(
     { recordId: recordNodeId },
     fetchImpl,
   );
-  // errors 無しで deleteRecord が null = 削除要求が受理されなかった。
-  // 成功扱いで返すと呼び出し側が D1 のログだけ消して実記録を残すため、
-  // ここで失敗にする。
   if (!data.deleteRecord) {
     throw new AnnictApiError("Annict deleteRecord returned no result", 502);
   }

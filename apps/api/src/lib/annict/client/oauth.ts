@@ -23,10 +23,6 @@ export type ExchangeCodeParams = {
   redirectUri: string;
 };
 
-/**
- * 認可コードをアクセストークンに交換する（Annict OAuth2 認可コードフロー）。
- * Annict は PKCE 非対応で client_secret が必須のため、交換は必ず Workers で行う。
- */
 export async function exchangeAnnictCode(
   params: ExchangeCodeParams,
   fetchImpl: typeof fetch = fetch,
@@ -68,11 +64,6 @@ export type AnnictTokenInfo = {
   created_at: number;
 };
 
-/**
- * アクセストークンの有効性とスコープ・所有者を確認する（oauth/token/info）。
- * サーバーはトークンを保存しないため、連携状態の確認が必要なときだけ叩く。
- * 無効なトークンの場合は AnnictApiError（401）を投げる。
- */
 export async function fetchAnnictTokenInfo(
   accessToken: string,
   fetchImpl: typeof fetch = fetch,

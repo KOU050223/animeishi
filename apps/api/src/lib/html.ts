@@ -4,7 +4,6 @@ import type { HtmlEscapedString } from "hono/utils/html";
 export { raw };
 export type { HtmlEscapedString };
 
-/** HTML テンプレートにユーザー入力・外部データを埋め込むときのエスケープ。 */
 export function escapeHtml(str: string): string {
   return str
     .replace(/&/g, "&amp;")
@@ -14,7 +13,6 @@ export function escapeHtml(str: string): string {
     .replace(/>/g, "&gt;");
 }
 
-/** html`` に埋め込める値。Promise は型で弾く（同期的に解決できないため）。 */
 type HtmlValue =
   | string
   | number
@@ -35,7 +33,6 @@ export const html = honoHtml as (
   ...values: HtmlValue[]
 ) => HtmlEscapedString;
 
-/** エスケープ済みフラグメント同士を区切り文字で繋ぐ。 */
 export function joinHtml(
   fragments: readonly HtmlEscapedString[],
   separator: string,

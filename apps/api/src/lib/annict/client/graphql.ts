@@ -1,12 +1,10 @@
 export const ANNICT_GRAPHQL_ENDPOINT = "https://api.annict.com/graphql";
 
-/** Annict 通信が失敗したことを表すエラー。HTTP ステータスを保持する。 */
 export class AnnictApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
     readonly detail?: unknown,
-    // 上流が 429 に付けてきた Retry-After（秒）。クライアントへそのまま転送する。
     readonly retryAfterSeconds?: number,
   ) {
     super(message);
@@ -14,13 +12,6 @@ export class AnnictApiError extends Error {
   }
 }
 
-/**
- * リクエストごとのサブリクエスト予算を使い切ったとき、予算付き fetch が
- * 投げるエラー（issue #219）。Workers のサブリクエスト上限（Free プラン
- * 50/req）は D1・KV・外部 fetch の全てを数えるため、Annict への往復を
- * 自前の予算で打ち切る。このエラーが呼び出し側に届いたら「検索しなかった」
- * （pending）として扱う。上流障害（AnnictApiError の 0/5xx）とは別系統。
- */
 export class AnnictBudgetExhaustedError extends AnnictApiError {
   constructor() {
     super("Subrequest budget exhausted", 0);
@@ -33,10 +24,6 @@ type GraphQLResponse<T> = {
   errors?: { message: string }[];
 };
 
-// Annict のコネクションはスキーマ上 nodes 自体と要素が nullable で、
-// エラー無しでも欠損がありうる。取れた分だけを「全件」として使うと
-// 呼び出し側（履歴の全置換・話対応付け等）を誤認させるため、null の
-// nodes / null 要素は上流の不完全な応答として失敗にする。
 export function requireAnnictNodes<T>(
   nodes: readonly (T | null)[] | null | undefined,
   context: string,
@@ -50,9 +37,6 @@ export function requireAnnictNodes<T>(
   return nodes as T[];
 }
 
-// Annict との通信失敗（ネットワーク障害・タイムアウト等）も AnnictApiError に正規化する。
-// これがないと fetch の reject がそのまま漏れ、features/annict/index.ts の
-// `instanceof AnnictApiError` 分岐を通らず一時障害が 500 扱いに崩れる。
 export async function annictFetch(
   fetchImpl: typeof fetch,
   input: string,
@@ -62,16 +46,11 @@ export async function annictFetch(
   try {
     return await fetchImpl(input, init);
   } catch (err) {
-    // AnnictApiError 系はそのまま透過する。予算付き fetch が投げる
-    // AnnictBudgetExhaustedError を status 0 の通信失敗に包み替えると、
-    // リトライ対象・上流障害と区別できなくなるため（issue #219）。
     if (err instanceof AnnictApiError) throw err;
-    // status 0 は「HTTP 応答に到達しなかった（接続失敗）」を表す。
     throw new AnnictApiError(`Annict ${context} request failed`, 0, err);
   }
 }
 
-// 2xx 応答の JSON 解析失敗（非 JSON 応答など）も AnnictApiError に正規化する。
 export async function annictParseJson<T>(
   res: Response,
   context: string,
@@ -87,17 +66,11 @@ export async function annictParseJson<T>(
   }
 }
 
-/**
- * Annict GraphQL に対してクエリ/ミューテーションを実行する。
- * `accessToken` は Annict のアクセストークン（X-Annict-Token で運ばれてきたもの）。
- */
 export async function annictGraphQL<T>(
   accessToken: string,
   query: string,
   variables: Record<string, unknown> = {},
   fetchImpl: typeof fetch = fetch,
-  // 部分的な失敗として受け入れるエラー。全エラーがこれに当てはまり data が
-  // あるときだけ、例外にせず data を返す（null になった箇所は呼び出し側で扱う）。
   isToleratedError?: (error: { message: string }) => boolean,
 ): Promise<T> {
   const res = await annictFetch(
