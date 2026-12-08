@@ -29,7 +29,6 @@ async function insertWork(
   });
 }
 
-/** MAL ID → 数値の Kitsu 作品 ID の mappings 応答を組み立てる。 */
 function makeKitsuMappingsResponse(malToKitsu: Record<number, number>) {
   const data = Object.entries(malToKitsu).map(([malId, kitsuId]) => ({
     id: `map-${malId}`,
@@ -43,12 +42,8 @@ function makeKitsuMappingsResponse(malToKitsu: Record<number, number>) {
   });
 }
 
-type KitsuCategory = { id: string; title?: unknown; slug?: string };
+type KitsuCategory = { id: string; title?: string; slug?: string };
 
-/**
- * Kitsu /anime?filter[id]=... の categories 付き応答を組み立てる。
- * キーは Kitsu 作品 ID。値が undefined の作品は「Kitsu に無い」（data に含めない）。
- */
 function makeKitsuAnimeCategoriesResponse(
   works: Record<string, KitsuCategory[] | undefined>,
 ): Response {
@@ -79,7 +74,6 @@ function makeKitsuAnimeCategoriesResponse(
   });
 }
 
-/** MAL API（v2）の genres + themes 応答を組み立てる。 */
 function makeMalGenresResponse(
   genres: string[] = [],
   themes: string[] = [],
@@ -116,8 +110,8 @@ describe("resolveGenresForWorks", () => {
         expect(isKitsuAnimeListUrl(url)).toBe(true);
         return makeKitsuAnimeCategoriesResponse({
           "100": [
-            { id: "c1", title: { en: "Action" } },
-            { id: "c2", title: { en: "Drama" } },
+            { id: "c1", title: "Action" },
+            { id: "c2", title: "Drama" },
           ],
         });
       });
@@ -129,7 +123,6 @@ describe("resolveGenresForWorks", () => {
     );
 
     expect(result.get(1)).toEqual(["Action", "Drama"]);
-    // mappings（MAL 名寄せ）は mal_anime_id 持ちがいないので呼ばれない
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -142,7 +135,7 @@ describe("resolveGenresForWorks", () => {
         return makeKitsuMappingsResponse({ 21: 100 });
       if (isKitsuAnimeListUrl(url)) {
         return makeKitsuAnimeCategoriesResponse({
-          "100": [{ id: "c1", title: { en: "Fantasy" } }],
+          "100": [{ id: "c1", title: "Fantasy" }],
         });
       }
       throw new Error(`unexpected fetch: ${url}`);
@@ -165,7 +158,7 @@ describe("resolveGenresForWorks", () => {
       const url = requestUrl(input);
       urls.push(url);
       if (isKitsuMappingsUrl(url)) {
-        return makeKitsuMappingsResponse({}); // Kitsu に無い
+        return makeKitsuMappingsResponse({});
       }
       if (url.startsWith(MAL_API_PREFIX)) {
         expect(url).toContain(`${MAL_API_PREFIX}9999`);
@@ -183,7 +176,6 @@ describe("resolveGenresForWorks", () => {
 
     expect(result.get(3)).toEqual(["Adventure", "Military"]);
     expect(urls.some((u) => u.startsWith(MAL_API_PREFIX))).toBe(true);
-    // Kitsu の作品リソースは引けないため /anime には行かない
     expect(urls.some(isKitsuAnimeListUrl)).toBe(false);
   });
 
@@ -226,20 +218,16 @@ describe("resolveGenresForWorks", () => {
     expect(result.get(5)).toEqual([]);
   });
 
-  it("categories の表示名は英語タイトルを優先し、無ければ他言語→slug の順に使う", async () => {
+  it("categories の表示名は title を使い、title が無ければ slug を使う", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = requestUrl(input);
       expect(isKitsuAnimeListUrl(url)).toBe(true);
       return makeKitsuAnimeCategoriesResponse({
         "100": [
-          { id: "c1", title: { en: "Action", ja_jp: "アクション" } },
-          // en が空なら他の言語を拾う
-          { id: "c2", title: { en: "", ja_jp: "ドラマ" } },
-          // title が無ければ slug
+          { id: "c1", title: "Action" },
+          { id: "c2", title: "", slug: "drama" },
           { id: "c3", slug: "slice-of-life" },
-          // プレーン文字列の title も受け付ける
           { id: "c4", title: "Adventure" },
-          // 大小文字だけ違う重複は除去（先に出た表記を残す）
           { id: "c5", title: "action" },
         ],
       });
@@ -253,7 +241,7 @@ describe("resolveGenresForWorks", () => {
 
     expect(result.get(6)).toEqual([
       "Action",
-      "ドラマ",
+      "drama",
       "slice-of-life",
       "Adventure",
     ]);
@@ -272,8 +260,6 @@ describe("resolveGenresForWorks", () => {
       { malClientId: "test-client-id" },
     );
 
-    // mappings 失敗は「Kitsu に無い」と確定できないので未解決のままにする。
-    // MAL フォールバックにも回さない（一時障害で genres='[]' を誤確定させない）。
     expect(result.has(7)).toBe(false);
   });
 
@@ -322,9 +308,6 @@ describe("resolveGenresForWorks", () => {
       {},
     );
 
-    // 引きようがないので外部 API は呼ばず、その場で「無い」に確定する。
-    // （pending 側の SELECT でもキー無しは除外しているので、ここは
-    // resolveGenresForWorks を直接呼んだ場合の防御）
     expect(result.get(10)).toEqual([]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
@@ -349,7 +332,7 @@ describe("resolvePendingWorkGenres", () => {
     });
     vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       makeKitsuAnimeCategoriesResponse({
-        "42": [{ id: "c1", title: { en: "Action" } }],
+        "42": [{ id: "c1", title: "Action" }],
       }),
     );
 
@@ -362,17 +345,17 @@ describe("resolvePendingWorkGenres", () => {
   });
 
   it("名寄せキー無し・取得済み・クールダウン内の行は対象外", async () => {
-    await insertWork(db, { annictWorkId: 200, genres: null }); // キー無し
+    await insertWork(db, { annictWorkId: 200, genres: null });
     await insertWork(db, {
       annictWorkId: 201,
       malAnimeId: 21,
       genres: ["Action"],
-    }); // 取得済み
+    });
     await insertWork(db, {
       annictWorkId: 202,
       malAnimeId: 22,
       genres: null,
-      genresAttemptedAt: new Date(), // 試行したばかり
+      genresAttemptedAt: new Date(),
     });
     const fetchMock = vi.spyOn(globalThis, "fetch");
 
@@ -395,11 +378,9 @@ describe("resolvePendingWorkGenres", () => {
     const first = await resolvePendingWorkGenres(db);
     expect(first).toBe(0);
     const row = await genresOf(db, 300);
-    // 「無い」に確定させず（genres=null のまま）、試行時刻だけ立てる
     expect(row?.genres).toBeNull();
     expect(row?.genresAttemptedAt).not.toBeNull();
 
-    // クールダウン中は pending 対象外 → fetch しない
     fetchMock.mockClear();
     expect(await resolvePendingWorkGenres(db)).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -421,7 +402,7 @@ describe("resolvePendingWorkGenres", () => {
           return makeKitsuMappingsResponse({ 21: 100 });
         }
         return makeKitsuAnimeCategoriesResponse({
-          "100": [{ id: "c1", title: { en: "Sci-Fi" } }],
+          "100": [{ id: "c1", title: "Sci-Fi" }],
         });
       });
 
@@ -446,15 +427,13 @@ describe("resolvePendingWorkGenres", () => {
           return makeKitsuMappingsResponse({ 21: 100 });
         }
         return makeKitsuAnimeCategoriesResponse({
-          "100": [{ id: "c1", title: { en: "Mecha" } }],
+          "100": [{ id: "c1", title: "Mecha" }],
         });
       });
 
-    // TTL 内: 対象外
     expect(await resolvePendingWorkGenres(db)).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
 
-    // TTL を超えた古い試行時刻に差し替える
     await db
       .update(annictWorks)
       .set({
@@ -466,13 +445,10 @@ describe("resolvePendingWorkGenres", () => {
 
     expect(await resolvePendingWorkGenres(db)).toBe(1);
     const row = await genresOf(db, 500);
-    // 後から Kitsu 側にカテゴリが登録された作品を拾い直す
     expect(row?.genres).toEqual(["Mecha"]);
   });
 
   it("genres='[]' の TTL 再取得が失敗しても、TTL ではなく失敗クールダウンで再試行される", async () => {
-    // 30 日 TTL 切れの空配列。再取得が失敗した場合、クールダウン（24h）を
-    // 待てば再試行され、成功時刻（30 日）のリセットで再試行が消えないこと。
     await insertWork(db, {
       annictWorkId: 700,
       malAnimeId: 21,
@@ -488,19 +464,15 @@ describe("resolvePendingWorkGenres", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(async () => new Response("boom", { status: 503 }));
 
-    // 再取得に失敗: genres は [] のまま、試行時刻だけ更新される
     expect(await resolvePendingWorkGenres(db)).toBe(0);
     const failed = await genresOf(db, 700);
     expect(failed?.genres).toEqual([]);
     expect(failed?.genresAttemptedAt).not.toBeNull();
 
-    // 直後はクールダウン中で対象外（genres_fetched_at は古いままだが、
-    // 試行時刻が再試行を抑止する）
     fetchMock.mockClear();
     expect(await resolvePendingWorkGenres(db)).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
 
-    // 失敗クールダウン（24h）が切れれば再試行される（30 日待たない）
     await db
       .update(annictWorks)
       .set({
@@ -515,7 +487,7 @@ describe("resolvePendingWorkGenres", () => {
         return makeKitsuMappingsResponse({ 21: 100 });
       }
       return makeKitsuAnimeCategoriesResponse({
-        "100": [{ id: "c1", title: { en: "Isekai" } }],
+        "100": [{ id: "c1", title: "Isekai" }],
       });
     });
 
@@ -535,13 +507,12 @@ describe("resolvePendingWorkGenres", () => {
     await repo.upsertAnnictWork({
       annictWorkId: 800,
       title: "作品",
-      malAnimeId: 22, // 名寄せ先が訂正された
+      malAnimeId: 22,
       updatedAt: new Date(),
     });
 
     const row = await genresOf(db, 800);
     expect(row?.malAnimeId).toBe(22);
-    // 旧 ID 由来のジャンルは破棄され、cron の再取得対象に戻る
     expect(row?.genres).toBeNull();
     expect(row?.genresFetchedAt).toBeNull();
     expect(row?.genresAttemptedAt).toBeNull();
@@ -558,7 +529,7 @@ describe("resolvePendingWorkGenres", () => {
     await repo.upsertAnnictWork({
       annictWorkId: 801,
       title: "作品",
-      malAnimeId: 21, // 同じキー
+      malAnimeId: 21,
       updatedAt: new Date(),
     });
 
@@ -568,13 +539,12 @@ describe("resolvePendingWorkGenres", () => {
   it("タイトル検索で名寄せキーが入り直した行は genres を破棄する", async () => {
     await insertWork(db, {
       annictWorkId: 802,
-      kitsuAnimeId: 100, // 旧キーで genres を解決済み
+      kitsuAnimeId: 100,
       genres: ["Action"],
       genresFetchedAt: new Date(),
       genresAttemptedAt: new Date(),
     });
     const repo = worksRepository(db);
-    // Kitsu タイトル検索で別のキーに名寄せ直した
     await repo.updateMalAnimeIdFromSearch(802, 21, 300, new Date());
 
     const row = await genresOf(db, 802);
@@ -597,7 +567,6 @@ describe("resolvePendingWorkGenres", () => {
     const row = await genresOf(db, 600);
     expect(row?.genres).toEqual([]);
 
-    // '[]' は取得済み確定値なので TTL 内は pending 対象外
     fetchMock.mockClear();
     expect(await resolvePendingWorkGenres(db)).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -621,7 +590,7 @@ describe("resolvePendingWorkGenres の D1 internal error 耐性（issue #783）"
     await insertWork(db, { annictWorkId: 900, kitsuAnimeId: 42, genres: null });
     vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       makeKitsuAnimeCategoriesResponse({
-        "42": [{ id: "c1", title: { en: "Action" } }],
+        "42": [{ id: "c1", title: "Action" }],
       }),
     );
     const flaky = flakyD1Db(db, new Error(D1_INTERNAL_ERROR), { select: 1 });
@@ -638,7 +607,6 @@ describe("resolvePendingWorkGenres の D1 internal error 耐性（issue #783）"
     const flaky = flakyD1Db(db, new Error(D1_INTERNAL_ERROR), { select: 10 });
 
     await expect(resolvePendingWorkGenres(flaky)).resolves.toBe(0);
-    // 外部取得まで進まず、試行時刻も立たないので次回実行で同じ行を拾い直せる
     expect(fetchMock).not.toHaveBeenCalled();
     expect((await genresOf(db, 901))?.genresAttemptedAt).toBeNull();
   });

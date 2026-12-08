@@ -87,7 +87,7 @@ describe("resolveImagesForWorks", () => {
       fetchImpl as unknown as typeof fetch,
     );
 
-    expect(fetchImpl).toHaveBeenCalledTimes(1); // Page バッチで 1 リクエスト
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(res).toEqual([
       {
         annictWorkId: 100,
@@ -106,7 +106,6 @@ describe("resolveImagesForWorks", () => {
 
   it("Kitsu で取れなかった MAL ID は 'none' でネガキャッシュを返す", async () => {
     const fetchImpl = vi.fn(async (url: string) => {
-      // 21 は返す、9999 は Kitsu に無い
       expect(isKitsuMappingsUrl(url)).toBe(true);
       return makeKitsuResponse({
         m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
@@ -122,8 +121,6 @@ describe("resolveImagesForWorks", () => {
       fetchImpl as unknown as typeof fetch,
     );
 
-    // Kitsu バッチ 1 リクエストだけ（補完先は Kitsu のみ。Kitsu に無いものは
-    // 'none' で確定させ、将来の拾い直しは cron の TTL 再解決に任せる）。
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(res).toEqual([
       {
@@ -151,8 +148,6 @@ describe("resolveImagesForWorks", () => {
       fetchImpl,
     );
 
-    // 一時障害かもしれないのでネガキャッシュせず、呼び出し側のクールダウン
-    // 切れ後に再試行させる
     expect(res).toEqual([]);
   });
 
@@ -191,7 +186,6 @@ describe("resolveImagesForWorks", () => {
         { malClientId: "client-id" },
       );
 
-      // Kitsu で取れた 21 は MAL に問い合わせない
       expect(fetchImpl).toHaveBeenCalledTimes(2);
       expect(headers).toEqual(["client-id"]);
       expect(res).toEqual([
@@ -286,7 +280,6 @@ describe("resolveImagesForWorks", () => {
       try {
         const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
           if (!url.startsWith(MAL_PREFIX)) return makeKitsuResponse({});
-          // ヘッダーは返すが本文は abort されるまで流れてこない
           return {
             ok: true,
             status: 200,
@@ -388,9 +381,7 @@ describe("resolveImagesForWorks", () => {
       fetchImpl,
     );
 
-    // dedupe しているので Kitsu は 1 回
     expect(fetchImpl).toHaveBeenCalledTimes(1);
-    // 入力両方に同じ URL が展開される
     expect(res.map((r) => r.resolvedImageUrl)).toEqual([
       "https://media.kitsu.app/42.jpg",
       "https://media.kitsu.app/42.jpg",
@@ -398,8 +389,6 @@ describe("resolveImagesForWorks", () => {
   });
 
   it("MAL ID が無い作品は kitsu_anime_id で作品リソースを直接引いて解決する", async () => {
-    // タイトル検索（issue #227）で採った MAL mapping 無しの行は
-    // kitsu_anime_id だけを持つ。/anime?filter[id]= で直接引く。
     const fetchImpl = vi.fn(async (url: string) => {
       expect(isKitsuAnimeListUrl(url)).toBe(true);
       expect(new URL(url).searchParams.get("filter[id]")).toBe("50743");
@@ -445,7 +434,6 @@ describe("resolveImagesForWorks", () => {
       fetchImpl as unknown as typeof fetch,
     );
 
-    // mappings と filter[id] の 2 リクエスト（並列）
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     expect(res).toEqual([
       {
@@ -520,7 +508,6 @@ describe("resolveImagesViaKitsu", () => {
       fetchImpl as unknown as typeof fetch,
     );
 
-    // Kitsu バッチ 1 回だけ。miss（9999）は結果に含まれない
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(res).toEqual([
       {
@@ -547,7 +534,6 @@ describe("resolveImagesViaKitsu", () => {
 
   it("20 件を超える入力は複数バッチに分けて解決する", async () => {
     const fetchImpl = vi.fn(async (input: string) => {
-      // 問い合わせた ID をすべてヒットさせる
       const entries: Parameters<typeof makeKitsuResponse>[0] = {};
       for (const id of kitsuRequestedMalIds(input)) {
         entries[`m${id}`] = {
@@ -566,7 +552,6 @@ describe("resolveImagesViaKitsu", () => {
       fetchImpl as unknown as typeof fetch,
     );
 
-    // 20 + 1 で 2 リクエスト。全件解決される
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     expect(res).toHaveLength(21);
   });
@@ -632,7 +617,6 @@ describe("resolveImagesViaKitsu", () => {
   });
 
   describe("Kitsu mappings のページング", () => {
-    // 1 ページ分の応答を組み立てる（rows は [malId, kitsuId, poster]）。
     function page(
       rows: [number, string, string | null][],
       next: string | null,
