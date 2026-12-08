@@ -4,6 +4,7 @@
 import { danimeImport } from "./danimeImport";
 import { googleSignIn } from "./googleSignIn";
 import { passkey } from "./passkey";
+import { smartAppBanner } from "./smartAppBanner";
 
 export const featureFlags = {
   // デバッグ用途パネル。Release ビルドに出ないよう __DEV__ を必須条件にする。
@@ -22,4 +23,6 @@ export const featureFlags = {
   googleSignIn,
   // パスキー（#181）。Web のみ。ネイティブは #107 待ちのため常に無効。
   passkey,
+  // Smart App Banner（#220）。App Store 公開後に環境変数で有効化する。
+  smartAppBanner,
 } as const;

@@ -3,6 +3,7 @@ import {
   useServerDocumentContext,
 } from "expo-router/html";
 import type { PropsWithChildren } from "react";
+import { smartAppBanner } from "@/lib/featureFlags/smartAppBanner";
 
 export default function Html({ children }: PropsWithChildren) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } =
@@ -22,6 +23,9 @@ export default function Html({ children }: PropsWithChildren) {
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="アニ名刺" />
+        {smartAppBanner ? (
+          <meta name="apple-itunes-app" content="app-id=6841388254" />
+        ) : null}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

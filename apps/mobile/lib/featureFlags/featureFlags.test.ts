@@ -95,3 +95,18 @@ describe("featureFlags.passkey（issue #181）", () => {
     process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY = "pk_test_jest";
   });
 });
+
+describe("featureFlags.smartAppBanner（issue #220）", () => {
+  it("App Store 公開前の既定では無効", () => {
+    expect(featureFlags.smartAppBanner).toBe(false);
+  });
+
+  it("EXPO_PUBLIC_FEATURE_SMART_APP_BANNER=true で有効化できる", () => {
+    jest.resetModules();
+    process.env.EXPO_PUBLIC_FEATURE_SMART_APP_BANNER = "true";
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { smartAppBanner } = require("./smartAppBanner");
+    expect(smartAppBanner).toBe(true);
+    delete process.env.EXPO_PUBLIC_FEATURE_SMART_APP_BANNER;
+  });
+});

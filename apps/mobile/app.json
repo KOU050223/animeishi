@@ -16,6 +16,10 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "dev.uomi.animeishi",
+      "associatedDomains": [
+        "applinks:animeishi.uomi.dev",
+        "webcredentials:animeishi.uomi.dev"
+      ],
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "NSLocalNetworkUsageDescription": "近くの端末を見つけて名刺を交換するためにローカルネットワークを使用します",

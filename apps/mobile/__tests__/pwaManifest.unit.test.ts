@@ -55,6 +55,12 @@ describe("+html.tsx テンプレート", () => {
     expect(html).toContain("アニ名刺");
   });
 
+  it("Smart App Banner はフラグ参照つきでテンプレートに保持する", () => {
+    expect(html).toContain('name="apple-itunes-app"');
+    expect(html).toContain("app-id=6841388254");
+    expect(html).toContain("smartAppBanner");
+  });
+
   it("manifest と apple-touch-icon を参照する", () => {
     expect(html).toContain('href="/manifest.webmanifest"');
     expect(html).toContain('href="/apple-touch-icon.png"');

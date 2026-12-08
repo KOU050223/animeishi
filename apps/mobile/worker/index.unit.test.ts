@@ -88,6 +88,71 @@ function req(url: string, init?: RequestInit) {
   >[0];
 }
 
+describe("AASA（apple-app-site-association）", () => {
+  it("application/json・200 で返し、静的アセットや API へ流さない", async () => {
+    const env = makeEnv();
+    const res = await worker.fetch(
+      req("https://animeishi.uomi.dev/.well-known/apple-app-site-association"),
+      env,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toContain("application/json");
+    expect(res.headers.get("location")).toBeNull();
+    expect(env.API?.fetch).not.toHaveBeenCalled();
+    expect(env.ASSETS.fetch).not.toHaveBeenCalled();
+  });
+
+  it("appID・webcredentials・対象パスを固定する", async () => {
+    const env = makeEnv();
+    const res = await worker.fetch(
+      req("https://animeishi.uomi.dev/.well-known/apple-app-site-association"),
+      env,
+    );
+    const body = await res.json<{
+      applinks: {
+        details: { appIDs: string[]; components: { "/": string }[] }[];
+      };
+      webcredentials: { apps: string[] };
+    }>();
+
+    expect(body.webcredentials).toEqual({
+      apps: ["NTDS7PZMDX.dev.uomi.animeishi"],
+    });
+    expect(body.applinks.details).toHaveLength(1);
+    expect(body.applinks.details[0]?.appIDs).toEqual([
+      "NTDS7PZMDX.dev.uomi.animeishi",
+    ]);
+    expect(body.applinks.details[0]?.components.map((c) => c["/"])).toEqual([
+      "/",
+      "/welcome",
+      "/sign-in",
+      "/sign-up",
+      "/forgot-password",
+      "/privacy",
+      "/terms",
+      "/support",
+      "/hiroba",
+      "/library",
+      "/profile",
+      "/social",
+      "/watch-history",
+      "/anime-list",
+      "/favorites",
+      "/friends",
+      "/qr",
+      "/achievements",
+      "/analysis",
+      "/changelog",
+      "/meishi",
+      "/meishi/*",
+      "/tier-lists",
+      "/work-lists",
+      "/work/*",
+      "/user/*",
+    ]);
+  });
+});
+
 describe("web 転送 Worker", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -450,6 +515,10 @@ describe("wrangler.toml の run_worker_first", () => {
     new URL("../wrangler.toml", import.meta.url),
     "utf8",
   );
+
+  it("AASA が Worker 経由になる", () => {
+    expect(wranglerToml).toContain('"/.well-known/apple-app-site-association"');
+  });
 
   it.each(["/meishi"])("一覧パス %s が Worker 経由になる", (path) => {
     expect(wranglerToml).toContain(`"${path}"`);
