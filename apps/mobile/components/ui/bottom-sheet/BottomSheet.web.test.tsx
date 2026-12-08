@@ -29,7 +29,6 @@ jest.doMock("@/lib/theme", () => ({
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
 
-// @types/react-dom は devDependency に無いため必要な分だけ自前で定義する
 type ReactRoot = {
   render: (node: import("react").ReactNode) => void;
   unmount: () => void;
@@ -43,10 +42,6 @@ let Pressable: (typeof import("react-native"))["Pressable"];
 let Text: (typeof import("react-native"))["Text"];
 const roots: ReactRoot[] = [];
 
-// resetModules 後の require では react / react-dom / react-native-web の
-// モジュール評価がすべてやり直しになる。テストごとに行うと高負荷時に
-// 評価コストが重なってタイムアウトに達したため（issue #812）、ファイル内で
-// 一度だけ読み込む。以降の require は同じコピーを返す。
 beforeAll(() => {
   jest.resetModules();
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- import() は変換されず vm-modules 前提になるため require を使う

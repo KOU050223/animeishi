@@ -11,9 +11,6 @@ export function createTestQueryClient(config?: QueryClientConfig) {
   return client;
 }
 
-// QueryClient はクエリ・ミューテーションごとに gcTime のタイマーを抱える。
-// gcTime を一律 0 にするとキャッシュの残る振る舞いを検証できないため、
-// 生成したクライアントをここに集めてテスト後にタイマーごと破棄する。
 afterEach(async () => {
   await cleanup();
   for (const client of clients) {

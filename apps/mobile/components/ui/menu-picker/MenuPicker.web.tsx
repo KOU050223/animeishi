@@ -13,7 +13,6 @@ import { selectionAccessibilityProps } from "@/lib/accessibility";
 import { useThemeColors } from "@/lib/theme";
 import type { MenuPickerProps } from "./types";
 
-// 選択肢 1 行の高さ。選択中の項目が見える位置に初期スクロールするため固定値にする。
 const ITEM_HEIGHT = 44;
 
 /**

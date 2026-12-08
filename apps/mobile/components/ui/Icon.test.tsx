@@ -8,8 +8,6 @@ const NAMES: IconName[] = [
   "chatbubble-ellipses-outline",
 ];
 
-// Web でアイコンフォントの読み込みに失敗しても消えないよう、
-// フォントではなく SVG で描画する（issue #519）。
 describe("Icon", () => {
   it.each(NAMES)("%s を描画する", async (name) => {
     const { toJSON } = await render(<Icon name={name} color="#000" />);

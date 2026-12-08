@@ -1,17 +1,6 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vite-plus";
 
-// vp run 用のタスク定義（issue #246）と vitest の設定（issue #281）。
-// Metro / Expo はこのファイルを読まない。
-//
-// RN / Expo / jest-expo のモックに依存しない純ロジックのテスト（*.unit.test.ts）を
-// vitest で回す（issue #249）。コンポーネントテスト等の残りは jest（jest.config.cjs）。
-// 振り分けはファイル名で行い、jest 側は testPathIgnorePatterns で *.unit.test.ts を外す。
-// エイリアスは jest.config.cjs の moduleNameMapper と揃える。RN 系モジュールの
-// スタブ（@sentry/react-native・@clerk/expo）は、それらを読むテストを
-// jest に残しているため持たない。
-// window が必要なテストはファイル先頭の `// @vitest-environment jsdom` で
-// ファイル単位に jsdom へ切り替える（issue #276。jsdom は mobile の devDependency）。
 export default defineConfig({
   resolve: {
     alias: [
@@ -34,10 +23,6 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    // ワーカー再利用で起動コストを省く（issue #276）。process.env を書き換えるのは
-    // features/annict/oauth.unit.test.ts だけで、afterEach で元の値に復元する
-    // （未設定だった場合は delete に戻す）。window.location を差し替える
-    // lib/profileUrl/profileUrl.web.unit.test.ts も afterAll で復元する。
     isolate: false,
     include: ["**/*.unit.test.{ts,tsx}"],
     exclude: ["node_modules/**"],
@@ -64,8 +49,6 @@ export default defineConfig({
             "!node_modules",
             "!node_modules/**",
             { pattern: "pnpm-lock.yaml", base: "workspace" },
-            // Hono RPC の型は api-contract が typegen で生成する d.ts だけを読む。
-            // API のソースは mobile の入力に含めない（issue #725）。
             {
               pattern: "packages/api-contract/generated/rpcSchema.d.ts",
               base: "workspace",
@@ -74,8 +57,6 @@ export default defineConfig({
               pattern: "packages/api-contract/package.json",
               base: "workspace",
             },
-            // workspace の内部パッケージは exports/types が ./src/index.ts で、
-            // tsc が依存先のソースを直接読む
             { pattern: "packages/danime-core/src/**", base: "workspace" },
             { pattern: "packages/danime-core/package.json", base: "workspace" },
             { pattern: "packages/observability/src/**", base: "workspace" },
@@ -87,8 +68,6 @@ export default defineConfig({
           output: [],
         },
       },
-      // type-aware ルールが生成済みの rpcSchema.d.ts を読むため、typegen の後に実行する。
-      // lint:fix はファイルを書き換えるのでキャッシュしない。
       lint: {
         command: "vp lint . --deny-warnings --ignore-path ../../.oxfmtignore",
         dependsOn: ["@animeishi/api-contract#typegen"],
@@ -126,20 +105,11 @@ export default defineConfig({
         dependsOn: ["@animeishi/api-contract#typegen"],
         cache: false,
       },
-      // Expo の dev server は型を消費しないが、並行して開くエディタが
-      // rpcSchema.d.ts を必要とするため、起動前に生成しておく。
       dev: {
         command: "expo start",
         dependsOn: ["@animeishi/api-contract#typegen"],
         cache: false,
       },
-      // jest もキャッシュする（issue #251）。jest が読む設定・セットアップ・モック・ソース・依存は
-      // 自動追跡で入力に入る。jest 自身のキャッシュ（変換結果・Haste マップ）は OS の一時
-      // ディレクトリにあり、ワークスペース外なので入力にならない（消してもヒットする）。
-      // テストファイルの追加・削除を検知するため、jest.config.cjs で Haste マップのクロールを
-      // Node の fs API に固定している。成果物ファイルは無いので出力の復元もしない。
-      // RN / Expo に依存しない純ロジックのテスト（*.unit.test.ts）は
-      // dependsOn の test:vitest で先に回す（issue #249）。
       test: {
         command: "jest --passWithNoTests --maxWorkers=2",
         cache: {

@@ -9,8 +9,6 @@ import {
 } from "@/lib/dialog/dialog.web";
 
 describe("dialog.native", () => {
-  // Alert.alert を値として参照すると typescript(unbound-method) に引っかかるため
-  // spy を保持して検証に使う。
   let alertSpy: ReturnType<typeof jest.spyOn>;
   beforeEach(() => {
     alertSpy = jest.spyOn(Alert, "alert").mockImplementation(() => {});
@@ -24,8 +22,6 @@ describe("dialog.native", () => {
     const onClose = jest.fn();
     alertNative("タイトル", "本文", { okLabel: "閉じる", onClose });
 
-    // Android のバックキー/外側タップで onClose 無しに消えないよう
-    // cancelable: false を必ず指定する。
     expect(alertSpy).toHaveBeenCalledWith(
       "タイトル",
       "本文",
@@ -46,7 +42,6 @@ describe("dialog.native", () => {
     expect(buttons[0]).toMatchObject({ text: "キャンセル", style: "cancel" });
     expect(buttons[1]).toMatchObject({ text: "削除", style: "destructive" });
 
-    // 承諾ボタンを押すと onConfirm が発火する。
     buttons[1].onPress();
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
@@ -60,7 +55,6 @@ describe("dialog.native", () => {
     const buttons = alertSpy.mock.calls[0][2];
     expect(buttons[0].text).toBe("やめる");
     expect(buttons[1].text).toBe("OK");
-    // destructive 未指定なら通常スタイル。
     expect(buttons[1].style).toBe("default");
   });
 });

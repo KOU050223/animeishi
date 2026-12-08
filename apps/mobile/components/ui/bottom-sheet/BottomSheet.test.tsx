@@ -27,8 +27,6 @@ describe("BottomSheet", () => {
         <Text>シートの内容</Text>
       </BottomSheet>,
     );
-    // mock 中 RNHostView 渲染为带 testID="expo-ui-rn-host" 的 View，
-    // 这里断言 sheet 内容确实被包在其中。
     expect(
       within(screen.getByTestId("expo-ui-rn-host")).getByText("シートの内容"),
     ).toBeTruthy();

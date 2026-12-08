@@ -1,7 +1,3 @@
-// ひろばタブ「みつける」セクションのテスト（issue #422）。
-// いいね順/新着順の切り替え・公開リストカードの表示・詳細画面への
-// 遷移・いいね操作・自分のリストではいいねボタンが無効になること・
-// 通報シートを確かめる。
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { DiscoverSection } from "@/components/hiroba/DiscoverSection";
@@ -12,9 +8,6 @@ import { ApiRequestError } from "@/lib/apiError";
 jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
 
 const mockPush = jest.fn();
-// useLocalSearchParams の値はテストごとに差し替える。
-// setParams は実際はナビゲーション状態を更新して再描画するため、
-// モックでは params の差し替えまで行い、再描画は rerender で再現する。
 let mockParams: { target?: string } = {};
 const mockSetParams = jest.fn((p: Record<string, string>) => {
   mockParams = { ...mockParams, ...p };
@@ -32,7 +25,6 @@ jest.mock("@/features/meishi/components/MeishiCard", () => ({
   MeishiCard: () => null,
 }));
 
-// BottomSheet はネイティブ実装を描画せず、visible のとき children を出す。
 jest.mock("@/components/ui/bottom-sheet", () => {
   const React = require("react");
   const { View } = require("react-native");
@@ -117,8 +109,6 @@ jest.mock("@/features/work-lists/useReportWorkListFlow", () => ({
   }),
 }));
 
-// 対象切り替えで別フィードがマウントされるため、そちらのフックも
-// スタブ化する（フィード中身は各フィードのテストで担保する）。
 const inertList = () => ({
   data: undefined,
   isLoading: true,
@@ -284,8 +274,6 @@ describe("DiscoverSection", () => {
   });
 
   it("読み込み済みの一覧があるとき追加取得の失敗では一覧を残す", async () => {
-    // fetchNextPage/refetch の失敗でも isError になるが、保持済みデータを
-    // 捨てるとスクロール位置とページを失う（次の onEndReached で再試行される）。
     mockError = true;
     await render(<DiscoverSection />);
     expect(screen.getByTestId("public-work-list-1")).toBeTruthy();
@@ -307,7 +295,6 @@ describe("DiscoverSection", () => {
       ownerUsername: "other",
       reason: "スパム・宣伝",
     });
-    // シートは選択で閉じる
     expect(screen.queryByText("この作品リストを通報")).toBeNull();
   });
 

@@ -11,16 +11,9 @@ export type PublicUsersSort = "likes" | "new";
 
 const PUBLIC_LIST_PAGE_LIMIT = "20";
 
-// 公開名刺一覧ドメイン（GET /users/public）のクエリファクトリ（issue #726）。
-// キー値は移行前と同一。ソートごとにキャッシュを分け、all のプレフィックスで
-// まとめて invalidate できる構造は既存のまま。
 export const publicUserQueries = {
   all: ["users", "public"] as const,
   key: (sort: PublicUsersSort) => [...publicUserQueries.all, sort] as const,
-  /**
-   * 公開名刺の一覧（カーソルページング。認証必須だが公開データなので
-   * userId はキーに含めない — 移行前のキー値を維持）。
-   */
   list: {
     query: (args: { sort: PublicUsersSort }) =>
       infiniteQueryOptions({

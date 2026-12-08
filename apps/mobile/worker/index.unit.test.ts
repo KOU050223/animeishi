@@ -53,9 +53,6 @@ function makeEnv({
 } = {}) {
   const env = {
     API_ORIGIN: "https://api.example.com",
-    // Env の SHARE_FORWARD_VIA_FETCH は省略可能プロパティなので、
-    // undefined を明示代入せず未指定のときはキー自体を持たせない
-    // （exactOptionalPropertyTypes 対応）。
     ...(forwardViaFetch !== undefined
       ? { SHARE_FORWARD_VIA_FETCH: forwardViaFetch }
       : {}),
@@ -74,8 +71,6 @@ function makeEnv({
         }
       : {}),
   };
-  // Fetcher は connect 等も持つが、worker は fetch だけを使う。
-  // vi.fn の mock 性を残したまま Env として渡せるよう交差型にする。
   return env as typeof env & Parameters<typeof worker.fetch>[1];
 }
 
@@ -177,8 +172,6 @@ describe("web 転送 Worker", () => {
       env,
     );
     const forwarded = env.API?.fetch.mock.calls[0]?.[0];
-    // API 側がリクエストのオリジンから画像プロキシ URL を組み立てるため、
-    // パスとクエリは保ったままオリジンだけ API のものになる
     expect(forwarded?.url).toBe(
       "https://api.example.com/share/work-lists/tok-2?x=1",
     );
@@ -206,8 +199,6 @@ describe("web 転送 Worker", () => {
     ) as unknown as Parameters<typeof worker.fetch>[0];
     await worker.fetch(incoming, env);
     const forwarded = env.API?.fetch.mock.calls[0]?.[0];
-    // host が残ると公開 fetch で web の zone へ再ルーティングされて
-    // /share/* が無限ループする
     expect(forwarded?.headers.get("host")).toBeNull();
   });
 
@@ -239,9 +230,6 @@ describe("web 転送 Worker", () => {
     const publicFetch = vi.fn(async () => new Response("public"));
     vi.stubGlobal("fetch", publicFetch);
 
-    // PR プレビューは animeishi-web-production のエイリアスとして載るため
-    // production の binding が継承されるが、転送先は PR の API プレビュー
-    // （binding では届かない）にしたいので var で fetch を強制する
     const env = makeEnv({ forwardViaFetch: "true" });
     await worker.fetch(
       req(
@@ -298,8 +286,6 @@ describe("GET / の認証 Cookie 判定", () => {
     expect(res.headers.get("location")).toBe(
       "https://animeishi.uomi.dev/welcome",
     );
-    // 応答が Cookie 依存なので、キャッシュが別状態の応答を
-    // 使い回さないよう Vary: Cookie を付ける
     expect(res.headers.get("vary")).toContain("cookie");
     expect(env.ASSETS.fetch).not.toHaveBeenCalled();
   });
@@ -338,8 +324,6 @@ describe("/user/:uid のクローラ転送", () => {
     const forwarded = env.API?.fetch.mock.calls[0]?.[0];
     expect(env.API?.fetch).toHaveBeenCalledTimes(1);
     expect(env.ASSETS.fetch).not.toHaveBeenCalled();
-    // bot は Accept: */* 等で来るが、API は text/html 要求時だけ
-    // OGP HTML を返すため、ここで明示する
     expect(forwarded?.headers.get("accept")).toBe("text/html");
     expect(forwarded?.url).toBe("https://api.example.com/user/user_abc");
   });
@@ -353,8 +337,6 @@ describe("/user/:uid のクローラ転送", () => {
       env,
     );
     expect(env.API?.fetch).toHaveBeenCalledTimes(1);
-    // API のルートは /:uid のみ受け付ける strict ルーティングのため、
-    // 末尾スラッシュを残すと公開プロフィールでも 404 になる
     expect(env.API?.fetch.mock.calls[0]?.[0]?.url).toBe(
       "https://api.example.com/user/user_abc",
     );
@@ -393,8 +375,6 @@ describe("/user/:uid のクローラ転送", () => {
   });
 
   it("アプリ内ブラウザの UA（Line/x.y, Slack/, Pinterest）はクローラと判定しない", async () => {
-    // LINE・Slack・Pinterest のアプリ内ブラウザは静的 OGP HTML ではなく
-    // 操作できる SPA を返したいので、bot 固有のトークンだけで判定する
     const env = makeEnv();
     const webViewUas = [
       "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari Line/13.9.1",

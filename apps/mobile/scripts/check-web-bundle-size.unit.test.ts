@@ -56,7 +56,6 @@ describe("measureDist", () => {
       '<script defer src="/a.js"></script><script defer src="../c.js"></script>',
     );
     addFile("c.js", "c".repeat(100));
-    // どの HTML からも読まれない遅延チャンクはページの合計に入らない
     addFile("lazy.js", "lazy".repeat(10000));
 
     const { pages, missing } = measureDist(dist);
@@ -64,7 +63,6 @@ describe("measureDist", () => {
     const byPage = new Map(pages.map((p) => [p.page, p]));
     const index = byPage.get("index.html");
     const route = byPage.get(path.join("route", "index.html"));
-    // scripts は gzip 降順（a.js > b.js）
     expect(index?.scripts.map((s: { file: string }) => s.file)).toEqual([
       "a.js",
       "b.js",

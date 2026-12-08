@@ -1,15 +1,3 @@
-// ソース中の t() キーと en 翻訳リソースの差分を検証する（issue #739）。
-// キーは日本語文言そのもの（t("削除する")）なので、ソースを AST 走査して
-// t() 呼び出しの第 1 引数に含まれる文字列リテラルを「必須キー」として抽出する。
-//
-// 抽出できないもの（対象外）:
-// - t(e.message) や t(map[key]) のような動的キー。実際の文言リテラルは
-//   別モジュールにあるか実行時データ由来のため静的に特定できない。
-//   ただし未使用キーの判定ではソース内の全文字列リテラルを「使用中」とみなす
-//   （キー=日本語文言なので、どこかにリテラルとして書かれていれば使われている可能性がある）。
-// - `as TranslationKey` キャストで t() に渡される文字列（valibot のバリデーション
-//   メッセージなど）。TranslationKey は keyof typeof en のため、型注釈・型付きの
-//   Record 経由のキーは tsc（vp run typecheck）側で既に en への存在が強制される。
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +9,6 @@ import filterEn from "./locales/en/animeListFilterTranslation.json";
 
 const APP_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
-// テスト専用コードは「実行時に使われるキー」の基準にならないため除外する。
 const EXCLUDED_DIRS = new Set([
   "__mocks__",
   "__tests__",
@@ -66,8 +53,6 @@ function isTranslationCall(node: ts.Node): node is ts.CallExpression {
   );
 }
 
-// 三項演算子の条件部（state === "saving" 等）はキーにならないので枝だけを辿る。
-// ?? / || / ?.[] など、実際に t() に渡りうる値を構成する式はすべて辿る。
 function collectStringLiterals(node: ts.Node, out: Set<string>): void {
   if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
     out.add(node.text);
@@ -86,12 +71,9 @@ function collectStringLiterals(node: ts.Node, out: Set<string>): void {
 }
 
 const enKeys = new Set([...Object.keys(en), ...Object.keys(filterEn)]);
-// en の i18next 複数形サフィックス（en は one / other の 2 形）。
 const PLURAL_SUFFIXES = ["_one", "_other"];
 const PLURAL_SUFFIX = /_(zero|one|two|few|many|other)$/;
 
-// オプション引数に count プロパティがある呼び出しは複数形解決（X_one / X_other）
-// になる。変数経由のオプションは count の有無が分からないので非 count 扱いに倒す。
 function hasCountOption(node: ts.CallExpression): boolean {
   return node.arguments
     .slice(1)
@@ -113,8 +95,6 @@ interface KeyUse {
   hasNonCountCall: boolean;
 }
 
-// t("X") は基底の X を、t("X", { count }) は X_one / X_other を en から解決する。
-// 基底 X があるか、count 付き呼び出しにだけ使われ複数形ペアが揃っていれば翻訳済みとみなす。
 function isTranslated(key: string, use: KeyUse): boolean {
   return (
     enKeys.has(key) ||
@@ -178,7 +158,6 @@ describe("ソースの t() キーと en 翻訳の差分（issue #739）", () => 
     const unused = [...enKeys]
       .filter((key) => {
         if (usedKeys.has(key)) return false;
-        // 複数形キーは基底キーが使われていれば使用中とみなす。
         const base = key.replace(PLURAL_SUFFIX, "");
         return base === key || !usedKeys.has(base);
       })

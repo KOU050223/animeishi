@@ -6,12 +6,6 @@ import {
   type ReportReason,
 } from "@/features/users/useModeration";
 
-/**
- * ひろば「みつける」の通報理由シート（issue #418）。
- * WorkListReportSheet と同じ構成で、対象名（Tier 表 / ユーザー）と
- * testID のプレフィックスを呼び出し側が渡す。
- * 対象の解決・送信後のブロック提案は呼び出し側が持つ。
- */
 export function DiscoverReportSheet({
   visible,
   pending,

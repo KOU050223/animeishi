@@ -4,16 +4,9 @@ import {
 } from "@animeishi/observability";
 
 export type SecurityHeadersEnv = {
-  /** Web 版が叩く API のオリジン（EXPO_PUBLIC_API_URL と同じ値）。 */
   API_ORIGIN: string;
-  /** EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY と同じ値。デプロイ時に --var で渡す。 */
   CLERK_PUBLISHABLE_KEY?: string;
-  /** EXPO_PUBLIC_SENTRY_DSN と同じ値。デプロイ時に --var で渡す。 */
   SENTRY_DSN?: string;
-  /**
-   * PostHog の送信先ホスト（EXPO_PUBLIC_POSTHOG_HOST と同じ値）。
-   * EXPO_PUBLIC_POSTHOG_KEY を設定したビルドのときだけデプロイ時に --var で渡す。
-   */
   POSTHOG_HOST?: string;
   ENVIRONMENT?: string;
 };
@@ -167,11 +160,6 @@ export function buildContentSecurityPolicy(
     .join("; ");
 }
 
-/**
- * Worker が返す応答にセキュリティヘッダを付けた新しい Response を返す。
- * API から中継した共有ページは API が自身の HTML に合わせた CSP
- * （画像の onerror ハンドラのハッシュ等）を付けているため上書きしない。
- */
 export function withSecurityHeaders(
   res: Response,
   env: SecurityHeadersEnv,

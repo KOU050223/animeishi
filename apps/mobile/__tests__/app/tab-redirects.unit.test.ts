@@ -2,9 +2,6 @@ import { describe, expect, test } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
-// 旧タブのパスを新しいタブ内セクションへ転送するリダイレクト（issue #170）。
-// ディープリンクや Web URL（/watch-history 等）が 404 にならないよう
-// app/ 直下のスタブが残っていることを固定する。
 const appDir = path.resolve(__dirname, "../../app");
 
 const REDIRECTS: Record<string, string> = {

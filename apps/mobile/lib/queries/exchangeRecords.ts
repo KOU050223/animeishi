@@ -13,12 +13,9 @@ export type ExchangeRecordCreateResponse = Extract<
   { id: number }
 >;
 
-// 交換記録（/me/exchange-records、issue #661）のクエリファクトリ
-// （issue #726）。キー値は移行前と同一。
 export const exchangeRecordQueries = {
   all: ["exchange-records"] as const,
   key: (userId: string) => [...exchangeRecordQueries.all, userId] as const,
-  /** 自分の交換記録を全件（会った日時の降順）で返す。 */
   list: {
     query: (args: { userId: string | null }) =>
       queryOptions({

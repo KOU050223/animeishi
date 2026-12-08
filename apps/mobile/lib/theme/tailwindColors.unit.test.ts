@@ -4,10 +4,6 @@ import { describe, expect, it } from "vitest";
 import { colors } from "./colors";
 import type { ThemeColors } from "./colors";
 
-// colors.ts のセマンティックトークンを Tailwind の色（--color-*）として
-// global.css に登録した対応表（issue #808）。`text-muted` のように
-// トークン名で className を書ける。キーは colors.ts の全トークンを網羅する
-// 必要がある（追加漏れは型エラーと下のテストで検出する）。
 const TOKEN_TO_TW_COLOR = {
   text: "foreground",
   textSecondary: "secondary",
@@ -42,10 +38,8 @@ const TOKEN_TO_TW_COLOR = {
 const css = readFileSync(
   fileURLToPath(new URL("../../global.css", import.meta.url)),
   "utf8",
-  // コメント内の @media / @theme という文字列をブロック解析から外す
 ).replaceAll(/\/\*[\s\S]*?\*\//g, "");
 
-// openIndex（`{` の位置）から対応する `}` までの中身を返す。
 function extractBlock(source: string, openIndex: number): string {
   let depth = 0;
   for (let i = openIndex; i < source.length; i++) {
@@ -61,14 +55,11 @@ function extractBlock(source: string, openIndex: number): string {
 function declarations(block: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const m of block.matchAll(/--color-([\w-]+)\s*:\s*([^;]+);/g)) {
-    // rgba() 内の空白は意味を持たないため除去して比較する
     out[m[1]!] = m[2]!.replaceAll(/\s+/g, "");
   }
   return out;
 }
 
-// light 側は @theme ブロック、dark 側は
-// @media (prefers-color-scheme: dark) 内の :root ブロックに書く。
 const themeIndex = css.indexOf("@theme");
 const lightDecls =
   themeIndex === -1
@@ -106,8 +97,6 @@ describe("global.css の Tailwind 色トークン", () => {
   );
 
   it("@theme に対応表以外の --color-* を登録していない", () => {
-    // colors.ts に無い色を勝手に増やすと colors.ts との食い違いが検出
-    // できないため、登録色は対応表と一致させる。
     expect(Object.keys(lightDecls).sort()).toEqual(
       Object.values(TOKEN_TO_TW_COLOR).sort(),
     );

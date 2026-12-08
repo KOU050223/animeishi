@@ -34,21 +34,10 @@ describe("contrastRatio ヘルパー自身の検証", () => {
   });
 });
 
-// 実際に画面で使われている前景×背景の組み合わせと下限（issue #723）。
-// 本文・小さい補助文字は AA の 4.5:1。大きい文字（18pt 以上 / 14pt 以上の
-// 太字）、意味を持つアイコン、UI 部品の境界は 3:1。無効状態は WCAG 上
-// 免除されるが、有効状態と見分けが付く最低限として 3:1 で固定する。
-// border / borderMuted / scrim は装飾的な区切り・暗幕で、部品の識別に
-// 必須な前景を運ばないため対象外（選択枠など識別用途は primaryBorder
-// 側の組み合わせで担保する）。
-// className 直書きの組み合わせはこのテストの対象外。トークン値と同じ
-// Tailwind 値を使っている限り同じ比率になるが、独自の組み合わせは別途
-// 監査が必要。
 type Combo = { usage: string; fg: string; bg: string; min: number };
 
 function combos(c: ThemeColors, disabledSurface: string): Combo[] {
   return [
-    // 本文・見出し
     {
       usage: "本文・見出し: 画面背景",
       fg: c.text,
@@ -85,7 +74,6 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
       bg: c.tierCardLabel,
       min: WCAG_AA_NORMAL_TEXT,
     },
-    // 副テキスト
     {
       usage: "副テキスト: 画面背景",
       fg: c.textSecondary,
@@ -116,7 +104,6 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
       bg: c.tierCardFallback,
       min: WCAG_AA_NORMAL_TEXT,
     },
-    // 補助テキスト（本文として使う場面）
     {
       usage: "補助テキスト: 画面背景 (タブ未選択・空状態)",
       fg: c.textMuted,
@@ -135,7 +122,6 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
       bg: c.surface,
       min: WCAG_AA_NORMAL_TEXT,
     },
-    // 補助アイコン・無効状態（意味を持つ図形/UI 部品として 3:1）
     {
       usage: "補助アイコン・無効ボタン: チップ面 (surfaceMuted)",
       fg: c.textMuted,
@@ -148,7 +134,6 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
       bg: disabledSurface,
       min: WCAG_AA_UI,
     },
-    // 強調・リンク文字
     {
       usage: "強調文字: 画面背景 (タブ選択中・リンク)",
       fg: c.primaryText,
@@ -173,7 +158,6 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
       bg: c.primarySoft,
       min: WCAG_AA_NORMAL_TEXT,
     },
-    // プライマリ塗り上の文字
     {
       usage: "ボタン文字: primary 塗り",
       fg: c.onPrimary,
@@ -186,7 +170,6 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
       bg: "#7c3aed",
       min: WCAG_AA_NORMAL_TEXT,
     },
-    // エラー・危険操作
     {
       usage: "エラー文字: カード/シート (surface)",
       fg: c.danger,
@@ -199,7 +182,6 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
       bg: c.surfaceMuted,
       min: WCAG_AA_NORMAL_TEXT,
     },
-    // 成功表示
     {
       usage: "成功表示: 画面背景",
       fg: c.success,
@@ -218,7 +200,6 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
       bg: c.successSoft,
       min: WCAG_AA_NORMAL_TEXT,
     },
-    // UI 部品の境界（選択枠・吹き出し輪郭）
     {
       usage: "選択枠・吹き出し輪郭: 画面背景",
       fg: c.primaryBorder,
@@ -243,8 +224,6 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
       bg: c.primarySoft,
       min: WCAG_AA_UI,
     },
-    // 同じ位置に切り替わる 2 状態（未読リング/既読リング）は隣接色として
-    // 互いに見分けられる必要がある。
     {
       usage: "状態区別: 未読リングと既読リング (FriendStoryRail)",
       fg: c.primaryBorder,
@@ -255,8 +234,6 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
 }
 
 describe.each([
-  // 無効ボタンの面はスキームで違う（bg-slate-200 / bg-slate-700）。
-  // dark 側は surfaceMuted と同値なのでトークンを参照する。
   ["light", colors.light, "#e2e8f0"],
   ["dark", colors.dark, colors.dark.surfaceMuted],
 ])("colors.%s の前景×背景 (WCAG AA)", (_scheme, c, disabledSurface) => {
@@ -269,8 +246,6 @@ describe.each([
 });
 
 describe("colors.light.placeholder のコントラスト (WCAG AA)", () => {
-  // 実際に Input を置いている背景色すべてを網羅する。
-  // 新しい背景色の入力欄を追加したらここにも列挙する。
   it.each([
     ["白背景 (サインイン/サインアップ/検索バー/シート等)", "#ffffff"],
     ["slate-50 背景 (プロフィール画面)", "#f8fafc"],
@@ -283,7 +258,6 @@ describe("colors.light.placeholder のコントラスト (WCAG AA)", () => {
 });
 
 describe("colors.dark.placeholder のコントラスト (WCAG AA)", () => {
-  // dark で入力欄を置いている背景色すべてを網羅する（dark: クラス側と同じ slate 値）。
   it.each([
     ["画面ベース背景 (dark:bg-slate-900)", "#0f172a"],
     ["カード/シート面 (dark:bg-slate-800)", "#1e293b"],
@@ -297,8 +271,6 @@ describe("colors.dark.placeholder のコントラスト (WCAG AA)", () => {
 
 describe("スキーム間のトークン対応", () => {
   it("light と dark が同じセマンティックキーを持つ", () => {
-    // 片方にだけ存在するトークンは片側スキームで未定義色になるため、
-    // キー集合の一致をテストで担保する。
     expect(Object.keys(colors.dark).sort()).toEqual(
       Object.keys(colors.light).sort(),
     );

@@ -7,15 +7,8 @@ export type ActivityFeedItem = FeedResponse["items"][number];
 
 const FEED_PAGE_LIMIT = "20";
 
-// 活動フィードドメイン（GET /me/feed）のクエリファクトリ（issue #726）。
-// キー値は移行前と同一。
 export const activityFeedQueries = {
   all: ["activity-feed"] as const,
-  /**
-   * フレンドの活動フィード（カーソルページング）。
-   * 移行前は userId 未確定でもキー末尾に要素を載せていたため、
-   * 値を変えないようそのままにする。
-   */
   list: {
     query: (args: { userId: string | null | undefined }) =>
       infiniteQueryOptions({
@@ -37,8 +30,6 @@ export const activityFeedQueries = {
               }),
             },
           );
-          // apiFetch が !ok を排除済みなので、res.json() の union から
-          // 成功型に絞る。
           return res.json() as Promise<FeedResponse>;
         },
         getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,

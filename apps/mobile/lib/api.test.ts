@@ -3,14 +3,6 @@ import { ApiRequestError } from "@/lib/apiError";
 import { loggedInUser, resetAuth } from "@/test-utils/auth";
 import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 
-// 共通 fetch（apiFetch、issue #726）の振る舞いを検証する。
-// - Clerk セッショントークンの Authorization 付与（getClerkInstance 経由。
-//   @clerk/expo は moduleNameMapper で __mocks__ に解決される）
-// - annict オプトイン時の X-Annict-Token 付与（buildAnnictAuthHeader の結果をそのまま載せる）
-// - !res.ok（401 含む）を ApiRequestError に変換し、code を応答 JSON から読む
-// - セッション切れでトークンが取れないときは ApiRequestError ではなく plain の
-//   Error にする（observability の 4xx ドロップ対象にしないため）
-
 const mockBuildAnnictAuthHeader = jest.fn();
 jest.mock("@/features/annict/buildAnnictAuthHeader", () => ({
   buildAnnictAuthHeader: () => mockBuildAnnictAuthHeader(),
@@ -35,7 +27,6 @@ function errorResponse(
   };
 }
 
-// apiFetch が組み立てた Headers を可読な形で取り出す。
 function sentHeaders(): Record<string, string> {
   const init = mockFetch.mock.calls[0][1] as { headers: Headers };
   return Object.fromEntries(init.headers.entries());
@@ -87,8 +78,6 @@ describe("apiFetch", () => {
       "https://api.example.com/works",
     );
 
-    // 未指定のときは buildAnnictAuthHeader 自体を呼ばない
-    // （サーバーがヘッダの有無で挙動を分岐するため）。
     expect(mockBuildAnnictAuthHeader).not.toHaveBeenCalled();
     expect(sentHeaders()["x-annict-token"]).toBeUndefined();
   });
@@ -129,7 +118,6 @@ describe("apiFetch", () => {
 
   it("トークンが取れないときは ApiRequestError ではなく plain の Error を投げる", async () => {
     loggedInUser();
-    // セッションがあっても getToken が null を返す（失効直後など）ケース。
     setMockClerkState({ getToken: async () => null });
 
     const error = await apiFetch({
@@ -142,7 +130,6 @@ describe("apiFetch", () => {
   });
 
   it("サインアウト中（セッション無し）も plain の Error を投げる", async () => {
-    // resetAuth 直後は isSignedIn=false で getClerkInstance の session が null。
     const error = await apiFetch({
       errorMessage: "作品の取得に失敗しました",
     })("https://api.example.com/works").catch((e: unknown) => e);
@@ -163,7 +150,6 @@ describe("apiFetch", () => {
 
     expect(error).toBeInstanceOf(ApiRequestError);
     expect((error as ApiRequestError).status).toBe(500);
-    // i18next 未初期化のテスト環境では t() がキーをそのまま返す。
     expect((error as ApiRequestError).message).toBe("評価の保存に失敗しました");
   });
 
@@ -186,7 +172,6 @@ describe("apiFetch", () => {
 
     expect(error).toBeInstanceOf(ApiRequestError);
     expect((error as ApiRequestError).status).toBe(401);
-    // annict_token_* の code は画面側の失効検知（isAnnictTokenError）に伝わる。
     expect((error as ApiRequestError).code).toBe("annict_token_required");
   });
 
@@ -217,7 +202,6 @@ describe("apiFetch", () => {
       },
     })("https://api.example.com/me/analysis").catch((e: unknown) => e);
 
-    // 429 の {error} 文言がそのまま伝わる（body 優先のエンドポイント用）。
     expect(error).toBeInstanceOf(ApiRequestError);
     expect((error as ApiRequestError).status).toBe(429);
     expect((error as ApiRequestError).message).toBe("実行回数が上限です");

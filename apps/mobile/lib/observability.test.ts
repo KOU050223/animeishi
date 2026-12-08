@@ -27,7 +27,6 @@ function send(
   original?: unknown,
 ): SentEvent {
   const hint = { originalException: original } as HintArg;
-  // 実装は同期で Event | null を返す。PromiseLike も含むシグネチャの union を絞る。
   return options.beforeSend?.(event, hint) as SentEvent;
 }
 

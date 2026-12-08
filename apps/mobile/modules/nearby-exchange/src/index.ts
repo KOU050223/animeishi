@@ -12,15 +12,11 @@ export type {
   NearbyExchangeStartOptions,
 } from "./NearbyExchange.types";
 
-/** ネイティブモジュールがこのビルドに組み込まれているか（Expo Go などでは false）。 */
 export function isModuleAvailable(): boolean {
   return NearbyExchangeModule != null;
 }
 
-/** ネイティブモジュールが組み込まれていて、端末が UWB の精密測距に対応しているか。 */
 export function isSupported(): boolean {
-  // 試作（#700）のモジュールだけを含むビルドには isSupported / sendPayload が
-  // 無いため、メソッドの有無も確かめる。
   return NearbyExchangeModule?.isSupported?.() ?? false;
 }
 

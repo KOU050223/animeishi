@@ -8,8 +8,6 @@ type BlocksResponse = InferResponseType<
 >;
 export type BlockedUserItem = BlocksResponse[number];
 
-// ブロック（GET /me/blocks）のクエリファクトリ（issue #726）。
-// キー値は移行前と同一。
 export const blockQueries = {
   all: ["blocks"] as const,
   key: (userId: string) => [...blockQueries.all, userId] as const,

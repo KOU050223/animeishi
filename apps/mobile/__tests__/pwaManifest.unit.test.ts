@@ -44,9 +44,6 @@ describe("PWA manifest", () => {
   });
 });
 
-// テンプレートは web.output: "static" 移行で app/+html.tsx へ移った。
-// ルート固有のメタは各画面の generateMetadata が生成するため、ここでは
-// テンプレートが持つ固定要素だけを検証する。
 describe("+html.tsx テンプレート", () => {
   const html = readFileSync(join(__dirname, "../app/+html.tsx"), "utf8");
 

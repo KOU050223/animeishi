@@ -26,8 +26,6 @@ type GlobalHandler = (event: {
   reason?: unknown;
 }) => void;
 
-// jsdom 環境の window は複写オブジェクトで dispatchEvent を持たないため、
-// addEventListener に登録されたハンドラを拾って直接呼ぶ。
 function registeredHandlers(): {
   onError: GlobalHandler | undefined;
   onRejection: GlobalHandler | undefined;
@@ -42,8 +40,6 @@ function registeredHandlers(): {
   };
 }
 
-// SDK の遅延ロードは requestIdleCallback / setTimeout 経由なので、
-// タイマーを進めてロード完了まで待つ。
 async function flushLazyInit(): Promise<void> {
   await jest.advanceTimersByTimeAsync(0);
 }
@@ -104,7 +100,6 @@ describe("initObservability (web)", () => {
     expect(await flushSentry()).toBe(false);
     expect(Sentry.captureException).not.toHaveBeenCalled();
     expect(Sentry.flush).not.toHaveBeenCalled();
-    // 送り先のないバッファやグローバルハンドラは残さない
     expect(addEventListenerSpy).not.toHaveBeenCalled();
   });
 });
@@ -134,7 +129,6 @@ describe("初期化前のイベントバッファ", () => {
 
     await flushLazyInit();
     expect(Sentry.captureException).toHaveBeenCalledTimes(2);
-    // グローバルハンドラ由来は「未処理」として届くよう mechanism を復元する
     expect(Sentry.captureException).toHaveBeenNthCalledWith(1, syncError, {
       mechanism: { type: "onerror", handled: false },
     });
@@ -161,7 +155,6 @@ describe("初期化前のイベントバッファ", () => {
     expect(loadSentrySdk).toHaveBeenCalledTimes(1);
     expect(Sentry.init).not.toHaveBeenCalled();
 
-    // ロード失敗後に届いたイベントを契機に再試行し、バッファと一緒に送る
     const error = new Error("retry trigger");
     captureException(error);
     await flushLazyInit();
@@ -185,9 +178,6 @@ describe("初期化前のイベントバッファ", () => {
     const { onError } = registeredHandlers();
     await flushLazyInit();
 
-    // init 後に発生したエラーは SDK 自身の GlobalHandlers が拾うため、
-    // 仮に呼ばれてもバッファ経由の captureException は走らない
-    // （ハンドラ自体も init 完了時に removeEventListener で外している）。
     onError?.({ error: new Error("late") });
     expect(Sentry.captureException).not.toHaveBeenCalled();
     expect(removeEventListenerSpy).toHaveBeenCalledWith(

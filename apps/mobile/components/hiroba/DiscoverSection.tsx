@@ -5,12 +5,6 @@ import { DiscoverWorkLists } from "@/features/work-lists/components/DiscoverWork
 import { DiscoverTierLists } from "@/features/tier-lists/components/DiscoverTierLists";
 import { DiscoverUsers } from "@/features/users/components/DiscoverUsers";
 
-// ひろばタブの「みつける」セクション。
-// 公開作品リスト（issue #422）に加えて、公開 tier 表と公開名刺
-// （issue #418）を同じ並びに置く。対象ごとにフィードを切り替え、
-// 並び替え・いいね・通報の UI は各フィードが持つ。
-// target は URL パラメータで制御し、フィードの空状態から
-// 名刺一覧へ直接誘導できるようにする（issue #533）。
 const TARGETS = ["work-lists", "tier-lists", "users"] as const;
 type DiscoverTarget = (typeof TARGETS)[number];
 

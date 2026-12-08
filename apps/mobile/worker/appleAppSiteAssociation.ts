@@ -1,8 +1,3 @@
-// Universal Links と webcredentials（パスキー）の対象を Apple へ示す AASA。
-// appID は <Team ID>.<Bundle ID>。対象パスはアプリ側に受け皿のある
-// ルートだけに絞る（issue #220）。/share/* は共有トークンからアプリ内の
-// 画面へ解決する受け皿がなく、/welcome は native 側がホームへ転送するだけなので
-// 対象外。
 export const appleAppSiteAssociation = {
   applinks: {
     details: [

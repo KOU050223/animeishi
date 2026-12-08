@@ -3,11 +3,6 @@ import { Text, View, useColorScheme } from "react-native";
 import { getPosterPalette } from "./animeListUtils";
 import { WorkImage } from "./WorkImage";
 
-// 作品の小さめサムネイル（視聴履歴 / お気に入り一覧などで使う）。
-// AnimePoster は検索一覧のフルサイズ用に幅・スタイルが固定されているため、
-// リストの左端に置く 48x64 前後の小サムネイル向けに別コンポーネントを用意する。
-//
-// 表示するのは作品画像プロキシの URL（hostedImageUrl）だけ（issue #224）。
 export function WorkThumbnail({
   uri,
   title,

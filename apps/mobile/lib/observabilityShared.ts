@@ -1,9 +1,3 @@
-// Sentry 初期化オプションの組み立てと送信ポリシー（beforeSend）。
-// observability.ts（ネイティブ）と observability.web.ts（Web）の
-// 両方から使うため、@sentry/react-native は型だけを import する
-// （値として import すると Web の遅延ロード対象が初回バンドルへ戻る）。
-// 命名・sanitize のルールは @animeishi/observability（API と共有）を使い、
-// 設計は docs/08_observability-design.md を参照。
 import type * as Sentry from "@sentry/react-native";
 import { Platform } from "react-native";
 import {
@@ -16,8 +10,6 @@ import {
 import { ApiRequestError } from "@/lib/apiError";
 import { resolveRuntime } from "@/lib/observabilityRuntime";
 
-// Sentry.init に渡すパラメータ。initObservability が
-// EXPO_PUBLIC_* 環境変数と app.json の値から組み立てる。
 export type ObservabilityEnv = {
   sentryDsn?: string | undefined;
   environment?: string | undefined;
@@ -28,9 +20,6 @@ type BeforeSend = NonNullable<Sentry.ReactNativeOptions["beforeSend"]>;
 type MobileEvent = Parameters<BeforeSend>[0];
 type MobileHint = Parameters<BeforeSend>[1];
 
-// DSN はクライアントバンドルに埋め込まれる公開値。
-// 未設定や eas.json の REPLACE_WITH_* プレースホルダのままでは
-// SDK 全体を no-op にし、ローカル開発や未登録の CI を壊さない。
 export function isSentryEnabled(dsn: string | undefined): boolean {
   return Boolean(dsn?.startsWith("https://") && dsn.includes("@"));
 }
@@ -43,16 +32,12 @@ export function buildSentryOptions(
     enabled: isSentryEnabled(env.sentryDsn),
     environment: resolveEnvironment(env.environment),
     release: buildRelease("mobile", env.appVersion ?? "dev"),
-    // tracing / session replay / profiling はスコープ外（エラー収集のみ）。
     tracesSampleRate: 0,
-    // ユーザー情報・IP・cookie などの PII は送らない。
     sendDefaultPii: false,
     beforeSend: (event, hint) => finalizeEvent(event, hint),
   };
 }
 
-// 送信直前のイベント整形。共通タグ・error.kind の付与、
-// ヘッダ/body の sanitize、送信可否の判定を一箇所に集約する。
 function finalizeEvent(
   event: MobileEvent,
   hint: MobileHint,
@@ -77,10 +62,6 @@ function finalizeEvent(
   return event;
 }
 
-// ユーザー・環境起因のイベントは issue にしない:
-// - ApiRequestError の 4xx … 再ログインや入力修正で解決できるため送らない
-//   （5xx はサーバー障害なので送る）
-// - 通信断 … 端末のオフライン・タイムアウトはアプリ側で修復できない
 function shouldDropEvent(event: MobileEvent, hint: MobileHint): boolean {
   const status = apiErrorStatus(hint.originalException);
   if (status !== null) return status < 500;
@@ -88,7 +69,6 @@ function shouldDropEvent(event: MobileEvent, hint: MobileHint): boolean {
   return isConnectivityError(value?.type ?? "", value?.value ?? "");
 }
 
-// exception のクラス名・メッセージ・HTTP ステータスから error.kind を推定する。
 function classifyEvent(event: MobileEvent, hint: MobileHint): ErrorKind {
   const status = apiErrorStatus(hint.originalException);
   if (status !== null) {

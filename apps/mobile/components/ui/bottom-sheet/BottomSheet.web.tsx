@@ -56,9 +56,6 @@ export function BottomSheet({
           }}
         >
           {closeButtonAccessibilityLabel ? (
-            /* Web にはスワイプで閉じる手段が無いため、右上に見える閉じる
-               ボタンを置く（issue #529）。コンテンツの非インタラクティブな
-               領域は押しても何も起きないため、期待される位置に実体を置く。 */
             <Pressable
               onPress={onClose}
               accessibilityRole="button"

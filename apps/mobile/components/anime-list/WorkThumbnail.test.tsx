@@ -2,9 +2,6 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { WorkThumbnail } from "./WorkThumbnail";
 import { WorkImage } from "./WorkImage";
 
-// リトライのキャッシュバスターは自前の画像プロキシ（apiUrl 起点 /images/）
-// にだけ付く。jest では EXPO_PUBLIC_API_URL 未設定なので既定の
-// http://localhost:8787 を使う。
 const HOSTED = "http://localhost:8787/images/works/1";
 const OTHER = "http://localhost:8787/images/works/2";
 const EXTERNAL = "https://cdn.example.com/poster.jpg?sig=abc";
@@ -19,7 +16,6 @@ const findImages = () =>
     (node) => typeof node.type === "string" && node.type.endsWith("ExpoImage"),
   );
 
-// 画像が描画されていることを前提にする箇所用。無ければテストを失敗させる。
 const firstImage = () => {
   const image = findImages()[0];
   if (!image) throw new Error("ExpoImage が見つかりません");
@@ -106,12 +102,9 @@ describe("WorkThumbnail", () => {
       );
       await fireEvent(firstImage(), "onError", { nativeEvent: {} });
 
-      // 再試行を待つ間はプレースホルダーだけにする
       expect(findImages()).toHaveLength(0);
       expect(getByText(TITLE)).toBeTruthy();
 
-      // 再試行は同じパスのままだと失敗レスポンスが HTTP キャッシュから
-      // 返って即座にまた失敗するので、クエリでキーを変える
       await act(async () => {
         jest.advanceTimersByTime(1500);
       });
@@ -146,7 +139,6 @@ describe("WorkThumbnail", () => {
       await act(async () => {
         jest.advanceTimersByTime(10000);
       });
-      // 古い HOSTED への再試行は発火せず、新しい URL の初回表示のまま
       expect(firstImage().props.source).toEqual([{ uri: OTHER }]);
     });
 
@@ -156,12 +148,9 @@ describe("WorkThumbnail", () => {
       await act(async () => {
         jest.advanceTimersByTime(1500);
       });
-      // 署名付きクエリを持つ外部 URL に r= を足すと署名が壊れるため
       expect(firstImage().props.source).toEqual([{ uri: EXTERNAL }]);
     });
 
-    // TierBoardSnapshot / MeishiShareSnapshot は onLoadEnd の到達回数を
-    // 確定した画像の枚数として数えるので、リトライの発火で重複計上させない。
     it("onLoadEnd はリトライをまたいでも 1 URI につき 1 回だけ呼ばれる", async () => {
       const onLoadEnd = jest.fn();
       const { rerender } = await render(
@@ -172,20 +161,17 @@ describe("WorkThumbnail", () => {
           onLoadEnd={onLoadEnd}
         />,
       );
-      // onError で画像要素は退くため、切り離される前に確定イベントを済ませる
       const first = firstImage();
       await fireEvent(first, "onLoadEnd", { nativeEvent: {} });
       await fireEvent(first, "onError", { nativeEvent: {} });
       expect(onLoadEnd).toHaveBeenCalledTimes(1);
 
-      // 再試行が終わっても（成功・失敗どちらでも）再通知しない
       await act(async () => {
         jest.advanceTimersByTime(1500);
       });
       await fireEvent(firstImage(), "onLoadEnd", { nativeEvent: {} });
       expect(onLoadEnd).toHaveBeenCalledTimes(1);
 
-      // URI が変われば新しい読み込みとして 1 回通知する
       await rerender(
         <WorkImage
           uri={OTHER}

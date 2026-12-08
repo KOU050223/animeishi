@@ -4,10 +4,6 @@ import { useStackHeaderOptions } from "@/lib/theme/stackHeaderOptions";
 import { useThemeColors } from "@/lib/theme";
 import { useTranslation } from "react-i18next";
 
-/**
- * QR・フレンドタブ内のネスト Stack（issue #395 Phase 2）。
- * ホームタブと同じく、タブルート画面は large title にする。
- */
 export default function SocialLayout() {
   const colors = useThemeColors();
   const { t } = useTranslation();

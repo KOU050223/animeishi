@@ -15,8 +15,6 @@ import {
 } from "@/lib/events";
 import { useEventTrackingContext } from "@/lib/useEventTrackingContext";
 
-// ハッシュ化は expo-crypto 経由。テストでは固定値を返して
-// 「生の userId を送らない」「先頭16文字に切る」ことだけを検証する。
 jest.mock("expo-crypto", () => ({
   CryptoDigestAlgorithm: { SHA256: "SHA-256" },
   digestStringAsync: jest.fn(
@@ -25,7 +23,6 @@ jest.mock("expo-crypto", () => ({
   ),
 }));
 
-// useEventTrackingContext が読むルートセグメント。テストでは固定値にする。
 const mockSegments = jest.fn((): string[] => ["(tabs)", "qr"]);
 jest.mock("expo-router", () => ({
   useSegments: () => mockSegments(),
@@ -45,7 +42,6 @@ describe("trackEvent", () => {
     trackEvent("meishi_save");
 
     await waitFor(() => expect(infoMock()).toHaveBeenCalledTimes(1));
-    // waitFor で 1 回呼ばれたことが保証されている。
     const [message, attributes] = infoMock().mock.calls[0]!;
     expect(message).toBe("meishi_save");
     expect(attributes.platform).toEqual(expect.any(String));
@@ -60,7 +56,6 @@ describe("trackEvent", () => {
     await waitFor(() => expect(infoMock()).toHaveBeenCalledTimes(1));
     const attributes = infoMock().mock.calls[0]?.[1] as Record<string, string>;
     expect(attributes.screen).toBe("meishi/edit");
-    // 生の userId は送らず、ソルト付きハッシュの先頭16文字を user_key にする。
     expect(attributes.user_key).toBe("0123456789abcdef");
     expect(JSON.stringify(attributes)).not.toContain("user_ctx_raw");
   });
@@ -85,19 +80,16 @@ describe("trackEvent", () => {
 
     await waitFor(() => expect(infoMock()).toHaveBeenCalledTimes(2));
     const crypto = jest.requireMock("expo-crypto");
-    // options 側の userId でハッシュ化されていること
     expect(crypto.digestStringAsync).toHaveBeenCalledWith(
       "SHA-256",
       expect.stringContaining("user_opt_raw"),
     );
-    // ハッシュ化の有無で送信順が入れ替わりうるため属性で引き当てる。
     const attrsOf = (action: string) =>
       infoMock().mock.calls.find((c) => c[1].action === action)?.[1] as Record<
         string,
         string
       >;
     expect(attrsOf("add").user_key).toBe("0123456789abcdef");
-    // null 指定では user_key が付かない（コンテキストへフォールバックしない）
     expect(attrsOf("remove").user_key).toBeUndefined();
   });
 
@@ -130,7 +122,6 @@ describe("trackEvent", () => {
     const attributes = infoMock().mock.calls[0]?.[1] as Record<string, string>;
     expect(attributes.user_key).toBeUndefined();
 
-    // 2 回目は digest が成功し user_key が付く（失敗をキャッシュしていない証拠）
     trackEvent("meishi_save", undefined, { userId: "user_retry" });
     await waitFor(() => expect(infoMock()).toHaveBeenCalledTimes(2));
     const secondAttributes = infoMock().mock.calls[1]?.[1] as Record<
@@ -167,7 +158,6 @@ describe("trackEvent", () => {
     for (let i = 0; i < EVENT_RATE_LIMIT.maxPerWindow + 5; i++) {
       trackEvent("qr_scan_start");
     }
-    // 別イベントは同じ枠を消費しない
     trackEvent("meishi_save");
 
     await waitFor(() =>
@@ -259,7 +249,6 @@ describe("useEventTrackingContext", () => {
 
     await waitFor(() => expect(infoMock()).toHaveBeenCalledTimes(1));
     const attributes = infoMock().mock.calls[0]?.[1] as Record<string, string>;
-    // route group "(tabs)" を除いた残りを "/" で繋いだ値が screen になる
     expect(attributes.screen).toBe("qr");
     expect(attributes.user_key).toBe("0123456789abcdef");
     expect(JSON.stringify(attributes)).not.toContain("user_hook_raw");
@@ -273,7 +262,6 @@ describe("useEventTrackingContext", () => {
 
     await waitFor(() => expect(infoMock()).toHaveBeenCalledTimes(1));
     const attributes = infoMock().mock.calls[0]?.[1] as Record<string, string>;
-    // "/user/xxx" の実値ではなくルートパターンを送る
     expect(attributes.screen).toBe("user/[uid]");
   });
 });

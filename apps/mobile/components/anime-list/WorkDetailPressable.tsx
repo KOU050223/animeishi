@@ -19,8 +19,6 @@ export function WorkDetailPressable({
   const { t } = useTranslation();
   return (
     <TouchableOpacity
-      // nativewind の className は省略可能プロパティなので、未指定時は
-      // キーごと渡さない（exactOptionalPropertyTypes 対応）。
       {...(className !== undefined ? { className } : {})}
       onPress={() => openWork(work)}
       accessibilityRole="button"

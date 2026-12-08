@@ -33,18 +33,10 @@ export type WorkListLikeResponse = InferResponseType<
 
 const PUBLIC_LIST_PAGE_LIMIT = "20";
 
-// 作品リスト（/me/work-lists・/work-lists/public、issue #349/#422）の
-// クエリファクトリ（issue #726）。キー値は移行前と同一。
-// saved/list/public はすべて先頭要素 "work-list" を共有するので、
-// all のプレフィックスでまとめて invalidate できる構造は既存のまま。
 export const workListQueries = {
   all: ["work-list"] as const,
   saved: {
     key: (id: number) => [...workListQueries.all, "saved", id] as const,
-    /**
-     * 保存済みの作品リスト。404 は「もう存在しないリスト」として
-     * null に倒す（エラー画面にしない）。
-     */
     query: (args: { id: number }) =>
       queryOptions({
         queryKey: workListQueries.saved.key(args.id),
@@ -70,7 +62,6 @@ export const workListQueries = {
   },
   list: {
     all: ["work-list", "list"] as const,
-    /** 自分の作品リストの一覧。 */
     query: () =>
       queryOptions({
         queryKey: workListQueries.list.all,
@@ -88,7 +79,6 @@ export const workListQueries = {
       }),
   },
   containing: {
-    /** containsWork 判定つき一覧。annictWorkId 未確定でもキー形は固定（移行前と同一）。 */
     key: (annictWorkId: number | null) =>
       [...workListQueries.list.all, "contains", annictWorkId ?? 0] as const,
     query: (args: { annictWorkId: number | null }) =>
@@ -130,7 +120,6 @@ export const workListQueries = {
           },
         }),
     },
-    /** 公開作品リストの一覧（カーソルページング）。 */
     list: {
       query: (args: { sort: PublicWorkListSort }) =>
         infiniteQueryOptions({

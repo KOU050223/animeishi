@@ -2,27 +2,11 @@ import { describe, expect, test } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
-// UI スレッドの worklet から JS 関数を直接呼ぶ書き方を検出する（issue #784）。
 // Gesture のコールバック（onStart / onUpdate / onEnd / onFinalize 等）や
 // useAnimatedStyle 系のコールバックは UI ランタイムで実行される worklet に
 // なり、中から JS 側の関数をそのまま呼ぶと
 // "Tried to synchronously call a Remote Function" でクラッシュする。
 // JS 側へ戻すには scheduleOnRN（または runOnJS）を通す必要がある。
-// oxlint にはこれを表せるルールが無いため、ソースを走査して検査する。
-//
-// 検出は命名規約ベース: UI スレッドで動くコールバック本体に onXxx という
-// 名前（props コールバックの慣例名）の関数呼び出しがあれば違反とみなす。
-// scheduleOnRN / runOnJS に包まれた関数参照は呼び出しではないので素通しする
-// （逆に scheduleOnRN(fn, onXxx()) のように引数を UI スレッドで評価する
-// 書き方も違反として検出する）。
-// .runOnJS(true) を付けたジェスチャはコールバックが JS スレッドで動くため
-// 対象外とする。
-//
-// 走査の限界: ジェスチャは `Gesture.X().onYyy(...)` のように
-// メソッドチェーンで組み立てられたものだけを対象にする
-// （`const g = Gesture.Tap(); g.onEnd(...)` のように文を分けた登録は
-// 拾わない）。このコードベースのジェスチャはすべてチェーン組み立てなので
-// その規約に頼る。
 const SCAN_DIRS = ["app", "components", "features", "lib"];
 const EXCLUDED_DIRS = new Set([
   "__mocks__",
@@ -56,9 +40,6 @@ function collectSourceFiles(dir: string): string[] {
   return files;
 }
 
-// 文字列リテラル・コメントの中身を空白に潰す。文字列中の括弧や
-// "onEnd(" のような断片をコードと誤認しないため。改行は残す
-// （マスク前後で行番号を一致させるため）。
 function maskNonCode(source: string): string {
   const chars = source.split("");
   const n = source.length;
@@ -98,9 +79,6 @@ function maskNonCode(source: string): string {
   return chars.join("");
 }
 
-// テンプレートリテラルをマスクする。`...${...}` のリテラル部分だけを潰し、
-// ${} の中の式はコードとして残す（worklet 内の `${onXxx()}` も検出するため）。
-// start は ` の位置。戻り値は終端 ` の直後の位置。
 function maskTemplateLiteral(
   source: string,
   chars: string[],
@@ -121,8 +99,6 @@ function maskTemplateLiteral(
       chars[i] = " ";
       chars[i + 1] = " ";
       i += 2;
-      // ${} の中身は式なのでマスクしない。文字列・コメント・ネストした
-      // ブレースを読み飛ばしながら対応する } まで進める。
       let depth = 1;
       while (i < n && depth > 0) {
         const c = source[i];
@@ -179,7 +155,6 @@ function maskTemplateLiteral(
   return i + 1;
 }
 
-// masked[open] が '(' のとき、対応する ')' の直後の位置を返す。失敗時は -1。
 function callEnd(masked: string, open: number): number {
   let depth = 0;
   for (let i = open; i < masked.length; i++) {
@@ -193,7 +168,6 @@ function callEnd(masked: string, open: number): number {
   return -1;
 }
 
-// pos から続く `.name(...)` の連鎖（メソッドチェーン）の終端を返す。
 function methodChainEnd(masked: string, pos: number): number {
   for (;;) {
     while (/\s/.test(masked.charAt(pos))) pos++;
@@ -205,26 +179,15 @@ function methodChainEnd(masked: string, pos: number): number {
   }
 }
 
-// Gesture.X() で始まるジェスチャ生成式。
 const GESTURE_START = /\bGesture\.[A-Za-z_$][\w$]*\s*\(/g;
-// ジェスチャのコールバック登録メソッド（.onStart / .onUpdate / ... 全般）。
 const CALLBACK_METHOD = /\.(on[A-Z]\w*)\s*\(/g;
-// コールバックを UI スレッドで実行するフック・関数。引数の関数がそのまま
-// worklet になるため、呼び出し全体を検査する。
 const UI_THREAD_HOOK =
   /\b(useAnimatedStyle|useAnimatedProps|useAnimatedReaction|useDerivedValue|useAnimatedScrollHandler|useAnimatedGestureHandler|useFrameCallback|runOnUI|executeOnUIRuntimeSync)\s*\(/g;
-// 完了コールバックを取るアニメーション関数。コールバックは最後の引数で、
-// それより前の引数（目標値・設定）は呼び出し側のスレッドで評価されるため
-// 最後の引数だけを検査する。withSequence / withRepeat / withDelay は
-// コールバックを直接取らないため対象外（内側の withTiming 等は個別に拾う）。
 const UI_THREAD_ANIMATION = /\b(withTiming|withSpring|withDecay)\s*\(/g;
-// JS 側コールバックの呼び出し（onXxx(...) / onXxx?.(...) / ref 経由）。
 const JS_CALL = /\bon[A-Z]\w*(?:\.current)?\s*(?:\?\.)?\s*\(/g;
 
 type CallbackBody = { body: string; offset: number };
 
-// UI スレッドで実行されるコールバック本体（引数の中身）を列挙する。
-// offset はマスク済みソース内での位置（= 元ソースの位置）。
 function uiThreadCallbackBodies(masked: string): CallbackBody[] {
   const bodies: CallbackBody[] = [];
 
@@ -234,7 +197,6 @@ function uiThreadCallbackBodies(masked: string): CallbackBody[] {
     if (initEnd === -1) continue;
     const chainEnd = methodChainEnd(masked, initEnd);
     const chain = masked.slice(m.index, chainEnd);
-    // .runOnJS(true) のジェスチャはコールバックが JS スレッドで実行される。
     if (/\.runOnJS\(\s*true\s*\)/.test(chain)) continue;
     for (const cm of chain.matchAll(CALLBACK_METHOD)) {
       const open = m.index + cm.index + cm[0].length - 1;
@@ -251,7 +213,6 @@ function uiThreadCallbackBodies(masked: string): CallbackBody[] {
       bodies.push({ body: masked.slice(open, end), offset: open });
   }
 
-  // withTiming 系は最後の引数（完了コールバック）だけを検査する。
   for (const m of masked.matchAll(UI_THREAD_ANIMATION)) {
     const open = m.index + m[0].length - 1;
     const end = callEnd(masked, open);
@@ -266,13 +227,11 @@ function uiThreadCallbackBodies(masked: string): CallbackBody[] {
   return bodies;
 }
 
-// `(a, b, c)` 形の呼び出し文字列を、最上位のカンマで引数に分割する。
-// offset は呼び出し文字列内での位置。
 function topLevelArgs(call: string): { text: string; offset: number }[] {
   const args: { text: string; offset: number }[] = [];
   let depth = 0;
-  let start = 1; // 先頭の '(' の次から
-  const last = call.length - 1; // 末尾の ')' の手前まで
+  let start = 1;
+  const last = call.length - 1;
   for (let i = start; i < last; i++) {
     const c = call[i];
     if (c === "(" || c === "[" || c === "{") depth++;
@@ -286,8 +245,6 @@ function topLevelArgs(call: string): { text: string; offset: number }[] {
   return args;
 }
 
-// source 中の違反（UI スレッドのコールバックからの onXxx 直接呼び出し）を
-// "行番号: 呼び出し" の形で返す。
 function findDirectJsCalls(source: string): { line: number; call: string }[] {
   const masked = maskNonCode(source);
   const found = new Map<number, { line: number; call: string }>();

@@ -1,7 +1,3 @@
-/**
- * ローカルの file:// / blob: / data: URI を fetch で読み、Blob を返す。
- * 読み取りに失敗したとき（4xx/5xx 相当の status や中身が空）は例外にする。
- */
 export async function readLocalFileBlob(uri: string): Promise<Blob> {
   const res = await fetch(uri);
   // file:// の status は環境により 0 になるため、res.ok ではなく 400 以上だけを失敗とみなす。

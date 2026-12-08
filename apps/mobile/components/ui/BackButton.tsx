@@ -5,19 +5,12 @@ import { useThemeColors } from "@/lib/theme";
 
 export type BackButtonProps = {
   onPress: () => void;
-  /** 読み上げ用の文言（例: "戻る"）。必ず呼び出し側が渡す。 */
   accessibilityLabel: string;
   testID?: string;
-  /** 周囲の余白・配置の調整（NativeWind の className）。 */
   className?: string;
-  /** StyleSheet ベースの画面で使う配置調整。 */
   style?: StyleProp<ViewStyle>;
 };
 
-/**
- * 「戻る」導線のアイコンボタン（issue #351）。文言を持たず Ionicons の
- * chevron-back で表すため、意味は accessibilityLabel で必ず伝える。
- */
 export function BackButton({
   onPress,
   accessibilityLabel,
@@ -29,8 +22,6 @@ export function BackButton({
   return (
     <Pressable
       onPress={onPress}
-      // nativewind の className は省略可能プロパティなので、未指定時は
-      // キーごと渡さない（exactOptionalPropertyTypes 対応）。
       {...(className !== undefined ? { className } : {})}
       style={[styles.hitbox, style]}
       accessibilityRole="button"
