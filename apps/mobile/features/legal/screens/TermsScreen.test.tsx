@@ -3,8 +3,6 @@ import { render, screen } from "@testing-library/react-native";
 import TermsScreen from "@/app/terms";
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -37,7 +35,6 @@ describe("TermsScreen", () => {
   it("タイトルと主要なセクションを表示する", async () => {
     await render(<TermsScreen />);
 
-    // タイトルとフッターリンクの 2 箇所に出るため複数ヒットを許容する。
     expect(screen.getAllByText("利用規約").length).toBeGreaterThan(0);
     expect(screen.getByText("第3条（禁止事項）")).toBeTruthy();
     expect(

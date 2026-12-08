@@ -33,10 +33,6 @@ import { useReportUserFlow } from "@/features/users/useReportUserFlow";
 import type { ReportReason } from "@/features/users/useModeration";
 import { DiscoverReportSheet } from "@/components/hiroba/DiscoverReportSheet";
 
-// ひろば「みつける」の名刺フィード（issue #418）。
-// プロフィール公開設定（users.is_public）を立てたユーザーの名刺を
-// 一覧し、「いいね順 / 新着順」の切り替え・いいね・通報ができる。
-// 構造は作品リストフィード（DiscoverWorkLists, issue #422）と同じ。
 export function DiscoverUsers() {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -250,17 +246,12 @@ function PublicUserCard({
         })}
         testID={`public-user-open-${item.id}`}
       >
-        {/* エディタで作った既定名刺の公開スナップショットがあればそれを出す。
-            未作成・読み込み中・失敗は classic テンプレにフォールバックする
-            （issue #591 第 2 段階）。 */}
         <MeishiSnapshotImage
           uri={item.meishiSnapshotUrl}
           testID={`public-user-snapshot-${item.id}`}
           fallback={fallbackCard}
         />
       </TouchableOpacity>
-      {/* 名刺には載らない補助情報として、PR #621 で消えたジャンルを
-          カードの下に小さく戻す（issue #591）。 */}
       {item.genres.length > 0 ? (
         <Text
           className="mt-1.5 text-xs text-muted"
@@ -274,7 +265,6 @@ function PublicUserCard({
         <TouchableOpacity
           className="flex-row items-center gap-1 rounded-md px-1.5 py-1"
           onPress={onPressLike}
-          // 自分の名刺にはいいね不可（API 側も 400 で弾く）。
           disabled={isOwn || likePending}
           accessibilityRole="button"
           accessibilityLabel={

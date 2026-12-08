@@ -10,7 +10,6 @@ import { useWorkEpisodes } from "@/features/works/useWorkEpisodes";
 const TAIL_WIDTH = 7;
 const TAIL_HEIGHT = 7;
 
-// 吹き出しの表示期限。API 側（findNowWatching）と同じく記録から 24 時間。
 export const NOW_WATCHING_TTL_MS = 24 * 60 * 60 * 1000;
 
 function triangle(borderTopColor: string) {
@@ -26,15 +25,6 @@ function triangle(borderTopColor: string) {
   };
 }
 
-/**
- * 「いま見ている」吹き出し（issue #420）。直近 24 時間の話数記録の
- * 作品タイトルを出し、タップで作品詳細シートを開く。
- *
- * 話数（"第3話" など）は D1 の episode_records が持たないため、
- * 既存の話一覧取得（GET /works/:id/episodes）から annictEpisodeId で
- * 引いて付ける。閲覧者が未サインイン・Annict 未連携などで話一覧を
- * 引けないときは「話数があれば」の仕様に従いタイトルだけを出す。
- */
 export function NowWatchingBubble({
   nowWatching,
   onPress,
@@ -47,22 +37,14 @@ export function NowWatchingBubble({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { data } = useWorkEpisodes(nowWatching.annictWorkId);
-  // API は直近 24h の記録だけを返すが、画面を開いたまま期限を跨いでも
-  // 取り直さないため、表示側でも recordedAt + 24h を過ぎたら隠す
-  // （issue #420 の「一定時間で消える」）。期限到達時にタイマーで
-  // 切り替え、開きっぱなしでも残らないようにする。
   const expiresAt = Date.parse(nowWatching.recordedAt) + NOW_WATCHING_TTL_MS;
   const [expired, setExpired] = useState(false);
-  // 期限の違う別の記録に差し替わったときは表示に戻す
-  // （effect での同期 setState を避けるため render 中に前回値と比較する。
-  // danime-import-review の active リセットと同じ考え方）。
   const [prevExpiresAt, setPrevExpiresAt] = useState(expiresAt);
   if (!Object.is(prevExpiresAt, expiresAt)) {
     setPrevExpiresAt(expiresAt);
     setExpired(false);
   }
   useEffect(() => {
-    // Date.now() はタイマーコールバック内でだけ読む
     const timer = setTimeout(
       () => setExpired(true),
       Math.max(0, expiresAt - Date.now()),
@@ -104,8 +86,6 @@ export function NowWatchingBubble({
           {label}
         </Text>
       </View>
-      {/* プロフィール画像を指す吹き出しの尻尾。外側を枠色・内側を背景色に
-          ずらして重ね、枠線付きの吹き出しに見せる。 */}
       <View style={styles.tail}>
         <View style={triangle(colors.primaryBorder)} />
         <View style={[triangle(colors.primarySoft), styles.tailInner]} />

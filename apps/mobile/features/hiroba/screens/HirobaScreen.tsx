@@ -15,12 +15,6 @@ function isSection(value: unknown): value is Section {
   return SECTIONS.includes(value as Section);
 }
 
-// ひろばタブ（issue #352）。Tier 表・作品リスト・アニメ分析など
-// 「作って遊ぶ」機能を束ねる。レイアウトはライブラリ・QR・フレンドと
-// 同じく、ラージタイトルの下にセグメント「つくる / みつける」を置く。
-// みつけるは公開作品リスト（#422）・公開 tier 表・公開名刺（#418）の一覧。
-// section は URL パラメータで制御し、フィードの空状態から
-// 「みつける」へ直接誘導できるようにする（issue #533）。
 export type HirobaScreenParams = { section?: string };
 
 export function HirobaScreen({ params }: { params: HirobaScreenParams }) {
@@ -34,13 +28,10 @@ export function HirobaScreen({ params }: { params: HirobaScreenParams }) {
   const headerHeight = useHeaderHeight();
   const contentTopPadding = Platform.OS === "ios" ? headerHeight : 0;
   const router = useRouter();
-  // セグメント操作も URL の section に反映し、URL を表示状態の唯一の
-  // 参照元にする（social タブと同じ考え方）。
   const section = isSection(params.section) ? params.section : "create";
   const setSection = (next: Section) => router.setParams({ section: next });
 
   return (
-    // 上端はネイティブの large title、下端はタブバーが safe area を吸収する。
     <SafeAreaView
       className="flex-1 bg-white dark:bg-slate-900"
       edges={[]}

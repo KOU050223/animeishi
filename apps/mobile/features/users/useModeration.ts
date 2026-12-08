@@ -26,7 +26,6 @@ const BLOCKS_QUERY_KEY = blockQueries.all;
 
 export function getReportErrorMessage(error: unknown) {
   if (error instanceof ApiRequestError && error.status === 429) {
-    // 文言はサーバーではなく code → i18n の対応表から引く（issue #838）。
     const key = apiErrorMessageKey(error.code);
     if (key) return key;
   }
@@ -35,7 +34,6 @@ export function getReportErrorMessage(error: unknown) {
 
 const blocksQueryKey = blockQueries.key;
 
-/** 通報理由のプリセット。理由は API にそのまま文字列として送る。 */
 export const REPORT_REASONS = [
   "不適切なコンテンツ",
   "スパム・宣伝",
@@ -55,8 +53,6 @@ export function useReportUser() {
         {
           fetch: apiFetch({
             onHttpError: async (errorRes) => {
-              // 429（レート制限・重複通報）は code から表示文言を引く
-              // （同一対象の再通報と回数上限で文言が違うため。issue #838）。
               if (errorRes.status === 429) {
                 const code = await readApiErrorCode(errorRes);
                 return new ApiRequestError(
@@ -94,8 +90,6 @@ export function useBlockUser() {
     },
     onSuccess: (_data, targetUserId) => {
       queryClient.removeQueries({ queryKey: COMMON_POINTS_QUERY_KEY });
-      // フレンド一覧・フレンド申請から消え、ブロック一覧に現れ、名刺は
-      // 見えなくなる（ブロックで申請行もサーバー側で消える。issue #417）。
       void queryClient.invalidateQueries({
         queryKey: userId ? blocksQueryKey(userId) : BLOCKS_QUERY_KEY,
       });
@@ -106,12 +100,9 @@ export function useBlockUser() {
       void queryClient.invalidateQueries({
         queryKey: [...PUBLIC_PROFILE_QUERY_KEY, targetUserId],
       });
-      // ブロックで相手の公開作品リストも見えなくなる（issue #422）。
       void queryClient.invalidateQueries({ queryKey: PUBLIC_WORK_LISTS_KEY });
-      // 公開 tier 表・公開名刺も同じ可視条件（issue #418）。
       void queryClient.invalidateQueries({ queryKey: PUBLIC_TIER_LISTS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_USERS_KEY });
-      // お礼もブロックで消える（issue #694）。
       void queryClient.invalidateQueries({
         queryKey: FRIEND_THANKS_QUERY_KEY,
       });
@@ -143,7 +134,6 @@ export function useUnblockUser() {
       void queryClient.invalidateQueries({
         queryKey: [...PUBLIC_PROFILE_QUERY_KEY, targetUserId],
       });
-      // ブロック解除で相手の公開作品リストが見えるようになる。
       void queryClient.invalidateQueries({ queryKey: PUBLIC_WORK_LISTS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_TIER_LISTS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_USERS_KEY });

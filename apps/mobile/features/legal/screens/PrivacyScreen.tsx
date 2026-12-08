@@ -4,8 +4,6 @@ import {
 } from "@/features/legal/components/LegalDocument";
 import { CONTACT_EMAIL, OPERATOR_NAME } from "@/features/legal/operator";
 
-// 収集データと外部送信先は apps/api・apps/mobile の実装を調査して記載している。
-// 変更時はコード（外部通信・永続化）と照合してこの文面も更新すること。
 const SECTIONS: LegalSection[] = [
   {
     heading: "第1条（はじめに）",

@@ -1,14 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
-// ストーリーの既読状態（issue #266）。端末ローカルで持つ。
-// 「そのフレンドのどの活動まで見たか」を最新の活動 id で記録し、
-// それより新しい活動があるフレンドを未読としてリングの色を変える。
-// キーは閲覧者（ログインユーザー）ごとに分離する。同じ端末でアカウントを
-// 切り替えても既読位置が共有されないようにするため。
 const storageKey = (viewerUserId: string) =>
   `friend-watch-stories:seen:v1:${viewerUserId}`;
 
-/** friendUserId → 既読にした最新の活動 id。 */
 export type StorySeenMap = Record<string, number>;
 
 export async function loadStorySeenMap(
@@ -21,7 +15,6 @@ export async function loadStorySeenMap(
     if (!parsed || typeof parsed !== "object") return {};
     const map: StorySeenMap = {};
     for (const [key, value] of Object.entries(parsed)) {
-      // 壊れた値だけ落として残りは復旧する
       if (typeof value === "number" && Number.isFinite(value)) {
         map[key] = value;
       }
@@ -32,8 +25,6 @@ export async function loadStorySeenMap(
   }
 }
 
-// 最新の既読状態を返す。AsyncStorage への書き込みに失敗しても
-// 呼び出し側の表示は新しい状態に進める（失敗時は次回読み込みで未読に戻るだけ）。
 export async function markStorySeen(
   viewerUserId: string,
   friendUserId: string,
@@ -48,7 +39,6 @@ export async function markStorySeen(
   return next;
 }
 
-// フレンドの最新活動 id が既読済みの id より新しければ未読。
 export function isFriendUnread(
   friend: { actor: { userId: string }; items: { id: number }[] },
   seenMap: StorySeenMap,

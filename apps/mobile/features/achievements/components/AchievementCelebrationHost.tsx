@@ -19,20 +19,10 @@ import { shareAchievementMessage } from "@/features/achievements/share";
 import { useAchievements } from "@/features/achievements/useAchievements";
 import type { Achievement } from "@/features/achievements/types";
 
-/**
- * 実績の新規獲得を検出してお祝いオーバーレイを出すホスト（issue #415）。
- * ルートレイアウトに 1 つだけ置く。
- *
- * サーバーは獲得履歴を持たず都度計算だけ返すため、「新しく獲得した」は
- * 端末に保存した前回確認時点の獲得キーとの差分で判定する。
- * 機能追加前から獲得済みだったバッジが初回起動でまとめて表示されないよう、
- * 保存キーが一度も無い初回はベースラインとして保存するだけにする。
- */
 export function AchievementCelebrationHost() {
   const { isSignedIn, userId } = useAuth();
   const { data } = useAchievements();
   const [queue, setQueue] = useState<Achievement[]>([]);
-  // 同じ獲得集合で何度も差分計算・保存しないための処理済みシグネチャ。
   const processedSignature = useRef<string | null>(null);
 
   useEffect(() => {
@@ -50,11 +40,6 @@ export function AchievementCelebrationHost() {
         return;
       }
       const fresh = diffNewlyEarned(data, seen);
-      // 既見キーは今回獲得できたもので全置換せず、和集合で保持する。
-      // Annict 障害などで一時的に「判定不可」になった実績が既見から消え、
-      // 復旧後に同じ実績を再度お祝いしてしまうのを防ぐ。
-      // 先に保存するのは、閉じる前にアプリが落ちても同じお祝いが
-      // 繰り返し出る方が「出なかった」より害が大きいため。
       await saveSeenAchievementKeys(userId, mergeSeenKeys(seen, keys));
       if (cancelled) return;
       if (fresh.length > 0) setQueue(fresh);

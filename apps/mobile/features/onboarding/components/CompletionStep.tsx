@@ -14,11 +14,6 @@ import { buildProfileUrl } from "@/lib/profileUrl";
 import { useThemeColors } from "@/lib/theme";
 import { OnboardingScaffold } from "./OnboardingScaffold";
 
-/**
- * オンボーディング 3 問目（issue #412）: 完成した名刺のプレビュー。
- * 選んだテンプレート + 推しコラージュ（buildOnboardingDocument）を実データで
- * 描画し、名刺の完成度（issue #419 と共通の判定）をチェックリストで見せる。
- */
 export function CompletionStep({
   stepIndex,
   totalSteps,
@@ -28,7 +23,6 @@ export function CompletionStep({
 }: {
   stepIndex: number;
   totalSteps: number;
-  /** テンプレート選択時に保存した名刺ドキュメント。 */
   document: MeishiDocument;
   onNext: () => void;
   onSkip: () => void;

@@ -4,35 +4,23 @@ import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "@/components/ui/SafeAreaView";
 import { BackButton, Button } from "@/components/ui";
 
-/** 法務ページ（プライバシーポリシー / 利用規約）の 1 セクション。 */
 export type LegalSection = {
   heading: string;
-  /** 段落。複数指定すると空行区切りで表示する。 */
   paragraphs?: string[] | undefined;
-  /** 箇条書き項目。 */
   bullets?: string[] | undefined;
-  /** 段落の下に置くアプリ内画面へのボタン。 */
   action?: { label: string; href: Href; testID?: string } | undefined;
 };
 
 type Props = {
   title: string;
-  /** 「施行日: 2026年10月11日」のような改定日時の表示行。 */
   effectiveDate: string;
   sections: LegalSection[];
 };
 
-/**
- * /privacy /terms 共通の法務文書レイアウト。
- * 未ログインでも閲覧できる公開ページ（app/_layout.tsx の公開ルート参照）。
- * 文言は日本語固定（i18n 対象外。profile.tsx 等と同じく直書き）。
- */
 export function LegalDocument({ title, effectiveDate, sections }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
 
-  // meishi/edit.tsx と同じ規約。直リンク（ストア審査・ブラウザからの直接アクセス）
-  // では遷移履歴が無いため、ホーム（認証状態に応じて AuthGuard が振り分ける）へ戻す。
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();
@@ -46,9 +34,6 @@ export function LegalDocument({ title, effectiveDate, sections }: Props) {
       className="flex-1 bg-white dark:bg-slate-900"
       edges={["bottom"]}
     >
-      {/* 戻るボタンはネイティブヘッダー側（issue #395 Phase 2）。headerLeft を
-          自前で出すのは、直リンク時にホームへ戻す規約と
-          E2E が参照する testID を維持するため。 */}
       <Stack.Screen
         options={{
           title,

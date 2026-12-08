@@ -51,10 +51,6 @@ function formatGeneratedAt(iso: string): string {
   return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-// AI 視聴傾向分析（issue #22）。プロフィール画面から遷移する非タブ画面。
-// - GET /me/analysis で保存済み結果を表示
-// - 「分析する / 再分析する」で POST /me/analysis（API 側で 24h キャッシュ・
-//   ユーザーあたりの生成回数制限あり）
 export function AnalysisScreen() {
   const colors = useThemeColors();
   const { t } = useTranslation();
@@ -65,7 +61,6 @@ export function AnalysisScreen() {
 
   const analysis = data?.analysis ?? null;
 
-  // changelog と同じ規約。直リンクでは遷移履歴が無いためホームへ戻す。
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();
@@ -74,9 +69,6 @@ export function AnalysisScreen() {
     router.replace("/");
   };
 
-  // 戻るボタンはネイティブヘッダー側に移した（issue #395 Phase 2）。
-  // headerLeft を自前で出すのは、直リンク時にホームへ戻す規約と
-  // E2E が参照する testID を維持するため。
   const screenOptions = (
     <Stack.Screen
       options={{
@@ -93,8 +85,6 @@ export function AnalysisScreen() {
     />
   );
 
-  // 「分析する / 再分析する」の押下を計測する（issue #214）。
-  // 結果があるかで初回・再実行を分ける。
   const onGenerate = (runType: "initial" | "regenerate") => {
     trackEvent("analysis_generate", { [TRACK_EVENT_KEYS.runType]: runType });
     generate.mutate();
@@ -260,9 +250,6 @@ export function AnalysisScreen() {
   );
 }
 
-// レポートの 1 項目（issue #375）。API が返す確定値（facts・根拠作品）と
-// 解釈文（insight）をそのまま表示する。根拠作品はサーバー側がライブラリ
-// から選んだ実在作品だけなので、存在しない作品は表示されない。
 function AnalysisSectionCard({
   section,
 }: {
@@ -318,10 +305,6 @@ function AnalysisSectionCard({
   );
 }
 
-// AI おすすめ（issue #335）。分析結果の下に置き、「おすすめを出す」を
-// 押したときだけ生成する。再表示は API の保存済み結果を返すだけなので
-// AI・Annict への再問い合わせは起きない。
-// 各作品の詳細は作品詳細シート（issue #347）で開く。
 function RecommendationsSection() {
   const colors = useThemeColors();
   const { t } = useTranslation();
@@ -335,10 +318,7 @@ function RecommendationsSection() {
   const generate = useGenerateRecommendations();
   const upsertHistory = useUpsertWatchHistory();
   const { data: watchHistory } = useWatchHistory();
-  // Annict 未連携・トークン失効での「見たい」登録失敗は、その場で連携
-  // できるダイアログに変換する（issue #423）。
   const promptAnnictTokenError = useAnnictTokenErrorPrompt("analysis");
-  // 詳細シート（issue #347）の対象作品と、シート内の推し登録に使う状態。
   const [selectedWork, setSelectedWork] = useState<RecommendedWork | null>(
     null,
   );
@@ -354,17 +334,12 @@ function RecommendationsSection() {
           { okLabel: "OK" },
         ),
     });
-  // 「見たい」登録が成功した作品。履歴クエリの反映を待たずにボタンを
-  // 登録済み表示へ切り替える。
   const [registeredIds, setRegisteredIds] = useState<Set<number>>(
     () => new Set(),
   );
 
   const recommendations = data?.recommendations ?? null;
 
-  // 生成後に履歴へ追加された作品（WANNA_WATCH 以外の状態も含む）は
-  // 既に登録済みとして扱う。履歴クエリは Annict 未連携では無効化される
-  // ため、未取得のときは生成時点の除外結果に委ねる。
   const historyIds = new Set((watchHistory ?? []).map((h) => h.annictWorkId));
   const isRegistered = (annictWorkId: number) =>
     registeredIds.has(annictWorkId) || historyIds.has(annictWorkId);
@@ -384,8 +359,6 @@ function RecommendationsSection() {
           setRegisteredIds((prev) => new Set(prev).add(work.annictWorkId));
         },
         onError: (error) => {
-          // Annict トークン起因は再連携ダイアログに変換するため、
-          // 汎用メッセージは出さない。それ以外の失敗は従来どおり。
           if (promptAnnictTokenError(error)) return;
           alert(
             t("「見たい」の登録に失敗しました"),
@@ -399,7 +372,6 @@ function RecommendationsSection() {
     );
   };
 
-  // 詳細シートからのキャラクター tier 表導線（一覧と同じ遷移。issue #169）。
   const openCharacterTierList = (work: WorkDetailSheetTarget) => {
     trackEvent("character_tier_open");
     router.push({
@@ -419,9 +391,6 @@ function RecommendationsSection() {
         ? t("おすすめの生成に失敗しました。時間をおいて再度お試しください")
         : null;
 
-  // 保存済み結果の取得に失敗したときは「未生成」と区別してエラーと
-  // 再試行を出す（Devin Review 指摘。GET が落ちても生成済み作品を
-  // 隠さない）。data が残っている場合は表示を優先する。
   if (isRecommendationsError && data === undefined) {
     return (
       <View className="mt-6">

@@ -17,9 +17,6 @@ import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 const mockGet = jest.fn();
 const mockPut = jest.fn();
 const mockDelete = jest.fn();
-// 認証・Annict ヘッダ付与と !res.ok → ApiRequestError の変換は共通 fetch
-// （apiFetch）側の責務になったため、apiClient のモックは「成功時は res、
-// 失敗時は ApiRequestError で reject」という契約で表現する。
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
   apiClient: {
@@ -244,7 +241,6 @@ describe("useUpsertWorkRating / useDeleteWorkRating の楽観的更新", () => {
       result.current.upsert.mutate({ rating: "bad" });
     });
 
-    // DELETE が settle するまで PUT は始まらない。
     await waitFor(() => expect(calls).toEqual(["delete"]));
     await act(async () => {
       resolvers[0]?.({

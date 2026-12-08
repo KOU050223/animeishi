@@ -14,8 +14,6 @@ import {
 } from "@/features/exchange-records/useExchangeRecords";
 import { ExchangeRecordSheet } from "./ExchangeRecordSheet";
 
-// 会った日時の表示（「2026年11月21日 14:30」形式）。同日の再会も
-// 履歴上で読み分けられるよう時刻まで出す（issue #662）。
 function formatMetAt(iso: string, language: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
@@ -28,11 +26,6 @@ function formatMetAt(iso: string, language: string): string {
   }).format(date);
 }
 
-/**
- * 交換当時の名刺コピー（issue #662）。本人専用の非公開コピーのため
- * 認証付きで取得する（URL だけでは 401/404）。読み込み中・失敗・
- * コピー無しのときは何も出さない（記録行自体は残る）。
- */
 function RecordSnapshotImage({ url, testID }: { url: string; testID: string }) {
   const source = useAuthenticatedImageSource(url);
   const [aspectRatio, setAspectRatio] = useState<number | null>(null);
@@ -55,13 +48,6 @@ function RecordSnapshotImage({ url, testID }: { url: string; testID: string }) {
   );
 }
 
-/**
- * 名刺帳の相手詳細に出す交換記録セクション（issue #661 / #662）。
- * 「いつ・どこで・どのイベントで・当時の名刺」を本人だけが見る
- * 履歴タイムラインで、API が本人の記録しか返さないため相手・
- * 第三者には見えない。記録の追加・編集はここから行う。
- * フレンド以外には呼び出し側が出さない前提。
- */
 export function ExchangeRecordSection({ uid }: { uid: string }) {
   const { t, i18n } = useTranslation();
   const records = useExchangeRecordsForFriend(uid);
@@ -69,8 +55,6 @@ export function ExchangeRecordSection({ uid }: { uid: string }) {
   const update = useUpdateExchangeRecord();
   const remove = useDeleteExchangeRecord();
   const [editing, setEditing] = useState<ExchangeRecordItem | null>(null);
-  // 手動の「会った」記録シート（issue #662）。自分だけの記録なので
-  // 相手に通知は行かない。
   const [adding, setAdding] = useState(false);
 
   function onSubmitEdit(input: ExchangeRecordUpdate) {
@@ -79,7 +63,6 @@ export function ExchangeRecordSection({ uid }: { uid: string }) {
       { recordId: editing.id, update: input },
       {
         onSuccess: () => setEditing(null),
-        // 保存失敗時はシートを開いたまま入力を残す
         onError: () =>
           alert(
             t("交換記録を保存できませんでした"),
@@ -130,7 +113,6 @@ export function ExchangeRecordSection({ uid }: { uid: string }) {
 
   const list = records.data ?? [];
   if (records.isError) {
-    // 取得失敗は「記録なし」と見分けがつくようエラー表示と再試行を出す。
     return (
       <View className="mt-6 w-full self-start" testID="exchange-record-section">
         <Text className="text-sm font-semibold text-secondary">
@@ -241,6 +223,5 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     overflow: "hidden",
   },
-  // 読み込み完了まで高さを固定しない（アスペクト比は画像から取る）。
   snapshotLoading: { height: 0 },
 });

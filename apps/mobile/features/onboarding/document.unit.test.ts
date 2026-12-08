@@ -10,11 +10,9 @@ describe("buildOnboardingDocument", () => {
       const collage = doc.elements.find((e) => e.type === "animeCollage");
       expect(collage).toBeDefined();
       if (collage?.type === "animeCollage") {
-        // お気に入りの上位 3 件（オンボーディングで選んだ推し）を出す
         expect(collage.listSource).toBe("favorites");
         expect(collage.limit).toBe(3);
       }
-      // テンプレート由来の要素はそのまま残る
       expect(doc.elements.length).toBeGreaterThan(
         template.build().elements.length - 1,
       );

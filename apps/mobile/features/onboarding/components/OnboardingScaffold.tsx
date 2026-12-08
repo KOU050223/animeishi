@@ -3,11 +3,6 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "@/components/ui/SafeAreaView";
 
-/**
- * 初回オンボーディング（issue #412）の画面骨格。
- * 「1 画面 1 問」に合わせて、上部に進捗バーと「スキップ」、
- * 質問タイトル、内容、下部の CTA を並べる。
- */
 export function OnboardingScaffold({
   stepIndex,
   totalSteps,
@@ -17,16 +12,12 @@ export function OnboardingScaffold({
   footer,
   onSkip,
 }: {
-  /** 0 始まりの現在ステップ。 */
   stepIndex: number;
   totalSteps: number;
-  /** この画面の質問（1 画面 1 問）。 */
   title: string;
   subtitle?: string;
   children: ReactNode;
-  /** 下部に固定する CTA 領域。 */
   footer?: ReactNode;
-  /** 「スキップ」（オンボーディング全体を抜ける）。 */
   onSkip: () => void;
 }) {
   const { t } = useTranslation();

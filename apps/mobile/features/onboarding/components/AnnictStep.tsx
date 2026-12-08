@@ -5,13 +5,6 @@ import { AnnictConnectionCard } from "@/features/annict/components/AnnictConnect
 import { useAnnictConnection } from "@/features/annict";
 import { OnboardingScaffold } from "./OnboardingScaffold";
 
-/**
- * オンボーディング 4 問目（issue #412）: Annict 連携。
- * 連携 UI・ファネル計測は既存の AnnictConnectionCard に任せ、
- * surface は「onboarding」で分離する（issue #424 の作法）。
- * フッターは「あとで」（連携せず先へ進む）。連携できた状態では
- * ラベルを「次へ」に変える。
- */
 export function AnnictStep({
   stepIndex,
   totalSteps,

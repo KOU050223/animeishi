@@ -16,10 +16,6 @@ function isSection(value: unknown): value is Section {
   return SECTIONS.includes(value as Section);
 }
 
-// QR・フレンドタブ。QR（名刺交換）・フレンドの活動・フレンド一覧を上部の
-// セグメント切り替えで行き来する（issue #170、#407）。
-// 旧タブのパス（/qr, /friends）は app/ 直下のリダイレクトから
-// /social?section=... でここへ着地する。
 export type SocialScreenParams = { section?: string };
 
 export function SocialScreen({ params }: { params: SocialScreenParams }) {
@@ -32,17 +28,11 @@ export function SocialScreen({ params }: { params: SocialScreenParams }) {
   const headerHeight = useHeaderHeight();
   const contentTopPadding = Platform.OS === "ios" ? headerHeight : 0;
   const router = useRouter();
-  // セグメント操作も URL の section に反映し、URL を表示状態の唯一の
-  // 参照元にする。ローカル状態で持つと、同じ section への再遷移
-  // （ホームの QR ボタン等）を新しいナビゲーションと区別できない。
   const section = isSection(params.section) ? params.section : "activity";
   const setSection = (next: Section) => router.setParams({ section: next });
-  // 届いたフレンド申請があることをフレンドセグメントのバッジで知らせる
-  // （issue #417。タブバーのバッジと対）。
   const friendRequestCount = useReceivedFriendRequestCount();
 
   return (
-    // 上端はネイティブの large title、下端はタブバーが safe area を吸収する。
     <SafeAreaView
       className="flex-1 bg-white dark:bg-slate-900"
       edges={[]}

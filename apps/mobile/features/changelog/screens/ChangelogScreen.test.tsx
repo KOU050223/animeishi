@@ -8,8 +8,6 @@ const mockReplace = jest.fn();
 let mockCanGoBack = true;
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -54,8 +52,6 @@ describe("ChangelogScreen", () => {
       screen.getByText("シーズンごとのアニメ Tier 表を追加しました"),
     ).toBeTruthy();
     expect(screen.getByText("ダークモード")).toBeTruthy();
-    // 「今後追加したい機能」には open issue だけを並べる運用。
-    // 実装済み（closed）の機能が残っていないことを代表例で確認する。
     expect(screen.queryByText("キャラクターの Tier 表")).toBeNull();
     expect(screen.getByText("どの画面からも作品詳細を開く")).toBeTruthy();
   });

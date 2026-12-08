@@ -25,16 +25,12 @@ jest.mock("@/lib/api", () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
-// useAchievements の import 元（barrel）。Annict 認証ヘッダは空でよい
-// （apiClient 側はモック済み）。
 jest.mock("@/features/annict", () => ({
   buildAnnictAuthHeader: async () => ({}),
 }));
 
 describe("currentAchievementSeason", () => {
   it("JST 基準の <year>-<season> を返し、API の今期判定と揃う", () => {
-    // 2026-03-31 16:00 UTC = 4/1 01:00 JST。UTC ではまだ winter だが
-    // JST では spring に切り替わっている（API の currentAnnictSeason と同じ）。
     expect(currentAchievementSeason(new Date("2026-03-31T16:00:00Z"))).toBe(
       "2026-spring",
     );
@@ -48,7 +44,6 @@ describe("achievementsQueryKey", () => {
   it("ユーザー ID とシーズンを含み、prefix 無効化が効く形になる", () => {
     const key = achievementsQueryKey("u1", "2026-winter");
     expect(key).toEqual(["achievements", "u1", "2026-winter"]);
-    // 無効化は ACHIEVEMENTS_QUERY_KEY の prefix マッチで行うため先頭が共通
     expect(key.slice(0, ACHIEVEMENTS_QUERY_KEY.length)).toEqual([
       ...ACHIEVEMENTS_QUERY_KEY,
     ]);

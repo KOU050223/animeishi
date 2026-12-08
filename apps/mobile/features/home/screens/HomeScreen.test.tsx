@@ -16,7 +16,6 @@ import { loggedInUser, resetAuth } from "@/test-utils/auth";
 
 jest.mock("@/lib/dialog", () => require("@/lib/dialog/dialog.web"));
 
-// フォーカス復帰時の無効化対象を検証できるよう、スパイは使い回す。
 const mockInvalidateQueries = jest.fn();
 jest.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({
@@ -25,20 +24,15 @@ jest.mock("@tanstack/react-query", () => ({
   }),
 }));
 
-// HomeScreen が import する AsyncStorage はネイティブモジュール依存のためモックする。
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
 const mockPush = jest.fn();
-// useHeaderHeight はナビゲーションコンテキスト外では値を返せないため固定値にする。
 jest.mock("expo-router/react-navigation", () => ({
   useHeaderHeight: () => 96,
 }));
 
-// フォーカス時の再取得。テストでは即時実行に差し替える。
-// Stack.Screen はネイティブヘッダーの options をそのまま描画し、
-// ヘッダーアイコン（headerRight）の挙動をテストできるようにする。
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
   useFocusEffect: (effect: () => void | (() => void)) => {
@@ -54,7 +48,6 @@ jest.mock("expo-router", () => ({
   },
 }));
 
-// ストーリーリング本体の振る舞いは FriendStoryRail.test.tsx 側で検証する。
 jest.mock("@/features/feed/components/FriendStoryRail", () => ({
   FriendStoryRail: () => {
     const { Text } = require("react-native");
@@ -62,8 +55,6 @@ jest.mock("@/features/feed/components/FriendStoryRail", () => ({
   },
 }));
 
-// 完成度カードの挙動は MeishiCompletionCard.test.tsx 側で検証する。
-// 実物を描画すると useProfile 等のクエリが必要になるため、ここでは出ることだけ確認する。
 jest.mock("@/features/meishi/components/MeishiCompletionCard", () => ({
   MeishiCompletionCard: () => {
     const { View } = require("react-native");
@@ -78,16 +69,12 @@ jest.mock("@/features/annict/components/CurrentSeasonConnectCard", () => ({
   },
 }));
 
-// 連携状態をテストごとに切り替えられるよう、変数経由で返す。
-// バレル（@/features/annict）ごと潰すと useWatchHistory が使う buildAnnictAuthHeader 等が
-// undefined になるため、解決先のプラットフォーム実装モジュールを直接モックする。
 let mockAnnictConnection = { isConnected: true, isLoading: false };
 jest.mock("@/features/annict/useAnnictConnection", () => ({
   useAnnictConnection: () => mockAnnictConnection,
   buildAnnictAuthHeader: async () => ({}),
 }));
 
-// 視聴履歴はクエリ結果をテストごとに差し替える。
 let mockWatchHistory: {
   data: unknown[] | undefined;
   isLoading: boolean;
@@ -99,7 +86,6 @@ jest.mock("@/features/watch-history/useWatchHistory", () => ({
   WATCH_HISTORY_QUERY_KEY: ["watch-history"],
 }));
 
-// 活動フィードはクエリ結果をテストごとに差し替える。
 let mockFeed: {
   data?: { pages: { items: unknown[]; nextCursor: number | null }[] };
   isLoading: boolean;
@@ -114,8 +100,6 @@ jest.mock("@/features/feed/useActivityFeed", () => ({
   ACTIVITY_FEED_QUERY_KEY: ["activity-feed"],
 }));
 
-// フィードの空状態がフレンド数で案内を出し分けるため（issue #533）、
-// フレンドありで固定する。
 jest.mock("@/features/friends/useFriends", () => ({
   useFriends: () => ({ data: [{ friendId: "f1" }], isLoading: false }),
 }));
@@ -125,10 +109,8 @@ jest.mock("@/features/feed/useFriendWatchStories", () => ({
   FRIEND_WATCH_STORIES_QUERY_KEY: ["friend-watch-stories"],
 }));
 
-// 今期（JST）の seasonName。テスト実行日に依らずレールの今期判定に合わせる。
 const { year, key } = currentSeason();
 const CURRENT_SEASON = `${year}-${key}`;
-// レールが画面に出す対象範囲のラベル（例: "2026年秋"）。
 const SEASON_LABEL = `${year}年${SEASONS[key]}`;
 
 const historyItem = (
@@ -254,7 +236,6 @@ describe("HomeScreen", () => {
 
   // Web ではアイコンフォントの読み込みに失敗した環境で @expo/vector-icons が
   // 空の <Text> を描画し、ボタンが DOM に残ったまま不可視になる（issue #519）。
-  // フォントに依存しない SVG で描画することを保証する。
   it.each(["home-open-meishi-edit", "home-open-qr", "home-open-feedback"])(
     "ヘッダーアイコン（%s）は SVG で描画される",
     async (testID) => {
@@ -345,9 +326,7 @@ describe("HomeScreen", () => {
   it("ホームへ戻ると活動フィードを再取得する", async () => {
     loggedInUser();
     const { rerender } = await render(<HomeScreen />);
-    // 初回フォーカスでは無効化しない（初回取得と重複するため）
     expect(mockInvalidateQueries).not.toHaveBeenCalled();
-    // useFocusEffect のモックは再描画をフォーカス復帰として扱える
     await rerender(<HomeScreen />);
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
       queryKey: ["activity-feed"],
@@ -360,8 +339,6 @@ describe("HomeScreen", () => {
     expect(screen.queryByTestId("sign-out-button")).toBeNull();
   });
 
-  // iOS の透過ネイティブヘッダーはコンテンツが下に潜り込むため、
-  // ヘッダー高さ分の上端余白を取る（issue #496）。
   it("透過ヘッダー分の上端余白を取る（iOS）", async () => {
     loggedInUser();
     await render(<HomeScreen />);
@@ -370,8 +347,6 @@ describe("HomeScreen", () => {
     });
   });
 
-  // Android はヘッダーが不透明でコンテンツがバー下から始まるため、
-  // iOS と同じ余白を取るとヘッダー下に空白ができる（issue #469）。
   it("不透明ヘッダーの Android では上端余白を取らない", async () => {
     Object.defineProperty(Platform, "OS", { value: "android" });
     loggedInUser();

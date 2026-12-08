@@ -35,16 +35,11 @@ jest.mock("@/features/exchange-records/useExchangeRecords", () => ({
   useDeleteExchangeRecord: jest.fn(),
 }));
 
-// 認証付き画像の取得経路（.native/.web の拡張子分割）はここでは固定値に
-// 差し替える。ネイティブ実装は source.headers に Authorization を載せ、
-// Web 実装は object URL にする。
 jest.mock("@/lib/authenticatedImage", () => ({
   useAuthenticatedImageSource: (uri: string | null | undefined) =>
     uri ? { uri } : null,
 }));
 
-// シート自体（Modal・位置解決・イベント候補）の挙動は別テストの責務なので、
-// onSubmit を叩くだけのスタブに差し替える。
 jest.mock("@/features/exchange-records/components/ExchangeRecordSheet", () => {
   const React = jest.requireActual<typeof import("react")>("react");
   const { Pressable } =

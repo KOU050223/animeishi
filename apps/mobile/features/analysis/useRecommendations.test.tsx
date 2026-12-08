@@ -33,7 +33,6 @@ jest.mock("@/lib/api", () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
-// 生成前に連携状態を見て履歴同期を挟む。連携状態はテストごとに差し替える。
 let mockIsConnected = true;
 jest.mock("@/features/annict", () => ({
   buildAnnictAuthHeader: async () => ({ "X-Annict-Token": "annict-token" }),
@@ -101,8 +100,6 @@ describe("useRecommendations / useGenerateRecommendations", () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(RECOMMENDATIONS_BODY);
-    // 保存済みの再表示は AI も Annict も呼ばない。認証ヘッダの組み立ては
-    // apiFetch に委譲されたため、呼び出し側は fetch オプションを渡すだけ。
     expect(mockGet).toHaveBeenCalledWith({}, { fetch: expect.any(Function) });
   });
 
@@ -129,17 +126,13 @@ describe("useRecommendations / useGenerateRecommendations", () => {
       result.current.mutate();
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    // 同期 GET が POST より先に呼ばれる（POST は D1 スナップショットを見る）。
     expect(mockWatchHistoryGet).toHaveBeenCalledTimes(1);
     expect(mockWatchHistoryGet.mock.invocationCallOrder[0]!).toBeLessThan(
       mockPost.mock.invocationCallOrder[0]!,
     );
-    // POST には Annict トークンが要る（searchWorks で照合するため）。
-    // ヘッダの組み立ては apiFetch に委譲（ヘッダ内容は lib/api.test.ts で検証）。
     expect(mockPost).toHaveBeenCalledWith(undefined, {
       fetch: expect.any(Function),
     });
-    // 生成 POST は annict オプトインが必須。オプションそのものを検証する。
     expect(mockApiFetch).toHaveBeenCalledWith(
       expect.objectContaining({ annict: true }),
     );
@@ -147,8 +140,6 @@ describe("useRecommendations / useGenerateRecommendations", () => {
 
   it("useGenerateRecommendations: 未連携なら同期せずそのまま生成を試みる", async () => {
     mockIsConnected = false;
-    // 実際のエラー変換は apiFetch 側で行われるため、apiClient の
-    // モックは変換後の ApiRequestError を reject する。
     mockPost.mockRejectedValue(
       new ApiRequestError(
         401,
@@ -172,7 +163,6 @@ describe("useRecommendations / useGenerateRecommendations", () => {
   });
 
   it("useGenerateRecommendations: 429 はサーバーのエラーメッセージを ApiRequestError に載せる", async () => {
-    // {error} の文言を拾う変換は apiFetch の onHttpError 側で行われる。
     mockPost.mockRejectedValue(
       new ApiRequestError(
         429,
@@ -207,8 +197,6 @@ describe("useRecommendations / useGenerateRecommendations", () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    // 生成 POST 用の apiFetch オプションから本番の onHttpError を取り出して
-    // 文言変換そのものを検証する（モックした mockPost では通らない経路）。
     const genOptions = mockApiFetch.mock.calls
       .map(
         (call) =>
@@ -265,7 +253,6 @@ describe("useRecommendations / useGenerateRecommendations", () => {
     });
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect((result.current.error as ApiRequestError).status).toBe(502);
-    // 古い履歴での生成を避けるため POST には進まない。
     expect(mockPost).not.toHaveBeenCalled();
   });
 });

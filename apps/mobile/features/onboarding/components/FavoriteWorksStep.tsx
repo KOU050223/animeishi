@@ -22,7 +22,6 @@ export const ONBOARDING_FAVORITE_COUNT = 3;
 
 const SEARCH_DEBOUNCE_MS = 300;
 
-/** 入力のたびに検索を発火しないよう、値の反映を遅らせる（useAnimeList と同じ方式）。 */
 function useDebouncedValue<T>(value: T, delayMs: number): T {
   const [debounced, setDebounced] = useState(value);
   useEffect(() => {
@@ -32,12 +31,6 @@ function useDebouncedValue<T>(value: T, delayMs: number): T {
   return debounced;
 }
 
-/**
- * オンボーディング 1 問目（issue #412）: 名刺に載せる推し作品を 3 つ選ぶ。
- * 候補は /works/candidates（annict_works キャッシュ）から出すので
- * Annict 未連携の新規ユーザーでも選べる。
- * 確定（favorites への保存）は次へボタン側で行い、この画面は選択だけを持つ。
- */
 export function FavoriteWorksStep({
   stepIndex,
   totalSteps,
@@ -52,7 +45,6 @@ export function FavoriteWorksStep({
   totalSteps: number;
   selected: WorkCandidate[];
   onToggle: (work: WorkCandidate) => void;
-  /** 「次へ」。3 作選択済みのときだけ有効。 */
   onNext: () => void;
   saving: boolean;
   error: string | null;

@@ -1,19 +1,12 @@
-// ひろばタブのテスト（issue #352 / #422）。
-// 「つくる / みつける」セグメントでセクションが切り替わることを確かめる。
 import React from "react";
 import { Platform } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import HirobaScreen from "@/app/(tabs)/hiroba/index";
 
-// useHeaderHeight はナビゲーションコンテキスト外では値を返せないため固定値にする。
 jest.mock("expo-router/react-navigation", () => ({
   useHeaderHeight: () => 96,
 }));
 
-// useLocalSearchParams の値はテストごとに差し替える。
-// setParams は実際はナビゲーション状態を更新して再描画するため、
-// モックでは params の差し替えまで行い、再描画は rerender で再現する
-// （social タブのテストと同じやり方）。
 let mockParams: { section?: string; target?: string } = {};
 const mockSetParams = jest.fn((p: Record<string, string>) => {
   mockParams = { ...mockParams, ...p };
@@ -23,7 +16,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ setParams: mockSetParams }),
 }));
 
-// セクション中身は別テストで担保するため、表示識別だけのスタブにする。
 jest.mock("@/components/hiroba/CreateSection", () => ({
   CreateSection: () => {
     const ActualReact = require("react");
@@ -83,8 +75,6 @@ describe("HirobaScreen", () => {
     expect(screen.getByTestId("section-create")).toBeTruthy();
   });
 
-  // iOS の透過ネイティブヘッダーはコンテンツが下に潜り込むため、
-  // セグメント切り替えはヘッダー高さ分だけ下げる。
   it("透過ヘッダー分の上端余白を取る（iOS）", async () => {
     await render(<HirobaScreen />);
 
@@ -93,8 +83,6 @@ describe("HirobaScreen", () => {
     });
   });
 
-  // Android はヘッダーが不透明でコンテンツがバー下から始まるため、
-  // iOS と同じ余白を取るとヘッダー下に空白ができる（issue #491）。
   it("不透明ヘッダーの Android では上端余白を取らない", async () => {
     Object.defineProperty(Platform, "OS", { value: "android" });
     await render(<HirobaScreen />);

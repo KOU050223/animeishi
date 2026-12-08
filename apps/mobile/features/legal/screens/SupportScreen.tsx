@@ -6,8 +6,6 @@ import {
 import { CONTACT_EMAIL } from "@/features/legal/operator";
 import type { TranslationKey } from "@/lib/i18n/keys";
 
-// ストア掲載のサポート URL（https://animeishi.uomi.dev/support）として公開するページ。
-// 回答は apps/mobile の実画面・実機能と照合して書くこと。未実装の案内は書かない。
 const SECTIONS: LegalSection[] = [
   {
     heading: "Q. 視聴履歴や作品検索が使えません",

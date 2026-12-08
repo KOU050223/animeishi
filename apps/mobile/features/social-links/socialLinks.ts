@@ -62,8 +62,6 @@ export function useSaveSocialLinks() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (items: SocialLinkInput[]) => {
-      // トークン欠如は "Unauthorized" の plain Error を投げる
-      // 移行前の契約を維持する（apiFetch の i18n 文言とは別契約）。
       if (!(await clerkSessionToken())) throw new Error("Unauthorized");
       const res = await apiClient.me["social-links"].$put(
         { json: { items } },

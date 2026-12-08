@@ -1,7 +1,3 @@
-// ひろばタブ「みつける」の名刺フィードのテスト（issue #418）。
-// いいね順/新着順の切り替え・公開名刺カードの表示・名刺画面への遷移・
-// いいね操作・自分の名刺ではいいねボタンが無効になること・
-// 通報シートを確かめる（作品リストフィードと同じ振る舞い）。
 import React from "react";
 import { View } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
@@ -36,7 +32,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-// BottomSheet はネイティブ実装を描画せず、visible のとき children を出す。
 jest.mock("@/components/ui/bottom-sheet", () => {
   const ActualReact = require("react");
   const { View: ActualView } = require("react-native");
@@ -106,8 +101,6 @@ jest.mock("@/features/users/useReportUserFlow", () => ({
   }),
 }));
 
-// 公開スナップショットは expo-image（ネイティブビュー名が ExpoImage で終わる
-// ホスト）で読む（issue #591 第 2 段階）。
 const findExpoImages = () =>
   screen.container.queryAll(
     (node) => typeof node.type === "string" && node.type.endsWith("ExpoImage"),
@@ -150,7 +143,6 @@ describe("DiscoverUsers", () => {
         favoriteQuote: "好きなセリフ",
         profileUrl: "https://example.com/user/u-1",
         profileOnly: true,
-        // 公開一覧では未設定欄のプレースホルダーを出さない（issue #591）
         hideUnsetFields: true,
       }),
     );
@@ -166,14 +158,11 @@ describe("DiscoverUsers", () => {
     mockItems = [publicItem("u-1", { meishiSnapshotUrl: url })];
     await render(<DiscoverUsers />);
 
-    // 読み込み中は classic 名刺（フォールバック）を出しつつ裏で画像を読む
     expect(screen.getByTestId("meishi-card-fallback")).toBeTruthy();
     const images = findExpoImages();
     expect(images).toHaveLength(1);
     expect(images[0]?.props.source).toEqual([{ uri: url }]);
 
-    // 読み込みが終わるとスナップショット画像に切り替わる
-    // 直前に toHaveLength(1) を確認済みのため images[0] は存在する。
     await fireEvent(images[0]!, "onLoad", {
       nativeEvent: { source: { width: 1280, height: 824 } },
     });
@@ -218,7 +207,6 @@ describe("DiscoverUsers", () => {
     await render(<DiscoverUsers />);
 
     expect(screen.getByText("SF・アクション")).toBeTruthy();
-    // ジャンルが無いユーザーには行を出さない
     expect(screen.queryByTestId("public-user-genres-u-2")).toBeNull();
   });
 
@@ -333,7 +321,6 @@ describe("DiscoverUsers", () => {
     it("PC 幅では名刺カードを 3 列に縮めて並べる", async () => {
       mockWindowWidth = 1600;
       await render(<DiscoverUsers />);
-      // 内容幅 1440 から列間 14 × 2 を引いて 3 等分する
       expect(screen.getByTestId("public-user-other-user")).toHaveStyle({
         width: (1440 - 14 * 2) / 3,
       });

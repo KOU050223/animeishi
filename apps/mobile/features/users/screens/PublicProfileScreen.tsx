@@ -88,7 +88,6 @@ export function PublicProfileScreen({
     uid,
     username: data?.username,
   });
-  // 「いま見ている」吹き出し（issue #420）から開く作品詳細シートの対象。
   const [selectedWork, setSelectedWork] =
     useState<WorkDetailSheetTarget | null>(null);
 
@@ -99,8 +98,6 @@ export function PublicProfileScreen({
     uid,
   });
 
-  // 共有 URL / QR のディープリンクで開く公開ページのため遷移履歴が無いことが
-  // 多い。その場合はホーム（認証状態に応じて AuthGuard が振り分ける）へ戻す。
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();
@@ -109,9 +106,6 @@ export function PublicProfileScreen({
     router.replace("/");
   };
 
-  // 戻るボタンはネイティブヘッダー側（issue #395 Phase 2）。headerLeft を
-  // 自前で出すのは、ディープリンク時にホームへ戻す規約と
-  // E2E が参照する testID を維持するため。タイトルは取得したユーザー名。
   const screenOptions = (
     <Stack.Screen
       options={{
@@ -161,8 +155,6 @@ export function PublicProfileScreen({
       <ExchangeLayers uid={uid} friendActions={friendActions} />
       <ScrollView className="flex-1">
         <View className="items-center pt-4 pb-6 px-6">
-          {/* 受け取った側にまず名刺そのものを見せる（issue #675）。
-              スナップショット未作成なら従来のプロフィール表示のまま。 */}
           {data.meishiSnapshotUrl ? (
             <ReceivedMeishiCard profile={data} />
           ) : null}
@@ -208,7 +200,6 @@ export function PublicProfileScreen({
         />
       </ScrollView>
 
-      {/* 未サインインのときだけ出る登録導線（issue #562） */}
       <GuestSignUpCta uid={uid} username={data.username} />
 
       <ProfileWorkDetailSheet
@@ -219,7 +210,6 @@ export function PublicProfileScreen({
   );
 }
 
-// 閲覧者に出す操作。
 function viewerActions({
   loaded,
   isSignedIn,
@@ -233,13 +223,7 @@ function viewerActions({
 }) {
   const isOther = loaded && isSignedIn && viewerId !== uid;
   return {
-    // 他人の名刺にだけ通報・ブロックを出す。未サインイン時も出さない
-    // （両方とも認証必須の API のため）。
     canModerate: isOther,
-    // 共有 URL から開いた人がそのままフレンド申請できる導線（issue #413）。
-    // リモート経由の追加は申請→承認制（issue #417）。申請 API は認証必須なので
-    // 未サインインでは出さず、自分自身の名刺でも出さない。ブロック関係の相手は
-    // 公開プロフィール自体が 404 になるため、この時点では考慮不要。
     showFriendAction: isOther && !!viewerId,
   };
 }
@@ -280,11 +264,7 @@ function PublicProfileUnavailable({
             <Text className="text-secondary mt-2">{friend.bio}</Text>
           ) : null}
           <CommonPoints uid={uid} />
-          {/* 公開プロフィールが 404 の相手でも、本人の交換記録は
-              名刺帳側のデータなので編集できるようにする（issue #661） */}
           <ExchangeRecordSection uid={uid} />
-          {/* お礼も同様にフレンド宛の機能なので、プロフィールが
-              非公開でも送信・届いた分の表示を出す（issue #694） */}
           <FriendThanksSection uid={uid} />
         </ScrollView>
       </SafeAreaView>
@@ -316,9 +296,6 @@ function ExchangeLayers({
   return (
     <>
       {friendActions.exchangeUid ? (
-        // すでにこの画面（user/[uid]）にいるため「プロフィールを見る」は出さない。
-        // この画面の成立は申請→承認の初回交換だけ（解除で記録は消え、
-        // 再承認は再会に数えない）ため「◯回目」は常に 1。
         <ExchangeSuccessOverlay
           uid={friendActions.exchangeUid}
           showProfileLink={false}
@@ -351,26 +328,17 @@ function FriendOnlySections({ uid }: { uid: string }) {
     <>
       <CommonPoints uid={uid} />
 
-      {/* 名刺帳の相手の近況（issue #660）の「最近」欄。
-          フレンドの詳細にだけ出し、相手が非公開なら API が空を返す */}
       <FriendUpdatesSection uid={uid} />
 
-      {/* 名刺帳の私用メモ（issue #659）。フレンドの詳細にだけ出す */}
       <FriendNoteSection uid={uid} />
 
-      {/* 出会いの記録（issue #661）。本人の名刺帳にだけ残る */}
       <ExchangeRecordSection uid={uid} />
 
-      {/* 名刺交換のお礼（issue #694）。届いたお礼の表示と送信。
-          フレンド以外には送れないので詳細にだけ出す */}
       <FriendThanksSection uid={uid} />
     </>
   );
 }
 
-// フレンド関係の取得と状態判定（issue #417）。関係データとアクションを
-// 別フックに分けるのは、未登録の相手では申請系ハンドラが使われなくても
-// 一覧クエリは成立判定に必要なため。
 function useFriendRelation(uid: string | undefined) {
   const {
     data: friends,
@@ -391,12 +359,7 @@ function useFriendRelation(uid: string | undefined) {
     (r) => r.userId === uid,
   );
   const sentRequest = friendRequests?.sent.find((r) => r.userId === uid);
-  // 一覧取得失敗を未登録・未申請と誤認しないよう、どちらかが失敗したら
-  // アクションを出さず再試行導線を出す（申請ボタンは冪等だが押せてしまい、
-  // 申請済みでも「申請しました」と通知してしまう）。
   const isLoading = isFriendsLoading || isRequestsLoading;
-  // ポーリングの再取得が失敗しても取得済みデータを保持するため、
-  // データが無いときだけエラー表示にする（CodeRabbit 指摘）。
   const hasError =
     (isFriendsError && !friends) || (isRequestsError && !friendRequests);
   const retry = () => {
@@ -415,8 +378,6 @@ function useFriendRelation(uid: string | undefined) {
   };
 }
 
-// フレンド申請・承認・取消・削除のハンドラ群。相互成立時の
-// 名刺交換演出（issue #414）の表示状態もここで持つ。
 function useFriendActions({
   uid,
   username,
@@ -430,11 +391,8 @@ function useFriendActions({
   const sendFriendRequest = useSendFriendRequest();
   const acceptFriendRequest = useAcceptFriendRequest();
   const deleteFriendRequest = useDeleteFriendRequest();
-  // 名刺交換の成立演出（issue #414）を出す相手。この画面では uid 固定。
   const [exchangeUid, setExchangeUid] = useState<string | null>(null);
-  // 交換直後の任意シート（issue #661）。成立演出を閉じてから開く。
   const [recordSheetVisible, setRecordSheetVisible] = useState(false);
-  // 交換直後のお礼シート（issue #694）。成立演出を閉じてから開く。
   const [thanksSheetVisible, setThanksSheetVisible] = useState(false);
   const sendThanksMutation = useSendFriendThanks();
 
@@ -458,8 +416,6 @@ function useFriendActions({
     if (!uid) return;
     sendFriendRequest.mutate(uid, {
       onSuccess: (result) => {
-        // 相手からも申請が届いていた場合は相互意思として即成立する
-        // （pending ならクエリ無効化で「申請中」表示に変わる）。
         if (result.status === "accepted") {
           setExchangeUid(uid);
         }
@@ -576,8 +532,6 @@ function useFriendActions({
   };
 }
 
-// 通報・ブロックのハンドラ群（issue #148）。通報成功時のブロック提案まで
-// まとめて持ち、ページ側はボタンとシートに結果を渡すだけにする。
 function useModerationActions({
   uid,
   username,
@@ -636,7 +590,6 @@ function useModerationActions({
       {
         onSuccess: () => {
           setReportSheetVisible(false);
-          // 通報に続けてブロックを提案する（issue #148）。
           confirm(
             t("通報を受け付けました"),
             t(
@@ -674,15 +627,10 @@ function useModerationActions({
   };
 }
 
-// 受け取り画面の名刺表示＋保存導線（issue #675）。公開スナップショットが
-// あるときだけ呼ばれ、プロフィールのヘッダより先に名刺そのものを出す。
 function ReceivedMeishiCard({ profile }: { profile: PublicProfile }) {
   const { t } = useTranslation();
   const cardRef = useRef<ViewInstance>(null);
   const [isSaving, setIsSaving] = useState(false);
-  // 読み込みに失敗した名刺の URL。失敗したら名刺ごと非表示にして従来の
-  // プロフィール表示に戻す。残った保存ボタンで空の View を撮らせないため
-  // （保存ボタン単体の非表示ではなくセクションごと消す）。
   const [failedUri, setFailedUri] = useState<string | null>(null);
 
   if (failedUri === profile.meishiSnapshotUrl) {
@@ -718,8 +666,6 @@ function ReceivedMeishiCard({ profile }: { profile: PublicProfile }) {
         className="w-full"
         style={{ maxWidth: 440 }}
       >
-        {/* 読み込み中・失敗時の代替は出さない（その場合は名刺ごと
-            非表示になり、従来のプロフィール表示だけが残る）。 */}
         <MeishiSnapshotImage
           uri={profile.meishiSnapshotUrl}
           fallback={null}
@@ -746,7 +692,6 @@ function ReceivedMeishiCard({ profile }: { profile: PublicProfile }) {
   );
 }
 
-// アバター・ユーザー名・「いま見ている」吹き出しのヘッダ部。
 function ProfileHeader({
   profile,
   onPressNowWatching,
@@ -757,8 +702,6 @@ function ProfileHeader({
   const { t } = useTranslation();
   return (
     <>
-      {/* 「いま見ている」吹き出し（issue #420）。直近 24h の話数記録が
-          あるときだけ API が返し、タップで作品詳細シートを開く。 */}
       {profile.nowWatching ? (
         <View className="items-center" style={{ marginBottom: -2 }}>
           <NowWatchingBubble
@@ -798,7 +741,6 @@ function ProfileHeader({
   );
 }
 
-// bio・名言・ジャンルのプロフィール詳細部。
 function ProfileDetails({ profile }: { profile: PublicProfile }) {
   const { t } = useTranslation();
   return (
@@ -836,7 +778,6 @@ function ProfileDetails({ profile }: { profile: PublicProfile }) {
   );
 }
 
-// 通報・ブロックの導線セクション。
 function ModerationSection({
   isBlocking,
   onReport,
@@ -874,8 +815,6 @@ function ModerationSection({
   );
 }
 
-// 作品詳細シートの配線（お気に入りトグル・キャラ Tier 表導線）だけを持つ
-// ラッパー。ページから favorites / trackEvent の詳細を切り離す。
 function ProfileWorkDetailSheet({
   work,
   onClose,
@@ -918,8 +857,6 @@ function ProfileWorkDetailSheet({
   );
 }
 
-// フレンド申請・承認・取り消しのアクション領域（issue #417）。
-// 状態分岐が多いためページ本体から切り出している。
 function FriendActionArea({
   username,
   isLoading,
@@ -956,7 +893,6 @@ function FriendActionArea({
   if (isLoading) return null;
 
   if (hasError) {
-    // 一覧取得失敗を未登録・未申請と誤認してアクションを出さない。
     return (
       <View
         className="mt-4 w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2.5 items-center gap-2"
@@ -991,7 +927,6 @@ function FriendActionArea({
   }
 
   if (receivedRequest) {
-    // 相手からの申請が届いている。承認・削除はプロフィール上で選ぶ。
     return (
       <View className="mt-4 w-full items-center gap-2">
         <Text
@@ -1067,7 +1002,6 @@ function FriendActionArea({
   );
 }
 
-// 通報理由の選択シート。ボトムシート内のレイアウトだけを持つ。
 function ReportSheet({
   visible,
   isSubmitting,

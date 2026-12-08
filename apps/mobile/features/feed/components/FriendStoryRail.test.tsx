@@ -10,8 +10,6 @@ import { FriendStoryRail } from "@/features/feed/components/FriendStoryRail";
 import type { FriendWatchStory } from "@/features/feed/useFriendWatchStories";
 import { loggedInUser, resetAuth } from "@/test-utils/auth";
 
-// API・認証の振る舞いは features/feed/useFriendWatchStories の結合部なので、
-// ここではフックの戻り値を差し替えてリングの UI 分岐を検証する。
 let mockStories: {
   data?: { friends: FriendWatchStory[] };
   isLoading: boolean;
@@ -23,7 +21,6 @@ jest.mock("@/features/feed/useFriendWatchStories", () => ({
   useFriendWatchStories: () => mockStories,
 }));
 
-// フォーカス時の再取得。テストでは即時実行に差し替える。
 jest.mock("expo-router", () => ({
   useFocusEffect: (effect: () => void | (() => void)) => {
     const ActualReact = require("react");
@@ -31,7 +28,6 @@ jest.mock("expo-router", () => ({
   },
 }));
 
-// 既読ストレージは閲覧者 ID で名前空間化する（loggedInUser の userId を使う）
 const VIEWER_ID = "viewer";
 const SEEN_STORAGE_KEY = `friend-watch-stories:seen:v1:${VIEWER_ID}`;
 
@@ -100,7 +96,6 @@ describe("FriendStoryRail", () => {
   });
 
   it("最新活動まで既読済みのフレンドは既読リングで区別する", async () => {
-    // u2 は活動 id=2 まで既読にした状態
     await AsyncStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify({ u2: 2 }));
     mockStories = loadedStories([friend("u1", [1]), friend("u2", [2])]);
     await render(<FriendStoryRail />);
@@ -111,7 +106,6 @@ describe("FriendStoryRail", () => {
   });
 
   it("既読後に新しい活動があるフレンドは未読リングに戻る", async () => {
-    // u2 は活動 id=1 まで既読。id=2 の活動が新しく来ている
     await AsyncStorage.setItem(SEEN_STORAGE_KEY, JSON.stringify({ u2: 1 }));
     mockStories = loadedStories([friend("u2", [1, 2])]);
     await render(<FriendStoryRail />);
@@ -135,7 +129,6 @@ describe("FriendStoryRail", () => {
   });
 
   it("別アカウントが既読にしたストーリーはこのアカウントでは未読のまま", async () => {
-    // 別ユーザー（user_bob）のストレージキーでは既読になっている
     await AsyncStorage.setItem(
       "friend-watch-stories:seen:v1:user_bob",
       JSON.stringify({ u1: 2 }),
@@ -143,7 +136,6 @@ describe("FriendStoryRail", () => {
     mockStories = loadedStories([friend("u1", [2])]);
     await render(<FriendStoryRail />);
 
-    // 現在の閲覧者（VIEWER_ID）の既読位置とは分離されるため未読のまま
     expect(screen.getByTestId("story-ring-unread-u1")).toBeTruthy();
   });
 });

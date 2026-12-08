@@ -17,8 +17,6 @@ const mockReplace = jest.fn();
 let mockCanGoBack = true;
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -36,7 +34,6 @@ jest.mock("expo-router", () => ({
     replace: mockReplace,
   }),
 }));
-// confirm は「ユーザーが承諾した」として即座に onConfirm を呼ぶ。
 const mockConfirm = jest.fn(
   (
     _title: string,
@@ -70,7 +67,6 @@ beforeEach(async () => {
   loggedInUser();
   mockCanGoBack = true;
   mockUnblockMutateAsync.mockReset();
-  // 既定は成功扱い（画面側は .catch で失敗だけ拾う）。
   mockUnblockMutateAsync.mockResolvedValue(null);
   mockUseBlockedUsers.mockReturnValue({
     data: [

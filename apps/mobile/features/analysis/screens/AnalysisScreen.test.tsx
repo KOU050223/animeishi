@@ -4,9 +4,6 @@ import AnalysisScreen from "@/app/analysis";
 import { ApiRequestError } from "@/lib/apiError";
 import { featureFlags } from "@/lib/featureFlags";
 
-// おすすめカードの詳細導線（issue #347）を検証する画面テスト。
-// 分析・おすすめの生成ロジックは各フックのテストに任せ、ここでは
-// 「カードから作品詳細シートが開く」「シート経由の Tier 表遷移」だけを見る。
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 const mockUseRecommendations = jest.fn();
@@ -22,8 +19,6 @@ const mockPromptAnnictTokenError = jest.fn();
 let mockWatchHistoryCount = 12;
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -142,9 +137,6 @@ jest.mock("@/features/works/useWorkDetail", () => ({
   ],
 }));
 
-// 詳細シートの評価フックも実物だと QueryClient が要るためスタブにする
-// （評価セクション自体は AnimeWorkDetailSheet.test.tsx で検証）。
-// 未評価を返すので視聴済み以外ではセクションは出ない。
 jest.mock("@/features/work-ratings/useWorkRating", () => ({
   useWorkRating: () => ({
     data: undefined,
@@ -157,8 +149,6 @@ jest.mock("@/features/work-ratings/useWorkRating", () => ({
   WORK_RATING_LABELS: { bad: "イマイチ", good: "良い", great: "最高" },
 }));
 
-// 詳細シート内の話数一覧・記録フックも実物だと QueryClient が要るため
-// スタブにする（話数セクション自体は AnimeWorkDetailSheet.test.tsx で検証）。
 jest.mock("@/features/works/useWorkEpisodes", () => ({
   useWorkEpisodes: () => ({
     data: undefined,
@@ -186,8 +176,6 @@ jest.mock("@/lib/dialog", () => ({
   confirm: jest.fn(),
 }));
 
-// 分析画面と詳細シートが使う Annict 連携系フックを差し替える。
-// 既定は連携済みで、失敗は「Annict トークン起因でない」とする。
 jest.mock("@/features/annict", () => ({
   useAnnictConnection: () => mockUseAnnictConnection(),
   useAnnictConnect: () => mockUseAnnictConnect(),
@@ -198,8 +186,6 @@ jest.mock("@/features/annict", () => ({
     .annictErrorKey,
 }));
 
-// 作品詳細シートは work が null でもマウントされてフックが走るため、
-// 両方の describe で連携済みの既定値を用意する。
 const stubAnnictDefaults = () => {
   mockUseAnnictConnection.mockReturnValue({
     isConnected: true,
@@ -247,9 +233,7 @@ describe("AnalysisScreen のレポート項目", () => {
     expect(
       screen.getByText("視聴予定を除き、ジャンル情報のある作品を集計"),
     ).toBeTruthy();
-    // 集計時点と現在の履歴件数が同じときは再分析の注記は出ない。
     expect(screen.queryByText(/現在の視聴履歴:/)).toBeNull();
-    // 根拠作品はタイトルと視聴ステータスのラベル付きで出る。
     expect(screen.getByText("・根拠アニメ（視聴済）")).toBeTruthy();
     expect(screen.getByText("・断念アニメ（断念）")).toBeTruthy();
   });
@@ -288,7 +272,6 @@ describe("AnalysisScreen のおすすめカード", () => {
   it("おすすめ作品のタイトル・理由・シーズンを表示する", async () => {
     await render(<AnalysisScreen />);
 
-    // 画像未取得時はサムネイルの代替表示にもタイトルが出るため複数ヒットする
     expect(screen.getAllByText("おすすめアニメ").length).toBeGreaterThan(0);
     expect(screen.getByText("好みに合いそう")).toBeTruthy();
     expect(screen.getByText("2026年春")).toBeTruthy();
@@ -300,12 +283,10 @@ describe("AnalysisScreen のおすすめカード", () => {
     await fireEvent.press(screen.getByTestId("recommendation-detail-42"));
 
     expect(screen.getByTestId("anime-work-detail-sheet")).toBeTruthy();
-    // シート内では英語タイトルも見える
     expect(screen.getByText("Recommended Anime")).toBeTruthy();
   });
 
   it("シートの「キャラ Tier 表を作る」から対象作品を渡して遷移する", async () => {
-    // キャラ Tier は機能フラグで段階公開（#724）。ボタンを出すため有効化。
     Object.defineProperty(featureFlags, "characterTierList", { value: true });
     await render(<AnalysisScreen />);
 

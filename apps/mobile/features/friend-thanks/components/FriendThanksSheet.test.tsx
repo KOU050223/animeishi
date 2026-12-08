@@ -19,7 +19,6 @@ describe("FriendThanksSheet", () => {
       />,
     );
 
-    // 4 つの定型文候補が出る
     expect(screen.getByText("名刺ありがとうございました！")).toBeTruthy();
     expect(screen.getByText("お話しできて楽しかったです")).toBeTruthy();
     expect(screen.getByText("また会いましょう")).toBeTruthy();
@@ -107,7 +106,6 @@ describe("FriendThanksSheet", () => {
       />,
     );
 
-    // 前回選んだ定型文はリセットされ、送信ボタンは無効に戻る
     expect(
       screen.getByTestId("thanks-send-button").props.accessibilityState
         .disabled,

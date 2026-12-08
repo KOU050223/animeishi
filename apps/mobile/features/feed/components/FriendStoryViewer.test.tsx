@@ -68,11 +68,8 @@ describe("FriendStoryViewer", () => {
       </WorkDetailContext.Provider>,
     );
     await fireEvent.press(screen.getByTestId("story-work-detail"));
-    // iOS でモーダル退場中に次のモーダルを出すと表示が競合するため、
-    // 退場の完了（onDismiss / 代替タイマー）までは何も呼ばれない。
     expect(onClose).not.toHaveBeenCalled();
     expect(openWork).not.toHaveBeenCalled();
-    // テスト環境（= Android と同じく onDismiss が来ない）ではタイマーで開く。
     await act(async () => {
       jest.advanceTimersByTime(300);
     });
