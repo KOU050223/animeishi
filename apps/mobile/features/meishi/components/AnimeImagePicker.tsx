@@ -26,11 +26,8 @@ import { initialWindowMetrics } from "react-native-safe-area-context";
 import type { TFunction } from "i18next";
 import { useThemeColors } from "@/lib/theme";
 
-// ピッカー行として必要な最小フィールド。FavoriteItem / WatchHistoryItem /
-// works.search の works 要素はすべてこの形を満たす。
 export type AnimePickItem = {
   annictWorkId: number;
-  /** 作品画像プロキシの URL。名刺にはこの URL をそのまま保存する。 */
   hostedImageUrl?: string | null;
   title: string;
   titleEn?: string | null;
@@ -55,14 +52,12 @@ function libraryLabel(key: LibraryKey, t: TFunction): string {
 }
 
 function seasonText(item: AnimePickItem, t: TFunction): string {
-  // seasonName は "2026-spring" 形式。formatYearSeason は "spring" 部を期待する。
   const season = item.seasonName?.includes("-")
     ? item.seasonName.split("-")[1]
     : item.seasonName;
   return formatYearSeason(item.seasonYear, season, t);
 }
 
-/** ピッカーの 1 行（サムネイル + タイトル + シーズン）。画像 URL を解決できない作品は選択不可。 */
 function AnimePickRow({
   item,
   onPick,
@@ -106,8 +101,6 @@ function AnimePickRow({
   );
 }
 
-// FlatList の renderItem は再描画のたびに再生成されると行の再レンダーが走るため、
-// useCallback で固定する。
 function useRenderRow(
   onPick: (uri: string) => void,
 ): ListRenderItem<AnimePickItem> {
@@ -117,7 +110,6 @@ function useRenderRow(
   );
 }
 
-/** 「マイリスト」タブ: お気に入り + 視聴ステータス別ライブラリから選ぶ。 */
 function LibraryList({
   favorites,
   watchHistory,
@@ -141,8 +133,6 @@ function LibraryList({
       ? favorites
       : watchHistory.filter((item) => item.state === listKey);
 
-  // お気に入りは Annict 連携が無くても持てる（issue #561）。視聴ステータス別の
-  // リストは視聴履歴（Annict 連携が前提）から作るため、未連携ならそこだけ連携誘導を出す。
   const needsAnnictLink = listKey !== "favorites" && !isConnected;
   return (
     <>
@@ -211,7 +201,6 @@ function LibraryList({
   );
 }
 
-/** 「検索」タブ: Annict 作品検索の結果一覧。 */
 function SearchList({
   query,
   onPick,
@@ -238,8 +227,6 @@ function SearchList({
   if (isAccessLoading) {
     return <ActivityIndicator style={{ marginTop: 32 }} />;
   }
-  // 未連携でも共用トークンで検索できる（issue #561）。共用トークンが無い・失効した
-  // （本人が連携すれば直る）ときだけ連携誘導を出す。
   if (!canBrowseWorks || (isError && isAnnictTokenError(error))) {
     return (
       <AnnictSoftGate
@@ -310,12 +297,6 @@ function SearchList({
   );
 }
 
-/**
- * 名刺の画像要素に入れるアニメ画像を選ぶシート（issue #96）。
- * 「検索」タブは Annict 作品検索（任意のアニメ）、「マイリスト」タブは
- * お気に入り + Annict 視聴ステータス別ライブラリ（任意のアニメリスト）から選ぶ。
- * 選択時に作品画像プロキシの URL（hostedImageUrl）を onPick で返す。
- */
 export function AnimeImagePicker({
   visible,
   onClose,
@@ -334,8 +315,6 @@ export function AnimeImagePicker({
   const { height } = useWindowDimensions();
   const [tab, setTab] = useState<"search" | "library">("search");
   const [query, setQuery] = useState("");
-  // 連携状態はマイリストの視聴履歴側のソフトゲート判定専用。作品検索自体は
-  // SearchList 側で行う（ゲートの判定も SearchList 側）。
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
 
   return (
@@ -361,9 +340,6 @@ export function AnimeImagePicker({
             borderTopLeftRadius: 16,
             borderTopRightRadius: 16,
             padding: 16,
-            // Modal は全画面を覆うため下端はホームインジケータまで届く。
-            // 固定 24 ではホームインジケータ領域に掛かるので inset を足す
-            // （issue #462。タブバーではなくウィンドウの inset を使う）。
             paddingBottom: 24 + (initialWindowMetrics?.insets.bottom ?? 0),
             height: Math.min(Math.round(height * 0.75), 640),
             width: "100%",

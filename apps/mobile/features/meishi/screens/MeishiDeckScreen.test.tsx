@@ -154,7 +154,6 @@ describe("名刺一覧画面", () => {
 
     expect(screen.getByText("名刺A")).toBeTruthy();
     expect(screen.getByText("名刺B")).toBeTruthy();
-    // 既定バッジは既定のカードだけに付く
     expect(screen.getAllByText("既定")).toHaveLength(1);
     expect(
       screen.getByText(

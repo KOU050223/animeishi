@@ -16,8 +16,6 @@ import { ApiRequestError } from "@/lib/apiError";
 import { parseQrPayload } from "@/features/friends/qrParser";
 import { loggedInUser, resetAuth, signedOutUser } from "@/test-utils/auth";
 
-// react-native-qrcode-svg の描画結果ではなく、QR に埋め込む値を検証するため
-// props を記録するスタブに差し替える。
 const mockQRCodeProps = jest.fn();
 jest.mock("react-native-qrcode-svg", () => {
   const React = require("react");
@@ -37,7 +35,6 @@ jest.mock("react-native-qrcode-svg", () => {
   return { __esModule: true, default: MockQRCode };
 });
 
-// CameraView の props（onMountError など）を捕捉するため実体を記録する。
 let capturedCameraProps: {
   onMountError?: (event: { nativeEvent: { message: string } }) => void;
 } | null = null;
@@ -68,14 +65,11 @@ jest.mock("expo-router", () => ({
 }));
 
 const mockAddFriendMutate = jest.fn();
-// 交換キュー（issue #681）。オフライン時の積み上げを検証するため差し替える。
 const mockEnqueueExchange = jest.fn();
 jest.mock("@/features/friends/exchangeQueue", () => ({
   enqueueExchange: (item: unknown) => mockEnqueueExchange(item),
 }));
 
-// 対面交換トークン（issue #417）。QR 値への埋め込みを検証するため
-// テストごとに差し替えられるよう変数で持つ。
 let mockQrToken: { token: string; expiresAt: number } | undefined = {
   token: "test-qt-token",
   expiresAt: 1999999999,
@@ -86,16 +80,12 @@ jest.mock("@/features/friends/useFriends", () => ({
   useQrExchangeToken: () => ({ data: mockQrToken }),
 }));
 
-// オフライン交換トークンの端末キャッシュ（issue #680）。テストごとに
-// 差し替えられるよう変数で持つ。
 let mockOfflineToken: string | null = null;
 jest.mock("@/features/friends/offlineExchangeToken", () => ({
   readOfflineExchangeToken: () => Promise.resolve(mockOfflineToken),
   saveOfflineExchangeToken: jest.fn(),
 }));
 
-// 成立演出の見た目は ExchangeSuccessOverlay 側のテストで担保する。
-// ここでは「演出が出る・遷移する・スキャン状態が戻る」の結線だけを見る。
 const mockScannerReset = jest.fn();
 const mockRequestPermission = jest.fn();
 let capturedOnScanned:
@@ -107,7 +97,6 @@ let capturedOnScanned:
       raw: string;
     }) => void)
   | undefined;
-// カメラ権限の状態。テストごとに差し替える。
 let mockScannerPermission: { granted: boolean } | null = { granted: true };
 jest.mock("@/features/friends/useQrScanner", () => ({
   useQrScanner: (options: {
@@ -130,9 +119,6 @@ jest.mock("@/features/friends/useQrScanner", () => ({
   },
 }));
 
-// 近づけて交換（issue #693）。既定は非対応端末（従来どおりマイ QR が既定）
-// とし、対応端末の分岐だけテストごとに切り替える。中身の画面は
-// NearbyExchangeView 側のテストで担保する。
 let mockNearbySupported = false;
 let mockNearbyPlatformAvailable = false;
 jest.mock("@/features/friends/nearbyExchange", () => ({
@@ -169,7 +155,6 @@ jest.mock("@/lib/dialog", () => ({
   confirm: jest.fn(),
 }));
 
-// 共有・画像保存の実体は lib 側で担保済み。ここでは呼び出しの結線だけを見る。
 const mockShareTierListUrl = jest.fn();
 jest.mock("@/features/tier-lists/share", () => ({
   shareTierListUrl: (url: string) => mockShareTierListUrl(url),
@@ -184,16 +169,11 @@ jest.mock("expo-clipboard", () => ({
   setStringAsync: jest.fn(async () => {}),
 }));
 
-// 本番相当の Web URL が埋め込まれることを固定値で表現する。
-// buildProfileUrl 自体の解決（EXPO_PUBLIC_WEB_URL 等）は
-// lib/profileUrl のテストで担保済み。
 jest.mock("@/lib/profileUrl", () => ({
   buildProfileUrl: (userId: string | null | undefined) =>
     userId ? `https://animeishi.uomi.dev/user/${userId}` : null,
 }));
 
-// 名刺カードの描画内容ではなく「どの document / プロフィールが渡ったか」を
-// 検証するため props を記録するスタブに差し替える。
 const mockMeishiCardProps = jest.fn();
 jest.mock("@/features/meishi/components/MeishiCard", () => ({
   MeishiCard: (props: unknown) => {
@@ -216,7 +196,6 @@ jest.mock("@/features/me/useProfile", () => ({
   useProfile: () => ({ data: mockProfile }),
 }));
 
-// 端末内の名刺ライブラリ（issue #427）。カード構成はテストごとに差し替える。
 let mockMeishiCards: { id: string; name: string; document: unknown }[] = [];
 let mockDefaultCardId: string | null = null;
 jest.mock("@/features/meishi/useMeishiLibrary", () => ({
@@ -241,7 +220,6 @@ jest.mock("@/features/meishi/useMeishiLibrary", () => ({
 
 const USER_ID = "user_2abcDEF1234567890ghijKLMN";
 
-// MeishiDocument の最小形。document の同一性だけを見る。
 const meishiDoc = (tag: string) => ({
   version: 1 as const,
   canvas: {
@@ -260,8 +238,6 @@ const PARTNER_PROFILE = {
   genres: [],
 };
 
-// 自分の公開プロフィール（GET /user/:uid）が返す meishiSnapshotUrl を
-// テストごとに差し替えるための fetch モック（issue #593/#595）。
 function mockPublicProfileFetch(meishiSnapshotUrl: string | null) {
   global.fetch = jest.fn(async () => ({
     status: 200,
@@ -302,7 +278,6 @@ beforeEach(async () => {
     friendId: "user_partner",
     scannedAt: "2026-11-21T10:00:00.000Z",
   });
-  // 成立演出が取りに行く公開プロフィール。
   global.fetch = jest.fn(async () => ({
     status: 200,
     ok: true,
@@ -333,7 +308,6 @@ describe("マイQR（QR コード生成）", () => {
       `https://animeishi.uomi.dev/user/${USER_ID}?qt=test-qt-token`,
     );
     expect(qrValue).toContain("&mc=");
-    // ミニ名刺には表示名が入り、読み取り側のパーサーで復元できる。
     expect(parseQrPayload(qrValue)?.miniMeishi).toEqual({
       username: "テストユーザー",
     });
@@ -357,7 +331,6 @@ describe("マイQR（QR コード生成）", () => {
     loggedInUser({ userId: USER_ID });
     await render(<QrSection />, { wrapper });
 
-    // ot は AsyncStorage からの読み出し後に反映される。
     await waitFor(() =>
       expect(mockQRCodeProps).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -395,8 +368,6 @@ describe("マイQR（QR コード生成）", () => {
   });
 
   it("qt が期限切れならキャッシュ済みの ot にフォールバックする", async () => {
-    // オフラインに落ちると直近取得の qt が残るが、期限切れなら載せる意味が
-    // ないため ot に切り替える。
     mockQrToken = { token: "expired-qt", expiresAt: 1_000_000_000 };
     mockOfflineToken = "cached-ot-token";
     loggedInUser({ userId: USER_ID });
@@ -412,8 +383,6 @@ describe("マイQR（QR コード生成）", () => {
   });
 
   it("表示中の qt が期限を迎えると再取得を待たずに ot へ切り替わる", async () => {
-    // 再取得が止まるオフライン中でも、期限到達のタイマーで表示を更新する。
-    // expiresAt は秒刻みのため 1 秒強で期限を迎える qt を使い、実タイマーで待つ。
     mockQrToken = {
       token: "short-lived-qt",
       expiresAt: Math.floor(Date.now() / 1000) + 1,
@@ -430,7 +399,6 @@ describe("マイQR（QR コード生成）", () => {
       ),
     );
 
-    // qt の期限到達で再描画され、期限切れの qt ではなく ot が載る。
     await waitFor(
       () =>
         expect(mockQRCodeProps).toHaveBeenCalledWith(
@@ -443,15 +411,11 @@ describe("マイQR（QR コード生成）", () => {
   });
 
   it("画像で保存のキャプチャ対象はトークン無しの URL を載せた QR カード", async () => {
-    // 表示中の QR には qt/ot が載るため、画像に残ると画像経由で期限内に
-    // 誰でもフレンドを成立できてしまう。保存用にはトークン無しの
-    // shareUrl を載せた別カードを撮る（issue #680 レビュー）。
     mockSaveQrImage.mockResolvedValue(undefined);
     mockOfflineToken = "cached-ot-token";
     loggedInUser({ userId: USER_ID });
     await render(<QrSection />, { wrapper });
 
-    // 画面外にトークン無しの QR が描画されている。
     expect(mockQRCodeProps).toHaveBeenCalledWith(
       expect.objectContaining({
         value: `https://animeishi.uomi.dev/user/${USER_ID}`,
@@ -460,7 +424,6 @@ describe("マイQR（QR コード生成）", () => {
 
     await fireEvent.press(screen.getByTestId("qr-save-image"));
 
-    // 撮られるのは画面外カード（qr-save-card）の ref。
     await waitFor(() =>
       expect(mockSaveQrImage).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -582,7 +545,6 @@ describe("マイQR（QR コード生成）", () => {
     expect(screen.getByTestId("qr-owner-username").props.children).toBe(
       "テストユーザー",
     );
-    // カードが 1 枚以下なら渡す名刺の切り替えは出さない。
     expect(screen.queryByTestId("qr-meishi-picker")).toBeNull();
   });
 
@@ -616,7 +578,6 @@ describe("マイQR（QR コード生成）", () => {
     loggedInUser({ userId: USER_ID });
     await render(<QrSection />, { wrapper });
 
-    // ピッカーには既定の目印が付く。
     expect(screen.getByText("名刺 1（既定）")).toBeTruthy();
 
     await fireEvent.press(screen.getByTestId("qr-meishi-pick-card-b"));
@@ -654,8 +615,6 @@ describe("マイQR（QR コード生成）", () => {
     loggedInUser({ userId: USER_ID });
     await render(<QrSection />, { wrapper });
 
-    // スナップショット URL が取れたら画像がマウントされるが、実寸法が
-    // 取れるまでは端末内レンダリングの MeishiCard を出し続ける。
     await waitFor(() => expect(findExpoImages()).toHaveLength(1));
     const image = findExpoImages()[0];
     if (!image) throw new Error("ExpoImage が見つかりません");
@@ -668,8 +627,6 @@ describe("マイQR（QR コード生成）", () => {
       nativeEvent: { source: { width: 1280, height: 824 } },
     });
 
-    // 読み込みが終わったら画像が主役になる。フォールバックは透明に
-    // なるだけでツリーには残し、名刺本文の読み上げを維持する。
     const fallback = screen.getByTestId("meishi-snapshot-a11y-fallback");
     expect(fallback.props.pointerEvents).toBe("none");
     expect(within(fallback).getByTestId("meishi-card-stub")).toBeTruthy();
@@ -804,7 +761,6 @@ describe("スキャン", () => {
       pathname: "/user/[uid]",
       params: { uid: "user_partner" },
     });
-    // 演出を閉じるとスキャン状態がリセットされる（alert の onClose 相当）。
     expect(mockScannerReset).toHaveBeenCalled();
   });
 
@@ -912,7 +868,6 @@ describe("スキャン", () => {
       "プロフィール画面からフレンド申請を送れます",
       { okLabel: "OK", onClose: expect.any(Function) },
     );
-    // alert の OK でプロフィール（申請ボタン）へ誘導する。
     const onClose = jest.mocked(alert).mock.calls[0]?.[2]?.onClose;
     await act(async () => onClose?.());
     expect(mockPush).toHaveBeenCalledWith({
@@ -1003,7 +958,6 @@ describe("スキャン", () => {
       }),
     );
 
-    // キューにはミニ名刺とトークンが入る（scannedAt は登録側でスタンプする）。
     await waitFor(() =>
       expect(mockEnqueueExchange).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -1013,8 +967,6 @@ describe("スキャン", () => {
         }),
       ),
     );
-    // 成立ではなく受付なので「接続が回復したら交換が完了する」旨を出し、
-    // 失敗の alert は出さない。
     await waitFor(() =>
       expect(
         screen.getByText("接続が回復したら名刺交換が完了します"),
@@ -1023,7 +975,6 @@ describe("スキャン", () => {
     expect(screen.getByText("オフライン相手")).toBeTruthy();
     expect(alert).not.toHaveBeenCalled();
 
-    // 受付画面を閉じるとスキャン状態がリセットされる。
     await fireEvent.press(screen.getByTestId("exchange-queued-close"));
     expect(mockScannerReset).toHaveBeenCalled();
     expect(screen.queryByTestId("exchange-queued-overlay")).toBeNull();
@@ -1051,7 +1002,6 @@ describe("スキャン", () => {
 
     await fireEvent.press(screen.getByTestId("exchange-success-show-my-qr"));
 
-    // 相互スキャンを促すため、オーバーレイを畳んで自分の QR 表示に戻る。
     expect(screen.queryByTestId("exchange-success-overlay")).toBeNull();
     expect(screen.getByTestId("qr-generate-scroll")).toBeTruthy();
     expect(screen.getByTestId("qr-code-container")).toBeTruthy();

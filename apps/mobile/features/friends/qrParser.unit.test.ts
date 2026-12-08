@@ -6,9 +6,8 @@ import {
   parseUserIdFromQr,
 } from "@/features/friends/qrParser";
 
-// Clerk ID は user_ + base58。旧 Firebase UID は 28 文字英数字。
 const CLERK_ID = "user_2abcDEF1234567890ghijKLMN";
-const LEGACY_UID = "AbCdEf0123456789GhIjKlMnOpQr"; // 28 文字
+const LEGACY_UID = "AbCdEf0123456789GhIjKlMnOpQr";
 
 describe("parseUserIdFromQr", () => {
   describe("生 UID フォーマット", () => {
@@ -145,8 +144,6 @@ describe("parseQrPayload", () => {
   });
 
   it("qt が不正なパーセントエンコードなら例外を投げず null を返す", () => {
-    // decodeURIComponent が URIError を投げる入力。カメラコールバックで
-    // クラッシュしないよう QR ごと無効扱いにする（CodeRabbit 指摘）。
     expect(
       parseQrPayload(`https://animeishi.uomi.dev/user/${CLERK_ID}?qt=%E0%A4%A`),
     ).toBeNull();
@@ -225,7 +222,6 @@ describe("parseQrPayload", () => {
     });
 
     it("mc が JSON でもオブジェクトでもない値なら miniMeishi は undefined", () => {
-      // base64url("42") → オブジェクトでない JSON
       const mc = encodeURIComponent(
         btoa("42").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""),
       );
@@ -254,7 +250,6 @@ describe("encodeMiniMeishi", () => {
       username: "たろう",
       avatarUrl: "https://img.example/a.webp",
     });
-    // base64url に使えない文字が出ないこと + 復号で元に戻ること。
     expect(encoded).toMatch(/^[0-9A-Za-z_-]+$/);
     const bin = atob((encoded ?? "").replace(/-/g, "+").replace(/_/g, "/"));
     expect(JSON.parse(decodeURIComponent(escape(bin)))).toEqual({
@@ -291,7 +286,6 @@ describe("buildQrExchangeUrl", () => {
     });
     expect(url).toContain("?qt=");
     expect(url).toContain("&mc=");
-    // 表示側の QR と読み取り側のパーサーでラウンドトリップできる。
     expect(parseQrPayload(url)).toEqual({
       userId: CLERK_ID,
       qrToken: QT,

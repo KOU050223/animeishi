@@ -15,21 +15,12 @@ import type { MiniMeishi } from "@/features/friends/qrParser";
 import { useThemeColors } from "@/lib/theme";
 
 export type ExchangeQueuedOverlayProps = {
-  /** スキャンした相手のユーザー ID（ミニ名刺が無いときの名代に使う）。 */
   uid: string;
-  /** ミニ名刺（`?mc=`）。無い・項目が欠けた QR では undefined のまま出す。 */
   miniMeishi?: MiniMeishi | undefined;
-  /** 閉じるボタン・スクリム・Android 戻るで呼ばれる。 */
   onClose: () => void;
-  /**
-   * 「自分の QR も見せる」ボタンを出すときに渡す（issue #682）。
-   * オフラインでも両手で渡し合えるよう相互スキャンを促す導線。任意の
-   * 操作なので副ボタンとして置く。遷移先（マイ QR）の制御は呼び出し側。
-   */
   onShowMyQr?: (() => void) | undefined;
 };
 
-// ExchangeSuccessOverlay と同じ控えめなポップ演出（0.92 → 1.0）。
 const cardEntering = ZoomIn.withInitialValues({
   transform: [{ scale: 0.92 }],
 }).duration(240);
@@ -42,8 +33,6 @@ function QueuedCard({
   avatarUrl?: string | undefined;
 }) {
   const { t } = useTranslation();
-  // オフラインではアバター画像を取れないことが多いため、読み込み失敗時は
-  // 頭文字のアイコンに切り替える。
   const [avatarFailed, setAvatarFailed] = useState(false);
   return (
     <View
@@ -72,13 +61,6 @@ function QueuedCard({
   );
 }
 
-/**
- * オフラインの読み取り側がスキャンを交換キューへ積んだときの受付画面
- * （issue #681、設計 docs/13_offline-exchange-design.md）。
- * 成立ではなく受付なので、QR のミニ名刺だけでカードを組み、
- * 「接続が回復したら交換が完了します」と表示する。相手のプロフィールは
- * オフラインでは取れないためネットワーク取得はしない。
- */
 export function ExchangeQueuedOverlay({
   uid,
   miniMeishi,
@@ -91,7 +73,6 @@ export function ExchangeQueuedOverlay({
   const name = miniMeishi?.username || uid;
 
   useEffect(() => {
-    // 受け付けた感触は視覚だけに頼らずハプティクスでも伝える（マウント = 開く）。
     haptics.success();
   }, []);
 
@@ -116,8 +97,6 @@ export function ExchangeQueuedOverlay({
         />
         <Animated.View
           className="w-full items-center"
-          // reanimated の entering は省略可能プロパティなので、
-          // reduceMotion 時はキーごと渡さない（exactOptionalPropertyTypes 対応）。
           {...(reduceMotion ? {} : { entering: cardEntering })}
           testID="exchange-queued-overlay"
         >

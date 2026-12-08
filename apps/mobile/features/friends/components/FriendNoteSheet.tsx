@@ -13,13 +13,8 @@ import { initialWindowMetrics } from "react-native-safe-area-context";
 import { Input } from "@/components/ui";
 import { useThemeColors } from "@/lib/theme";
 
-/** 私用メモの最大文字数（API 側も 500 文字で弾く）。 */
 const FRIEND_NOTE_MAX_LENGTH = 500;
 
-/**
- * 名刺帳の私用メモ（issue #659）の編集シート。
- * 空で保存するとメモは消える（空行を残さない API 側の仕様と同じ）。
- */
 export function FriendNoteSheet({
   visible,
   initialValue,
@@ -29,7 +24,6 @@ export function FriendNoteSheet({
 }: {
   visible: boolean;
   initialValue: string;
-  /** 保存処理中。true の間はボタンを無効化する。 */
   saving?: boolean;
   onClose: () => void;
   onSubmit: (value: string) => void;
@@ -37,9 +31,6 @@ export function FriendNoteSheet({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const [value, setValue] = useState(initialValue);
-  // シートが開くたび（あるいは開いたまま初期値が変わったとき）入力値を
-  // 最新の initialValue に戻す。effect での同期 setState を避けるため、
-  // 前回値との比較でレンダー中にリセットする。
   const [prevSync, setPrevSync] = useState({ visible, initialValue });
   if (prevSync.visible !== visible || prevSync.initialValue !== initialValue) {
     setPrevSync({ visible, initialValue });
@@ -78,9 +69,6 @@ export function FriendNoteSheet({
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               padding: 16,
-              // Modal は全画面を覆うため下端はホームインジケータまで届く。
-              // 固定 32 ではホームインジケータ領域に掛かるので inset を足す
-              // （issue #462。タブバーではなくウィンドウの inset を使う）。
               paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
               width: "100%",
               maxWidth: 560,

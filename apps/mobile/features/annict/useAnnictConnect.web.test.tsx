@@ -9,7 +9,6 @@ import * as Sentry from "@sentry/react-native";
 import { captureAnalyticsEvent } from "@/lib/analytics/client";
 import { ANNICT_FUNNEL_EVENT } from "@animeishi/observability";
 
-// Web 実装を直接 import して検証する（バンドラの .web 解決に依存せず単体で確認）。
 import {
   useAnnictConnect,
   ANNICT_STATE_STORAGE_KEY,
@@ -34,7 +33,6 @@ jest.mock("@clerk/expo", () => ({
   useAuth: () => ({ getToken: async () => "clerk_jwt" }),
 }));
 
-// EXPO_PUBLIC_ANNICT_CLIENT_ID をテスト用に設定する。
 const ORIGINAL_ENV = process.env.EXPO_PUBLIC_ANNICT_CLIENT_ID;
 const ORIGINAL_WEB_REDIRECT = process.env.EXPO_PUBLIC_ANNICT_WEB_REDIRECT_URI;
 
@@ -103,15 +101,12 @@ describe("useAnnictConnect (web)", () => {
     });
 
     expect(res).toEqual({ status: "success" });
-    // state が退避されている。
     const state = window.sessionStorage.getItem(ANNICT_STATE_STORAGE_KEY);
     expect(state).toBeTruthy();
-    // authorize URL へ遷移し、退避した state と redirect_uri を含む。
     expect(hrefValue).toContain("https://api.annict.com/oauth/authorize");
     expect(hrefValue).toContain(`state=${state}`);
     expect(hrefValue).toContain("client_id=test_client_id");
     expect(hrefValue).toContain(encodeURIComponent("/annict"));
-    // 遷移前にバッファ済みログを flush する（消失防止）。
     expect(Sentry.flush).toHaveBeenCalled();
   });
 
@@ -124,8 +119,6 @@ describe("useAnnictConnect (web)", () => {
       await result.current.connect();
     });
 
-    // state は <base64url(origin)>.<uuid> 形式で sessionStorage に退避され、
-    // authorize URL の state パラメータと一致する。
     const state = window.sessionStorage.getItem(ANNICT_STATE_STORAGE_KEY);
     const [encodedOrigin, random] = (state ?? "").split(".");
     expect(Buffer.from(encodedOrigin ?? "", "base64url").toString()).toBe(
@@ -134,7 +127,6 @@ describe("useAnnictConnect (web)", () => {
     expect(random).toBeTruthy();
     const authorizeUrl = new URL(hrefValue);
     expect(authorizeUrl.searchParams.get("state")).toBe(state);
-    // 未設定時は現在オリジンが redirect_uri になる。
     expect(authorizeUrl.searchParams.get("redirect_uri")).toBe(
       "http://localhost/annict",
     );
@@ -155,7 +147,6 @@ describe("useAnnictConnect (web)", () => {
     expect(authorizeUrl.searchParams.get("redirect_uri")).toBe(
       "https://animeishi-web-production.uozumi05.workers.dev/annict",
     );
-    // 戻り先は実行中のオリジン（ここでは jsdom の http://localhost）。
     const state = authorizeUrl.searchParams.get("state") ?? "";
     const [encodedOrigin] = state.split(".");
     expect(Buffer.from(encodedOrigin ?? "", "base64url").toString()).toBe(
@@ -172,11 +163,9 @@ describe("useAnnictConnect (web)", () => {
       await result.current.connect({ surface: "anime_list" });
     });
 
-    // コールバック側（exchangeAnnictWebCallback）が引き継ぐため退避される。
     expect(
       window.sessionStorage.getItem(ANNICT_FUNNEL_SURFACE_STORAGE_KEY),
     ).toBe("anime_list");
-    // 遷移成功は OAuth の結果ではないため送らない（連携完了は未確定）。
     const oauthResults = jest
       .mocked(captureAnalyticsEvent)
       .mock.calls.filter(
@@ -229,7 +218,6 @@ describe("useAnnictConnect (web)", () => {
 
     await waitFor(() => expect(mockDisconnectPost).toHaveBeenCalledTimes(1));
     const [, options] = mockDisconnectPost.mock.calls[0];
-    // 認証ヘッダの組み立ては apiFetch に委譲したため fetch オプションのみ。
     expect(options.fetch).toEqual(expect.any(Function));
   });
 
@@ -243,8 +231,6 @@ describe("useAnnictConnect (web)", () => {
       await result.current.disconnect();
     });
 
-    // annictRating（Annict レビュー由来の初期値候補）は連携前提のため
-    // （issue #416 レビュー）。
     expect(removeSpy).toHaveBeenCalledWith({ queryKey: ["work-ratings"] });
   });
 });

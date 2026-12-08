@@ -17,8 +17,6 @@ import type {
   AnnictConnectResult,
 } from "./useAnnictConnect";
 
-// Annict OAuth クライアント ID。EXPO_PUBLIC_ なので公開ビルドに埋め込まれてよい
-// （client_secret は埋め込まず Workers 側にのみ置く）。
 const ANNICT_CLIENT_ID = process.env.EXPO_PUBLIC_ANNICT_CLIENT_ID ?? "";
 const ANNICT_NATIVE_REDIRECT_URI =
   process.env.EXPO_PUBLIC_ANNICT_NATIVE_REDIRECT_URI ?? "";
@@ -74,16 +72,12 @@ async function runNativeAnnictConnect({
   setIsConnecting: (connecting: boolean) => void;
   queryClient: QueryClient;
 }): Promise<AnnictConnectResult> {
-  // ネイティブは connect() 内で OAuth が完結するため、ここで
-  // oauth_result（成功/キャンセル/失敗理由）を送信する（issue #64）。
   const finish = (result: AnnictConnectResult): AnnictConnectResult =>
     finishNativeConnect(result, options?.surface, userId);
 
   if (!ANNICT_CLIENT_ID) {
     return finish({ status: "error", reason: "not_configured" });
   }
-  // 進行中の連携があれば二重起動させない（成功/失敗/キャンセルで finally 解除）。
-  // 再入は OAuth の結果ではないため oauth_result は送らない。
   if (inFlightRef.current) {
     return { status: "cancelled" };
   }
@@ -121,7 +115,6 @@ async function runNativeAnnictConnect({
       return finish({ status: "error", reason: "unauthorized" });
     }
 
-    // HTTP 失敗は exchange_failed、例外は外側の catch で unexpected。
     const res = await apiClient.me.annict.exchange
       .$post(
         { json: { code: parsed.code, redirectUri, mode: "native" } },
@@ -142,22 +135,12 @@ async function runNativeAnnictConnect({
       return finish({ status: "error", reason: "exchange_failed" });
     }
 
-    // native は mode:"native" のため accessToken を含むレスポンスが返る。
-    // 型は Web モードとの union なので、accessToken の存在で判別する。
     const data = await res.json();
     if (!("accessToken" in data)) {
       return finish({ status: "error", reason: "exchange_failed" });
     }
     await annictTokenStorage.set(data.accessToken);
 
-    // 連携状態を再取得させる。評価クエリも捨てる — 連携後は Annict
-    // レビュー由来の初期評価（annictRating）を GET で拾えるため、
-    // 未連携時に取った null 応答を残さない（issue #416 レビュー）。
-    // キーは useWorkRating の WORK_RATING_QUERY_KEY と一致させる
-    // （import すると循環参照になる）。
-    // 実績クエリも捨てる — 今期完走は Annict トークンが無いと判定不可
-    // で返るため、連携前の available=false 応答を残さない（issue #415）。
-    // キーは useAchievements の ACHIEVEMENTS_QUERY_KEY と一致。
     await Promise.all([
       queryClient.invalidateQueries({
         queryKey: ANNICT_CONNECTION_QUERY_KEY,
@@ -176,22 +159,10 @@ async function runNativeAnnictConnect({
   }
 }
 
-/**
- * Annict OAuth 連携フロー。
- *
- * 1. authorize URL をブラウザで開き、ユーザーが承認する
- * 2. deep link で code を受領（state を照合）
- * 3. Workers `/me/annict/exchange` で client_secret 付きトークン交換
- * 4. アクセストークンを SecureStore に保存
- *
- * トークンはサーバーに保存されず、端末の SecureStore のみが保持点。
- */
 export function useAnnictConnect() {
   const { userId } = useAuth();
   const queryClient = useQueryClient();
   const [isConnecting, setIsConnecting] = useState(false);
-  // isConnecting(state) は非同期更新のため、ボタンの disabled だけでは反映前の連打で
-  // openAuthSessionAsync が二重起動しうる。ref で同期的に再入をブロックする。
   const inFlightRef = useRef(false);
 
   const connect = (options?: AnnictConnectOptions) =>
@@ -205,20 +176,9 @@ export function useAnnictConnect() {
 
   const disconnect = async () => {
     await annictTokenStorage.remove();
-    // 視聴履歴は Annict 連携が前提。連携解除後はクエリ無効化（enabled:false）だけでは
-    // 既存キャッシュが画面に残るため、キャッシュ自体を破棄する。
-    // useWatchHistory への import は循環参照になるためキー（プレフィックス）を直書きする。
     queryClient.removeQueries({ queryKey: WATCH_HISTORY_QUERY_KEY });
-    // 作品詳細（viewerStatusState 由来の視聴状態を含む。issue #347）も
-    // Annict 連携が前提のため同様に破棄する。キーは useWorkDetail の
-    // WORK_DETAIL_QUERY_KEY と一致させる（import すると循環参照になる）。
     queryClient.removeQueries({ queryKey: ["works", "detail"] });
-    // 評価の annictRating（Annict レビュー由来の初期値候補）も連携前提の
-    // ため破棄する。キーは useWorkRating の WORK_RATING_QUERY_KEY と一致。
     queryClient.removeQueries({ queryKey: ["work-ratings"] });
-    // 実績（今期完走の判定はトークン前提）も同様に破棄し、解除前の
-    // 獲得済み表示を残さない。キーは useAchievements の
-    // ACHIEVEMENTS_QUERY_KEY と一致（issue #415）。
     queryClient.removeQueries({ queryKey: ["achievements"] });
     await queryClient.invalidateQueries({
       queryKey: ANNICT_CONNECTION_QUERY_KEY,

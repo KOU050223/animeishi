@@ -26,10 +26,6 @@ export type EditorCanvasProps = {
   onCommit?: (() => void) | undefined;
 };
 
-/**
- * 編集用キャンバス。要素タップで選択、選択枠の操作で移動/リサイズ/回転を行う。
- * onTransform は連続的に呼ばれる（ジェスチャ中）。onCommit は onEnd で1回だけ呼ばれる。
- */
 export function EditorCanvas({
   document,
   context,
@@ -41,9 +37,6 @@ export function EditorCanvas({
   const colors = useThemeColors();
   const [size, setSize] = useState<Size | null>(null);
   const canvasRef = useRef<ViewInstance>(null);
-  // キャンバスの画面上の絶対原点（px）。回転ジェスチャで absoluteX/Y をキャンバスローカルに変換するのに使う。
-  // ジェスチャコールバックから参照するため ref ではなく SharedValue にする
-  // （ref だと React Compiler 系 lint の react/refs に引っかかる）。
   const canvasOrigin = useSharedValue({ x: 0, y: 0 });
 
   const measureCanvas = () => {
@@ -56,12 +49,9 @@ export function EditorCanvas({
     const { width } = e.nativeEvent.layout;
     const height = width / document.canvas.aspectRatio;
     setSize({ width, height });
-    // レイアウト確定後にウィンドウ内絶対座標を測る（スクロールや親再配置に追随）。
     measureCanvas();
   };
 
-  // GestureDetector へ渡すジェスチャを固定する（再生成で誤発火しうるため）。
-  // コールバックは UI スレッドで動くため JS 関数は scheduleOnRN 経由（issue #784）。
   const tapBackground = useMemo(
     () => Gesture.Tap().onEnd(() => scheduleOnRN(onSelect, null)),
     [onSelect],
@@ -102,9 +92,6 @@ export function EditorCanvas({
                   if (!el) return null;
                   return (
                     <SelectionOverlay
-                      // SharedValue を effect で同期しているため、選択切替時に
-                      // 前要素の値が残る窓を key で閉じる（ElementBox と同じく
-                      // 要素ごとに新しいインスタンスを作る）。
                       key={el.id}
                       element={el}
                       canvasSize={size}
@@ -146,20 +133,11 @@ function ElementBox({
   const renderScale = canvasSize.width / MEISHI_DESIGN_WIDTH;
 
   const start = useSharedValue<Transform>(el.transform);
-  // 最新の transform を SharedValue 経由で参照することで、pan の useMemo 依存から
-  // 変化する値を外す。SharedValue オブジェクト自体は安定した参照なので deps に
-  // 含めても Gesture.Pan インスタンスは再生成されない。これにより
-  // setElementTransformLive でドラッグ中に el.transform が変わっても、
-  // ジェスチャが中断されない。
-  // ref ではなく SharedValue にするのは、ジェスチャコールバックから ref を
-  // 触ると React Compiler 系 lint（react/refs）に引っかかるため。
   const latestTransform = useSharedValue<Transform>(el.transform);
   useEffect(() => {
     latestTransform.set(el.transform);
   });
 
-  // GestureDetector へ渡すジェスチャを固定する（再生成で誤発火しうるため）。
-  // コールバックは UI スレッドで動くため JS 関数は scheduleOnRN 経由（issue #784）。
   const tap = useMemo(
     () => Gesture.Tap().onEnd(() => scheduleOnRN(onSelect)),
     [onSelect],
@@ -193,7 +171,6 @@ function ElementBox({
     ],
   );
 
-  // pan/tap と同じく GestureDetector へ渡すため参照を固定する。
   const composed = useMemo(() => Gesture.Race(pan, tap), [pan, tap]);
 
   return (

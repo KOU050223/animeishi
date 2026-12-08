@@ -61,7 +61,6 @@ describe("buildMeishiAnimeContext", () => {
           state: "WANNA_WATCH",
           hostedImageUrl: "https://img.example/wanna-1.jpg",
         },
-        // state なし・画像なしは byState に入らない
         { state: null, hostedImageUrl: "https://img.example/none.jpg" },
         { state: "WATCHED", hostedImageUrl: null },
       ],
@@ -74,7 +73,6 @@ describe("buildMeishiAnimeContext", () => {
       ],
       WANNA_WATCH: ["https://img.example/wanna-1.jpg"],
     });
-    // state なしの行は全体の watchHistory リストには残る
     expect(result.animeLists?.watchHistory).toEqual([
       "https://img.example/watched-1.jpg",
       "https://img.example/watched-2.jpg",
@@ -84,8 +82,6 @@ describe("buildMeishiAnimeContext", () => {
   });
 
   it("作品画像プロキシの URL だけを使い、外部 URL には落とさない", () => {
-    // API のレスポンスには外部 URL（imageUrl）も載っているが、
-    // プロキシの URL を持たない行は外部 URL があっても使わない。
     const withoutHosted = {
       state: "WATCHING",
       hostedImageUrl: null,

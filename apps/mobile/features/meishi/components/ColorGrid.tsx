@@ -4,11 +4,6 @@ import { selectionAccessibilityProps } from "@/lib/accessibility";
 import { COLOR_PALETTE } from "@/features/meishi/defaults";
 import { useThemeColors } from "@/lib/theme";
 
-/**
- * 色見本の横スクロール一覧。選択中の色は枠で示す。
- * Web DOM レベルでの選択状態の検証（*.web.test.tsx）のため、
- * PropertyPanel から切り出している。
- */
 export function ColorGrid({
   value,
   onChange,
@@ -42,9 +37,6 @@ export function ColorGrid({
               backgroundColor: c,
               borderWidth: selected ? 2 : 1,
               borderColor: selected ? colors.primaryBorder : colors.border,
-              // 見本色と同系色の選択枠（indigo 見本など）でも選択状態が
-              // 判別できるよう、間隔を空けた外側リングを足す。
-              // border だけだと見本の塗りと同化する。
               outlineColor: colors.primaryBorder,
               outlineStyle: "solid",
               outlineWidth: selected ? 2 : 0,

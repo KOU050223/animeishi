@@ -63,7 +63,6 @@ describe("loadMeishiLibrary", () => {
     const first = await loadMeishiLibrary();
     const firstId = first!.cards[0]?.id;
 
-    // 移行がライブラリとして書き込まれ、レガシーは書き込み後に消えている
     expect(await AsyncStorage.getItem("meishi-document:v1")).toBeNull();
     const raw = await AsyncStorage.getItem("meishi-library:v1");
     expect(raw).not.toBeNull();
@@ -123,7 +122,6 @@ describe("updateMeishiLibrary", () => {
       JSON.stringify(sampleLibrary),
     );
 
-    // 複製→追加を待たずに連続実行しても両方が保存に残る
     const [r1, r2] = await Promise.all([
       updateMeishiLibrary((lib) => ({
         library: addCard(lib, sampleDoc).library,

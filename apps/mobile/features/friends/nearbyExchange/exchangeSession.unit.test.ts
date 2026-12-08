@@ -9,7 +9,6 @@ import {
   type NearbySessionState,
 } from "./exchangeSession";
 
-// 既定は自分も相手も UWB 対応（近づけて交換）。タップ交換は個別に組む。
 const uwbState: NearbySessionState = {
   ...initialNearbySessionState,
   selfUwb: true,
@@ -76,10 +75,8 @@ describe("nearbySessionReducer", () => {
 
   it("測れる前に届いたデータは預かり、こちらでも近いと測れたらそれを使って始める", () => {
     const data = { type: "data" as const, peerId: "a", url: "x" };
-    // 距離が測れていない・遠いあいだは返信しない（始めない）。
     const pending = run(found("a"), data, distance("a", 0.4));
     expect(pending.exchange).toEqual({ kind: "idle" });
-    // 20cm 以内と測れたら、預かっていたデータを受け取り済みとして始める。
     expect(
       nearbySessionReducer(pending, distance("a", 0.15)).exchange,
     ).toMatchObject({ kind: "swapping", peerId: "a", received: "x" });
@@ -148,7 +145,6 @@ describe("nearbySessionReducer", () => {
       distance("a", 0.05),
       { type: "finish", exchanged: false } as const,
     ];
-    // 触れたままでは再開しない（失敗と再開を繰り返さない）。
     expect(run(...failed, distance("a", 0.05)).exchange).toEqual({
       kind: "idle",
     });
@@ -292,14 +288,12 @@ describe("タップで交換（どちらかが UWB 非対応）", () => {
 
   it("同意の無い相手からの交換データや承認では始めない", () => {
     const data = { type: "data" as const, peerId: "a", url: "x" };
-    // 申し込んでいないのに承認が届いた・いきなりデータが届いた。
     expect(
       run(tapPeer("a"), { type: "acceptReceived", peerId: "a" }).exchange,
     ).toEqual({ kind: "idle" });
     expect(run(tapPeer("a"), distance("a", 0.05), data).exchange).toEqual({
       kind: "idle",
     });
-    // 申し込まれただけ（こちらが承認していない）でもデータは受け取らない。
     expect(
       run(tapPeer("a"), { type: "requestReceived", peerId: "a" }, data)
         .exchange,

@@ -1,7 +1,3 @@
-// TextEditSheet のテスト。
-// 入力値のリセットは effect ではなくレンダー中の状態調整で行う（#267）。
-// 「開くたびに初期値へ戻る」「開いたまま initialValue が変わっても追従する」
-// 「同じ入力では再セットしない（再レンダー上限にならない）」を確かめる。
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { TextEditSheet } from "./TextEditSheet";
 

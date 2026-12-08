@@ -1,11 +1,5 @@
 import type { NearbyExchange, NearbyExchangeModuleEvents } from "./types";
 
-/**
- * Android/Web 用フォールバック。Network framework + Nearby Interaction の
- * ネイティブモジュールは iOS 専用のため、この実装が解決される
- * プラットフォームでは「非対応」をイベントで返すだけのスタブ。
- * start 呼び出し前に addListener されていても届くよう、emit は遅延させる。
- */
 const listeners = new Set<{
   event: keyof NearbyExchangeModuleEvents;
   listener: (payload: unknown) => void;

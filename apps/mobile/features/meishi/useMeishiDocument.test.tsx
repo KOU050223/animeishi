@@ -12,9 +12,6 @@ import type {
   MeishiLibrary,
 } from "@/features/meishi/types";
 
-// 実ストレージ（AsyncStorage は jest 環境でメモリ実装）を通して振る舞いを
-// 見る。saveDocument の直列化はモックを挟むと検証できないため。
-
 const LIBRARY_KEY = "meishi-library:v1";
 
 const sampleDoc: MeishiDocument = {
@@ -161,11 +158,9 @@ describe("useMeishiDocument の永続化", () => {
     const saved = (await loadMeishiLibrary())!;
     expect(saved.cards).toHaveLength(1);
     const createdId = saved.cards[0]?.id;
-    // ライブラリは空でも作られたカードが唯一なので既定になる
     expect(saved.defaultCardId).toBe(createdId);
     expect(result.current.boundCardId).toBe(createdId);
 
-    // 2 回目の保存は新規作成ではなく同じカードの更新になる
     await act(() => {
       result.current.setDocFromTemplate(updatedDoc);
     });
@@ -192,7 +187,6 @@ describe("useMeishiDocument の永続化", () => {
       ),
     );
 
-    // 2 枚目（fresh）の保存では送らない
     jest.mocked(captureAnalyticsEvent).mockClear();
     const second = await renderHook(() => useMeishiDocument({ fresh: true }));
     await waitFor(() => expect(second.result.current.loaded).toBe(true));

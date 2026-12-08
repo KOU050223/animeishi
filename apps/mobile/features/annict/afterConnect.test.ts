@@ -17,7 +17,6 @@ describe("refetchWorksAfterAnnictConnect（issue #561）", () => {
     let resolveShared: (v: { state: string | null }) => void = () => {};
     const queryFn = jest
       .fn()
-      // 未連携のあいだに始まった取得（共用トークン。state は常に null）
       .mockImplementationOnce(
         () =>
           new Promise((resolve) => {

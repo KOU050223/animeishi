@@ -22,52 +22,19 @@ import { useFriends } from "@/features/friends/useFriends";
 import { CommonPoints } from "@/features/users/components/CommonPoints";
 
 export type ExchangeSuccessOverlayProps = {
-  /** 交換相手のユーザー ID。 */
   uid: string;
-  /** 閉じるボタン・スクリム・Android 戻るで呼ばれる。 */
   onClose: () => void;
-  /**
-   * 「プロフィールを見る」ボタンを出すか。
-   * user/[uid] 画面から開いた場合はすでにその画面にいるため false にする。
-   */
   showProfileLink?: boolean | undefined;
-  /**
-   * 「出会いを記録する」ボタンを出すときに渡す（issue #661）。
-   * 押すとオーバーレイを閉じて呼び出し側の記録シートを開く。
-   * オーバーレイの Modal 内に別の Modal を重ねないため、シートの
-   * 表示状態は呼び出し側が持つ。
-   */
   onRecordPress?: (() => void) | undefined;
-  /**
-   * 「自分の QR も見せる」ボタンを出すときに渡す（issue #682）。
-   * 両手で渡し合う名刺交換らしく相互スキャンを促す導線。任意の操作
-   * なので副ボタンとして置く。遷移先（マイ QR）の制御は呼び出し側。
-   */
   onShowMyQr?: (() => void) | undefined;
-  /**
-   * 「お礼を送る」ボタンを出すときに渡す（issue #694）。
-   * 押すとオーバーレイを閉じて呼び出し側の送信シートを開く。
-   * オーバーレイの Modal 内に別の Modal を重ねないため、シートの
-   * 表示状態は呼び出し側が持つ（onRecordPress と同じやり方）。
-   */
   onSendThanks?: (() => void) | undefined;
-  /**
-   * この相手との交換記録の件数。「◯回目」の表示に使う（issue #662）。
-   * 申請→承認など初回交換しかあり得ない呼び出しでは 1 を渡す。
-   */
   meetingCount?: number | undefined;
 };
 
-// カード登場の控えめなポップ（0.92 → 1.0）。Modal 自体の fade と合わせて
-// 「スケール + フェードイン」程度の演出に留める。
 const cardEntering = ZoomIn.withInitialValues({
   transform: [{ scale: 0.92 }],
 }).duration(240);
 
-// 相手の名刺ドキュメントを返す公開 API は無いため、MeishiCard は使わず
-// 公開プロフィールの項目だけで組む軽量カードにする（MeishiCard の
-// classic テンプレートは閲覧者自身の favorites / watch history を
-// 参照してしまう）。見た目は app/user/[uid].tsx のヘッダーに揃える。
 function ExchangeCard({
   profile,
 }: {
@@ -111,18 +78,6 @@ function ExchangeCard({
   );
 }
 
-/**
- * 名刺交換（フレンド追加）が成立した瞬間の演出（issue #414）。
- * 相手のカードを全画面モーダルで見せ、開くたびに 1 回だけ
- * ハプティクス（notification success）を鳴らす。
- *
- * 相手の公開名刺データは app/user/[uid].tsx と同じ取得方法
- * （fetchPublicProfile / クエリキー public-profile）を使う。
- * [uid] 画面から開いた場合はキャッシュ済みで即座に描画される。
- *
- * 表示する側は `{ uid && <ExchangeSuccessOverlay uid={uid} ... /> }` のように
- * 条件レンダリングで使う（マウント = 開く）。
- */
 export function ExchangeSuccessOverlay({
   uid,
   onClose,
@@ -139,7 +94,6 @@ export function ExchangeSuccessOverlay({
   const reduceMotion = useReducedMotion();
   const { data: friends } = useFriends();
 
-  // app/user/[uid].tsx と同じクエリキー（無効化・キャッシュ共有のため）。
   const { data: profile, isLoading } = useQuery(
     publicProfileQueries.detail.query({ uid, viewerId: userId }),
   );
@@ -147,7 +101,6 @@ export function ExchangeSuccessOverlay({
     profile ?? friends?.find((friend) => friend.friendId === uid);
 
   useEffect(() => {
-    // 成立の感触は視覚だけに頼らずハプティクスでも伝える（マウント = 開く）。
     haptics.success();
   }, []);
 
@@ -179,16 +132,12 @@ export function ExchangeSuccessOverlay({
         />
         <Animated.View
           className="w-full items-center"
-          // reanimated の entering は省略可能プロパティなので、
-          // reduceMotion 時はキーごと渡さない（exactOptionalPropertyTypes 対応）。
           {...(reduceMotion ? {} : { entering: cardEntering })}
           testID="exchange-success-overlay"
         >
           <Text className="text-2xl font-bold text-white">
             {t("名刺交換成立")}
           </Text>
-          {/* 再会も含めた「◯回目」（issue #662）。再会履歴の入口になる
-              合図として成立の下に添える。 */}
           {meetingCount != null && meetingCount > 0 ? (
             <Text
               className="text-sm font-medium text-white/80 mt-1"

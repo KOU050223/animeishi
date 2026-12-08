@@ -77,11 +77,10 @@ describe("addCard", () => {
 
   it("削除で空いた番号を再利用せず、既存の最大番号の次を採番する", () => {
     let lib = emptyLibrary();
-    lib = addCard(lib, docA).library; // 名刺 1
-    lib = addCard(lib, docA).library; // 名刺 2
-    lib = addCard(lib, docA).library; // 名刺 3
-    // 直前に 3 枚追加しているため cards[1] は必ず存在する。
-    lib = removeCard(lib, lib.cards[1]!.id); // 名刺 2 を削除
+    lib = addCard(lib, docA).library;
+    lib = addCard(lib, docA).library;
+    lib = addCard(lib, docA).library;
+    lib = removeCard(lib, lib.cards[1]!.id);
 
     const { card } = addCard(lib, docB);
     expect(card.name).toBe("名刺 4");

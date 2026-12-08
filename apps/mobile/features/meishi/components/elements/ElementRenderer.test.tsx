@@ -11,9 +11,6 @@ import type {
   TextElement,
 } from "@/features/meishi/types";
 
-// useTranslation の t() は ja のときキーがそのまま文言になる設計のため、
-// キー返し + {{name}} 補間だけの軽量モックで表示結果を再現する
-// （@/lib/i18n 実体を読み込むと初期化コストで既存テストが遅くなる）。
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, opts?: Record<string, unknown>) =>
@@ -68,7 +65,6 @@ const imageElement: ImageElement = {
 
 const collageCtx: MeishiRenderContext = {
   profile: {},
-  // 旧ドキュメント用フォールバック（自動時はこれを見る）
   animeCollageImages: ["https://img.example/auto-1.jpg"],
   animeLists: {
     watchHistory: [
@@ -83,7 +79,6 @@ const collageCtx: MeishiRenderContext = {
   },
 };
 
-// コラージュ内で実際に描画された <Image> の uri 一覧を取り出す。
 // RNTL 14 では UNSAFE_queryAllByType が無いため、ホストツリーを
 // container.queryAll で type="Image" に絞る。
 async function renderedUris(
@@ -120,7 +115,6 @@ describe("ElementRenderer", () => {
     )[0];
     expect(image?.props.contentPosition).toEqual({ left: "20%", top: "75%" });
     expect(image?.props.contentFit).toBe("cover");
-    // web のネイティブ画像ドラッグが要素移動のジェスチャを奪わない（issue #327）
     expect(image?.props.draggable).toBe(false);
   });
 
@@ -180,7 +174,6 @@ describe("ElementRenderer", () => {
   });
 
   it("コラージュ: state 指定で該当ステータスの作品がなければ空になる", async () => {
-    // legacy へフォールバックすると別ステータスの作品が混入するため
     const el: AnimeCollageElement = {
       ...collageElement,
       state: "ON_HOLD",
@@ -353,8 +346,6 @@ describe("ElementRenderer", () => {
   });
 
   it("未知の要素種別は描画を省略してもエラーにしない", async () => {
-    // 新しいバージョンで追加された要素を含むドキュメントを旧バージョンが
-    // 開いた場合に、その要素だけをスキップしてカード全体は描画する。
     const unknown = {
       id: "future-1",
       type: "futureElement",

@@ -26,7 +26,6 @@ jest.doMock("@/lib/accessibility", () =>
 
 let act: (typeof import("react"))["act"];
 
-// @types/react-dom は devDependency に無いため必要な分だけ自前で定義する
 type ReactRoot = {
   render: (node: import("react").ReactNode) => void;
   unmount: () => void;
@@ -75,7 +74,6 @@ describe("ColorGrid (web DOM)", () => {
       document.querySelector('[aria-label="白"][aria-pressed="true"]'),
     ).toBeNull();
 
-    // 別の色を選ぶと aria-pressed の位置も移る
     await rerender("#ffffff");
     expect(
       document.querySelector('[aria-label="黒"][aria-pressed="true"]'),

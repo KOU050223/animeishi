@@ -25,7 +25,6 @@ import type {
 function resolveFontFamily(
   family: TextElement["fontFamily"],
 ): string | undefined {
-  // フォント組み込みは Phase 12。現状は system 相当で描画する。
   switch (family) {
     case "system":
     case "notoSansJp":
@@ -42,8 +41,6 @@ function fontWeightToRn(w: TextElement["fontWeight"]): "400" | "700" | "900" {
   return w === "black" ? "900" : w === "bold" ? "700" : "400";
 }
 
-// バインド先が未設定のときの文字列。hideUnsetFields なら null（非表示）、
-// さもなくばプレースホルダーとして要素の text をそのまま返す。
 function resolveTextValue(
   el: TextElement,
   ctx: MeishiRenderContext,
@@ -168,10 +165,6 @@ function ImageRender({
         draggable={false}
         contentFit={el.objectFit}
         contentPosition={imageContentPosition(el.focus)}
-        // 読み込み完了直後に撮るため共有画像は transition を付けない。
-        // onLoadEnd は成功・失敗どちらでも来る。
-        // expo-image の onLoadEnd は省略可能プロパティなので、未指定時は
-        // キーごと渡さない（exactOptionalPropertyTypes 対応）。
         {...(onImageLoadEnd !== undefined ? { onLoadEnd: onImageLoadEnd } : {})}
       />
     </View>
@@ -418,10 +411,6 @@ export function ElementRenderer({
   boxWidth: number;
   boxHeight: number;
   renderScale?: number;
-  /**
-   * 各画像の読み込み終了を通知する。共有画像スナップショットの
-   * キャプチャ待ち（onReady）にだけ使い、通常描画では未指定でよい。
-   */
   onImageLoadEnd?: OnImageLoadEnd | undefined;
 }) {
   switch (element.type) {
@@ -497,9 +486,6 @@ export function ElementRenderer({
         />
       );
     default:
-      // 新しいバージョンのアプリで追加された要素種別を含むドキュメントを
-      // 開いたとき、その要素だけ省略してカード全体は描画できるようにする
-      // （undefined を返すと React が描画エラーにするため null を返す）。
       return null;
   }
 }

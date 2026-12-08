@@ -1,10 +1,6 @@
 import { newId } from "./defaults";
 import type { MeishiCardData, MeishiDocument, MeishiLibrary } from "./types";
 
-// 名刺ライブラリ（複数名刺, issue #427）への純粋な操作群。
-// 状態はすべて AsyncStorage 上の MeishiLibrary に対する read-modify-write で
-// 行い、永続化は storage.ts が担う。画面・フックはここを経由して触る。
-
 type AddOptions = { id?: string; name?: string; now?: number };
 
 export function emptyLibrary(): MeishiLibrary {
@@ -25,8 +21,6 @@ export function defaultCard(library: MeishiLibrary): MeishiCardData | null {
 
 const AUTO_NAME_PATTERN = /^名刺 (\d+)$/;
 
-// 自動命名の連番。削除で抜けた番号を再利用しないよう、
-// カード数ではなく既存の最大番号の次を採番する。
 export function nextCardName(cards: MeishiCardData[]): string {
   const max = cards.reduce((acc, c) => {
     const m = AUTO_NAME_PATTERN.exec(c.name);
@@ -35,8 +29,6 @@ export function nextCardName(cards: MeishiCardData[]): string {
   return `名刺 ${max + 1}`;
 }
 
-// カードを追加する。最初の 1 枚は自動で既定になる
-// （既存ユーザーの名刺が移行後に既定として残るのと同じ規則）。
 export function addCard(
   library: MeishiLibrary,
   document: MeishiDocument,
@@ -60,7 +52,6 @@ export function addCard(
   };
 }
 
-// カードを複製する。複製は既定を変えず、「〜のコピー」で命名する。
 export function duplicateCard(
   library: MeishiLibrary,
   id: string,
@@ -82,8 +73,6 @@ export function duplicateCard(
   return { card, library: { ...library, cards } };
 }
 
-// カードを削除する。既定を消した場合は残っている最古のカードを
-// 既定に繰り上げる（いちばん最初に作った名刺を「メイン」と見なす）。
 export function removeCard(library: MeishiLibrary, id: string): MeishiLibrary {
   const cards = library.cards.filter((c) => c.id !== id);
   if (cards.length === library.cards.length) return library;
@@ -121,8 +110,6 @@ export function updateCardDocument(
   };
 }
 
-// 従来の単一ドキュメント（meishi-document:v1）をライブラリへ移行する。
-// 既存ユーザーの名刺を消さず、唯一の既定カードとして残す（issue #427）。
 export function migrateLegacyDocument(
   document: MeishiDocument,
   options: AddOptions = {},

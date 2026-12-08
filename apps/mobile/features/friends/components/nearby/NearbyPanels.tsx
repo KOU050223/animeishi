@@ -5,10 +5,6 @@ import { useTranslation } from "react-i18next";
 import type { NearbyTapOutcome } from "@/features/friends/nearbyExchange";
 import { useThemeColors } from "@/lib/theme";
 
-/**
- * UWB 非対応の iPhone（16e・SE など）は距離を測れないので、近づけて
- * ではなくタップで交換することを最初に伝える。
- */
 export function TapModeBanner() {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -26,7 +22,6 @@ export function TapModeBanner() {
   );
 }
 
-/** 画面下の案内（見出し・補足）と、その下に並べる一覧や知らせ。 */
 export function NearbyHintPanel({
   title,
   subtitle,
@@ -36,7 +31,6 @@ export function NearbyHintPanel({
 }: {
   title: string;
   subtitle: string;
-  /** 成立した後は見出しを成功の色にする。 */
   landed: boolean;
   bottom: number;
   children?: ReactNode;
@@ -66,12 +60,10 @@ export function NearbyHintPanel({
   );
 }
 
-/** 申し込みが断られた・返事が無かった、入れ替わりに失敗した、の知らせ。 */
 export function NearbyNotices({
   outcome,
   failed,
 }: {
-  /** 出している間だけ渡す。 */
   outcome: NearbyTapOutcome | null;
   failed: boolean;
 }) {
@@ -106,7 +98,6 @@ export function NearbyNotices({
   );
 }
 
-/** いつでもマイ QR へ切り替えられる導線。 */
 export function ShowQrLink({
   bottom,
   disabled,

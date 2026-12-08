@@ -62,18 +62,13 @@ describe("exchangeAnnictWebCallback", () => {
     expect(payload.json.code).toBe("auth_code");
     expect(payload.json.mode).toBe("web");
     expect(payload.json.redirectUri).toBe("https://animeishi.uomi.dev/annict");
-    // 認証ヘッダの組み立ては apiFetch に委譲したため fetch オプションのみ。
     expect(options.fetch).toEqual(expect.any(Function));
-    // 使い終わった state は消費される。
     expect(window.sessionStorage.getItem(ANNICT_STATE_STORAGE_KEY)).toBeNull();
   });
 
   it("EXPO_PUBLIC_ANNICT_WEB_REDIRECT_URI 設定時はそれを exchange に渡す", async () => {
-    // プレビュー等では authorize 時の redirect_uri（正規の登録済み URL）を
-    // exchange にも送る必要がある（Annict が両者の一致を検証するため）。
     process.env.EXPO_PUBLIC_ANNICT_WEB_REDIRECT_URI =
       "https://animeishi-web-production.uozumi05.workers.dev/annict";
-    // プレビューオリジン上でコールバックを処理する想定。
     setOrigin("https://pr-1-animeishi-web-production.uozumi05.workers.dev");
     window.sessionStorage.setItem(ANNICT_STATE_STORAGE_KEY, STATE);
     mockExchangePost.mockResolvedValue({ ok: true });
@@ -102,7 +97,6 @@ describe("exchangeAnnictWebCallback", () => {
 
   it("exchange が失敗したら exchange_failed", async () => {
     window.sessionStorage.setItem(ANNICT_STATE_STORAGE_KEY, STATE);
-    // apiFetch は HTTP 失敗を ApiRequestError に変換して投げる。
     mockExchangePost.mockRejectedValue(new ApiRequestError(500, "boom"));
     const res = await exchangeAnnictWebCallback(CALLBACK, getClerkToken);
     expect(res).toEqual({ status: "error", reason: "exchange_failed" });
@@ -146,7 +140,6 @@ describe("exchangeAnnictWebCallback", () => {
         }),
       ),
     );
-    // 使い終わった surface は消費される。
     expect(
       window.sessionStorage.getItem(ANNICT_FUNNEL_SURFACE_STORAGE_KEY),
     ).toBeNull();
@@ -168,7 +161,6 @@ describe("exchangeAnnictWebCallback", () => {
         expect.objectContaining({ "annict.result": "success" }),
       ),
     );
-    // waitFor で呼び出し済みが保証されている。
     const [, attributes] = jest.mocked(captureAnalyticsEvent).mock.calls[0]!;
     expect(attributes["annict.surface"]).toBeUndefined();
   });

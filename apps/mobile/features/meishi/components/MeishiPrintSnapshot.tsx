@@ -17,29 +17,11 @@ import type {
 export type MeishiPrintSnapshotProps = {
   document: MeishiDocument;
   context: MeishiRenderContext;
-  /** 表面（名刺本体）のキャプチャ対象。 */
   frontRef: RefObject<ViewInstance | null>;
-  /** 裏面（最新の名刺が開く QR）のキャプチャ対象。 */
   backRef: RefObject<ViewInstance | null>;
-  /**
-   * カード内の全画像の読み込みが完了（成功・失敗問わず onLoadEnd 到達）
-   * したときに一度だけ呼ばれる。キャプチャ開始タイミングに使う。
-   * 画像が 1 枚も無い場合はマウント直後に呼ばれる。
-   */
   onReady?: () => void;
 };
 
-/**
- * 印刷用データ（issue #665）として書き出す表・裏の 2 面。画面外に
- * レンダリングして view-shot / html-to-image で PNG 化する。
- * 画面共有用の MeishiShareSnapshot（幅 640）とは別系統で、
- * 仕上がり 91×55mm・塗り足し 3mm・300dpi のサイズで描く。
- *
- * 表面は名刺デザインを塗り足し端までカバーで広げ、角は落とさない
- * （紙の裁断面は四角いため）。裏面は白地に最新の名刺が開く
- * プロフィール URL の QR だけを置く。紙の情報は古くなるが、
- * QR からは常に最新の名刺が開く。
- */
 export function MeishiPrintSnapshot({
   document,
   context,
@@ -60,7 +42,6 @@ export function MeishiPrintSnapshot({
     }
   };
 
-  // 画像ゼロなら待つものが無いのでマウント直後に ready を通知する。
   useEffect(() => {
     if (imageCount === 0 && !firedRef.current) {
       firedRef.current = true;
@@ -76,7 +57,6 @@ export function MeishiPrintSnapshot({
 
   return (
     <View>
-      {/* 表面: 名刺デザインを塗り足し込みの領域いっぱいに広げる。 */}
       <View
         ref={frontRef}
         collapsable={false}
@@ -102,8 +82,6 @@ export function MeishiPrintSnapshot({
           />
         </View>
       </View>
-      {/* 裏面: 最新の名刺が開く QR。紙自体の情報は古くなるため、
-          読み取り先は常に最新が表示される公開プロフィールにする。 */}
       <View
         ref={backRef}
         collapsable={false}

@@ -3,7 +3,7 @@ import { extractUserIdFromSharedText } from "@/features/friends/incomingShare/ex
 
 const WEB_BASE = "https://animeishi.uomi.dev";
 const CLERK_ID = "user_2abcDEF1234567890ghijKLMN";
-const LEGACY_UID = "AbCdEf0123456789GhIjKlMnOpQr"; // 28 文字
+const LEGACY_UID = "AbCdEf0123456789GhIjKlMnOpQr";
 
 describe("extractUserIdFromSharedText", () => {
   describe("Animeishi 名刺 URL", () => {

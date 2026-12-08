@@ -9,28 +9,15 @@ import type {
   MeishiRenderContext,
 } from "@/features/meishi/types";
 
-/** 共有画像の横幅。 */
 const SNAPSHOT_WIDTH = 640;
 
 export type MeishiShareSnapshotProps = {
   document: MeishiDocument;
   context: MeishiRenderContext;
   includeFooter?: boolean;
-  /**
-   * カード内の全画像の読み込みが完了（成功・失敗問わず onLoadEnd 到達）
-   * したときに一度だけ呼ばれる。view-shot のキャプチャ開始タイミングに使う。
-   * 画像が 1 枚も無い場合はマウント直後に呼ばれる。
-   */
   onReady?: () => void;
 };
 
-/**
- * 画像エクスポート用の表示専用名刺。画面外にレンダリングして
- * view-shot / html-to-image で PNG 化する（TierBoardSnapshot と同じ構造）。
- * カード本体の下に名刺 URL の QR と URL 文字列を添え、受け取った人が
- * プロフィールへ辿れるようにする（issue #425）。
- * 配色は撮影時点のカラースキームに追従する。
- */
 export const MeishiShareSnapshot = forwardRef<
   ViewInstance,
   MeishiShareSnapshotProps
@@ -52,7 +39,6 @@ export const MeishiShareSnapshot = forwardRef<
     }
   };
 
-  // 画像ゼロなら待つものが無いのでマウント直後に ready を通知する。
   useEffect(() => {
     if (imageCount === 0 && !firedRef.current) {
       firedRef.current = true;

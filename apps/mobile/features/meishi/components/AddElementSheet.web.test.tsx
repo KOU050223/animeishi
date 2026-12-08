@@ -1,8 +1,3 @@
-// Web 版 AddElementSheet（issue #528）。
-// Modal + 全画面スクリムだと画面全体を覆い、名刺エディタのヘッダー
-// （戻るボタン）まで押せなくなるため、Web 版は Modal を使わず親
-// （editorBody）内に収まるオーバーレイとして描画する。ここでは
-// 「Modal を使わない」「スクリム・閉じるボタンで閉じられる」ことを確かめる。
 import { fireEvent, render, screen } from "@testing-library/react-native";
 // jest は iOS 解決のため "./AddElementSheet" ではネイティブ版を読む。
 // Web 版を直接 import して検証する。

@@ -13,11 +13,6 @@ import { useMeishiCompletion } from "@/features/meishi/useMeishiCompletion";
 import type { TranslationKey } from "@/lib/i18n/keys";
 import { useThemeColors } from "@/lib/theme";
 
-// 未達項目のタップ先。アイコン・表示名はプロフィール編集（プロフタブ）、
-// 推しはライブラリタブのアニメセクション（作品カードのお気に入りボタンで
-// 追加できる。推しセクションは検索・解除のみで追加操作がない）、
-// テンプレートは名刺エディタ（ドキュメントが無い既定カードでは
-// 起動時にテンプレートピッカーが開く）。
 const STEP_DESTINATIONS: Record<MeishiCompletionStep, Href> = {
   avatar: "/(tabs)/profile",
   displayName: "/(tabs)/profile",
@@ -32,12 +27,6 @@ const STEP_ACTION_LABELS: Record<MeishiCompletionStep, TranslationKey> = {
   template: "テンプレートを選ぶ",
 };
 
-/**
- * ホームの名刺完成度カード（issue #419）。オンボーディング（#412）を
- * 途中で抜けた人の受け皿として、完成の定義（アイコン・表示名・
- * 推し 3 作・テンプレート選択）に足りない項目を列挙し、
- * タップで該当画面へ誘導する。4 点すべて満たしたら出さない。
- */
 export function MeishiCompletionCard() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -45,10 +34,6 @@ export function MeishiCompletionCard() {
   const { missing, isComplete, isLoading, isError, reload } =
     useMeishiCompletion();
 
-  // タブ切替では画面のマウントが維持されるため、名刺編集や推し登録から
-  // 戻ったタイミングで AsyncStorage のドキュメントを読み直す
-  // （初回フォーカスはフック内の初回ロードと重複するので飛ばす。
-  // プロフィール・推しは react-query のキャッシュ更新で追随する）。
   const hasFocused = useRef(false);
   // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
   useFocusEffect(
@@ -60,8 +45,6 @@ export function MeishiCompletionCard() {
 
   if (isLoading || isComplete || isError) return null;
 
-  // 「残り N ステップ」だけだと中身が分からない（issue #531）ため、
-  // 未達ステップの行動名を列挙する。区切りは他画面の列挙と同じく中点。
   const remaining = missing
     .map((step) => t(STEP_ACTION_LABELS[step]))
     .join("・");
@@ -81,8 +64,6 @@ export function MeishiCompletionCard() {
         const done = !missing.includes(step);
         const label = t(MEISHI_COMPLETION_STEP_LABELS[step]);
         if (done) {
-          // グレーアウトだけだと「無効=未達」と読み違える（issue #597）ため、
-          // 取り消し線で「済」であることを明示する
           return (
             <View
               key={step}

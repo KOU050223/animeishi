@@ -52,7 +52,6 @@ describe("createProximityHaptics", () => {
   it("touch を外れると再武装され、再度の突入で strong を返す", () => {
     const h = createProximityHaptics();
     expect(h.next(0.09, 0)).toBe("strong");
-    // touch を外れて close に戻ると再武装され、引き離す途中も medium が鳴る
     expect(h.next(0.15, 10)).toBe("medium");
     expect(h.next(0.09, 20)).toBe("strong");
   });

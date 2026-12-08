@@ -12,8 +12,6 @@ import type { AnnictConnectResult } from "@/features/annict";
 import { loggedInUser, resetAuth } from "@/test-utils/auth";
 import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 
-// useAnnictConnect は expo-web-browser / SecureStore 等のネイティブ依存を
-// 持つため、connect の戻り値だけ差し替えてダイアログの分岐を検証する。
 const mockConnect = jest.fn<
   Promise<AnnictConnectResult>,
   [{ surface?: string }?]
@@ -39,8 +37,6 @@ const loggedFunnelCalls = () =>
       attributes,
     }));
 
-// フックが useQueryClient を持つため全テストで Provider が必要。
-// QueryClient はテストごとに作って invalidateQueries を spy できるようにする。
 const makeWrapper = (client: QueryClient) =>
   function Wrapper({ children }: { children: React.ReactNode }) {
     return (
@@ -99,7 +95,6 @@ describe("useAnnictTokenErrorPrompt", () => {
         }),
       ),
     );
-    // 確認前は連携フローを開始しない。
     expect(mockConnect).not.toHaveBeenCalled();
   });
 
@@ -111,7 +106,6 @@ describe("useAnnictTokenErrorPrompt", () => {
     );
     result.current(new ApiRequestError(401, "x", "annict_token_invalid"));
 
-    // confirm の onConfirm（第3引数）を呼んで「連携する」押下を再現する。
     const onConfirm = mockConfirm.mock.calls[0][2] as () => void;
     onConfirm();
 
@@ -143,7 +137,6 @@ describe("useAnnictTokenErrorPrompt", () => {
     onConfirm();
 
     await waitFor(() => expect(invalidateSpy).toHaveBeenCalledTimes(2));
-    // プレフィックス指定で userId/作品別のクエリをまとめて無効化する。
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ["works", "detail"],
     });

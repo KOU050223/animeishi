@@ -2,11 +2,6 @@ import { useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Image } from "expo-image";
 
-/**
- * 公開名刺スナップショット（issue #593: 名刺の保存時に既定の名刺を撮って
- * サーバーへ置く幅 1280 の PNG）の表示。読み込み中・失敗・URL なしのときは
- * fallback（classic テンプレの MeishiCard）を出す（issue #591 第 2 段階）。
- */
 export function MeishiSnapshotImage({
   uri,
   fallback,
@@ -18,23 +13,10 @@ export function MeishiSnapshotImage({
   uri: string | null | undefined;
   fallback: ReactNode;
   testID?: string;
-  /** 読み込み完了した画像に付ける読み上げラベル。 */
   accessibilityLabel?: string;
-  /**
-   * true のとき読み込み完了後も fallback を透明なまま残す。アンマウント
-   * すると名刺本文のテキストが VoiceOver / TalkBack の読み上げ対象から
-   * 消えるため、名刺の中身を伝えたい画面で使う（issue #595）。
-   */
   keepFallbackForA11y?: boolean;
-  /**
-   * 現在の uri の読み込みに失敗したときに呼ばれる。差し替え前の古い uri の
-   * 失敗では呼ばれない。画像の表示可否に連動する導線（保存ボタン等）を
-   * 出し分ける呼び出し側が使う（issue #675）。
-   */
   onError?: () => void;
 }) {
-  // 読了/失敗フラグは URL と組で持ち、URL が変わったら下ろす
-  // （?v= クエリで再撮影後のスナップショットは別 URL になる）。
   const [state, setState] = useState({
     uri,
     loaded: false,
@@ -80,9 +62,6 @@ export function MeishiSnapshotImage({
         draggable={false}
         cachePolicy="memory-disk"
         transition={150}
-        // 裏読み込み中の見えない画像は読み上げ対象にしない。
-        // expo-image の accessible は省略可能プロパティなので、
-        // ラベル無しのときはキーごと渡さない（exactOptionalPropertyTypes 対応）。
         {...(accessibilityLabel == null
           ? {}
           : { accessible: current.loaded, accessibilityLabel })}
@@ -107,10 +86,7 @@ export function MeishiSnapshotImage({
 }
 
 const styles = StyleSheet.create({
-  // 読み込み中は fallback（MeishiCard）を表示し、画像はレイアウトに
-  // 出さず裏で読み込む。
   loading: { position: "absolute", width: 1, height: 1, opacity: 0 },
-  // MeishiCard の枠（角丸・影）と揃える。
   snapshot: {
     width: "100%",
     borderRadius: 16,

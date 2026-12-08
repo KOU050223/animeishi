@@ -6,7 +6,6 @@ import type { MeishiDocument, MeishiElement, TextElement } from "./types";
 export type MeishiTemplate = {
   id: string;
   name: string;
-  /** テンプレピッカーで名前の前に出す Ionicons 名。 */
   icon: ComponentProps<typeof Ionicons>["name"];
   build: () => MeishiDocument;
 };
@@ -223,15 +222,9 @@ export function getTemplate(id: string): MeishiTemplate | undefined {
 }
 
 function buildBlankDocument(): MeishiDocument {
-  // MEISHI_TEMPLATES はモジュール内の固定リテラルで先頭は blank テンプレート。
-  // 空配列にはならないため非 null アサーションを使う。
   return MEISHI_TEMPLATES[0]!.build();
 }
 
-/**
- * 表示用ドキュメントの解決。未作成（null）なら classic テンプレを
- * フォールバックとして返す（プレビュー・共有画像で共通の扱い）。
- */
 export function resolveMeishiDocument(
   document: MeishiDocument | null | undefined,
 ): MeishiDocument {

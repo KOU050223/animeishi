@@ -44,13 +44,9 @@ type Props = {
   onDuplicate: () => void;
   onBringToFront: () => void;
   onSendToBack: () => void;
-  /** 画像要素の差し替え（issue #96: アニメ検索/端末アップロード） */
   onReplaceImage?: (kind: "anime" | "upload") => void;
 };
 
-/**
- * 選択中要素のプロパティパネル。要素種別ごとに編集UIを出し分ける。
- */
 export function PropertyPanel(props: Props) {
   const colors = useThemeColors();
   const { t } = useTranslation();
@@ -145,7 +141,6 @@ function ImageFocusPreview({
     (element.transform.width * canvasAspectRatio) /
       Math.max(element.transform.height, 0.001),
   );
-  // pan の useMemo 依存に入るため参照を固定する。
   const frame = useMemo(
     () => ({
       width: Math.min(160, 120 * ratio),
@@ -164,8 +159,6 @@ function ImageFocusPreview({
     focus: NonNullable<ImageElement["focus"]>;
   } | null>(null);
 
-  // GestureDetector へ渡すジェスチャを固定する（ドラッグ中の再生成で
-  // ジェスチャが中断されうるため）。
   const pan = useMemo(
     () =>
       Gesture.Pan()
@@ -198,8 +191,6 @@ function ImageFocusPreview({
     [element.id, element.focus, frame, loadedImageSize, onChange],
   );
 
-  // ドラッグはスイッチ操作・VoiceOver・Web のキーボード操作では使えないため、
-  // 一定量ずつ焦点をずらす手段をカスタムアクションとボタンの両方で用意する。
   const focusActions = [
     {
       name: "left",
@@ -655,7 +646,6 @@ function renderEditor(
                 if (v === "auto") {
                   onChange({ listSource: undefined });
                 } else if (v === "favorites") {
-                  // お気に入りにステータスは無いので、残っていると復活してしまう値を消す
                   onChange({ listSource: "favorites", state: undefined });
                 } else {
                   onChange({ listSource: "watchHistory" });
@@ -770,8 +760,6 @@ const SOURCES: { value: TextSource; label: TranslationKey }[] = [
   { value: "favoriteQuote", label: "セリフ" },
 ];
 
-// Annict の視聴ステータス（useWatchHistory の WATCH_STATUS_LABELS と同じ並び）。
-// コラージュ要素の絞り込み用に「すべて」を先頭へ足したもの。
 const COLLAGE_STATE_OPTIONS: {
   value: CollageStateFilter;
   label: TranslationKey;

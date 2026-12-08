@@ -63,12 +63,6 @@ const ITEMS: Item[] = [
   },
 ];
 
-/**
- * 要素追加シートの中身。シートの器（ネイティブは BottomSheet、Web は
- * エディタ内オーバーレイ）はプラットフォーム側が持つ。
- * onClose を渡すとタイトル行に明示的な閉じるボタンを表示する
- * （スワイプ・スクリムで閉じられない器向け）。
- */
 export function AddElementSheetContent({
   onPick,
   onPickAvatarImage,

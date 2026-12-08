@@ -7,13 +7,6 @@ import { resolveMeishiDocument } from "../templates";
 import { runMeishiImageShare } from "./capture";
 import type { UseMeishiImageShare } from "./types";
 
-/**
- * 名刺の画像共有フロー（issue #425）。共有実行の瞬間だけスナップショットを
- * 画面外に描画 → 画像の読み込みを待って撮影 → 共有までをまとめて行う。
- * 画像化と共有の方式は Tier 表の基盤（features/tier-lists/share の
- * shareTierListImage。native は view-shot + expo-sharing、web は
- * html-to-image + Web Share API / ダウンロード）をそのまま使う。
- */
 export const useMeishiImageShare: UseMeishiImageShare = ({
   document,
   context,
@@ -21,11 +14,8 @@ export const useMeishiImageShare: UseMeishiImageShare = ({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const [isSharing, setIsSharing] = useState(false);
-  // 共有実行の瞬間だけスナップショットを画面外に描画し、撮影後に取り除く。
   const [snapshotRequested, setSnapshotRequested] = useState(false);
   const snapshotRef = useRef<ViewInstance>(null);
-  // MeishiShareSnapshot が全画像の読み込みを終えた合図を受け取る。
-  // resolve はレンダー内の onReady から呼ぶので ref 経由で promise に逃がす。
   const snapshotReadyRef = useRef<(() => void) | null>(null);
 
   const doc = resolveMeishiDocument(document);

@@ -23,9 +23,7 @@ import { NearbyCardBack, NearbyPeerCardFront } from "./NearbyPeerCard";
 
 export type StagePhase = "search" | "found" | "swap";
 
-// 入れ替わりの各区間の長さ（docs/design/nearby-exchange のモックと同じ配分）。
 export const SEND_MS = 840;
-/** 名刺形の紋が回る「間」の最短の長さ。相手のデータが遅れればその分延びる。 */
 export const GAP_MIN_MS = 560;
 export const RECEIVE_MS = 840;
 export const LAND_MS = 560;
@@ -36,19 +34,9 @@ type Geometry = {
   width: number;
   cardW: number;
   cardH: number;
-  /** 自分の名刺・着地した相手の名刺の中心の高さ。 */
   restY: number;
 };
 
-/**
- * 近づけて交換の D 案「入れ替わる（光のすきま）」の演出（issue #693）。
- * 上の端のすきま（相手の iPhone の方向）が距離に応じて光り、10cm で
- * 自分の名刺がすきまへ飛び立つ → 名刺形の紋が回る間 → 相手の名刺が
- * 同じすきまから回りながら飛び込む → 着地、の順に見せる。
- *
- * 着地の完了は onLanded で知らせる（ワークレットからのコールバックを
- * 使わず、区間の長さから JS 側のタイマーで決める）。
- */
 export function NearbyExchangeStage({
   phase,
   progress,
@@ -59,15 +47,11 @@ export function NearbyExchangeStage({
   compact = false,
 }: {
   phase: StagePhase;
-  /** 接近の進み具合（1m → 0、10cm → 1）。 */
   progress: number;
-  /** 入れ替わり中に相手のデータが届いたか。届くまで「間」で待つ。 */
   received: boolean;
   peerName: string;
-  /** 自分の名刺（幅いっぱいに描画される要素）。 */
   myCard: ReactNode;
   onLanded: () => void;
-  /** 画面下にタップで交換する相手の一覧を出すとき。名刺を上寄せ・小さめにする。 */
   compact?: boolean;
 }) {
   const [size, setSize] = useState({ width: 0, height: 0 });
@@ -134,7 +118,6 @@ export function NearbyExchangeStage({
   );
 }
 
-/** 演出の進み（共有値）と、受け取り → 着地のタイマーを持つ。 */
 function useStageTimeline({
   phase,
   progress,
@@ -188,7 +171,6 @@ function useStageTimeline({
     }
   }, [swapping, reduceMotion, send, recv, land, spin]);
 
-  // 送り終えて最短の間を置き、相手のデータが届いていたら受け取りに進む。
   const [gapDone, setGapDone] = useState(false);
   const [prevSwapping, setPrevSwapping] = useState(swapping);
   if (prevSwapping !== swapping) {
@@ -220,14 +202,12 @@ function useStageTimeline({
       clearTimeout(landTimer);
       clearTimeout(doneTimer);
     };
-    // onLanded の参照が変わっても演出をやり直さない。
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- #928
   }, [receiving, reduceMotion, recv, land]);
 
   return { approach, found, send, recv, land, spin };
 }
 
-/** 上の端（相手の方向）からにじむ光。近づくほど濃くなる。 */
 function TopGlow({
   approach,
   found,
@@ -259,7 +239,6 @@ function TopGlow({
   );
 }
 
-/** 2 台の端が触れる「すきま」。名刺はここを通って入れ替わる。 */
 function Seam({
   approach,
   found,
@@ -296,7 +275,6 @@ function Seam({
   );
 }
 
-/** 見つかった相手の小さな名刺。上の端から少しのぞく。 */
 function PeekCard({
   geometry: { width, cardW, cardH },
   peerName,
@@ -335,7 +313,6 @@ function PeekCard({
   );
 }
 
-/** 自分の名刺。近づくと少し持ち上がり、10cm で奥へ倒れながらすきまへ飛ぶ。 */
 function MyCard({
   geometry: { width, cardW, cardH, restY },
   approach,
@@ -376,7 +353,6 @@ function MyCard({
   );
 }
 
-/** どちらの名刺も手元にない「間」に回る、名刺形の紋。 */
 function ExchangeGate({
   geometry: { width, cardW, restY },
   send,
@@ -430,7 +406,6 @@ function ExchangeGate({
   );
 }
 
-/** すきまから回りながら降りてきて、手元に着地する相手の名刺。 */
 function IncomingCard({
   geometry: { width, cardW, cardH, restY },
   peerName,

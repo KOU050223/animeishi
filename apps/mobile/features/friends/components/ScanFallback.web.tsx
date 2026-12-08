@@ -5,11 +5,6 @@ import { useTranslation } from "react-i18next";
 import { useThemeColors } from "@/lib/theme";
 import type { ScanFallbackProps } from "./ScanFallback";
 
-// Web 版のスキャン不可時の案内（issue #595）。カメラが無い・ブラウザが
-// 許可していない環境では CameraView が映像を出せない（「メディアを
-// 再生できません」のまま空白になる）ため、理由の説明と、アプリに実在
-// する代替手段（アプリでスキャン / プロフィール URL / ひろば「みつける」）
-// を案内する。
 export function ScanFallback({ reason, onRetry }: ScanFallbackProps) {
   const { t } = useTranslation();
   const router = useRouter();

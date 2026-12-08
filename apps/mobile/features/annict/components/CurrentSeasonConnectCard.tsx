@@ -12,26 +12,14 @@ import {
 import type { TranslationKey } from "@/lib/i18n/keys";
 import { useThemeColors } from "@/lib/theme";
 
-/**
- * ホーム「今期視聴中」レールが未連携で空のとき、その枠に出す連携カード
- * （issue #424）。プレースホルダーの作品タイルを並べて「連携するとここに
- * 今期の作品が並ぶ」ことを伝える。閉じるボタンは付けない
- * （連携すれば自然に消える）。
- *
- * `description` / `connectLabel` は呼び出し側が画面文脈に応じて渡す。
- * `surface` はファネル計測（issue #64）の誘導元識別子。
- */
 export function CurrentSeasonConnectCard({
   description,
   connectLabel,
   surface,
   testID,
 }: {
-  /** 「連携するとここに何が並ぶか」を説明する文言（= 日本語キー）。 */
   description: TranslationKey;
-  /** 連携 CTA のボタンラベル（= 日本語キー）。 */
   connectLabel: TranslationKey;
-  /** ファネル計測の誘導元（prompt_view / cta_tap / oauth_result の surface 属性）。 */
   surface: AnnictFunnelSurface;
   testID?: string;
 }) {
@@ -41,7 +29,6 @@ export function CurrentSeasonConnectCard({
   const track = useAnnictFunnel(surface);
   const [errorText, setErrorText] = useState<string | null>(null);
 
-  // このカードは未連携時にだけ描画されるため、マウント＝誘導の表示とみなす。
   useEffect(() => {
     track("prompt_view");
   }, [track]);
@@ -50,8 +37,6 @@ export function CurrentSeasonConnectCard({
     setErrorText(null);
     track("cta_tap");
     const result: AnnictConnectResult = await connect({ surface });
-    // 成功時は useAnnictConnect が連携状態クエリを invalidate するため、
-    // 呼び出し側の isConnected が更新されてこのカード自体が消える。
     if (result.status === "cancelled") {
       setErrorText(t("連携をキャンセルしました"));
     } else if (result.status === "error") {
@@ -94,7 +79,6 @@ export function CurrentSeasonConnectCard({
         disabled={isConnecting}
         className="items-center rounded-lg bg-indigo-600 py-2.5"
         accessibilityRole="button"
-        // 接続中はスピナーのみでテキストが消えるため、名前と状態を明示する。
         accessibilityLabel={isConnecting ? t("連携中...") : t(connectLabel)}
         accessibilityState={{ disabled: isConnecting, busy: isConnecting }}
       >

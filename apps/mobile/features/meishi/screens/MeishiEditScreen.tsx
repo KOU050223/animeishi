@@ -56,15 +56,12 @@ import type {
 
 export type MeishiEditScreenParams = { id?: string; create?: string };
 
-// 一覧（/meishi）からの導線: id 指定でそのカードを、create=1 で新規カードを編集する。
-// パラメータ無し（旧来の /meishi/edit 直叩き・ホームのヘッダーアイコン）は既定カードを編集する。
 function documentTarget(params: MeishiEditScreenParams) {
   if (params.create === "1") return { fresh: true } as const;
   if (params.id) return { cardId: params.id };
   return undefined;
 }
 
-// 名刺の描画に使うプロフィール・アニメ・実績の情報。
 function useMeishiRenderContext() {
   const { data: profile } = useProfile();
   const { data: favorites } = useFavorites();
@@ -88,8 +85,6 @@ function useMeishiRenderContext() {
   };
 }
 
-// 保存後のトースト。トースト内の「画像で共有」ボタンを押せるよう、
-// 少し長めに出す（issue #425）。
 function useSaveFeedback() {
   const [visible, setVisible] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -123,7 +118,6 @@ export function MeishiEditScreen({
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [addSheet, setAddSheet] = useState(false);
-  // 画像要素の追加・差し替えフロー（端末アップロード / アニメ画像ピッカー）
   const {
     animePickerTarget,
     setAnimePickerTarget,
@@ -135,21 +129,17 @@ export function MeishiEditScreen({
   const [initialTemplateShown, setInitialTemplateShown] = useState(false);
   const saveFeedback = useSaveFeedback();
 
-  // ドキュメントの読み込み完了後、空ならテンプレ選択を 1 回だけ開く。
-  // effect での同期 setState を避けるためレンダー中に調整する。
   if (loaded && !doc && !initialTemplateShown) {
     setInitialTemplateShown(true);
     setTemplatePicker(true);
   }
 
-  // 名刺の画像共有（issue #425）。保存トースト内のボタンから起動する。
   const {
     shareImage: shareMeishiImage,
     snapshotElement: meishiSnapshotElement,
   } = useMeishiImageShare({ document: doc, context });
   const { publish: publishSnapshot, snapshotElement: publicSnapshotElement } =
     usePublicMeishiSnapshot(doc, context);
-  // 印刷用データ（表・裏の高解像度 PNG）の書き出し（issue #665）。
   const {
     exportPrintImages,
     isExporting: isPrintExporting,
@@ -203,7 +193,6 @@ export function MeishiEditScreen({
   };
 
   const onSave = async () => {
-    // 名刺エディタの保存ボタン押下を計測する（issue #214）。
     trackEvent("meishi_save");
     const savedId = await editor.saveDocument();
     void loadMeishiLibrary()
@@ -273,8 +262,6 @@ export function MeishiEditScreen({
           }}
         />
 
-        {/* Web 版は editorBody 内オーバーレイとして描画される。ヘッダーの
-            戻るボタンを覆わないよう editorBody の中に置く（issue #528） */}
         <AddElementSheet
           visible={addSheet}
           onClose={() => setAddSheet(false)}
@@ -303,7 +290,6 @@ export function MeishiEditScreen({
         onClose={() => {
           setTemplatePicker(false);
           if (!doc) {
-            // MEISHI_TEMPLATES の先頭は blank テンプレートで空配列にはならない。
             setDocFromTemplate(MEISHI_TEMPLATES[0]!.build());
           }
         }}
@@ -323,7 +309,6 @@ export function MeishiEditScreen({
         onShare={() => void shareMeishiImage()}
       />
 
-      {/* 画像共有用の画面外スナップショット（共有実行中のみ描画される） */}
       {meishiSnapshotElement}
       {publicSnapshotElement}
       {printSnapshotElement}
@@ -415,8 +400,6 @@ function EditorSubHeader({
       </Pressable>
       <Pressable
         onPress={() => {
-          // 直前の画面が一覧とは限らない（全画面表示経由もある）ので、
-          // back せず一覧のルートへ明示的に遷移する。
           router.dismissTo("/meishi");
         }}
         style={styles.subBtn}
@@ -477,16 +460,11 @@ function EditorCanvasArea({
     () =>
       Gesture.Tap()
         .withTestId("meishi-canvas-backdrop-tap")
-        // コールバックは UI スレッドで動くため JS 関数は scheduleOnRN 経由（issue #784）。
         .onEnd(() => scheduleOnRN(onSelect, null)),
     [onSelect],
   );
 
-  // ジェスチャ由来の変形通知はここでは直接ライブ更新に流す。
-  // beginGesture はキャンバス側で「操作開始した時点」を検出できないため、
-  // 最初の onTransform が来たタイミングで beginGesture を呼ぶ。
   const gestureActiveRef = useMeishiGestureFlag();
-  // EditorCanvas 内の pan/tap ジェスチャの依存なので参照を固定する。
   const onTransform = useCallback(
     (id: string, transform: MeishiElement["transform"]) => {
       if (!gestureActiveRef.current) {
@@ -497,7 +475,6 @@ function EditorCanvasArea({
     },
     [beginGesture, setElementTransformLive, gestureActiveRef],
   );
-  // EditorCanvas 内の pan ジェスチャの依存なので参照を固定する。
   const onCommit = useCallback(() => {
     gestureActiveRef.current = false;
   }, [gestureActiveRef]);
@@ -627,7 +604,6 @@ function EditorInspector({
   );
 }
 
-// テキスト要素と、自由入力の QR 要素だけが文字列の編集シートを持つ。
 function SelectedTextEditSheet({
   selected,
   visible,
@@ -701,11 +677,6 @@ function SaveFeedback({
   );
 }
 
-/**
- * 画像要素の追加・差し替えフロー。選択元は端末アップロードとアニメ画像
- * ピッカーの 2 系統（issue #96）。animePickerTarget は "new"（新規追加）
- * または既存画像要素の id（差し替え）を表す。
- */
 function useMeishiImageElements({
   addElement,
   updateElement,
@@ -737,8 +708,6 @@ function useMeishiImageElements({
     }
   };
 
-  // 端末から選んだ画像は R2 へアップロードして公開 URL を uri に保存する
-  // （ローカル file:// URI は Web 版のプレビューや他端末で表示できないため）。
   const pickUploadImage = async (target: string) => {
     try {
       const asset = await pickMeishiImage();
@@ -746,7 +715,6 @@ function useMeishiImageElements({
       const uploaded = await uploadMeishiAsset.mutateAsync(asset);
       applyImage(target, uploaded.url, "upload");
     } catch (error) {
-      // RN の Alert.alert は Web で表示できないため dialog 経由にする
       alert(
         t("画像を追加できませんでした"),
         error instanceof Error
@@ -773,8 +741,6 @@ function useMeishiImageElements({
 }
 
 function useMeishiGestureFlag() {
-  // 一つのジェスチャシーケンス中は履歴を積まない。
-  // useRef で保持し、初回変形時に立てる。onCommit で降ろす。
   return useRef(false);
 }
 
@@ -791,7 +757,6 @@ function createStyles(colors: ThemeColors) {
       padding: 12,
       alignItems: "center",
       justifyContent: "center",
-      // 名刺本体（テンプレートのキャンバス）を浮かせるための背景。
       backgroundColor: colors.canvasBackdrop,
     },
     visuallyHidden: {

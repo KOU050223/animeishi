@@ -10,8 +10,6 @@ import { ANNICT_FUNNEL_EVENT } from "@animeishi/observability";
 import { AnnictSoftGate } from "@/features/annict/components/AnnictSoftGate";
 import type { AnnictConnectResult } from "@/features/annict";
 
-// useAnnictConnect は expo-web-browser / SecureStore 等のネイティブ依存を持つため、
-// connect の戻り値だけ差し替えてソフトゲートの UI/分岐を検証する。
 const mockConnect = jest.fn<Promise<AnnictConnectResult>, []>();
 const mockUseAnnictConnect = jest.fn();
 
@@ -168,7 +166,6 @@ describe("AnnictSoftGate", () => {
       />,
     );
 
-    // 接続中はラベルが annict.connecting になり、busy/disabled が立つ。
     const button = screen.getByLabelText("連携中...");
     expect(button.props.accessibilityState).toMatchObject({
       disabled: true,

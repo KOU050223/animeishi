@@ -12,7 +12,6 @@ import { loggedInUser, resetAuth, signedOutUser } from "@/test-utils/auth";
 import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 import { ApiRequestError } from "@/lib/apiError";
 
-// POST /me/friends の応答をテストごとに差し替える。
 const mockFriendsPost = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
@@ -26,7 +25,6 @@ jest.mock("@/lib/api", () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
-// 破棄通知の confirm だけ捕捉する。
 jest.mock("@/lib/dialog", () => ({
   alert: jest.fn(),
   confirm: jest.fn(),
@@ -37,7 +35,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-// 認証ヘッダ組み立てとクエリ無効化は呼び出しの結線だけを見る。
 const mockInvalidate = jest.fn();
 jest.mock("@/features/friends/useFriends", () => ({
   invalidateFriendRelatedQueries: (...args: unknown[]) =>
@@ -56,8 +53,6 @@ const queueItem = (friendId: string) => ({
 });
 
 const okResponse = () => ({ ok: true, status: 201, json: async () => ({}) });
-// apiFetch が !ok を ApiRequestError に変換するため、エラー系は
-// 「apiFetch が投げた後」の reject として再現する。
 const errorResponse = (status: number, code?: string) =>
   new ApiRequestError(status, "名刺交換の送信に失敗しました", code);
 
@@ -85,8 +80,6 @@ describe("useExchangeQueueSync", () => {
     await renderHook(() => useExchangeQueueSync(), { wrapper });
 
     await waitFor(() => expect(mockFriendsPost).toHaveBeenCalledTimes(2));
-    // scannedAt は交換記録（issue #661）の「実際に会った日時」に使うため
-    // キューに保持した値をそのまま送る。
     expect(mockFriendsPost).toHaveBeenNthCalledWith(
       1,
       {
@@ -111,7 +104,6 @@ describe("useExchangeQueueSync", () => {
 
     await renderHook(() => useExchangeQueueSync(), { wrapper });
 
-    // エフェクトは同期的に走るため、待機しても呼ばれないことを確認する。
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect(mockFriendsPost).not.toHaveBeenCalled();
     expect(await readExchangeQueue()).toHaveLength(1);
@@ -136,7 +128,6 @@ describe("useExchangeQueueSync", () => {
       expect(await readExchangeQueue()).toHaveLength(0),
     );
 
-    // confirm の承諾ボタンで相手のプロフィール（申請ボタン）へ誘導する。
     const onConfirm = jest.mocked(confirm).mock.calls[0]?.[2];
     onConfirm?.();
     expect(mockPush).toHaveBeenCalledWith({

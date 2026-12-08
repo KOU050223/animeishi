@@ -12,16 +12,10 @@ import type {
   Transform,
 } from "./types";
 
-// 名刺のアスペクト比（幅/高）
 export const MEISHI_ASPECT_RATIO = 1.6;
 
-// エディタの最大表示幅。fontSize など px 系の値はこの幅を基準に保存する。
 export const MEISHI_DESIGN_WIDTH = 560;
 
-/**
- * 名刺エディタの色見本。見た目の色だけではスクリーンリーダーで
- * 区別できないため、翻訳可能な色名を併せて持つ（issue #809）。
- */
 export const COLOR_PALETTE: { value: string; name: TranslationKey }[] = [
   { value: "#ffffff", name: "白" },
   { value: "#f9fafb", name: "オフホワイト" },
@@ -68,7 +62,6 @@ export const FONT_FAMILY_OPTIONS: {
 ];
 
 export function newId(): string {
-  // React Native / Web 双方で動く簡易ID。crypto があれば使う。
   const cryptoGlobal =
     typeof globalThis !== "undefined"
       ? (globalThis as { crypto?: { randomUUID?: () => string } }).crypto
@@ -191,7 +184,6 @@ export function makeDefaultElement(type: MeishiElementType): MeishiElement {
       return el;
     }
     default: {
-      // 網羅性チェック: MeishiElementType に新しい種別を追加したらここでコンパイルエラーになる。
       const _exhaustive: never = type;
       throw new Error(`Unhandled element type: ${String(_exhaustive)}`);
     }

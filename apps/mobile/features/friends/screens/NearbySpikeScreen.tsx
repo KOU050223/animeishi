@@ -22,13 +22,9 @@ type PeerView = {
   displayName: string;
   meters: number | null;
   direction?: DirectionVector | undefined;
-  /** 一度でも touch 閾値以内に入ったら立つ。離れても表示を残す。 */
   exchanged: boolean;
 };
 
-// EXPO_PUBLIC_NEARBY_SPIKE=true のビルドでだけ入口が出る試作画面（issue #698）。
-// 発見・接続は Network framework、距離は Nearby Interaction（UWB）で測る。
-// 実際のフレンド登録は行わない。
 export function NearbySpikeScreen() {
   const spikeEnabled = process.env.EXPO_PUBLIC_NEARBY_SPIKE === "true";
   const { t } = useTranslation();
@@ -123,7 +119,6 @@ export function NearbySpikeScreen() {
     return <Redirect href="/" />;
   }
 
-  // 直リンクでは遷移履歴が無いため、ホームへ戻す（changelog と同じ規約）。
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();

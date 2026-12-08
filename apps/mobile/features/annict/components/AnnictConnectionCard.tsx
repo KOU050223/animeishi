@@ -13,18 +13,9 @@ import {
 import { confirm } from "@/lib/dialog";
 import { useThemeColors } from "@/lib/theme";
 
-/**
- * Annict 連携の状態表示と連携/解除操作をまとめたカード。
- *
- * 別ページに飛ばさず、profile や（将来の）ソフトゲート画面にインラインで
- * 埋め込んで使う。連携状態は SecureStore のトークン有無で判定する。
- *
- * `surface` はファネル計測（issue #64）の誘導元識別子。
- */
 export function AnnictConnectionCard({
   surface,
 }: {
-  /** ファネル計測の誘導元（prompt_view / cta_tap / oauth_result の surface 属性）。 */
   surface: AnnictFunnelSurface;
 }) {
   const { t } = useTranslation();
@@ -37,8 +28,6 @@ export function AnnictConnectionCard({
     text: string;
   } | null>(null);
 
-  // 連携 CTA が見えている状態（未連携かつ状態確定済み）だけを誘導の表示として数える。
-  // 連携済み表示やロード中は誘導ではないため対象外。解除で未連携に戻ったときは再計上される。
   useEffect(() => {
     if (!isLoading && !isConnected) {
       track("prompt_view");
@@ -63,7 +52,6 @@ export function AnnictConnectionCard({
       t("Annict 連携"),
       t("連携を解除する"),
       () => {
-        // 削除や invalidation が失敗した場合に握りつぶさず UI へ反映する。
         void disconnect()
           .then(() => setMessage(null))
           .catch(() =>
@@ -147,7 +135,6 @@ export function AnnictConnectionCard({
           disabled={isConnecting}
           className="items-center rounded-lg bg-indigo-600 py-3"
           accessibilityRole="button"
-          // 接続中はスピナーのみでテキストが消えるため、名前と状態を明示する。
           accessibilityLabel={
             isConnecting ? t("連携中...") : t("Annict と連携する")
           }

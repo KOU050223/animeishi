@@ -5,10 +5,6 @@ import type {
   NearbyTapRequest,
 } from "@/features/friends/nearbyExchange";
 
-/**
- * タップで交換する相手の一覧（issue #693、どちらかが UWB 非対応のとき）。
- * 相手をタップすると交換を申し込み、返事を待つ間は取り消せる。
- */
 export function NearbyTapList({
   peers,
   request,
@@ -18,7 +14,6 @@ export function NearbyTapList({
 }: {
   peers: NearbyPeer[];
   request: NearbyTapRequest;
-  /** 入れ替わり中など、新しく申し込めない間は true。 */
   disabled: boolean;
   onRequest: (peerId: string) => void;
   onCancel: () => void;
@@ -108,10 +103,6 @@ export function NearbyTapList({
   );
 }
 
-/**
- * 相手から交換を申し込まれたときの確認。OS のダイアログではなく画面内の
- * カードにするのは、相手が取り下げた・いなくなったときに閉じられるようにするため。
- */
 export function NearbyRequestCard({
   name,
   onAccept,
@@ -125,7 +116,6 @@ export function NearbyRequestCard({
   return (
     <View
       className="absolute inset-0 items-center justify-center bg-black/40 px-6"
-      // 背景の「QR で交換する」などを VoiceOver の対象から外す。
       accessibilityViewIsModal
       testID="nearby-request-card"
     >

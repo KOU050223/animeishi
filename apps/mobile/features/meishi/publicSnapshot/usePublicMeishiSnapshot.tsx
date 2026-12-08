@@ -19,8 +19,6 @@ export function usePublicMeishiSnapshot(
   const readyKeyRef = useRef<string | null>(null);
   const resolved = resolveMeishiDocument(document);
   const snapshotKey = JSON.stringify({ resolved, context });
-  // 呼び出し側（features/meishi/screens/MeishiDeckScreen.tsx）の effect 依存に入るため参照を固定する。
-  // snapshotKey は JSON 文字列なので context の実体が変わっても同値なら安定する。
   const publish = useCallback(
     () =>
       enqueueSnapshotOperation(async () => {
@@ -35,8 +33,6 @@ export function usePublicMeishiSnapshot(
           requestAnimationFrame(() => resolve()),
         );
         const blob = await capturePublicSnapshot(ref);
-        // アップロードの失敗は呼び出し側で warn ログに留めるだけなので、
-        // ApiRequestError ではなく plain Error のままにする。
         await apiFetch({
           onHttpError: async (res) =>
             new Error(`Snapshot upload failed: ${res.status}`),
