@@ -18,18 +18,6 @@ import {
   type WorkListItemWithWork,
 } from "../work-lists/repository";
 
-/**
- * 共有リンク（/share/tier-lists/:token 等）経由の公開参照。
- * ユーザー束縛リポジトリと違いユーザー束縛を持たない。トークンを知っている
- * 人なら誰でも読めるのが仕様なので、ここでは shareToken による引き当て
- * だけを行う。書き込み系は用意しない（公開面は読み取り専用）。
- */
-
-/**
- * URL が DB に保存済みの画像（annict_works の作品画像 / annict_characters の
- * キャラクター画像）として実在するか。画像プロキシ（GET /share/image-proxy）
- * の許可判定に使い、DB にある画像だけを中継対象に絞る。
- */
 export async function isKnownImageUrl(
   db: DrizzleDb,
   url: string,
@@ -52,25 +40,16 @@ export async function isKnownImageUrl(
 
 export type SharedTierList = {
   kind: TierListKind;
-  /** season 種別のみ。対象シーズン（"2026-spring" 等）。 */
   season: string | null;
-  /** character 種別のみ。対象作品。 */
   annictWorkId: number | null;
-  /** character 種別の対象作品タイトル（共有ページの見出し・OGP 用）。 */
   workTitle: string | null;
   title: string;
-  /** 表の説明文。未設定なら null。 */
   description: string | null;
   tiersJson: string;
   ownerUsername: string;
   items: TierListItem[];
 };
 
-/**
- * 共有トークンから公開用の tier 表を引く。未共有・破棄済みなら undefined。
- * 3 系統が tier_lists に統合されたためトークンは全 kind で一意（issue #724）。
- * トークンを知っている人なら誰でも読めるのが仕様。
- */
 export async function getSharedTierList(
   db: DrizzleDb,
   token: string,
@@ -111,17 +90,11 @@ export async function getSharedTierList(
 
 export type SharedWorkList = {
   title: string;
-  /** リストの説明文。未設定なら null。 */
   description: string | null;
   ownerUsername: string;
   items: WorkListItemWithWork[];
 };
 
-/**
- * 共有トークンから公開用の作品リストを引く。未共有・破棄済みなら
- * undefined。tier 表と同じくトークンを知っている人なら誰でも読める
- * （issue #349）。
- */
 export async function getSharedWorkList(
   db: DrizzleDb,
   token: string,
@@ -150,14 +123,12 @@ export async function getSharedWorkList(
 }
 
 export type SharedWatchHistoryEntry = {
-  /** 履歴行の ID。同期は差分挿入なので、追加順の並び替えキーに使う。 */
   entryId: number;
   annictWorkId: number;
   title: string;
   seasonName: string | null;
   seasonYear: number | null;
   state: string;
-  /** 履歴行の最終更新時刻。共有表の「最終更新日」列に使う。 */
   updatedAt: Date;
   imageUrl: string | null;
   resolvedImageUrl: string | null;
@@ -168,17 +139,10 @@ export type SharedWatchHistory = {
   items: SharedWatchHistoryEntry[];
 };
 
-/**
- * 共有トークンから公開用の視聴履歴を引く。未共有・破棄済みなら undefined。
- * tier 表と同じくトークンを知っている人なら誰でも読める。
- * トークンは users.watch_history_share_token に載る。
- */
 export async function getSharedWatchHistory(
   db: DrizzleDb,
   token: string,
 ): Promise<SharedWatchHistory | undefined> {
-  // 先にトークンの持ち主を引く。履歴 0 件（JOIN で行が出ない）と
-  // 「トークンが無効」を区別するため、履歴の取得とは分ける。
   const owner = await db.query.users.findFirst({
     where: eq(users.watchHistoryShareToken, token),
     columns: { id: true, username: true },

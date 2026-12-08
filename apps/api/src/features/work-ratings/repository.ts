@@ -3,17 +3,11 @@ import type { DrizzleDb } from "@/db/client";
 import { workRatings } from "@/db/schema";
 import type { WorkRating, WorkRatingValue } from "@/db/schema";
 
-/** 分析入力用の評価サマリ（作品 ID → 評価）。 */
 export type MyWorkRating = {
   annictWorkId: number;
   rating: WorkRatingValue;
 };
 
-/**
- * workRatingsRepository: 認証済みユーザーIDを束縛した work_ratings
- * ドメインのリポジトリ層。
- * 評価は Animeishi 独自の値で、user × 作品で 1 行（upsert で上書き）。
- */
 export function workRatingsRepository(db: DrizzleDb, currentUserId: string) {
   return {
     async getMyRating(annictWorkId: number): Promise<WorkRating | undefined> {
@@ -23,7 +17,6 @@ export function workRatingsRepository(db: DrizzleDb, currentUserId: string) {
       });
     },
 
-    /** AI 視聴傾向分析・おすすめの入力に使う、本人の全評価。 */
     async listMyRatings(): Promise<MyWorkRating[]> {
       return db.query.workRatings.findMany({
         columns: { annictWorkId: true, rating: true },

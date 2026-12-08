@@ -60,18 +60,12 @@ function listItemResponse(item: PublicTierListRow) {
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);
 const publicTierListsRoute = app
-  // 公開 tier 表の一覧（3 種類を 1 つのフィードに混ぜて返す。
-  // 統合で 1 テーブルになったためカーソルは作品リストと同じ形式。
   .openapi(listPublicTierListsRoute, async (c) => {
     const { sort = "likes", cursor, limit } = c.req.valid("query");
     const db = createDb(getBindings(c).DB);
     const repo = publicTierListsRepository(db, c.var.clerkUserId);
     const parsedCursor =
-      cursor === undefined
-        ? undefined
-        : parsePublicTierListCursor(sort, cursor);
-    // sort と形式が合わない cursor（new に 2 連、likes に単独 id 等）は 400
-    // （公開作品リストと同じ扱い）。
+      cursor === undefined ? undefined : parsePublicTierListCursor(cursor);
     if (cursor !== undefined && parsedCursor === undefined) {
       return c.json(
         { error: "Invalid cursor format", code: "invalid_cursor" },

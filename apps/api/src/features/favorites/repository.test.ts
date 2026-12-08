@@ -15,7 +15,6 @@ describe("favoritesRepository", () => {
   beforeEach(async () => {
     db = await setupTestDb(env.DB);
 
-    // テストユーザーを作成
     const now = new Date();
     await db.insert(users).values([
       {
@@ -34,7 +33,6 @@ describe("favoritesRepository", () => {
       },
     ]);
 
-    // テスト用 annict_works を作成
     await db.insert(annictWorks).values([
       {
         annictWorkId: WORK_ID_1,
@@ -61,14 +59,13 @@ describe("favoritesRepository", () => {
       const favs = await repo.getMyFavorites();
       expect(favs).toHaveLength(1);
       expect(favs[0]?.annictWorkId).toBe(WORK_ID_1);
-      // annict_works と JOIN して作品タイトルを返す
       expect(favs[0]?.title).toBe("進撃の巨人");
     });
 
     it("同じ作品を重複追加しても1件のみ", async () => {
       const repo = favoritesRepository(db, USER_ID);
       await repo.addFavorite(WORK_ID_1);
-      await repo.addFavorite(WORK_ID_1); // 2回目は onConflictDoNothing
+      await repo.addFavorite(WORK_ID_1);
 
       const favs = await repo.getMyFavorites();
       expect(favs).toHaveLength(1);

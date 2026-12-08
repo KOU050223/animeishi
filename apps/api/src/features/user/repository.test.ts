@@ -76,7 +76,6 @@ describe("findUserWatchSummary", () => {
         updatedAt: now,
       },
       { userId: USER_ID, annictWorkId: 1005, state: "ON_HOLD", updatedAt: now },
-      // 他人のデータは混ざらない
       {
         userId: ANOTHER_USER_ID,
         annictWorkId: 1001,
@@ -89,7 +88,6 @@ describe("findUserWatchSummary", () => {
     expect(summary.watchedCount).toBe(2);
     expect(summary.watchingCount).toBe(1);
     expect(summary.wannaWatchCount).toBe(1);
-    // ON_HOLD など名刺に載せない状態はどの項目にも入らない
     expect(
       summary.watchedCount + summary.watchingCount + summary.wannaWatchCount,
     ).toBe(4);

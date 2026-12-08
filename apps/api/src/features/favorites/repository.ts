@@ -4,13 +4,8 @@ import { favorites, annictWorks } from "@/db/schema";
 import type { Favorite } from "@/db/schema";
 import type { AnnictWorkMeta } from "../works/repository";
 
-/** お気に入りの 1 件（作品メタを含む）。 */
 export type FavoriteWithWork = Favorite & AnnictWorkMeta;
 
-/**
- * favoritesRepository: 認証済みユーザーIDを束縛した favorites ドメインの
- * リポジトリ層（旧 repository/authorizedDb.ts の Favorites セクション）。
- */
 export function favoritesRepository(db: DrizzleDb, currentUserId: string) {
   return {
     async getMyFavorites(): Promise<FavoriteWithWork[]> {
@@ -53,8 +48,6 @@ export function favoritesRepository(db: DrizzleDb, currentUserId: string) {
           and_(eq_(t.userId, currentUserId), eq_(t.annictWorkId, annictWorkId)),
       });
       if (!favorite) throw new Error("推しの登録に失敗しました");
-      // 「新規追加か」は書き込み件数で判定する。事前 SELECT だと並行リクエストが
-      // 両方とも未登録を読み、片方の insert が無視されても活動記録が重複する。
       return { favorite, inserted: res.meta.changes === 1 };
     },
 

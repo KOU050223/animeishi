@@ -21,7 +21,6 @@ describe("watchHistoryRepository", () => {
   beforeEach(async () => {
     db = await setupTestDb(env.DB);
 
-    // テストユーザーを作成
     const now = new Date();
     await db.insert(users).values([
       {
@@ -40,7 +39,6 @@ describe("watchHistoryRepository", () => {
       },
     ]);
 
-    // テスト用 annict_works を作成
     await db.insert(annictWorks).values([
       {
         annictWorkId: WORK_ID_1,
@@ -68,7 +66,6 @@ describe("watchHistoryRepository", () => {
       expect(history).toHaveLength(1);
       expect(history[0]?.annictWorkId).toBe(WORK_ID_1);
       expect(history[0]?.state).toBe("WATCHING");
-      // annict_works と JOIN して作品タイトルを返す
       expect(history[0]?.title).toBe("進撃の巨人");
     });
 
@@ -78,7 +75,7 @@ describe("watchHistoryRepository", () => {
       await repo.upsertWatchHistory(WORK_ID_1, { state: "WATCHED" });
 
       const history = await repo.getMyWatchHistory();
-      expect(history).toHaveLength(1); // 重複しない
+      expect(history).toHaveLength(1);
       expect(history[0]?.state).toBe("WATCHED");
     });
 
@@ -116,7 +113,7 @@ describe("watchHistoryRepository", () => {
       expect(history).toHaveLength(2);
       const work1 = history.find((h) => h.annictWorkId === WORK_ID_1);
       const work2 = history.find((h) => h.annictWorkId === WORK_ID_2);
-      expect(work1?.state).toBe("WATCHED"); // WATCHING → WATCHED に置換されていること
+      expect(work1?.state).toBe("WATCHED");
       expect(work2?.state).toBe("WANNA_WATCH");
     });
 
@@ -135,9 +132,8 @@ describe("watchHistoryRepository", () => {
       await repo.upsertWatchHistory(WORK_ID_1, { state: "WATCHING" });
 
       const now = new Date();
-      const NEW_WORK_ID = 2001; // annict_works に未登録の新規作品
+      const NEW_WORK_ID = 2001;
 
-      // Annict 側に存在しない既存履歴。全置換契約なら同期後に消えているはず。
       const STALE_WORK_ID = 2999;
       await worksRepo.upsertAnnictWork({
         annictWorkId: STALE_WORK_ID,
@@ -169,7 +165,6 @@ describe("watchHistoryRepository", () => {
         ],
       );
 
-      // 返り値が置換後の履歴になっている
       expect(result).toHaveLength(2);
 
       const history = await repo.getMyWatchHistory();
@@ -180,12 +175,10 @@ describe("watchHistoryRepository", () => {
       expect(history.find((h) => h.annictWorkId === NEW_WORK_ID)?.state).toBe(
         "WANNA_WATCH",
       );
-      // Annict 側に存在しない既存履歴は全置換で削除されている
       expect(
         history.find((h) => h.annictWorkId === STALE_WORK_ID),
       ).toBeUndefined();
 
-      // 新規作品が annict_works キャッシュに入っている
       const cached = await worksRepo.getAnnictWorkById(NEW_WORK_ID);
       expect(cached?.title).toBe("新規作品");
     });
@@ -205,13 +198,11 @@ describe("watchHistoryRepository", () => {
             updatedAt: now,
           },
         ],
-        [], // NO_STATE 等で保存対象の履歴が無いケース
+        [],
       );
 
-      // 履歴は全削除される
       expect(result).toHaveLength(0);
       expect(await repo.getMyWatchHistory()).toHaveLength(0);
-      // 作品キャッシュは残る
       expect((await worksRepo.getAnnictWorkById(NEW_WORK_ID))?.title).toBe(
         "状態なし作品",
       );
@@ -223,7 +214,7 @@ describe("watchHistoryRepository", () => {
       await repo.upsertWatchHistory(WORK_ID_2, { state: "WATCHED" });
 
       const now = new Date();
-      const MISSING_WORK_ID = 2999; // 今回の応答で work が欠けたとする作品
+      const MISSING_WORK_ID = 2999;
       await worksRepository(db).upsertAnnictWork({
         annictWorkId: MISSING_WORK_ID,
         title: "取得不能な作品",
@@ -231,8 +222,6 @@ describe("watchHistoryRepository", () => {
       });
       await repo.upsertWatchHistory(MISSING_WORK_ID, { state: "WATCHING" });
 
-      // entries に WORK_ID_2 が無い = ステータス解除として消えるのではなく、
-      // 部分取得なので既存のまま残るべき行。WORK_ID_1 は state 変更が反映される。
       const result = await repo.syncMyLibraryFromAnnict(
         [
           {
@@ -252,7 +241,6 @@ describe("watchHistoryRepository", () => {
       expect(history.find((h) => h.annictWorkId === WORK_ID_1)?.state).toBe(
         "WATCHED",
       );
-      // 応答に無かった行は削除されず残る（部分応答を全件と誤認して消さない）。
       expect(history.find((h) => h.annictWorkId === WORK_ID_2)?.state).toBe(
         "WATCHED",
       );
@@ -267,10 +255,6 @@ describe("watchHistoryRepository", () => {
       await repo.upsertWatchHistory(WORK_ID_2, { state: "WATCHING" });
 
       const now = new Date();
-      // Annict 応答で WORK_ID_1 の work は解決できたが status が空
-      // （解除済み）、別作品（MISSING_WORK_ID 相当）は work 自体が
-      // 取得不能だった想定。WORK_ID_2 は応答に無い未取得行。
-      // clearedIds の作品だけ消え、それ以外の既存行は残る。
       const result = await repo.syncMyLibraryFromAnnict(
         [
           {
@@ -288,9 +272,7 @@ describe("watchHistoryRepository", () => {
 
       expect(result).toHaveLength(1);
       const history = await repo.getMyWatchHistory();
-      // 解除が確定した作品は消える
       expect(history.find((h) => h.annictWorkId === WORK_ID_1)).toBeUndefined();
-      // 応答に無かった（取得不能な）作品の行は残る
       expect(history.find((h) => h.annictWorkId === WORK_ID_2)?.state).toBe(
         "WATCHING",
       );
@@ -301,8 +283,6 @@ describe("watchHistoryRepository", () => {
       const worksRepo = worksRepository(db);
       const past = new Date("2024-01-01T00:00:00Z");
 
-      // beforeEach で入れた行の updated_at を過去に戻し、書き込みの有無を
-      // updated_at の変化で検知できるようにする。
       await db
         .update(annictWorks)
         .set({ updatedAt: past })
@@ -332,8 +312,6 @@ describe("watchHistoryRepository", () => {
         [{ annictWorkId: WORK_ID_1, state: "WATCHING" }],
       );
 
-      // 結果は同じ履歴を返すが、内容が変わらない行は書き直されていない
-      // （updated_at が past のまま）。
       expect(result).toHaveLength(1);
       expect(result[0]?.updatedAt).toEqual(past);
       expect((await worksRepo.getAnnictWorkById(WORK_ID_1))?.updatedAt).toEqual(
@@ -354,8 +332,6 @@ describe("watchHistoryRepository", () => {
         title: "削除される作品",
         updatedAt: past,
       });
-      // WORK_ID_1: state が変わる / WORK_ID_2: 変わらない /
-      // STALE: Annict 側から消える / NEW: 新規追加
       await db.insert(watchHistoryTable).values([
         {
           userId: USER_ID,
@@ -416,15 +392,11 @@ describe("watchHistoryRepository", () => {
       const stale = history.find((h) => h.annictWorkId === STALE_WORK_ID);
       const added = history.find((h) => h.annictWorkId === NEW_WORK_ID);
 
-      // state が変わった行だけ update される（updated_at が進む）。
       expect(w1?.state).toBe("WATCHED");
       expect(w1?.updatedAt.getTime()).toBeGreaterThan(past.getTime());
-      // 変わらない行は書き込まれない（updated_at が past のまま）。
       expect(w2?.state).toBe("WATCHED");
       expect(w2?.updatedAt).toEqual(past);
-      // Annict 側から消えた行だけ delete される。
       expect(stale).toBeUndefined();
-      // 新しく現れた行だけ insert される。
       expect(added?.state).toBe("WANNA_WATCH");
     });
 
@@ -441,7 +413,7 @@ describe("watchHistoryRepository", () => {
             annictWorkId: WORK_ID_1,
             nodeId: null,
             malAnimeId: null,
-            title: "進撃の巨人 改題", // タイトルが変わった → 書き直し対象
+            title: "進撃の巨人 改題",
             titleKana: null,
             titleEn: null,
             seasonName: "2013-spring",
@@ -453,7 +425,7 @@ describe("watchHistoryRepository", () => {
             annictWorkId: WORK_ID_2,
             nodeId: null,
             malAnimeId: null,
-            title: "鬼滅の刃", // 変わらない → 書き直さない
+            title: "鬼滅の刃",
             titleKana: null,
             titleEn: null,
             seasonName: "2019-spring",
@@ -497,7 +469,6 @@ describe("watchHistoryRepository", () => {
       const worksRepo = worksRepository(db);
       const now = new Date();
 
-      // ID_CHUNK(90) / WATCH_INSERT_CHUNK(20) / WRITE_BATCH(50) を跨ぐ件数で検証する。
       const COUNT = 250;
       const works = Array.from({ length: COUNT }, (_, i) => ({
         annictWorkId: 5000 + i,
@@ -512,10 +483,8 @@ describe("watchHistoryRepository", () => {
 
       const result = await repo.syncMyLibraryFromAnnict(works, entries);
 
-      // 全件が漏れなく入る（チャンク分割で欠落しない）
       expect(result).toHaveLength(COUNT);
       expect(await repo.getMyWatchHistory()).toHaveLength(COUNT);
-      // 末尾チャンクの作品もキャッシュされている
       expect((await worksRepo.getAnnictWorkById(5000 + COUNT - 1))?.title).toBe(
         `作品${COUNT - 1}`,
       );

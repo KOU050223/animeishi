@@ -1,7 +1,3 @@
-// dアニメ話記録ジョブ（issue #477）の D1 リポジトリ。
-// API（ジョブ作成・進捗参照）と Workflow（対応付け・書き込み・進捗記録）の
-// 両方から使う。状態遷移はジョブ表・アイテム表を直接更新し、画面側の
-// ポーリングはこの表を見る。
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleDb } from "@/db/client";
@@ -18,18 +14,13 @@ import type {
   DanimeEpisodeJobStatus,
 } from "@/db/schema";
 
-// 「実行中」として新規ジョブ作成を拒否する状態。matching は話対応付け中、
-// writing は Annict への書き込み中。
 export const RUNNING_JOB_STATUSES: readonly DanimeEpisodeJobStatus[] = [
   "matching",
   "writing",
 ];
 
-// db.batch 1 回あたりに入れる文の数。数百文を 1 バッチにすると
-// D1 側のバッチ制限に当たり得るため、適度に分割して送る。
 const BATCH_STATEMENTS = 10;
 
-/** 対応付けループが順に処理する作品の参照（大きい episodesJson は含めない）。 */
 export type DanimeEpisodeJobWorkRef = {
   id: number;
   annictWorkId: number;
@@ -43,7 +34,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
         id,
         userId,
         status: "matching",
-        // 初回インスタンスは job.id と同じ ID で起動する。
         workflowInstanceId: id,
         createdAt: now,
         updatedAt: now,
@@ -56,7 +46,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       });
     },
 
-    /** 最新のジョブ（進捗表示用。完了・失敗済みでも直近 1 件を返す）。 */
     async getLatestJobForUser(
       userId: string,
     ): Promise<DanimeEpisodeImportJob | undefined> {
@@ -66,7 +55,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       });
     },
 
-    /** 実行中のジョブ（新規作成を拒否するかの判定用）。 */
     async getRunningJobForUser(
       userId: string,
     ): Promise<DanimeEpisodeImportJob | undefined> {
@@ -79,13 +67,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       });
     },
 
-    /**
-     * このジョブを処理している Workflow インスタンスの ID を記録する。
-     * expectedCurrentId を渡すと「記録値がいまもそれと一致するときだけ」
-     * 更新する。引き継ぎのハンドオフステップがリトライで再実行されたときに、
-     * すでに先のインスタンスへ進んだ記録を古い値へ巻き戻さないため
-     * （Devin Review #702）。
-     */
     async setJobInstanceId(
       jobId: string,
       instanceId: string,
@@ -132,11 +113,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       }
     },
 
-    /**
-     * 対象作品の参照一覧。episodesJson は行ごとに大きくなり得るため
-     * ここでは返さず、各対応付けステップが getJobWork で読み直す
-     * （Workflow のステップ結果に巨大なペイロードを残さないため）。
-     */
     async listJobWorkRefs(jobId: string): Promise<DanimeEpisodeJobWorkRef[]> {
       return db
         .select({
@@ -188,11 +164,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       }
     },
 
-    /**
-     * 指定した Annict 話 ID のうち、既にアイテムとして登録済みのものを返す。
-     * 対応付けステップが再実行（ステップリトライや引き継ぎインスタンスの
-     * 範囲重複）されても同じ Annict 話を二重に積まないための冪等フィルタ。
-     */
     async listItemEpisodeIdsIn(
       jobId: string,
       annictEpisodeIds: number[],
@@ -210,12 +181,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       return new Set(rows.map((r) => r.annictEpisodeId));
     },
 
-    /**
-     * アイテム表の最新の更新時刻。対応付け・書き込みが進んでいる間は
-     * アイテムの挿入・終了更新で定期的に進むため、「追跡列のない旧ジョブ
-     * の引き継ぎ先がまだ生きているか」を活動の新しさで見るために使う
-     * （CodeRabbit #702）。
-     */
     async latestItemActivityAt(jobId: string): Promise<Date | null> {
       const [row] = await db
         .select({ updatedAt: danimeEpisodeImportItems.updatedAt })
@@ -226,7 +191,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       return row?.updatedAt ?? null;
     },
 
-    /** 書き込み待ちのアイテムを挿入順に取る（Workflow の再実行でも pending のみ）。 */
     async listPendingItems(
       jobId: string,
       limit: number,
@@ -244,12 +208,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
         .limit(limit);
     },
 
-    /**
-     * アイテムの終了状態とジョブのカウンタ更新を 1 バッチで書く。
-     * 別々に書くと、片方だけコミットした状態でステップが死んだときに
-     * リトライでカウンタがずれる（done にしたのにカウントされない、
-     * またはその逆）ため、D1 バッチのアトミック性に頼る。
-     */
     async finishItem(
       jobId: string,
       itemId: number,
@@ -257,8 +215,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       error?: string,
     ): Promise<void> {
       const now = new Date();
-      // skipped は書き込みフェーズで「既に記録済み」と判明したケース。
-      // 書き込み予定数（total）から外して skipped 側に回す。
       const counter =
         status === "done"
           ? { done: sql`${danimeEpisodeImportJobs.done} + 1` }
@@ -280,14 +236,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       ]);
     },
 
-    /**
-     * 対応付け完了後にカウンタを再計算して絶対値で書き込む。
-     * 加算ではなく派生値の代入なので、ステップのリトライ・インスタンス
-     * 引き継ぎを挟んでも結果が変わらない（冪等）。
-     * total はこれから書き込む件数（pending）、skipped は Annict に
-     * 記録済みで書かない話、unmatched は入力の視聴済み話から
-     * アイテム化できなかった話数（json_each で episodesJson を数え直す）。
-     */
     async finalizeJobMatchCounts(jobId: string): Promise<void> {
       await db
         .update(danimeEpisodeImportJobs)
@@ -311,14 +259,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
         .where(eq(danimeEpisodeImportJobs.id, jobId));
     },
 
-    /**
-     * 進捗照合の結果へジョブを追従させる。照合で見たインスタンス ID が
-     * D1 の記録値とまだ一致するときだけ更新する（Devin Review #702）。
-     * 照合は「ジョブ行を読む → インスタンス状態を取る」の順なので、
-     * その隙間に引き継ぎが進むと、完了・消滅した旧インスタンスを見て
-     * 生きているジョブを終了状態にしてしまう。条件に合わず更新し
-     * なかった（＝追跡先が進んだ）ときは false を返す。
-     */
     async settleJobStatus(
       jobId: string,
       status: DanimeEpisodeJobStatus,
