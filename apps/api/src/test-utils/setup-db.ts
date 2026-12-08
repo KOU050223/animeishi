@@ -421,7 +421,6 @@ const DDL_STATEMENTS = [
   `CREATE INDEX IF NOT EXISTS feedbacks_user_created_idx ON feedbacks (user_id, created_at)`,
 ];
 
-// テスト間でデータをリセットするための削除（外部キー制約のある順番）。
 const RESET_STATEMENTS = [
   "DELETE FROM deleted_users",
   "DELETE FROM social_links",
@@ -457,20 +456,9 @@ const RESET_STATEMENTS = [
   "DELETE FROM annict_work_casts",
   "DELETE FROM annict_characters",
   "DELETE FROM annict_works",
-  // AUTOINCREMENTカウンターをリセット
   "DELETE FROM sqlite_sequence WHERE name IN ('watch_history', 'episode_records', 'favorites', 'work_ratings', 'friends', 'friend_requests', 'friend_notes', 'exchange_records', 'friend_thanks', 'user_genres', 'tier_lists', 'tier_list_items', 'work_lists', 'work_list_items', 'work_list_likes', 'reports', 'blocks', 'activities', 'deletion_feedbacks', 'feedbacks', 'danime_episode_import_works', 'danime_episode_import_items')",
 ];
 
-/**
- * テスト用DBのセットアップ。
- * Miniflare の D1 インスタンスを受け取り、DDL を直接実行してスキーマを作成する。
- * @cloudflare/vitest-pool-workers 環境ではファイルシステムが制限されるため、
- * drizzle migrator の代わりに D1.prepare() で各DDLを適用する。
- *
- * ステートメントを 1 つずつ await すると workerd ↔ Miniflare 間の往復が
- * その本数だけ発生し、高負荷時には beforeEach の hookTimeout（既定 10 秒）を
- * 超えて落ちることがあった（issue #812）。batch にまとめて 1 往復で適用する。
- */
 export async function setupTestDb(d1: D1Database) {
   await d1.batch(
     [...DDL_STATEMENTS, ...RESET_STATEMENTS].map((sql) => d1.prepare(sql)),

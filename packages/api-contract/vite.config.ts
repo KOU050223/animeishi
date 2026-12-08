@@ -1,10 +1,5 @@
 import { defineConfig } from "vite-plus";
 
-// API の OpenAPI 仕様（openapi.json）をコミット済みファイルと照合する
-// パッケージ（issue #725）。
-// check は CI で実行され、API 側のルート・スキーマ変更に追従していない
-// 生成物のずれを検出する。ずれたときは `vp run @animeishi/api-contract#generate`
-// で書き直す。
 export default defineConfig({
   run: {
     tasks: {
@@ -22,11 +17,8 @@ export default defineConfig({
             "!generated",
             "!generated/**",
             { pattern: "pnpm-lock.yaml", base: "workspace" },
-            // scripts が import する apps/api のソースも tsc が読む
             { pattern: "apps/api/src/**", base: "workspace" },
             { pattern: "apps/api/package.json", base: "workspace" },
-            // workspace の内部パッケージは exports/types が ./src/index.ts で、
-            // tsc が依存先のソースを直接読む
             { pattern: "packages/danime-core/src/**", base: "workspace" },
             { pattern: "packages/danime-core/package.json", base: "workspace" },
             { pattern: "packages/observability/src/**", base: "workspace" },
@@ -38,8 +30,6 @@ export default defineConfig({
           output: [],
         },
       },
-      // Hono RPC の型推論結果を d.ts に事前コンパイルする（issue #725）。
-      // mobile は生成物だけを読み、API ソースを型チェックの入力にしない。
       // tsc はネイティブバイナリで自動追跡に載らないため入力を明示する。
       typegen: {
         command: "tsx scripts/typegen.mts",
@@ -74,10 +64,8 @@ export default defineConfig({
             "!generated",
             "!generated/**",
             { pattern: "pnpm-lock.yaml", base: "workspace" },
-            // 仕様の生成元は API のルート定義
             { pattern: "apps/api/src/**", base: "workspace" },
             { pattern: "apps/api/package.json", base: "workspace" },
-            // API ソースが import する内部パッケージも生成結果に影響しうる
             { pattern: "packages/danime-core/src/**", base: "workspace" },
             { pattern: "packages/danime-core/package.json", base: "workspace" },
             { pattern: "packages/observability/src/**", base: "workspace" },
@@ -89,7 +77,6 @@ export default defineConfig({
           output: [],
         },
       },
-      // 追跡対象の openapi.json を書き換える副作用があるためキャッシュしない。
       generate: {
         command: "tsx scripts/generate.mts",
         cache: false,

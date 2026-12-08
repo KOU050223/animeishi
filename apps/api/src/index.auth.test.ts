@@ -6,7 +6,6 @@ import { applyApiErrorHandling } from "./test-utils/apiApp";
 import { requireAuth } from "@/middleware/auth";
 import { users } from "@/db/schema";
 
-// requireAuth の本体（Clerk 検証と D1 照会）の実行回数を数える（issue #710, #711）。
 const counts = vi.hoisted(() => ({
   clerkMiddleware: 0,
   getMyAuthState: 0,
@@ -55,7 +54,6 @@ vi.mock("@sentry/cloudflare", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@sentry/cloudflare")>();
   return {
     ...actual,
-    // withSentry は素通しにして default export の fetch を直接呼べるようにする。
     withSentry: vi.fn((_options: unknown, handler: unknown) => handler),
     captureException: vi.fn(),
   };
@@ -108,9 +106,6 @@ describe("重ねてマウントしたサブアプリの requireAuth（issue #710
 });
 
 describe("requireAuth の D1 往復回数（issue #711）", () => {
-  // D1Database を包んで、D1 への往復回数を数える。
-  // prepare はローカルでステートメントを組み立てるだけなので往復に数えない。
-  // db.batch は複数ステートメントを 1 回の呼び出しで送るため 1 往復として 1 と数える。
   function createCountingD1(d1: D1Database) {
     let roundtrips = 0;
     // drizzle は batch に session.prepare() で作った（= ここで wrap した）
@@ -169,8 +164,6 @@ describe("requireAuth の D1 往復回数（issue #711）", () => {
     };
   };
 
-  // ハンドラが D1 を触らないエンドポイントを使い、往復回数 = requireAuth が
-  // 発行したクエリ数になるようにする。
   function buildApp() {
     const app = applyApiErrorHandling(new Hono<TestEnv>());
     app.use("/protected/*", requireAuth);

@@ -38,7 +38,6 @@ describe("resolveAllowedOrigin", () => {
   it("一致しないオリジンは null を返す", () => {
     const allowlist = [prod, custom];
     expect(resolveAllowedOrigin("https://evil.example", allowlist)).toBeNull();
-    // ポート違いの localhost は別オリジン
     expect(resolveAllowedOrigin("http://localhost:3000", [local])).toBeNull();
   });
 
@@ -49,7 +48,6 @@ describe("resolveAllowedOrigin", () => {
 
   it("ワイルドカードのサフィックスに一致しないオリジンは弾く", () => {
     const allowlist = ["*-animeishi-web-production.uozumi05.workers.dev"];
-    // 別アカウントのサブドメインを装ったオリジン
     expect(
       resolveAllowedOrigin(
         "https://abc-animeishi-web-production.evil.workers.dev",

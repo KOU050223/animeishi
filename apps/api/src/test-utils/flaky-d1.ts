@@ -1,8 +1,3 @@
-/**
- * db.select / db.update が呼ばれた回数だけ err を投げるラッパ。
- * Miniflare の D1 は internal error を自発的に起こせないため、
- * drizzle クライアントの呼び出し口を Proxy で差し替えて再現する。
- */
 export function flakyD1Db<T extends object>(
   base: T,
   err: Error,

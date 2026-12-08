@@ -15,8 +15,6 @@ vi.mock("@sentry/cloudflare", async (importOriginal) => {
   return { ...actual, captureException: vi.fn() };
 });
 
-// index.ts と同じ構成の最小アプリ。requestId → route → handleError の
-// 流れを検証するため、本物の index.ts ではなくここで組み立てる。
 const app = new Hono();
 app.use("*", requestId());
 app.onError(handleError);
@@ -31,7 +29,6 @@ app
     throw new AnnictApiError("network error", 0);
   })
   .get("/annict-200", () => {
-    // HTTP 200 の GraphQL エラー等、異常応答は上流ステータスが 200 で入る
     throw new AnnictApiError("graphql errors", 200);
   })
   .get("/annict-429", () => {

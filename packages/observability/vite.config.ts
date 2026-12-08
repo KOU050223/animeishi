@@ -1,6 +1,5 @@
 import { defineConfig } from "vite-plus";
 
-// vp run 用のタスク定義（issue #246）と vitest の設定（issue #281）。
 export default defineConfig({
   test: {
     globals: true,

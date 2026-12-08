@@ -1,10 +1,3 @@
-// Annict 連携ファネルの計測イベント名と属性キー（issue #64）。
-// 「連携誘導の表示 → CTA タップ → OAuth 完了」のコンバージョンと
-// 未連携ユーザーの離脱ポイントを PostHog で集計する（issue #758 で Sentry Logs から移行）。
-// イベントは 1 本の名前で送り、step 属性で段階を識別する。
-
-// イベント名。PostHog で `annict_connect_funnel` に絞って
-// step 別・surface 別に集計する想定。
 export const ANNICT_FUNNEL_EVENT = "annict_connect_funnel";
 
 // ファネルの段階。
@@ -19,8 +12,6 @@ export type AnnictFunnelStep = (typeof ANNICT_FUNNEL_STEPS)[number];
 export const ANNICT_FUNNEL_RESULTS = ["success", "cancelled", "error"] as const;
 export type AnnictFunnelResult = (typeof ANNICT_FUNNEL_RESULTS)[number];
 
-// 誘導を表示した場所。どの画面の誘導が連携に効くか・どこで離脱するかを
-// 比較するための属性。UI 側が自分の surface を指定する。
 export const ANNICT_FUNNEL_SURFACES = [
   "watch_history",
   "anime_list",
@@ -41,9 +32,6 @@ export const ANNICT_FUNNEL_SURFACES = [
 ] as const;
 export type AnnictFunnelSurface = (typeof ANNICT_FUNNEL_SURFACES)[number];
 
-// 永続化経路（Web の sessionStorage 等）から来た任意文字列を
-// AnnictFunnelSurface に正規化する。未知値・未設定は undefined に倒し、
-// 属性自体を省略する（ダッシュボードに不規則な surface を混ぜない）。
 export function normalizeAnnictFunnelSurface(
   raw: string | null | undefined,
 ): AnnictFunnelSurface | undefined {
@@ -52,8 +40,6 @@ export function normalizeAnnictFunnelSurface(
     : undefined;
 }
 
-// ログ属性のキー。annict.* プレフィックスで他の属性と衝突しないようにする。
-// user_key は Clerk userId のソルト付きハッシュ（PII は送らない）。
 export const ANNICT_FUNNEL_ATTRS = {
   step: "annict.step",
   surface: "annict.surface",

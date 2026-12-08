@@ -2,7 +2,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as Sentry from "@sentry/cloudflare";
 import { resetLocalSuppression } from "@/lib/discordAlert";
 
-// cron ハンドラが呼ぶ 3 ジョブだけ差し替える。D1・外部 API には出ない。
 const jobs = vi.hoisted(() => ({
   resolveMissingMalIds: vi.fn<(db: unknown) => Promise<number>>(),
   resolvePendingImageFallbacks:
@@ -14,7 +13,6 @@ vi.mock("@sentry/cloudflare", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@sentry/cloudflare")>();
   return {
     ...actual,
-    // withSentry は素通しにして default export の scheduled を直接呼べるようにする。
     withSentry: vi.fn((_options: unknown, handler: unknown) => handler),
     captureException: vi.fn(),
   };
@@ -59,8 +57,6 @@ function fakeKv() {
 
 type ScheduledEnv = Parameters<NonNullable<typeof handler.scheduled>>[1];
 
-// scheduled は waitUntil に非同期処理を積むだけなので、積まれた promise が
-// すべて終わるのを待ってから検証する。
 function runScheduled(env: object): Promise<unknown[]> {
   const pending: Promise<unknown>[] = [];
   const ctx = {
@@ -68,8 +64,6 @@ function runScheduled(env: object): Promise<unknown[]> {
       pending.push(p);
     }),
     passThroughOnException: () => {},
-    // テストは waitUntil の呼び出しだけを見たいので、ExecutionContext の
-    // 必須メンバを満たさない最小スタブを使う。構造的に満たせないため as unknown as が必要。
   } as unknown as ExecutionContext;
   handler.scheduled(
     { cron: "*/10 * * * *", scheduledTime: Date.now(), noRetry: vi.fn() },
@@ -171,7 +165,6 @@ describe("scheduled cron の失敗通知（issue #233）", () => {
 
     expect(captureException).toHaveBeenCalledTimes(1);
     expect(captureException.mock.calls[0]![0]).toBeInstanceOf(Error);
-    // 失敗しても image_fallback は止まらない。
     expect(jobs.resolvePendingImageFallbacks).toHaveBeenCalledTimes(1);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
@@ -204,10 +197,10 @@ describe("scheduled cron の失敗通知（issue #233）", () => {
     const env = cronEnv(kv);
     jobs.resolveMissingMalIds.mockRejectedValueOnce(new Error("kitsu down"));
 
-    await runScheduled(env); // 失敗 1 回目
-    await runScheduled(env); // 成功 → カウント消去
+    await runScheduled(env);
+    await runScheduled(env);
     jobs.resolveMissingMalIds.mockRejectedValueOnce(new Error("kitsu down"));
-    await runScheduled(env); // 失敗だが再び 1 回目扱い
+    await runScheduled(env);
 
     expect(captureException).toHaveBeenCalledTimes(2);
     expect(fetchSpy).not.toHaveBeenCalled();

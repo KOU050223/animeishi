@@ -8,16 +8,6 @@ import { defineConfig } from "vite-plus";
 // 同じ切り捨てに揃えて数値で渡す。
 const maxWorkers = Math.max(1, Math.floor(availableParallelism() / 2));
 
-// このプールは vitest のワーカー（isolate: true の既定ではテストファイルごと）に
-// workerd（miniflare）を 1 つずつ起動し、その起動コストがテスト時間の大半を占める
-// （issue #299）。そこでテストを複数プロジェクトに分け、vi.mock でモジュールを
-// 差し替えないファイルは `isolate: false` の shared プロジェクトに寄せて
-// workerd を共有し、起動回数を減らしている。
-//
-// テストファイルの置き場所ルール:
-// - 新しいファイルは既定で isolated（`src/**/*.test.ts` の catch-all）に入る。
-//   shared の include に追加するのは、共有状態でも正しく動くと確認できた
-//   ファイルだけにする。
 // - vi.mock を使うファイルは shared に置けない。shared（isolate: false）では
 //   モジュールグラフがファイル間で共有されるため、vi.mock のファクトリが
 //   ファイルごとに作るモック実体と、先に評価されたモジュールにバインド済みの
@@ -33,8 +23,6 @@ const SHARED_INCLUDE = [
   "src/lib/**/*.test.ts",
 ];
 
-// Workers バインディング（D1, KV等）に依存しないテストは node プロジェクトで
-// Node.js プールとして実行する。
 const NODE_POOL_TESTS = [
   "src/cors.test.ts",
   "src/lib/annict/client.test.ts",
@@ -66,18 +54,6 @@ export default defineConfig({
   ],
   test: {
     globals: true,
-    // vitest の既定はコア数 - 1 のワーカーを立て、Workers プールでは各ワーカーが
-    // workerd（miniflare）を起動する。並列 worktree 運用では各 worktree の
-    // vitest がそれぞれ同数立ててホストの CPU・メモリを圧迫し、D1 呼び出しの
-    // 遅延でテストが落ちることがあったため、ローカルではコア数の半分に絞る
-    // （issue #812、apps/mobile/jest.config.cjs の maxWorkers と同じ考え方）。
-    // CI は占有ランナーで worktree 競合が起きないため既定のままにし、
-    // ワーカーを減らして transform が遅くなるのを避ける。
-    // VP_RUN_CONCURRENCY_LIMIT は vp run のタスク並列数を絞るだけで
-    // プールのワーカー数には効かない。ルートの test に置くと extends: false
-    // 以外のインラインプロジェクト（isolated / shared）に引き継がれる。
-    // CI では未指定にしたいが exactOptionalPropertyTypes のため
-    // undefined を明示代入できず、条件付きスプレッドでプロパティごと外す。
     ...(process.env.CI ? {} : { maxWorkers }),
     exclude: [...NODE_POOL_TESTS, "node_modules/**"],
     projects: [
@@ -93,8 +69,6 @@ export default defineConfig({
           // モジュールフォールバックで解決できずファイルが丸ごと失敗する。
           server: { deps: { inline: true } },
           include: ["src/**/*.test.ts"],
-          // shared / node プロジェクトに振り分けたファイルを除く。
-          // 新しいテストファイルは既定でこちらに入る（安全側の既定）
           exclude: [...SHARED_INCLUDE, ...NODE_POOL_TESTS],
         },
       },
@@ -127,9 +101,6 @@ export default defineConfig({
           testTimeout: 30_000,
           globals: true,
           // extends: false なのでルートの test.maxWorkers は引き継がれない。
-          // Workers プールと同じ理由（issue #812）で同じ上限をこちらにも設定する。
-          // CI では未指定にしたいが exactOptionalPropertyTypes のため
-          // undefined を明示代入できず、条件付きスプレッドでプロパティごと外す。
           ...(process.env.CI ? {} : { maxWorkers }),
           environment: "node",
           include: NODE_POOL_TESTS,
@@ -152,8 +123,6 @@ export default defineConfig({
             "!node_modules",
             "!node_modules/**",
             { pattern: "pnpm-lock.yaml", base: "workspace" },
-            // workspace の内部パッケージは exports/types が ./src/index.ts で、
-            // tsc が依存先のソースを直接読む
             { pattern: "packages/danime-core/src/**", base: "workspace" },
             { pattern: "packages/danime-core/package.json", base: "workspace" },
             { pattern: "packages/observability/src/**", base: "workspace" },

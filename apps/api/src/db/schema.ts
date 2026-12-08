@@ -1,7 +1,3 @@
-// テーブル定義は features/<domain>/schema.db.ts に分かれている。
-// このファイルはそれらを再エクスポートするだけで、createDb の
-// drizzle(d1, { schema }) と drizzle.config.ts の schema 指定が
-// そのまま動くようにする（issue #732）。
 export * from "@/features/users/schema.db";
 export * from "@/features/social-links/schema.db";
 export * from "@/features/works/schema.db";
