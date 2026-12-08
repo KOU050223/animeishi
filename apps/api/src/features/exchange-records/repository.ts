@@ -5,7 +5,6 @@ import type { ExchangeRecord, ExchangeRecordSource } from "@/db/schema";
 import { jstDayRange } from "@/lib/jst";
 import { copyPublicCardSnapshot } from "./cardSnapshot";
 
-/** 記録が存在しない、または呼び出し側の記録ではないときに投げる。ルート層で 404 に変換する。 */
 export class ExchangeRecordNotFoundError extends Error {
   constructor(recordId: number) {
     super(`交換記録が見つかりません: ${recordId}`);
@@ -13,7 +12,6 @@ export class ExchangeRecordNotFoundError extends Error {
   }
 }
 
-/** 手動で「会った」を足そうとした相手がフレンドではないときに投げる。ルート層で 404 に変換する。 */
 export class NotFriendError extends Error {
   constructor(friendId: string) {
     super(`フレンドではありません: ${friendId}`);
@@ -21,11 +19,6 @@ export class NotFriendError extends Error {
   }
 }
 
-/**
- * 当事者間の交換記録を両方向とも消す DELETE ステートメント。
- * フレンド解除・ブロック時に friends/friend_notes と同じ batch で使う
- * （issue #661「解除で消す」方針は私用メモ issue #659 と同じ）。
- */
 export function deleteExchangeRecordsBetween(
   db: DrizzleDb,
   userA: string,
@@ -47,11 +40,6 @@ export function deleteExchangeRecordsBetween(
     );
 }
 
-/**
- * フレンド解除・ブロックで消える交換記録に紐付く名刺コピー（R2 キー）
- * を一覧する。deleteExchangeRecordsBetween の呼び出し側が D1 削除の
- * 前に取り、削除後に R2 のオブジェクトも消すために使う（issue #662）。
- */
 export async function listCardSnapshotKeysBetween(
   db: DrizzleDb,
   userA: string,
@@ -75,12 +63,6 @@ export async function listCardSnapshotKeysBetween(
   return rows.map((r) => r.key).filter((k): k is string => k !== null);
 }
 
-/**
- * アカウント削除で消える交換記録（自分の記録＋相手側が自分について
- * 持っている記録の両方）に紐付く名刺コピーの R2 キーを一覧する。
- * 相手側の記録のコピーは相手のプレフィックス配下にあるため、
- * 退会時の自分のプレフィックス掃除だけでは消えず個別削除が要る。
- */
 export async function listCardSnapshotKeysForUserDeletion(
   db: DrizzleDb,
   userId: string,
@@ -97,12 +79,6 @@ export async function listCardSnapshotKeysForUserDeletion(
   return rows.map((r) => r.key).filter((k): k is string => k !== null);
 }
 
-/**
- * 「同日・同じ場所／イベント」の既存記録を探す（issue #662 の
- * まとめ判定）。場所もイベントも付いていない記録同士も同日なら
- * 同一とみなす（null 同士は等しいため IS NULL / = を値で振り分ける）。
- * 同日の比較は日本時間の暦日で行う。
- */
 async function findSameMeetingRecord(
   db: DrizzleDb,
   opts: {
@@ -130,15 +106,6 @@ async function findSameMeetingRecord(
   });
 }
 
-/**
- * 「同日・同じ場所／イベント」の記録が無ければ 1 ステートメントで挿入する。
- * 重複確認と挿入を NOT EXISTS まで含めた 1 ステートメントにすることで、
- * 確認と挿入の間に別リクエストが割り込む二重登録（同時交換の負け側が
- * 先に「再会」記録を積む競合など）を防ぐ。D1 には複数文をまたぐ
- * トランザクションがないため、単文のアトミック性で担保する。
- * 「同じイベント」の判定ルールは findSameMeetingRecord と同じ。
- * place_name / event_name の IS 比較は null 同士を等しいとみなす。
- */
 async function ensureMeetingRecord(
   db: DrizzleDb,
   opts: {
@@ -152,8 +119,6 @@ async function ensureMeetingRecord(
 ): Promise<{ record: ExchangeRecord; created: boolean }> {
   const { start, end } = jstDayRange(opts.metAt);
   const now = new Date();
-  // timestamp 列は unix 秒で保存される（mode: "timestamp"）ため、
-  // 生 SQL のパラメータは drizzle の写し方に合わせて秒にする。
   const sec = (d: Date) => Math.floor(d.getTime() / 1000);
   const inserted = await db.run(sql`
     INSERT INTO ${exchangeRecords} (
@@ -178,15 +143,6 @@ async function ensureMeetingRecord(
   return { record, created: inserted.meta.changes > 0 };
 }
 
-/**
- * 交換記録を 1 件作成する。「同日・同じ場所／イベント」の記録が既に
- * あれば新しい行を作らず既存行を返す（issue #662 のまとめ方針）。
- * 新規作成時は相手の現行公開スナップショットを owner 専用の非公開
- * コピーとして R2 に複製し、card_snapshot_key に紐付ける
- * （avatars 未指定のテスト等ではコピーを省略する）。
- * まとめられた既存記録のコピーは「最初に会った時点」のものを保ち、
- * 再交換で差し替えない。
- */
 async function createDedupedRecord(
   db: DrizzleDb,
   avatars: R2Bucket | null,
@@ -218,15 +174,6 @@ async function createDedupedRecord(
   return { record, created };
 }
 
-/**
- * フレンド成立（初回交換）時の記録を両方向に積む。metAt は成立日時
- * （friends.created_at と同じ値を渡す）。場所・イベントは後から本人が
- * 任意で足し、交換当時の名刺は相手の現行公開スナップショットを
- * それぞれの owner 専用にコピーして紐付ける（issue #662）。
- * 同時交換の負け側が先に「再会」記録を積んでいることがあるため、
- * 無条件の INSERT ではなく同日まとめ判定つきで積む（重複を作らない）。
- * 戻り値は各 owner 側の記録（forA は userA の記録）。
- */
 export async function createInitialExchangeRecords(opts: {
   db: DrizzleDb;
   avatars: R2Bucket | null;
@@ -254,13 +201,6 @@ export async function createInitialExchangeRecords(opts: {
   return { forA: forA.record, forB: forB.record };
 }
 
-/**
- * 既にフレンドの相手との QR 再交換を「再会」として両方向に記録する
- * （issue #662）。場所・イベントが付いていない同日の記録があれば
- * その側は新たに積まない（同日の再交換は 1 回にまとめる）。
- * 相手側・自分側で履歴がずれても各 owner の記録で独立に判定する。
- * 戻り値は各 owner 側の記録（forA は userA の記録）。
- */
 export async function createReunionRecords(opts: {
   db: DrizzleDb;
   avatars: R2Bucket | null;
@@ -287,7 +227,6 @@ export async function createReunionRecords(opts: {
   return { forA: forA.record, forB: forB.record };
 }
 
-/** 相手との記録の件数（「◯回目」の表示に使う。本人の記録だけ数える）。 */
 export async function countMeetingRecords(
   db: DrizzleDb,
   ownerId: string,
@@ -305,26 +244,12 @@ export async function countMeetingRecords(
   return rows.length;
 }
 
-/**
- * exchangeRecordsRepository: 認証済みユーザーIDを束縛した
- * exchange_records ドメインのリポジトリ層。
- * 交換記録は本人の名刺帳にだけ残る私的な履歴で、相手・第三者には
- * 一切返さない（friends の私用メモ issue #659 と同じ方針）。
- */
 export function exchangeRecordsRepository(
   db: DrizzleDb,
   currentUserId: string,
   avatars?: R2Bucket,
 ) {
   return {
-    /**
-     * 名刺帳から手動で「会った」を足す（issue #662）。自分だけの記録で、
-     * 相手への通知・相手側の履歴への記録は行わない。フレンドでなければ
-     * NotFriendError を投げる（名刺帳の要素なので存在も漏らさない）。
-     * 「同日・同じ場所／イベント」なら既存の記録にまとめ、created=false
-     * で既存行を返す。当時の名刺は登録時点で相手が出している最新の
-     * 公開スナップショットをコピーする（スナップショット未作成なら null）。
-     */
     async create(
       friendId: string,
       input: {
@@ -347,12 +272,6 @@ export function exchangeRecordsRepository(
         eventName: input.eventName,
       });
     },
-    /**
-     * 自分の交換記録を全件返す（会った日時の降順）。
-     * 名刺帳のイベント絞り込みと相手詳細の記録表示の両方がここから
-     * 取り、相手ごとの絞り込みは呼び出し側が行う。他人の記録は
-     * 絞り込みの時点で返らない。
-     */
     async listMine(): Promise<ExchangeRecord[]> {
       return db
         .select()
@@ -361,11 +280,6 @@ export function exchangeRecordsRepository(
         .orderBy(desc(exchangeRecords.metAt), desc(exchangeRecords.id));
     },
 
-    /**
-     * 自分の交換記録の場所・イベントを上書きする。
-     * 他人の記録・存在しない記録は ExchangeRecordNotFoundError
-     * （存在も漏らさない）。
-     */
     async update(
       recordId: number,
       input: {
@@ -395,13 +309,6 @@ export function exchangeRecordsRepository(
       return updated;
     },
 
-    /**
-     * 削除対象の自分の記録に紐付く名刺コピーの R2 キーを取る。
-     * 削除は R2 → D1 の順で行う（先に D1 行を消すと、R2 削除が失敗
-     * したときに再試行で消すべきキーをもう取得できない。issue #662
-     * レビュー）。他人の記録・存在しない記録は
-     * ExchangeRecordNotFoundError（存在も漏らさない）。
-     */
     async snapshotKeyForDelete(recordId: number): Promise<string | null> {
       const row = await db.query.exchangeRecords.findFirst({
         where: (t, { and: and_, eq: eq_ }) =>
@@ -412,10 +319,6 @@ export function exchangeRecordsRepository(
       return row.cardSnapshotKey;
     },
 
-    /**
-     * 自分の交換記録を削除する（issue #661「自分の記録の編集・削除は
-     * 常時可」）。他人の記録・存在しない記録は ExchangeRecordNotFoundError。
-     */
     async remove(recordId: number): Promise<void> {
       const deleted = await db
         .delete(exchangeRecords)

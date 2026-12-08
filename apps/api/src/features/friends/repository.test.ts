@@ -15,7 +15,6 @@ describe("friendsRepository", () => {
   beforeEach(async () => {
     db = await setupTestDb(env.DB);
 
-    // テストユーザーを作成
     const now = new Date();
     await db.insert(users).values([
       {
@@ -34,7 +33,6 @@ describe("friendsRepository", () => {
       },
     ]);
 
-    // テスト用 annict_works を作成
     await db.insert(annictWorks).values([
       {
         annictWorkId: WORK_ID_1,

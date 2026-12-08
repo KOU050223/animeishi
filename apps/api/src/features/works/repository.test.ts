@@ -16,7 +16,6 @@ describe("worksRepository", () => {
   beforeEach(async () => {
     db = await setupTestDb(env.DB);
 
-    // テストユーザーを作成
     const now = new Date();
     await db.insert(users).values([
       {
@@ -35,7 +34,6 @@ describe("worksRepository", () => {
       },
     ]);
 
-    // テスト用 annict_works を作成
     await db.insert(annictWorks).values([
       {
         annictWorkId: WORK_ID_1,
@@ -162,7 +160,6 @@ describe("worksRepository", () => {
       const blocked = await repo.getAnnictWorkById(WORK_ID_1);
       expect(blocked?.imageSource).toBe("blocked");
       expect(blocked?.resolvedImageUrl).toBeNull();
-      // 'blocked' でない行は従来どおり書き込まれる。
       expect((await repo.getAnnictWorkById(WORK_ID_2))?.imageSource).toBe(
         "mal",
       );

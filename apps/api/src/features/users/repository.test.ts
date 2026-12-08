@@ -16,7 +16,6 @@ describe("usersRepository", () => {
   beforeEach(async () => {
     db = await setupTestDb(env.DB);
 
-    // テストユーザーを作成
     const now = new Date();
     await db.insert(users).values([
       {
@@ -35,7 +34,6 @@ describe("usersRepository", () => {
       },
     ]);
 
-    // テスト用 annict_works を作成
     await db.insert(annictWorks).values([
       {
         annictWorkId: WORK_ID_1,
@@ -75,8 +73,6 @@ describe("usersRepository", () => {
     });
 
     it("raw SQL 経路でも createdAt/updatedAt が正しい単位（秒）で保存される", async () => {
-      // mode: "timestamp" は秒保存。raw SQL でミリ秒を書く回帰
-      // （読み取り時に1000倍されて壊れる）を検知する。
       const before = Date.now();
       const repo = usersRepository(db, USER_ID);
       const updated = await repo.upsertMyProfile({
@@ -98,7 +94,6 @@ describe("usersRepository", () => {
         profileImageUrl: "https://example.com/icon.webp",
       });
 
-      // username のみ指定 → 他の項目は既存値のまま残ること
       const updated = await repo.upsertMyProfile({ username: "名前だけ更新" });
       expect(updated.username).toBe("名前だけ更新");
       expect(updated.bio).toBe("自己紹介");
@@ -117,7 +112,6 @@ describe("usersRepository", () => {
         isPublic: true,
       });
 
-      // 各リポジトリは自分のプロフィールのみ返す
       const profile1 = await repo.getMyProfile();
       const profile2 = await anotherRepo.getMyProfile();
 
@@ -141,7 +135,6 @@ describe("usersRepository", () => {
       expect(
         await db.select().from(users).where(eq(users.id, USER_ID)),
       ).toHaveLength(0);
-      // 他ユーザーには tombstone が付かない
       expect(
         await db
           .select()
@@ -156,8 +149,6 @@ describe("usersRepository", () => {
         .values({ userId: DELETED_ID, deletedAt: new Date() });
 
       const repo = usersRepository(db, DELETED_ID);
-      // INSERT が抑止された場合は削除済みとして DeletedUserError が投げられる
-      // （handleError で 401 に変換される）。
       await expect(
         repo.upsertMyProfile({ username: "復活しない", isPublic: true }),
       ).rejects.toThrow(DeletedUserError);
@@ -224,7 +215,6 @@ describe("usersRepository", () => {
       const repo = usersRepository(db, DELETED_ID);
       const state = await repo.getMyAuthState();
       expect(state.userExists).toBe(false);
-      // mode: "timestamp" は秒精度で保存されるため、秒単位で一致を見る
       expect(state.deletedAt?.getTime()).toBe(
         Math.floor(deletedAt.getTime() / 1000) * 1000,
       );

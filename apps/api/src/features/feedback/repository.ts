@@ -17,8 +17,6 @@ export class FeedbackRateLimitError extends Error {
 
 export function feedbackRepository(db: DrizzleDb, currentUserId: string) {
   return {
-    // 件数確認と挿入を 1 文にまとめ、同時送信で上限をすり抜けないようにする
-    // （通報の createReport と同じ理由。features/users/repository.ts を参照）。
     async create(input: FeedbackCreateInput): Promise<void> {
       const nowMs = Date.now();
       const nowSec = Math.floor(nowMs / 1000);
