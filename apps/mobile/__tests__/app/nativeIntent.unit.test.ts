@@ -18,10 +18,11 @@ function collectRoutes(dir = appDir, prefix = "/"): string[] {
       continue;
     }
     const match = entry.name.match(
-      /^(.*?)(?:\.(?:web|native|ios|android))?\.(?:ts|tsx|js|jsx)$/,
+      /^(.*?)(?:\.(web|native|ios|android))?\.(?:ts|tsx|js|jsx)$/,
     );
     if (!match) continue;
-    const name = match[1]!;
+    const [, name, platform] = match;
+    if (platform === "web" || platform === "android") continue;
     if (name === "_layout") continue;
     routes.push(
       name === "index" ? prefix.replace(/\/$/, "") || "/" : `${prefix}${name}`,
