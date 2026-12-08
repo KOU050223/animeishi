@@ -6,8 +6,6 @@ import { getAppInfo } from "@/lib/appInfo";
 
 export const QUERY_CACHE_STORAGE_KEY = "animeishi-query-cache";
 
-// OTA や Web のデプロイはアプリのバージョンを変えずにレスポンスの形を
-// 変えうるため、その場合はこの値を上げて古いキャッシュを捨てる。
 const QUERY_CACHE_SCHEMA_VERSION = 1;
 
 export const queryCacheBuster = `${getAppInfo().appVersion}:${QUERY_CACHE_SCHEMA_VERSION}`;
@@ -47,13 +45,7 @@ export const asyncStoragePersister = createAsyncStoragePersister({
     isEmptyClient(client) ? EMPTY_CLIENT : JSON.stringify(client),
 });
 
-/**
- * サインイン中ユーザーのクエリキャッシュを、メモリと端末（AsyncStorage）の
- * 両方から消す。サインアウト時に必ず通す（features/auth/useSignOut.ts）。
- */
 export async function clearQueryCache(): Promise<void> {
   queryClient.clear();
-  // 消せなくても clear() 後の空キャッシュの保存でキーは消えるため、
-  // サインアウトを失敗扱いにしない。
   await Promise.resolve(asyncStoragePersister.removeClient()).catch(() => {});
 }

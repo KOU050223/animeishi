@@ -7,12 +7,9 @@ import { useThemeColors } from "@/lib/theme";
 type ButtonVariant = "primary" | "secondary" | "destructive";
 
 export type ButtonProps = Omit<PressableProps, "children" | "style"> & {
-  /** ボタンに表示するラベル。文言は基盤側に既定値を持たせず呼び出し側が渡す。 */
   label: string;
   variant?: ButtonVariant;
-  /** ラベルの左に置くアイコン。 */
   icon?: ComponentProps<typeof Ionicons>["name"];
-  /** true の間はラベルの代わりにインジケータを出し、タップも無効化する。 */
   loading?: boolean;
 };
 
@@ -36,18 +33,11 @@ const VARIANT_CLASSES: Record<
   },
 };
 
-// 無効状態は透過ではなくグレー面＋薄い文字に差し替える。
-// variant の塗り色を薄めるだけでは有効なボタンと見分けが付かないため。
 const DISABLED_CLASSES = {
   button: "bg-slate-200 dark:bg-slate-700",
   label: "text-secondary",
 } as const;
 
-/**
- * 共通ボタン。variant で primary（主 CTA）/ secondary（枠線）/
- * destructive（削除などの危険操作、赤系の控えめ面）を切り替える。
- * 押下中・ローディング中は透過で、無効状態はグレー面でフィードバックする。
- */
 export function Button({
   label,
   variant = "primary",
@@ -57,7 +47,6 @@ export function Button({
   ...props
 }: ButtonProps) {
   const colors = useThemeColors();
-  // ローディング中は variant の面のままスピナーを出すため、グレー化はしない。
   const showDisabled = !!disabled && !loading;
   const classes = showDisabled ? DISABLED_CLASSES : VARIANT_CLASSES[variant];
   const spinnerColor =

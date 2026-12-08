@@ -41,20 +41,12 @@ export type FriendRequestSendResponse = Extract<
   { status: string }
 >;
 
-// フレンド系ドメイン（/me/friends*・/me/friend-requests*）の
-// クエリファクトリ（issue #726）。キー値は移行前と同一。
-// all / key は無効化・楽観更新用、query は useQuery に spread して使う。
 export const friendQueries = {
   all: ["friends"] as const,
   key: (userId: string) => [...friendQueries.all, userId] as const,
   requests: {
     all: ["friend-requests"] as const,
     key: (userId: string) => [...friendQueries.requests.all, userId] as const,
-    /**
-     * フレンド申請の一覧（GET /me/friend-requests。届いた received /
-     * 送った sent）。ポーリング間隔などの呼び出し側オプションは
-     * 呼び出し側で足す。
-     */
     query: (args: { userId: string | null }) =>
       queryOptions({
         queryKey: args.userId
@@ -73,8 +65,6 @@ export const friendQueries = {
         },
       }),
   },
-  // 対面 QR 交換用の短期トークン。キー値は移行前と同一
-  // （["qr-exchange-token", userId]、userId 未確定でも同じ形にする）。
   qrToken: {
     key: (userId: string | null | undefined) =>
       ["qr-exchange-token", userId] as const,
@@ -91,8 +81,6 @@ export const friendQueries = {
             },
           );
           const data = (await res.json()) as QrTokenResponse;
-          // ot はオフライン時の QR フォールバック用。オンラインのうちに端末へ
-          // 保存しておく（issue #680）。
           if (args.userId) {
             await saveOfflineExchangeToken({
               userId: args.userId,
@@ -104,8 +92,6 @@ export const friendQueries = {
         },
       }),
   },
-  // 名刺帳の私用メモ（issue #659）。本人にだけ見えるメモを
-  // フレンドごとに 1 件持つ。API は /me/friends/{friendId}/note。
   note: {
     all: ["friend-note"] as const,
     key: (userId: string, friendId: string) =>
@@ -129,7 +115,6 @@ export const friendQueries = {
         },
       }),
   },
-  // 名刺帳の相手の近況（issue #660）。API は /me/friends/{friendId}/updates。
   updates: {
     all: ["friend-updates"] as const,
     key: (userId: string, friendId: string) =>
@@ -153,7 +138,6 @@ export const friendQueries = {
         },
       }),
   },
-  /** 本人のフレンド一覧（GET /me/friends）。 */
   list: {
     query: (args: { userId: string | null }) =>
       queryOptions({

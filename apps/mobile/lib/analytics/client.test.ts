@@ -1,5 +1,3 @@
-// PostHog クライアント（issue #758）。jest.setup.js の全体モックを外して
-// 実装を検証する。SDK はローダーごとフェイクに差し替える。
 import {
   captureAnalyticsEvent,
   flushAnalytics,
@@ -16,7 +14,6 @@ type FlagListener = () => void;
 
 class FakePostHog {
   static instances: FakePostHog[] = [];
-  // 端末に保存済みの識別子。実 SDK と同じく ready() までは ID が空になる。
   static storedDistinctId: string | undefined;
   restored = false;
   distinctId = "";

@@ -20,10 +20,7 @@ export default function TabsLayout() {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const colors = useThemeColors();
-  // 下端（ホームインジケータ等）との干渉を避けるため、safe area 分を上乗せしてタブバーを縦に広げる。
   const bottomInset = insets.bottom;
-  // 届いたフレンド申請をタブバッジで知らせる（issue #417。
-  // プッシュ通知 #410 までの代用）。
   const friendRequestCount = useReceivedFriendRequestCount();
 
   return (
@@ -33,8 +30,6 @@ export default function TabsLayout() {
         // Web では初回タブ切替まで画面モジュールを待つと、遷移後に前画面の
         // 残像や空白が見えるため、タブ画面を先にマウントする。
         lazy: false,
-        // 選択中のタブはアイコン・ラベルともに暗背景でも読める強調色にする
-        // （dark で primary の塗り色のままだと slate-900 背景上のコントラストが足りない）。
         tabBarActiveTintColor: colors.primaryText,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
@@ -63,7 +58,6 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="library"
         options={{
-          // アニメ一覧・視聴履歴・推しを束ねるタブ（issue #170）。
           title: t("ライブラリ"),
           tabBarAccessibilityLabel: t("ライブラリタブ"),
           tabBarIcon: tabIcon("library-outline"),
@@ -72,7 +66,6 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="hiroba"
         options={{
-          // Tier 表・作品リスト・アニメ分析を束ねるタブ（issue #352）。
           title: t("ひろば"),
           tabBarAccessibilityLabel: t("ひろばタブ"),
           tabBarIcon: tabIcon("compass-outline"),
@@ -81,10 +74,8 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="social"
         options={{
-          // QR（名刺交換）とフレンド一覧を束ねるタブ（issue #170）。
           title: t("QR・フレンド"),
           tabBarAccessibilityLabel: t("QR・フレンドタブ"),
-          // tabBarBadge は省略可能プロパティなので、未指定時はキーごと渡さない。
           ...(friendRequestCount > 0
             ? { tabBarBadge: friendRequestCount }
             : {}),

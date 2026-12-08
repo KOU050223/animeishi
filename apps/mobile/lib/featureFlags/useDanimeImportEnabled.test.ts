@@ -1,5 +1,3 @@
-// d アニメ取り込みの停止スイッチ（issue #758）。ビルド時フラグとの AND と、
-// フラグを取得できないときに止めない側へ倒れることを確かめる。
 import { act, renderHook } from "@testing-library/react-native";
 import { subscribeFeatureFlag } from "@/lib/analytics/client";
 import {

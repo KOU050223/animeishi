@@ -6,9 +6,6 @@
 // Libraries/Animated/NativeAnimatedHelper.js から src/private/animated/ へ移動している。
 jest.mock("react-native/src/private/animated/NativeAnimatedHelper");
 
-// featureFlags の googleSignIn / passkey（web）は開発インスタンス
-// （pk_test_）でのみ既定 ON になる。テストでは開発インスタンス相当として
-// 扱うため、未設定の場合だけテストキーを差す。
 process.env.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY ??= "pk_test_jest";
 
 // TouchableOpacity は押下時の opacity 変更に Animated.timing を使う。
@@ -34,9 +31,6 @@ jest.mock("react-native", () => {
   return ReactNative;
 });
 
-// Reanimated 4 / Worklets はネイティブランタイム（worklet 実行器）を要求する。
-// jest では公式が提供する JS モックに差し替える（reanimated/mock は
-// useSharedValue 等の JS 実装を提供する）。
 jest.mock("react-native-worklets", () =>
   require("react-native-worklets/src/mock"),
 );
@@ -57,37 +51,24 @@ jest.mock("@expo/vector-icons/Ionicons", () => {
   };
 });
 
-// AsyncStorage はネイティブモジュールに依存するため、公式提供の in-memory モックを使う。
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
-// react-native-safe-area-context の useSafeAreaInsets は SafeAreaProvider 無しだと
-// throw する。各画面テストはプロバイダを通さずに描画するため、公式の jest mock で
-// insets=0 のコンテキストを供給する（SafeAreaView 自体はネイティブビューのまま）。
 jest.mock(
   "react-native-safe-area-context",
-  () =>
-    // jest/mock.tsx は default export のため .default で取り出す
-    require("react-native-safe-area-context/jest/mock").default,
+  () => require("react-native-safe-area-context/jest/mock").default,
 );
 
-// expo-localization はネイティブモジュールに依存するためテストでは固定値を返す。
 jest.mock("expo-localization", () => ({
   getLocales: () => [{ languageCode: "ja" }],
 }));
 
-// jsdom 環境では navigator.languages が ["en"] を返すため ja に固定する。
-// Web 向け言語検出（navigator.languages）より expo-localization モックの値が
-// 優先されるよう、テスト環境では navigator.languages を上書きする。
 Object.defineProperty(navigator, "languages", {
   get: () => ["ja"],
   configurable: true,
 });
 
-// プロダクト計測（PostHog、issue #758）の送信クライアント。テストでは
-// 送信内容を captureAnalyticsEvent の呼び出しで検証する。
-// クライアント自体のテスト（lib/analytics/client.test.ts）は jest.unmock で外す。
 jest.mock("@/lib/analytics/client", () => ({
   DEFAULT_POSTHOG_HOST: "https://us.i.posthog.com",
   isAnalyticsEnabled: jest.fn(() => false),
@@ -129,7 +110,6 @@ notifyManager.setBatchNotifyFunction((callback) => {
   actSync(callback);
 });
 
-// 実際の翻訳でアサートできるよう、テスト全体で i18n を初期化しておく。
 require("@/lib/i18n");
 
 // react-test-renderer は初回 render 時に Reconciler と RN のビュー設定を

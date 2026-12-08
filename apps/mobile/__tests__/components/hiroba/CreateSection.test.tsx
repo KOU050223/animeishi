@@ -1,6 +1,3 @@
-// ひろばタブ「つくる」セクションのテスト（issue #352）。
-// 4 つの作成導線・アニメ分析カード・作成済み一覧の横スクロールが
-// それぞれ対応する画面へ遷移することを確かめる。
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { CreateSection } from "@/components/hiroba/CreateSection";
@@ -41,7 +38,6 @@ jest.mock("@/features/work-lists/useWorkLists", () => ({
   }),
 }));
 
-// キャラ用作品ピッカーは visible と onSelect だけ検査するためスタブ化する。
 let mockPickerProps: {
   visible: boolean;
   onSelect: (work: { id: number; title: string }) => void;
@@ -55,8 +51,6 @@ jest.mock("@/features/tier-lists/components/CharacterTierWorkPicker", () => ({
 
 beforeEach(async () => {
   jest.clearAllMocks();
-  // 作成導線は機能フラグで段階公開（issue #724）。3 択を検証する
-  // テストのためここでは両方有効にする。
   Object.defineProperty(featureFlags, "characterTierList", { value: true });
   Object.defineProperty(featureFlags, "customTierList", { value: true });
   mockTierItems = [];

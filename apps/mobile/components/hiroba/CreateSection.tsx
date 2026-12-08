@@ -21,8 +21,6 @@ import { useWorkLists } from "@/features/work-lists/useWorkLists";
 import { CharacterTierWorkPicker } from "@/features/tier-lists/components/CharacterTierWorkPicker";
 import type { TierItem } from "@/features/tier-lists/types";
 
-// 横スクロールは「最近作ったもの」の入口。「すべて見る」で全件管理する
-// ハブ画面へ行けるため、先頭だけを出す。
 const RAIL_MAX_ITEMS = 10;
 
 const KIND_BADGE_STYLES: Record<MergedTierListItem["kind"], string> = {
@@ -32,13 +30,6 @@ const KIND_BADGE_STYLES: Record<MergedTierListItem["kind"], string> = {
   custom: "bg-emerald-100 text-success-text dark:bg-emerald-950",
 };
 
-/**
- * ひろばタブの「つくる」セクション（issue #352）。
- *
- * 新規作成ボタン（作品 Tier・キャラ Tier・自由 Tier・作品リスト）のあとに
- * アニメ分析カード、自分が作った Tier 表・作品リストの横スクロールを置く。
- * 各カードは対応する編集画面へ、末尾の「すべて見る」は管理ハブ画面へ遷移する。
- */
 export function CreateSection() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -50,7 +41,6 @@ export function CreateSection() {
   const workLists = useWorkLists();
   const tierItems = mergedTierLists.items.slice(0, RAIL_MAX_ITEMS);
 
-  // ピッカーで選んだ作品でキャラクター tier 表を開く。
   const openCharacterTierList = (work: TierItem) => {
     setPickerOpen(false);
     router.push({
@@ -64,8 +54,6 @@ export function CreateSection() {
   };
 
   return (
-    // 下端はネイティブのタブバーに潜り込むため、最後の要素がその下に
-    // 隠れないようタブバー分の inset を余白へ足す（issue #462）。
     <ScrollView
       className="flex-1"
       contentInsetAdjustmentBehavior="never"
@@ -125,7 +113,6 @@ export function CreateSection() {
         />
       </View>
 
-      {/* アニメ分析カード。プロフィール下部の既存導線と同じ画面を開く。 */}
       <TouchableOpacity
         className="mt-6 rounded-xl border border-violet-200 bg-violet-50 p-4 dark:border-violet-800 dark:bg-violet-950"
         onPress={() => router.push("/analysis")}
@@ -218,7 +205,6 @@ export function CreateSection() {
   );
 }
 
-// 横スクロールの読み込み中・失敗・空の表示。どれでもなければ children を出す。
 function RailStatus({
   isLoading,
   isError,

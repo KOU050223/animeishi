@@ -3,7 +3,6 @@ import { Button } from "./Button";
 import { colors } from "@/lib/theme";
 
 // RNTL 14 では UNSAFE_getByType が無いため queryAll でホスト要素を探す
-// （WorkThumbnail.test.tsx と同じ手法）。
 const findIndicators = () =>
   screen.container.queryAll(
     (node) =>

@@ -19,8 +19,6 @@ import {
   workBroadcastSeason,
 } from "./animeListUtils";
 
-// ja ロケールの表示を固定してテストするため、キーをそのまま返しつつ
-// {{var}} 補間だけ実装したスタブ（i18next 依存を持ち込まない）。
 const stubT = ((key: string, opts?: Record<string, unknown>) =>
   Object.entries(opts ?? {}).reduce(
     (acc, [k, v]) => acc.replaceAll(`{{${k}}}`, String(v)),
@@ -143,8 +141,6 @@ describe("shiftSeason", () => {
 
 describe("currentSeason", () => {
   it("端末タイムゾーンではなく JST 基準で今期を返す", () => {
-    // UTC 3/31 16:00 = JST 4/1 01:00。ローカル基準なら冬のままだが、
-    // API（currentAnnictSeason）と同じく JST なら春。
     expect(currentSeason(new Date(Date.UTC(2026, 2, 31, 16)))).toEqual({
       year: 2026,
       key: "spring",
@@ -152,7 +148,6 @@ describe("currentSeason", () => {
   });
 
   it("JST で年をまたぐ場合は新しい年を返す", () => {
-    // UTC 12/31 16:00 = JST 1/1 01:00
     expect(currentSeason(new Date(Date.UTC(2026, 11, 31, 16)))).toEqual({
       year: 2027,
       key: "winter",
@@ -162,8 +157,6 @@ describe("currentSeason", () => {
 
 describe("maxSelectableSeason", () => {
   it("期境界を API と同じ JST 基準で判定する", () => {
-    // UTC 3/31 16:00 = JST 4/1（春）。選択上限は 春+2 = 2026 秋。
-    // 端末ローカル基準（まだ冬）だと夏で止まってしまう。
     expect(maxSelectableSeason(new Date(Date.UTC(2026, 2, 31, 16)))).toEqual({
       year: 2026,
       key: "autumn",
@@ -171,12 +164,10 @@ describe("maxSelectableSeason", () => {
   });
 
   it("今期の 2 シーズン先を返す", () => {
-    // 2026 秋（10 月）→ 上限は 2027 春
     expect(maxSelectableSeason(new Date(2026, 9, 15))).toEqual({
       year: 2027,
       key: "spring",
     });
-    // 2026 冬（1 月）→ 上限は同年の 2026 夏
     expect(maxSelectableSeason(new Date(2026, 0, 15))).toEqual({
       year: 2026,
       key: "summer",
@@ -199,7 +190,6 @@ describe("seasonPickerYears", () => {
 });
 
 describe("selectableSeasonKeys", () => {
-  // 2026 秋（10 月）。選択上限は 2027 春。
   const now = new Date(2026, 9, 15);
 
   it("上限年は今期+2 シーズンまで選べる", () => {
@@ -217,7 +207,6 @@ describe("selectableSeasonKeys", () => {
 });
 
 describe("adjacentSeasonParams", () => {
-  // 2026 秋（10 月）。選択上限は 2027 春。
   const now = new Date(2026, 9, 15);
 
   it("前後のシーズンを season 文字列で返す", () => {
@@ -239,12 +228,10 @@ describe("adjacentSeasonParams", () => {
   });
 
   it("選択上限（今期+2）にいるときは次シーズンを含めない", () => {
-    // 上限は 2027 春。2027 春の次 = 2027 夏は選べないため前期のみ。
     expect(adjacentSeasonParams(2027, "spring", now)).toEqual(["2027-winter"]);
   });
 
   it("アーカイブ下限年の冬では前シーズンを含めない", () => {
-    // 1890 冬の前 = 1889 秋は SEASON_PICKER_MIN_YEAR を下回るため次のみ。
     expect(adjacentSeasonParams(1890, "winter", now)).toEqual(["1890-spring"]);
   });
 
@@ -256,8 +243,6 @@ describe("adjacentSeasonParams", () => {
   });
 
   it("通年で上限年のときは次年を含めない", () => {
-    // 選択上限は 2027 春。年クエリでは上限年 2027 まで選べるため、
-    // 2027 の次年（2028）はプリフェッチしない。
     expect(adjacentSeasonParams(2027, SEASON_FILTER_ALL, now)).toEqual([
       "2026",
     ]);
@@ -295,7 +280,6 @@ describe("getRowListGridLayout", () => {
     expect(getRowListGridLayout(899).numColumns).toBe(1);
     expect(getRowListGridLayout(900).numColumns).toBe(2);
     expect(getRowListGridLayout(1440).numColumns).toBe(3);
-    // コンテンツ幅は 1440px に抑えて余白を左右に振る。
     expect(getRowListGridLayout(1920).contentWidth).toBe(1440);
   });
 });

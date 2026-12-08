@@ -11,8 +11,6 @@ jest.mock("expo-observe", () => ({
   useObserve: jest.fn(),
 }));
 
-// メソッドシグネチャではなく jest.Mock として参照する
-// （unbound-method 回避のためモック側の形でキャストする）
 const mock = jest.requireMock<{
   Observe: { configure: jest.Mock };
   ObserveRoot: { wrap: jest.Mock };

@@ -1,6 +1,5 @@
 import i18n, { resources } from "@/lib/i18n";
 
-/** 文字列中の補間プレースホルダ {{name}} を抽出してソートする */
 function placeholders(value: unknown): string[] {
   if (typeof value !== "string") return [];
   return (value.match(/{{\s*\w+\s*}}/g) ?? [])
@@ -8,7 +7,6 @@ function placeholders(value: unknown): string[] {
     .sort();
 }
 
-// 日本語文言をキー兼デフォルト文言とし、en のみ「日本語キー → 英訳」を持つ。
 const enTranslation = resources.en.translation as Record<string, string>;
 const jaKeys = Object.keys(enTranslation);
 
@@ -28,7 +26,6 @@ describe("i18n リソースの整合性", () => {
 
   it("en の英訳は日本語キーと同じ補間プレースホルダを持つ", () => {
     for (const key of jaKeys) {
-      // 日本語キー自身がデフォルト文言のため、キーの {{...}} と英訳の {{...}} が一致する。
       const keyPh = placeholders(key);
       const enPh = placeholders(enTranslation[key]);
       expect({ key, ph: enPh }).toEqual({ key, ph: keyPh });
@@ -37,7 +34,6 @@ describe("i18n リソースの整合性", () => {
 });
 
 describe("i18n の言語切り替え", () => {
-  // 各テスト後に既定言語(ja)へ戻す
   afterEach(async () => {
     await i18n.changeLanguage("ja");
   });

@@ -19,16 +19,9 @@ export type GenerateRecommendationsResponse = InferResponseType<
   200
 >;
 
-// 視聴傾向分析・AI おすすめドメイン（/me/analysis*）のクエリファクトリ
-// （issue #726）。キー値は移行前と同一。
 export const analysisQueries = {
   all: ["analysis"] as const,
   key: (userId: string) => [...analysisQueries.all, userId] as const,
-  /**
-   * 保存済みの分析結果（GET /me/analysis。未実行なら analysis=null）。
-   * userId は未確定（null）でも受け取り、その間はプレフィックスキーにする
-   * （呼び出し側の enabled で発火しない）。
-   */
   result: {
     query: (args: { userId: string | null }) =>
       queryOptions({
@@ -44,8 +37,6 @@ export const analysisQueries = {
               }),
             },
           );
-          // apiFetch が !ok を排除済みなので、res.json() の union から
-          // 成功型に絞る。
           return res.json() as Promise<GetAnalysisResponse>;
         },
       }),
@@ -55,10 +46,6 @@ export const analysisQueries = {
     all: ["analysis", "recommendations"] as const,
     key: (userId: string) =>
       [...analysisQueries.recommendations.all, userId] as const,
-    /**
-     * 保存済みのおすすめ結果（GET /me/analysis/recommendations。
-     * 未実行なら recommendations=null）。
-     */
     result: {
       query: (args: { userId: string | null }) =>
         queryOptions({

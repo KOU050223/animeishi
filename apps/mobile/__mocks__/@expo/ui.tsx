@@ -1,16 +1,3 @@
-/**
- * @expo/ui（universal 層）のテスト用モック。
- *
- * jest.config.cjs の moduleNameMapper でテスト中は常にこのファイルが
- * @expo/ui の代わりに読み込まれる。本物はネイティブビュー
- * （SwiftUI / Jetpack Compose）を require するため jest では描画できない。
- * universal 層と同じコンポーネント構成を React Native ビューで再現し、
- * 画面テストがネイティブ差し替え後も同じ操作・検証を行えるようにする。
- *
- * MenuPicker が Picker に渡す testID は `{base}-button`、選択肢は
- * `{base}-option-{value}` という約束になっている（MenuPicker.web と同じ）。
- * このモックも同じ約束で選択肢の testID を組み立てる。
- */
 import { useState } from "react";
 import type { ReactNode } from "react";
 import {
@@ -182,8 +169,6 @@ export function BottomSheet({
 }
 
 export function RNHostView({ children, ...props }: AnyProps) {
-  // testID 用于测试断言“内容确实经过 RNHostView 托管”，真实实现里
-  // RNHostView 负责给 sheet 内的 RN 内容接上触摸分发。
   return (
     <View {...props} testID={(props.testID as string) ?? "expo-ui-rn-host"}>
       {children}

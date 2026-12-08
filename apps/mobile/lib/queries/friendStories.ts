@@ -8,9 +8,6 @@ type StoriesResponse = InferResponseType<
 >;
 export type FriendWatchStory = StoriesResponse["friends"][number];
 
-// フレンド視聴ストーリー（/me/feed/stories）のクエリファクトリ
-// （issue #726）。直近 24 時間に視聴記録をつけたフレンドとその活動
-// （issue #266）。キー値は移行前と同一。
 export const friendWatchStoriesQueries = {
   all: ["friend-watch-stories"] as const,
   key: (userId: string | null | undefined) =>

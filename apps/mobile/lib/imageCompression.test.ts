@@ -8,8 +8,6 @@ import {
 } from "@/lib/imageCompression";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
-// expo-image-manipulator はネイティブモジュールのため、ロジックテストではモックする。
-// manipulate().resize().renderAsync().saveAsync() のチェーンを再現する。
 const saveAsync = jest.fn().mockResolvedValue({ uri: "file:///out.webp" });
 const renderAsync = jest.fn().mockResolvedValue({ saveAsync });
 const resize = jest.fn().mockReturnValue({ renderAsync });
@@ -20,7 +18,6 @@ jest.mock("expo-image-manipulator", () => ({
   SaveFormat: { WEBP: "webp", JPEG: "jpeg" },
 }));
 
-// 保存後のファイルサイズ確認（fetch(uri).blob().size）を差し替える。
 const mockSavedSizes = (...sizes: number[]) => {
   const fetchMock = jest.fn();
   for (const size of sizes) {
@@ -60,7 +57,6 @@ describe("calcResizedSize", () => {
   it("アスペクト比を保持する", () => {
     const result = calcResizedSize({ width: 3000, height: 2000 });
     expect(result.width).toBe(512);
-    // 2000/3000 * 512 ≈ 341
     expect(result.height).toBe(341);
   });
 

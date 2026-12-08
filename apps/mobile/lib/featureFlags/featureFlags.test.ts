@@ -1,4 +1,3 @@
-// featureFlags.danimeImport（#751）の既定値テスト。
 // jest-expo は iOS プラットフォームで解決するため、@/lib/featureFlags 経由の
 // 値は danimeImport.native.ts のものになる。
 import { featureFlags } from "@/lib/featureFlags";
@@ -23,10 +22,6 @@ describe("featureFlags.danimeImport", () => {
   });
 });
 
-// googleSignIn / passkey（web）の既定値は接続先 Clerk インスタンスを
-// publishable key で判定する（jest.setup.js で pk_test_ を設定済み）。
-// pk_live_ は本番インスタンス。EAS preview も pk_live_ を指すため、
-// 環境名ではなくキーの種別で無効になることを確認する。
 describe("featureFlags.googleSignIn（issue #89）", () => {
   it("開発インスタンスのキー（pk_test_）では既定で有効", () => {
     expect(featureFlags.googleSignIn).toBe(true);

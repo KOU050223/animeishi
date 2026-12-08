@@ -1,6 +1,3 @@
-// react-i18next の t() に翻訳キーの型補完を効かせるための型拡張。
-// 日本語文言をそのままキーとして扱う（例: t("アニ名刺")）。en リソース
-// （日本語キー → 英訳のマップ）のキー集合をソースオブトゥルースとする。
 import "i18next";
 
 import en from "./locales/en/translation.json";

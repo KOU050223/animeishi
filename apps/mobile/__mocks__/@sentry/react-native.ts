@@ -1,5 +1,3 @@
-// jest 環境で @sentry/react-native を差し替える軽量スタブ。
-// ネイティブモジュールを持たず、init / capture は呼び出し記録だけを残す。
 export const init = jest.fn();
 export const captureException = jest.fn();
 export const nativeCrash = jest.fn();

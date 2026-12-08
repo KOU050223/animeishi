@@ -37,8 +37,6 @@ export function GroupedList({ sections }: GroupedListProps) {
   return (
     <Host
       style={{ width: "100%", height }}
-      // expo-ui の colorScheme は省略可能プロパティなので、未指定時は
-      // キーごと渡さない（exactOptionalPropertyTypes 対応）。
       {...(colorScheme !== undefined ? { colorScheme } : {})}
     >
       <FieldGroup
@@ -56,8 +54,6 @@ export function GroupedList({ sections }: GroupedListProps) {
               <ListItem
                 key={row.key}
                 onPress={row.onPress}
-                // expo-ui の testID は省略可能プロパティなので、未指定時は
-                // キーごと渡さない（exactOptionalPropertyTypes 対応）。
                 {...(row.testID !== undefined ? { testID: row.testID } : {})}
                 // accessibilityLabel をネイティブ側の行へ適用する。
                 // iOS は accessibilityLabel、Android は semantics の

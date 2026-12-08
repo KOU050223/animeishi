@@ -1,18 +1,3 @@
-// `expo export -p web` の出力から「初回に読み込む JS」の gzip サイズを計測し、
-// ページごとの合計が上限を超えたら非ゼロで終了する（issue #721）。
-//
-// 「初回に読み込む JS」は export 物の各 *.html が <script src> で読み込む
-// ファイルの集合から決める。チャンク名やファイル名のハッシュに依存しないため、
-// Sentry のような動的 import（遅延チャンク）は HTML に現れず自然に対象外になる。
-//
-// 使い方:
-//   node scripts/check-web-bundle-size.mjs [--dist <dir>] [--max-bytes <n>]
-//       [--baseline <report.json>] [--write-report <report.json>]
-//       [--label <text>] [--no-check]
-//
-// いずれも apps/mobile 直下からの実行を想定するが、--dist はどこからでもよい。
-// GITHUB_STEP_SUMMARY があればレポートを Markdown で追記する。
-
 import {
   readdirSync,
   readFileSync,
@@ -23,9 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-// ページあたりの初回 JS 合計（gzip）の上限。
-// 根拠・計測値・変更手順は docs/development/web-bundle-size.md。
-export const BUDGET_GZIP_BYTES = Math.round(1.2 * 1024 * 1024); // 1,258,291 B
+export const BUDGET_GZIP_BYTES = Math.round(1.2 * 1024 * 1024);
 
 const DEFAULT_DIST = path.resolve(import.meta.dirname, "../dist");
 

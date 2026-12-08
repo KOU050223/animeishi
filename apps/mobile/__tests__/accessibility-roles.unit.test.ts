@@ -2,14 +2,6 @@ import { describe, expect, test } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 
-// 押せる要素がすべて accessibilityRole を持つことを固定する（issue #722）。
-// oxlint には JSX の属性必須化を表せるルール（no-restricted-syntax 等）が無いため、
-// app/ と components/、features/ の .tsx を走査して検査する。
-//
-// CardPressable は内部で既定値 "button" を持ち呼び出し側で上書きできる
-// （components/ui/card-pressable 参照）ため、呼び出し側の明示は不要。
-// その実装内部の TouchableOpacity はこの走査の対象になるので、
-// 既定値が消された場合もここで検出される。
 const SCAN_DIRS = ["app", "components", "features"];
 const PRESSABLE_ELEMENTS = new Set([
   "Pressable",
@@ -36,8 +28,6 @@ function collectTsxFiles(dir: string): string[] {
   return files;
 }
 
-// 開始タグ <Name ...> の文字列を返す。{...} 内の > やクォート内の > を
-// 属性の終端と誤認しないよう、ブレース深さとクォートを追跡する。
 function readOpeningTag(source: string, start: number): string {
   let depth = 0;
   let quote: string | null = null;
@@ -71,8 +61,6 @@ function findElementsWithoutRole(
     const element = match[1];
     if (element === undefined || !PRESSABLE_ELEMENTS.has(element)) continue;
     const tag = readOpeningTag(source, match.index);
-    // 別属性の文字列内に "accessibilityRole" が現れるだけでは合格にしないよう、
-    // 属性構文（accessibilityRole=...）だけを数える
     if (!/\baccessibilityRole\s*=/.test(tag)) {
       found.push({
         element,
@@ -90,8 +78,6 @@ function stripStringLiterals(source: string): string {
   );
 }
 
-// JSX 属性の object 式（foo={{ ... }}）の中身を返す。
-// 属性値は開始タグ内で入れ子のブレースを持つため、正規表現ではなく深度を数える。
 function readObjectAttribute(
   attributesOnly: string,
   name: string,
@@ -111,10 +97,6 @@ function readObjectAttribute(
   return undefined;
 }
 
-// 子を持たない（自己完結タグの）押下要素を返す。子テキストやアイコンで
-// 内容を示せないため、シートの背景（スクリム）のような名無しの押下領域は
-// accessibilityLabel が無いとスクリーンリーダーで意味を伝えられない
-// （issue #809）。
 function findLeafElementsWithoutLabel(
   filePath: string,
 ): { element: string; line: number }[] {
@@ -126,10 +108,7 @@ function findLeafElementsWithoutLabel(
     const element = match[1];
     if (element === undefined || !PRESSABLE_ELEMENTS.has(element)) continue;
     const tag = readOpeningTag(source, match.index);
-    // 子を持つ要素（</X> で閉じるもの）はラベル必須の対象外
     if (!/\/\s*>$/.test(tag)) continue;
-    // 別属性の値の中に "accessibilityLabel=" が含まれても
-    // 合格にしないよう、文字列リテラルを除いてから属性名を調べる
     const attributesOnly = stripStringLiterals(tag);
     if (!/\baccessibilityLabel\s*=/.test(attributesOnly)) {
       found.push({
@@ -147,8 +126,6 @@ type SelectedStateElement = {
   attributesOnly: string;
 };
 
-// accessibilityState.selected を持つ開始タグを集める。選択式ボタンは
-// 見た目の枠や色だけでなく、名前と選択状態を支援技術へ伝える必要がある。
 function findSelectedStateElements(filePath: string): SelectedStateElement[] {
   const source = fs.readFileSync(filePath, "utf8");
   const found: SelectedStateElement[] = [];
@@ -163,8 +140,6 @@ function findSelectedStateElements(filePath: string): SelectedStateElement[] {
       attributesOnly,
       "accessibilityState",
     );
-    // checked: selected のように値の変数名が selected なだけのものは
-    // 選択状態ではないため、オブジェクトのキーにある selected だけを見る。
     const trimmedObject = objectExpression?.trim();
     const state =
       trimmedObject?.startsWith("{") && trimmedObject.endsWith("}")
@@ -261,8 +236,6 @@ describe("押せる要素の accessibilityRole（issue #722）", () => {
     expect(missing).toEqual([]);
   });
 
-  // 呼び出し側はロール未指定の CardPressable を既定値 "button" 任せにできる。
-  // 既定値が消えても属性の記述自体は残りうるため、既定値の存在を別途固定する。
   test.each([
     "components/ui/card-pressable/CardPressable.native.tsx",
     "components/ui/card-pressable/CardPressable.web.tsx",

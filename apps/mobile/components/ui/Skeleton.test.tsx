@@ -39,7 +39,6 @@ describe("SkeletonGroup", () => {
       </SkeletonGroup>,
     );
 
-    // 「読み込み中」は領域の 1 回だけ読み上げる（骨は対象外）
     expect(screen.getAllByLabelText("読み込み中")).toHaveLength(1);
     const group = screen.getByTestId("group");
     expect(group.props.accessible).toBe(true);

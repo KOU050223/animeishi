@@ -1,16 +1,5 @@
-// className 直書きの色クラスの再発を検出する（issue #808）。テキスト色は
-// colors.ts のトークンを global.css の @theme に登録した色クラス
-// （text-foreground / text-secondary / text-muted / text-primary-text /
-// text-danger / text-success / text-success-text 等）で指定する決まりで、
-// トークンで表せる色スケールの直書きは WCAG コントラスト基準（#723 監査）
-// 未達のシェードを選びがちなため丸ごと禁止する。
 // oxlint 1.89 は no-restricted-syntax 未実装のため、vitest でソースを
 // 走査して検出する。
-//
-// 直書きを許す色: トークンに対応するペアがないアクセント系
-// （amber / rose / purple / violet / yellow / blue / white / black と、
-// 着色面上でしか使わない indigo-100/200/300/700/800/900）。
-// これらを新規に使うときは背景とのコントラスト比を個別に確認すること。
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,8 +7,6 @@ import { describe, expect, it } from "vitest";
 
 const APP_ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
-// テスト・モック・生成物は画面の実装ではないため対象外。
-// lib/theme/ はトークン定義で、色クラス名がコメントに出るだけなので除外する。
 const EXCLUDED_DIRS = new Set([
   "__mocks__",
   "__tests__",
@@ -53,8 +40,6 @@ function collectSourceFiles(dir: string): string[] {
   return files;
 }
 
-// utility は className トークン末尾のユーティリティ名にマッチする正規表現。
-// `md:dark:` のようにバリアントが何段あっても検出する。
 const FORBIDDEN = [
   {
     label: "ニュートラル系テキスト色の直書き",

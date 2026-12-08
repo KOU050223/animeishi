@@ -8,7 +8,6 @@ import {
   withSecurityHeaders,
 } from "./securityHeaders";
 
-// base64("clerk.animeishi.uomi.dev$")
 const CLERK_KEY = "pk_live_Y2xlcmsuYW5pbWVpc2hpLnVvbWkuZGV2JA==";
 const DSN = "https://abc123@o111.ingest.us.sentry.io/222";
 const NONCE = "dGVzdC1ub25jZQ==";

@@ -4,14 +4,6 @@ import { useTranslation } from "react-i18next";
 import { captureException } from "@/lib/observability";
 import type { ErrorBoundaryProps } from "expo-router";
 
-/**
- * ルートレベルの ErrorBoundary。
- *
- * app/_layout.tsx から `ErrorBoundary` として再 export され、
- * expo-router が各ルートのレンダリング中に投げた例外を捕捉する。
- * Sentry.wrap はルートレイアウト自体の例外を握るが、子ルートの
- * クラッシュ時にはこの画面が再試行導線になる。
- */
 export function RootErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   const { t } = useTranslation();
 

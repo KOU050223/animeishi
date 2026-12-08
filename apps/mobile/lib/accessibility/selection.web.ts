@@ -11,8 +11,6 @@ export function selectionAccessibilityProps(
   return { "aria-pressed": selected };
 }
 
-// 並び替えキーのように押しても選択状態そのものはトグルしない現在値は、
-// トグルボタン用の aria-pressed ではなく aria-current で表す。
 export function currentAccessibilityProps(
   current: boolean,
 ): CurrentAccessibilityProps {

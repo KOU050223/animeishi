@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { apiErrorMessage, apiErrorMessageKey } from "@/lib/apiErrorMessages";
 
-// code → 表示文言の対応表（issue #838）。vitest 環境では i18next が未初期化
-// なので t() はキー（ja 文言）をそのまま返す。ここでは対応表の引き方だけを見る。
 describe("apiErrorMessageKey", () => {
   it("既知の code は対応する翻訳キーを返す", () => {
     expect(apiErrorMessageKey("rate_limited")).toBe(

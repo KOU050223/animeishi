@@ -9,7 +9,6 @@ import type {
 declare class NearbyExchangeModule extends NativeModule<NearbyExchangeModuleEvents> {
   start(options: NearbyExchangeStartOptions): void;
   stop(): void;
-  // 試作（#700）のビルドには無いので optional にしておく。
   sendPayload?(options: NearbyExchangeSendOptions): void;
   isSupported?(): boolean;
 }

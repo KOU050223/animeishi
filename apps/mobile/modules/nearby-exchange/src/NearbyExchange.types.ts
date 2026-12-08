@@ -5,7 +5,6 @@ export type NearbyExchangeStartOptions = {
 type PeerFoundPayload = {
   peerId: string;
   displayName: string;
-  /** 相手の端末が UWB で距離を測れるか。試作（#700）のビルドには無い。 */
   uwb?: boolean;
 };
 
@@ -21,14 +20,12 @@ export type DirectionVector = {
 
 type DistancePayload = {
   peerId: string;
-  /** 相手までの距離（m）。測れないときは null。 */
   meters: number | null;
   direction?: DirectionVector;
 };
 
 export type NearbyExchangeSendOptions = {
   peerId: string;
-  /** 相手へ渡す交換データ。中身は QR に載せるのと同じ URL 文字列。 */
   payload: string;
 };
 
@@ -44,9 +41,7 @@ type ErrorCode =
   | "ni_token_invalid"
   | "ni_invalidated"
   | "unsupported_platform"
-  /** ローカルネットワークの許可が拒否された。 */
   | "local_network_denied"
-  /** Nearby Interaction の許可が拒否された。 */
   | "ni_permission_denied";
 
 type ErrorPayload = {
@@ -55,7 +50,6 @@ type ErrorPayload = {
 };
 
 type CapabilityPayload = {
-  /** Nearby Interaction（UWB）による精密測距が使えるか。 */
   uwb: boolean;
 };
 

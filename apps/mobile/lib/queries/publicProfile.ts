@@ -5,13 +5,6 @@ import {
   publicProfileQueryKey,
 } from "@/features/user/publicProfile";
 
-// 公開プロフィール（GET /user/:uid）のクエリファクトリ（issue #726）。
-// キー値は移行前と同一（["public-profile", uid, viewerId ?? "guest"]）。
-// 共有 URL を開いた未サインインの閲覧者も取得できる公開エンドポイント
-// のため、トークンは任意（あればブロック関係をサーバー側で効かせる）。
-// apiFetch はトークン必須なので、オプショナル認証・10 秒タイムアウト・
-// "not_found"/"fetch_error" のエラー契約を持つ fetchPublicProfile を
-// そのまま使い、トークン取得だけ clerkSessionToken に集約する。
 export const publicProfileQueries = {
   detail: {
     query: (args: { uid: string; viewerId: string | null | undefined }) =>

@@ -1,7 +1,3 @@
-/**
- * 拡張子分割のフォールバック兼・型定義の集約点。
- * 実行時は selection.native.ts / selection.web.ts が解決される。
- */
 import type {
   CurrentAccessibilityProps,
   SelectionAccessibilityProps,

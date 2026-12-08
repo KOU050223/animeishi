@@ -70,12 +70,8 @@ class PatchedJSDOMEnvironment extends TestEnvironment {
       if (descriptor.get) descriptor.get = descriptor.get.bind(original);
       if (descriptor.set) descriptor.set = descriptor.set.bind(original);
       try {
-        // テストが window.location 等を差し替えられるよう configurable にする。
-        // 差し替えは複写側だけに効き、元の jsdom Window は壊れない。
         Object.defineProperty(copy, key, { ...descriptor, configurable: true });
-      } catch {
-        // 複写できないプロパティは捨てる（document など主要なものは揃う）
-      }
+      } catch {}
     }
     this.global = vm.createContext(copy);
     for (const key of selfRefs) {
