@@ -56,6 +56,11 @@ API の動作確認は dev サーバを起動せず Hono CLI で行う（ロー�
 既定の入口 `src/index.ts` は Sentry で包んだハンドラなので、必ず `src/app.ts` を渡す。
 使い方は `vp -C apps/api exec hono --help` の冒頭に書いてある。
 
+- AI バインディングはリモートに繋ぐので `wrangler login` 済みであること。ログインできない環境では
+  `--no-bindings` を付ける（D1 などを使うルートは確かめられない）
+- Workflow バインディングは CLI では渡らない。`POST /me/import/danime/episode-jobs` は 503 になるので
+  `vp run @animeishi/api#dev` で確かめる
+
 ```bash
 vp -C apps/api exec hono routes src/app.ts
 vp -C apps/api exec hono request /health src/app.ts
