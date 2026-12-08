@@ -48,7 +48,6 @@ describe("お気に入り API", () => {
     db = await setupTestDb(env.DB);
     vi.mocked(getAuth).mockReset();
 
-    // テスト用 annict_work・ユーザーを事前作成
     const now = new Date();
     await db.insert(users).values({
       id: USER_ID,
@@ -198,7 +197,6 @@ describe("お気に入り API", () => {
     });
 
     it("POST /me/favorites/:annictWorkId: 未キャッシュ作品でも X-Annict-Token があれば searchWorks で解決して追加できる", async () => {
-      // 検索結果（annict_works 未登録）の作品をその場でお気に入りするケース。
       const UNCACHED = 67890;
       const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
         new Response(
@@ -235,9 +233,7 @@ describe("お気に入り API", () => {
       const body = await res.json<{ annictWorkId: number }>();
       expect(body.annictWorkId).toBe(UNCACHED);
 
-      // searchWorks が叩かれ、解決した作品メタがキャッシュへ補充されている。
       expect(fetchMock).toHaveBeenCalled();
-      // read-through 経路の契約: 解決対象の annictId を Annict へ送っている。
       const firstFetchCall = fetchMock.mock.calls[0]!;
       const requestBody = JSON.parse(
         (firstFetchCall[1] as RequestInit).body as string,
@@ -400,9 +396,6 @@ describe("お気に入り API", () => {
     });
 
     it("POST /me/favorites/:annictWorkId: users 未登録ユーザーでも自動プロビジョニングされ追加できる", async () => {
-      // 事前に users へ登録していない別ユーザーで認証する。
-      // requireAuth の ensureUserExists により外部キー制約を満たすため、
-      // 500（FOREIGN KEY constraint failed）にならず追加できる。
       const NEW_USER_ID = "user_testfav_new";
       vi.mocked(getAuth).mockReturnValue({
         userId: NEW_USER_ID,

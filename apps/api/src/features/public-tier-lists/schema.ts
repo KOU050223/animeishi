@@ -12,12 +12,8 @@ import {
   tierRowSchema,
 } from "../tier-lists/schema";
 
-// ひろば「みつける」の公開 tier 表一覧のクエリ（issue #418、#724 で 1 テーブル化）。
-// cursor は公開作品リストと同じ形式（sort=new は "<作成unix秒>_<id>"、likes は
-// "<いいね数>_<id>"）。実際の形式はページングの実装詳細なので opaque な文字列。
 const publicTierListsQuerySchema = z.object({
   sort: z.enum(["likes", "new"]).optional(),
-  // new は "<createdAt>_<id>"、likes は "<likeCount>_<id>"（公開作品リストと同じ形式）。
   cursor: z
     .string()
     .regex(/^\d+(_\d+)?$/, "Invalid cursor format")
@@ -33,8 +29,6 @@ const publicTierListIdParamSchema = z.object({
     .openapi({ param: { name: "id", in: "path" }, example: 1 }),
 });
 
-// 通報理由のバリデーション（reportCreateSchema / workListReportSchema と同じ）。
-// フロントの選択肢は REPORT_REASONS（useModeration.ts）に合わせる。
 const tierListReportSchema = z.object({
   reason: z.string().trim().min(1).max(500),
 });
@@ -65,7 +59,6 @@ const listSummaryFields = {
 
 const thumbnailSchema = z.object({
   url: z.string(),
-  // 画像が取れないときの代替表示に使う（issue #522）。
   label: z.string(),
   annictWorkId: z.number().nullable(),
 });

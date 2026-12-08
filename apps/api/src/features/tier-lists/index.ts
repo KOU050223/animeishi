@@ -19,6 +19,7 @@ import {
 import type { TierListKind } from "@/db/schema";
 import { feedRepository, type RecordActivityInput } from "../feed/repository";
 import { worksRepository } from "../works/repository";
+import { unknownWorkIds } from "../works/unknownWorkIds";
 import { createDb } from "@/db/client";
 import { workImageUrl } from "@/lib/catalog/workImage";
 
@@ -28,10 +29,6 @@ function getBindings(
   return c.env as Omit<AuthEnv["Bindings"], "DB"> & { DB: D1Database };
 }
 
-// kind と items の指す対象（作品 / キャラクター）の一致を検証する。
-// kind=character の表にはキャストだけを置く（annict_characters は作品を跨ぐ
-// 共有カタログなので、存在チェックだけでは別作品のキャラクターを混入できる。
-// 旧 features/character-tier-lists の検証を引き継ぐ）。
 async function validateItems(
   db: ReturnType<typeof createDb>,
   kind: TierListKind,
@@ -53,9 +50,6 @@ async function validateItems(
         ids: [],
       };
     }
-    // 親表の annict_work_id は annict_works への FK。名簿取得
-    // （/works/:id/characters）を経ない直接 POST やキャッシュ消失では
-    // FK 違反で 500 になるため、事前に存在チェックして 400 で返す。
     if (
       parentAnnictWorkId === null ||
       !(await worksRepo.getAnnictWorkById(parentAnnictWorkId))
@@ -90,9 +84,6 @@ async function validateItems(
       ids: [],
     };
   }
-  // items は annict_works への FK を持つ。/works/search 経由で表示した作品は
-  // read-through でキャッシュ済みのはずだが、キャッシュが消えている・改竄された
-  // リクエストでは FK 違反になるため、事前に存在チェックして 400 で返す。
   const missing = await unknownWorkIds(db, workIds);
   if (missing.length > 0) {
     return { error: "Unknown works", code: "unknown_works", ids: missing };
@@ -100,8 +91,6 @@ async function validateItems(
   return null;
 }
 
-// position は配列順から採番する（クライアントの申告値は使わない）。
-// 順序の正を配列順だけに一本化しておかないと、抜け番や重複でレンダリングが崩れる。
 function withPositions(
   items: {
     annictWorkId?: number | undefined;
@@ -122,9 +111,6 @@ function withPositions(
   });
 }
 
-// 作品アイテムに作品画像プロキシの URL（GET /images/works/:id）を載せる。
-// キャラクター画像は annict_characters.imageUrl をそのまま返す
-// （画像プロキシは作品のみ。旧 character-tier-lists と同じ扱い）。
 function withHostedImageUrls(tierList: TierListWithItems, requestUrl: string) {
   return {
     ...tierList,
@@ -139,8 +125,6 @@ function withHostedImageUrls(tierList: TierListWithItems, requestUrl: string) {
   };
 }
 
-// フィードの meta。旧 3 系統の記録（{kind, season}/{kind, annictWorkId}/
-// {kind, title}）を kind ごとの形に寄せて引き継ぐ。
 function feedMeta(
   kind: TierListKind,
   subject: {
@@ -158,15 +142,9 @@ function feedMeta(
   return { kind, title };
 }
 
-// season・character・custom の 3 系統を 1 テーブル・1 ルートに統合した
-// tier 表 API（issue #724）。作品・キャラクターのカタログ自体は既存の
-// 検索・名簿 API が Annict から引くので、ここは「どのアイテムをどの tier に
-// 置いたか」だけを永続化する。
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);
 const tierListsRoute = app
-  // 自分の tier 表の一覧（内容は含まない）。kind / season / annictWorkId で
-  // 絞り込める。編集画面が「そのスコープの既存表」を引くのに使う。
   .openapi(listMyTierListsRoute, async (c) => {
     const { kind, season, annictWorkId } = c.req.valid("query");
     const db = createDb(getBindings(c).DB);
@@ -174,8 +152,6 @@ const tierListsRoute = app
     const data = await repo.getMyTierLists({ kind, season, annictWorkId });
     return c.json(data, 200);
   })
-  // 新規作成。season / character はスコープキーで upsert（冪等な全置換）、
-  // custom は複数作れるため常に新規作成になる。
   .openapi(createTierListRoute, async (c) => {
     const input = c.req.valid("json");
     const db = createDb(getBindings(c).DB);
@@ -207,16 +183,12 @@ const tierListsRoute = app
       season: input.season,
       annictWorkId: input.annictWorkId,
       title: input.title,
-      // undefined は「送らなかった（= 既存値を維持）」。
-      // 明示的な null や空白は消去として null に寄せる（work-lists と同じ）。
       description:
         input.description === undefined ? undefined : input.description || null,
       tiersJson: JSON.stringify(input.tiers),
       isPublic: input.isPublic,
       items: withPositions(input.items),
     });
-    // 新規作成のときだけ活動フィードに記録する（更新のたびに流すと
-    // ドラッグ操作の保存がフィードを埋め尽くすため）
     if (created) {
       const feedInput: RecordActivityInput = {
         type: "tier_list_created",
@@ -229,7 +201,6 @@ const tierListsRoute = app
     }
     return c.json(withHostedImageUrls(saved, c.req.url), 200);
   })
-  // 1 件取得（内容ごと）。未作成・他人の表は 404。
   .openapi(getMyTierListRoute, async (c) => {
     const { id } = c.req.valid("param");
     const db = createDb(getBindings(c).DB);
@@ -242,9 +213,6 @@ const tierListsRoute = app
       );
     return c.json(withHostedImageUrls(data, c.req.url), 200);
   })
-  // 全置換更新。並べ替えは 1 操作で多数の position が動くため、部分更新
-  // API より表を丸ごと送る方が単純で不整合も起きない（work-lists と同じ
-  // 考え方）。kind と対象スコープは作成時に決まるため変更できない。
   .openapi(updateTierListRoute, async (c) => {
     const { id } = c.req.valid("param");
     const input = c.req.valid("json");
@@ -294,7 +262,6 @@ const tierListsRoute = app
       );
     return c.json(withHostedImageUrls(saved, c.req.url), 200);
   })
-  // 削除。items / いいね / 通報は FK の CASCADE で消える。
   .openapi(deleteTierListRoute, async (c) => {
     const { id } = c.req.valid("param");
     const db = createDb(getBindings(c).DB);
@@ -307,8 +274,6 @@ const tierListsRoute = app
       );
     return c.json({ success: true }, 200);
   })
-  // 共有リンクの発行・破棄。トークンは冪等（再発行しても変わらない）なので
-  // クライアントは「共有ボタン押下」のたびに安心して呼べる。
   .openapi(shareTierListRoute, async (c) => {
     const { id } = c.req.valid("param");
     const db = createDb(getBindings(c).DB);
@@ -344,28 +309,5 @@ const tierListsRoute = app
       );
     return c.json({ success: true }, 200);
   });
-
-/**
- * items.annictWorkId が annict_works に存在するかを保存前に確認する
- * （work_lists と同じ対策）。
- */
-async function unknownWorkIds(
-  db: ReturnType<typeof createDb>,
-  annictWorkIds: number[],
-): Promise<number[]> {
-  // getAnnictWorksByIds は inArray（= id 1 個につきバインド変数 1 個）なので、
-  // D1 の 100 変数上限を超えないようチャンクして引く。
-  const ID_CHUNK = 90;
-  const uniqueIds = [...new Set(annictWorkIds)];
-  const worksRepo = worksRepository(db);
-  const knownIds = new Set<number>();
-  for (let i = 0; i < uniqueIds.length; i += ID_CHUNK) {
-    const known = await worksRepo.getAnnictWorksByIds(
-      uniqueIds.slice(i, i + ID_CHUNK),
-    );
-    for (const w of known) knownIds.add(w.annictWorkId);
-  }
-  return uniqueIds.filter((id) => !knownIds.has(id));
-}
 
 export { tierListsRoute };

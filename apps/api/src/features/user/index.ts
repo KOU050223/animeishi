@@ -25,9 +25,6 @@ type UserRouteEnv = {
   Bindings: Env & { DB: D1Database; AVATARS: R2Bucket } & {
     CLERK_SECRET_KEY?: string;
     CLERK_PUBLISHABLE_KEY?: string;
-    // Web 版プロフィールのベース URL（例: https://animeishi.uomi.dev）。
-    // OGP HTML の「Web で見る」導線に使う。未設定時はリクエスト先自身の
-    // オリジン（= この HTML ページ）にフォールバックする。
     PUBLIC_WEB_URL?: string;
   };
   Variables: {
@@ -36,18 +33,13 @@ type UserRouteEnv = {
 };
 
 const app = createOpenApiApp<UserRouteEnv>();
-// 公開エンドポイントだが、サインイン済みなら誰が見ているかを拾う。
-// ブロック関係にある相手の名刺を見せないために必要。
 app.use("*", optionalAuth);
 const user = app.openapi(getPublicUserRoute, async (c) => {
   const { uid } = c.req.valid("param");
   const db = createDb(c.env.DB);
   const wantsHtml = (c.req.header("Accept") ?? "").includes("text/html");
-  // Accept で HTML / JSON を出し分けるため、すべての応答に Vary を付ける。
   c.header("Vary", "Accept");
 
-  // ブロックは双方向で効かせる（自分がブロックした相手も、
-  // 自分をブロックした相手も閲覧不可）。404 で返してブロックの有無を窺えないようにする。
   const viewerId = c.get("clerkUserId");
   if (viewerId && viewerId !== uid) {
     const blocked = await usersRepository(db, viewerId).isBlockedWith(uid);
@@ -69,12 +61,7 @@ const user = app.openapi(getPublicUserRoute, async (c) => {
   }
 
   const genreList = await findUserGenres(db, uid);
-  // 視聴サマリは D1 キャッシュ（本人が最後に一覧を開いた時点の
-  // スナップショット）からの集計（issue #65）。公開・非ブロックが
-  // 確認できた後にだけ集計する。
   const watchSummary = await findUserWatchSummary(db, uid);
-  // 既定の名刺の公開スナップショット（issue #593）。JSON の
-  // meishiSnapshotUrl と OGP の og:image（issue #675）の両方で使う。
   const snapshot = await c.env.AVATARS.head(publicMeishiSnapshotKey(uid));
   const meishiSnapshotUrl = snapshot
     ? publicMeishiSnapshotUrl(
@@ -97,14 +84,11 @@ const user = app.openapi(getPublicUserRoute, async (c) => {
       webProfileUrl,
       meishiSnapshotUrl,
     );
-    // ブロック判定が閲覧者依存なので共有キャッシュには載せない（private）。
     return c.html(html, 200, {
       "Cache-Control": "private, max-age=60",
     });
   }
 
-  // 「いま見ている」吹き出し用の直近話数記録（issue #420）。JSON 応答に
-  // だけ載せ、OGP HTML（共有ページ）には出さない。
   const nowWatching = await findNowWatching(db, uid);
   const socialLinks = await socialLinksRepository(db).list(uid, viewerId);
   c.header("Cache-Control", "private, no-store");

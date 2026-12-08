@@ -2,7 +2,6 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { bearerAuthWithAnnict, errorResponseSchema } from "@/lib/openapi";
 import { ACHIEVEMENT_KINDS } from "./definitions";
 
-// 実績 1 件（service.ts の Achievement の JSON 表現）。
 const achievementSchema = z.object({
   id: z.string(),
   kind: z.enum(ACHIEVEMENT_KINDS),

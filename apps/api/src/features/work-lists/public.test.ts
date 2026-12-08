@@ -70,7 +70,6 @@ function asUser(userId: string) {
   } as ReturnType<typeof getAuth>);
 }
 
-// USER_ID 名義でリストを作る（isPublic: true で公開設定）。
 async function createList(
   app: ReturnType<typeof buildApp>,
   body?: Partial<{
@@ -213,8 +212,6 @@ describe("公開作品リスト API", () => {
       const body = await res.json<{ items: PublicListItem[] }>();
       expect(body.items.map((i) => i.title)).toEqual(["通常ユーザーのリスト"]);
 
-      // 除外は一覧への露出だけ（unlisted 扱い）。デモアカウントの
-      // Explore リンク等、id 指定の直接参照は残す（issue #580）。
       const detail = await app.request(
         `/work-lists/${listId}`,
         {},
@@ -232,13 +229,11 @@ describe("公開作品リスト API", () => {
       asUser(USER_ID);
 
       const now = new Date();
-      // USER_ID → OTHER_USER_ID（自分がブロック）
       await db.insert(blocks).values({
         blockerId: USER_ID,
         blockedId: OTHER_USER_ID,
         createdAt: now,
       });
-      // THIRD_USER_ID → USER_ID（相手からブロックされている）
       await db.insert(blocks).values({
         blockerId: THIRD_USER_ID,
         blockedId: USER_ID,
@@ -299,7 +294,6 @@ describe("公開作品リスト API", () => {
       }>();
       expect(body1.items.map((i) => i.id)).toEqual([id2, id3]);
       expect(body1.items[0]?.likeCount).toBe(2);
-      // USER_ID は id2 / id3 どちらもいいね済み
       expect(body1.items[0]?.likedByMe).toBe(true);
       expect(body1.items[1]?.likedByMe).toBe(true);
       expect(body1.nextCursor).toBe(`1_${id3}`);
@@ -376,7 +370,6 @@ describe("公開作品リスト API", () => {
       expect(body.itemCount).toBe(3);
       expect(body.likeCount).toBe(1);
       expect(body.likedByMe).toBe(false);
-      // position 昇順で作品メタつき。
       expect(body.items.map((i) => i.annictWorkId)).toEqual([
         WORK_B,
         WORK_A,
@@ -412,7 +405,6 @@ describe("公開作品リスト API", () => {
       const publicId = await createList(app);
 
       asUser(USER_ID);
-      // 未公開
       expect(
         (
           await app.request(
@@ -422,7 +414,6 @@ describe("公開作品リスト API", () => {
           )
         ).status,
       ).toBe(404);
-      // 未存在
       expect(
         (
           await app.request(
@@ -433,7 +424,6 @@ describe("公開作品リスト API", () => {
         ).status,
       ).toBe(404);
 
-      // ブロック関係（自分→相手）
       await db.insert(blocks).values({
         blockerId: USER_ID,
         blockedId: OTHER_USER_ID,
@@ -449,7 +439,6 @@ describe("公開作品リスト API", () => {
         ).status,
       ).toBe(404);
 
-      // 所有者非公開
       await db.delete(blocks);
       await db
         .update(users)
@@ -591,7 +580,6 @@ describe("公開作品リスト API", () => {
       const privateId = await createList(app, { isPublic: false });
       asUser(USER_ID);
 
-      // いいねしていなくても、対象が見えないリストは 404。
       expect(
         (
           await app.request(
@@ -602,7 +590,6 @@ describe("公開作品リスト API", () => {
         ).status,
       ).toBe(404);
 
-      // 公開時にいいねしたあとで非公開化されても 404（反応数を返さない）。
       await app.request(
         `/work-lists/${id}/like`,
         { method: "PUT" },
@@ -746,7 +733,6 @@ describe("公開作品リスト API", () => {
       );
       expect(listReport.status).toBe(201);
 
-      // 直後に所有者本人を通報しても duplicate_target にはならない。
       const userReport = await app.request(
         `/users/${OTHER_USER_ID}/report`,
         jsonBody("POST", { reason: "ユーザーへの通報" }),
@@ -768,7 +754,6 @@ describe("公開作品リスト API", () => {
       );
       expect(report.status).toBe(201);
 
-      // 所有者が対象リストを削除する。
       asUser(OTHER_USER_ID);
       const del = await app.request(
         `/me/work-lists/${id}`,
@@ -777,7 +762,6 @@ describe("公開作品リスト API", () => {
       );
       expect(del.status).toBe(200);
 
-      // ON DELETE SET NULL: 通報自体は残り、所有者は reported_user_id で辿れる。
       const stored = await db.query.reports.findFirst({
         where: (t, { eq: eq_ }) => eq_(t.reporterId, USER_ID),
       });

@@ -348,8 +348,6 @@ describe("公開 Tier 表 API", () => {
       const body = await res.json<{ items: PublicListItem[] }>();
       expect(body.items.map((i) => i.title)).toEqual(["通常ユーザーの表"]);
 
-      // 除外は一覧への露出だけ（unlisted 扱い）。デモアカウントの
-      // Explore リンク等、id 指定の直接参照は残す（issue #580）。
       const detail = await app.request(
         `/tier-lists/${excludedId}`,
         {},
@@ -400,7 +398,6 @@ describe("公開 Tier 表 API", () => {
         title: "自由",
       });
       const now = new Date();
-      // シーズンに 1 いいね。キャラ・自由は 0 で同率。
       await db.insert(tierListLikes).values({
         userId: USER_ID,
         tierListId: seasonId,
@@ -412,7 +409,6 @@ describe("公開 Tier 表 API", () => {
         items: PublicListItem[];
         nextCursor: string | null;
       }>();
-      // season(1 いいね) → custom → character（0 同率は id 降順）
       expect(body1.items.map((i) => [i.kind, i.id] as const)).toEqual([
         ["season", seasonId],
         ["custom", customId],
@@ -483,7 +479,6 @@ describe("公開 Tier 表 API", () => {
       const app = buildApp();
       expect((await getPublic(app, "?sort=popular")).status).toBe(400);
       expect((await getPublic(app, "?cursor=abc")).status).toBe(400);
-      // sort=new の cursor は "<createdAt>_<id>"（3 連以上は合わない）ので 400
       expect((await getPublic(app, "?sort=new&cursor=1_2_3")).status).toBe(400);
     });
   });
@@ -607,7 +602,6 @@ describe("公開 Tier 表 API", () => {
         ).status,
       ).toBe(404);
 
-      // ブロック関係
       await db.insert(blocks).values({
         blockerId: USER_ID,
         blockedId: OTHER_USER_ID,
@@ -623,7 +617,6 @@ describe("公開 Tier 表 API", () => {
         ).status,
       ).toBe(404);
 
-      // 所有者非公開
       await db.delete(blocks);
       await db
         .update(users)
@@ -793,7 +786,6 @@ describe("公開 Tier 表 API", () => {
         ).status,
       ).toBe(404);
 
-      // 公開時にいいねしたあとで非公開化されても 404。
       await app.request(
         `/tier-lists/${id}/like`,
         { method: "PUT" },
@@ -876,7 +868,6 @@ describe("公開 Tier 表 API", () => {
         userId: OTHER_USER_ID,
         title: "表",
       });
-      // 別のリストを同時に通報しても同ターゲット重複にならない
       const customId = await insertCustomList(db, {
         userId: OTHER_USER_ID,
         title: "自由表",
@@ -898,7 +889,6 @@ describe("公開 Tier 表 API", () => {
       const body = await second.json<{ code: string }>();
       expect(body.code).toBe("duplicate_target");
 
-      // ユーザー通報・別リスト通報は重複扱いにならない
       const userReport = await app.request(
         `/users/${OTHER_USER_ID}/report`,
         jsonBody("POST", { reason: "別の理由" }),

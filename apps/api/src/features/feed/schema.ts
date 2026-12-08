@@ -2,9 +2,6 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { bearerAuth, errorResponseSchema } from "@/lib/openapi";
 import { ACTIVITY_TYPES } from "@/db/schema";
 
-// GET /me/feed のクエリ。cursor は前ページ最後尾の活動 id、limit は 1 ページ
-// 件数の指定（サーバー側で上限を設ける）。いずれも省略可。
-// limit は正の整数に限定する（0 だと空ページで次ページへ進めなくなる）。
 const feedQuerySchema = z.object({
   cursor: z.string().regex(/^\d+$/, "Invalid cursor format").optional(),
   limit: z
@@ -13,14 +10,12 @@ const feedQuerySchema = z.object({
     .optional(),
 });
 
-// フィード 1 件の actor（活動したフレンド）。
 const actorSchema = z.object({
   userId: z.string(),
   username: z.string(),
   profileImageUrl: z.string().nullable(),
 });
 
-// 活動の対象作品。work を持たない活動（tier 表など）では null。
 const workSchema = z.object({
   annictWorkId: z.number().int(),
   title: z.string(),
@@ -28,8 +23,6 @@ const workSchema = z.object({
   hostedImageUrl: z.string().nullable(),
 });
 
-// 活動の 1 件。meta は type ごとの補足情報（watch_status: {state}、
-// tier_list_*: {kind, season?, title}）。
 const feedItemSchema = z.object({
   id: z.number().int(),
   type: z.enum(ACTIVITY_TYPES),
@@ -39,7 +32,6 @@ const feedItemSchema = z.object({
   meta: z.record(z.string(), z.unknown()).nullable(),
 });
 
-// GET /me/feed の応答。nextCursor は次ページがあるとき最後尾の活動 id。
 const feedResponseSchema = z.object({
   items: z.array(feedItemSchema),
   nextCursor: z.number().int().nullable(),
@@ -50,8 +42,6 @@ const jsonError = (description: string) => ({
   description,
 });
 
-// ストーリーの 1 スライド（issue #266）。type は watch_status に限られるため
-// 含めない。meta には視聴状態 {state} が入る（話数は活動データが持たない）。
 const storyItemSchema = z.object({
   id: z.number().int(),
   createdAt: z.string(),
@@ -59,13 +49,11 @@ const storyItemSchema = z.object({
   meta: z.record(z.string(), z.unknown()).nullable(),
 });
 
-// ストーリー表示対象のフレンド。items は再生順（古い活動が先頭）。
 const storyFriendSchema = z.object({
   actor: actorSchema,
   items: z.array(storyItemSchema),
 });
 
-// GET /me/feed/stories の応答。friends は最終活動が新しい順。
 const watchStoriesResponseSchema = z.object({
   friends: z.array(storyFriendSchema),
 });

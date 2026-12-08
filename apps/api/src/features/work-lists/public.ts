@@ -27,25 +27,17 @@ function getBindings(
   return c.env as Omit<AuthEnv["Bindings"], "DB"> & { DB: D1Database };
 }
 
-// 公開作品リスト（issue #422）。is_public を立てたリストをフレンド以外も
-// 含めて一覧し、「いいね」できる。自分のリストの管理は /me/work-lists 側。
-// 一覧に出ないリスト（非公開・所有者非公開・ブロック関係）は、
-// いいね・通報でも対象解決できず 404 になる（存在を確かめられない）。
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 50;
 
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);
 const publicWorkListsRoute = app
-  // 公開リスト一覧。sort=likes（いいね数順）/ new（新着順）、
-  // カーソルページング。カードには所有者・先頭作品サムネ・いいね数・
-  // 自分のいいね済みフラグを載せる。
   .openapi(listPublicWorkListsRoute, async (c) => {
     const { sort: rawSort, cursor, limit: rawLimit } = c.req.valid("query");
     const sort: PublicWorkListSort = rawSort ?? "likes";
     const limit = Math.min(Number(rawLimit ?? DEFAULT_LIMIT), MAX_LIMIT);
 
-    // cursor: new は「<id>」、likes は「<likeCount>_<id>」の複合キー。
     const parsedCursor = parseCursor(cursor, sort);
     if (cursor !== undefined && parsedCursor === undefined) {
       return c.json(
@@ -87,9 +79,6 @@ const publicWorkListsRoute = app
       200,
     );
   })
-  // 公開リスト 1 件の詳細（登録作品つき）。一覧カードの遷移先が読む。
-  // /public より後に定義する（Hono は静的セグメントを優先するが、
-  // 見通しのため一覧に続けて置く）。
   .openapi(getPublicWorkListRoute, async (c) => {
     const { id } = c.req.valid("param");
     const db = createDb(getBindings(c).DB);
@@ -112,7 +101,6 @@ const publicWorkListsRoute = app
       200,
     );
   })
-  // いいね（冪等）。自分のリストにはいいね不可。
   .openapi(likeWorkListRoute, async (c) => {
     const { id } = c.req.valid("param");
     const db = createDb(getBindings(c).DB);
@@ -138,8 +126,6 @@ const publicWorkListsRoute = app
       throw e;
     }
   })
-  // いいねの取り消し（冪等。いいねしていなくても成功）。
-  // 見えないリストには 404（閲覧できないリストの反応数を返さない）。
   .openapi(unlikeWorkListRoute, async (c) => {
     const { id } = c.req.valid("param");
     const db = createDb(getBindings(c).DB);
@@ -152,9 +138,6 @@ const publicWorkListsRoute = app
       );
     return c.json({ likeCount: result.likeCount, likedByMe: false }, 200);
   })
-  // 公開リストの通報（issue #186 の対象拡大）。reports 行は
-  // reported_user_id = リスト所有者、reported_work_list_id = リスト id で
-  // 記録し、ユーザー通報と同じレート制限・通知経路に乗せる。
   .openapi(reportWorkListRoute, async (c) => {
     const { id } = c.req.valid("param");
     const { reason } = c.req.valid("json");
@@ -203,8 +186,6 @@ const publicWorkListsRoute = app
     return c.json({ success: true }, 201);
   });
 
-// cursor の parse/encode。new は id のみ、likes は likeCount_id の複合。
-// 形式が sort と合わない cursor は undefined（ルート側で 400）。
 function parseCursor(
   cursor: string | undefined,
   sort: PublicWorkListSort,

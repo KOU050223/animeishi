@@ -10,10 +10,6 @@ import {
 import { users } from "@/features/users/schema.db";
 import { annictWorks } from "@/features/works/schema.db";
 
-// ---- work_ratings (視聴済み作品へのワンタップ 3 段階評価, issue #416) ----
-// Animeishi 独自の評価。Annict のレビュー評価は GET で初期値として読むだけで、
-// D1 に評価がある作品は D1 を正とする（Annict への書き込みはしない）。
-// rating: bad=イマイチ / good=良い / great=最高。
 export const WORK_RATINGS = ["bad", "good", "great"] as const;
 export type WorkRatingValue = (typeof WORK_RATINGS)[number];
 

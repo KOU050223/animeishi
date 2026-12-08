@@ -14,8 +14,6 @@ function item(overrides: Partial<Item>): Item {
 
 describe("workImageHtml", () => {
   it("プロキシ URL を src に、残りの候補をすべて順に data-fallback へ載せる", () => {
-    // workImageHtml は HtmlEscapedString（他のテンプレートへ安全に埋め込める
-    // ブランド型）を返すため、文字列アサーション用にプリミティブへ戻す。
     const html = workImageHtml(
       item({
         resolvedImageUrl: "https://s4.anilist.co/42.jpg",

@@ -6,19 +6,11 @@ import {
 } from "@/lib/openapi";
 import { WATCH_STATES } from "@/db/schema";
 
-// レポートの 1 項目（issue #375）。facts・evidenceWorks はサーバー側で
-// 集計した確定値（AI の出力ではない）。insight は AI の解釈文で、
-// 生成できなかった場合はサーバー側の事実文が入る。
 const analysisSectionSchema = z.object({
-  // 項目の識別子（"genres" | "seasons" | "completion" | "popularity"）。
   key: z.string(),
-  // 項目名（日本語）。
   title: z.string(),
-  // 項目への解釈文（日本語）。
   insight: z.string(),
-  // 傾向の根拠となった集計値（"12 件（30%）" などの表示用整形済み文字列）。
   facts: z.array(z.object({ label: z.string(), value: z.string() })),
-  // 傾向の根拠となったライブラリ内の作品（最大 3 件）。
   evidenceWorks: z.array(
     z.object({
       annictWorkId: z.number().int(),
@@ -28,28 +20,18 @@ const analysisSectionSchema = z.object({
   ),
 });
 
-// 分析結果の応答形（GET /me/analysis・POST /me/analysis 共通）。
 const analysisResultSchema = z.object({
-  // Workers AI が生成した視聴傾向テキスト（日本語）。
   summary: z.string(),
-  // VALID_GENRES から選ばれたおすすめジャンル（最大 5 件）。
   recommendedGenres: z.array(z.string()),
-  // レポート項目（issue #375）。レポート形式になる前の結果では空配列。
   sections: z.array(analysisSectionSchema),
-  // 生成完了時刻（ISO 8601）。
   generatedAt: z.string(),
-  // 分析入力に含めた視聴履歴の件数。
   workCount: z.number().int(),
 });
 
-// 生成回数制限（429）の応答。Retry-After ヘッダに解放までの秒数を載せる。
-// 分析は Annict を呼ばないため generation_limit のみ。
 const analysisRateLimitedSchema = z.object({
   error: z.string(),
   code: z.enum(["generation_limit"]),
 });
-// おすすめ生成は照合に Annict を呼ぶため、Annict 上流のレート制限
-// （annict_rate_limited）も同じ 429 で返りうる。
 const recommendationRateLimitedSchema = z.object({
   error: z.string(),
   code: z.enum(["generation_limit", "annict_rate_limited"]),
@@ -57,8 +39,6 @@ const recommendationRateLimitedSchema = z.object({
 
 const recommendationUnauthorizedSchema = z.object({
   error: z.string(),
-  // 認証ミドルウェアの unauthorized も返りうる（セッション切れ時は
-  // Annict の検査より先に 401 になる）。
   code: z.enum([
     "unauthorized",
     "annict_token_required",
@@ -66,23 +46,17 @@ const recommendationUnauthorizedSchema = z.object({
   ]),
 });
 
-// おすすめ 1 作品の応答形（issue #335）。
 const recommendedWorkSchema = z.object({
   annictWorkId: z.number().int(),
   title: z.string(),
   titleKana: z.string().nullable(),
   titleEn: z.string().nullable(),
-  // Annict のシーズン区分（"2026-spring" 形式）と放送年。
   seasonName: z.string().nullable(),
   seasonYear: z.number().int().nullable(),
-  // 作品画像プロキシの URL。未取得・解決失敗時は null（クライアントは
-  // プレースホルダー表示）。
   hostedImageUrl: z.string().nullable(),
-  // AI が生成したおすすめ理由（日本語）。空文字の場合は UI で非表示にする。
   reason: z.string(),
 });
 
-// おすすめ結果の応答形（GET・POST 共通）。works は生成時の候補順を維持する。
 const recommendationResultSchema = z.object({
   works: z.array(recommendedWorkSchema),
   generatedAt: z.string(),

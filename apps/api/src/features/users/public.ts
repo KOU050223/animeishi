@@ -20,11 +20,6 @@ function getBindings(
   };
 }
 
-// ひろば「みつける」の名刺一覧（issue #418）。公開条件は既存の
-// プロフィール公開設定（users.is_public）をそのまま使う。
-// 詳細画面は既存の GET /user/:uid（名刺）で、通報も既存の
-// POST /users/:id/report を使うため、ここに追加するのは一覧と
-// いいねだけ。構造は公開作品リスト（work-lists/public.ts）と同じ。
 const LIST_LIMIT_DEFAULT = 20;
 const LIST_LIMIT_MAX = 50;
 
@@ -45,7 +40,6 @@ function listItemResponse(item: PublicUserSummary) {
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);
 const publicUsersRoute = app
-  // 公開名刺の一覧（カーソルページング）
   .openapi(listPublicUsersRoute, async (c) => {
     const { sort = "likes", cursor, limit } = c.req.valid("query");
     const db = createDb(getBindings(c).DB);
@@ -80,7 +74,6 @@ const publicUsersRoute = app
     );
     return c.json({ items: responseItems, nextCursor }, 200);
   })
-  // 名刺へのいいね（冪等）。自分の名刺にはいいね不可。
   .openapi(likeUserRoute, async (c) => {
     const { id } = c.req.valid("param");
     const db = createDb(getBindings(c).DB);
@@ -94,7 +87,6 @@ const publicUsersRoute = app
         400,
       );
     }
-    // 公開範囲外（非公開・ブロック関係）は 404。存在自体を隠す。
     const target = await repo.findPublicUser(id);
     if (!target)
       return c.json({ error: "User not found", code: "user_not_found" }, 404);
@@ -102,8 +94,6 @@ const publicUsersRoute = app
     const likeCount = await repo.countUserLikes(id);
     return c.json({ likeCount, likedByMe: true }, 200);
   })
-  // 名刺へのいいねの取り消し（冪等。いいねしていなくても成功）。
-  // 見えない名刺には 404（閲覧できない名刺の反応数を返さない）。
   .openapi(unlikeUserRoute, async (c) => {
     const { id } = c.req.valid("param");
     const db = createDb(getBindings(c).DB);

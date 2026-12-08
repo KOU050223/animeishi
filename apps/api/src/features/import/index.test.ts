@@ -39,7 +39,6 @@ function buildApp() {
   return app;
 }
 
-// Annict searchWorks のモック。titles ごとに返す作品を差し替える。
 function mockAnnictSearch(
   handler: (titles: string[]) => { annictId: number; title: string }[],
 ) {
@@ -178,7 +177,6 @@ describe("dアニメインポート API", () => {
       expect(body.results[1]?.status).toBe("candidates");
       expect(body.results[1]?.candidates).toHaveLength(2);
       expect(body.results[2]?.status).toBe("none");
-      // 所要時間の可視化: 検索回数・リトライ・経過時間を返す。
       expect(body.stats.firstPassSearches).toBe(1);
       expect(body.stats.secondPassSearches).toBeGreaterThan(0);
       expect(body.stats.retries).toBe(0);
@@ -242,17 +240,12 @@ describe("dアニメインポート API", () => {
       expect(body.stats.retries).toBe(1);
     });
 
-    // issue #219: Annict の LIKE 部分一致が解釈できないタイトル
-    // （末尾の \ ・制御文字等）は HTTP 200 の GraphQL errors として返り、
-    // リトライ不能な AnnictApiError(status=200) になる。1 件混入で
-    // チャンク全体が 502 にならないことを保証する。
     it("GraphQL エラーになるタイトルが混ざっていても残りは照合して 200 を返す", async () => {
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
       const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
       vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
         const body = JSON.parse((init?.body as string) ?? "{}");
         const titles: string[] = body.variables?.titles ?? [];
-        // union（複数件）と「壊れた作品」系のクエリだけ GraphQL エラー
         if (titles.length > 1 || titles.some((t) => t.includes("壊れた作品"))) {
           return new Response(
             JSON.stringify({
@@ -314,11 +307,9 @@ describe("dアニメインポート API", () => {
       expect(body.results.find((r) => r.danimeWorkId === "1")?.status).toBe(
         "exact",
       );
-      // エラーになるタイトルは未マッチ扱いで残る
       expect(body.results.find((r) => r.danimeWorkId === "2")?.status).toBe(
         "none",
       );
-      // 落としたタイトルは切り分けのため warn ログに残す
       const warns = warnSpy.mock.calls.map((c) => JSON.parse(String(c[0])));
       const dropped = warns.find(
         (l) => l.event === "danime_title_search_failed",
@@ -328,15 +319,11 @@ describe("dアニメインポート API", () => {
       warnSpy.mockRestore();
     });
 
-    // issue #219: 第 2 パスは 1 検索語ずつ投げるため、不正な検索語の
-    // GraphQL エラーが残るとリクエスト全体が 502 になる。その検索語だけを
-    // 諦めて他の作品の照合は続行できることを保証する。
     it("第 2 パスの検索語だけが GraphQL エラーでも他の作品は照合して 200 を返す", async () => {
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
       vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
         const body = JSON.parse((init?.body as string) ?? "{}");
         const titles: string[] = body.variables?.titles ?? [];
-        // 第 2 パス（1 語ずつ）のクエリはすべて GraphQL エラーにする
         if (titles.length === 1) {
           return new Response(
             JSON.stringify({ errors: [{ message: "syntax error" }] }),
@@ -408,9 +395,6 @@ describe("dアニメインポート API", () => {
       warnSpy.mockRestore();
     });
 
-    // issue #219: 10 件単位の分割で端数が 1 件になるチャンク（11 作品目等）も
-    // 単一検索語になる。複数作品の取り込みでその 1 件が GraphQL エラーでも
-    // 全体を 502 にせず、そのタイトルだけ未マッチにする。
     it("1 件残りの第 1 パスチャンクが GraphQL エラーでも残りは照合して 200 を返す", async () => {
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
       vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {
@@ -447,8 +431,6 @@ describe("dアニメインポート API", () => {
         );
       });
 
-      // 10 件の正常タイトル + 末尾 1 件の不正タイトルで
-      // 第 1 パスの端数チャンクが検索語 1 件になる。
       const works = [
         ...Array.from({ length: 10 }, (_, i) => ({
           danimeWorkId: `w${i}`,
@@ -484,7 +466,6 @@ describe("dアニメインポート API", () => {
 
     it("Annict 検索が全滅したときは 502 で失敗の構造化ログを出す", async () => {
       const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
-      // Response の body は一度しか読めないため呼び出しごとに作り直す。
       vi.spyOn(globalThis, "fetch").mockImplementation(
         async () =>
           new Response(
@@ -512,8 +493,6 @@ describe("dアニメインポート API", () => {
 
       expect(res.status).toBe(502);
       expect(await res.json()).toMatchObject({ code: "annict_upstream" });
-      // 原因を追えるよう、段階・件数・タイトル冒頭・Annict 側ステータス・
-      // GraphQL エラーメッセージを構造化ログに残す
       const logs = errorSpy.mock.calls.map((c) => JSON.parse(String(c[0])));
       const failed = logs.find((l) => l.event === "danime_match_failed");
       expect(failed).toMatchObject({
@@ -549,8 +528,6 @@ describe("dアニメインポート API", () => {
       });
     });
 
-    // issue #219: D1 の annict_works キャッシュで照合できたタイトルは
-    // Annict の検索（= 外部 fetch のサブリクエスト）を消費しない。
     it("D1 キャッシュで確定できるタイトルは Annict を呼ばない", async () => {
       await env.DB.prepare(
         `INSERT INTO annict_works
@@ -586,17 +563,12 @@ describe("dアニメインポート API", () => {
       }>();
       expect(body.results[0]?.status).toBe("exact");
       expect(body.results[0]?.work?.annictWorkId).toBe(1);
-      // D1 由来の候補は node_id 未取得（null）でも照合できる
       expect(body.results[0]?.work?.nodeId).toBeNull();
-      // Annict（外部 fetch）は一度も呼ばれない
       expect(fetchSpy).not.toHaveBeenCalled();
       expect(body.stats.localPassSearches).toBeGreaterThan(0);
     });
 
     it("D1 の LIKE パターン上限（50 バイト）を超える長いタイトルもローカル照合できる", async () => {
-      // D1 の LIKE/GLOB パターンは 50 バイト上限があり、日本語 17 文字
-      // 程度で超過する。instr による部分一致に切り替えてあるため、
-      // 長いタイトルでもクエリが失敗しない。
       const longTitle =
         "とある科学の超電磁砲 フルシーズン総集編ディレクターズカット";
       await env.DB.prepare(
@@ -671,7 +643,6 @@ describe("dアニメインポート API", () => {
       expect(body.results.find((r) => r.danimeWorkId === "2")?.status).toBe(
         "exact",
       );
-      // D1 で確定したタイトルは Annict の検索語に含まれない
       const sentTitles = fetchSpy.mock.calls.flatMap(([, init]) => {
         const requestBody = JSON.parse((init?.body as string) ?? "{}");
         return (requestBody.variables?.titles ?? []) as string[];
@@ -680,13 +651,9 @@ describe("dアニメインポート API", () => {
       expect(sentTitles).toContain("呪術廻戦");
     });
 
-    // issue #219: Workers のサブリクエスト上限（Free プラン 50/req）を超える
-    // 検索量になっても 502 にせず、未検索分を pending（= 次回に回す）で返す。
     it("予算を超える検索は打ち切られ、未検索分は pending で返る（502 にしない）", async () => {
       const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
       const fetchSpy = mockAnnictSearch(() => []);
-      // 未解決が 100 件残る入力。D1 ローカル検索（4 クエリ）+ 第 1 パス
-      // union（10 クエリ）+ 第 2 パスの単発再検索で予算（40）を使い切る。
       const works = Array.from({ length: 100 }, (_, i) => ({
         danimeWorkId: `w${i}`,
         title: `存在しない作品その${i}`,
@@ -710,10 +677,7 @@ describe("dアニメインポート API", () => {
       const pending = body.results.filter((r) => r.status === "pending");
       expect(pending.length).toBeGreaterThan(0);
       expect(body.stats.pending).toBe(pending.length);
-      // 外部 fetch の総数が予算（40）を超えない。
-      // （Workers の上限 50 には認証・通知用のサブリクエストを残す）
       expect(fetchSpy.mock.calls.length).toBeLessThanOrEqual(40);
-      // 予算切れは warn で 1 回だけ記録する（502 の失敗ログにはしない）
       const warns = warnSpy.mock.calls.map((c) => JSON.parse(String(c[0])));
       expect(
         warns.filter((l) => l.event === "danime_search_budget_exhausted"),

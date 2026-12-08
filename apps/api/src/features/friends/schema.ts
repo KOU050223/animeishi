@@ -5,31 +5,13 @@ import {
   successResponseSchema,
 } from "@/lib/openapi";
 
-// POST /me/friends のボディ。friendId は相手の Clerk user ID。
-// qrToken は相手が画面に表示した対面交換 QR に埋め込まれた短期トークン
-// （GET /me/friends/qr-token で相手が発行したもの）。即時成立は QR を
-// 読み合った対面交換に限るため必須で、無い・無効・期限切れは 403。
-// リモートからの追加は /me/friend-requests の申請フローを使う（issue #417）。
-// offlineToken はオフライン交換用の長寿命トークン（issue #663）。どちらか
-// 一方でも検証を通れば即時成立する。
 const friendCreateSchema = z.object({
   friendId: z.string().min(1, "friendId is required"),
   qrToken: z.string().min(1).optional(),
   offlineToken: z.string().min(1).optional(),
-  // 読み取り側の交換キュー（issue #681）が送るスキャン時刻。交換記録
-  // （issue #661）の「実際に会った日時」に使う補助情報で、クライアント
-  // 時計は信用できないため採用範囲はハンドラ側で絞る。セキュリティ
-  // 判断には使わない（設計 docs/13_offline-exchange-design.md）。
   scannedAt: z.string().optional(),
 });
 
-// friends 行（Drizzle Friend 型の JSON 表現）。createdAt は ISO 文字列。
-// meetingCount はこの相手との交換記録の件数（issue #662 の「◯回目」
-// 表示用。既フレンドとの QR 再交換は再会として記録され件数が増える）。
-// recordId は今回の交換で対象になった呼び出し側の交換記録の id で、
-// 成立直後の場所・イベント入力シートが編集する記録を特定するために
-// 返す（再会が古い記録にまとめられても「一覧の先頭」ではなく対象を
-// 更新できる）。
 const friendSchema = z.object({
   id: z.number().int(),
   userId: z.string(),
@@ -39,10 +21,6 @@ const friendSchema = z.object({
   recordId: z.number().int().nullable(),
 });
 
-// GET /me/friends の 1 件（FriendWithUser。相手プロフィールを含む）。
-// source は交換経路（issue #411）。meishiSnapshotUrl は相手の既定名刺の
-// 公開スナップショット（issue #593）の配信 URL。名刺帳（issue #659）で
-// 名刺そのものを並べるために返す。スナップショット未作成なら null。
 const friendItemSchema = z.object({
   friendId: z.string(),
   createdAt: z.string(),
@@ -78,10 +56,6 @@ export const getFriendsRoute = createRoute({
   },
 });
 
-// GET /me/friends/qr-token の応答。expiresAt は UNIX 秒。
-// offlineToken はオフライン交換用の長寿命トークン（issue #663）。
-// 表示側がオフラインで qt を取れないとき QR のフォールバックに使うため、
-// オンラインのうちにクライアントへ渡しておく。
 const qrTokenSchema = z.object({
   token: z.string(),
   expiresAt: z.number().int(),
@@ -128,8 +102,6 @@ export const addFriendRoute = createRoute({
     403: {
       content: {
         "application/json": {
-          // QR トークン不備のときだけ code=qr_exchange_required を返し、
-          // クライアントはこれを見て申請フローへフォールバックする。
           schema: errorResponseSchema.extend({
             code: z.enum(["qr_exchange_required", "friend_add_not_allowed"]),
           }),
@@ -142,15 +114,11 @@ export const addFriendRoute = createRoute({
   },
 });
 
-// 名刺帳の私用メモ（issue #659）の応答。メモ未作成・空で消した直後は
-// 両方 null の 200 を返す（404 は「フレンドでない」場合だけ）。
 const friendNoteSchema = z.object({
   body: z.string().nullable(),
   updatedAt: z.string().nullable(),
 });
 
-// PUT /me/friends/{friendId}/note のボディ。500 文字まで。
-// 空文字・空白のみは「メモを消す」として扱う（空行を残さない）。
 const friendNoteUpdateSchema = z.object({
   body: z.string().max(500, "Note must be 500 characters or less"),
 });
@@ -198,9 +166,6 @@ export const putFriendNoteRoute = createRoute({
   },
 });
 
-// 名刺帳の相手の近況（issue #660）で返す種類。watch_status /
-// favorite_added は activities 行、meishi_updated は公開スナップショット
-// （R2）の撮り直し時刻からサーバー側で合成する。
 const FRIEND_UPDATE_TYPES = [
   "watch_status",
   "favorite_added",
@@ -208,8 +173,6 @@ const FRIEND_UPDATE_TYPES = [
 ] as const;
 export type FriendUpdateType = (typeof FRIEND_UPDATE_TYPES)[number];
 
-// 近況 1 件。id は activities 行の id で、R2 から合成した
-// meishi_updated には無いため null。work を持たない活動・名刺更新は null。
 const friendUpdateItemSchema = z.object({
   id: z.number().int().nullable(),
   type: z.enum(FRIEND_UPDATE_TYPES),

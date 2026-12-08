@@ -9,7 +9,6 @@ import {
   successResponseSchema,
 } from "@/lib/openapi";
 
-// favorites 行（Drizzle Favorite 型の JSON 表現）。createdAt は ISO 文字列。
 const favoriteSchema = z.object({
   id: z.number().int(),
   userId: z.string(),
@@ -17,8 +16,6 @@ const favoriteSchema = z.object({
   createdAt: z.string(),
 });
 
-// GET /me/favorites の 1 件。favorite + 作品メタ + hostedImageUrl
-// （FavoriteWithWork に作品画像プロキシの配信 URL を載せたもの）。
 const favoriteItemSchema = z.object({
   id: z.number().int(),
   userId: z.string(),
@@ -36,8 +33,6 @@ const favoriteItemSchema = z.object({
   hostedImageUrl: z.string().nullable(),
 });
 
-// パスパラメータは文字列のまま受け、数値変換と妥当性判定はハンドラ側で行う
-// （不正値は従来どおり {error} の 400）。
 const annictWorkIdParamSchema = z.object({
   annictWorkId: z.string().min(1).openapi({ example: "12345" }),
 });
@@ -49,7 +44,6 @@ const jsonError = (description: string) => ({
 
 const addFavoriteUnauthorizedSchema = z.object({
   error: z.string(),
-  // 認証ミドルウェアの unauthorized も返りうる。
   code: z.enum(["unauthorized", "annict_token_invalid"]),
 });
 

@@ -19,10 +19,6 @@ import type {
 
 export type TierRow = { key: string; label: string; color: string };
 
-/**
- * tiers_json（ユーザー定義の行）の防御的パース。
- * 壊れていても共有ページ自体は開けるよう、不正なら空配列に落とす。
- */
 export function parseTiersJson(json: string): TierRow[] {
   const isTierRow = (r: unknown): r is TierRow =>
     typeof r === "object" &&
@@ -39,26 +35,11 @@ export function parseTiersJson(json: string): TierRow[] {
   }
 }
 
-/**
- * 共有リンクの公開エンドポイント。
- * トークンを知っていれば誰でも読める仕様なので requireAuth は掛けない。
- * ブラウザ（Accept: text/html）には OGP 付きの静的ページを、
- * アプリ等の JSON クライアントには構造化データを返す。
- */
-// 画像プロキシの制限値。外部 CDN の作品ポスター（数 KB〜数百 KB）を
-// 想定し、5 MB を上限とする。
 const IMAGE_PROXY_TIMEOUT_MS = 8000;
 const IMAGE_PROXY_MAX_BYTES = 5 * 1024 * 1024;
 const IMAGE_PROXY_MAX_REDIRECTS = 3;
 const IMAGE_CONTENT_TYPE_PATTERN = /^image\//i;
 
-/**
- * 共有ページの正規 URL（og:url / canonical 用）。
- * ユーザーに見せる共有 URL は Web ドメイン（animeishi.uomi.dev）に統一する
- * ため、PUBLIC_WEB_URL が設定されていればリクエストのパス＋クエリをその
- * オリジンへ載せ替える（issue #408）。API ドメインの旧 URL 直撃時にも
- * canonical は Web 側を指す。未設定（preview 等）ならリクエスト URL 自身。
- */
 export function buildCanonicalShareUrl(
   publicWebUrl: string | undefined,
   requestUrl: string,
@@ -69,20 +50,6 @@ export function buildCanonicalShareUrl(
   return new URL(request.pathname + request.search, base).toString();
 }
 
-/**
- * Web 版の画像エクスポート用プロキシ。Annict / AniList / MAL 等の外部 CDN は
- * CORS ヘッダを返さないため、html-to-image による DOM の画像インライン化が
- * 失敗する。同一 API 経由で取得し直すことで CORS 付きの画像として配信する。
- *
- * 公開エンドポイント（認証不要）だがオープンプロキシにはしない:
- * - url は DB 保存済みの画像（annict_works の作品画像 / annict_characters の
- *   キャラクター画像）に実在するものだけ許可（無ければ 403）
- * - https スキームかつ公開ホストのみ許可（http は Mixed Content、
- *   内部宛先は SSRF になりうるため拒否）
- * - リダイレクトは manual で扱い、遷移先も同じ検証（公開ホスト + DB 実在）を通す
- * - 応答 Content-Type が image/* であること（SVG はスクリプトを含み得るため除外）
- * - サイズ上限・nosniff を必須条件にする
- */
 export async function proxyImage(
   c: Context,
   db: DrizzleDb,
@@ -99,14 +66,6 @@ export async function proxyImage(
     return c.json({ error: "Invalid URL", code: "invalid_url" }, 400);
   }
 
-  // 自前の作品画像 URL（同一オリジンの /images/works/:id）は、Annict 由来の
-  // とき元 URL への 302 を返す（issue #636）。遷移先は検証済み Annict URL の
-  // 記録で DB の画像カラムと一致しないことがあり、known-URL 照合を通らない。
-  // そのため配信ロジックで内部解決して中継先を確定する。R2 の画像が返れば
-  // そのまま中継し、302 なら誘導先（検証済みの公開 URL）を中継対象にする。
-  // 外部取得向けのスキーム・公開ホスト検証より先に行う。自前の配信は
-  // ローカル開発（http://localhost:8787）でも動かす必要があり、
-  // 解決後の中継先には引き続き同じ検証を掛けるため。
   let resolvedInternally = false;
   const workImageMatch = /^\/images\/works\/(\d+)$/.exec(target.pathname);
   if (
@@ -150,9 +109,6 @@ export async function proxyImage(
       400,
     );
   }
-  // 画像 CDN は https の公開ホストのみ。内部宛先（IP リテラル・
-  // localhost 系・標準外ポート）を指す既知 URL が紛れていても fetch しない
-  // （SSRF 対策、Devin Review 指摘）。
   if (!isPublicImageUrl(target.toString())) {
     return c.json(
       {
@@ -169,10 +125,6 @@ export async function proxyImage(
     );
   }
 
-  // リダイレクトは自動追従しない。遷移先が公開ホスト検証・DB 照合の
-  // 両方を通らない限り追わず、最大ホップ数を超えた場合も拒否する。
-  // 内部解決した中継先は serveWorkImage が検証済みの URL なので、
-  // 遷移先には公開ホスト検証だけを掛ける（配信側と同じ許可条件）。
   const followed = await fetchFollowingRedirects(target.toString(), {
     timeoutMs: IMAGE_PROXY_TIMEOUT_MS,
     maxRedirects: IMAGE_PROXY_MAX_REDIRECTS,
@@ -204,8 +156,6 @@ export async function proxyImage(
   }
 
   const contentType = upstream.headers.get("content-type") ?? "";
-  // SVG はスクリプトを含み得るため配信しない。それ以外も Content-Type が
-  // image/* でない応答は拒否し、HTML/JS 等がこのドメインから出ないようにする。
   if (
     !IMAGE_CONTENT_TYPE_PATTERN.test(contentType) ||
     /svg/i.test(contentType)
@@ -223,9 +173,6 @@ export async function proxyImage(
   if (declaredLength > IMAGE_PROXY_MAX_BYTES) {
     return c.json({ error: "Image too large", code: "image_too_large" }, 502);
   }
-  // content-length が無い応答を arrayBuffer() で読むと全量メモリに乗るため、
-  // ストリームで上限まで読み、超過した時点で中断する。読み取り中の切断・
-  // タイムアウトも上流の取得失敗として 502 にする。
   const read = await readBodyWithLimit(upstream.body, IMAGE_PROXY_MAX_BYTES);
   if (!read.ok) {
     return c.json(
@@ -242,23 +189,16 @@ export async function proxyImage(
   return new Response(read.data, {
     headers: {
       "content-type": contentType,
-      // 作品画像は URL 単位でほぼ不変なので CDN/ブラウザにキャッシュさせる。
       "cache-control": "public, max-age=86400",
       "x-content-type-options": "nosniff",
     },
   });
 }
 
-/**
- * 公開 HTML の <img src> に入れてよい URL か。
- * 作品メタは外部データ由来なので、http(s) 以外のスキーム（data: 等）は
- * 属性エスケープだけでは表示先を制限できない。ここで絞る。
- */
 function isSafeImageUrl(url: string): boolean {
   return /^https?:\/\//i.test(url.trim());
 }
 
-/** ラベル文字色の候補。アプリ側 features/tier-lists/label.ts と同じ値。 */
 const TIER_LABEL_TEXT_DARK = "#1f2937";
 const TIER_LABEL_TEXT_LIGHT = "#ffffff";
 
@@ -284,12 +224,6 @@ function contrastRatio(l1: number, l2: number): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/**
- * tier ラベルセルの文字色。tier.color はユーザーが自由に変えられるため、
- * 背景とのコントラストが高い側を濃色/白から選ぶ（アプリ側
- * features/tier-lists/label.ts の tierLabelTextColor と同じ判定）。
- * パース不能な色はアプリ側と同じく濃色に倒す。
- */
 function tierLabelTextColor(backgroundColor: string): string {
   const bg = relativeLuminance(backgroundColor);
   if (bg === null) return TIER_LABEL_TEXT_DARK;
@@ -299,14 +233,9 @@ function tierLabelTextColor(backgroundColor: string): string {
     : TIER_LABEL_TEXT_LIGHT;
 }
 
-// 共有ページの <img> が読み込みに失敗したときのハンドラ。data-fallback に
-// JSON 配列で載せた残りの候補を先頭から順に試し、尽きたら要素ごと消す
-// （壊れた画像アイコンを出さない）。URL は属性値として escape 済みのものを
-// dataset から読むだけで、スクリプト本体にユーザー由来の値は埋め込まない。
 export const WORK_IMAGE_ONERROR =
   "var a=[];try{a=JSON.parse(this.dataset.fallback||'[]')}catch(e){}var u=a.shift();if(u){this.dataset.fallback=JSON.stringify(a);this.src=u}else{this.remove()}";
 
-/** 候補が無い画像の読み込み失敗時に要素ごと消すハンドラ。 */
 export const REMOVE_IMAGE_ONERROR = "this.remove()";
 
 export function workImageHtml(
@@ -317,11 +246,6 @@ export function workImageHtml(
   },
   requestUrl: string,
 ): HtmlEscapedString {
-  // 自前の画像プロキシ URL を最優先（外部候補の取得・R2 保存はプロキシが担う）。
-  // プロキシが 404 を返す作品（サーバからは取れないがブラウザなら表示できる
-  // 外部画像など）に備えて、残りの候補を onerror の切り替え先に載せる。
-  // resolvedImageUrl が真値でも不安全なら imageUrl 側を使う
-  // （resolved が "javascript:" 等のとき imageUrl が有効でも画像欠落するため）
   const candidates = [
     ...new Set(
       [
@@ -342,7 +266,6 @@ export function workImageHtml(
   return html`<img class="work-image" src="${src}"${fallbackAttr} alt="" loading="lazy" />`;
 }
 
-/** 作品ポスター。画像が無い・読み込めないときも枠だけは残す。 */
 function posterHtml(
   item: Parameters<typeof workImageHtml>[0],
   requestUrl: string,
@@ -350,13 +273,10 @@ function posterHtml(
   return html`<div class="poster">${workImageHtml(item, requestUrl)}</div>`;
 }
 
-/** og:image 用の作品画像 URL。https を優先し、無ければ最初の安全な URL。 */
 function pickWorkOgImage(
   items: Parameters<typeof workImageHtml>[0][],
   requestUrl: string,
 ): string | undefined {
-  // resolvedImageUrl が不安全なら imageUrl 側も候補にする
-  // （ページ上のポスター表示 workImageHtml と同じ選び方）。
   const candidates = items
     .flatMap((item) => [
       workImageUrl(requestUrl, item.annictWorkId),
@@ -367,7 +287,6 @@ function pickWorkOgImage(
   return candidates.find((u) => /^https:/i.test(u.trim())) ?? candidates[0];
 }
 
-/** tier 表（作品・キャラクター共通）の盤面スタイル。 */
 const TIER_BOARD_CSS = `
     .board { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow); }
     .tier-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--border); }
@@ -387,8 +306,6 @@ const TIER_BOARD_CSS = `
     }
 `;
 
-// tier.color はユーザー入力。style 属性に入るため、エスケープだけでは
-// `red; position: fixed` のような宣言の追加を防げない。16 進カラー以外は既定色にする。
 const TIER_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
 const TIER_FALLBACK_COLOR = "#e2e8f0";
 
@@ -399,11 +316,8 @@ function tierLabelHtml(tier: TierRow): HtmlEscapedString {
   return html`<div class="tier-label" style="background-color: ${color}; color: ${tierLabelTextColor(color)}">${tier.label}</div>`;
 }
 
-// SharedTierList（repository.ts）の items は kind 別の union なので、
-// 呼び出し側（share/index.ts）で kind ごとに絞ってから渡す。
 type SharedTierListPageInputBase = {
   title: string;
-  /** 表の説明文。未設定なら null。 */
   description: string | null;
   tiersJson: string;
   ownerUsername: string;
@@ -421,7 +335,6 @@ export type SharedTierListPageInput =
     })
   | (SharedTierListPageInputBase & {
       kind: "character";
-      /** 表の対象作品のタイトル（共有ページの見出し・OGP 用）。 */
       workTitle: string;
       items: TierListItemWithCharacter[];
     });
@@ -536,14 +449,8 @@ export function buildSharedTierListHtml(
   });
 }
 
-// 共有ページ下部の登録 CTA の文言（issue #217）。見ている物と同じものを
-// 自分でも作れることを伝える。
 const TIER_LIST_CTA_LABEL = "あなたも Tier 表を作る";
 
-/**
- * オリジナル作品リストの共有ページ（issue #349）。tier 行のない順位付き
- * 一覧で、説明文があれば所有者行の下に出す。
- */
 export function buildSharedWorkListHtml(
   list: SharedWorkList,
   requestUrl: string,
@@ -619,7 +526,6 @@ export function notFoundHtml(): string {
   return notFoundPage("Tier 表");
 }
 
-/** 共有リンクが無効なときのページ。kind は「Tier 表」等のプレーンテキスト。 */
 function notFoundPage(kind: string): string {
   const heading = `${kind}が見つかりません`;
   return renderSharePage({
@@ -630,10 +536,6 @@ function notFoundPage(kind: string): string {
   });
 }
 
-// ---- 視聴履歴の共有（issue #236） ----
-// AI が URL だけで読めるよう、Markdown / 素の HTML の表で返す。
-
-/** 視聴状態の日本語ラベル。アプリ側 features/watch-history/useWatchHistory の WATCH_STATUS_LABELS と同じ値。 */
 const WATCH_STATE_LABELS: Record<string, string> = {
   WATCHING: "視聴中",
   WATCHED: "視聴済",
@@ -649,10 +551,6 @@ const SEASON_JA: Record<string, string> = {
   autumn: "秋",
 };
 
-/**
- * annict_works.season_name（"2026-spring" 形式）を「2026年春」にする。
- * パースできない値はそのまま返し、どちらも無い作品は season_year に倒す。
- */
 function sharedWatchSeasonLabel(entry: {
   seasonName: string | null;
   seasonYear: number | null;
@@ -664,29 +562,16 @@ function sharedWatchSeasonLabel(entry: {
   return entry.seasonYear !== null ? String(entry.seasonYear) : "-";
 }
 
-/**
- * 「最終更新日」列の日付。watch_history.updated_at を JST の YYYY-MM-DD にする。
- * 実際の視聴日時は watch_history に保持していない（Annict 側の記録日時は
- * 同期してこない）ため、ステータスの最終更新日時を出す。初回同期は
- * 全件に同期時刻が入るので「視聴日」とは名乗らない。
- * ユーザーに見せる日付なので UTC ではなく JST 基準で丸める（+9:00 固定。
- * 日本には DST が無いため単純な時差加算でよい）。
- */
 function sharedWatchDateLabel(updatedAt: Date): string {
   return new Date(updatedAt.getTime() + 9 * 60 * 60 * 1000)
     .toISOString()
     .slice(0, 10);
 }
 
-/** Markdown 表のセル用エスケープ。パイプは表を壊すため \| に、改行は潰す。 */
 function escapeMarkdownCell(text: string): string {
   return text.replaceAll("|", "\\|").replaceAll("\n", " ");
 }
 
-/**
- * 視聴履歴の Markdown 表。絞り込み時は、AI が部分集合を全件と取り違えない
- * よう条件と件数を見出しの下に書く。
- */
 export function buildSharedWatchHistoryMarkdown(
   fullHistory: SharedWatchHistory,
   view: WatchHistoryView = { sort: "updated", state: null },
@@ -720,11 +605,6 @@ export function buildSharedWatchHistoryMarkdown(
   return `${lines.join("\n")}\n`;
 }
 
-// ---- 視聴履歴の並び替え・絞り込み（issue #518） ----
-// 共有ページは JS を使わないため、クエリパラメータ（?sort= / ?state=）で
-// 受け取ってサーバ側で並べ直す。Markdown 応答にも同じ条件を適用する。
-
-/** 絞り込みチップの並び（アプリの視聴ステータスと同じ集合）。 */
 const WATCH_STATE_ORDER = [
   "WATCHING",
   "WATCHED",
@@ -745,14 +625,9 @@ type WatchHistorySort = keyof typeof WATCH_HISTORY_SORTS;
 
 export type WatchHistoryView = {
   sort: WatchHistorySort;
-  /** null は「すべて」。 */
   state: SharedWatchState | null;
 };
 
-/**
- * クエリから並び替え・絞り込み条件を読む。公開ページなので不正な値は
- * 400 にせず既定（更新順・すべて）に倒す。
- */
 export function parseWatchHistoryView(query: {
   sort?: string | undefined;
   state?: string | undefined;
@@ -773,8 +648,6 @@ const SEASON_ORDER: Record<string, number> = {
   fall: 3,
 };
 
-// season_name は Annict GraphQL の列挙値（"AUTUMN"）と "2026-spring" 形式の
-// どちらも来得るため、年の有無・大文字小文字を問わず読む。
 function seasonSortKey(entry: {
   seasonName: string | null;
   seasonYear: number | null;
@@ -787,11 +660,6 @@ function seasonSortKey(entry: {
   return { year, season };
 }
 
-/**
- * 年 → 年内のシーズン順で比べる。放送時期が分からない作品は全体の末尾、
- * シーズンだけ分からない作品はその年の末尾に置く（昇順・降順とも。
- * 向きを反転させると昇順で先頭に来てしまうため専用に後置きする）。
- */
 function compareSeason(
   a: { seasonName: string | null; seasonYear: number | null },
   b: { seasonName: string | null; seasonYear: number | null },
@@ -804,7 +672,6 @@ function compareSeason(
     if (kb.year === null) return -1;
     return (ka.year - kb.year) * direction;
   }
-  // 年不明どうしはシーズンだけ分かっても時期を決められないので、更新順を保つ。
   if (ka.year === null) return 0;
   if (ka.season === kb.season) return 0;
   if (ka.season === null) return 1;
@@ -812,10 +679,6 @@ function compareSeason(
   return (ka.season - kb.season) * direction;
 }
 
-/**
- * 条件に合わせて絞り込み・並べ替えた履歴を返す。入力は更新日時の降順
- * （repository の既定順）を前提とし、同順位はその順を保つ。
- */
 export function applyWatchHistoryView(
   history: SharedWatchHistory,
   view: WatchHistoryView,
@@ -833,7 +696,6 @@ export function applyWatchHistoryView(
   return { ...history, items: filtered };
 }
 
-/** 条件を反映した相対リンク。既定値のパラメータは省く。 */
 function watchHistoryViewHref(view: WatchHistoryView): string {
   const params = new URLSearchParams();
   if (view.state) params.set("state", view.state);
@@ -858,12 +720,6 @@ const STATE_CLASS: Record<string, string> = {
   STOP_WATCHING: "state-stop",
 };
 
-/**
- * 視聴履歴の共有ページ（issue #461 / #518）。表データ（作品名・シーズン・
- * 視聴状態・最終更新日）は AI の機械可読のため table のまま DOM に残し
- * （issue #236）、表示だけ CSS でカード風のリストにしている。thead も消さず
- * 視覚的にだけ隠す。history は絞り込み前の全件を渡す（チップの件数に使う）。
- */
 export function buildSharedWatchHistoryHtml(
   history: SharedWatchHistory,
   requestUrl: string,
@@ -924,10 +780,6 @@ export function buildSharedWatchHistoryHtml(
     title: `${history.ownerUsername} の視聴履歴 - Animeishi`,
     metaDescription: `${history.ownerUsername} のアニメ視聴履歴`,
     canonicalUrl,
-    // og:image にプロキシ URL を使わない。プロキシ URL は画像の有無に関わらず
-    // 生成されるため先頭作品の画像が 404 だと OGP 画像自体が欠落する。
-    // 代わりに DB の外部画像 URL を持つ最初の作品から選ぶ（候補の優先順は
-    // resolvedImageUrl → imageUrl。どれも無ければ og:image を出さない）。
     ogImage: history.items
       .flatMap((item) => [item.resolvedImageUrl, item.imageUrl])
       .find(

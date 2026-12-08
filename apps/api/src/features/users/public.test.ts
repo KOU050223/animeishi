@@ -154,9 +154,7 @@ describe("公開名刺 API", () => {
       const ids = body.items.map((i) => i.id);
       expect(ids).toContain(OTHER_USER_ID);
       expect(ids).toContain(THIRD_USER_ID);
-      // 自分の名刺も公開なら載る（公開作品リストが自分のものも出るのと同じ）
       expect(ids).toContain(USER_ID);
-      // 非公開ユーザーは出ない
       expect(ids).not.toContain(PRIVATE_USER_ID);
       const other = body.items.find((i) => i.id === OTHER_USER_ID);
       expect(other?.username).toBe("名刺の人");
@@ -165,7 +163,6 @@ describe("公開名刺 API", () => {
       expect(
         body.items.find((i) => i.id === THIRD_USER_ID)?.favoriteQuote,
       ).toBeNull();
-      // genres は genre 名の昇順（BINARY 照合）で返る
       expect(other?.genres).toEqual(["SF", "アクション"]);
       expect(other?.likedByMe).toBe(false);
     });

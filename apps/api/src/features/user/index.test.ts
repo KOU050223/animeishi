@@ -71,8 +71,6 @@ async function insertPublicUser(
   });
 }
 
-// issue #65: 名刺に載せる視聴サマリの D1 キャッシュを用意する。
-// watch_history / favorites は annict_works への FK があるため作品行を先に作る。
 async function insertWatchData(
   db: Awaited<ReturnType<typeof setupTestDb>>,
   uid: string,
@@ -207,8 +205,6 @@ describe("GET /user/:uid", () => {
     expect(html).toContain("og:title");
     expect(html).toContain("og:description");
     expect(html).toContain("OGPユーザー");
-    // canonical / og:url / og:site_name はプロフィール URL（Web 版）を指す。
-    // PUBLIC_WEB_URL 未設定時はリクエスト自身のオリジンにフォールバックする。
     expect(html).toContain(
       'property="og:url" content="http://localhost/user/user_ogp001"',
     );
@@ -256,7 +252,6 @@ describe("GET /user/:uid", () => {
     expect(ct).toContain("text/html");
   });
 
-  // issue #65: 名刺 OGP に D1 キャッシュ由来の視聴サマリを載せる。
   describe("視聴サマリ", () => {
     it("OGP HTML に視聴サマリとスナップショット注記を含める", async () => {
       await insertPublicUser(db, "user_summary001");
@@ -270,15 +265,11 @@ describe("GET /user/:uid", () => {
       );
       expect(res.status).toBe(200);
       const html = await res.text();
-      // og:description にサマリを載せる（SNS カードでの訴求）。
-      // カードが主な露出面なのでスナップショット時点もここに含める。
       expect(html).toContain(
         "視聴済み2作品・視聴中1作品・推し1作品（2026/10/13時点）",
       );
-      // 本文の統計セクションと推し作品タイトル。
       expect(html).toContain('class="stats"');
       expect(html).toContain("推し: 作品A");
-      // キャッシュ由来のスナップショットである旨の注記（鮮度の UX 表示）。
       expect(html).toContain("スナップショット");
       expect(html).toContain("2026/10/13");
     });
@@ -350,13 +341,11 @@ describe("GET /user/:uid", () => {
       );
       expect(res.status).toBe(200);
       const html = await res.text();
-      // サマリの表示物が無いのに注記だけ出るのを防ぐ。
       expect(html).not.toContain('class="stats"');
       expect(html).not.toContain("スナップショット");
     });
   });
 
-  // issue #420: 「いま見ている」吹き出し用の直近話数記録（episode_records）。
   describe("nowWatching", () => {
     async function insertEpisodeRecord(
       uid: string,
@@ -396,13 +385,11 @@ describe("GET /user/:uid", () => {
           updatedAt: now,
         },
       ]);
-      // 2 件あるうち新しいほう（3002）だけが返る。
       await insertEpisodeRecord("user_nw001", {
         annictWorkId: 3001,
         annictEpisodeId: 501,
         recordedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
       });
-      // recorded_at は秒精度で保存されるため、比較用に切り下げる。
       const latestRecordedAt = new Date(
         Math.floor(Date.now() / 1000) * 1000 - 60 * 1000,
       );
@@ -411,7 +398,6 @@ describe("GET /user/:uid", () => {
         annictEpisodeId: 502,
         recordedAt: latestRecordedAt,
       });
-      // 他人の記録は混ざらない。
       await insertPublicUser(db, "user_other001");
       await insertEpisodeRecord("user_other001", {
         annictWorkId: 3001,
@@ -545,16 +531,13 @@ describe("GET /user/:uid", () => {
       );
       expect(res.status).toBe(200);
       const html = await res.text();
-      // アプリ未インストールでも辿れる Web 版プロフィールへの導線。
       expect(html).toContain(
         'href="https://animeishi.uomi.dev/user/user_weblink001"',
       );
-      // 従来のカスタムスキームも残す。
       expect(html).toContain('href="animeishi://user/user_weblink001"');
     });
   });
 
-  // issue #675: OGP の og:image は公開名刺スナップショットを優先する。
   describe("og:image", () => {
     const snapshotKey = (uid: string) =>
       `meishi-assets/${uid}/public-snapshot.png`;
@@ -592,7 +575,6 @@ describe("GET /user/:uid", () => {
       expect(html).toContain(
         'name="twitter:card" content="summary_large_image"',
       );
-      // 本文のアバター表示は従来どおりアバター画像のまま。
       expect(html).toContain(
         'class="avatar" src="https://img.example/avatar.png"',
       );
@@ -646,8 +628,6 @@ describe("GET /user/:uid", () => {
     });
   });
 
-  // issue #154: 本番で Accept: text/html のリクエストが Clerk handshake に
-  // 突入して getAuth が throw し 500 になっていた回帰。
   describe("optionalAuth 回帰（Accept: text/html）", () => {
     const CLERK_BINDINGS = {
       ...TEST_BINDINGS,
@@ -671,7 +651,6 @@ describe("GET /user/:uid", () => {
       );
       expect(res.status).toBe(200);
       expect(res.headers.get("content-type") ?? "").toContain("text/html");
-      // Bearer 無しなら handshake の可能性自体を排除する。
       expect(clerkMock.calls).toBe(0);
     });
 

@@ -21,8 +21,6 @@ function getBindings(
   };
 }
 
-// ユーザー通報・ブロック（App Store Guideline 1.2 の UGC 対策, issue #135）。
-// ブロック一覧の取得は GET /me/blocks（features/me/index.ts）側にある。
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);
 const usersRoute = app
@@ -54,8 +52,6 @@ const usersRoute = app
       throw e;
     }
 
-    // 運営がモデレーションできるよう Discord Webhook に通知する
-    // （詳細は Sentry の context にも残す。observability.ts を参照）。
     notifyUserReport(c, {
       reporterId: c.var.clerkUserId,
       reportedUserId: targetId,
@@ -74,9 +70,6 @@ const usersRoute = app
 
     const db = createDb(getBindings(c).DB);
     const repo = usersRepository(db, c.var.clerkUserId);
-    // ブロックで消える交換記録に紐付く名刺コピー（issue #662）は
-    // R2 を先に消す。削除が失敗したとき D1 の記録が残っていれば
-    // 再試行で同じキーを消せるが、逆順だと行は消えてコピーだけが残る。
     const snapshotKeys = await listCardSnapshotKeysBetween(
       db,
       c.var.clerkUserId,

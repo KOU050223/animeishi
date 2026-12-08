@@ -42,8 +42,6 @@ function buildApp() {
   return app;
 }
 
-// Annict GraphQL（viewer.annictId + 対象作品の reviews ページング）の
-// 1 ページ分の応答を組み立てる。
 function annictReviewPage(
   viewerAnnictId: number,
   reviews: { ratingOverallState: string | null; userAnnictId: number }[],
@@ -362,7 +360,6 @@ describe("作品評価 API", () => {
         rating: string | null;
         annictRating: string | null;
       }>();
-      // average・bad は「イマイチ」(bad) にマップされる
       expect(body).toEqual({ rating: null, annictRating: "bad" });
       fetchMock.mockRestore();
     });
@@ -417,7 +414,6 @@ describe("作品評価 API", () => {
         annictRating: string | null;
       }>();
       expect(body.rating).toBe("bad");
-      // D1 優先なら Annict への問い合わせ自体が不要
       expect(fetchMock).not.toHaveBeenCalled();
       fetchMock.mockRestore();
     });
@@ -449,7 +445,6 @@ describe("作品評価 API", () => {
         },
         TEST_BINDINGS,
       );
-      // 未評価の別作品で Annict 障害を起こしても 200 を返す
       await db.insert(annictWorks).values({
         annictWorkId: 55555,
         title: "別アニメ",

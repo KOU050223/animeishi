@@ -153,7 +153,6 @@ describe("tier 表の共有", () => {
     }>();
     expect(token2).toBe(token1);
 
-    // GET /:season のレスポンスにも shareToken が含まれ、共有中か判別できる
     const getRes = await app.request(
       `/me/tier-lists/${listId}`,
       { method: "GET" },
@@ -167,9 +166,6 @@ describe("tier 表の共有", () => {
     const app = buildApp();
     const listId = await seedTierList(app);
 
-    // 双方が share_token = null を読んでから UPDATE する競合を再現する。
-    // 条件付き UPDATE + 読み直しで、先に書いた側のトークンが後から
-    // 上書きされてリンク切れになることを防ぐ。
     const [res1, res2] = await Promise.all([
       app.request(
         `/me/tier-lists/${listId}/share`,
@@ -191,7 +187,6 @@ describe("tier 表の共有", () => {
     expect(token1).toBeTruthy();
     expect(token2).toBe(token1);
 
-    // 返したトークンが実際に DB に残っている（公開取得できる）こと
     const publicRes = await app.request(
       `/share/tier-lists/${token1}`,
       { method: "GET" },
@@ -210,7 +205,6 @@ describe("tier 表の共有", () => {
     );
     const { shareToken } = await shareRes.json<{ shareToken: string }>();
 
-    // getAuth を null にして認証なしを再現する
     vi.mocked(getAuth).mockReturnValue(
       null as unknown as ReturnType<typeof getAuth>,
     );
@@ -346,28 +340,21 @@ describe("tier 表の共有", () => {
     const html = await res.text();
     expect(html).toContain("<title>2026春のTier表");
     expect(html).toContain('property="og:title"');
-    // og:image には先頭の https 作品画像が入る（クローラは直接取得する）
     expect(html).toContain(
       'property="og:image" content="https://example.com/a.png"',
     );
-    // twitter:image / og:site_name / og:locale / favicon も head に出す
     expect(html).toContain(
       'name="twitter:image" content="https://example.com/a.png"',
     );
     expect(html).toContain('property="og:site_name" content="Animeishi"');
     expect(html).toContain('property="og:locale" content="ja_JP"');
-    // favicon は canonical のオリジンから組み立てる
     expect(html).toContain('rel="icon" href="http://localhost/favicon.ico"');
     expect(html).toContain("アニメA");
     expect(html).toContain("アニメB");
     expect(html).toContain("テストユーザー");
     expect(html).toContain("https://example.com/a.png");
-    // 共有ページは閲覧者のシステムスキームに追従する（issue #205）
     expect(html).toContain("prefers-color-scheme");
-    // tier ラベルの文字色は行の背景色とのコントラストで決まる
-    // （#ff7f7f は明るい側なので濃色文字）
     expect(html).toContain("background-color: #ff7f7f; color: #1f2937");
-    // 共有解除後にキャッシュへ残らないよう、HTML は保存しない
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
@@ -381,7 +368,6 @@ describe("tier 表の共有", () => {
     );
     const { shareToken } = await shareRes.json<{ shareToken: string }>();
 
-    // JSON 応答: items の hostedImageUrl は作品単位のプロキシ URL
     const jsonRes = await app.request(
       `/share/tier-lists/${shareToken}`,
       { method: "GET", headers: { Accept: "application/json" } },
@@ -397,7 +383,6 @@ describe("tier 表の共有", () => {
       jsonBody.items.find((i) => i.annictWorkId === WORK_B)?.hostedImageUrl,
     ).toBe(`http://localhost/images/works/${WORK_B}`);
 
-    // HTML 応答: <img> はプロキシ URL を最優先で使う
     const htmlRes = await app.request(
       `/share/tier-lists/${shareToken}`,
       { method: "GET", headers: { Accept: "text/html" } },
@@ -405,9 +390,6 @@ describe("tier 表の共有", () => {
     );
     const html = await htmlRes.text();
     expect(html).toContain(`src="http://localhost/images/works/${WORK_A}"`);
-    // og:image は https を優先する既存仕様のため、テスト環境の
-    // http://localhost なプロキシ URL より外部 https URL が選ばれる
-    // （本番ではプロキシ URL が https のためそちらが優先される）。
     expect(html).toContain(
       'property="og:image" content="https://example.com/a.png"',
     );
@@ -449,7 +431,6 @@ describe("tier 表の共有", () => {
       TEST_BINDINGS,
     );
     const html = await res.text();
-    // タイトル自体は出るが、javascript: の src は吐かない
     expect(html).toContain("悪意あるURLの作品");
     expect(html).not.toContain("javascript:");
   });
@@ -457,8 +438,6 @@ describe("tier 表の共有", () => {
   it("GET /share/tier-lists/:token: resolvedImageUrl が不安全なら imageUrl にフォールバックする", async () => {
     const app = buildApp();
     const db = await setupTestDb(env.DB);
-    // resolved は真値だが http(s) ではない。imageUrl 側が有効な作品では
-    // ページ上のポスター表示も og:image も imageUrl を使う。
     await db.insert(annictWorks).values({
       annictWorkId: WORK_EVIL,
       title: "フォールバック作品",
@@ -493,8 +472,6 @@ describe("tier 表の共有", () => {
       TEST_BINDINGS,
     );
     const html = await res.text();
-    // ポスター表示はプロキシ URL。プロキシが 404 のときに備えて、安全な
-    // 外部 URL（不安全な resolved は飛ばして imageUrl）を切り替え先に載せる。
     expect(html).toContain(`src="http://localhost/images/works/${WORK_EVIL}"`);
     expect(html).toContain(
       'data-fallback="[&quot;https://cdn.example.com/poster.png&quot;]"',
@@ -599,11 +576,9 @@ describe("自由作成 tier 表の共有（issue #348）", () => {
       expect.objectContaining({ annictWorkId: WORK_A, tierKey: "s" }),
       expect.objectContaining({ annictWorkId: WORK_B, tierKey: "a" }),
     ]);
-    // 作品画像プロキシの URL が載る
     expect(body.items[0]?.hostedImageUrl).toBe(
       `http://localhost/images/works/${WORK_A}`,
     );
-    // シーズンを持たない custom では season は null
     expect(body.season).toBeNull();
   });
 
@@ -675,9 +650,7 @@ describe("自由作成 tier 表の共有（issue #348）", () => {
     expect(html).toContain("アニメA");
     expect(html).toContain("アニメB");
     expect(html).toContain("テストユーザー");
-    // 閲覧者のシステムスキームに追従する
     expect(html).toContain("prefers-color-scheme");
-    // 共有解除後にキャッシュへ残らないよう、HTML は保存しない
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
@@ -790,11 +763,9 @@ describe("作品リストの共有（issue #349）", () => {
       expect.objectContaining({ annictWorkId: WORK_B, position: 0 }),
       expect.objectContaining({ annictWorkId: WORK_A, position: 1 }),
     ]);
-    // 作品画像プロキシの URL が載る
     expect(body.items[0]?.hostedImageUrl).toBe(
       `http://localhost/images/works/${WORK_B}`,
     );
-    // 共有解除後にキャッシュへ残らないよう、JSON も保存しない
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
@@ -830,11 +801,8 @@ describe("作品リストの共有（issue #349）", () => {
     expect(html).toContain("アニメA");
     expect(html).toContain("アニメB");
     expect(html).toContain("テストユーザー の作品リスト");
-    // 順位は position 順（WORK_B が先）で出る
     expect(html.indexOf("アニメB")).toBeLessThan(html.indexOf("アニメA"));
-    // 閲覧者のシステムスキームに追従する
     expect(html).toContain("prefers-color-scheme");
-    // 共有解除後にキャッシュへ残らないよう、HTML は保存しない
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
@@ -867,7 +835,6 @@ describe("GET /share/image-proxy", () => {
     const db = await setupTestDb(env.DB);
     vi.restoreAllMocks();
     const now = new Date();
-    // プロキシは annict_works の画像カラムに実在する URL だけを中継する
     await db.insert(annictWorks).values([
       {
         annictWorkId: 9001,
@@ -917,7 +884,6 @@ describe("GET /share/image-proxy", () => {
       TEST_BINDINGS,
     );
     expect(res.status).toBe(403);
-    // DB 照合を通らない URL は fetch すらしない
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -937,7 +903,6 @@ describe("GET /share/image-proxy", () => {
       TEST_BINDINGS,
     );
     expect(res.status).toBe(200);
-    // リダイレクトは自動追従しない（manual で遷移先を再検証する）
     expect(fetchMock).toHaveBeenCalledWith(
       KNOWN_IMAGE_URL,
       expect.objectContaining({ redirect: "manual" }),
@@ -1076,7 +1041,6 @@ describe("GET /share/image-proxy", () => {
       new Response(
         new ReadableStream<Uint8Array>({
           start(controller) {
-            // 6 MB を 1 MB ずつ流す（content-length ヘッダは付けない）
             for (let i = 0; i < 6; i++) controller.enqueue(chunk);
             controller.close();
           },
@@ -1139,9 +1103,6 @@ describe("GET /share/image-proxy", () => {
     expect(res.status).toBe(502);
   });
 
-  // issue #636: Web 版の画像エクスポート（html-to-image）が /images/works/:id の
-  // 302 を辿ると最終応答が CORS 無しの外部オリジンになり取り込めないため、
-  // image-proxy が配信ロジックで内部解決して CORS 付きで中継する。
   it("自前の作品画像 URL は内部解決して中継する（Annict 由来は誘導先の画像を返す）", async () => {
     const imageBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
     // 検証 fetch と中継 fetch で同じ URL を 2 回取りに行くため、
@@ -1163,7 +1124,6 @@ describe("GET /share/image-proxy", () => {
     );
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("image/png");
-    // serveWorkImage の検証 fetch と中継 fetch の両方が元 URL を取りに行く
     expect(fetchMock).toHaveBeenCalledWith(KNOWN_IMAGE_URL, expect.anything());
     const body = new Uint8Array(await res.arrayBuffer());
     expect(Array.from(body)).toEqual(Array.from(imageBytes));
@@ -1200,8 +1160,6 @@ describe("GET /share/image-proxy", () => {
   });
 
   it("自前の作品画像 URL で画像が無い作品は 502 を返す", async () => {
-    // 9002 は KNOWN_IMAGE_URL_2 を持つが fetch が 404 なら画像なし。
-    // /images/works/:id が 404 → image-proxy は 502 に畳む。
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       new Response("not found", { status: 404 }),
     );
@@ -1216,9 +1174,6 @@ describe("GET /share/image-proxy", () => {
   });
 
   it("http のローカル API でも自前の作品画像 URL は内部解決して中継する", async () => {
-    // ローカル開発（http://localhost:8787）の Web 共有でも作品画像が
-    // 欠けないよう、同一オリジンの /images/works/:id は外部取得向けの
-    // https・公開ホスト検証より先に内部解決する（Devin Review 指摘）。
     const imageBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
     const fetchMock = vi.spyOn(globalThis, "fetch").mockImplementation(
       async () =>
@@ -1343,7 +1298,6 @@ describe("視聴履歴の共有", () => {
     const app = buildWatchHistoryApp();
     const token = await issueToken(app);
 
-    // getAuth を null にして認証なしを再現する
     vi.mocked(getAuth).mockReturnValue(
       null as unknown as ReturnType<typeof getAuth>,
     );
@@ -1355,14 +1309,11 @@ describe("視聴履歴の共有", () => {
     );
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("text/markdown");
-    // 共有解除後にキャッシュへ残さない
     expect(res.headers.get("Cache-Control")).toBe("no-store");
 
     const md = await res.text();
     expect(md).toContain("# 履歴テストユーザー の視聴履歴");
     expect(md).toContain("| 作品名 | シーズン | 視聴状態 | 最終更新日 |");
-    // シーズンは「2026年春」、状態は日本語、最終更新日は JST の日付（+9h で
-    // 2026-04-21 に丸まる行が先 = updated_at 降順）
     expect(md).toContain("| 見たアニメB | 2025年秋 | 視聴中 | 2026-04-21 |");
     expect(md).toContain("| 見たアニメA | 2026年春 | 視聴済 | 2026-04-11 |");
     expect(md.indexOf("見たアニメB")).toBeLessThan(md.indexOf("見たアニメA"));
@@ -1410,8 +1361,6 @@ describe("視聴履歴の共有", () => {
 
     const html = await res.text();
     expect(html).toContain("<title>履歴テストユーザー の視聴履歴");
-    // AI の機械可読のため、表データは table のまま DOM に残す（issue #236）。
-    // 見た目のカード風化は CSS 側だけで行う。
     expect(html).toContain("<th>作品名</th>");
     expect(html).toContain('<span class="work-title">見たアニメA</span>');
     expect(html).toContain('<td class="cell-meta">2026年春</td>');
@@ -1434,17 +1383,14 @@ describe("視聴履歴の共有", () => {
     expect(filteredHtml).not.toContain(
       '<span class="work-title">見たアニメB</span>',
     );
-    // 選択中のチップが分かり、件数は絞り込み前の全件で数える
     expect(filteredHtml).toContain(
       '<a class="chip" href="?state=WATCHED" aria-current="page">視聴済 <span class="chip-count">1</span></a>',
     );
     expect(filteredHtml).toContain('すべて <span class="chip-count">2</span>');
-    // canonical は条件を外した URL
     expect(filteredHtml).toContain(
       `rel="canonical" href="http://localhost/share/watch-history/${token}"`,
     );
 
-    // 既定（更新順）は B が先、放送年が古い順は 2025 年の B が先、新しい順は A が先
     const yearDesc = await (
       await app.request(
         `/share/watch-history/${token}?sort=year_desc`,
@@ -1456,7 +1402,6 @@ describe("視聴履歴の共有", () => {
       yearDesc.indexOf("見たアニメB"),
     );
 
-    // Markdown にも同じ条件を適用する
     const md = await (
       await app.request(
         `/share/watch-history/${token}?state=WATCHING`,
@@ -1468,7 +1413,6 @@ describe("視聴履歴の共有", () => {
     expect(md).not.toContain("| 見たアニメA |");
     expect(md).toContain("視聴状態「視聴中」で絞り込み（全 2 件中 1 件）");
 
-    // 条件を併用しても、チップのリンクは他方の条件を保つ
     const combined = await (
       await app.request(
         `/share/watch-history/${token}?state=WATCHED&sort=added_asc`,
@@ -1490,17 +1434,11 @@ describe("視聴履歴の共有", () => {
       TEST_BINDINGS,
     );
     const html = await res.text();
-    // ポスターは Tier 表の共有ページと同じく作品画像プロキシ経由で出す。
-    // DB の外部 URL はプロキシ失敗時の onerror フォールバックに載る。
     expect(html).toContain("http://localhost/images/works/2001");
     expect(html).toContain("https://example.com/wh-a.png");
-    // og:image には先頭作品（画像なしの見たアニメB）ではなく、画像 URL を
-    // 持つ最初の作品の画像を使う。画像の有無に関わらず生成される
-    // プロキシ URL は 404 になりうるため og:image には使わない。
     expect(html).toContain(
       'property="og:image" content="https://example.com/wh-a.png"',
     );
-    // ライト/ダーク両スキームに追従する（issue #461）。
     expect(html).toContain("prefers-color-scheme: dark");
   });
 
@@ -1669,7 +1607,6 @@ describe("共有ページの og:url / canonical（issue #408）", () => {
     const app = buildApp();
     const shareToken = await issueTierListToken(app);
 
-    // Web Worker 転送後も旧 API ドメイン直撃時も、正規 URL は Web 側に揃う
     const res = await app.request(
       `https://animeishi-api.uomi.dev/share/tier-lists/${shareToken}`,
       { method: "GET", headers: { Accept: "text/html" } },

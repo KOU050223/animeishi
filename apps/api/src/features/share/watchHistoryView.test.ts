@@ -18,7 +18,6 @@ function entry(
   };
 }
 
-// repository の既定順（更新日時の降順）に並んだ入力
 const items = [
   entry({
     entryId: 1,

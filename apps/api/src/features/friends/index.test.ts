@@ -64,9 +64,6 @@ function signInAs(userId: string) {
   } as ReturnType<typeof getAuth>);
 }
 
-// POST /me/friends（対面 QR の即時成立）は qrToken が必須（issue #417）。
-// テストでは「相手が QR を表示した」状況を、同じ秘密で発行した正規
-// トークンで再現する。
 async function qrTokenFor(userId: string, skewSec = 0): Promise<string> {
   const { token } = await issueQrExchangeToken(
     "test_secret",
@@ -76,7 +73,6 @@ async function qrTokenFor(userId: string, skewSec = 0): Promise<string> {
   return token;
 }
 
-// オフライン交換用の長寿命トークン（ot。issue #663）の発行を再現する。
 async function offlineTokenFor(userId: string, skewSec = 0): Promise<string> {
   const { token } = await issueOfflineExchangeToken(
     "test_secret",
@@ -104,8 +100,6 @@ async function postFriend(
   );
 }
 
-// テスト間で R2 がリセットされないため、公開スナップショットと
-// 交換当時の名刺コピー（issue #662）は毎回掃除してから始める。
 async function cleanR2() {
   const prefixes = ["meishi-assets/", "exchange-card-snapshots/", "avatars/"];
   for (const prefix of prefixes) {
@@ -191,7 +185,6 @@ describe("フレンド API", () => {
       const app = buildApp();
       await postFriend(app, USER_B);
 
-      // A 視点でフレンドに B がいる
       const resA = await app.request(
         "/me/friends",
         { method: "GET" },
@@ -201,7 +194,6 @@ describe("フレンド API", () => {
       expect(bodyA).toHaveLength(1);
       expect(bodyA[0]?.friendId).toBe(USER_B);
 
-      // B 視点でもフレンドに A がいる
       signInAs(USER_B);
       const resB = await app.request(
         "/me/friends",
@@ -245,14 +237,11 @@ describe("フレンド API", () => {
       const app = buildApp();
       await postFriend(app, USER_B);
 
-      // イベントの「会期中に QR で交換した名刺」（issue #411）は
-      // 成立経路 source='qr' で絞るため、QR 経由の行は 'qr' を持つ。
       const rows = await db.query.friends.findMany();
       expect(rows).toHaveLength(2);
       expect(rows.every((row) => row.source === "qr")).toBe(true);
     });
 
-    // 交換記録（issue #661）。初回交換は両方向の名刺帳に記録を積む。
     it("POST /me/friends: 初回交換の記録が両方向に作られる（場所・イベントは空）", async () => {
       const app = buildApp();
       await postFriend(app, USER_B);
@@ -263,21 +252,16 @@ describe("フレンド API", () => {
       const recordForB = records.find((r) => r.ownerId === USER_B);
       expect(recordForA?.friendId).toBe(USER_B);
       expect(recordForB?.friendId).toBe(USER_A);
-      // met_at はフレンド成立時刻と同じ
       const friendRows = await db.query.friends.findMany();
       expect(recordForA?.metAt.getTime()).toBe(
         friendRows[0]?.createdAt.getTime(),
       );
       expect(records.every((r) => r.source === "qr")).toBe(true);
-      // 場所・イベントは後から本人が足す。相手が公開スナップショットを
-      // 出していないので名刺コピー参照は NULL（#662）
       expect(records.every((r) => r.placeName === null)).toBe(true);
       expect(records.every((r) => r.eventName === null)).toBe(true);
       expect(records.every((r) => r.cardSnapshotKey === null)).toBe(true);
     });
 
-    // 交換当時の名刺コピー（issue #662）。成立時に相手の公開
-    // スナップショットを各 owner 専用の R2 キーに複製して紐付ける。
     it("POST /me/friends: 初回交換で相手の公開スナップショットが各 owner 専用にコピーされる", async () => {
       await env.AVATARS.put(
         `meishi-assets/${USER_B}/public-snapshot.png`,
@@ -288,14 +272,12 @@ describe("フレンド API", () => {
 
       const records = await db.query.exchangeRecords.findMany();
       const recordForA = records.find((r) => r.ownerId === USER_A)!;
-      // B→A 側は A のスナップショットを見ていないので NULL
       const recordForB = records.find((r) => r.ownerId === USER_B)!;
       expect(recordForA.cardSnapshotKey).toMatch(
         /^exchange-card-snapshots\/user_friendA001\//,
       );
       expect(recordForB.cardSnapshotKey).toBeNull();
 
-      // コピーは公開キーとは別オブジェクトで、同じ画像を持つ
       const copied = await env.AVATARS.get(recordForA.cardSnapshotKey!);
       expect(copied).not.toBeNull();
       expect(new Uint8Array(await copied!.arrayBuffer())).toEqual(
@@ -303,9 +285,6 @@ describe("フレンド API", () => {
       );
     });
 
-    // 公開配信エンドポイントと同じく、非公開に切り替えたユーザーの
-    // 公開スナップショットは残存していても参照させない（issue #662
-    // レビュー。非公開の名刺が他人の記録に残るのを防ぐ）。
     it("POST /me/friends: 相手が非公開なら残存する公開スナップショットはコピーしない", async () => {
       await db
         .update(users)
@@ -326,13 +305,9 @@ describe("フレンド API", () => {
       expect(listed.objects).toHaveLength(0);
     });
 
-    // 再会の記録（issue #662）。既フレンドとの QR 再交換は「再会」として
-    // 新しい記録を積む。同日・同じ場所／イベントは 1 回にまとめる。
     it("POST /me/friends: 既フレンドとの QR 再交換は別日なら再会の記録が両方向に積まれる", async () => {
       const app = buildApp();
       await postFriend(app, USER_B);
-      // 初回記録の met_at を昨日にずらして別日の再会にする
-      // （同日マージは owner ごとの判定なので両側の行をずらす）。
       const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
       await db
         .update(exchangeRecordsTable)
@@ -350,7 +325,6 @@ describe("フレンド API", () => {
 
       const records = await db.query.exchangeRecords.findMany();
       const recordsForA = records.filter((r) => r.ownerId === USER_A);
-      // A 側には初回＋再会の 2 件。B 側は B→A の再会も 1 件増える
       expect(recordsForA).toHaveLength(2);
       expect(records.filter((r) => r.ownerId === USER_B)).toHaveLength(2);
     });
@@ -362,7 +336,6 @@ describe("フレンド API", () => {
       ).json<{
         recordId: number;
       }>();
-      // 同日の再交換。場所・イベントの無い初回記録と同じまとめ対象。
       const res = await postFriend(app, USER_B);
       expect(res.status).toBe(201);
       const body = await res.json<{
@@ -370,18 +343,12 @@ describe("フレンド API", () => {
         recordId: number;
       }>();
       expect(body.meetingCount).toBe(1);
-      // 今回の交換で対象になった記録の id を返す。まとめ先は初回記録
-      // （成立直後シートが「一覧の先頭」ではなくこの記録を編集する）。
       expect(body.recordId).toBe(first.recordId);
       expect(await db.query.exchangeRecords.findMany()).toHaveLength(2);
     });
 
-    // 「同日」は日本時間の暦日で判定する（issue #662）。UTC の暦日だと
-    // JST 9:00 で切り替わり、午前のイベントでの 8 時台・9 時台の交換が
-    // 別日に分かれてしまうため。
     it("POST /me/friends: UTC の日付をまたぐ JST 同日の QR 再交換はまとめる（JST 8:59 → 9:00）", async () => {
       const app = buildApp();
-      // 初回交換が JST 8:59（UTC 前日 23:59）だったことにする
       await postFriend(app, USER_B);
       const before9am = new Date("2026-11-21T23:59:00Z");
       await db
@@ -393,7 +360,6 @@ describe("フレンド API", () => {
         .set({ metAt: before9am })
         .where(eq(exchangeRecordsTable.friendId, USER_A));
 
-      // 再交換は JST 9:00（UTC 0:00）。UTC の暦日では別日、JST では同日。
       vi.useFakeTimers({ toFake: ["Date"] });
       try {
         vi.setSystemTime(new Date("2026-11-22T00:00:00Z"));
@@ -438,13 +404,8 @@ describe("フレンド API", () => {
       expect(await db.query.exchangeRecords.findMany()).toHaveLength(2);
     });
 
-    // scannedAt（issue #681 のオフライン交換キューが送るスキャン時刻）。
-    // 範囲内なら初回交換記録の met_at に採用し、範囲外・未指定は成立時刻
-    // （issue #661）。クライアント時計は信用できず、成立可否の判断にも
-    // 使わない。
     it("POST /me/friends: scannedAt が 24h 以内なら met_at に採用する", async () => {
       const app = buildApp();
-      // met_at 列は秒精度（mode: "timestamp"）なので比較値も秒に揃える。
       const scannedAt = new Date(
         Math.floor(Date.now() / 1000) * 1000 - 60 * 60 * 1000,
       );
@@ -499,13 +460,9 @@ describe("フレンド API", () => {
       );
     });
 
-    // 再会の記録（issue #662）でも scannedAt を met_at に使う。
-    // 同日判定（日本時間）はこの met_at 基準で行う。
     it("POST /me/friends: 既フレンドとの QR 再交換でも scannedAt が met_at に採用される", async () => {
       const app = buildApp();
       await postFriend(app, USER_B);
-      // 初回記録の met_at を十分前にずらして別日の再会にする
-      // （同日マージは owner ごとの判定なので両側の行をずらす）。
       const old = new Date("2026-01-01T00:00:00Z");
       await db
         .update(exchangeRecordsTable)
@@ -528,19 +485,13 @@ describe("フレンド API", () => {
       const reunionRecords = records.filter(
         (r) => r.metAt.getTime() !== old.getTime(),
       );
-      // 両方向の再会記録に scannedAt が入る
       expect(reunionRecords).toHaveLength(2);
       expect(
         reunionRecords.every((r) => r.metAt.getTime() === scannedAt.getTime()),
       ).toBe(true);
     });
 
-    // 同時交換の「負け側」（INSERT が既存行に当たる側）は再会の記録化に
-    // 回るが、勝ち側が積んだ初回記録と同日・同じ場所／イベントなので
-    // まとめられて増えない（issue #662 の同日マージ。issue #661 レビュー）。
     it("POST /me/friends: friends 行と初回記録が先行していれば記録は増えない", async () => {
-      // 相手側の同時交換が先に A→B 行と初回記録を作った状態
-      // （この POST の INSERT は onConflict で増えず returning が空になる）
       const now = new Date();
       await db.insert(friendsTable).values({
         userId: USER_A,
@@ -561,9 +512,6 @@ describe("フレンド API", () => {
       await postFriend(app, USER_B);
 
       const records = await db.query.exchangeRecords.findMany();
-      // 負け側が自分側の再会記録として積もうとしても同日の既存記録に
-      // まとまるため自分側は増えない。B 側だけ「A から見えない再会記録」が
-      // 増えうる点は同日判定の範囲内のずれとして許容する。
       expect(records.filter((r) => r.ownerId === USER_A)).toHaveLength(1);
     });
 
@@ -622,7 +570,6 @@ describe("フレンド API", () => {
       );
       expect(delRes.status).toBe(200);
 
-      // A 視点で空
       const resA = await app.request(
         "/me/friends",
         { method: "GET" },
@@ -630,7 +577,6 @@ describe("フレンド API", () => {
       );
       expect(await resA.json()).toHaveLength(0);
 
-      // B 視点でも空（双方向削除）
       signInAs(USER_B);
       const resB = await app.request(
         "/me/friends",
@@ -643,7 +589,6 @@ describe("フレンド API", () => {
     it("GET /me/friends: 交換経路（source）と名刺スナップショット URL を含む（名刺帳。issue #659）", async () => {
       const app = buildApp();
       await postFriend(app, USER_B);
-      // 相手の既定名刺の公開スナップショットが置いてある状態を再現する
       await env.AVATARS.put(
         `meishi-assets/${USER_B}/public-snapshot.png`,
         new Uint8Array([1, 2, 3]),
@@ -669,8 +614,6 @@ describe("フレンド API", () => {
     });
 
     it("GET /me/friends: スナップショット未作成の相手は meishiSnapshotUrl が null", async () => {
-      // R2 はテスト間でリセットされないため、別テストが置いた
-      // スナップショットを消してから未作成の状態を作る
       await env.AVATARS.delete(`meishi-assets/${USER_B}/public-snapshot.png`);
       const app = buildApp();
       await postFriend(app, USER_B);
@@ -689,8 +632,6 @@ describe("フレンド API", () => {
     });
   });
 
-  // 名刺帳の私用メモ（issue #659）。本人以外には一切返さず、
-  // フレンド解除で消えることを担保する。
   describe("私用メモ", () => {
     beforeEach(() => {
       signInAs(USER_A);
@@ -763,14 +704,11 @@ describe("フレンド API", () => {
       await postFriend(app, USER_B);
       await putNote(app, USER_B, "A だけのメモ");
 
-      // B が GET /me/friends/{A}/note を呼んでも、B 自身のメモ
-      // （未作成なら null）しか返らない。A のメモ本文はどの応答にも出ない。
       signInAs(USER_B);
       const resB = await getNote(app, USER_A);
       expect(resB.status).toBe(200);
       expect(await resB.json()).toEqual({ body: null, updatedAt: null });
 
-      // B が自分用のメモを書いても A 側のメモは別行で保持される
       await putNote(app, USER_A, "B だけのメモ");
       signInAs(USER_A);
       const resA = await getNote(app, USER_B);
@@ -799,13 +737,11 @@ describe("フレンド API", () => {
         body: null,
         updatedAt: null,
       });
-      // 行自体も残らない
       expect(await db.query.friendNotes.findMany()).toHaveLength(0);
     });
 
     it("フレンドでない相手のメモは GET/PUT とも 404（存在も漏らさない）", async () => {
       const app = buildApp();
-      // フレンドではない存在ユーザーへのメモ
       const USER_C = "user_friendC003";
       const now = new Date();
       await db.insert(users).values({
@@ -818,7 +754,6 @@ describe("フレンド API", () => {
 
       expect((await getNote(app, USER_C)).status).toBe(404);
       expect((await putNote(app, USER_C, "メモ")).status).toBe(404);
-      // 存在しないユーザー宛も同じく 404
       expect((await getNote(app, "user_nonexistent")).status).toBe(404);
     });
 
@@ -838,7 +773,6 @@ describe("フレンド API", () => {
       );
 
       expect(await db.query.friendNotes.findMany()).toHaveLength(0);
-      // 解除後はメモ API 自体も 404 になる
       expect((await getNote(app, USER_B)).status).toBe(404);
     });
 
@@ -851,9 +785,6 @@ describe("フレンド API", () => {
     });
   });
 
-  // 名刺帳の相手の近況（issue #660）。フレンドの公開な活動 3 種
-  // （今期作品の視聴ステータス・推しの変更・名刺の更新）だけを
-  // 新しい順に返し、非フレンド・非公開には返さない。
   describe("相手の近況", () => {
     const WORK_ID = 12345;
 
@@ -879,12 +810,9 @@ describe("フレンド API", () => {
         annictWorkId: WORK_ID,
         title: "テストアニメ",
         titleEn: "Test Anime",
-        // watch_status の近況は今期の作品に絞るため、今期として登録する
         seasonName: currentAnnictSeason(),
         updatedAt: now,
       });
-      // R2 はテスト間でリセットされないため、他テストが置いた
-      // スナップショットを消して「未作成」の状態に揃える
       await env.AVATARS.delete(`meishi-assets/${USER_B}/public-snapshot.png`);
     });
 
@@ -946,7 +874,6 @@ describe("フレンド API", () => {
     it("今期以外の作品の watch_status は出さない（推しの変更は出す）", async () => {
       const app = buildApp();
       await postFriend(app, USER_B);
-      // 今期ではない過去シーズンの作品
       const PAST_WORK_ID = 99999;
       await db.insert(annictWorks).values({
         annictWorkId: PAST_WORK_ID,
@@ -1000,8 +927,6 @@ describe("フレンド API", () => {
       const body = await (await getUpdates(app, USER_B)).json<UpdatesBody>();
       const meishi = body.items.find((item) => item.type === "meishi_updated");
       expect(meishi).toBeDefined();
-      // R2 オブジェクトの uploaded（= 撮り直し時刻）が createdAt になる。
-      // put 直後なので現在時刻の近い値のはず。
       expect(Date.now() - Date.parse(meishi?.createdAt ?? "")).toBeLessThan(
         60_000,
       );
@@ -1010,7 +935,6 @@ describe("フレンド API", () => {
     it("活動と名刺更新は時系列の新しい順に並ぶ", async () => {
       const app = buildApp();
       await postFriend(app, USER_B);
-      // 名刺更新（= put した今）より古い活動は後ろに並ぶ
       await addActivity({
         userId: USER_B,
         type: "favorite_added",
@@ -1053,7 +977,6 @@ describe("フレンド API", () => {
         type: "favorite_added",
         annictWorkId: WORK_ID,
       });
-      // 非公開でも R2 に残る想定でスナップショットも置いておく
       await env.AVATARS.put(
         `meishi-assets/${USER_B}/public-snapshot.png`,
         new Uint8Array([1, 2, 3]),
@@ -1067,8 +990,6 @@ describe("フレンド API", () => {
 
     it("ブロック関係にある相手の近況は 404", async () => {
       const app = buildApp();
-      // friends 行が残っている経路もあるため（feed のコメント参照）、
-      // 行を直接残したうえでブロックを入れて絞れることを確かめる
       const now = new Date();
       await db.insert(friendsTable).values([
         { userId: USER_A, friendId: USER_B, createdAt: now },
@@ -1092,8 +1013,6 @@ describe("フレンド API", () => {
     });
   });
 
-  // 即時成立は対面 QR 交換に限る（issue #417 レビュー対応）。
-  // qrToken 無しで相手 ID だけ渡しても承認を迂回できないことを担保する。
   describe("QR 交換トークン", () => {
     beforeEach(() => {
       signInAs(USER_A);
@@ -1116,14 +1035,11 @@ describe("フレンド API", () => {
       }>();
       expect(body.token.split(".")).toHaveLength(2);
       expect(body.expiresAt).toBeGreaterThan(Date.now() / 1000);
-      // オフライン交換用の長寿命トークン（ot）も同時に返す（issue #663）
       expect(body.offlineToken.split(".")).toHaveLength(2);
       expect(body.offlineExpiresAt).toBeGreaterThan(
         Date.now() / 1000 + OFFLINE_EXCHANGE_TOKEN_TTL_SEC - 60,
       );
 
-      // 発行したトークンは即時成立に使える（USER_A が QR を出した想定で
-      // USER_B がスキャンしたケースを再現する）。
       signInAs(USER_B);
       const post = await app.request(
         "/me/friends",
@@ -1156,7 +1072,6 @@ describe("フレンド API", () => {
 
     it("POST /me/friends: 改ざん・他人宛のトークンは 403", async () => {
       const app = buildApp();
-      // USER_A 宛に発行したトークンを USER_B 宛に使い回すケース
       const othersToken = await qrTokenFor(USER_A);
       const res = await postFriend(app, USER_B, {
         qrToken: `${othersToken}x`,
@@ -1180,9 +1095,6 @@ describe("フレンド API", () => {
       expect(body.code).toBe("qr_exchange_required");
     });
 
-    // オフライン交換トークン（ot。issue #663）。
-    // 表示側がオフラインで qt を取れないときの代替経路で、
-    // 用途名の違いで qt との相互流用を弾くことを担保する。
     it("POST /me/friends: offlineToken だけでも即時成立する", async () => {
       const app = buildApp();
       const res = await app.request(
@@ -1228,8 +1140,6 @@ describe("フレンド API", () => {
 
     it("POST /me/friends: qt を offlineToken に、ot を qrToken に入れても弾く", async () => {
       const app = buildApp();
-      // 短期トークン（qt）を offlineToken 欄に入れた場合。
-      // 署名メッセージの用途名が違うため検証を通らない。
       const asOffline = await app.request(
         "/me/friends",
         {
@@ -1244,7 +1154,6 @@ describe("フレンド API", () => {
       );
       expect(asOffline.status).toBe(403);
 
-      // オフライントークン（ot）を qrToken 欄に入れた場合も同様。
       const asQr = await app.request(
         "/me/friends",
         {

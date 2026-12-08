@@ -10,13 +10,8 @@ import { tierLists } from "@/features/tier-lists/schema.db";
 import { users } from "@/features/users/schema.db";
 import { workLists } from "@/features/work-lists/schema.db";
 
-// reports.status の許可値（モデレーション対応状況, issue #186）。
-// open: 未対応 / resolved: 対応済み / dismissed: 却下（対応不要と判断）。
 const REPORT_STATUSES = ["open", "resolved", "dismissed"] as const;
 
-// ---- reports (ユーザー通報) ----
-// App Store Guideline 1.2 (UGC) 対応。運営がモデレーションするための通報を記録する。
-// reporter / reported のどちらのアカウントが削除されても cascade で消える。
 export const reports = sqliteTable(
   "reports",
   {
@@ -28,27 +23,15 @@ export const reports = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     reason: text("reason").notNull(),
-    // 通報対象が作品リストのとき、そのリストの id（issue #422）。
-    // このとき reported_user_id にはリストの所有者が入る。null は
-    // ユーザー通報。対象リストが削除されても通報行は残し、
-    // この列を NULL に戻す（所有者は reported_user_id で辿れる）。
     reportedWorkListId: integer("reported_work_list_id").references(
       () => workLists.id,
       { onDelete: "set null" },
     ),
-    // 通報対象が tier 表のとき、その id（issue #418）。このとき
-    // reported_user_id にはリストの所有者が入る。表が削除されても
-    // 通報は残す（set null。未対応の通報を消さないため）。
-    // 削除で NULL になった行はユーザー通報の重複条件（両参照 NULL）
-    // と区別がつかなくなるため、reported_tier_list_kind に対象の
-    // kind を残して「tier 表への通報だった」ことを追跡できる形にする。
     reportedTierListId: integer("reported_tier_list_id").references(
       () => tierLists.id,
       { onDelete: "set null" },
     ),
     reportedTierListKind: text("reported_tier_list_kind"),
-    // モデレーション対応状況。更新は scripts/reports.sh（wrangler d1 execute）
-    // から行い、API 経路では触らない（認可設計が未決のため）。
     status: text("status", { enum: REPORT_STATUSES }).notNull().default("open"),
     resolutionNote: text("resolution_note"),
     resolvedAt: integer("resolved_at", { mode: "timestamp" }),

@@ -2,9 +2,6 @@ import { describe, it, expect } from "vitest";
 import { attachInsights, buildSectionDrafts } from "@/features/analysis/report";
 import type { WatchHistoryWithWork } from "@/features/watch-history/repository";
 
-// レポート集計（issue #375）の単体テスト。件数・割合・根拠作品は
-// すべてここで確定する（LLM には解釈文だけを書かせる）ため、
-// 集計の正しさを直接検証する。
 const row = (
   over: Partial<WatchHistoryWithWork> & { annictWorkId: number },
 ): WatchHistoryWithWork => ({
@@ -35,18 +32,16 @@ describe("buildSectionDrafts", () => {
       row({ annictWorkId: 1, genres: ["Action", "Drama"] }),
       row({ annictWorkId: 2, genres: ["Action"] }),
       row({ annictWorkId: 3, genres: ["Comedy"] }),
-      row({ annictWorkId: 4, genres: null }), // 未取得は集計対象外
-      row({ annictWorkId: 5, genres: ["Action"], state: "WANNA_WATCH" }), // 視聴予定は対象外
+      row({ annictWorkId: 4, genres: null }),
+      row({ annictWorkId: 5, genres: ["Action"], state: "WANNA_WATCH" }),
     ]);
     const genres = section(drafts, "genres");
     expect(genres).toBeDefined();
-    // Action は視聴開始済みの 3 件中 2 件（id 5 は WANNA_WATCH で除外）。
     const actionFact = genres!.facts.find((f) => f.label === "Action");
     expect(actionFact?.value).toBe("2 件（67%）");
     expect(genres!.facts.find((f) => f.label === "集計対象")?.value).toBe(
       "視聴を始めた 4 件のうち、ジャンル情報のある 3 件（全履歴 5 件）",
     );
-    // 根拠作品はトップジャンルを持つ実在作品だけ。
     expect(genres!.evidenceWorks.map((w) => w.annictWorkId)).toEqual([1, 2]);
     expect(genres!.fallbackInsight).toContain("Action");
     expect(genres!.fallbackInsight).toContain("2 件");
@@ -77,7 +72,6 @@ describe("buildSectionDrafts", () => {
       row({ annictWorkId: 4, state: "WANNA_WATCH" }),
     ]);
     const completion = section(drafts, "completion")!;
-    // 開始 3 件のうち視聴済 2 件（67%）、断念 1 件（33%）。
     expect(completion.facts.find((f) => f.label === "視聴済")?.value).toBe(
       "2 件（開始した作品の 67%）",
     );
@@ -87,7 +81,6 @@ describe("buildSectionDrafts", () => {
     expect(completion.facts.find((f) => f.label === "視聴予定")?.value).toBe(
       "1 件",
     );
-    // 断念・一時停止があればそれを根拠に出す。
     expect(completion.evidenceWorks.map((w) => w.annictWorkId)).toEqual([3]);
     expect(completion.fallbackInsight).toContain("67%");
   });
@@ -121,7 +114,6 @@ describe("buildSectionDrafts", () => {
     expect(popularity.facts.find((f) => f.label === "集計対象")?.value).toBe(
       "視聴を始めた 4 件のうち、視聴者数の情報がある 3 件（全履歴 4 件）",
     );
-    // ニッチ側（視聴者が少ない順）を根拠に出す。
     expect(popularity.evidenceWorks[0]?.annictWorkId).toBe(3);
   });
 
@@ -130,7 +122,6 @@ describe("buildSectionDrafts", () => {
       row({ annictWorkId: 1, state: "WANNA_WATCH" }),
     ]);
     const keys = drafts.map((d) => d.key);
-    // ジャンル・時期・人気度は視聴開始済みが無いため出ない。
     expect(keys).not.toContain("genres");
     expect(keys).not.toContain("seasons");
     expect(keys).not.toContain("popularity");

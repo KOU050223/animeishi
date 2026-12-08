@@ -11,8 +11,6 @@ import {
 } from "./schema";
 import { createOpenApiApp } from "@/lib/openapi";
 import { worksRepository } from "../works/repository";
-// 注: barrel（@/lib/annict）ではなくサブモジュールを直接 import する
-// （理由は features/watch-history/index.ts 参照）。
 import {
   fetchAnnictViewerWorkRating,
   fetchAnnictWorkByAnnictId,
@@ -25,8 +23,6 @@ function getBindings(
   return c.env as Omit<AuthEnv["Bindings"], "DB"> & { DB: D1Database };
 }
 
-// Annict レビュー評価（RatingState）→ Animeishi 評価の対応（issue #416）。
-// great→最高 / good→良い / average・bad→イマイチ。
 const ANNICT_RATING_TO_WORK_RATING: Record<string, WorkRatingValue> = {
   GREAT: "great",
   GOOD: "good",
@@ -34,9 +30,6 @@ const ANNICT_RATING_TO_WORK_RATING: Record<string, WorkRatingValue> = {
   BAD: "bad",
 };
 
-// Annict 側のレビュー評価を初期値として読む。初期値はベストエフォートの
-// 補助データなので、トークン無し・トークン失効・Annict 障害・対象レビュー
-// 無しはすべて null に倒す（D1 の評価＝本体の応答を落とさないため）。
 async function fetchAnnictInitialRating(
   c: Context,
   annictWorkId: number,
@@ -51,10 +44,6 @@ async function fetchAnnictInitialRating(
   }
 }
 
-// 視聴済み作品へのワンタップ 3 段階評価（issue #416）。
-// 評価は Animeishi 独自に D1 へ保存し、Annict には書き込まない。
-// Annict 連携済みなら GET が Annict レビュー評価を初期値候補として返すが、
-// D1 に評価がある作品は D1 を優先する（Annict の値で上書きしない）。
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);
 const workRatings = app
@@ -65,8 +54,6 @@ const workRatings = app
 
     const row = await repo.getMyRating(annictWorkId);
     if (row) {
-      // D1 の評価が正。Annict の値で上書きしないので参照もしない
-      // （参照するとサブリクエストを無駄に消費する）。
       return c.json({ rating: row.rating, annictRating: null }, 200);
     }
     const annictRating = await fetchAnnictInitialRating(c, annictWorkId);
@@ -78,9 +65,6 @@ const workRatings = app
     const db = createDb(getBindings(c).DB);
     const worksRepo = worksRepository(db);
 
-    // annict_works への FK を満たす必要がある。お気に入りと同じく、
-    // キャッシュに無い作品は Annict トークンがある場合に限り
-    // searchWorks で解決してキャッシュへ補充する（トークン無しは 404）。
     const existing = await worksRepo.getAnnictWorkById(annictWorkId);
     if (!existing) {
       const token = await resolveAnnictToken(c);

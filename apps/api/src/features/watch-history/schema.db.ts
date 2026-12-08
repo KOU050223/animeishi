@@ -10,7 +10,6 @@ import {
 import { users } from "@/features/users/schema.db";
 import { annictWorks } from "@/features/works/schema.db";
 
-// Annict の StatusState（watch_history.state の許可値）
 export const WATCH_STATES = [
   "WATCHING",
   "WATCHED",
@@ -19,7 +18,6 @@ export const WATCH_STATES = [
   "WANNA_WATCH",
 ] as const;
 
-// ---- watch_history (Annict ライブラリのキャッシュ) ----
 export const watchHistory = sqliteTable(
   "watch_history",
   {

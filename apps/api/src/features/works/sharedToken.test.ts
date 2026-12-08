@@ -1,5 +1,3 @@
-// 未連携の利用者が共用トークン（ANNICT_SHARED_READ_TOKEN）で作品情報を引く経路
-// （issue #561）。vi.mock を使うため isolated プロジェクトで動かす。
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
@@ -48,8 +46,6 @@ function buildApp() {
   return app;
 }
 
-// 検索・詳細・キャスト・lookup のどのクエリにも通る作品ノード。
-// recommendedImageUrl を有効な URL にして画像の同期補完（Kitsu 往復）を起こさない。
 const WORK_NODE = {
   id: `node-${WORK_ID}`,
   annictId: WORK_ID,
@@ -72,8 +68,6 @@ const WORK_NODE = {
   wikipediaUrlEn: null,
   twitterUsername: null,
   twitterHashtag: null,
-  // 共用トークンのクエリはこのフィールドを要求しないので、応答に混ざっても
-  // state に入れてはいけない（トークン所有者の視聴状況が漏れる）。
   viewerStatusState: "WATCHING",
   image: {
     internalUrl: null,
@@ -104,7 +98,6 @@ const WORK_NODE = {
 
 type AnnictCall = { authorization: string | null; query: string };
 
-// Annict GraphQL を模擬し、送られた Authorization とクエリを記録する。
 function mockAnnict(status = 200): { calls: AnnictCall[] } {
   const calls: AnnictCall[] = [];
   vi.spyOn(globalThis, "fetch").mockImplementation(async (_input, init) => {

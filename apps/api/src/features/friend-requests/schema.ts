@@ -7,12 +7,10 @@ import {
 } from "@/lib/openapi";
 import { userRateLimit } from "@/middleware/rateLimit";
 
-// POST /me/friend-requests のボディ。userId は申請先（addressee）の Clerk user ID。
 const friendRequestCreateSchema = z.object({
   userId: z.string().min(1, "userId is required"),
 });
 
-// friend_requests 行（Drizzle FriendRequest 型の JSON 表現）。createdAt は ISO 文字列。
 const friendRequestSchema = z.object({
   id: z.number().int(),
   requesterId: z.string(),
@@ -20,8 +18,6 @@ const friendRequestSchema = z.object({
   createdAt: z.string(),
 });
 
-// GET /me/friend-requests の 1 件。userId は相手側のユーザー ID
-// （received では requester、sent では addressee）で、相手プロフィールを含む。
 const friendRequestItemSchema = z.object({
   id: z.number().int(),
   userId: z.string(),
@@ -32,9 +28,6 @@ const friendRequestItemSchema = z.object({
   profileImageUrl: z.string().nullable(),
 });
 
-// POST /me/friend-requests の応答。相手からの申請がすでにあれば
-// 相互意思とみなして即座にフレンド成立（"accepted"）し、なければ申請中
-// （"pending"）として request を返す。
 const sendFriendRequestResultSchema = z.object({
   status: z.enum(["pending", "accepted"]),
   request: friendRequestSchema.nullable(),

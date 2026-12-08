@@ -84,8 +84,6 @@ async function insertRecord(
   return inserted[0]!;
 }
 
-// テスト間で R2 がリセットされないため、名刺コピー系のプレフィックスは
-// 毎回掃除してから始める（issue #662）。
 async function cleanR2() {
   for (const prefix of ["meishi-assets/", "exchange-card-snapshots/"]) {
     const listed = await env.AVATARS.list({ prefix });
@@ -120,7 +118,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
         updatedAt: now,
       },
     ]);
-    // A-B のフレンド関係と初回交換の記録（両方向）を用意する。
     await db.insert(friends).values([
       { userId: USER_A, friendId: USER_B, source: "qr", createdAt: now },
       { userId: USER_B, friendId: USER_A, source: "qr", createdAt: now },
@@ -177,7 +174,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       expect(created.placeName).toBe("渋谷のカフェ");
 
       const after = await db.query.exchangeRecords.findMany();
-      // A 側だけ 1 件増え、B 側の記録は増えない（相手に積まない）
       expect(after).toHaveLength(before.length + 1);
       expect(after.filter((r) => r.ownerId === USER_B)).toHaveLength(
         before.filter((r) => r.ownerId === USER_B).length,
@@ -196,7 +192,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
 
     it("同日・同じ場所の手動記録は既存記録にまとめる（200 で既存行を返す）", async () => {
       signInAs(USER_A);
-      // 既存の初回記録に場所を付けてから、同日・同じ場所で手動登録する
       const record = await db.query.exchangeRecords.findFirst({
         where: (t, { and, eq: eq_ }) =>
           and(eq_(t.ownerId, USER_A), eq_(t.friendId, USER_B)),
@@ -236,8 +231,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
 
     it("場所・イベントが無い記録同士も同日なら 1 回にまとめる", async () => {
       signInAs(USER_A);
-      // 既存の初回記録は場所・イベントが無い。手動でも何も付けずに
-      // 登録すると同日の無記録同士としてまとまる。
       const res = await postRecord({
         friendId: USER_B,
         placeName: null,
@@ -251,9 +244,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       ).toHaveLength(1);
     });
 
-    // 「同日」は日本時間の暦日で判定する（issue #662 の仕様決定）。
-    // UTC の暦日だと JST 9:00（UTC 0:00）で日付が切り替わり、午前の
-    // イベントで 8 時台と 9 時台に会った記録が別日に分かれてしまう。
     describe("同日判定の境界（JST の暦日）", () => {
       async function moveMyRecordTo(metAt: Date) {
         const record = await db.query.exchangeRecords.findFirst({
@@ -269,9 +259,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       it("UTC の日付をまたいでも JST では同日ならまとめる（JST 8:59 → 9:00）", async () => {
         vi.useFakeTimers({ toFake: ["Date"] });
         try {
-          // 既存記録は JST 8:59（UTC 前日 23:59）に会ったことになっている。
-          // 手動登録の時刻は JST 9:00（UTC 0:00）。UTC の暦日では別日、
-          // JST では同日なので 1 件にまとまる。
           await moveMyRecordTo(new Date("2026-11-21T23:59:00Z"));
           vi.setSystemTime(new Date("2026-11-22T00:00:00Z"));
           signInAs(USER_A);
@@ -295,9 +282,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       it("JST の日付をまたぐ記録は別日として積む（JST 23:59 → 0:00）", async () => {
         vi.useFakeTimers({ toFake: ["Date"] });
         try {
-          // 既存記録は JST 23:59（UTC 14:59）。手動登録は翌 JST 0:00
-          // （UTC 15:00）。UTC の暦日では同日だが JST では別日なので
-          // まとめずに新しい記録になる。
           await moveMyRecordTo(new Date("2026-11-22T14:59:00Z"));
           vi.setSystemTime(new Date("2026-11-22T15:00:00Z"));
           signInAs(USER_A);
@@ -362,15 +346,12 @@ describe("交換記録 API（issue #661 / #662）", () => {
           metAt: string;
         }[]
       >();
-      // A の記録は 2 件（B 側の記録は返らない）
       expect(body).toHaveLength(2);
       expect(body.every((r) => r.friendId === USER_B)).toBe(true);
-      // 新しい順
       expect(new Date(body[0]!.metAt) > new Date(body[1]!.metAt)).toBe(true);
     });
 
     it("他人の記録は返らない（場所・イベントが相手に漏れない）", async () => {
-      // A が自分の記録に場所・イベントを付けても、B からは見えない。
       const aRecord = await db.query.exchangeRecords.findFirst({
         where: (t, { and, eq: eq_ }) =>
           and(eq_(t.ownerId, USER_A), eq_(t.friendId, USER_B)),
@@ -392,7 +373,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       >();
       expect(body).toHaveLength(1);
       expect(body[0]!.friendId).toBe(USER_A);
-      // B の記録には A が書いた場所・イベントは入らない
       expect(body[0]!.placeName).toBeNull();
       expect(body[0]!.eventName).toBeNull();
     });
@@ -449,7 +429,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       });
       expect(res.status).toBe(404);
 
-      // B 側の記録が書き換わっていないことも確認する
       const after = await db.query.exchangeRecords.findFirst({
         where: (t, { eq: eq_ }) => eq_(t.id, bRecord!.id),
       });
@@ -526,7 +505,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
     });
 
     it("記録と一緒に名刺コピーの R2 オブジェクトも消える", async () => {
-      // A の記録にコピーを紐付ける
       const record = await db.query.exchangeRecords.findFirst({
         where: (t, { and, eq: eq_ }) =>
           and(eq_(t.ownerId, USER_A), eq_(t.friendId, USER_B)),
@@ -550,8 +528,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
     });
   });
 
-  // 交換当時の名刺コピー（issue #662）の本人認証付き配信。
-  // 相手・第三者には 404 で存在も漏らさないことを担保する。
   describe("GET /me/exchange-records/:recordId/snapshot", () => {
     async function recordWithSnapshot() {
       const key = `exchange-card-snapshots/${USER_A}/a-copy.png`;
@@ -584,7 +560,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
 
     it("交換相手・第三者には 404（自分専用のコピーは漏らさない）", async () => {
       const record = await recordWithSnapshot();
-      // B は記録上の相手だが、コピーの owner は A なので取れない
       signInAs(USER_B);
       const app = buildApp();
       const res = await app.request(
@@ -610,7 +585,6 @@ describe("交換記録 API（issue #661 / #662）", () => {
       expect(item.cardSnapshotUrl).toContain(
         `/me/exchange-records/${record.id}/snapshot`,
       );
-      // 相手側の記録には A のコピーの URL は載らない
       signInAs(USER_B);
       const listB = await app.request(
         "/me/exchange-records",

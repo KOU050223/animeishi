@@ -25,7 +25,6 @@ const nowWatchingSchema = z.object({
   recordedAt: z.string(),
 });
 
-// 公開名刺（JSON）。socialLinks は閲覧者との関係で見せてよい公開範囲だけ。
 const publicUserCardSchema = z.object({
   id: z.string(),
   username: z.string(),
@@ -48,7 +47,6 @@ const publicUserCardSchema = z.object({
 
 const htmlPage = z.string().openapi({ format: "html" });
 
-// Accept: text/html なら OGP 付きの共有用 HTML、それ以外は JSON を返す。
 export const getPublicUserRoute = createRoute({
   method: "get",
   path: "/{uid}",
