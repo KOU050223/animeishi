@@ -48,8 +48,12 @@
         "scripts/**/*.{mjs,ts}",
         // Hono RPC 型生成の入口。typegen は tsconfig.rpc.json の include で
         // 読むため、ソース import としては現れない。
-        "src/rpcSchema.ts"
-      ]
+        "src/rpcSchema.ts",
+        // Hono CLI（hono request など）が default export を読む入口。
+        "src/app.ts"
+      ],
+      // エージェントが `vp exec hono` で直接叩く CLI。scripts からは呼ばない。
+      "ignoreDependencies": ["@hono/cli"]
     },
     "packages/api-contract": {
       "ignoreDependencies": [

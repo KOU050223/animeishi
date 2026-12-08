@@ -52,6 +52,16 @@ vp run @animeishi/api#dev:scheduled            # Cron を手動トリガーで�
 vp run @animeishi/api#db:migrate:local         # D1 ローカルマイグレーション適用
 ```
 
+API の動作確認は dev サーバを起動せず Hono CLI で行う（ローカルの D1・R2 バインディングが入る）。
+既定の入口 `src/index.ts` は Sentry で包んだハンドラなので、必ず `src/app.ts` を渡す。
+使い方は `vp -C apps/api exec hono --help` の冒頭に書いてある。
+
+```bash
+vp -C apps/api exec hono routes src/app.ts
+vp -C apps/api exec hono request /health src/app.ts
+vp -C apps/api exec hono request /me -H 'Authorization: Bearer ...' src/app.ts
+```
+
 > `dev:scheduled` の起動後は、別端末から
 > `curl "http://localhost:8787/__scheduled?cron=0+*/6+*+*+*"` で画像フォールバックの
 > ウォームアップ Cron を手動トリガーできる。

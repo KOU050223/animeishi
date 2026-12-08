@@ -8,6 +8,7 @@ import {
 } from "@animeishi/observability";
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
+import { routePath } from "hono/route";
 import { AnnictApiError } from "@/lib/annict/client";
 import { annictErrorResponse } from "@/lib/annict/errors";
 import { AnnictSharedTokenRejectedError } from "@/lib/annict/workCatalog";
@@ -93,7 +94,7 @@ export function captureApiError(err: unknown, c: Context): void {
       scope.setTag(TAG_KEYS.requestId, requestId);
     }
     scope.setContext("request", {
-      route: c.req.routePath,
+      route: routePath(c),
       method: c.req.method,
       path: c.req.path,
     });
@@ -162,7 +163,7 @@ function alertApiFailure(err: unknown, c: Context, status: number): void {
     {
       kind: classifyError(err),
       status,
-      route: c.req.routePath,
+      route: routePath(c),
       method: c.req.method,
     },
   ]);
