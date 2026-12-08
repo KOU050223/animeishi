@@ -29,10 +29,6 @@ import { TIER_KIND_LABELS } from "@/features/tier-lists/useMergedTierLists";
 import type { ReportReason } from "@/features/users/useModeration";
 import { DiscoverReportSheet } from "@/components/hiroba/DiscoverReportSheet";
 
-// ひろば「みつける」の tier 表フィード（issue #418）。
-// シーズン・キャラ・自由作成の 3 種類を 1 つのフィードに混ぜ、
-// 「いいね順 / 新着順」の切り替え・いいね・通報ができる。
-// 構造は作品リストフィード（DiscoverWorkLists, issue #422）と同じ。
 export function DiscoverTierLists() {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -214,9 +210,6 @@ function PublicTierListCard({
       className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
       testID={`public-tier-list-${item.kind}-${item.id}`}
     >
-      {/* カード本体は詳細画面へ遷移。いいね・通報は内側の個別ボタン。
-          サムネイルも個別のボタン（作品詳細）なので、Web の <button>
-          入れ子を避ける CardPressable でカード側を作る。 */}
       <CardPressable
         onPress={onPress}
         accessibilityLabel={t("「{{title}}」を開く", { title: item.title })}
@@ -224,16 +217,12 @@ function PublicTierListCard({
       >
         {item.thumbnails.length > 0 ? (
           <View className="mb-2 flex-row gap-1.5">
-            {/* 別キャラが同じ imageUrl を持つことがあるため重複を除く */}
             {[
               ...new Map(
                 item.thumbnails.map((thumb) => [thumb.url, thumb]),
               ).values(),
             ].map((thumb) =>
               thumb.annictWorkId ? (
-                // Web ではカード全面のボタンがコンテンツの下に敷かれるため、
-                // 個別作品ボタンのイベントを pointerEvents="auto" で復活させる
-                // （ui/card-pressable/CardPressable.web.tsx 参照）
                 <View key={thumb.url} pointerEvents="auto">
                   <WorkDetailPressable
                     work={{
@@ -274,7 +263,6 @@ function PublicTierListCard({
         <TouchableOpacity
           className="flex-row items-center gap-1 rounded-md px-1.5 py-1"
           onPress={onPressLike}
-          // 自分のリストにはいいね不可（API 側も 400 で弾く）。
           disabled={isOwn || likePending}
           accessibilityRole="button"
           accessibilityLabel={

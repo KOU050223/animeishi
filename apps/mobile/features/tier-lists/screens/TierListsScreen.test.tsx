@@ -1,7 +1,3 @@
-// tier 表ハブ画面のテスト（issue #348、#352 で全種類の一覧に拡張、
-// #724 で編集画面と API を 1 モデルに統合）。
-// 作成導線（featureFlags で character / custom は段階公開）と、
-// 作成済み tier 表の一覧・削除を描画で確かめる。
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import TierListsScreen from "@/app/tier-lists";
@@ -12,8 +8,6 @@ import type { MergedTierListItem } from "@/features/tier-lists/useMergedTierList
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -35,8 +29,6 @@ jest.mock("expo-router", () => ({
 
 jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
 
-// 機能フラグは既定 false。テストでは defineProperty で書き換える
-// （event-slug.test.tsx と同じ方式）。
 function setTierFlags(character: boolean, custom: boolean) {
   Object.defineProperty(featureFlags, "characterTierList", {
     value: character,
@@ -63,7 +55,6 @@ jest.mock("@/features/tier-lists/useTierList", () => ({
   useDeleteTierList: () => ({ mutateAsync: mockRemove }),
 }));
 
-// キャラ用作品ピッカーは visible と onSelect だけ検査するためスタブ化する。
 let mockPickerProps: {
   visible: boolean;
   onSelect: (work: { id: number; title: string }) => void;
@@ -100,8 +91,6 @@ beforeEach(async () => {
 
 describe("TierListsScreen", () => {
   it("機能フラグが無効なときは「シーズンから作る」だけを出す", async () => {
-    // 既定の Release ビルドは characterTierList / customTierList が
-    // false なので、作成導線はシーズン版のみになる（issue #724）。
     await render(<TierListsScreen />);
 
     expect(screen.getByTestId("tier-lists-create-season")).toBeTruthy();

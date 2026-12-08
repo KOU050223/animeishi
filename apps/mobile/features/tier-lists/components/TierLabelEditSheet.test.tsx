@@ -76,7 +76,6 @@ describe("TierLabelEditSheet", () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
-  // 入力値のリセットはレンダー中の状態調整で行う（#267）
   it("一度閉じて開き直すと入力値が初期値に戻る", async () => {
     const { getByTestId, rerender } = await renderSheet({ initialValue: "S" });
     await fireEvent.changeText(getByTestId("tier-label-input"), "最強");

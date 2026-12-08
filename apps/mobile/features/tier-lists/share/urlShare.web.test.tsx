@@ -13,8 +13,6 @@ import {
 import { useTierUrlShare } from "./urlShare.web";
 
 const mockCopy = jest.fn();
-// jest のモジュール解決は .web を選ばないため "./sheet" はフォールバック
-// （throw スタブ）になる。web 実装の copyTierListUrl を差し込む。
 jest.mock("./sheet", () => ({
   copyTierListUrl: (url: string) => mockCopy(url),
 }));
@@ -22,18 +20,11 @@ jest.mock("./sheet", () => ({
 const mockCanShare = jest.fn();
 const mockShareFile = jest.fn();
 const mockDownload = jest.fn();
-// 同様に "./image" もフォールバック解決になるためモックする。
 jest.mock("./image", () => ({
   canShareImageFile: (file: File) => mockCanShare(file),
   shareImageFile: (file: File, title: string) => mockShareFile(file, title),
   downloadImageFile: (file: File) => mockDownload(file),
 }));
-
-// Web 共有モーダル: URL 発行後にモーダルを出し、[Xで共有] / [URLをコピー] を
-// ユーザーの操作内で実行する（ネットワーク待ち後の navigator.share は
-// ブラウザのユーザー操作期限で拒否されるため）。
-// 画像は「生成」→ 完了後の別ボタンで「共有 / ダウンロード」の 2 段階
-// （生成待ちで操作期限が切れないようにするため）。
 
 const SHARE_URL = "https://api.example/share/tier-lists/tok1";
 
@@ -132,18 +123,14 @@ describe("useTierUrlShare (web)", () => {
     await render(<Harness />);
     await fireEvent.press(screen.getByTestId("share"));
 
-    // 生成は非同期。act 内で押下し、File が確定するまで flush する
     await act(async () => {
       await fireEvent.press(await screen.findByText("画像を生成"));
     });
 
-    // 生成完了後に共有ボタンが出る（生成待ちで操作期限を切らさない）。
-    // 共有も非同期のため act 内で押して resolve → onClose まで flush する
     await act(async () => {
       await fireEvent.press(await screen.findByText("画像を共有"));
     });
     expect(mockShareFile).toHaveBeenCalledWith(file, "テストTier表");
-    // 共有に渡せたらモーダルは閉じる
     await waitFor(() => expect(screen.queryByText(SHARE_URL)).toBeNull(), {
       timeout: 5000,
     });
@@ -161,7 +148,6 @@ describe("useTierUrlShare (web)", () => {
     await fireEvent.press(await screen.findByText("画像をダウンロード"));
     expect(screen.queryByText("画像を共有")).toBeNull();
     expect(mockDownload).toHaveBeenCalledWith(expect.any(File));
-    // ダウンロード後もモーダルは開いたまま（URL コピー等を続けられる）
     expect(screen.getByText(SHARE_URL)).toBeTruthy();
   });
 

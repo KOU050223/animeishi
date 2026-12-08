@@ -1,7 +1,6 @@
 import { useRef } from "react";
 import type { UseCardTapProps } from "./types";
 
-// タップとみなす押し離しの上限（ms・px）。native と同じ基準に揃える。
 const TAP_MAX_MS = 400;
 const TAP_MAX_DISTANCE = 10;
 

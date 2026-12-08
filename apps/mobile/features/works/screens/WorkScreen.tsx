@@ -22,9 +22,6 @@ function parseWorkId(raw: string | string[] | undefined): number | null {
   return id > 0 ? id : null;
 }
 
-// 作品ページ。作品詳細シート（AnimeWorkDetailSheet）の「作品ページを見る」
-// から遷移し、シートでは折りたたむスタッフ・キャストを全件出す。
-// 表示部分はシートと WorkDetailInfo を共有する。
 export type WorkScreenParams = { id?: string };
 
 export function WorkScreen({ params }: { params: WorkScreenParams }) {
@@ -76,7 +73,6 @@ export function WorkScreen({ params }: { params: WorkScreenParams }) {
   }
 
   if (!isAccessLoading && !canBrowseWorks) {
-    // 作品情報の取得は本人の Annict トークンか共用トークンが要る（issue #561）。
     return (
       <SafeAreaView
         className="flex-1 bg-white dark:bg-slate-900"
@@ -101,8 +97,6 @@ export function WorkScreen({ params }: { params: WorkScreenParams }) {
       <ScrollView testID="work-page">
         <View className="w-full max-w-2xl self-center gap-5 px-6 pt-6 pb-10">
           {isAccessLoading || detail.isLoading ? (
-            // 連携状態の確定前や詳細取得中は、実レイアウトと同じ形の
-            // スケルトンを敷く（空の画面に遷移して見えないようにする）。
             <WorkDetailSkeleton />
           ) : (
             <>

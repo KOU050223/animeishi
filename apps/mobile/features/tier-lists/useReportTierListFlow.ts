@@ -4,12 +4,6 @@ import { alert, confirm } from "@/lib/dialog";
 import { useBlockUser } from "@/features/users/useModeration";
 import { useReportTierList } from "./usePublicTierLists";
 
-/**
- * 公開 tier 表の通報フロー（issue #418）。
- * 通報が通ったあと、公開作品リストと同じく所有者のブロックを提案する。
- * 失敗はサーバーの理由をアラートする。
- * みつける一覧カードと詳細画面の両方から使う。
- */
 export function useReportTierListFlow() {
   const { t } = useTranslation();
   const { userId } = useAuth();
@@ -26,8 +20,6 @@ export function useReportTierListFlow() {
       { id: input.id, reason: input.reason },
       {
         onSuccess: () => {
-          // 自分のリストは API 側でも 400 にするが、UI 上は通報導線を
-          // 出さないのでここに来るのは他人のリストだけ。
           if (input.ownerUserId !== userId) {
             confirm(
               t("通報を受け付けました"),

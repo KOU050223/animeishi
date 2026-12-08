@@ -32,9 +32,6 @@ describe("useCardTapProps (native)", () => {
       useNativeCardTapProps(onPress, item),
     );
 
-    // カードの上に指を置いて、そのまま盤面ごと縦にスクロールした動き。
-    // カードは指と一緒に動くためカード基準の座標では移動 0 に見えるが、
-    // 画面基準では 10px を大きく超えて動いている。
     await act(async () => {
       result.current.onTouchStart?.(touchEvent(100, 500));
     });
@@ -76,8 +73,6 @@ const mouseEvent = (clientX: number, clientY: number) =>
   ({ clientX, clientY }) as never;
 
 describe("useCardTapProps (web)", () => {
-  // web 実装は useRef を使うがフックとしての振る舞いは native と同じなので、
-  // renderHook で呼び出す。
   it("小さい押し離しはクリックとして onPress を呼ぶ", async () => {
     const onPress = jest.fn();
     const { result } = await renderHook(() =>

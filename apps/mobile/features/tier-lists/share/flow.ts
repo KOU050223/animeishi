@@ -2,8 +2,6 @@ import type { RefObject } from "react";
 import type { ViewInstance } from "react-native";
 import type { SnapshotItem } from "@/features/tier-lists/components/TierBoardSnapshot";
 
-// スナップショットの描画と画像読み込み（onReady）を待つ上限。
-// 超えたら読み込み途中のまま撮る（共有自体は失敗させない）。
 const SNAPSHOT_WAIT_MAX_MS = 5000;
 
 /**
@@ -23,18 +21,14 @@ export async function shareTierListViaUrl({
   beginShare: () => void;
   cancelShare: () => void;
   setIsSharing: (sharing: boolean) => void;
-  /** 盤面保存とトークン発行を行い共有 URL を返す。 */
   createShareUrl: () => Promise<string>;
   presentShareUrl: (url: string) => Promise<unknown>;
-  /** 失敗時の通知（ダイアログ表示など）。 */
   onFailure: () => void;
 }): Promise<void> {
   beginShare();
   setIsSharing(true);
   try {
     const url = await createShareUrl();
-    // native は OS 共有シート。web は urlShareElement のモーダルを開き、
-    // コピー / X 共有はモーダル内のボタン操作で行う。
     await presentShareUrl(url);
   } catch {
     cancelShare();
@@ -44,11 +38,6 @@ export async function shareTierListViaUrl({
   }
 }
 
-/**
- * 盤面を保存し、保存結果をスナップショットに描画させてから run を実行する
- * 共通処理。画像には共有 URL が要らないためトークン発行はしない。
- * try/finally を含むためモジュール関数に切り出している（理由は上記と同じ）。
- */
 export async function withRenderedTierSnapshot<TItem, T>({
   saveBoard,
   mapItem,
@@ -59,15 +48,12 @@ export async function withRenderedTierSnapshot<TItem, T>({
   renderFailedMessage,
   run,
 }: {
-  /** 保存済み盤面を返す（save.mutateAsync 相当）。 */
   saveBoard: () => Promise<{ items: TItem[] }>;
-  /** 保存済み items をスナップショット描画用の形に写す。 */
   mapItem: (item: TItem) => SnapshotItem;
   snapshotReadyRef: RefObject<(() => void) | null>;
   snapshotRef: RefObject<ViewInstance | null>;
   setSnapshotItems: (items: SnapshotItem[] | null) => void;
   setIsSharing: (sharing: boolean) => void;
-  /** スナップショット未描画のまま撮ろうとしたときのエラーメッセージ。 */
   renderFailedMessage: string;
   run: () => Promise<T>;
 }): Promise<T> {
@@ -78,13 +64,10 @@ export async function withRenderedTierSnapshot<TItem, T>({
       snapshotReadyRef.current = resolve;
     });
     setSnapshotItems(savedData.items.map(mapItem));
-    // スナップショットの描画と画像の読み込み（onReady）を待ってから撮る。
-    // タイムアウトを超えたら読み込み途中のまま撮る。
     await Promise.race([
       snapshotReady,
       new Promise((resolve) => setTimeout(resolve, SNAPSHOT_WAIT_MAX_MS)),
     ]);
-    // レイアウト確定のため 1 フレーム待つ
     await new Promise((resolve) => requestAnimationFrame(resolve));
     if (!snapshotRef.current) {
       throw new Error(renderFailedMessage);

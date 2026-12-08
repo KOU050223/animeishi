@@ -1,5 +1,3 @@
-// 作品ページ（/work/[id]）のテスト。作品詳細シートの「作品ページを見る」
-// から遷移する先で、シートと同じ作品情報をスタッフ・キャスト全件で出す。
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Linking } from "react-native";
 import WorkScreen from "@/app/work/[id]";
@@ -133,8 +131,6 @@ describe("WorkScreen", () => {
   it("スタッフ・キャストを折りたたまずに全件表示する", async () => {
     await render(<WorkScreen />);
 
-    // シートでは「もっと見る」に隠れる主要役職以外のスタッフと
-    // 11 人目以降のキャストも最初から出す。
     expect(screen.getByText("作画監督：佐藤 作画")).toBeTruthy();
     expect(screen.getByText("声優12（キャラ12）")).toBeTruthy();
   });

@@ -2,9 +2,6 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { WorkAddSheet } from "./WorkAddSheet";
 import type { TierItem } from "@/features/tier-lists/types";
 
-// 実際の検索（API / Annict 連携 / デバウンス）は useWorkSearch のテストで
-// 検証する。シート側は「結果の描画と追加の受け渡し」だけを見るため、
-// フックは状態ごとに差し替えられるモックにする。
 const mockUseWorkSearch = jest.fn();
 jest.mock("@/features/tier-lists/useWorkSearch", () => ({
   useWorkSearch: (...args: unknown[]) => mockUseWorkSearch(...args),
@@ -81,7 +78,6 @@ describe("WorkAddSheet", () => {
     expect(onAdd).toHaveBeenCalledWith<[TierItem]>({
       id: 42,
       title: "劇場版テスト",
-      // 盤面には作品画像プロキシの URL だけを渡す（issue #224）
       imageUrl: "https://api.example/images/works/42",
     });
   });
@@ -161,7 +157,6 @@ describe("WorkAddSheet", () => {
     expect(refetch).toHaveBeenCalled();
   });
 
-  // 検索語のリセットはレンダー中の状態調整で行う（#267）
   it("閉じて開き直すと検索語がクリアされる", async () => {
     const { getByTestId, rerender } = await render(sheetElement());
     await fireEvent.changeText(getByTestId("work-add-input"), "テスト");
@@ -176,7 +171,6 @@ describe("WorkAddSheet", () => {
   it("visible=false のとき検索 UI を描画せず、検索も無効化する", async () => {
     const { queryByTestId } = await render(sheetElement({ visible: false }));
     expect(queryByTestId("work-add-input")).toBeNull();
-    // 閉じている間はフック側へ enabled=false として渡す
     expect(mockUseWorkSearch).toHaveBeenLastCalledWith("", false);
   });
 });

@@ -12,7 +12,6 @@ import {
 } from "./image.web";
 import { apiUrl } from "@/lib/apiUrl";
 
-// toPng 自体はブラウザ依存（canvas）なのでモックし、dataURL を返すだけにする。
 const mockToPng = jest.fn();
 jest.mock("html-to-image", () => ({
   toPng: (node: unknown, options: unknown) => mockToPng(node, options),
@@ -27,7 +26,6 @@ function buildTarget(html: string): RefObject<ViewInstance | null> {
   return { current: div } as unknown as RefObject<ViewInstance | null>;
 }
 
-/** 差し替え後の src の読み込みを全て完了させる（load か error を発火する）。 */
 function fireImageEvents(root: HTMLElement, type: "load" | "error") {
   root
     .querySelectorAll("img")
@@ -72,7 +70,6 @@ describe("shareTierListImage (web)", () => {
       backgroundColor: "#ffffff",
     });
     const node = target.current as unknown as HTMLElement;
-    // src がプロキシ URL に差し替わったことを確認してから load を発火する
     node.querySelectorAll("img").forEach((img) => {
       expect(img.src).toContain("/share/image-proxy?url=");
     });
@@ -87,7 +84,6 @@ describe("shareTierListImage (web)", () => {
       expect.objectContaining({
         pixelRatio: 2,
         skipFonts: true,
-        // PNG の下地色は呼び出し側が渡す（撮影時点のスキームの画面背景色）
         backgroundColor: "#ffffff",
       }),
     );
@@ -166,9 +162,6 @@ describe("shareTierListImage (web)", () => {
   });
 
   it("API 配信の作品画像（/images/works/...）は image-proxy に差し替える", async () => {
-    // Annict 由来のとき元 URL への 302 を返す（issue #636）。302 の最終応答は
-    // 外部オリジンで CORS が無く html-to-image が取り込めないため、
-    // image-proxy が内部解決して CORS 付きで中継する経路に差し替える。
     const hostedSrc = `${apiUrl}/images/works/1`;
     const target = buildTarget(`<img src="${hostedSrc}" />`);
     const node = target.current as unknown as HTMLElement;
@@ -184,10 +177,6 @@ describe("shareTierListImage (web)", () => {
   });
 
   it("API 配信のアバター・名刺アセット画像（/me/...）はプロキシに差し替えない", async () => {
-    // 名刺のアバター（/me/profile/avatar/...）とエディタでアップした画像
-    // （/me/meishi-assets/...）は /images/ と同じく API が CORS 付きで配信する。
-    // プロキシに通すと known-URL 照合で弾かれ、共有画像から本人の写真が
-    // 消えるため差し替えない（issue #425）。
     const avatarSrc = `${apiUrl}/me/profile/avatar/avatars/u1/1.png`;
     const assetSrc = `${apiUrl}/me/meishi-assets/meishi-assets/u1/2.webp`;
     const target = buildTarget(
@@ -263,7 +252,6 @@ describe("captureTierListImageFile (web)", () => {
     expect(file.name).toBe("テスト表.png");
     expect(file.type).toBe("image/png");
     expect(file.size).toBeGreaterThan(0);
-    // 受け渡しは呼び出し側（モーダル内の別ボタン）が行う
     expect(shareMock).not.toHaveBeenCalled();
     expect(clickSpy).not.toHaveBeenCalled();
   });

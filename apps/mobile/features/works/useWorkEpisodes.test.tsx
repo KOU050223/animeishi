@@ -18,9 +18,6 @@ import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 const mockGet = jest.fn();
 const mockPut = jest.fn();
 const mockDelete = jest.fn();
-// 認証・Annict ヘッダ付与と !res.ok → ApiRequestError の変換は共通 fetch
-// （apiFetch）側の責務になったため、apiClient のモックは「成功時は res、
-// 失敗時は ApiRequestError で reject」という契約で表現する。
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
   apiClient: {
@@ -43,7 +40,6 @@ jest.mock("@/lib/api", () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
-// 連携状態は既定で連携済みにして、クエリが発行される状態にする。
 jest.mock("@/features/annict", () => ({
   useAnnictConnection: () => ({ isConnected: true, isLoading: false }),
 }));
@@ -150,8 +146,6 @@ describe("useRecordEpisode / useUnrecordEpisode の楽観的更新", () => {
     expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true);
   });
 
-  // issue #420: 「いま見ている」吹き出しは本人の最新記録に追従するため、
-  // 記録・解除の settle 時に本人のプロフィール系クエリも無効化する。
   it("記録が settle すると本人のプロフィール系クエリも無効化する", async () => {
     client.setQueryData(queryKey, seedEpisodes());
     const profileKey = [...PROFILE_QUERY_KEY, USER_ID];
@@ -299,8 +293,6 @@ describe("useRecordEpisode / useUnrecordEpisode の楽観的更新", () => {
       { wrapper: createWrapper(client) },
     );
 
-    // 記録の直後に解除しても、PUT が settle するまで DELETE は始まらない
-    // （順序が入れ替わるとサーバーの最終状態と画面が食い違う）。
     await act(() => {
       result.current.record.mutate(101);
       result.current.unrecord.mutate(102);
@@ -321,8 +313,6 @@ describe("useRecordEpisode / useUnrecordEpisode の楽観的更新", () => {
   });
 
   it("code 付きの ApiRequestError がそのまま伝わる", async () => {
-    // code の抽出自体は apiFetch（lib/api.test.ts）の責務。
-    // ここでは code 付きエラーが呼び出し側へ届くことだけを見る。
     client.setQueryData(queryKey, seedEpisodes());
     mockPut.mockRejectedValue(
       new ApiRequestError(

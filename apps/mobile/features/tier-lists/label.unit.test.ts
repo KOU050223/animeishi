@@ -93,16 +93,15 @@ describe("tierLabelFontSize", () => {
 });
 
 describe("tierLabelTextColor", () => {
-  // 既定 tier 色（features/tier-lists/defaults.ts の DEFAULT_TIERS）を網羅する。
   it("暗い背景色には白を返す", () => {
-    expect(tierLabelTextColor("#ff0000")).toBe("#ffffff"); // S（赤）
-    expect(tierLabelTextColor("#0000ff")).toBe("#ffffff"); // D（青）
+    expect(tierLabelTextColor("#ff0000")).toBe("#ffffff");
+    expect(tierLabelTextColor("#0000ff")).toBe("#ffffff");
   });
 
   it("明るい背景色には濃色を返す", () => {
-    expect(tierLabelTextColor("#ff8000")).toBe("#1f2937"); // A（橙）
-    expect(tierLabelTextColor("#ffff00")).toBe("#1f2937"); // B（黄）
-    expect(tierLabelTextColor("#00ff00")).toBe("#1f2937"); // C（緑）
+    expect(tierLabelTextColor("#ff8000")).toBe("#1f2937");
+    expect(tierLabelTextColor("#ffff00")).toBe("#1f2937");
+    expect(tierLabelTextColor("#00ff00")).toBe("#1f2937");
   });
 
   it("パース不能な色は濃色に倒す（従来の固定色と同じ既定）", () => {

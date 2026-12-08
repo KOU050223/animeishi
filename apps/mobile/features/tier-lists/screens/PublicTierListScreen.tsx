@@ -108,7 +108,6 @@ function DetailHeader({
         <TouchableOpacity
           className="flex-row items-center gap-1.5 rounded-md px-1.5 py-1"
           onPress={onPressLike}
-          // 自分のリストにはいいね不可（API 側も 400 で弾く）。
           disabled={likeDisabled}
           accessibilityRole="button"
           accessibilityLabel={
@@ -169,11 +168,6 @@ function itemKey(item: PublicTierListItem): string {
 
 const ITEM_CARD_SIZE = 56;
 
-/**
- * 閲覧専用の tier 行。ドラッグ&ドロップの TierBoard は編集用なので、
- * 公開一覧の詳細ではラベル＋カードの並びだけを描く
- * （TierBoardSnapshot の画面内版）。
- */
 function TierRowView({
   label,
   color,
@@ -291,8 +285,6 @@ function ScreenContent({
   if (isLoading || !data) {
     return <Loading colors={colors} />;
   }
-  // 保存 API は item id の重複を弾くが、旧データに重複行が残っていた
-  // 場合でも同一作品は 1 件だけ出す（issue #521）。
   const seenItemKeys = new Set<string>();
   const displayItems = data.items.filter((item) => {
     const key = itemKey(item);
@@ -333,13 +325,6 @@ function ScreenContent({
   );
 }
 
-/**
- * 公開 tier 表の閲覧画面（issue #418、#724 でパスを id 指定に統一）。
- * ひろば「みつける」のカードから遷移し、tier 行ごとの配置を
- * 読み取り専用で表示する。いいね・通報の導線を持つ。
- * 一覧と同じ可視条件で解決するため、開けないリストはエラー表示にする
- * （非公開化・ブロックで開いたあとに見えなくなった場合も同じ扱い）。
- */
 export type PublicTierListScreenParams = { id?: string };
 
 export function PublicTierListScreen({

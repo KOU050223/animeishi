@@ -9,9 +9,6 @@ import {
 } from "./autoScroll";
 import { useDropZoneRegistry } from "./dropZones";
 
-// ビューポート: 画面上 y=100 から高さ 600（下端 700）。
-// 端判定は上下 56px（AUTO_SCROLL_EDGE_PX）なので、上端帯は 100-156、
-// 下端帯は 644-700。
 const VIEWPORT: ViewportRect = { y: 100, height: 600 };
 
 describe("autoScrollDirection", () => {
@@ -30,7 +27,6 @@ describe("autoScrollDirection", () => {
   });
 
   it("ビューポートの外に出ても端方向を維持する", async () => {
-    // 盤面より上のヘッダ領域に指が入っても上へスクロールし続ける。
     expect(autoScrollDirection(VIEWPORT.y - 20, VIEWPORT)).toBe(-1);
     expect(
       autoScrollDirection(VIEWPORT.y + VIEWPORT.height + 20, VIEWPORT),
@@ -53,7 +49,6 @@ describe("nextScrollOffset", () => {
   it("コンテンツの上下端で clamp する", async () => {
     expect(nextScrollOffset(995, 1, 699, VIEWPORT, 1000)).toBe(1000);
     expect(nextScrollOffset(2, -1, 101, VIEWPORT, 1000)).toBe(0);
-    // コンテンツがビューポートより小さい（maxOffset=0）なら動かない
     expect(nextScrollOffset(0, 1, 699, VIEWPORT, 0)).toBe(0);
   });
 
@@ -72,7 +67,6 @@ describe("useEdgeAutoScroll", () => {
 
   async function setup(options: { viewport?: ViewportRect | null } = {}) {
     const scrollTo = jest.fn();
-    // SharedValue の最小スタブ（本実装は .value 代入ではなく .set で書く）。
     const scrollCompensation = {
       value: 0,
       set(this: { value: number }, next: number | ((v: number) => number)) {
@@ -112,7 +106,6 @@ describe("useEdgeAutoScroll", () => {
       hook.result.current.autoScroll.onContentSizeChange(0, 2000),
     );
     await act(() => hook.result.current.autoScroll.onDragStart());
-    // 下端帯（644-700）に指を置く
     await act(() => hook.result.current.autoScroll.onDragMove(50, 695));
     await act(() => {
       jest.advanceTimersByTime(50);
@@ -121,8 +114,6 @@ describe("useEdgeAutoScroll", () => {
     expect(scrollTo).toHaveBeenCalled();
     const lastY = scrollTo.mock.calls.at(-1)?.[0].y as number;
     expect(lastY).toBeGreaterThan(0);
-    // 指を止めていても進んだ分だけ onScrolled で指位置が通知される
-    // （呼び出し側がハイライトを追従させるため）
     expect(onScrolled).toHaveBeenCalledWith(50, 695);
   });
 
@@ -145,7 +136,6 @@ describe("useEdgeAutoScroll", () => {
       hook.result.current.autoScroll.onContentSizeChange(0, 2000),
     );
     await act(() => hook.result.current.autoScroll.onDragStart());
-    // onDragStart の慣性止め（現在位置への scrollTo）を数えないようクリアする。
     scrollTo.mockClear();
     await act(() => hook.result.current.autoScroll.onDragMove(50, 400));
     await act(() => {
@@ -176,16 +166,12 @@ describe("useEdgeAutoScroll", () => {
 
     const scrolled = scrollTo.mock.calls.at(-1)?.[0].y as number;
     expect(scrolled).toBeGreaterThan(0);
-    // カード追従用の補正量はスクロール量と一致する
     expect(scrollCompensation.value).toBeCloseTo(scrolled);
-    // 矩形はコンテンツと一緒に上へ流れる（y が減る）ため、
-    // ずらした後の位置（scrolled 分だけ上）でヒットする
     expect(hook.result.current.registry.hitTest(50, -scrolled + 50)).toBe("s");
   });
 
   it("コンテンツの下端に達するとそれ以上進まない", async () => {
     const { hook, scrollTo } = await setup();
-    // コンテンツ高 700 = ビューポート 600 + 100px 分しかスクロールできない
     await act(() => hook.result.current.autoScroll.onContentSizeChange(0, 700));
     await act(() =>
       hook.result.current.autoScroll.onScroll({
@@ -266,7 +252,6 @@ describe("useEdgeAutoScroll", () => {
     );
     await act(() => hook.result.current.autoScroll.onDragStart());
     scrollTo.mockClear();
-    // 下端帯の 1px 外側（644 ちょうどは帯の内側ではない）
     await act(() =>
       hook.result.current.autoScroll.onDragMove(
         50,

@@ -13,9 +13,6 @@ import { loggedInUser, signedOutUser } from "@/test-utils/auth";
 import { AnimeWorkDetailSheet } from "./AnimeWorkDetailSheet";
 import type { WorkDetailSheetTarget } from "./AnimeWorkDetailSheet";
 
-// 詳細取得（API / Annict 連携）とステータス更新はフックのテストで検証する。
-// シート側は「描画と操作の受け渡し」だけを見るため、フックは状態ごとに
-// 差し替えられるモックにする。
 const mockUseWorkDetail = jest.fn();
 const mockMutateAsync = jest.fn();
 const mockDeleteAsync = jest.fn();
@@ -42,8 +39,6 @@ jest.mock("@/features/works/useWorkDetail", () => ({
   ],
 }));
 
-// 話数一覧の取得と記録・解除はフックのテストで検証する。シート側は
-// 「チェック一覧の描画と操作の受け渡し」だけを見るため差し替える。
 const mockUseWorkEpisodes = jest.fn();
 const mockRecordEpisodeAsync = jest.fn();
 const mockUnrecordEpisodeAsync = jest.fn();
@@ -60,8 +55,6 @@ jest.mock("@/features/works/useWorkEpisodes", () => ({
   }),
 }));
 
-// 評価の取得・保存・解除はフックのテストで検証する。シート側は
-// 「チップの描画と操作の受け渡し・初回説明の出し分け」だけを見る。
 const mockUseWorkRating = jest.fn();
 const mockRatingUpsertAsync = jest.fn();
 const mockRatingDeleteAsync = jest.fn();
@@ -106,7 +99,6 @@ jest.mock("@/lib/events", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
-// シーズンチップ（issue #535）のライブラリタブへの遷移を捕捉する。
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
@@ -116,10 +108,6 @@ jest.mock("@/lib/dialog", () => ({
   confirm: (...args: unknown[]) => mockConfirm(...args),
 }));
 
-// BottomSheet は拡張子解決でプラットフォーム実装に分かれ、呼び出し側が
-// 渡した props（closeButtonAccessibilityLabel 等）は実装側で取り除かれて
-// ホスト要素に残らない。ここでは props をそのまま描画するモックに
-// 差し替え、シート側の受け渡しを検証できるようにする。
 jest.mock("@/components/ui/bottom-sheet", () => {
   const { View } = jest.requireActual("react-native");
   const { createElement } = jest.requireActual("react");
@@ -135,8 +123,6 @@ jest.mock("@/components/ui/bottom-sheet", () => {
   };
 });
 
-// Annict 連携系はネイティブ依存（SecureStore / expo-web-browser）を持つため
-// フックを差し替える。連携状態・再連携プロンプトの分岐だけをここで制御する。
 jest.mock("@/features/annict", () => ({
   useAnnictConnection: () => mockUseAnnictConnection(),
   useAnnictConnect: () => mockUseAnnictConnect(),
@@ -184,9 +170,6 @@ const DETAIL = {
   },
 };
 
-// クレジット（issue #536）を持つ詳細応答。主要役職・非主要役職（roleOther
-// 由来の自由記述）・団体（制作会社）と、キャラ付き/キャラ無しのキャストを
-// 混ぜて、出し分けとラベル・リンク先を検証する。
 const CREDITS = {
   staffs: [
     {
@@ -243,7 +226,6 @@ const detailState = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-// GET /works/:id/episodes の応答形。watched は Annict viewerDidTrack 由来。
 const EPISODES = {
   episodes: [
     {
@@ -287,8 +269,6 @@ const episodesState = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-// GET /me/work-ratings/:annictWorkId の応答形。rating は D1 の保存済み
-// 評価、annictRating は Annict レビュー由来の初期値候補（未保存）。
 const ratingState = (overrides: Record<string, unknown> = {}) => ({
   data: { rating: null, annictRating: null },
   isLoading: false,
@@ -297,7 +277,6 @@ const ratingState = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-// 視聴済み（WATCHED）の詳細。評価セクションはこの状態のときだけ出る。
 const watchedDetail = () =>
   detailState({ data: { work: { ...DETAIL.work, state: "WATCHED" } } });
 
@@ -322,15 +301,12 @@ const sheetElement = (
 
 describe("AnimeWorkDetailSheet", () => {
   beforeEach(async () => {
-    // キャラ Tier は機能フラグで段階公開（#724）。導線のテストで
-    // ボタンを出すため有効にする。
     Object.defineProperty(featureFlags, "characterTierList", { value: true });
     jest.clearAllMocks();
     loggedInUser();
     mockUseWorkDetail.mockReturnValue(detailState());
     mockMutateAsync.mockResolvedValue({});
     mockDeleteAsync.mockResolvedValue({});
-    // finally 内で invalidateQueries(...).then() を呼ぶため Promise を返す。
     mockInvalidateQueries.mockResolvedValue(undefined);
     mockUseAnnictConnection.mockReturnValue({
       isConnected: true,
@@ -342,7 +318,6 @@ describe("AnimeWorkDetailSheet", () => {
       isConnecting: false,
     });
     mockUseAnnictTokenErrorPrompt.mockReturnValue(mockPromptAnnictTokenError);
-    // 既定は「Annict トークン起因でない」（汎用エラー処理に落ちる）。
     mockPromptAnnictTokenError.mockReturnValue(false);
     mockUseWorkEpisodes.mockReturnValue(episodesState());
     mockRecordEpisodeAsync.mockResolvedValue({});
@@ -350,7 +325,6 @@ describe("AnimeWorkDetailSheet", () => {
     mockUseWorkRating.mockReturnValue(ratingState());
     mockRatingUpsertAsync.mockResolvedValue({});
     mockRatingDeleteAsync.mockResolvedValue({});
-    // 初回説明フラグは端末ローカル。各テストは未表示状態から始める。
     await AsyncStorage.clear();
   });
 
@@ -460,9 +434,6 @@ describe("AnimeWorkDetailSheet", () => {
     expect(screen.queryByTestId("work-rating-save-feedback")).toBeNull();
     expect(screen.queryByTestId("episode-save-feedback")).toBeNull();
 
-    // A→B→A と戻ったときも再表示しない。セクションは同じ位置に残るため、
-    // 作品ごとに state を破棄しないと A の「保存しました」が残ったまま
-    // React に再利用される。
     await rerender(sheetElement());
     expect(screen.queryByTestId("status-save-feedback")).toBeNull();
     expect(screen.queryByTestId("work-rating-save-feedback")).toBeNull();
@@ -482,8 +453,6 @@ describe("AnimeWorkDetailSheet", () => {
     );
     await render(sheetElement());
 
-    // 未設定の作品で「視聴中」の保存が残ったまま最終話の記録が終わると、
-    // 自動更新（issue #467）が後続で「視聴済み」の保存を開始する。
     await fireEvent.press(screen.getByTestId("work-detail-status-WATCHING"));
     await fireEvent.press(screen.getByTestId("episode-check-103"));
     await act(async () => {});
@@ -492,7 +461,6 @@ describe("AnimeWorkDetailSheet", () => {
       "保存中…",
     );
 
-    // 先行する「視聴中」の保存が完了しても、後続の保存中は完了表示にしない。
     await act(async () => {
       resolvers[0]?.({});
     });
@@ -500,7 +468,6 @@ describe("AnimeWorkDetailSheet", () => {
       "保存中…",
     );
 
-    // 後続の保存が完了して初めて完了表示に変わる。
     await act(async () => {
       resolvers[1]?.({});
     });
@@ -529,8 +496,6 @@ describe("AnimeWorkDetailSheet", () => {
     await act(async () => {});
     expect(mockMutateAsync).toHaveBeenCalledTimes(2);
 
-    // 先行する「視聴中」の保存が失敗しても、後続の保存中は失敗表示にしない。
-    // 失敗自体の通知（ダイアログ）は従来どおり出す。
     await act(async () => {
       rejecters[0]?.(new ApiRequestError(500, "視聴履歴の更新に失敗しました"));
     });
@@ -590,9 +555,6 @@ describe("AnimeWorkDetailSheet", () => {
   });
 
   it("Web シート右上の閉じるボタン用のラベルを BottomSheet へ渡す", async () => {
-    // Web にはスワイプで閉じる手段が無いため、カード右上に実体の
-    // 閉じるボタンを出す（issue #529）。ボタン自体の描画とクリックは
-    // BottomSheet.web.test.tsx で検証する。
     await render(sheetElement());
     expect(
       screen.getByTestId("anime-work-detail-sheet").props
@@ -611,7 +573,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     expect(screen.getByText("テストアニメ")).toBeTruthy();
     expect(screen.getByText("Test Anime")).toBeTruthy();
-    // シーズンは同時期の作品一覧へ移るチップ（issue #535）として出す。
     expect(screen.getByTestId("work-detail-season-chip")).toBeTruthy();
     expect(screen.getByText("2026年 春")).toBeTruthy();
     expect(screen.getByTestId("work-detail-year-chip")).toBeTruthy();
@@ -625,7 +586,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     await fireEvent.press(screen.getByTestId("work-detail-season-chip"));
 
-    // 一覧へ移ったあともシートが残らないよう先に閉じる。
     expect(onClose).toHaveBeenCalled();
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/(tabs)/library",
@@ -668,7 +628,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     expect(screen.queryByTestId("work-detail-season-chip")).toBeNull();
     expect(screen.queryByTestId("work-detail-year-chip")).toBeNull();
-    // メディア種別の表示はシーズンとは独立に残る。
     expect(screen.getByText("TV")).toBeTruthy();
   });
 
@@ -733,8 +692,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
 
-    // 対象作品の詳細クエリを取り直し、サーバー値（WATCHING）の選択に戻る。
-    // 楽観値を残すと開き直しで古い選択が新しい値を覆ってしまうため。
     expect(mockInvalidateQueries).toHaveBeenCalled();
     const chip = screen.getByTestId("work-detail-status-WATCHING");
     expect(chip.props.accessibilityState?.selected).toBe(true);
@@ -786,7 +743,6 @@ describe("AnimeWorkDetailSheet", () => {
       expect.any(String),
       expect.objectContaining({ okLabel: "OK" }),
     );
-    // 楽観値は下ろされ、サーバー値（WATCHING）の表示に戻る
     const chip = screen.getByTestId("work-detail-status-WATCHING");
     expect(chip.props.accessibilityState?.selected).toBe(true);
   });
@@ -866,7 +822,6 @@ describe("AnimeWorkDetailSheet", () => {
     expect(screen.getByTestId("status-save-feedback").props.children).toBe(
       "保存できませんでした",
     );
-    // 楽観値は下ろされ、サーバー値（WATCHING）の表示に戻る
     const chip = screen.getByTestId("work-detail-status-WATCHING");
     expect(chip.props.accessibilityState?.selected).toBe(true);
   });
@@ -893,14 +848,10 @@ describe("AnimeWorkDetailSheet", () => {
     mockUseWorkDetail.mockReturnValue(creditsDetail());
     await render(sheetElement());
 
-    // スタッフは役職付き、キャストは演じたキャラクター名付きで出す。
     expect(screen.getByText("監督：山田 監督")).toBeTruthy();
     expect(screen.getByText("アニメーション制作：テスト制作")).toBeTruthy();
     expect(screen.getByText("声優 一郎（主人公）")).toBeTruthy();
-    // 団体（制作会社）は役職ラベルが主要でなくても常時表示する。
     expect(screen.getByText("企画：企画プロ")).toBeTruthy();
-    // 主要役職以外のスタッフ（人物）と INITIAL_CAST_COUNT 以降のキャストは
-    // 「もっと見る」で開くまでは出さない。
     expect(screen.queryByText("演出：佐藤 演出")).toBeNull();
     expect(screen.queryByText("声優 12郎（キャラ12）")).toBeNull();
     expect(screen.getByTestId("work-detail-credits-toggle")).toBeTruthy();
@@ -939,7 +890,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     expect(screen.getByText("演出：佐藤 演出")).toBeTruthy();
     expect(screen.getByText("声優 12郎（キャラ12）")).toBeTruthy();
-    // 展開後は折りたたみに切り替わる。
     expect(screen.getByText("折りたたむ")).toBeTruthy();
   });
 
@@ -976,9 +926,6 @@ describe("AnimeWorkDetailSheet", () => {
   });
 
   it("フィールド追加前のキャッシュ（staffs / casts 無し）でもシートが開ける", async () => {
-    // 詳細クエリは端末の永続キャッシュから復元されるため、staffs / casts
-    // 追加前の応答が新しい画面に渡りうる。undefined のまま渡されても
-    // 空配列に正規化して描画を続ける。
     mockUseWorkDetail.mockReturnValue(
       detailState({
         data: {
@@ -999,7 +946,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     await fireEvent.press(screen.getByTestId("work-detail-open-page"));
 
-    // 作品ページから戻ったときにシートが残らないよう先に閉じる。
     expect(onClose).toHaveBeenCalled();
     expect(mockPush).toHaveBeenCalledWith({
       pathname: "/work/[id]",
@@ -1017,7 +963,6 @@ describe("AnimeWorkDetailSheet", () => {
 
   it("未ログインの閲覧者には作品ページではなく Annict へのリンクを出す", async () => {
     signedOutUser();
-    // 未ログインでは useWorkDetail が無効になり詳細は取れない。
     mockUseWorkDetail.mockReturnValue(detailState({ data: undefined }));
     const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     await render(sheetElement());
@@ -1049,7 +994,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     await fireEvent.press(screen.getByTestId("episode-record-next"));
 
-    // 第1話は視聴済みなので、未視聴の先頭 = 第2話(102) だけが記録対象。
     expect(mockTrackEvent).toHaveBeenCalledWith(
       "episode_record",
       expect.objectContaining({ action: "record" }),
@@ -1064,8 +1008,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     await fireEvent.press(screen.getByTestId("episode-check-103"));
 
-    // 第3話のチェックで、それより前の未記録分（102）も順に記録する。
-    // 記録済みの 101 は送らない（issue #466）。
     expect(mockRecordEpisodeAsync.mock.calls).toEqual([[102], [103]]);
     expect(mockUnrecordEpisodeAsync).not.toHaveBeenCalled();
   });
@@ -1079,7 +1021,6 @@ describe("AnimeWorkDetailSheet", () => {
       "episode_record",
       expect.objectContaining({ action: "unrecord" }),
     );
-    // 解除はまとめて消えず、タップした話だけが対象（issue #466）。
     expect(mockUnrecordEpisodeAsync).toHaveBeenCalledTimes(1);
     expect(mockUnrecordEpisodeAsync).toHaveBeenCalledWith(101);
     expect(mockRecordEpisodeAsync).not.toHaveBeenCalled();
@@ -1154,7 +1095,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     expect(screen.getByTestId("work-detail-status-gate")).toBeTruthy();
     expect(screen.queryByTestId("episode-record-next")).toBeNull();
-    // 未連携のうちは話数一覧のクエリ自体を投げない
     expect(mockUseWorkEpisodes).not.toHaveBeenCalled();
   });
 
@@ -1166,7 +1106,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     await fireEvent.press(screen.getByTestId("episode-check-102"));
 
-    // issue #467: 記録できた話があるのにステータス未設定なら視聴中にする。
     await waitFor(() =>
       expect(mockMutateAsync).toHaveBeenCalledWith({
         annictWorkId: 42,
@@ -1192,7 +1131,6 @@ describe("AnimeWorkDetailSheet", () => {
   });
 
   it("「視聴中」から全話記録済みになったら「視聴済み」にする", async () => {
-    // 既定の詳細 state は WATCHING。
     await render(sheetElement());
 
     await fireEvent.press(screen.getByTestId("episode-check-103"));
@@ -1223,8 +1161,6 @@ describe("AnimeWorkDetailSheet", () => {
     await fireEvent.press(screen.getByTestId("episode-check-103"));
     await act(async () => {});
 
-    // 話の記録自体は走るが、ステータスの upsert は送らない
-    // （issue #467 の方針決定: 明示的に付けたステータスは上書きしない）。
     expect(mockRecordEpisodeAsync).toHaveBeenCalledWith(103);
     expect(mockMutateAsync).not.toHaveBeenCalled();
   });
@@ -1240,14 +1176,12 @@ describe("AnimeWorkDetailSheet", () => {
 
     await fireEvent.press(screen.getByTestId("episode-check-103"));
 
-    // 102 は失敗・103 は記録できたため全話揃わず、未設定 → 視聴中 に進める。
     await waitFor(() =>
       expect(mockMutateAsync).toHaveBeenCalledWith({
         annictWorkId: 42,
         data: { state: "WATCHING" },
       }),
     );
-    // 失敗分の通知はまとめて 1 件出す。
     expect(mockAlert).toHaveBeenCalledWith(
       "更新できませんでした",
       expect.any(String),
@@ -1279,7 +1213,6 @@ describe("AnimeWorkDetailSheet", () => {
     mockUseWorkDetail.mockReturnValue(
       detailState({ data: { work: { ...DETAIL.work, state: null } } }),
     );
-    // 記録を保留にして、完了前にチップで「視聴予定」を選ぶ。
     const resolvers: Array<(v: unknown) => void> = [];
     mockRecordEpisodeAsync.mockImplementation(
       () =>
@@ -1287,7 +1220,6 @@ describe("AnimeWorkDetailSheet", () => {
           resolvers.push(resolve);
         }),
     );
-    // チップ側の upsert も保留にして、楽観値の「視聴予定」を維持する。
     mockMutateAsync.mockImplementation(() => new Promise(() => {}));
     await render(sheetElement());
 
@@ -1298,8 +1230,6 @@ describe("AnimeWorkDetailSheet", () => {
       resolvers.forEach((resolve) => resolve({ recorded: true }));
     });
 
-    // 送られるのはユーザーが選んだ「視聴予定」だけ。
-    // 判定は記録完了時点の最新 state なので自動の「視聴済み」は発火しない。
     expect(mockMutateAsync).toHaveBeenCalledTimes(1);
     expect(mockMutateAsync).toHaveBeenCalledWith({
       annictWorkId: 42,
@@ -1308,9 +1238,6 @@ describe("AnimeWorkDetailSheet", () => {
   });
 
   it("詳細の取得が終わる前に話を記録してもステータスは変えない", async () => {
-    // 話数一覧だけ先に届き detail.data がまだ無い状態。state=null は
-    // 「未設定」ではなく「未取得」を意味するため、明示ステータスを
-    // 「視聴中」で上書きしない。
     mockUseWorkDetail.mockReturnValue(
       detailState({ data: undefined, isLoading: true }),
     );
@@ -1336,15 +1263,12 @@ describe("AnimeWorkDetailSheet", () => {
     await fireEvent.press(screen.getByTestId("episode-check-103"));
     expect(mockRecordEpisodeAsync).toHaveBeenCalled();
 
-    // 記録の直列実行が残ったまま別作品へ切り替える。
     await rerender(sheetElement({ work: { ...WORK, annictWorkId: 43 } }));
 
     await act(async () => {
       resolvers.forEach((resolve) => resolve({ recorded: true }));
     });
 
-    // 完了通知は記録開始時の作品のものなので、今開いている作品へ
-    // ステータスは送らない。
     expect(mockMutateAsync).not.toHaveBeenCalled();
   });
 
@@ -1357,7 +1281,6 @@ describe("AnimeWorkDetailSheet", () => {
       screen.getByTestId("work-detail-character-tier-list"),
     );
 
-    // Tier 表から戻ったとき一覧の上にシートが残らないよう先に閉じる。
     expect(onClose).toHaveBeenCalled();
     expect(onOpenCharacterTierList).toHaveBeenCalledWith(WORK);
   });
@@ -1376,7 +1299,6 @@ describe("AnimeWorkDetailSheet", () => {
   });
 
   it("視聴済みでなく未評価の作品には評価セクションを出さない", async () => {
-    // 既定の詳細は WATCHING、既定の評価は null。
     await render(sheetElement());
 
     expect(screen.queryByText("この作品の評価")).toBeNull();
@@ -1386,8 +1308,6 @@ describe("AnimeWorkDetailSheet", () => {
   });
 
   it("視聴済みでなくても保存済み評価があれば評価セクションを出す", async () => {
-    // 評価は作品への意見なので、視聴済みから視聴中に戻しても残る。
-    // 残った評価を外せるよう、セクションは出し続ける（PR #452 レビュー）。
     mockUseWorkDetail.mockReturnValue(detailState());
     mockUseWorkRating.mockReturnValue(
       ratingState({ data: { rating: "good", annictRating: null } }),
@@ -1500,7 +1420,6 @@ describe("AnimeWorkDetailSheet", () => {
 
     await fireEvent.press(screen.getByTestId("work-detail-rating-good"));
 
-    // Annict 初期値は未保存の候補なので、外すだけならサーバーに消すものが無い。
     expect(mockRatingDeleteAsync).not.toHaveBeenCalled();
     expect(mockRatingUpsertAsync).not.toHaveBeenCalled();
     expect(
@@ -1549,13 +1468,11 @@ describe("AnimeWorkDetailSheet", () => {
     mockUseWorkDetail.mockReturnValue(watchedDetail());
     const first = await render(sheetElement());
 
-    // 説明文はフラグ読み込み後に出るため findBy で待つ。
     expect(
       await screen.findByText("評価するとおすすめの精度が上がります"),
     ).toBeTruthy();
     await first.unmount();
 
-    // 表示済みフラグが端末に残ったため、開き直しても出ない。
     await render(sheetElement());
     expect(
       screen.queryByText("評価するとおすすめの精度が上がります"),

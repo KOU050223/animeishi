@@ -18,12 +18,6 @@ import {
   tierLabelError,
 } from "@/features/tier-lists/label";
 
-/**
- * tier 名を編集するボトムシート。
- * ラベルセルのタップで開き、確定時に trim 前の入力値を onSubmit へ渡す
- * （trim は renameTier 側で行う）。サーバの制約（1〜24 文字）を
- * tierLabelError でその場検査し、不正なら確定ボタンを無効化する。
- */
 export function TierLabelEditSheet({
   visible,
   initialValue,
@@ -50,9 +44,6 @@ export function TierLabelEditSheet({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const [value, setValue] = useState(initialValue);
-  // シートが開くたび（あるいは開いたまま初期値が変わったとき）入力値を
-  // 最新の initialValue に戻す。effect での同期 setState を避けるため、
-  // 前回値との比較でレンダー中にリセットする。
   const [prevSync, setPrevSync] = useState({ visible, initialValue });
   if (prevSync.visible !== visible || prevSync.initialValue !== initialValue) {
     setPrevSync({ visible, initialValue });

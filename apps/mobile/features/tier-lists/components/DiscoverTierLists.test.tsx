@@ -1,7 +1,3 @@
-// ひろばタブ「みつける」の tier 表フィードのテスト（issue #418）。
-// いいね順/新着順の切り替え・公開カードの表示・詳細画面への遷移・
-// いいね操作・自分のリストではいいねボタンが無効になること・
-// 通報シートを確かめる（作品リストフィードと同じ振る舞い）。
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { DiscoverTierLists } from "@/features/tier-lists/components/DiscoverTierLists";
@@ -20,7 +16,6 @@ jest.mock("@/components/anime-list/WorkThumbnail", () => ({
   WorkThumbnail: () => null,
 }));
 
-// BottomSheet はネイティブ実装を描画せず、visible のとき children を出す。
 jest.mock("@/components/ui/bottom-sheet", () => {
   const React = require("react");
   const { View } = require("react-native");

@@ -3,15 +3,8 @@ import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui";
 import { useThemeColors } from "@/lib/theme";
 
-/** API の説明上限（tier 表の各 saveSchema.max(500)）と揃える。 */
 const DESCRIPTION_MAX_LENGTH = 500;
 
-/**
- * tier 表の説明文と公開設定の入力欄（issue #476）。
- * シーズン版・キャラクター版・自由作成版で見た目と挙動を揃えるため共有する。
- * ひろば公開の補足文は作品リスト画面（work-list.tsx）に揃える。
- * リンク共有の説明はここ独自（issue #606）。
- */
 export function TierListMetaFields({
   description,
   onChangeDescription,
@@ -65,8 +58,6 @@ export function TierListMetaFields({
         />
       </View>
       {shareToken ? (
-        // 「ひろばに公開する」とは別の設定なので、リンクを知っている人への
-        // 公開範囲を一文で示す（issue #606）。
         <Text className="text-xs text-muted">
           {isPublic
             ? t(

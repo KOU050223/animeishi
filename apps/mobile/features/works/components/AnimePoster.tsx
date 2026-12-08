@@ -11,7 +11,6 @@ export function AnimePoster({
   uri,
   title,
 }: {
-  /** 作品画像プロキシの URL（hostedImageUrl）。 */
   uri: string | null | undefined;
   title: string;
 }) {

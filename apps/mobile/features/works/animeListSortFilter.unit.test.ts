@@ -51,8 +51,6 @@ describe("ANIME_LIST_DEFAULT_SORT_KEY / ANIME_LIST_DEFAULT_SORT_ORDER", () => {
   it("一覧の既定ソートは人気順（watchersCount 降順）", () => {
     expect(ANIME_LIST_DEFAULT_SORT_KEY).toBe("watchersCount");
     expect(ANIME_LIST_DEFAULT_SORT_ORDER).toBe("desc");
-    // 既定キーを変えたとき向きがキーの既定から外れないよう、
-    // DEFAULT_ORDER から導出されていることも確認する
     expect(ANIME_LIST_DEFAULT_SORT_ORDER).toBe(
       ANIME_LIST_SORT_DEFAULT_ORDER[ANIME_LIST_DEFAULT_SORT_KEY],
     );
@@ -73,7 +71,6 @@ describe("sortAnimeList", () => {
   });
 
   it("watchersCount 昇順も null は末尾のまま", () => {
-    // 「人気不明」が最不人気として先頭に来ないようにする
     expect(
       sortAnimeList(list, "watchersCount", "asc").map((w) => w.annictWorkId),
     ).toEqual([1, 3, 2]);
@@ -135,7 +132,6 @@ describe("collectAnimeGenres", () => {
       { key: "Action", count: 1 },
       { key: UNKNOWN_GENRE_KEY, count: 1 },
     ]);
-    // 全件取得済みなら「不明」は出さない
     expect(collectAnimeGenres([entry(1, { genres: ["Action"] })])).toEqual([
       { key: "Action", count: 1 },
     ]);
@@ -219,7 +215,6 @@ describe("filterAnimeList", () => {
     entry(2, { media: "MOVIE", genres: ["Action"] }),
     entry(3, { media: "TV", genres: null }),
     entry(4, { media: "OVA", genres: [] }),
-    // media を持たない作品（取得経路違い）
     { annictWorkId: 5, title: "作品5", media: undefined, genres: ["Action"] },
   ];
 
@@ -245,7 +240,6 @@ describe("filterAnimeList", () => {
       media: null,
       genres: [UNKNOWN_GENRE_KEY],
     });
-    // genres=[]（取得済みだが無い。id:4）は「不明」ではないので落ちる
     expect(result.map((w) => w.annictWorkId)).toEqual([3]);
   });
 

@@ -22,23 +22,12 @@ const mockUseColorScheme = jest.mocked(useColorScheme);
 const setScheme = (colorScheme: "light" | "dark") =>
   mockUseColorScheme.mockReturnValue(colorScheme);
 
-// DraggableWorkCard のジェスチャ（RNGH / Reanimated）はテストで再現できないため、
-// ドラッグ開始を touchStart、指の移動を touchMove、ドラッグ終了を longPress、キャンセルを touchCancel に
-// 写像したスタブに差し替える。
-// longPress で報告する指位置はテストごとに変えられるよう mockDropPoint 経由にし、
-// 行内カードにだけ渡される矩形レジストリは mockCardRegistry に退避して、
-// 実機では measureInWindow が行う矩形登録をテスト側から直接行えるようにする。
 let mockDropPoint = { x: 0, y: 0 };
-// memo したモック（レンダリング中）からモジュール変数へ再代入すると react の lint に
-// 掛かるため、再代入ではなく Map の更新で退避する。
 const mockCardRegistryHolder = new Map<
   "latest",
   import("./dropZones").DropZoneRegistry
 >();
 const mockCardRegistry = () => mockCardRegistryHolder.get("latest");
-// 本物と同じく memo で包み、カードごとのレンダリング回数を数える。
-// 盤面が再レンダリングされても、渡す props が変わらないカードは描き直されない
-// ことを確かめるため。
 const mockCardRenderCounts = new Map<number, number>();
 jest.mock("./DraggableWorkCard", () => {
   const { Pressable, Text: ActualText } =
@@ -108,9 +97,6 @@ jest.mock("react-native-reanimated", () => {
   };
 });
 
-// WorkAddSheet 内部の検索フック（API / Annict 連携）は別のテストで検証するため、
-// シートは「開いているときだけ visible マーカーを出し、onAdd を直通する」
-// スタブに差し替える。
 jest.mock("./WorkAddSheet", () => {
   const { Pressable, Text: ActualText } =
     jest.requireActual<typeof import("react-native")>("react-native");
@@ -136,7 +122,6 @@ jest.mock("./WorkAddSheet", () => {
   };
 });
 
-// ネイティブシートは jest では描画できないため、visible のときだけ
 const TIERS: TierRow[] = [
   { key: "0", label: "S", color: "#ff0000" },
   { key: "1", label: "A", color: "#ff8000" },
@@ -147,15 +132,11 @@ const ITEMS: TierItem[] = [
   { id: 2, title: "作品2" },
   { id: 3, title: "作品3" },
 ];
-// 作品1 → tier "0"、作品2 → tier "1"、作品3 は未分類トレイ
 const ASSIGNMENT: TierAssignment = new Map([
   [1, "0"],
   [2, "1"],
 ]);
 
-// items の既定値を空にしているのは、DraggableWorkCard（reanimated /
-// gesture-handler のスタブ）をテスト対象に含めないため。
-// ラベル編集の振る舞いはカードに依存しない。
 const boardElement = (
   props: {
     labelsEditable?: boolean;
@@ -195,7 +176,6 @@ const zIndexOf = (el: { props: { style?: unknown } }) =>
 const backgroundColorOf = (el: { props: { style?: unknown } }) =>
   StyleSheet.flatten(el.props.style as StyleProp<ViewStyle>)?.backgroundColor;
 
-// スキームを切り替えたテストが後続へ漏れないよう、各テストの前に light へ戻す。
 beforeEach(async () => {
   setScheme("light");
 });
@@ -265,7 +245,6 @@ describe("TierBoard の配色", () => {
   });
 
   it("tier ラベルの文字色は行の背景色とのコントラストで決まる", async () => {
-    // TIERS の 0 番は #ff0000（白文字側）、1 番は #ff8000（濃色文字側）。
     const { getByTestId } = await render(boardElement());
     const labelTextColor = (testId: string) =>
       StyleSheet.flatten(
@@ -416,8 +395,6 @@ describe("TierBoard の作品手動追加", () => {
 
 describe("同じ id の重複アイテム（issue #521）", () => {
   it("同じ id が複数並んで入力されても未分類トレイに 1 件だけを描く", async () => {
-    // ページ結合や保存済み items のレガシーデータで同じ id のレコードが
-    // 重複して渡った場合でも、表示は 1 件に畳む。
     const { getByTestId, queryAllByTestId, getByText } = await render(
       boardElement({
         items: [
@@ -431,7 +408,6 @@ describe("同じ id の重複アイテム（issue #521）", () => {
 
     expect(queryAllByTestId("tier-card-1")).toHaveLength(1);
     expect(getByTestId("tier-card-2")).toBeTruthy();
-    // ヘッダの件数も畳み込み後の数にする
     expect(getByText("未分類（2）")).toBeTruthy();
   });
 
@@ -450,8 +426,6 @@ describe("同じ id の重複アイテム（issue #521）", () => {
   });
 
   it("id が違えば同じタイトルでも別作品として両方を描く", async () => {
-    // 同名の別作品（続編・リメイク等）を誤って畳まないよう、
-    // 畳み込みは id でのみ行う。
     const { getByTestId, getByText } = await render(
       boardElement({
         items: [
@@ -468,9 +442,6 @@ describe("同じ id の重複アイテム（issue #521）", () => {
 });
 
 describe("行内の並べ替え（issue #218）", () => {
-  // 行 "0" にカード 1,2,3（幅 60px、隙間 4px で横並び）、行 "1" は空、
-  // 作品4 は未分類トレイ。実機では onLayout / measureInWindow が登録する
-  // 行・カードの矩形を、テストでは直接レジストリへ登録する。
   const ROW_ASSIGNMENT: TierAssignment = new Map([
     [1, "0"],
     [2, "0"],
@@ -509,7 +480,6 @@ describe("行内の並べ替え（issue #218）", () => {
     const card = getByTestId("tier-card-3");
     await fireEvent(card, "touchStart");
     setupDropGeometry();
-    // カード1（x 0-60、中央 30）の前半に落とす
     dropAt(10, 50);
     await fireEvent(card, "longPress");
 
@@ -517,26 +487,22 @@ describe("行内の並べ替え（issue #218）", () => {
   });
 
   it("直後のカードの前半に落とすなど、順序が変わらないドロップでは onAssign を呼ばない", async () => {
-    // 順序 [1,2,3] でカード1 をカード2 の前半に落としても [1,2,3] のまま。
-    // onAssign まで通すと配置は変わらないのに未保存フラグだけが立つ。
     const { getByTestId, onAssign } = await renderDropBoard();
     const card = getByTestId("tier-card-1");
     await fireEvent(card, "touchStart");
     setupDropGeometry();
-    dropAt(80, 50); // カード2 の前半
+    dropAt(80, 50);
     await fireEvent(card, "longPress");
 
     expect(onAssign).not.toHaveBeenCalled();
   });
 
   it("末尾のカードを直前のカードの後半に落としても配置は変わらない", async () => {
-    // 順序 [1,2,3] でカード3 をカード2 の後半に落とすと挿入アンカーは
-    // カード3 自身（＝今と同じ位置）になる。
     const { getByTestId, onAssign } = await renderDropBoard();
     const card = getByTestId("tier-card-3");
     await fireEvent(card, "touchStart");
     setupDropGeometry();
-    dropAt(110, 50); // カード2 の後半
+    dropAt(110, 50);
     await fireEvent(card, "longPress");
 
     expect(onAssign).not.toHaveBeenCalled();
@@ -547,7 +513,6 @@ describe("行内の並べ替え（issue #218）", () => {
     const card = getByTestId("tier-card-1");
     await fireEvent(card, "touchStart");
     setupDropGeometry();
-    // カード2 の後半 → 次はカード3
     dropAt(110, 50);
     await fireEvent(card, "longPress");
 
@@ -559,7 +524,6 @@ describe("行内の並べ替え（issue #218）", () => {
     const card = getByTestId("tier-card-1");
     await fireEvent(card, "touchStart");
     setupDropGeometry();
-    // カード3（x 128-188）の後半
     dropAt(170, 50);
     await fireEvent(card, "longPress");
 
@@ -567,13 +531,11 @@ describe("行内の並べ替え（issue #218）", () => {
   });
 
   it("自分の元の位置に落としても配置は変わらない", async () => {
-    // ドラッグ中のカードはヒットテストから外れるため、元の枡目に落とした
-    // 場合は「行内・カード非ヒット」扱いになり、同じ行なら位置を維持する。
     const { getByTestId, onAssign } = await renderDropBoard();
     const card = getByTestId("tier-card-1");
     await fireEvent(card, "touchStart");
     setupDropGeometry();
-    dropAt(30, 50); // カード1 の矩形内
+    dropAt(30, 50);
     await fireEvent(card, "longPress");
 
     expect(onAssign).not.toHaveBeenCalled();
@@ -584,7 +546,7 @@ describe("行内の並べ替え（issue #218）", () => {
     const card = getByTestId("tier-card-1");
     await fireEvent(card, "touchStart");
     setupDropGeometry();
-    dropAt(250, 50); // 行 "0" 内だがどのカードにも当たらない
+    dropAt(250, 50);
     await fireEvent(card, "longPress");
 
     expect(onAssign).not.toHaveBeenCalled();
@@ -611,7 +573,6 @@ describe("行内の並べ替え（issue #218）", () => {
       height: 116,
     });
 
-    // 行 "1" のカード4 の前半に落とす
     dropAt(20, 180);
     await fireEvent(card, "longPress");
 
@@ -623,7 +584,7 @@ describe("行内の並べ替え（issue #218）", () => {
     const card = getByTestId("tier-card-1");
     await fireEvent(card, "touchStart");
     setupDropGeometry();
-    dropAt(250, 180); // 行 "1"（空）の中
+    dropAt(250, 180);
     await fireEvent(card, "longPress");
 
     expect(onAssign).toHaveBeenCalledWith(1, "1");
@@ -634,7 +595,6 @@ describe("行内の並べ替え（issue #218）", () => {
     const card = getByTestId("tier-card-4");
     await fireEvent(card, "touchStart");
     setupDropGeometry();
-    // 行 "0" のカード2 の前半に落とす
     dropAt(80, 50);
     await fireEvent(card, "longPress");
 
@@ -691,7 +651,6 @@ describe("カードタップの移動メニュー", () => {
     await fireEvent.press(getByTestId("tier-card-menu-detail"));
     expect(onItemPress).not.toHaveBeenCalled();
 
-    // シートの退場を待つ遅延（500ms）が過ぎると詳細が開かれる。
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 600));
     });
@@ -707,13 +666,8 @@ describe("ドラッグ中カードの重なり順", () => {
 
     await fireEvent(getByTestId("tier-card-1"), "touchStart");
 
-    // 下段の行より手前に出すため、ドラッグ中カードを含む行自体を持ち上げる。
-    // カード自身の zIndex だけでは、後に描画される別の行（特に Web は全 View が
-    // stacking context を持つ）や未分類トレイの下に潜ってしまうため。
     expect(zIndexOf(getByTestId("tier-row-0"))).toBeGreaterThan(0);
-    // ドラッグしていない行は持ち上げない
     expect(zIndexOf(getByTestId("tier-row-1")) ?? 0).toBe(0);
-    // 盤面より後に描画される未分類トレイの下に潜らないよう、盤面も持ち上げる
     expect(zIndexOf(getByTestId("tier-board"))).toBeGreaterThan(0);
   });
 
@@ -734,7 +688,6 @@ describe("ドラッグ中カードの重なり順", () => {
 
     const card = getByTestId("tier-card-1");
     await fireEvent(card, "touchStart");
-    // onEnd を通らないキャンセル（別ジェスチャに奪われた等）を再現する
     await fireEvent(card, "touchCancel");
 
     expect(zIndexOf(getByTestId("tier-row-0")) ?? 0).toBe(0);
@@ -763,7 +716,6 @@ describe("TierBoard のドラッグ中の再レンダリング", () => {
     );
     const before = new Map(mockCardRenderCounts);
 
-    // ドラッグ開始（draggingId が立ち、行の重なり順が変わって盤面が再レンダリングされる）
     await fireEvent(getByTestId("tier-card-1"), "touchStart");
 
     expect(mockCardRenderCounts).toEqual(before);
@@ -781,7 +733,6 @@ describe("TierBoard のドラッグ中の再レンダリング", () => {
     registry.register(null, { x: 0, y: 260, width: 300, height: 130 });
     const before = new Map(mockCardRenderCounts);
 
-    // 未分類トレイの上へ指を動かす（ハイライトが切り替わり盤面が再レンダリングされる）
     mockDropPoint = { x: 50, y: 300 };
     await fireEvent(card, "touchMove");
 

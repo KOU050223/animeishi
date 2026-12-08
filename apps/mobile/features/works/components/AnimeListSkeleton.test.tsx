@@ -15,7 +15,6 @@ describe("AnimeListSkeleton", () => {
     const { getAllByTestId } = await render(
       <AnimeListSkeleton cardWidth={200} contentWidth={900} numColumns={4} />,
     );
-    // numColumns * 3 = 12 枚
     expect(getAllByTestId("anime-list-skeleton-card")).toHaveLength(12);
   });
 

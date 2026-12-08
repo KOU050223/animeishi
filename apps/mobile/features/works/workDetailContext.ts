@@ -5,8 +5,6 @@ export type WorkDetailTarget = Pick<
   WorkDetailSheetTarget,
   "annictWorkId" | "title"
 > & {
-  // Partial だと exactOptionalPropertyTypes 下で undefined の明示代入を
-  // 許さないため、各プロパティに | undefined を足した同等の形にする。
   [K in Exclude<keyof WorkDetailSheetTarget, "annictWorkId" | "title">]?:
     | WorkDetailSheetTarget[K]
     | undefined;

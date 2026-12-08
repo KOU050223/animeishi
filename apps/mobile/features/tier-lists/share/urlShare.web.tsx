@@ -43,7 +43,6 @@ function TierUrlShareModal({
   const [imageError, setImageError] = useState<string | null>(null);
 
   const handleShareX = () => {
-    // Web モーダル内の共有方式選択を計測する（issue #214）。
     trackEvent("tier_share", { [TRACK_EVENT_KEYS.method]: "x" });
     window.open(
       buildXIntentUrl(url, tweetText),
@@ -79,7 +78,6 @@ function TierUrlShareModal({
     if (!imageFile) return;
     trackEvent("tier_share", { [TRACK_EVENT_KEYS.method]: "image" });
     try {
-      // 生成済み File をこのクリック内で渡すため操作期限は切れない
       await shareImageFile(imageFile, tweetText ?? imageFile.name);
       onClose();
     } catch {
@@ -89,7 +87,6 @@ function TierUrlShareModal({
 
   const handleDownloadImage = () => {
     if (!imageFile) return;
-    // 画像の保存（ダウンロード）を計測する（issue #214）。
     trackEvent("tier_image_save");
     downloadImageFile(imageFile);
   };
