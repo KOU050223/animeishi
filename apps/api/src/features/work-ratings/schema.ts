@@ -10,8 +10,6 @@ import {
 import { WORK_RATINGS } from "@/db/schema";
 import { annictWorkIdParamSchema } from "../works/schema";
 
-// PUT /me/work-ratings/:annictWorkId のボディ。3 段階
-// （bad=イマイチ / good=良い / great=最高。issue #416）。
 const workRatingUpsertSchema = z.object({
   rating: z.enum(WORK_RATINGS, {
     error: () => "Invalid rating",

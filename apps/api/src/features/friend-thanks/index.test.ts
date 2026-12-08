@@ -49,7 +49,6 @@ const TEST_BINDINGS = {
 function buildApp() {
   const app = applyApiErrorHandling(new Hono<TestEnv>());
   app.route("/me/friend-thanks", friendThanks);
-  // フレンド解除・ブロックでお礼が消えることを実際のルートで確かめる。
   app.route("/me/friends", friendsRoute);
   app.route("/users", usersRoute);
   return app;
@@ -188,7 +187,6 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       expect(sent.presetKey).toBe("enjoyed_talking");
       expect(sent.body).toBe("また話そうね");
 
-      // 送り手の一覧では sent に、受け手の一覧では received に出る
       const listA = await (await getThanks(app)).json<ThanksListBody>();
       expect(listA.sent).toHaveLength(1);
       expect(listA.received).toHaveLength(0);
@@ -236,7 +234,6 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
     it("ブロック関係の相手には送れない（404）", async () => {
       const app = buildApp();
       await makeFriends(db);
-      // A が B をブロックすると friends 行が両方向とも消える
       const block = await app.request(
         "/users/user_thanksB02/block",
         { method: "POST" },
@@ -254,7 +251,6 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
 
       expect((await postThanks(app, USER_B)).status).toBe(201);
       signInAs(USER_B);
-      // B → A は別の (sender, recipient) 組なので同日でも送れる
       expect((await postThanks(app, USER_A)).status).toBe(201);
     });
 
@@ -304,9 +300,6 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
 
       const now = new Date();
       const { start } = jstDayRange(now);
-      // JST 昨日の最後（今日の 0:00 の 1 秒前）に送った記録を仕込む。
-      // UTC の暦日では今日と同じ日付になることがあるが、JST では前日
-      // なので再送できる。
       await db.insert(friendThanksTable).values({
         senderId: USER_A,
         recipientId: USER_B,
@@ -324,8 +317,6 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
 
       const now = new Date();
       const { start } = jstDayRange(now);
-      // JST 今日の 0:00 丁度に送った記録。UTC では前日の 15:00 だが、
-      // 同日判定は JST 基準なので同日とみなす。
       await db.insert(friendThanksTable).values({
         senderId: USER_A,
         recipientId: USER_B,
@@ -340,7 +331,6 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
     it("別の相手に送った分は同一日でも送れる", async () => {
       const app = buildApp();
       await makeFriends(db);
-      // A-C もフレンドにする
       const now = new Date();
       await db.insert(friendsTable).values([
         { userId: USER_A, friendId: USER_C, createdAt: now },
@@ -428,7 +418,6 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       signInAs(USER_C);
       await postThanks(app, USER_A);
 
-      // B・C 両方から A へ届いている。B からの分だけ既読にする。
       signInAs(USER_A);
       const mark = await app.request(
         "/me/friend-thanks/read",
@@ -467,7 +456,6 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       );
       expect(res.status).toBe(200);
 
-      // 受け手側からも消える
       signInAs(USER_B);
       const list = await (await getThanks(app)).json<ThanksListBody>();
       expect(list.received).toHaveLength(0);
@@ -498,7 +486,6 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       );
       expect(asThirdParty.status).toBe(404);
 
-      // 行は残っている
       signInAs(USER_B);
       const list = await (await getThanks(app)).json<ThanksListBody>();
       expect(list.received).toHaveLength(1);
@@ -540,8 +527,6 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
         TEST_BINDINGS,
       );
 
-      // 取り消した直後の再送は「今日すでに送っている」扱いにする。
-      // 物理削除だとこのチェックをすり抜けて同日再送できてしまう。
       const res = await postThanks(app, USER_B);
       expect(res.status).toBe(409);
       const body = await res.json<{ code?: string }>();

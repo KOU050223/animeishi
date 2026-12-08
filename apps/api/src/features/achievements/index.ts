@@ -15,8 +15,6 @@ import {
 import { achievementId } from "./definitions";
 import { getAchievementsRoute } from "./schema";
 import { createOpenApiApp } from "@/lib/openapi";
-// 注: barrel（@/lib/annict）ではなくサブモジュールを直接 import する（理由は
-// features/watch-history/index.ts のコメント参照）。
 import {
   currentAnnictSeason,
   fetchAnnictWorkEpisodes,
@@ -46,15 +44,6 @@ function unavailableSeasonCompletion(): Achievement {
   };
 }
 
-/**
- * 今期の記録対象作品について、Annict の話数マスタと突き合わせて
- * 今期完走を判定する。候補が無い（今期の記録が無い）場合は
- * Annict を呼ばずに未獲得として返す。
- *
- * 候補は件数で打ち切らない。記録話数だけでは完走かどうか分からず、
- * 打ち切ると完走済みの短編が候補から漏れて獲得済みを未獲得と誤判定
- * するため、50 作品ずつのチャンクで全件を照合する。
- */
 async function judgeSeasonCompletion(
   token: string,
   candidates: readonly SeasonCandidate[],
@@ -63,8 +52,6 @@ async function judgeSeasonCompletion(
     return evaluateSeasonCompletion([], new Map(), true);
   }
 
-  // 記録話数の多い順に並べ、早いチャンクで完走を見つけやすくする
-  // （完走は 1 本でもあれば獲得なので、確定した時点で残りは取らない）。
   const sorted = [...candidates].toSorted(
     (a, b) => b.recordedEpisodeIds.size - a.recordedEpisodeIds.size,
   );
@@ -78,8 +65,6 @@ async function judgeSeasonCompletion(
       chunk.map((c) => c.annictWorkId),
     )) {
       if (w.hasMoreEpisodes) {
-        // 100 話超の長期作品は一括取得が打ち切られるため、作品ごとの
-        // 全話取得にフォールバックする（季節もので稀なケース）。
         const episodes = await fetchAnnictWorkEpisodes(token, w.annictWorkId);
         if (episodes) {
           masters.set(w.annictWorkId, {
@@ -104,13 +89,6 @@ async function judgeSeasonCompletion(
   return result;
 }
 
-/**
- * 実績（バッジ）一覧の取得（issue #415）。
- * 視聴数・週単位の連続記録は D1 の watch_history / episode_records から
- * 都度計算する。今期完走は話数マスタを Annict から取るため、未連携
- * （トークン無し）や Annict 障害時はそのバッジだけ available=false に倒し、
- * 残りの実績は通常どおり返す。
- */
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);
 const achievements = app.openapi(getAchievementsRoute, async (c) => {
@@ -138,8 +116,6 @@ const achievements = app.openapi(getAchievementsRoute, async (c) => {
     try {
       items.push(await judgeSeasonCompletion(token, seasonCandidates));
     } catch (err) {
-      // 話数マスタの取得失敗で実績一覧全体を落とさない。
-      // 判定できなかったバッジだけ「判定不可」に倒して返す。
       console.error(
         JSON.stringify({
           level: "warn",

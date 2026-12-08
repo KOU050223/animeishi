@@ -87,9 +87,6 @@ export const profileUpdateSchema = z.object({
   isPublic: z.boolean().optional(),
 });
 
-// ---- OpenAPI ルート定義（issue #14）----
-
-// users 行（Drizzle User 型の JSON 表現）。createdAt / updatedAt は ISO 文字列。
 const userProfileSchema = z.object({
   id: z.string(),
   username: z.string(),
@@ -101,8 +98,6 @@ const userProfileSchema = z.object({
   updatedAt: z.string(),
 });
 
-// 「いま見ている」吹き出し（issue #420）に載せる直近の話数記録 1 件。
-// /user/:uid の JSON 応答と同じ形。直近 24 時間に記録が無ければ null。
 const nowWatchingSchema = z.object({
   annictWorkId: z.number(),
   annictEpisodeId: z.number(),
@@ -114,7 +109,6 @@ const nowWatchingSchema = z.object({
   recordedAt: z.string(),
 });
 
-// GET /me/blocks の 1 件（BlockedUser。相手プロフィールを含む）。
 const blockedUserSchema = z.object({
   blockedId: z.string(),
   createdAt: z.string(),
@@ -188,8 +182,6 @@ const profileVisibilitySchema = z.object({
   isPublic: z.boolean(),
 });
 
-// 公開設定（issue #604）だけを更新する。PUT /profile は未送信の項目を
-// 消す upsert なので、公開範囲の切り替えはこのエンドポイントに分ける。
 export const updateVisibilityRoute = createRoute({
   method: "put",
   path: "/profile/visibility",
@@ -269,8 +261,6 @@ export const uploadMeishiAssetRoute = createRoute({
   },
 });
 
-// 公開名刺スナップショット（issue #593）。既定名刺を PNG に描き出した
-// 画像で、公開名刺一覧・名刺帳が相手の名刺として表示する。
 export const uploadMeishiSnapshotRoute = createRoute({
   method: "post",
   path: "/meishi-snapshot",
@@ -310,8 +300,6 @@ export const deleteMeishiSnapshotRoute = createRoute({
   },
 });
 
-// DELETE /me で消えるデータの件数（退会フローの確認画面用, issue #426）。
-// tierLists はシーズン・キャラクター・自由作成の 3 種の合計。
 const deletionSummarySchema = z.object({
   watchHistories: z.number(),
   favorites: z.number(),
@@ -320,9 +308,6 @@ const deletionSummarySchema = z.object({
   workLists: z.number(),
 });
 
-// POST /me/deletion-feedback のボディ。reasons のキーはクライアント側で
-// 管理するため、API 側は文字列の集合だけを検証する（選択肢を追加しても
-// サーバーのデプロイを要しないようにする）。
 const deletionFeedbackSchema = z
   .object({
     reasons: z.array(z.string().trim().min(1).max(100)).max(20).default([]),

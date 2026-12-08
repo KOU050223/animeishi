@@ -7,8 +7,6 @@ import {
 } from "@/lib/openapi";
 import { userRateLimit } from "@/middleware/rateLimit";
 
-// POST /users/:id/report のボディ。reason はプリセット理由ラベル or 自由入力を
-// そのまま受ける（UGC モデレーション用の通報理由）。
 const reportCreateSchema = z.object({
   reason: z
     .string()
@@ -17,7 +15,6 @@ const reportCreateSchema = z.object({
     .max(500, "Report reason must be 500 characters or less"),
 });
 
-// Clerk user ID（user_xxxxx）のパスパラメータ。
 const userIdParamSchema = z.object({
   id: z.string().min(1).openapi({ example: "user_xxxxxxxxxxxx" }),
 });
@@ -27,8 +24,6 @@ const jsonError = (description: string) => ({
   description,
 });
 
-// 通報レート制限（429）の応答。code で制限種別を区別する（issue #148）。
-// "rate_limited" は edge のユーザー単位流量制限（issue #715）で返す種別。
 const reportRateLimitedSchema = z.object({
   error: z.string(),
   code: z.enum(["duplicate_target", "hourly_limit", "rate_limited"]),

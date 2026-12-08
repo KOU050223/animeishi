@@ -223,18 +223,15 @@ describe("フレンド申請 API", () => {
 
     it("POST /me/friend-requests: 相手からの申請済みなら即フレンド成立（accepted）", async () => {
       const app = buildApp();
-      // B → A の申請を先に作る
       signInAs(USER_B);
       await postRequest(app, USER_A);
 
-      // A → B の申請は相互意思として即成立
       signInAs(USER_A);
       const res = await postRequest(app, USER_B);
       expect(res.status).toBe(201);
       const body = await res.json<{ status: string }>();
       expect(body.status).toBe("accepted");
 
-      // 申請行は両方向とも消え、双方向にフレンドが登録される
       const list = await listRequests(app);
       expect(list.received).toHaveLength(0);
       expect(list.sent).toHaveLength(0);
@@ -259,25 +256,18 @@ describe("フレンド申請 API", () => {
 
       const friendRows = await db.query.friends.findMany();
       expect(friendRows).toHaveLength(2);
-      // 申請→承認の成立は source='request'（issue #411 の
-      // 「QR で交換した名刺」には数えない側）。
       expect(friendRows.every((row) => row.source === "request")).toBe(true);
       const after = await listRequests(app);
       expect(after.received).toHaveLength(0);
 
-      // 初回交換の記録（issue #661）も両方向に作られる（source='request'）
       const records = await db.query.exchangeRecords.findMany();
       expect(records).toHaveLength(2);
       expect(records.every((r) => r.source === "request")).toBe(true);
     });
 
-    // 同時承認の「負け側」（INSERT が既存行に当たる側）は記録を足さない
-    // ことを、friends 行が先行してあるケースで担保する（issue #661 レビュー）。
     it("POST /{id}/accept: friends 行が先行して作られていれば記録は足さない", async () => {
       const app = buildApp();
       await postRequest(app, USER_B);
-      // 相手側の同時成立が先に承認者→申請者の行を作った状態
-      // （この承認の INSERT は onConflict で増えず returning が空になる）
       await db.insert(friends).values({
         userId: USER_B,
         friendId: USER_A,

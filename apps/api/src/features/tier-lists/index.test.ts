@@ -213,7 +213,6 @@ describe("tier 表 API", () => {
 
       expect(res.status).toBe(200);
       const body = await res.json<TierListBody>();
-      // スコープキーでの upsert なので id は変わらない
       expect(body.id).toBe(firstBody.id);
       expect(body.title).toBe("更新後のタイトル");
       expect(body.items).toHaveLength(1);
@@ -543,7 +542,6 @@ describe("tier 表 API", () => {
         );
         const body = await res.json<TierListBody>();
         expect(body.description).toBeNull();
-        // isPublic を送らなかったので既存値（true）が維持される
         expect(body.isPublic).toBe(true);
       });
     });

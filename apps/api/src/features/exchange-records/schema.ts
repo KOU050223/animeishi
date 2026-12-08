@@ -6,17 +6,9 @@ import {
 } from "@/lib/openapi";
 import { EXCHANGE_RECORD_SOURCES } from "@/db/schema";
 
-// 交換記録（issue #661）の 1 件。本人の名刺帳にだけ残る私的な履歴で、
-// owner フィールドは常に認証ユーザー自身のためレスポンスには含めない。
-// metAt が「会った日時」、placeName は地名・施設名のテキスト（座標は
-// 保存しない）、eventName は自由入力のイベント名。
-// cardSnapshotUrl は交換当時の名刺コピー（issue #662）の配信 URL で、
-// 本人認証付きのエンドポイントだけが返す（未コピーなら null）。
 const exchangeRecordSchema = z.object({
   id: z.number().int(),
   friendId: z.string(),
-  // 導入前の既存行から補填した記録は経路不明で null
-  // （friends.source の null と同じ扱い）。
   source: z.enum(EXCHANGE_RECORD_SOURCES).nullable(),
   metAt: z.string(),
   placeName: z.string().nullable(),
@@ -30,14 +22,10 @@ const recordIdParamSchema = z.object({
   recordId: z.coerce.number().int().positive().openapi({ example: 1 }),
 });
 
-// 不正な ID も存在しない記録と同じ 404 で返す（移行前の応答を保つ）。
-// 数値への変換と検証はハンドラで行う。
 const snapshotRecordIdParamSchema = z.object({
   recordId: z.string().openapi({ example: "1" }),
 });
 
-// PUT /me/exchange-records/{recordId} のボディ。編集できるのは
-// 場所・イベントだけ（会った日時・経路は書き換えない）。
 const exchangeRecordUpdateSchema = z.object({
   placeName: z
     .string()
@@ -54,8 +42,6 @@ const jsonError = (description: string) => ({
   description,
 });
 
-// POST /me/exchange-records のボディ（issue #662 の手動「会った」）。
-// 自分だけの記録で、相手への通知・相手側の履歴への記録は行わない。
 const exchangeRecordCreateSchema = z.object({
   friendId: z.string().min(1),
   placeName: z
@@ -160,8 +146,6 @@ export const deleteExchangeRecordRoute = createRoute({
   },
 });
 
-// 交換当時の名刺コピー（issue #662）の配信。自分専用の非公開コピーの
-// ため本人認証が必須。
 export const exchangeCardSnapshotRoute = createRoute({
   method: "get",
   path: "/{recordId}/snapshot",

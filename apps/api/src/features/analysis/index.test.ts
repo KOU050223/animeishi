@@ -45,7 +45,6 @@ type TestEnv = {
   };
 };
 
-// Workers AI バインディングのモック。実モデルは呼ばない。
 const aiRun = vi.fn();
 
 const TEST_BINDINGS = {
@@ -60,8 +59,6 @@ const AI_PAYLOAD = {
   recommendedGenres: ["SF", "ファンタジー"],
 };
 
-// chat completion 形の応答を組み立てる。文字列を渡すとそのまま content に
-// 入る（生テキスト応答の再現用）。オブジェクトは JSON 化する。
 function aiChatCompletion(payload: unknown) {
   return {
     id: "chatcmpl-test",
@@ -247,7 +244,6 @@ describe("視聴傾向分析 API", () => {
       expect(body.analysis.workCount).toBe(2);
       expect(typeof body.analysis.generatedAt).toBe("string");
 
-      // モデルは定数化されたものを使い、プロンプトに作品タイトルを含む。
       expect(aiRun).toHaveBeenCalledTimes(1);
       const [model, inputs] = aiRun.mock.calls[0] as unknown as [
         string,
@@ -285,11 +281,9 @@ describe("視聴傾向分析 API", () => {
       const promptText = inputs.messages.map((m) => m.content).join("\n");
       expect(promptText).toContain("テスト作品101");
       expect(promptText).toContain("テスト作品102");
-      // Gemma 用のプロンプトに Qwen 専用の思考制御トークンを混ぜない。
       const userMessage = inputs.messages.find((m) => m.role === "user");
       expect(userMessage?.content).not.toContain("/no_think");
 
-      // 生成結果が保存される。
       const row = await db.query.analyses.findFirst({
         where: eq(analyses.userId, USER_ID),
       });
@@ -310,8 +304,6 @@ describe("視聴傾向分析 API", () => {
       ];
       const user = inputs.messages.find((m) => m.role === "user");
       const promptText = user?.content ?? "";
-      // 評価付きの作品には rating ラベル（最高）が載り、
-      // 評価の無い作品には載らない。
       const worksJson = promptText.match(/"works": \[([\s\S]*?)\]/)?.[1] ?? "";
       expect(worksJson).toContain('"rating": "最高"');
       expect(worksJson.match(/"rating":/g)).toHaveLength(1);
@@ -326,7 +318,6 @@ describe("視聴傾向分析 API", () => {
       const firstBody = await first.json<{ cached: boolean }>();
       expect(firstBody.cached).toBe(false);
 
-      // 評価の変更は入力ハッシュを変えるため、キャッシュではなく再生成になる。
       await db
         .update(workRatings)
         .set({ rating: "bad" })
@@ -342,7 +333,6 @@ describe("視聴傾向分析 API", () => {
       aiRun.mockResolvedValue(
         aiChatCompletion({
           summary: "傾向テキスト",
-          // "恋愛" は VALID_GENRES に無いためフィルタされる。
           recommendedGenres: ["SF", "恋愛", "SF"],
         }),
       );
@@ -413,12 +403,9 @@ describe("視聴傾向分析 API", () => {
       const genres = body.analysis.sections.find((s) => s.key === "genres")!;
       expect(genres.title).toBe("よく見るジャンル");
       expect(genres.insight).toBe("アクション中心の傾向です");
-      // 件数・割合はサーバー側の集計値（Action は視聴開始済み 3 件中 2 件。
-      // 104 は WANNA_WATCH なので対象外）。
       expect(genres.facts.find((f) => f.label === "Action")?.value).toBe(
         "2 件（67%）",
       );
-      // 根拠作品はライブラリに実在するものだけ（履歴は更新日時の新しい順）。
       expect(genres.evidenceWorks.map((w) => w.annictWorkId)).toEqual([
         102, 101,
       ]);
@@ -427,7 +414,6 @@ describe("視聴傾向分析 API", () => {
         (s) => s.key === "completion",
       )!;
       expect(completion.insight).toBe("よく完走しています");
-      // 断念した作品を根拠に出す。
       expect(completion.evidenceWorks.map((w) => w.annictWorkId)).toEqual([
         103,
       ]);
@@ -465,7 +451,6 @@ describe("視聴傾向分析 API", () => {
 
     it("POST /me/analysis: AI が解釈文を返さない項目は集計値の事実文にフォールバックする", async () => {
       await seedHistory([{ id: 101, genres: ["Action"] }]);
-      // insights を返さない応答（モデルの部分欠落を想定）。
       aiRun.mockResolvedValue(aiChatCompletion(AI_PAYLOAD));
 
       const res = await postAnalysis();
@@ -474,7 +459,6 @@ describe("視聴傾向分析 API", () => {
         analysis: { sections: { key: string; insight: string }[] };
       }>();
       const genres = body.analysis.sections.find((s) => s.key === "genres")!;
-      // フォールバックは集計値から組み立てた事実文（数字は捏造されない）。
       expect(genres.insight).toContain("Action");
       expect(genres.insight).toContain("1 件");
     });
@@ -528,7 +512,6 @@ describe("視聴傾向分析 API", () => {
       aiRun.mockResolvedValue(aiChatCompletion(AI_PAYLOAD));
 
       await postAnalysis();
-      // 履歴を変更（状態を WATCHING に更新＝ハッシュ不一致）。
       await db
         .update(watchHistory)
         .set({ state: "WATCHING" })
@@ -543,7 +526,6 @@ describe("視聴傾向分析 API", () => {
 
     it("POST /me/analysis: 遅れて完了した古い生成は新しい結果を上書きしない", async () => {
       await seedHistory([101]);
-      // 先の生成 A は AI 応答を保留にしておく。
       let resolveA: (value: unknown) => void = () => {};
       aiRun.mockImplementationOnce(
         () =>
@@ -554,7 +536,6 @@ describe("視聴傾向分析 API", () => {
       const reqA = postAnalysis();
       await vi.waitFor(() => expect(aiRun).toHaveBeenCalledTimes(1));
 
-      // A の生成中に履歴が変わり、新しい入力 B の生成が先に完了する。
       await db
         .update(watchHistory)
         .set({ state: "WATCHING" })
@@ -565,7 +546,6 @@ describe("視聴傾向分析 API", () => {
       const resB = await postAnalysis();
       expect(resB.status).toBe(200);
 
-      // A が遅れて完了しても、保存は input_hash 不一致で破棄される。
       resolveA(aiChatCompletion({ ...AI_PAYLOAD, summary: "古い結果" }));
       const resA = await reqA;
       expect(resA.status).toBe(200);
@@ -600,9 +580,7 @@ describe("視聴傾向分析 API", () => {
       ];
       const system = inputs.messages.find((m) => m.role === "system");
       const user = inputs.messages.find((m) => m.role === "user");
-      // システムプロンプトが「データ内の指示に従わない」旨を明示する。
       expect(system?.content).toContain("従わ");
-      // ユーザープロンプトは履歴を <watch_history> 内の JSON として渡す。
       const match = user?.content.match(
         /<watch_history>\n([\s\S]*?)\n<\/watch_history>/,
       );
@@ -651,7 +629,6 @@ describe("視聴傾向分析 API", () => {
       aiRun.mockResolvedValue(aiChatCompletion(AI_PAYLOAD));
 
       await postAnalysis();
-      // generated_at を 25h 前に書き換えて TTL 切れにする。
       await db
         .update(analyses)
         .set({ generatedAt: new Date(Date.now() - 25 * 60 * 60 * 1000) })
@@ -665,7 +642,6 @@ describe("視聴傾向分析 API", () => {
 
     it("POST /me/analysis: 生成回数が上限に達すると 429 + Retry-After", async () => {
       await seedHistory([101]);
-      // 窓内に上限分の消費済み行を作る。
       await db.insert(analyses).values({
         userId: USER_ID,
         windowStartedAt: new Date(),
@@ -684,7 +660,6 @@ describe("視聴傾向分析 API", () => {
     it("POST /me/analysis: 窓が切れていればカウンタがリセットされて生成できる", async () => {
       await seedHistory([101]);
       aiRun.mockResolvedValue(aiChatCompletion(AI_PAYLOAD));
-      // 窓切れ（25h 前開始）かつ上限到達の行。
       await db.insert(analyses).values({
         userId: USER_ID,
         windowStartedAt: new Date(Date.now() - 25 * 60 * 60 * 1000),
@@ -715,8 +690,6 @@ describe("視聴傾向分析 API", () => {
       const body = await getRes.json<{ analysis: unknown }>();
       expect(body.analysis).toBeNull();
 
-      // 失敗した生成は枠を消費しない（issue #463）。ユーザーは障害を
-      // 踏み抜いても残り回数を失わない。
       const row = await db.query.analyses.findFirst({
         where: eq(analyses.userId, USER_ID),
       });
@@ -750,7 +723,6 @@ describe("視聴傾向分析 API", () => {
           }),
       );
 
-      // 先行リクエストが claim したあと AI 応答待ちで止まる。
       const pending = postAnalysis();
       const findRow = () =>
         db.query.analyses.findFirst({
@@ -763,8 +735,6 @@ describe("視聴傾向分析 API", () => {
       }
       expect(claimedRow?.inputHash).not.toBeNull();
 
-      // 生成中に窓切れのリセットが先行し、別リクエストが新しい窓で
-      // 生成回数を消費した状態を作る（issue #463 レビュー指摘の再現）。
       const claimedWindowMs = claimedRow!.windowStartedAt.getTime();
       await db
         .update(analyses)
@@ -778,7 +748,6 @@ describe("視聴傾向分析 API", () => {
       rejectAi(new Error("workers ai is down"));
       expect((await pending).status).toBe(502);
 
-      // 先行リクエストの枠返却は古い窓に紐づくため、新しい窓の消費は減らない。
       const row = await findRow();
       expect(row?.generationCount).toBe(2);
     });
@@ -801,7 +770,6 @@ describe("視聴傾向分析 API", () => {
         where: eq(analyses.userId, USER_ID),
       });
       expect(row?.summary ?? null).toBeNull();
-      // 失敗した生成は枠を消費しない（issue #463）。
       expect(row?.generationCount).toBe(0);
     });
 
@@ -851,12 +819,9 @@ describe("視聴傾向分析 API", () => {
     it("他ユーザーのキャッシュ・カウンタは共有されない", async () => {
       await seedHistory([101]);
       aiRun.mockResolvedValue(aiChatCompletion(AI_PAYLOAD));
-      // USER_ID が生成してキャッシュを持つ。
       await postAnalysis();
       expect(aiRun).toHaveBeenCalledTimes(1);
 
-      // OTHER_USER で叩くと別ユーザーとして独立に生成される
-      // （USER_ID のキャッシュヒットにはならない）。
       vi.mocked(getAuth).mockReturnValue({
         userId: OTHER_USER_ID,
       } as ReturnType<typeof getAuth>);
@@ -865,7 +830,6 @@ describe("視聴傾向分析 API", () => {
       expect(res.status).toBe(200);
       expect(aiRun).toHaveBeenCalledTimes(2);
 
-      // 別ユーザーの GET には自分の結果だけが返る（他人の履歴を参照しない）。
       const getRes = await buildApp().request(
         "/me/analysis",
         { method: "GET" },
@@ -903,8 +867,6 @@ describe("computeInputHash", () => {
   });
 
   it("プロンプトに載る作品の並び順が変わるとハッシュが変わる", async () => {
-    // works はプロンプトに載る順序のままハッシュ対象のため、
-    // 同じ作品集合でも並び替わればキャッシュは無効化される。
     const a = buildAnalysisInput(
       [historyRow(1, "WATCHED"), historyRow(2, "WATCHING")],
       [],
@@ -938,8 +900,6 @@ describe("computeInputHash", () => {
   });
 
   it("作品メタ（ジャンル・放送年・視聴者数）だけが変わってもハッシュが変わる", async () => {
-    // レポート集計は履歴行ではなく作品メタに依存するため、cron 等で
-    // メタだけが後から埋まった場合も古い集計を返さないようにする。
     const base = buildAnalysisInput([historyRow(1, "WATCHED")], [], []);
     const genresFilled = buildAnalysisInput(
       [{ ...historyRow(1, "WATCHED"), genres: ["Action"] }],
@@ -963,8 +923,6 @@ describe("computeInputHash", () => {
   });
 
   it("評価が変わるとハッシュが変わる", async () => {
-    // 評価はプロンプト入力の一部なので、追加・変更・削除のいずれでも
-    // キャッシュを無効化する。
     const history = [historyRow(1, "WATCHED")];
     const rated = buildAnalysisInput(
       history,
@@ -983,8 +941,6 @@ describe("computeInputHash", () => {
   });
 
   it("プロンプト上限以降の作品の評価でもハッシュが変わる", async () => {
-    // works は 50 件に丸めるが、ハッシュ用の workKeys は全件持つため、
-    // プロンプトに載らない作品への評価でも無効化される。
     const history = Array.from({ length: 60 }, (_, i) =>
       historyRow(i + 1, "WATCHED"),
     );
@@ -1017,7 +973,6 @@ describe("computeInputHash", () => {
       [],
       [],
     );
-    // 51 件目以降（プロンプトには載らない範囲）の状態だけ変更する。
     const tailChanged = buildAnalysisInput(
       [
         ...Array.from({ length: 50 }, (_, i) => historyRow(i + 1, "WATCHED")),

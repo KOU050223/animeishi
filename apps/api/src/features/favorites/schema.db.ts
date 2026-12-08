@@ -8,7 +8,6 @@ import {
 import { users } from "@/features/users/schema.db";
 import { annictWorks } from "@/features/works/schema.db";
 
-// ---- favorites ----
 export const favorites = sqliteTable(
   "favorites",
   {

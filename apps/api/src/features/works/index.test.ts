@@ -28,11 +28,6 @@ import { getAuth } from "@clerk/hono";
 
 const USER_ID = "user_testworks001";
 
-// Annict searchWorks（global fetch）をモックする。
-// nodes に渡した作品をそのまま searchWorks の結果として返す。
-// /works/search は補完対象の画像を Kitsu に同期問い合わせするため、
-// URL で振り分けて Kitsu の mappings には kitsuData（m<malId> キー）を返す。
-// リクエスト body（variables）を検証したいテスト向けに fetch の spy を返す。
 function mockSearchWorks(
   nodes: {
     annictId: number;
@@ -81,7 +76,6 @@ function mockSearchWorks(
   });
 }
 
-// Annict searchWorks の 1 作品分のレスポンスノード（モック用）。
 function annictNode(n: {
   annictId: number;
   title?: string | null;
@@ -139,8 +133,6 @@ describe("作品検索 API", () => {
     await setupTestDb(env.DB);
     vi.mocked(getAuth).mockReset();
     vi.restoreAllMocks();
-    // シーズン検索結果は Cache API にキャッシュされるため、テスト間で結果が
-    // リークしないようテストで使うシーズンのキーを掃除する。
     for (const season of [
       currentAnnictSeason(),
       "2025-summer",
@@ -149,7 +141,6 @@ describe("作品検索 API", () => {
     ]) {
       await caches.default.delete(seasonWorksCacheUrl(season));
     }
-    // タイトル検索の結果も Cache API に載る（issue #561）ため、テストで使う語を掃除する。
     for (const title of [
       "http",
       "作品",
@@ -211,7 +202,6 @@ describe("作品検索 API", () => {
       );
 
       expect(res.status).toBe(200);
-      // title 省略時は titles ではなく seasons（今期シーズン）を載せる。
       const body = JSON.parse(
         (fetchMock.mock.calls[0]![1] as RequestInit).body as string,
       );
@@ -268,8 +258,6 @@ describe("作品検索 API", () => {
       const body = JSON.parse(
         (fetchMock.mock.calls[0]![1] as RequestInit).body as string,
       );
-      // searchWorks に seasonYears 引数は無いため、年は 4 クール分の
-      // seasons 文字列で表現する
       expect(body.variables.seasons).toEqual([
         "2030-winter",
         "2030-spring",
@@ -279,8 +267,6 @@ describe("作品検索 API", () => {
     });
 
     it("GET /works/search: シーズン検索は複数ページを辿って全件返す", async () => {
-      // 1 ページ目で hasNextPage=true + endCursor を返し、after=c1 の
-      // 2 ページ目で終端にするモック。
       const fetchMock = vi
         .spyOn(globalThis, "fetch")
         .mockImplementation(async (_input, init) => {
@@ -317,7 +303,6 @@ describe("作品検索 API", () => {
         works: { annictWorkId: number }[];
         hasNextPage: boolean;
       }>();
-      // issue #163: 先頭 50 件（1 ページ目）で打ち切らず全件を返す
       expect(body.works.map((w) => w.annictWorkId)).toEqual([1, 2, 3]);
       expect(body.hasNextPage).toBe(false);
       expect(fetchMock).toHaveBeenCalledTimes(2);
@@ -352,7 +337,6 @@ describe("作品検索 API", () => {
       }>();
       expect(body.works[0]?.annictWorkId).toBe(11);
       expect(body.hasNextPage).toBe(false);
-      // 2 回目はキャッシュヒットするため Annict への fetch は 1 回だけ
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
@@ -360,7 +344,6 @@ describe("作品検索 API", () => {
       const fetchMock = mockSearchWorks([]);
 
       const app = buildApp();
-      // まず通常リクエストでシーズンをキャッシュさせる
       await app.request(
         "/works/search?season=2030-winter",
         { method: "GET", headers: ANNICT_HEADER },
@@ -374,7 +357,6 @@ describe("作品検索 API", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      // after 付きはキャッシュを介さず Annict へ届く
       expect(fetchMock).toHaveBeenCalledTimes(2);
       const lastBody = JSON.parse(
         (fetchMock.mock.calls[1]![1] as RequestInit).body as string,
@@ -383,8 +365,6 @@ describe("作品検索 API", () => {
     });
 
     it("GET /works/search: 100 件超のシーズン結果でも IN 句のバインド上限を超えずに返せる", async () => {
-      // D1 のバインド変数上限（100）を超える件数でも getAnnictWorksByIds を
-      // チャンクして参照・キャッシュできることを確認する。
       mockSearchWorks(
         Array.from({ length: 120 }, (_, i) => ({
           annictId: i + 1,
@@ -402,7 +382,6 @@ describe("作品検索 API", () => {
       expect(res.status).toBe(200);
       const body = await res.json<{ works: { annictWorkId: number }[] }>();
       expect(body.works).toHaveLength(120);
-      // 先頭・末尾の作品が annict_works にキャッシュされている
       const row = await createDb(env.DB).query.annictWorks.findFirst({
         where: (t, { eq }) => eq(t.annictWorkId, 120),
       });
@@ -522,11 +501,9 @@ describe("作品検索 API", () => {
       const body = await res.json<{
         works: { annictWorkId: number; resolvedImageUrl: string | null }[];
       }>();
-      // 初回レスポンスで解決済み URL が返る（非同期解決待ちにならない）
       expect(body.works[0]?.resolvedImageUrl).toBe(
         "https://s4.anilist.co/1234.jpg",
       );
-      // D1 のキャッシュにも保存される
       const row = await createDb(env.DB).query.annictWorks.findFirst({
         where: (t, { eq }) => eq(t.annictWorkId, 777),
       });
@@ -571,13 +548,10 @@ describe("作品検索 API", () => {
         works: { annictWorkId: number; resolvedImageUrl: string | null }[];
       }>();
       const byId = new Map(body.works.map((w) => [w.annictWorkId, w]));
-      // Kitsu ヒットはその場で解決、miss は未解決のまま返す
       expect(byId.get(777)?.resolvedImageUrl).toBe(
         "https://s4.anilist.co/1234.jpg",
       );
       expect(byId.get(778)?.resolvedImageUrl).toBeNull();
-      // miss も作品メタは upsert 済みで未解決（imageSource null）なので、
-      // cron の pending 解決に拾われる。
       const row = await createDb(env.DB).query.annictWorks.findFirst({
         where: (t, { eq }) => eq(t.annictWorkId, 778),
       });
@@ -586,10 +560,6 @@ describe("作品検索 API", () => {
     });
 
     it("GET /works/search: 画像フォールバック対象でない作品も annict_works にキャッシュされる", async () => {
-      // tier 表の保存（PUT /me/tier-lists）は items → annict_works の FK を
-      // 要求するため、検索でユーザーに見せた作品は画像の有無に関わらず
-      // キャッシュしておく必要がある。https の通常画像は placeholder 判定に
-      // 引っかからず、従来はキャッシュされなかった。
       mockSearchWorks([
         {
           annictId: 901,
@@ -614,8 +584,6 @@ describe("作品検索 API", () => {
     });
 
     it("GET /works/search: キャッシュ済みで内容が同じ作品は書き直さない", async () => {
-      // シーズン一覧は数百件を返すため、毎回全件 upsert すると D1 の書き込み
-      // 行数を圧迫する。変化のない作品は updated_at も含めて触らない。
       const old = new Date("2026-01-01T00:00:00Z");
       await createDb(env.DB)
         .insert(annictWorks)
@@ -657,9 +625,7 @@ describe("作品検索 API", () => {
         where: (t, { inArray }) => inArray(t.annictWorkId, [960, 961]),
       });
       const byId = new Map(rows.map((r) => [r.annictWorkId, r]));
-      // 同じ内容 → 書き込みなし
       expect(byId.get(960)?.updatedAt.getTime()).toBe(old.getTime());
-      // タイトルが変わった → 書き込む
       expect(byId.get(961)?.title).toBe("作品961");
       expect(byId.get(961)?.updatedAt.getTime()).toBeGreaterThan(old.getTime());
     });
@@ -684,15 +650,12 @@ describe("作品検索 API", () => {
       const body = await res.json<{
         works: { hostedImageUrl: string | null }[];
       }>();
-      // リクエスト先オリジン（テストでは http://localhost）上のプロキシ URL
       expect(body.works[0]?.hostedImageUrl).toBe(
         "http://localhost/images/works/950",
       );
     });
 
     it("GET /works/search: annict_works に保存できなかった作品は hostedImageUrl が null", async () => {
-      // title 欠落の作品は upsert から除外され、プロキシが行を引けず 404 に
-      // なるだけなので、最初から URL を載せない。
       mockSearchWorks([
         { annictId: 951, title: null },
         { annictId: 952, title: "通常の作品" },
@@ -717,8 +680,6 @@ describe("作品検索 API", () => {
     });
 
     it("GET /works/search: title null の作品が混ざっても正常な作品は annict_works に永続化される", async () => {
-      // batch 中の 1 件の不正行で他の作品まで永続化が失敗しないことを確認する。
-      // 不正行はレスポンスには返すが D1 にはキャッシュしない（FK 参照不可）。
       mockSearchWorks([
         {
           annictId: 778,
@@ -744,7 +705,6 @@ describe("作品検索 API", () => {
 
       expect(res.status).toBe(200);
       const body = await res.json<{ works: { annictWorkId: number }[] }>();
-      // title null の作品もレスポンス自体には含める
       expect(body.works.map((w) => w.annictWorkId)).toEqual([778, 779]);
       const db = createDb(env.DB);
       const bad = await db.query.annictWorks.findFirst({
@@ -758,8 +718,6 @@ describe("作品検索 API", () => {
     });
 
     it("GET /works/search: 壊れたページング（hasNextPage=true だが endCursor=null）は 502 でキャッシュしない", async () => {
-      // hasNextPage=true なのに継続カーソルが取れない異常系。部分結果を
-      // 「全件」として返してシーズンキャッシュに残さないよう失敗にする。
       const fetchMock = mockSearchWorks([{ annictId: 1 }], {
         hasNextPage: true,
         endCursor: null,
@@ -776,7 +734,6 @@ describe("作品検索 API", () => {
       const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_upstream");
 
-      // キャッシュに部分結果が残っていない（再リクエストで Annict に届く）
       const res2 = await app.request(
         "/works/search?season=2030-winter",
         { method: "GET", headers: ANNICT_HEADER },
@@ -787,9 +744,6 @@ describe("作品検索 API", () => {
     });
 
     it("GET /works/search: 補完用メタ upsert が失敗しても検索レスポンスは継続する", async () => {
-      // title null → annict_works への upsert が notNull 制約で失敗する。
-      // Kitsu では解決できる作品にして、「同期解決は成功したが永続化できない」
-      // 経路を検証する。
       mockSearchWorks(
         [
           {
@@ -819,11 +773,9 @@ describe("作品検索 API", () => {
       const body = await res.json<{
         works: { resolvedImageUrl: string | null }[];
       }>();
-      // 永続化は失敗するが、解決できた URL はレスポンスには載せる
       expect(body.works[0]?.resolvedImageUrl).toBe(
         "https://s4.anilist.co/1235.jpg",
       );
-      // 作品行自体が無いので cron の解決対象にもならない（次回検索時に再試行）
       const row = await createDb(env.DB).query.annictWorks.findFirst({
         where: (t, { eq }) => eq(t.annictWorkId, 778),
       });
@@ -869,14 +821,8 @@ describe("作品検索 API", () => {
   });
 });
 
-// --- GET /works/:annictWorkId/characters（issue #169） ---
-
 const CHAR_WORK_ID = 2001;
 
-// Annict Work.casts（searchWorks + casts）のモック。
-// キャラクター画像の名寄せに使う Kitsu（mappings → anime/<id>/characters）も
-// URL で振り分ける。mappings は問い合わせた MAL ID すべてに
-// Kitsu 作品 ID（k<malId>）を返す。
 function mockWorkCasts(
   casts: {
     sortNumber: number;
@@ -1009,7 +955,6 @@ describe("GET /works/lookup（作品 ID のメタ解決。issue #348）", () => 
       }),
       expect.objectContaining({ annictWorkId: 102, title: "キャッシュ作品B" }),
     ]);
-    // キャッシュで全件解決できたので Annict は呼ばれない
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -1033,17 +978,14 @@ describe("GET /works/lookup（作品 ID のメタ解決。issue #348）", () => 
     const body = await res.json<{
       works: { annictWorkId: number; title: string }[];
     }>();
-    // リクエストの ID 順で返す（引き継ぎ元リストの並びを保つため）
     expect(body.works.map((w) => w.annictWorkId)).toEqual([201, 202]);
     expect(body.works[1]?.title).toBe("外部作品");
 
-    // Annict には不足分の ID だけを投げる
     const body_ = JSON.parse(
       (fetchMock.mock.calls[0]![1] as RequestInit).body as string,
     );
     expect(body_.variables.annictIds).toEqual([202]);
 
-    // 引いた作品は annict_works にキャッシュされる（tier 表保存の FK 前提）
     const row = await db.query.annictWorks.findFirst({
       where: (t, { eq }) => eq(t.annictWorkId, 202),
     });
@@ -1137,9 +1079,7 @@ describe("GET /works/candidates（作品候補一覧。issue #412）", () => {
     const body = await res.json<{
       works: { annictWorkId: number; watchersCount: number | null }[];
     }>();
-    // watchersCount 降順、null は末尾
     expect(body.works.map((w) => w.annictWorkId)).toEqual([1, 2, 3]);
-    // キャッシュ参照のみで Annict にはアクセスしない
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -1278,7 +1218,6 @@ describe("キャラクター一覧 API", () => {
   it("GET /works/:id/characters: casts を sortNumber 順に返し、画像は Kitsu 名寄せで補完する", async () => {
     mockWorkCasts(
       [
-        // あえて順序を崩し、sortNumber で並び直されることを確認する
         {
           sortNumber: 2,
           character: { annictId: 3002, name: "キャラB" },
@@ -1323,14 +1262,11 @@ describe("キャラクター一覧 API", () => {
     expect(body.characters.map((c) => c.annictCharacterId)).toEqual([
       3001, 3002,
     ]);
-    // 名寄せできたキャラは画像 URL、できなかったキャラは null
     expect(body.characters[0]?.imageUrl).toBe(
       "https://media.kitsu.app/char-a.png",
     );
     expect(body.characters[1]?.imageUrl).toBeNull();
 
-    // キャラクターが annict_characters にキャッシュされる
-    // （tier 表保存の FK 参照先になるため）
     const db = createDb(env.DB);
     const row = await db.query.annictCharacters.findFirst({
       where: (t, { eq }) => eq(t.annictCharacterId, 3001),
@@ -1338,8 +1274,6 @@ describe("キャラクター一覧 API", () => {
     expect(row?.name).toBe("キャラA");
     expect(row?.imageUrl).toBe("https://media.kitsu.app/char-a.png");
 
-    // 作品→キャラクターの所属も annict_work_casts にキャッシュされる
-    // （tier 表保存時に「その作品のキャストか」を検証するため）
     const casts = await db.query.annictWorkCasts.findMany({
       where: (t, { eq }) => eq(t.annictWorkId, CHAR_WORK_ID),
     });
@@ -1380,7 +1314,6 @@ describe("キャラクター一覧 API", () => {
   });
 
   it("GET /works/:id/characters: 作品が見つからなければ 404", async () => {
-    // 別作品 ID のみを返す（= 指定 ID の作品は Annict に無い）
     mockWorkCasts([], { annictId: 999999 });
 
     const app = buildApp();
@@ -1416,7 +1349,6 @@ describe("キャラクター一覧 API", () => {
       characters: { imageUrl: string | null }[];
     }>();
     expect(body.characters[0]?.imageUrl).toBeNull();
-    // MAL ID が無ければ名寄せできないため Kitsu には問い合わせない
     expect(
       fetchMock.mock.calls.some((call: Parameters<typeof fetch>) => {
         const url =
@@ -1427,7 +1359,6 @@ describe("キャラクター一覧 API", () => {
   });
 
   it("GET /works/:id/characters: Kitsu が失敗しても名簿自体は 200 で返す", async () => {
-    // Kitsu 側だけ落ちる想定。画像は best-effort なので応答を壊さない。
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url =
         typeof input === "string"
@@ -1487,8 +1418,6 @@ describe("キャラクター一覧 API", () => {
   });
 
   it("GET /works/:id/characters: キャッシュ済みの画像は Kitsu 再解決を待たずに返す", async () => {
-    // 前回の名寄せで保存された imageUrl があれば、今回 Kitsu が
-    // 取れなくてもキャッシュ側を返す（解決失敗で画像が消えない）。
     const db = createDb(env.DB);
     await db.insert(annictCharacters).values({
       annictCharacterId: 3001,
@@ -1520,7 +1449,6 @@ describe("キャラクター一覧 API", () => {
     expect(body.characters[0]?.imageUrl).toBe(
       "https://media.kitsu.app/cached.png",
     );
-    // キャッシュの画像が upsert で消えていないこと
     const row = await db.query.annictCharacters.findFirst({
       where: (t, { eq }) => eq(t.annictCharacterId, 3001),
     });
@@ -1528,8 +1456,6 @@ describe("キャラクター一覧 API", () => {
   });
 
   it("GET /works/:id/characters: 旧 AniList CDN のキャッシュ画像は Kitsu で取り直す", async () => {
-    // AniList 名寄せ時代に保存された URL は Workers から参照できないため、
-    // キャッシュ済みでも未解決扱いにして Kitsu で再解決する。
     const db = createDb(env.DB);
     await db.insert(annictCharacters).values({
       annictCharacterId: 3001,
@@ -1569,7 +1495,6 @@ describe("キャラクター一覧 API", () => {
     expect(body.characters[0]?.imageUrl).toBe(
       "https://media.kitsu.app/fresh.png",
     );
-    // 再解決できた値でキャッシュも置き換わる
     const row = await db.query.annictCharacters.findFirst({
       where: (t, { eq }) => eq(t.annictCharacterId, 3001),
     });
@@ -1577,7 +1502,6 @@ describe("キャラクター一覧 API", () => {
   });
 
   it("GET /works/:id/characters: 旧 AniList URL の再解決に失敗したら既存値を返す", async () => {
-    // Kitsu で取り直せなかった回でも、既存の URL を消さずに返す。
     const db = createDb(env.DB);
     await db.insert(annictCharacters).values({
       annictCharacterId: 3001,
@@ -1616,11 +1540,7 @@ describe("キャラクター一覧 API", () => {
   });
 
   it("GET /works/:id/characters: Kitsu 派生画像のキャッシュ URL は original で取り直す", async () => {
-    // 派生画像（large 等）はキャラによって中身が壊れて返るため（issue #474）、
-    // キャッシュに派生 URL が残っているキャラは未解決扱いにして取り直す。
     const db = createDb(env.DB);
-    // 「取り直し期限（2026-11-15）より前にキャッシュされた行」を表すため
-    // updatedAt は期限より前の日付にする
     await db.insert(annictCharacters).values({
       annictCharacterId: 3001,
       name: "キャラA",
@@ -1664,7 +1584,6 @@ describe("キャラクター一覧 API", () => {
     expect(body.characters[0]?.imageUrl).toBe(
       "https://media.kitsu.app/characters/images/1/original.jpg",
     );
-    // 取り直した original でキャッシュも置き換わる
     const row = await db.query.annictCharacters.findFirst({
       where: (t, { eq }) => eq(t.annictCharacterId, 3001),
     });
@@ -1674,15 +1593,11 @@ describe("キャラクター一覧 API", () => {
   });
 
   it("GET /works/:id/characters: 取り直し済みの派生画像 URL は再取得しない", async () => {
-    // original を持たないキャラは再解決しても同じ派生 URL に戻るため、
-    // 取り直し対象は updatedAt が取り直し期限（2026-11-15）より古い行に限る。
-    // 期限後の行は Kitsu に original が無いと確定済みとして解決済み扱いにする。
     const db = createDb(env.DB);
     await db.insert(annictCharacters).values({
       annictCharacterId: 3001,
       name: "キャラA",
       imageUrl: "https://media.kitsu.app/character/1/image/large-deadbeef.jpeg",
-      // 取り直し期限後に更新された行をシードする
       updatedAt: new Date("2026-12-01T00:00:00Z"),
     });
     const fetchMock = mockWorkCasts(
@@ -1706,7 +1621,6 @@ describe("キャラクター一覧 API", () => {
     const body = await res.json<{
       characters: { imageUrl: string | null }[];
     }>();
-    // Kitsu に問い合わせず、キャッシュの派生 URL をそのまま返す
     expect(body.characters[0]?.imageUrl).toBe(
       "https://media.kitsu.app/character/1/image/large-deadbeef.jpeg",
     );
@@ -1723,14 +1637,8 @@ describe("キャラクター一覧 API", () => {
   });
 });
 
-// --- GET /works/:annictWorkId（issue #347） ---
-
 const DETAIL_WORK_ID = 3001;
 
-// Annict searchWorks（詳細クエリ）のモック。詳細シート用のフィールドを持つ
-// 作品ノードを返す。empty: true で「該当作品なし」応答になる。
-// recommendedImageUrl を有効な URL にして画像の同期補完（Kitsu 往復）が
-// 走らないようにする。
 function mockWorkDetail(
   options: {
     viewerStatusState?: string | null;
@@ -1910,7 +1818,6 @@ describe("作品詳細 API", () => {
       annictWorkId: DETAIL_WORK_ID,
       title: "詳細アニメ",
       titleEn: "Detail Anime",
-      // viewerStatusState が state に入る
       state: "WATCHING",
       media: "TV",
       episodesCount: 12,
@@ -1921,7 +1828,6 @@ describe("作品詳細 API", () => {
       twitterUsername: "detail_anime",
       twitterHashtag: "detail_anime",
     });
-    // 検索と同じく表示画像はプロキシ経由の URL に載せる
     expect(body.work.hostedImageUrl).toMatch(/\/images\/works\/3001$/);
   });
 
@@ -1966,7 +1872,6 @@ describe("作品詳細 API", () => {
         role: "アニメーション制作",
         resource: { kind: "organization", annictId: 202 },
       },
-      // role=other の自由記述（roleOther）が役職名として優先される
       {
         annictStaffId: 503,
         name: "佐藤 演出",
@@ -1982,7 +1887,6 @@ describe("作品詳細 API", () => {
         characterName: "主人公",
         sortNumber: 1,
       },
-      // キャラクター未登録のキャストも person だけで返す
       {
         annictCastId: 602,
         annictPersonId: 302,

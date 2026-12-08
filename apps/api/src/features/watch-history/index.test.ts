@@ -22,9 +22,6 @@ import { getAuth } from "@clerk/hono";
 const USER_ID = "user_testwh001";
 const ANNICT_WORK_ID = 12345;
 
-// Annict GraphQL（global fetch）をモックする。
-// GET /me/watch-histories は libraryEntries を read-through 全置換するため、
-// Annict から返ってくる作品一覧をここで差し替える。
 function mockAnnictLibrary(
   nodes: {
     annictId: number;
@@ -76,16 +73,10 @@ function mockAnnictLibrary(
   );
 }
 
-// PUT の Annict 通信（updateStatus / searchWorks）をモックする。
-// updateStatus は成功レスポンス、searchWorks は引数 annictIds の作品 1 件を返す。
-// resolveNode を渡すと、searchWorks（nodeId 解決フォールバック）の戻り値を制御できる。
 function mockAnnictUpdate(
   opts: {
     nodeId?: string;
-    // searchWorks が空（該当作品なし）を返すか
     searchEmpty?: boolean;
-    // searchWorks は成功させつつ updateStatus だけ 5xx で失敗させるか
-    // （searchWorks 解決後の更新失敗時にキャッシュが書き換わらないことの検証用）
     updateFails?: boolean;
   } = {},
 ): Mock<typeof fetch> {
@@ -141,7 +132,6 @@ function mockAnnictUpdate(
 
 const ANNICT_HEADER = { "X-Annict-Token": "tok_test" };
 
-// PUT / GET 共通の JSON + X-Annict-Token ヘッダ。
 const PUT_HEADER = { "Content-Type": "application/json", ...ANNICT_HEADER };
 
 type TestEnv = {
@@ -175,7 +165,6 @@ describe("視聴履歴 API", () => {
     vi.mocked(getAuth).mockReset();
     vi.restoreAllMocks();
 
-    // テスト用 annict_work・ユーザーを事前作成
     const now = new Date();
     await db.insert(users).values({
       id: USER_ID,
@@ -185,7 +174,6 @@ describe("視聴履歴 API", () => {
       updatedAt: now,
     });
 
-    // 通常フローでは read-through 済みで nodeId がキャッシュに入っている前提。
     await db.insert(annictWorks).values({
       annictWorkId: ANNICT_WORK_ID,
       nodeId: "Work-12345",
@@ -247,8 +235,6 @@ describe("視聴履歴 API", () => {
 
     it("GET /me/watch-histories: Annict libraryEntries を read-through 全置換する", async () => {
       const app = buildApp();
-      // 事前にローカルへ別状態を入れておく（全置換で上書きされることを確認）。
-      // ここはキャッシュの初期状態を作るのが目的なので DB に直接入れる。
       await db.insert(watchHistoryTable).values({
         userId: USER_ID,
         annictWorkId: ANNICT_WORK_ID,
@@ -256,7 +242,6 @@ describe("視聴履歴 API", () => {
         updatedAt: new Date(),
       });
 
-      // Annict 側は別作品 + 別状態を返す
       const NEW_WORK = 67890;
       mockAnnictLibrary([
         { annictId: ANNICT_WORK_ID, state: "WATCHED", title: "テストアニメ" },
@@ -372,9 +357,6 @@ describe("視聴履歴 API", () => {
         },
       ]);
 
-      // ANNICT_WORK_ID は work が取れたうえ status が空（解除確定）。
-      // MISSING_WORK_ID は work 自体が取得不能。部分応答なので削除を
-      // 止めると解除が永久に反映されないため、確定した解除だけは消す。
       mockAnnictLibrary([
         { annictId: ANNICT_WORK_ID, state: null },
         { annictId: MISSING_WORK_ID, state: "WATCHED", workMissing: true },
@@ -402,8 +384,6 @@ describe("視聴履歴 API", () => {
     });
 
     it("GET /me/watch-histories: watchersCount をキャッシュして応答に載せる", async () => {
-      // 視聴者数ソート（issue #345）の元データ。read-through で Annict の
-      // watchersCount を annict_works に保存し、JOIN で応答へ載せる。
       mockAnnictLibrary([
         { annictId: ANNICT_WORK_ID, state: "WATCHED", watchersCount: 1234 },
       ]);
@@ -470,14 +450,11 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(200);
-      // 画像 placeholder の作品は作品メタだけ upsert され、imageSource 未解決の
-      // まま残る。cron がこの行を拾って AniList / Jikan で解決する。
       const row = await db.query.annictWorks.findFirst({
         where: (t, { eq }) => eq(t.annictWorkId, 888),
       });
       expect(row?.malAnimeId).toBe(5678);
       expect(row?.imageSource).toBeNull();
-      // 外部補完 API は叩かない（Annict ライブラリ取得の 1 回のみ）
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
@@ -536,7 +513,6 @@ describe("視聴履歴 API", () => {
       expect(body.annictWorkId).toBe(ANNICT_WORK_ID);
       expect(body.state).toBe("WATCHING");
 
-      // Annict updateStatus が Node ID と state を載せて呼ばれている。
       const updateCall = fetchMock.mock.calls.find((call) => {
         const init = call[1] as RequestInit;
         return (JSON.parse(init.body as string).query ?? "").includes(
@@ -598,7 +574,6 @@ describe("視聴履歴 API", () => {
     });
 
     it("PUT /me/watch-histories/:annictWorkId: nodeId 未取得なら searchWorks で解決して更新", async () => {
-      // read-through 前に初めて触れた作品（キャッシュに nodeId が無い）を模す。
       await db.insert(annictWorks).values({
         annictWorkId: 67890,
         nodeId: null,
@@ -619,7 +594,6 @@ describe("視聴履歴 API", () => {
       );
 
       expect(res.status).toBe(200);
-      // searchWorks（Node ID 解決）と updateStatus の両方が呼ばれている。
       const queries = fetchMock.mock.calls.map(
         (call) =>
           JSON.parse((call[1] as RequestInit).body as string).query as string,
@@ -627,7 +601,6 @@ describe("視聴履歴 API", () => {
       expect(queries.some((q) => q.includes("searchWorks"))).toBe(true);
       expect(queries.some((q) => q.includes("updateStatus"))).toBe(true);
 
-      // 解決した nodeId がキャッシュへ保存される。
       const cached = await db.query.annictWorks.findFirst({
         where: (t, { eq }) => eq(t.annictWorkId, 67890),
       });
@@ -637,7 +610,6 @@ describe("視聴履歴 API", () => {
     it("PUT /me/watch-histories/:annictWorkId: searchWorks が空（作品なし）なら 404", async () => {
       mockAnnictUpdate({ searchEmpty: true });
       const app = buildApp();
-      // キャッシュに無い annictWorkId へ更新 → searchWorks も空振り。
       const res = await app.request(
         "/me/watch-histories/99999",
         {
@@ -692,7 +664,6 @@ describe("視聴履歴 API", () => {
     });
 
     it("PUT /me/watch-histories/:annictWorkId: Annict 更新失敗時はキャッシュを変更しない", async () => {
-      // 既存キャッシュに WATCHING を入れておく。
       await db.insert(watchHistoryTable).values({
         userId: USER_ID,
         annictWorkId: ANNICT_WORK_ID,
@@ -714,7 +685,6 @@ describe("視聴履歴 API", () => {
         TEST_BINDINGS,
       );
 
-      // Annict 更新が失敗したので state は WATCHING のまま。
       const row = await db.query.watchHistory.findFirst({
         where: (t, { and, eq }) =>
           and(eq(t.userId, USER_ID), eq(t.annictWorkId, ANNICT_WORK_ID)),
@@ -723,9 +693,6 @@ describe("視聴履歴 API", () => {
     });
 
     it("PUT /me/watch-histories/:annictWorkId: searchWorks 解決後に更新失敗してもキャッシュを書き換えない", async () => {
-      // read-through 前で nodeId 未取得の作品。searchWorks は成功するが
-      // updateStatus が 5xx で失敗する → annict_works.nodeId も watch_history も
-      // 書き換わってはいけない（「Annict 更新成功後にのみ同期」の不変条件）。
       const UNCACHED = 67890;
       await db.insert(annictWorks).values({
         annictWorkId: UNCACHED,
@@ -748,13 +715,11 @@ describe("視聴履歴 API", () => {
 
       expect(res.status).toBe(502);
 
-      // nodeId は null のまま（searchWorks で解決したが upsert していない）。
       const cached = await db.query.annictWorks.findFirst({
         where: (t, { eq }) => eq(t.annictWorkId, UNCACHED),
       });
       expect(cached?.nodeId).toBeNull();
 
-      // watch_history も作られていない。
       const row = await db.query.watchHistory.findFirst({
         where: (t, { and, eq }) =>
           and(eq(t.userId, USER_ID), eq(t.annictWorkId, UNCACHED)),
@@ -778,7 +743,6 @@ describe("視聴履歴 API", () => {
     it("DELETE /me/watch-histories/:annictWorkId: Annict を NO_STATE に戻し D1 の行を削除する", async () => {
       const fetchMock = mockAnnictUpdate({ nodeId: "Work-12345" });
       const app = buildApp();
-      // 削除対象を直接キャッシュに用意する。
       await db.insert(watchHistoryTable).values({
         userId: USER_ID,
         annictWorkId: ANNICT_WORK_ID,
@@ -793,7 +757,6 @@ describe("視聴履歴 API", () => {
       );
       expect(deleteRes.status).toBe(200);
 
-      // Annict updateStatus が NO_STATE で呼ばれている。
       const updateCall = fetchMock.mock.calls.find((call) => {
         const init = call[1] as RequestInit;
         return (JSON.parse(init.body as string).query ?? "").includes(
@@ -806,8 +769,6 @@ describe("視聴履歴 API", () => {
       expect(vars.workId).toBe("Work-12345");
       expect(vars.state).toBe("NO_STATE");
 
-      // D1 の行が削除されている（Annict 側も NO_STATE のため、
-      // 次回の read-through で復活しない）。
       const row = await db.query.watchHistory.findFirst({
         where: (t, { and, eq }) =>
           and(eq(t.userId, USER_ID), eq(t.annictWorkId, ANNICT_WORK_ID)),
@@ -816,7 +777,6 @@ describe("視聴履歴 API", () => {
     });
 
     it("DELETE /me/watch-histories/:annictWorkId: nodeId 未取得なら searchWorks で解決して解除する", async () => {
-      // read-through 前で nodeId 未取得の作品。
       const UNCACHED = 67890;
       await db.insert(annictWorks).values({
         annictWorkId: UNCACHED,
@@ -859,8 +819,6 @@ describe("視聴履歴 API", () => {
       );
       expect(res.status).toBe(502);
 
-      // Annict 側が NO_STATE に戻っていないので D1 の行も残す
-      // （「Annict 更新成功後にのみキャッシュ同期」の不変条件）。
       const row = await db.query.watchHistory.findFirst({
         where: (t, { and, eq }) =>
           and(eq(t.userId, USER_ID), eq(t.annictWorkId, ANNICT_WORK_ID)),

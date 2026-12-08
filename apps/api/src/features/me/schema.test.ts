@@ -32,7 +32,6 @@ describe("profileUpdateSchema", () => {
   });
 
   it("16個以上のジャンルを拒否する", () => {
-    // VALID_GENRES(15個) + 重複を加えて16個にする
     expect(
       profileUpdateSchema.safeParse({
         selectedGenres: [...VALID_GENRES, "アクション"],

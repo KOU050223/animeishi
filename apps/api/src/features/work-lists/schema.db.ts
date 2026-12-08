@@ -8,10 +8,6 @@ import {
 import { users } from "@/features/users/schema.db";
 import { annictWorks } from "@/features/works/schema.db";
 
-// ---- work_lists (タイトル・説明付きのオリジナル作品リスト) ----
-// favorites（推し）とは別機能で、1 人 1 一覧の favorites と違い
-// テーマ別に複数作れるためスコープキーを持たず id で識別する
-// （custom_tier_lists と同じ判断）。
 export const workLists = sqliteTable(
   "work_lists",
   {
@@ -20,12 +16,8 @@ export const workLists = sqliteTable(
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
-    // リストの説明文。null は未設定。
     description: text("description"),
-    // 共有 URL（/share/work-lists/:token）のトークン。null は未共有。
     shareToken: text("share_token"),
-    // ひろばの公開一覧（GET /work-lists/public, issue #422）に載るか。
-    // share_token とは独立（URL 共有はしたいが一覧には出したくない、を両立）。
     isPublic: integer("is_public", { mode: "boolean" })
       .notNull()
       .default(false),
@@ -39,8 +31,6 @@ export const workLists = sqliteTable(
   ],
 );
 
-// ---- work_list_items (作品リスト内の作品) ----
-// tier 配置は持たず、並び順は position だけを持つ。
 export const workListItems = sqliteTable(
   "work_list_items",
   {
@@ -59,9 +49,6 @@ export const workListItems = sqliteTable(
   ],
 );
 
-// ---- work_list_likes (公開作品リストへのいいね, issue #422) ----
-// (user_id, work_list_id) で 1 件のため、いいね操作は冪等にできる。
-// リスト削除・ユーザー削除で cascade。
 export const workListLikes = sqliteTable(
   "work_list_likes",
   {

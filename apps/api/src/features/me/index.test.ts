@@ -28,8 +28,6 @@ import {
   workLists,
 } from "@/db/schema";
 
-// requireAuth ミドルウェアは c.get("clerk") から Backend API クライアントを
-// 取得するため、clerkMiddleware モックでも clerk 変数をセットしておく。
 const clerkUsers = vi.hoisted(() => ({
   getUser: vi.fn(),
   deleteUser: vi.fn(),
@@ -66,7 +64,6 @@ type TestEnv = {
 
 function buildApp() {
   const app = applyApiErrorHandling(new Hono<TestEnv>());
-  // 本番(index.ts)同様、認証不要の avatar/meishiAssets 配信を /me（requireAuth）より先にマウントする。
   app.route("/me", avatar);
   app.route("/me", meishiAssets);
   app.route("/me", me);
@@ -88,8 +85,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
     vi.mocked(getAuth).mockReset();
     clerkUsers.getUser.mockReset();
     clerkUsers.deleteUser.mockReset();
-    // ensureUserExists の表示名解決用。Clerk 側に名前が無い場合は
-    // userId にフォールバックする挙動を再現する。
     clerkUsers.getUser.mockResolvedValue({
       username: null,
       firstName: null,
@@ -100,7 +95,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
 
   describe("認証なし（Authorizationヘッダーなし）", () => {
     it("401 を返す", async () => {
-      // getAuth が null を返す = 未認証
       vi.mocked(getAuth).mockReturnValue(
         null as unknown as ReturnType<typeof getAuth>,
       );
@@ -127,16 +121,12 @@ describe("GET /me/profile & PUT /me/profile", () => {
 
   describe("認証あり（正しいJWT）", () => {
     beforeEach(() => {
-      // 認証済みユーザーとして振る舞う
       vi.mocked(getAuth).mockReturnValue({
         userId: USER_ID,
       } as ReturnType<typeof getAuth>);
     });
 
     it("GET /me/profile: 初回アクセスでも自動プロビジョニングされた最小プロフィールが返る", async () => {
-      // requireAuth ミドルウェアが ensureUserExists でユーザーを
-      // 自動作成するため、プロフィール未設定でも 404 にはならず
-      // username = userId の最小プロフィールが返る。
       const app = buildApp();
       const res = await app.request(
         "/me/profile",
@@ -199,14 +189,12 @@ describe("GET /me/profile & PUT /me/profile", () => {
           },
         );
 
-      // 使用できない文字（issue #838: mobile は code から表示文言を引く）
       const res = await put("名前!");
       expect(res.status).toBe(400);
       const body = await res.json<{ error: string; code: string }>();
       expect(body.code).toBe("username_invalid_chars");
       expect(body.error).toBe("Username contains invalid characters");
 
-      // 1 文字は too_short、予約語は username_reserved
       const codeOf = async (username: string) => {
         const r = await put(username);
         const b = await r.json<{ code: string }>();
@@ -237,7 +225,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
     });
 
     it("GET /me/profile: 作成後に取得できる", async () => {
-      // 事前にプロフィールを作成
       const now = new Date();
       await db.insert(users).values({
         id: USER_ID,
@@ -266,7 +253,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
       expect(body.username).toBe("既存ユーザー");
     });
 
-    // issue #420: 「いま見ている」吹き出し用の直近話数記録（episode_records）。
     describe("GET /me/profile: nowWatching", () => {
       async function insertEpisodeRecord(
         userId: string,
@@ -306,7 +292,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
           title: "いま見ている作品",
           updatedAt: now,
         });
-        // recorded_at は秒精度で保存されるため、比較用に切り下げる。
         const recordedAt = new Date(
           Math.floor(Date.now() / 1000) * 1000 - 60 * 1000,
         );
@@ -366,7 +351,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
     });
 
     it("PUT /me/profile: プロフィールを更新できる", async () => {
-      // 事前にプロフィールを作成
       const now = new Date();
       await db.insert(users).values({
         id: USER_ID,
@@ -403,8 +387,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
       expect(body.isPublic).toBe(false);
     });
 
-    // issue #604: 公開設定は isPublic を送らないフォーム保存（自己紹介等）
-    // で巻き戻さない。未指定なら既存値を保つ。
     it("PUT /me/profile: isPublic 未指定の更新は既存の公開設定を維持する", async () => {
       const now = new Date();
       await db.insert(users).values({
@@ -440,8 +422,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
       expect(body.isPublic).toBe(false);
     });
 
-    // issue #604: 公開設定の切り替え専用エンドポイント。PUT /me/profile は
-    // 未送信の項目を消すため、公開範囲だけの更新ではこちらを使う。
     describe("PUT /me/profile/visibility", () => {
       it("is_public だけを更新し、他のプロフィール項目は変えない", async () => {
         const now = new Date();
@@ -524,8 +504,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
       });
     });
 
-    // issue #581: 過去に「@」入りで登録されたユーザー名のまま保存しても
-    // バリデーションで弾かれないこと。
     it("PUT /me/profile: 「@」を含むユーザー名で更新できる", async () => {
       const now = new Date();
       await db.insert(users).values({
@@ -603,7 +581,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
 
     it("PUT /me/profile/avatar: WebP 画像をアップロードして profileImageUrl が更新される", async () => {
       const app = buildApp();
-      // 適当なバイナリ（中身は問わない。形式判定は Content-Type で行う）
       const bytes = new Uint8Array([0x52, 0x49, 0x46, 0x46, 0x00]);
       const res = await app.request(
         "/me/profile/avatar",
@@ -669,7 +646,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
       }>();
       const path = new URL(profileImageUrl).pathname;
 
-      // 配信は未認証でも取得できる
       vi.mocked(getAuth).mockReturnValue(
         null as unknown as ReturnType<typeof getAuth>,
       );
@@ -684,7 +660,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
     it("PUT /me/profile/avatar: 差し替え時に旧アバターが R2 から削除される", async () => {
       const app = buildApp();
 
-      // 1 回目のアップロード
       const first = await app.request(
         "/me/profile/avatar",
         {
@@ -697,10 +672,8 @@ describe("GET /me/profile & PUT /me/profile", () => {
       const firstUrl = await first.json<{ profileImageUrl: string }>();
       const firstPath = new URL(firstUrl.profileImageUrl).pathname;
 
-      // Date.now() ベースのキー衝突を避けるため、確実に別キーになるよう少し待つ
       await new Promise((r) => setTimeout(r, 5));
 
-      // 2 回目のアップロード（差し替え）
       const second = await app.request(
         "/me/profile/avatar",
         {
@@ -714,7 +687,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
       const secondPath = new URL(secondUrl.profileImageUrl).pathname;
       expect(secondPath).not.toBe(firstPath);
 
-      // 旧アバターは削除済みで 404、新アバターは取得できる
       vi.mocked(getAuth).mockReturnValue(
         null as unknown as ReturnType<typeof getAuth>,
       );
@@ -894,14 +866,12 @@ describe("GET /me/profile & PUT /me/profile", () => {
       expect(res.status).toBe(201);
       const body = await res.json<{ url: string }>();
       const url = new URL(body.url);
-      // 配信パス + R2 キー（meishi-assets/{userId}/…）の二重プレフィックスになる
       expect(url.pathname).toContain(
         `/me/meishi-assets/meishi-assets/${USER_ID}/`,
       );
       expect(url.pathname).toMatch(/\.webp$/);
       expect(url.search).toBe("");
 
-      // 配信は未認証でも取得できる
       vi.mocked(getAuth).mockReturnValue(
         null as unknown as ReturnType<typeof getAuth>,
       );
@@ -963,7 +933,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
 
     it("POST /me/meishi-assets: ユーザーの既存アセットが 200 件超なら 400", async () => {
       const app = buildApp();
-      // 上限超過分だけ投入（limit は最大値+1 で確認するため 201 件）
       await Promise.all(
         Array.from({ length: 201 }, (_, i) =>
           env.AVATARS.put(
@@ -1083,7 +1052,6 @@ describe("DELETE /me（アカウント削除）", () => {
     } as ReturnType<typeof getAuth>);
   });
 
-  /** 自分と他ユーザーの両方に、全ユーザー関連テーブルの行を作る。 */
   async function seedUserData() {
     const now = new Date();
     await db.insert(users).values([
@@ -1123,13 +1091,10 @@ describe("DELETE /me（アカウント削除）", () => {
       { userId: USER_ID, annictWorkId: 100, createdAt: now },
       { userId: OTHER_ID, annictWorkId: 100, createdAt: now },
     ]);
-    // 双方向のフレンド行。「相手 → 自分」側も消えることを検証する。
     await db.insert(friends).values([
       { userId: USER_ID, friendId: OTHER_ID, createdAt: now },
       { userId: OTHER_ID, friendId: USER_ID, createdAt: now },
     ]);
-    // 私用メモ（issue #659）も「自分 → 相手」「相手 → 自分」両方を作る。
-    // 「相手が自分に書いたメモ」も削除対象。
     await db.insert(friendNotes).values([
       {
         ownerId: USER_ID,
@@ -1144,7 +1109,6 @@ describe("DELETE /me（アカウント削除）", () => {
         updatedAt: now,
       },
     ]);
-    // 交換記録（issue #661）も両方向に作り、退会で全消去されることを見る。
     await db.insert(exchangeRecords).values([
       {
         ownerId: USER_ID,
@@ -1163,7 +1127,6 @@ describe("DELETE /me（アカウント削除）", () => {
         updatedAt: now,
       },
     ]);
-    // お礼（issue #694）も「自分 → 相手」「相手 → 自分」両方を作る。
     await db.insert(friendThanks).values([
       {
         senderId: USER_ID,
@@ -1184,7 +1147,6 @@ describe("DELETE /me（アカウント削除）", () => {
       { userId: USER_ID, genre: "SF" },
       { userId: OTHER_ID, genre: "日常" },
     ]);
-    // 通報・ブロックも両方向の行を作り、「相手 → 自分」側も消えることを検証する。
     await db.insert(reports).values([
       {
         reporterId: USER_ID,
@@ -1295,10 +1257,8 @@ describe("DELETE /me（アカウント削除）", () => {
     const res = await app.request("/me", { method: "DELETE" }, testBindings());
 
     expect(res.status).toBe(204);
-    // Clerk Backend API でユーザー本体も削除される
     expect(clerkUsers.deleteUser).toHaveBeenCalledWith(USER_ID);
 
-    // 自分の行は全テーブルで消える
     expect(
       await db.select().from(users).where(eq(users.id, USER_ID)),
     ).toHaveLength(0);
@@ -1317,14 +1277,12 @@ describe("DELETE /me（アカウント削除）", () => {
     expect(
       await db.select().from(favorites).where(eq(favorites.userId, USER_ID)),
     ).toHaveLength(0);
-    // friends は「自分 → 相手」「相手 → 自分」両方が消える
     expect(
       await db
         .select()
         .from(friends)
         .where(or(eq(friends.userId, USER_ID), eq(friends.friendId, USER_ID))),
     ).toHaveLength(0);
-    // friend_notes も両方向が消える（issue #659）
     expect(
       await db
         .select()
@@ -1336,7 +1294,6 @@ describe("DELETE /me（アカウント削除）", () => {
           ),
         ),
     ).toHaveLength(0);
-    // exchange_records も両方向が消える（issue #661、退会時は全消去）
     expect(
       await db
         .select()
@@ -1348,7 +1305,6 @@ describe("DELETE /me（アカウント削除）", () => {
           ),
         ),
     ).toHaveLength(0);
-    // friend_thanks も両方向が消える（issue #694、退会時は全消去）
     expect(
       await db
         .select()
@@ -1363,7 +1319,6 @@ describe("DELETE /me（アカウント削除）", () => {
     expect(
       await db.select().from(userGenres).where(eq(userGenres.userId, USER_ID)),
     ).toHaveLength(0);
-    // reports / blocks も「自分 → 相手」「相手 → 自分」両方が消える
     expect(
       await db
         .select()
@@ -1396,7 +1351,6 @@ describe("DELETE /me（アカウント削除）", () => {
         .where(inArray(tierListItems.tierListId, [myListId])),
     ).toHaveLength(0);
 
-    // 残存 JWT による users 行の再作成を防ぐ tombstone が残る（issue #144）
     expect(
       await db
         .select()
@@ -1404,7 +1358,6 @@ describe("DELETE /me（アカウント削除）", () => {
         .where(eq(deletedUsers.userId, USER_ID)),
     ).toHaveLength(1);
 
-    // 他ユーザーの行は残る（双方向フレンドの片側削除のみ）
     expect(
       await db.select().from(users).where(eq(users.id, OTHER_ID)),
     ).toHaveLength(1);
@@ -1439,7 +1392,6 @@ describe("DELETE /me（アカウント削除）", () => {
         .where(eq(tierListItems.tierListId, otherListId)),
     ).toHaveLength(1);
 
-    // アバター・名刺アセットも自分のものだけ消える
     expect(await env.AVATARS.get(`avatars/${USER_ID}/icon.webp`)).toBeNull();
     expect(
       await env.AVATARS.get(`avatars/${OTHER_ID}/icon.webp`),
@@ -1451,7 +1403,6 @@ describe("DELETE /me（アカウント削除）", () => {
       await env.AVATARS.get(`meishi-assets/${OTHER_ID}/img.webp`),
     ).not.toBeNull();
 
-    // 作品キャッシュ（全ユーザー共有）は削除対象外
     expect(await db.select().from(annictWorks)).toHaveLength(1);
   });
 
@@ -1472,8 +1423,6 @@ describe("DELETE /me（アカウント削除）", () => {
     const res = await app.request("/me", { method: "DELETE" }, testBindings());
     expect(res.status).toBe(204);
 
-    // 削除前に発行された短命 JWT がまだ有効な状態を再現する
-    // （iat <= deleted_at のトークンは削除済み扱いで拒否される）。
     vi.mocked(getAuth).mockReturnValue({
       userId: USER_ID,
       sessionClaims: { iat: Math.floor(Date.now() / 1000) - 120 },
@@ -1506,7 +1455,6 @@ describe("DELETE /me（アカウント削除）", () => {
       expect(stale.status).toBe(401);
     }
 
-    // どの経路でも users 行は再作成されず、公開プロフィールも残らない
     expect(
       await db.select().from(users).where(eq(users.id, USER_ID)),
     ).toHaveLength(0);
@@ -1517,7 +1465,6 @@ describe("DELETE /me（アカウント削除）", () => {
     clerkUsers.deleteUser.mockRejectedValueOnce(new Error("clerk unavailable"));
 
     const app = buildApp();
-    // 1 回目は Clerk 側の削除が失敗する。tombstone は残る。
     const failed = await app.request(
       "/me",
       { method: "DELETE" },
@@ -1531,10 +1478,6 @@ describe("DELETE /me（アカウント削除）", () => {
         .where(eq(deletedUsers.userId, USER_ID)),
     ).toHaveLength(1);
 
-    // 削除時刻より新しく発行されたトークン（Clerk 側で生存している証拠）で
-    // 再試行すると、tombstone が解除されて DELETE /me が通る。
-    // iat は秒・deleted_at はミリ秒なので、切り捨て誤差を避けるため
-    // 明示的に未来側の値を使う。
     vi.mocked(getAuth).mockReturnValue({
       userId: USER_ID,
       sessionClaims: { iat: Math.floor(Date.now() / 1000) + 60 },
@@ -1551,9 +1494,6 @@ describe("DELETE /me（アカウント削除）", () => {
   });
 
   it("Clerk 削除失敗後、同じ残存 JWT のまま削除を再試行できる（冪等）", async () => {
-    // Clerk deleteUser 失敗後のクライアント再試行は同じ JWT で来る。
-    // tombstone が残っていても DELETE /me は通す（iat <= deleted_at で
-    // 拒否すると、トークンが自然更新されるまで削除を完了できない）。
     await seedUserData();
     clerkUsers.deleteUser.mockRejectedValueOnce(new Error("clerk unavailable"));
 
@@ -1565,7 +1505,6 @@ describe("DELETE /me（アカウント削除）", () => {
     );
     expect(failed.status).toBe(500);
 
-    // sessionClaims なし（= iat 不明）の同じモックのまま再試行する
     clerkUsers.deleteUser.mockResolvedValue({});
     const retried = await app.request(
       "/me",
@@ -1577,8 +1516,6 @@ describe("DELETE /me（アカウント削除）", () => {
   });
 
   it("Clerk 側で既に削除済み（deleteUser が 404）でも 204 を返す", async () => {
-    // 削除成功直後の残存 JWT での重複 DELETE など。既に目的の状態なので
-    // 冪等に成功として扱う。
     await seedUserData();
     clerkUsers.deleteUser.mockRejectedValue(
       new ClerkAPIResponseError("not found", {
@@ -1813,7 +1750,6 @@ describe("POST /me/deletion-feedback（退会理由の記録）", () => {
       reasons: '["hard_to_use","other"]',
       freeText: "使い方が分かりませんでした",
     });
-    // 個人を特定できる列はテーブル定義自体に無い（スキーマの検査）
     expect("userId" in row).toBe(false);
     expect("user_id" in row).toBe(false);
   });

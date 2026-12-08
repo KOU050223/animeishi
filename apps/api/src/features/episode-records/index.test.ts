@@ -50,8 +50,6 @@ function buildApp() {
   return app;
 }
 
-// --- Annict GraphQL モック ---
-// query 文字列の内容で呼び先を振り分ける（クライアント実装のクエリ名に依存）。
 type EpisodeFixture = {
   annictId: number;
   number?: number | null;
@@ -100,34 +98,23 @@ function gqlJson(data: unknown): Response {
 }
 
 type AnnictMockOptions = {
-  // work.episodes ページ（nodes + 継続カーソル）。既定は 1 ページで終わる。
   episodePages?: {
     episodes: EpisodeFixture[];
     endCursor: string | null;
   }[];
-  // viewer.records をページごとに返す。ページ数超過は最後の応答を繰り返す。
   recordPages?: {
     records: RecordFixture[];
     hasNextPage: boolean;
     endCursor: string | null;
   }[];
-  // searchEpisodes（話の解決）で返す話。省略時は episodes の annictId から拾う。
   episodeLookup?: (EpisodeFixture & { annictWorkId?: number })[];
-  // searchWorks（作品メタ解決 / GET /works での話数取得）で作品を返すか。
   workMissing?: boolean;
-  // createRecord の結果 record。既定は annictRecordId=900。
   createdRecordId?: number;
-  // createRecord / deleteRecord を失敗させる HTTP ステータス。
   createRecordStatus?: number;
   deleteRecordStatus?: number;
-  // 指定した annictRecordId の deleteRecord が「存在しない」GraphQL エラーを
-  // 返すようにする（recordId は `Record-<annictRecordId>`）。
   deleteRecordNotFoundIds?: number[];
-  // deleteRecord が errors 無しの null ペイロードを返すようにする。
   deleteRecordNullResult?: boolean;
-  // viewer.records の応答に載せる viewer.annictId（トークン所有者 ID）。
   viewerAnnictId?: number;
-  // 全 GraphQL 呼び出しを同じ HTTP ステータスで失敗させる。
   httpStatus?: number;
 };
 
@@ -168,7 +155,6 @@ function mockAnnict(opts: AnnictMockOptions = {}): Mock<typeof fetch> {
         const recordNodeId: string = body.variables?.recordId ?? "";
         const recordId = Number(recordNodeId.replace("Record-", ""));
         if (opts.deleteRecordNotFoundIds?.includes(recordId)) {
-          // Annict が既に存在しない record に返す GraphQL エラー相当。
           return new Response(
             JSON.stringify({
               errors: [
@@ -186,8 +172,6 @@ function mockAnnict(opts: AnnictMockOptions = {}): Mock<typeof fetch> {
         return gqlJson({ deleteRecord: { clientMutationId: null } });
       }
 
-      // viewer.records（create/delete の前に判定しないと mutation を拾うので
-      // "records(first" の形だけを見る）。
       if (query.includes("records(first")) {
         const pages = opts.recordPages ?? [
           { records: [], hasNextPage: false, endCursor: null },
@@ -226,7 +210,6 @@ function mockAnnict(opts: AnnictMockOptions = {}): Mock<typeof fetch> {
         });
       }
 
-      // work.episodes（話数一覧）。searchWorks の中に episodes(first が入る。
       if (query.includes("episodes(first")) {
         const pages = opts.episodePages ?? [{ episodes: [], endCursor: null }];
         const page = pages[Math.min(episodePageIndex++, pages.length - 1)]!;
@@ -251,7 +234,6 @@ function mockAnnict(opts: AnnictMockOptions = {}): Mock<typeof fetch> {
         });
       }
 
-      // 作品メタ解決（SearchWorkNodeId）
       if (query.includes("searchWorks")) {
         const annictId: number = body.variables?.annictIds?.[0];
         return gqlJson({
@@ -409,7 +391,6 @@ describe("話数記録 API", () => {
         expect(body.episodes[0]?.watched).toBe(true);
         expect(body.episodes[0]?.recordsCount).toBe(1);
         expect(body.episodes[1]?.watched).toBe(false);
-        // Annict record の createdAt が lastRecordedAt に載る。
         expect(body.episodes[0]?.lastRecordedAt).toBe(
           new Date("2026-10-01T10:00:00Z").toISOString(),
         );
@@ -464,7 +445,6 @@ describe("話数記録 API", () => {
           episodeNodeId: "Episode-501",
           source: "annict",
         });
-        // 記録日時は D1 への取り込み時刻ではなく Annict record の createdAt。
         expect(rows[0]?.recordedAt).toEqual(new Date("2026-10-01T10:00:00Z"));
       });
 
@@ -506,7 +486,6 @@ describe("話数記録 API", () => {
       });
 
       it("Annict 側で消えた記録は D1 ログからも消す（reconcile）", async () => {
-        // 事前に D1 に古い記録を入れておく（Annict 側はもう無い）。
         const now = new Date();
         await db.insert(episodeRecordsTable).values({
           userId: USER_ID,
@@ -532,7 +511,6 @@ describe("話数記録 API", () => {
               endCursor: null,
             },
           ],
-          // Annict 側の現行記録は recordId=10 だけ（999 は削除済み）。
           recordPages: [
             {
               records: [{ annictRecordId: 10, annictEpisodeId: 501 }],
@@ -554,8 +532,6 @@ describe("話数記録 API", () => {
       });
 
       it("Annict 側で全件削除された後は D1 ログも消す（記録数 0 でも同期する）", async () => {
-        // Annict アプリ側で作品の全 record を削除した状態。
-        // viewerRecordsCount は全話 0 になるが、D1 に残るログも消す必要がある。
         const now = new Date();
         await db.insert(episodeRecordsTable).values({
           userId: USER_ID,
@@ -589,8 +565,6 @@ describe("話数記録 API", () => {
       });
 
       it("annict_works に無い作品でも、作品メタをキャッシュして記録ログを取り込む", async () => {
-        // 一覧などでまだキャッシュされていない作品の話数を直接開いたケース。
-        // FK 先の作品行が無いと同期 insert が落ちるため、先に upsert する。
         const OTHER_WORK = 777;
         mockAnnict({
           episodePages: [
@@ -641,8 +615,6 @@ describe("話数記録 API", () => {
       });
 
       it("連携した Annict アカウントとトークンの viewer が食い違うなら同期しない", async () => {
-        // Web 連携で保存した annictUserId=111 と別アカウント（viewer=222）の
-        // トークンが来た場合、そのアカウントの記録を本人のログに混ぜない。
         const now = new Date();
         await db.insert(annictTokens).values({
           userId: USER_ID,
@@ -652,7 +624,6 @@ describe("話数記録 API", () => {
           createdAt: now,
           updatedAt: now,
         });
-        // 既存ログも reconcile で消されないことを確認するため残す。
         await db.insert(episodeRecordsTable).values({
           userId: USER_ID,
           annictWorkId: ANNICT_WORK_ID,
@@ -696,12 +667,10 @@ describe("話数記録 API", () => {
         expect(res.status).toBe(200);
 
         const rows = await listEpisodeRecords();
-        // 別アカウントの記録は取り込まれず、既存ログも消えない。
         expect(rows.map((r) => r.annictRecordId)).toEqual([999]);
       });
 
       it("viewer.records が読めなくても話数一覧自体は返す", async () => {
-        // records クエリだけ 500 にするモックを個別構成する。
         vi.spyOn(globalThis, "fetch").mockImplementation(async (_i, init) => {
           const body = JSON.parse((init?.body as string) ?? "{}");
           const query: string = body.query ?? "";
@@ -736,8 +705,6 @@ describe("話数記録 API", () => {
           TEST_BINDINGS,
         );
 
-        // D1 同期は best-effort（次回取得で収束する）。話数一覧の表示を
-        // 壊さないよう 200 を返す。
         expect(res.status).toBe(200);
         const body = await res.json<{
           episodes: { watched: boolean }[];
@@ -804,7 +771,6 @@ describe("話数記録 API", () => {
         expect(body.recorded).toBe(true);
         expect(body.annictRecordId).toBe(900);
 
-        // createRecord に Episode の Node ID が渡る。
         const createCall = fetchMock.mock.calls.find((call) =>
           (
             JSON.parse((call[1] as RequestInit).body as string).query ?? ""
@@ -929,7 +895,6 @@ describe("話数記録 API", () => {
       });
 
       it("Annict の record と D1 ログの両方を消す", async () => {
-        // D1 に animeishi 由来の記録がある状態からのチェック解除。
         const now = new Date();
         await db.insert(episodeRecordsTable).values({
           userId: USER_ID,
@@ -970,7 +935,6 @@ describe("話数記録 API", () => {
         );
         expect(res.status).toBe(200);
 
-        // deleteRecord に Record Node ID が渡る。
         const deleteCalls = fetchMock.mock.calls.filter((call) =>
           (
             JSON.parse((call[1] as RequestInit).body as string).query ?? ""
@@ -986,8 +950,6 @@ describe("話数記録 API", () => {
       });
 
       it("D1 に無い Annict 側の記録も viewer.records から拾って消す", async () => {
-        // Annict アプリ側で記録 → Animeishi でチェック解除する流れ。
-        // D1 には行が無いが viewer.records から recordNodeId を解決する。
         const fetchMock = mockAnnict({
           episodeLookup: [
             {
@@ -1021,7 +983,6 @@ describe("話数記録 API", () => {
             JSON.parse((call[1] as RequestInit).body as string).query ?? ""
           ).includes("deleteRecord"),
         );
-        // 同一話に 2 件の record があれば両方消す（未視聴状態に戻す）。
         expect(deleteCalls).toHaveLength(2);
       });
 
@@ -1068,8 +1029,6 @@ describe("話数記録 API", () => {
       });
 
       it("対象話の記録一覧を辿り切れない（部分取得）なら D1 を残して 502", async () => {
-        // 対象話の記録が viewer.records の深い位置にあり、ページ上限で
-        // complete=false になるケース。消せた分だけ成功扱いにはしない。
         const now = new Date();
         await db.insert(episodeRecordsTable).values({
           userId: USER_ID,
@@ -1089,7 +1048,6 @@ describe("話数記録 API", () => {
               viewerRecordsCount: 1,
             },
           ],
-          // 最後のページが繰り返される → 同一カーソル検出で部分取得に。
           recordPages: [{ records: [], hasNextPage: true, endCursor: "c1" }],
         });
 
@@ -1104,9 +1062,6 @@ describe("話数記録 API", () => {
       });
 
       it("D1 にだけ残る記録の Node ID は削除要求しない", async () => {
-        // Annict アプリ側で既に削除済みの record が D1 に残っている状態。
-        // その Node ID への deleteRecord を呼ぶと失敗で解除全体が止まるため、
-        // 削除対象は viewer.records の完全取得結果に限定する。
         const now = new Date();
         await db.insert(episodeRecordsTable).values({
           userId: USER_ID,
@@ -1150,7 +1105,6 @@ describe("話数記録 API", () => {
             JSON.parse((call[1] as RequestInit).body as string).query ?? ""
           ).includes("deleteRecord"),
         );
-        // 現行の Record-10 だけを消す。Record-999（既に削除済み）は要求しない。
         expect(deleteCalls).toHaveLength(1);
         expect(
           JSON.parse((deleteCalls[0]![1] as RequestInit).body as string)
@@ -1160,9 +1114,6 @@ describe("話数記録 API", () => {
       });
 
       it("既に削除済みの record の deleteRecord 失敗はスキップして残りを消す", async () => {
-        // viewer.records 取得と deleteRecord の間に Annict 側で消えた
-        // record が混ざったケース。not found 相当は目的達成済みとして
-        // スキップし、残りの record の削除を続ける。
         mockAnnict({
           episodeLookup: [
             {
@@ -1194,8 +1145,6 @@ describe("話数記録 API", () => {
       });
 
       it("deleteRecord が null を返したら D1 ログを残して 502", async () => {
-        // errors 無しの null ペイロードは成功扱いにできない
-        // （D1 だけ消すと Annict に記録が残るずれになる）。
         const now = new Date();
         await db.insert(episodeRecordsTable).values({
           userId: USER_ID,
@@ -1276,8 +1225,6 @@ describe("話数記録 API", () => {
           TEST_BINDINGS,
         );
         expect(res.status).toBe(502);
-        // Annict 削除が失敗したのに D1 だけ消すと次回 reconcile で
-        // 復活するずれが起きるため、ログは残す。
         expect(await listEpisodeRecords()).toHaveLength(1);
       });
     });

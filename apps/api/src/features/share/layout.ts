@@ -4,17 +4,6 @@ import {
 } from "@animeishi/observability";
 import { html, raw, type HtmlEscapedString } from "@/lib/html";
 
-/**
- * 共有ページ（/share/*）の HTML 骨格と共通スタイル（issue #518）。
- * 各ページはヘッダ（ヒーロー）と本文だけを組み立て、配色トークン・
- * ダーク追従・フッタはここに揃える。JS は使わない（AI・クローラが
- * 素の HTML として読めることを優先する。issue #236）。
- */
-
-/**
- * アプリの lib/theme/colors.ts と同じ値の配色トークン。
- * ダークは閲覧者のシステムスキームに追従する（アプリと同じ slate 系）。
- */
 const BASE_CSS = `
     :root {
       --bg: #f8fafc; --surface: #ffffff; --surface-muted: #f1f5f9;
@@ -65,41 +54,21 @@ const BASE_CSS = `
 `;
 
 export type SharePageInput = {
-  /** <title> / og:title。プレーンテキスト（テンプレートが自動でエスケープする）。 */
   title: string;
-  /** meta description / og:description。プレーンテキスト。 */
   metaDescription?: string | undefined;
-  /** og:url / canonical。未エスケープの URL（ここでエスケープする）。 */
   canonicalUrl?: string | undefined;
-  /** og:image。未エスケープの URL。 */
   ogImage?: string | undefined;
-  /** ヒーロー上部のページ種別ラベル（例: 「Tier 表」）。プレーンテキスト。 */
   kind: string;
-  /** 見出し。プレーンテキスト。 */
   heading: string;
-  /** 所有者行。プレーンテキスト。 */
   ownerLine?: string | undefined;
-  /** 説明文。プレーンテキスト。 */
   description?: string | null | undefined;
-  /** ヒーロー下部の件数表示など。html`` で組み立てた HTML。 */
   statsHtml?: HtmlEscapedString | undefined;
-  /** main の中身。html`` で組み立てた HTML。 */
   bodyHtml: HtmlEscapedString;
-  /** ページ固有のスタイル。raw() で包んだ静的 CSS。 */
   pageCss?: HtmlEscapedString | undefined;
-  /** 本文の最大幅。tier 表のように横に広い盤面は wide にする。 */
   width?: "narrow" | "wide" | undefined;
-  /**
-   * 下部固定の登録 CTA（issue #217 / #562）。遷移先は canonicalUrl と同じ
-   * オリジン（= Web 版）の新規登録画面。canonicalUrl が無いページには出さない。
-   */
   guestCta?: { source: GuestCtaSource; label: string } | undefined;
 };
 
-/**
- * 共有ページの CTA の遷移先。App Store 公開（#107）までは Web 版の新規登録へ
- * 送る。入口は遷移先の画面で計測する（このページは JS を持たないため）。
- */
 export function guestCtaHref(
   canonicalUrl: string,
   source: GuestCtaSource,
@@ -177,7 +146,6 @@ export function renderSharePage(input: SharePageInput): string {
 </html>`.toString();
 }
 
-/** 件数などをヒーローに並べる。label はプレーンテキスト（テンプレートがエスケープする）。 */
 export function statsHtml(
   stats: { label: string; value: number }[],
 ): HtmlEscapedString {

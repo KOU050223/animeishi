@@ -49,8 +49,6 @@ function gqlJson(data: unknown): Response {
   });
 }
 
-// バルク話数取得（WORKS_EPISODE_IDS_QUERY）だけをモックする。
-// 実際のクエリは episodes(first: 100 なので、先にこれを見る。
 function mockAnnictEpisodeIds(episodeIdsByWork: Record<number, number[]>) {
   return vi
     .spyOn(globalThis, "fetch")
@@ -80,7 +78,6 @@ function mockAnnictEpisodeIds(episodeIdsByWork: Record<number, number[]>) {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
-// JST の週 w の月曜 12:00 相当の Date。
 function weekDate(weekIndex: number): Date {
   return new Date(
     (weekIndex * 7 - 3) * DAY_MS - JST_OFFSET_MS + 12 * 3600 * 1000,
@@ -195,11 +192,9 @@ describe("実績 API", () => {
       }>();
       const m = byId(body.achievements);
       expect(body.season).toBe(currentAnnictSeason());
-      // 視聴数・連続記録はデータ不足でも判定自体は可能（未獲得）
       expect(m.get("watch_count_10")?.available).toBe(true);
       expect(m.get("watch_count_10")?.earned).toBe(false);
       expect(m.get("record_streak_4")?.available).toBe(true);
-      // Annict トークンが無いので今期完走だけ判定不可
       expect(m.get("season_completion")?.available).toBe(false);
       expect(m.get("season_completion")?.earned).toBe(false);
     });
@@ -234,7 +229,6 @@ describe("実績 API", () => {
         updatedAt: now,
       });
       const w = currentWeekIndex();
-      // 今週・先週・先々週に各 1 話（同じ週に 2 話あっても 1 週として数える）
       await seedEpisodeRecord({
         annictWorkId: 3000,
         annictEpisodeId: 1,
@@ -284,7 +278,6 @@ describe("実績 API", () => {
         seasonName: season,
         updatedAt: now,
       });
-      // 別シーズンの作品は完走していても対象にならない
       await db.insert(annictWorks).values({
         annictWorkId: 4001,
         title: "前期の作品",
@@ -357,8 +350,6 @@ describe("実績 API", () => {
       const w = currentWeekIndex();
       let recordId = 9000;
       const masters: Record<number, number[]> = {};
-      // 未完の長編 50 本（各 10 話記録・全 12 話）。記録話数順では
-      // 完走した短編より先に並び、1 チャンク目を占める。
       for (let i = 0; i < 50; i++) {
         const workId = 9000 + i;
         await db.insert(annictWorks).values({
@@ -380,7 +371,6 @@ describe("実績 API", () => {
         }
         masters[workId] = [...recorded, i * 100 + 10, i * 100 + 11];
       }
-      // 完走した 1 話完結の短編。記録話数が最少のため末尾のチャンクに回る。
       await db.insert(annictWorks).values({
         annictWorkId: 9060,
         title: "完走の短編",
@@ -403,7 +393,6 @@ describe("実績 API", () => {
       const a = byId(body.achievements).get("season_completion");
       expect(a?.earned).toBe(true);
       expect(a?.work?.annictWorkId).toBe(9060);
-      // 50 件超の候補は上限 50 件ずつの 2 リクエストに分けて取得する。
       const bulkCalls = fetchSpy.mock.calls.filter((c) =>
         (JSON.parse((c[1]?.body as string) ?? "{}").query ?? "").includes(
           "episodes(first: 100",

@@ -48,7 +48,6 @@ function buildApp() {
   return app;
 }
 
-// Annict の token / token-info エンドポイントを fetch モックする。
 function mockAnnictFetch(opts: {
   accessToken?: string;
   scope?: string;
@@ -144,10 +143,8 @@ describe("Annict ルート (Web 連携)", () => {
       scope: "read write",
       annictUserId: 42,
     });
-    // ボディに生トークンを含めない。
     expect(JSON.stringify(body)).not.toContain("annict_tok_secret");
 
-    // D1 に暗号化保存されている（平文ではない）。
     const row = await db.query.annictTokens.findFirst({
       where: eq(annictTokens.userId, USER_ID),
     });
@@ -204,7 +201,6 @@ describe("Annict ルート (Web 連携)", () => {
     expect(res.status).toBe(200);
     const body = await res.json<Record<string, unknown>>();
     expect(body.accessToken).toBe("native_tok");
-    // native では D1 に保存しない。
     const row = await db.query.annictTokens.findFirst({
       where: eq(annictTokens.userId, USER_ID),
     });
@@ -214,7 +210,6 @@ describe("Annict ルート (Web 連携)", () => {
   it("POST /disconnect: D1 のトークンを削除し connected:false を返す", async () => {
     globalThis.fetch = mockAnnictFetch({});
     const app = buildApp();
-    // まず連携する。
     await app.request(
       "/me/annict/exchange",
       {

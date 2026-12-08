@@ -4,11 +4,8 @@ import type { Context } from "hono";
 import { createOpenApiApp } from "@/lib/openapi";
 import { demoSignInRoute } from "./schema";
 
-// Clerk ユーザーの public_metadata.demoAccount がこの値のアカウントだけを対象にする
-// （apps/api/scripts/review-account.mjs が付ける。フレンド役の "friend" はログインさせない）。
 export const REVIEW_DEMO_ACCOUNT_ROLE = "review";
 
-// ticket はアプリが受け取ってすぐ使うので短くてよい。
 const TICKET_TTL_SECONDS = 60;
 
 type DemoSignInBindings = {
@@ -45,8 +42,6 @@ const demoSignIn = app.openapi(demoSignInRoute, async (c) => {
     return c.json({ error: "Too many attempts", code: "rate_limited" }, 429);
   }
 
-  // デモアカウントかどうか・パスワードが合うかを区別せず同じ 401 を返す
-  // （どのアドレスがデモアカウントかを探られないようにする）。
   const unauthorized = () =>
     c.json(
       { error: "Invalid email or password", code: "invalid_credentials" },

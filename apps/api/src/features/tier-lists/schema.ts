@@ -6,16 +6,11 @@ import {
 } from "@/lib/openapi";
 import { TIER_LIST_KINDS } from "@/db/schema";
 
-// シーズン識別子。annict_works.seasonName と同じ "<年4桁>-<season>" 形式。
-// worksSearchQuerySchema.season と同じ制約だが、あちらは optional なので共有せず
-// 単体のスキーマとして切り出して両方から使う。
 const seasonSchema = z
   .string()
   .trim()
   .regex(/^\d{4}-(winter|spring|summer|autumn)$/, "Invalid season format");
 
-// tier 表の 1 行（S / A / B ...）。key は items.tierKey から参照される識別子で、
-// ラベル・色はユーザーが自由に変えられるため key とは別に持つ。
 export const tierRowSchema = z.object({
   key: z
     .string()
@@ -27,16 +22,12 @@ export const tierRowSchema = z.object({
     .trim()
     .min(1, "Tier label is required")
     .max(24, "Tier label must be 24 characters or less"),
-  // #RRGGBB 形式。クライアントのカラーピッカーが生成する形式に合わせる。
   color: z
     .string()
     .trim()
     .regex(/^#[0-9a-fA-F]{6}$/, "Invalid color format"),
 });
 
-// 配置アイテムは作品（season / custom）かキャラクター（character）の
-// どちらか一方を指す。kind との対応はアプリ層で検証する（schema 側は
-// 「どちらか一方が非 NULL」だけを保証）。
 const tierListItemSchema = z
   .object({
     annictWorkId: z.number().int().positive().optional(),
@@ -55,16 +46,11 @@ const tierListFields = z.object({
     .trim()
     .min(1, "Title is required")
     .max(50, "Title must be 50 characters or less"),
-  // 表の説明文（issue #476）。上限は作品リストと同じ 500 文字。
   description: z
     .string()
     .trim()
     .max(500, "Description must be 500 characters or less")
     .nullish(),
-  // ひろばの公開一覧に載るか（issue #476）。description / isPublic は
-  // どちらも省略時は新規作成=既定値、更新=既存値を維持する
-  // （未対応のクライアントが全置換 PUT で設定を潰さないようにするため。
-  // work_lists の isPublic と同じ考え方）。
   isPublic: z.boolean().optional(),
   tiers: z
     .array(tierRowSchema)
@@ -74,8 +60,6 @@ const tierListFields = z.object({
       (rows) => new Set(rows.map((r) => r.key)).size === rows.length,
       "Tier keys must not contain duplicates",
     ),
-  // position はサーバが配列順から採番する。クライアントが送ってきた値は使わない
-  // （順序の正が配列順とカラムの2か所に分かれると必ずズレるため）。
   items: z.array(tierListItemSchema).max(500, "Too many items"),
 });
 
@@ -96,20 +80,14 @@ const duplicateRefinement = (v: {
   new Set(v.items.map((i) => i.annictWorkId ?? i.annictCharacterId)).size ===
   v.items.length;
 
-// POST /me/tier-lists の入力。season / character はスコープキーで upsert、
-// custom は常に新規作成される。
 export const tierListCreateSchema = z
   .object({
     ...tierListFields.shape,
     kind: z.enum(TIER_LIST_KINDS),
-    // kind=season のとき必須。
     season: seasonSchema.optional(),
-    // kind=character のとき必須（対象作品）。
     annictWorkId: z.number().int().positive().optional(),
   })
   .refine(
-    // kind とスコープ列の対応は DB の CHECK（tier_lists_kind_columns_check）
-    // と同じ。余分なスコープ値も拒否しないと CHECK 違反で 500 になる。
     (v) =>
       (v.kind === "season" &&
         v.season !== undefined &&
@@ -134,8 +112,6 @@ export const tierListCreateSchema = z
     path: ["items"],
   });
 
-// PUT /me/tier-lists/:id の入力。kind / 対象スコープは作成時に決まるため
-// 変更できない。
 const tierListUpdateSchema = z
   .object({ ...tierListFields.shape })
   .refine(tierKeyRefinement, {
@@ -147,7 +123,6 @@ const tierListUpdateSchema = z
     path: ["items"],
   });
 
-// /me/tier-lists/:id 系パスのパラメータ。パスパラメータは文字列なので coerce。
 const tierListIdParamSchema = z.object({
   id: z.coerce
     .number()
@@ -156,8 +131,6 @@ const tierListIdParamSchema = z.object({
     .openapi({ param: { name: "id", in: "path" }, example: 1 }),
 });
 
-// GET /me/tier-lists のクエリ。kind で種別を絞り、season / annictWorkId で
-// 対象スコープの表を引く（編集画面が「そのスコープの既存表」を探すのに使う）。
 const myTierListsQuerySchema = z.object({
   kind: z.enum(TIER_LIST_KINDS).optional(),
   season: seasonSchema.optional(),

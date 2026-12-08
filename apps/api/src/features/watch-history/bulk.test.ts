@@ -13,8 +13,6 @@ vi.mock("@clerk/hono", () => ({
   getAuth: vi.fn(),
 }));
 
-// D1 書き込み失敗（AnnictApiError ではない想定外の例外）を再現するため、
-// 特定作品の upsertWatchHistory だけを落とせるようリポジトリをラップする。
 const failUpsertIds = new Set<number>();
 vi.mock("@/features/watch-history/repository", async (importOriginal) => {
   const mod =
@@ -73,11 +71,6 @@ function entry(annictWorkId: number) {
   return { annictWorkId, state: "WATCHED" };
 }
 
-// updateStatus を nodeId ごとの挙動でモックする。
-// failNodeIds: その Node ID の updateStatus を 500 にする。
-// authFailAll: 全 updateStatus を 401 にする（並列実行でも打ち切り検証が
-// 決定的になるよう、呼び出し順ではなく全件失敗にする）。
-// authFailNodeIds: その Node ID の updateStatus を 401 にする。
 function mockAnnictUpdate(
   opts: {
     failNodeIds?: string[];
@@ -85,7 +78,6 @@ function mockAnnictUpdate(
     authFailNodeIds?: string[];
     delayMs?: number;
     inflight?: { current: number; max: number };
-    // annictWorkId → viewerStatusState（bulk の上書き保護が読む現在状態）。
     viewerStates?: Record<number, string>;
   } = {},
 ) {
@@ -218,7 +210,6 @@ describe("POST /me/watch-histories/bulk", () => {
     });
 
     it("全件成功: Annict へ updateStatus し D1 に作品メタと履歴を書く", async () => {
-      // annict_works にキャッシュが無い作品は searchWorks でメタを解決する。
       const fetchMock = mockAnnictUpdate();
       const res = await buildApp().request(
         "/me/watch-histories/bulk",
@@ -250,7 +241,6 @@ describe("POST /me/watch-histories/bulk", () => {
       });
       expect(cached?.nodeId).toBe("Work-1");
 
-      // 各作品に updateStatus が投げられている。
       const updateVars = fetchMock.mock.calls
         .map((c) => JSON.parse((c[1] as RequestInit).body as string))
         .filter((b) => (b.query as string).includes("updateStatus"))
@@ -284,17 +274,12 @@ describe("POST /me/watch-histories/bulk", () => {
       const histories = await db.query.watchHistory.findMany({
         where: (t, { eq }) => eq(t.userId, USER_ID),
       });
-      // Annict 更新に失敗した作品は D1 にも書かれない（Annict が正）。
       expect(
         histories.map((h) => h.annictWorkId).toSorted((a, b) => a - b),
       ).toEqual([1, 3]);
     });
 
     it("Annict 401 で打ち切り、未着手の残りは aborted として返す", async () => {
-      // 並列処理中に 401 を検知したら、まだ開始していない作品は
-      // 「aborted」で返す。全件 401 にして順序に依存しない失敗にする。
-      // 同時実行数 2 に対して 3 件送るため、3 件目は 401 検知後まで
-      // 開始されず aborted になる（件数上限 WATCH_HISTORY_BULK_MAX_ENTRIES）。
       mockAnnictUpdate({ authFailAll: true });
       const res = await buildApp().request(
         "/me/watch-histories/bulk",
@@ -310,7 +295,6 @@ describe("POST /me/watch-histories/bulk", () => {
       expect(res.status).toBe(200);
       const body = await res.json<BulkBody>();
       expect(body.aborted).toBe(true);
-      // 処理中だった分は自身の 401 を、未着手分は aborted を返す。
       expect(
         body.results.every(
           (r) =>
@@ -322,7 +306,6 @@ describe("POST /me/watch-histories/bulk", () => {
       expect(body.results.some((r) => r.error === "annict_token_invalid")).toBe(
         true,
       );
-      // 結果の順序は入力順を維持する。
       expect(body.results.map((r) => r.annictWorkId)).toEqual([1, 2, 3]);
     });
 
@@ -341,14 +324,11 @@ describe("POST /me/watch-histories/bulk", () => {
       expect(res.status).toBe(200);
       const body = await res.json<BulkBody>();
       expect(body.results.every((r) => r.ok)).toBe(true);
-      // 逐次なら 1 のまま。並列なら 2 以上に達する。
       expect(inflight.max).toBeGreaterThanOrEqual(2);
-      // 所要時間の可視化: サーバー側の経過時間を返す。
       expect(typeof body.elapsedMs).toBe("number");
     });
 
     it("nodeId はキャッシュ → searchWorks の順でサーバー側解決する", async () => {
-      // キャッシュ済み作品（nodeId あり）と未キャッシュ作品を混ぜる。
       await db.insert(annictWorks).values({
         annictWorkId: 5,
         nodeId: "Work-cached",
@@ -374,10 +354,7 @@ describe("POST /me/watch-histories/bulk", () => {
         .filter((b) => (b.query as string).includes("updateStatus"))
         .map((b) => b.variables.workId)
         .toSorted((a: string, b: string) => a.localeCompare(b));
-      // 5 はキャッシュの nodeId、6 は searchWorks で解決した Node ID が使われる。
       expect(updateWorkIds).toEqual(["Work-6", "Work-cached"]);
-      // キャッシュ済みの 5 には nodeId 解決の searchWorks を投げない。
-      // （viewerStatusState の一括取得は nodeId 解決とは別クエリで全件分を引く）
       const searchedIds = calls
         .filter((b) => (b.query as string).includes("SearchWorkNodeId"))
         .flatMap((b) => b.variables.annictIds as number[]);
@@ -396,7 +373,6 @@ describe("POST /me/watch-histories/bulk", () => {
               {
                 annictWorkId: 7,
                 state: "WATCHED",
-                // 別作品を指す偽の nodeId とメタを混入させる。
                 nodeId: "Work-evil",
                 work: { title: "改ざんタイトル" },
               },
@@ -410,14 +386,11 @@ describe("POST /me/watch-histories/bulk", () => {
       const calls = fetchMock.mock.calls.map((c) =>
         JSON.parse((c[1] as RequestInit).body as string),
       );
-      // searchWorks で正規解決した Node ID が updateStatus に使われ、
-      // 入力された偽 nodeId は使われない。
       const updateWorkIds = calls
         .filter((b) => (b.query as string).includes("updateStatus"))
         .map((b) => b.variables.workId);
       expect(updateWorkIds).toEqual(["Work-7"]);
 
-      // キャッシュには Annict 由来のメタが入り、偽タイトルは書き込まれない。
       const cached = await db.query.annictWorks.findFirst({
         where: (t, { eq }) => eq(t.annictWorkId, 7),
       });
@@ -425,9 +398,6 @@ describe("POST /me/watch-histories/bulk", () => {
     });
 
     it("同一作品の重複エントリは最後の状態だけを適用する", async () => {
-      // 並列処理だと Annict への反映順と D1 への保存順が入れ替わり得るため、
-      // 同一 annictWorkId は入力順最後の状態に集約してから処理する
-      // （逐次実行時代の「後勝ち」と同じ結果）。
       const fetchMock = mockAnnictUpdate();
       const res = await buildApp().request(
         "/me/watch-histories/bulk",
@@ -446,14 +416,12 @@ describe("POST /me/watch-histories/bulk", () => {
       );
       expect(res.status).toBe(200);
       const body = await res.json<BulkBody>();
-      // 結果は入力件数分（重複込み・入力順）で返り、重複分は同じ結果を共有する。
       expect(body.results).toEqual([
         { annictWorkId: 1, ok: true },
         { annictWorkId: 1, ok: true },
         { annictWorkId: 2, ok: true },
       ]);
 
-      // 作品 1 の updateStatus は最後の状態 WATCHED で 1 回だけ送られる。
       const updateVars = fetchMock.mock.calls
         .map((c) => JSON.parse((c[1] as RequestInit).body as string))
         .filter((b) => (b.query as string).includes("updateStatus"))
@@ -462,7 +430,6 @@ describe("POST /me/watch-histories/bulk", () => {
         updateVars.filter((v) => v.workId === "Work-1").map((v) => v.state),
       ).toEqual(["WATCHED"]);
 
-      // D1 にも同じ最終状態が残る（Annict と食い違わない）。
       const history = await db.query.watchHistory.findFirst({
         where: (t, { eq, and }) =>
           and(eq(t.userId, USER_ID), eq(t.annictWorkId, 1)),
@@ -471,10 +438,6 @@ describe("POST /me/watch-histories/bulk", () => {
     });
 
     it("D1 書き込み等の想定外の失敗も per-item で返し、他作品の登録は続く", async () => {
-      // AnnictApiError 以外の例外（D1 書き込み失敗等）を投げ直すと
-      // Promise.all が即 reject し、応答後も他ワーカーの更新が続いて
-      // クライアント表示と実態が食い違う。そのため internal_error として
-      // その作品だけの失敗に変換する。
       failUpsertIds.add(2);
       mockAnnictUpdate();
       const res = await buildApp().request(
@@ -496,9 +459,6 @@ describe("POST /me/watch-histories/bulk", () => {
     });
 
     it("Annict が視聴済・一時停止・断念の作品は updateStatus せず state_protected を返す", async () => {
-      // 取り込みでユーザーの明示的なステータスを戻さないための
-      // サーバー側の最終防衛線（issue #374）。クライアントの除外に
-      // 頼らず、Annict の現在ステータスで弾く。
       const fetchMock = mockAnnictUpdate({
         viewerStates: { 1: "WATCHED", 2: "ON_HOLD", 3: "STOP_WATCHING" },
       });
@@ -525,7 +485,6 @@ describe("POST /me/watch-histories/bulk", () => {
         { annictWorkId: 3, ok: false, error: "state_protected" },
       ]);
 
-      // 保護対象には updateStatus を投げず、D1 の履歴も書かれない。
       const updateCalls = fetchMock.mock.calls.filter((c) =>
         (
           JSON.parse((c[1] as RequestInit).body as string).query as string
@@ -611,9 +570,6 @@ describe("POST /me/watch-histories/bulk", () => {
     });
 
     it("上限（サブリクエスト予算から算出した 3 件）を超える entries は 400", async () => {
-      // Workers の 1 リクエストあたりのサブリクエスト上限に最悪ケースでも
-      // 収まる件数として API スキーマが 3 件までに制限している
-      // （schema.ts の計算コメント参照）。超過分はクライアントが分割送信する。
       const res = await buildApp().request(
         "/me/watch-histories/bulk",
         {

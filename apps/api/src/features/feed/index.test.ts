@@ -51,7 +51,6 @@ function signInAs(userId: string) {
   } as ReturnType<typeof getAuth>);
 }
 
-// userA - userB の双方向フレンド行を入れる。
 async function makeFriends(
   db: Awaited<ReturnType<typeof setupTestDb>>,
   a: string,
@@ -216,7 +215,6 @@ describe("活動フィード API", () => {
     const body = await getFeed();
 
     expect(body.items).toHaveLength(2);
-    // 新しいもの（watch_status）が先頭
     expect(body.items[0]?.type).toBe("watch_status");
     expect(body.items[1]?.type).toBe("favorite_added");
   });
@@ -281,7 +279,6 @@ describe("活動フィード API", () => {
   });
 
   it("GET /me/feed: 自分がブロックした相手の活動は返さない", async () => {
-    // friends 行が残っている前提でも（ブロック経路によっては残りうる）除外する
     await makeFriends(db, USER_A, USER_B);
     await db.insert(blocks).values({
       blockerId: USER_A,
@@ -319,7 +316,6 @@ describe("活動フィード API", () => {
 
   it("GET /me/feed: cursor と limit でページングできる", async () => {
     await makeFriends(db, USER_A, USER_B);
-    // 3 件の活動を登録（id 昇順 = 古い順）
     for (let i = 0; i < 3; i++) {
       await addActivity(db, {
         userId: USER_B,
@@ -333,7 +329,6 @@ describe("活動フィード API", () => {
     const page1 = await getFeed("?limit=2");
     expect(page1.items).toHaveLength(2);
     expect(page1.nextCursor).toBe(page1.items[1]?.id ?? null);
-    // 新しい順（seq 2 → 1）
     expect(page1.items[0]?.meta).toEqual({ seq: 2 });
     expect(page1.items[1]?.meta).toEqual({ seq: 1 });
 
@@ -590,7 +585,6 @@ describe("視聴ストーリー API", () => {
   it("GET /me/feed/stories: 1 フレンドが上限を超える活動をしても他フレンドの分は返る", async () => {
     await makeFriends(db, USER_A, USER_B);
     await makeFriends(db, USER_A, USER_C);
-    // USER_B は 1 フレンドあたりの上限（20）を超える 25 件、USER_C は 1 件
     for (let i = 0; i < 25; i++) {
       await addActivity(db, {
         userId: USER_B,
@@ -611,9 +605,7 @@ describe("視聴ストーリー API", () => {
 
     const friendB = body.friends.find((f) => f.actor.userId === USER_B);
     const friendC = body.friends.find((f) => f.actor.userId === USER_C);
-    // B は新しい 20 件に絞られる
     expect(friendB?.items).toHaveLength(20);
-    // B の活動が取得枠を埋めても、C の活動は取りこぼさない
     expect(friendC?.items).toHaveLength(1);
   });
 });

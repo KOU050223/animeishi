@@ -10,12 +10,10 @@ import {
 const DAY_MS = 24 * 60 * 60 * 1000;
 const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
 
-// JST の週 w の月曜 12:00 に相当する timestamp を返す（テスト入力用）。
 function weekTimestamp(weekIndex: number): number {
   return (weekIndex * 7 - 3) * DAY_MS - JST_OFFSET_MS + 12 * 3600 * 1000;
 }
 
-// JST の日曜 23:00（週末）に相当する timestamp。
 function weekEndTimestamp(weekIndex: number): number {
   return (weekIndex * 7 + 3) * DAY_MS - JST_OFFSET_MS + 23 * 3600 * 1000;
 }
@@ -30,13 +28,11 @@ describe("jstWeekIndex", () => {
 
   it("JST の月曜 0 時を越えると次の週になる", () => {
     const sundayJst = weekEndTimestamp(100);
-    const mondayJst = sundayJst + 2 * 3600 * 1000; // 日曜23時 + 2時間 = 月曜1時 JST
+    const mondayJst = sundayJst + 2 * 3600 * 1000;
     expect(jstWeekIndex(mondayJst)).toBe(101);
   });
 
   it("UTC で日曜のままでも JST で月曜なら次の週として扱う", () => {
-    // 2026-11-01 15:00 UTC = 2026-11-02 00:00 JST（月曜）。
-    // 1 時間前は 2026-11-01 23:00 JST（日曜）= 前の週。
     const utc = Date.UTC(2026, 10, 1, 15, 0, 0);
     const prevHourUtc = utc - 3600 * 1000;
     expect(jstWeekIndex(utc) - jstWeekIndex(prevHourUtc)).toBe(1);
@@ -87,7 +83,6 @@ describe("computeWeeklyStreak", () => {
       weekTimestamp(190),
       weekTimestamp(191),
       weekTimestamp(192),
-      // 193 は無記録（切れ目）
       weekTimestamp(194),
       weekTimestamp(195),
       weekTimestamp(200),
@@ -121,11 +116,9 @@ describe("evaluateRecordStreak", () => {
   it("獲得判定は最長記録（best）、進捗は現在の連続週数（current）を使う", () => {
     const items = evaluateRecordStreak({ currentWeeks: 2, bestWeeks: 14 });
     const byId = new Map(items.map((a) => [a.id, a]));
-    // 過去に 14 週達していれば 4/12 週バッジは獲得済みのまま
     expect(byId.get("record_streak_4")?.earned).toBe(true);
     expect(byId.get("record_streak_12")?.earned).toBe(true);
     expect(byId.get("record_streak_26")?.earned).toBe(false);
-    // 未獲得の 26 週に向けた進捗は「現在の」連続週数
     expect(byId.get("record_streak_26")?.progress).toEqual({
       current: 2,
       target: 26,
@@ -175,7 +168,6 @@ describe("evaluateSeasonCompletion", () => {
     ];
     const result = evaluateSeasonCompletion(partial, masters, true);
     expect(result.earned).toBe(false);
-    // 作品Aは 2/3、作品Bは 3/4 → 比率の高い作品B
     expect(result.progress).toEqual({ current: 3, target: 4 });
     expect(result.work).toEqual({ annictWorkId: 200, title: "作品B" });
   });
@@ -185,7 +177,6 @@ describe("evaluateSeasonCompletion", () => {
       {
         annictWorkId: 200,
         title: "作品B",
-        // 話 999 はマスタに存在しない（Annict 側で削除等）
         recordedEpisodeIds: new Set([10, 11, 12, 999]),
       },
     ];

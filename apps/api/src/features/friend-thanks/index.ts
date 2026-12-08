@@ -48,9 +48,6 @@ function sentToJson(item: SentThanksItem) {
   };
 }
 
-// 名刺交換後のお礼（issue #694）。フレンドへ「定型文 1 つ＋任意の 1 行」
-// を送る一方通行のメッセージで、チャット・返信の仕組みは持たない。
-// 送り手・受け手以外には返さないため /me 直下のエンドポイントだけを持つ。
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);
 
@@ -74,8 +71,6 @@ const friendThanks = app
     try {
       const item = await repo.send(friendId, {
         presetKey,
-        // 空文字・空白のみは「ひとこと無し」として扱い NULL で保存する。
-        // そのまま保存すると空行と未入力が区別できなくなる。
         body: body?.trim() ? body.trim() : null,
       });
       return c.json(sentToJson(item), 201);

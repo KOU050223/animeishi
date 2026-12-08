@@ -2,49 +2,27 @@ import { WATCH_STATES } from "@/db/schema";
 import type { WatchHistoryWithWork } from "../watch-history/repository";
 import { sanitizeTitle } from "./service";
 
-// レポート形式の分析結果（issue #375）をサーバー側で集計する。
-// 件数・割合など計算で出せるものは LLM に任せずここで確定させ、
-// LLM には各セクションの解釈文（insight）だけを書かせる（数字の捏造防止）。
-// 根拠作品（evidenceWorks）もここで履歴から選ぶため、表示される作品は
-// 常にユーザーのライブラリに実在する。
-
-// 各セクションに添える根拠作品の最大件数。
 const MAX_EVIDENCE_WORKS = 3;
-// ジャンル・放送年の上位表示件数。
 const TOP_FACTS = 3;
-// 人気度の区分（Annict watchersCount の人数）。メジャー作中心かニッチな
-// 作品も見るかを大まかに分けるための閾値。
 const POPULAR_WATCHERS = 1000;
 const NICHE_WATCHERS = 100;
 
 type AnalysisReportFact = { label: string; value: string };
 
-/** 根拠となったライブラリ内の作品。state は WATCH_STATES の値。 */
 type AnalysisEvidenceWork = {
   annictWorkId: number;
   title: string;
   state: (typeof WATCH_STATES)[number];
 };
 
-/** レポートの 1 項目（GET / POST /me/analysis の応答形）。 */
 export type AnalysisSection = {
-  // セクションの識別子（"genres" 等）。LLM の insights 出力のキーと対応する。
   key: string;
-  // 項目名（日本語）。
   title: string;
-  // AI の解釈文。欠損時はサーバー側の事実文が入る。
   insight: string;
-  // 集計した根拠数値（"12 件（30%）" などの整形済み表示文字列）。
   facts: AnalysisReportFact[];
-  // 判断の根拠となったライブラリ内の作品。
   evidenceWorks: AnalysisEvidenceWork[];
 };
 
-/**
- * AI 生成前のレポート項目。
- * fallbackInsight は AI の解釈が取れなかったときに使う、集計値から
- * 組み立てる事実文（AI 出力のフォールバックなので捏造は起きない）。
- */
 export type AnalysisSectionDraft = Omit<AnalysisSection, "insight"> & {
   fallbackInsight: string;
 };
@@ -62,11 +40,6 @@ function toEvidenceWork(row: WatchHistoryWithWork): AnalysisEvidenceWork {
   };
 }
 
-/**
- * 視聴履歴をレポートの各項目に集計する。
- * 「よく見る」系（ジャンル・時期・人気度）は視聴を始めた作品だけを対象にする
- * （視聴予定は「見た傾向」ではないため）。データが無い項目は省略する。
- */
 export function buildSectionDrafts(
   history: WatchHistoryWithWork[],
 ): AnalysisSectionDraft[] {
@@ -80,7 +53,6 @@ export function buildSectionDrafts(
   return drafts.filter((d): d is AnalysisSectionDraft => d !== null);
 }
 
-/** AI の解釈文を各セクションに載せる。欠損・空文字は fallbackInsight に倒す。 */
 export function attachInsights(
   drafts: AnalysisSectionDraft[],
   insights: Record<string, string>,
@@ -150,7 +122,6 @@ function buildSeasonSection(
     const year = w.seasonYear as number;
     counts.set(year, (counts.get(year) ?? 0) + 1);
   }
-  // 同数なら新しい年を先に出す。
   const top = [...counts.entries()]
     .toSorted((a, b) => b[1] - a[1] || b[0] - a[0])
     .slice(0, TOP_FACTS);
@@ -192,8 +163,6 @@ function buildCompletionSection(
   const stopWatching = count("STOP_WATCHING");
   const wannaWatch = count("WANNA_WATCH");
   const startedCount = history.length - wannaWatch;
-  // 断念・一時停止があればそれを根拠に出し、なければ完走傾向の
-  // 根拠として直近の視聴済み作品を出す。
   const dropped = history.filter(
     (w) => w.state === "STOP_WATCHING" || w.state === "ON_HOLD",
   );
@@ -248,7 +217,6 @@ function buildPopularitySection(
     (w) => (w.watchersCount ?? 0) < NICHE_WATCHERS,
   ).length;
   const midRange = covered.length - popular - niche;
-  // 「どの作品」かが分かるよう、視聴者が少ない側（ニッチ側）を根拠に出す。
   const evidence = [...covered]
     .toSorted((a, b) => (a.watchersCount ?? 0) - (b.watchersCount ?? 0))
     .slice(0, MAX_EVIDENCE_WORKS)

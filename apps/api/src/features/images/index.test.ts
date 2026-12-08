@@ -7,9 +7,6 @@ import { setupTestDb } from "../../test-utils/setup-db";
 import * as schema from "../../db/schema";
 import { images } from "./index";
 
-// /images/* は公開ルート（認証不要）。作品画像の読み通しプロキシを担う。
-// 取り込みの詳細なふるまいは lib/catalog/workImage.test.ts で検証する。
-
 const TEST_BINDINGS = {
   AVATARS: env.AVATARS,
   DB: env.DB,
@@ -106,7 +103,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
     expect(first.status).toBe(200);
     await first.arrayBuffer();
 
-    // R2 から消しても、キャッシュに残っているので返せる
     await env.AVATARS.delete("works/42/deadbeef.png");
     const second = await app.request(
       "/images/works/42?bust=1",
@@ -117,9 +113,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
     expect(new Uint8Array(await second.arrayBuffer())).toEqual(PNG_BYTES);
   });
 
-  // issue #522。クライアント（WorkImage）のリトライは ?r=N を付ける。
-  // 取り込み直前に踏んだ 404 が edge に残っていても、この要求だけは
-  // キャッシュを迂回してオリジンで再評価させる。
   it("?r= 付きの要求は edge の 404 を迂回してオリジンを引き直す", async () => {
     const app = buildApp();
     const miss = await app.request(
@@ -130,7 +123,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
     expect(miss.status).toBe(404);
     await miss.arrayBuffer();
 
-    // 取り込みが完了した状態（行 + R2 オブジェクト）にする
     const db = drizzle(env.DB, { schema });
     await db.insert(schema.annictWorks).values({
       annictWorkId: 999,
@@ -143,7 +135,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
       customMetadata: { source: "kitsu" },
     });
 
-    // ?r= なしでは edge の 404 が返り続ける
     const stillCached = await app.request(
       "/images/works/999",
       { method: "GET" },
@@ -152,7 +143,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
     expect(stillCached.status).toBe(404);
     await stillCached.arrayBuffer();
 
-    // ?r= 付きはオリジンへ行き、正規キーのキャッシュも更新される
     const retried = await app.request(
       "/images/works/999?r=1",
       { method: "GET" },
@@ -171,8 +161,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
     await after.arrayBuffer();
   });
 
-  // issue #244。削除スクリプトがタグ指定の Purge Cache でこのエントリを消せる
-  // ようにするため、保存する側にだけ付ける（クライアントには出さない）。
   it("キャッシュに保存したレスポンスにだけ Cache-Tag が付く", async () => {
     await env.AVATARS.put("works/42/deadbeef.png", PNG_BYTES, {
       httpMetadata: { contentType: "image/png" },
@@ -188,14 +176,12 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
     expect(res.headers.get("cache-tag")).toBeNull();
     await res.arrayBuffer();
 
-    // 2 回目のリクエストで cache.put 完了を確実にしてから中身を見る
     const second = await app.request(
       "/images/works/42",
       { method: "GET" },
       TEST_BINDINGS,
     );
     expect(second.status).toBe(200);
-    // キャッシュ HIT の応答にもタグは出さない
     expect(second.headers.get("cache-tag")).toBeNull();
     await second.arrayBuffer();
     const cached = await caches.default.match(
@@ -232,8 +218,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
     }
   });
 
-  // issue #713。?r= はキャッシュを飛ばしてオリジン（D1・R2・外部 API）を
-  // 動かすため、IP ごとの流量制限を超えた分はオリジンへ通さない。
   describe("?r= の流量制限", () => {
     it("制限内の ?r= は IP をキーに数えてオリジンを引き直す", async () => {
       const rateLimiter = limiter(true);
@@ -258,7 +242,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
       const miss = await requestWithLimiter("/images/works/999", limiter(true));
       expect(miss.status).toBe(404);
       await miss.arrayBuffer();
-      // オリジンを引けば 200 になる状態にしても、キャッシュの 404 が返る
       await putImportedImage999();
 
       const limited = await requestWithLimiter(
@@ -266,14 +249,11 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
         limiter(false),
       );
       expect(limited.status).toBe(404);
-      // キャッシュの 404 の Cache-Control ではなく no-store を返す。
-      // リトライ URL に 404 が残ると制限解除後も再試行が API に届かなくなる。
       expect(limited.headers.get("cache-control")).toBe("no-store");
       await limited.arrayBuffer();
     });
 
     it("制限を超えた ?r= はキャッシュが無ければ 429 を返し、オリジンを引かない", async () => {
-      // オリジンを引けば 200 になる状態
       await env.AVATARS.put("works/42/deadbeef.png", PNG_BYTES, {
         httpMetadata: { contentType: "image/png" },
         customMetadata: { source: "kitsu" },
@@ -286,7 +266,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
       expect(limited.status).toBe(429);
       expect(limited.headers.get("cache-control")).toBe("no-store");
       await limited.arrayBuffer();
-      // オリジンを引いていないので、正規キーのキャッシュも作られない
       expect(
         await caches.default.match(
           "http://localhost/images/works/42?image-policy=2",
@@ -348,7 +327,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
       const miss = await requestWithLimiter("/images/works/999", failing);
       expect(miss.status).toBe(404);
       await miss.arrayBuffer();
-      // オリジンを引けば 200 になる状態にしても、キャッシュの 404 が返る
       await putImportedImage999();
 
       const retried = await requestWithLimiter(
@@ -365,8 +343,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
           throw new Error("rate limiter unavailable");
         }),
       };
-      // limiter の障害で新規画像が配信できなくなるのを避けるため、
-      // キャッシュが無い ?r= はオリジンへ通す（fail-open）
       await env.AVATARS.put("works/42/deadbeef.png", PNG_BYTES, {
         httpMetadata: { contentType: "image/png" },
         customMetadata: { source: "kitsu" },

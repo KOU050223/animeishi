@@ -2,12 +2,6 @@ import { escapeHtml } from "@/lib/html";
 import { workImageUrl } from "@/lib/catalog/workImage";
 import type { NowWatching, UserWatchSummary } from "./repository";
 
-/**
- * nowWatching（issue #420 の「いま見ている」吹き出し）の JSON 応答形。
- * /user/:uid と /me/profile の両方で同じ形を返す。
- * 作品画像は他の作品応答と同じく画像プロキシ（GET /images/works/:id）の
- * URL に揃える（issue #224）。
- */
 export function nowWatchingResponse(
   nowWatching: NowWatching,
   requestUrl: string,
@@ -24,23 +18,11 @@ export function nowWatchingResponse(
   };
 }
 
-/**
- * スナップショット時刻の表示用日付（YYYY/M/D）。
- * OGP HTML は Worker 上で生成するため TZ は実行環境に依存しない。
- * 利用者のほぼ全てが JST 圏のため UTC+9 固定で組み立てる。
- */
 function formatSnapshotDate(d: Date): string {
   const jst = new Date(d.getTime() + 9 * 60 * 60 * 1000);
   return `${jst.getUTCFullYear()}/${jst.getUTCMonth() + 1}/${jst.getUTCDate()}`;
 }
 
-/**
- * og:description 等に載せる視聴サマリの 1 行テキスト
- * （例: "視聴済み120作品・見たい5作品・推し8作品（2026/10/13時点）"）。
- * 0 件だけ・未同期なら空文字を返す（呼び出し側でサマリ自体を省略する）。
- * SNS カードでは description が主な露出面のため、スナップショットの時点も
- * ここに含める（本文の注記だけではカード上で読めない）。
- */
 function buildWatchSummaryText(summary: UserWatchSummary): string {
   const parts = [
     summary.watchedCount > 0 ? `視聴済み${summary.watchedCount}作品` : "",
@@ -55,12 +37,6 @@ function buildWatchSummaryText(summary: UserWatchSummary): string {
   return `${parts.join("・")}${synced}`;
 }
 
-/**
- * 「Web で見る」導線の URL を組み立てる。
- * PUBLIC_WEB_URL があれば `${base}/user/<id>`、なければこのページ自身の
- * オリジン + `/user/<id>`（API が返すこの HTML が実質 Web 版なので
- * 自己参照で問題ない）にフォールバックする。
- */
 export function buildWebProfileUrl(
   publicWebUrl: string | undefined,
   requestUrl: string,
@@ -81,13 +57,9 @@ export function buildOgpHtml(
   genres: string[],
   watchSummary: UserWatchSummary,
   webProfileUrl: string,
-  // 既定の名刺の公開スナップショット URL（issue #675）。あれば
-  // og:image / twitter:image に使い、無ければ従来どおりアバター。
   meishiSnapshotUrl: string | null,
 ): string {
   const title = `${escapeHtml(profile.username)} - Animeishi`;
-  // 名刺としての訴求を優先し、視聴サマリを description 先頭に置く
-  // （SNS カードで bio より先に表示されるため）。
   const summaryText = buildWatchSummaryText(watchSummary);
   const baseDescription = profile.bio
     ? escapeHtml(profile.bio)
@@ -95,9 +67,6 @@ export function buildOgpHtml(
   const description = summaryText
     ? `${summaryText} / ${baseDescription}`
     : baseDescription;
-  // og:image は名刺そのものを見せる（issue #675）。スナップショット未作成の
-  // ときだけアバターにフォールバックする。幅のある名刺画像が SNS カードで
-  // 正方形に切り抜かれないよう、名刺があるときは large image カードにする。
   const ogImage = meishiSnapshotUrl
     ? escapeHtml(meishiSnapshotUrl)
     : profile.profileImageUrl
@@ -112,7 +81,6 @@ export function buildOgpHtml(
     ? escapeHtml(profile.favoriteQuote)
     : "";
 
-  // 0 件の項目は名刺で見せても訴求にならないため、値のある項目だけ並べる。
   const statItems = (
     [
       ["視聴済み", watchSummary.watchedCount],
@@ -136,10 +104,6 @@ export function buildOgpHtml(
           .map((t) => escapeHtml(t))
           .join(" / ")}</p>`
       : "";
-  // D1 キャッシュは本人が一覧を開いた時点のスナップショットで、ここからは
-  // 更新タイミングを制御できない。表示時点のデータではないことを明記する。
-  // サマリの表示物が何も無いとき（集計対象外の状態だけが残っている等）は
-  // 注記だけが浮くため出さない。
   const snapshotNoteHtml =
     watchSummary.syncedAt && (statItems.length > 0 || favoriteTitlesHtml !== "")
       ? `<p class="snapshot-note">視聴データは ${formatSnapshotDate(watchSummary.syncedAt)} 時点のスナップショットです</p>`

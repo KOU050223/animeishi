@@ -2,9 +2,6 @@ import { type Context, Hono } from "hono";
 import { z } from "zod";
 import { zValidator } from "@hono/zod-validator";
 
-// zValidator の既定の 400 応答は zod の issues 形で {error, code} の契約に
-// 合わないため、共通フックで揃える（issue #838）。詳細な issues は開発者向け
-// の error には載せず invalid_request で統一する（他ルートの共通フックと同じ）。
 const shareValidationHook = (
   result: { success: boolean },
   c: Context,
@@ -44,9 +41,6 @@ import type {
 } from "../tier-lists/repository";
 import type { GuestCtaSource } from "@animeishi/observability";
 
-// 共有ページの登録 CTA の表示を Workers Logs に残す（issue #217 / #562）。
-// ページ自体は JS を持たない（issue #236）ため、HTML を返した時点を表示とみなす。
-// タップは遷移先（Web 版の新規登録画面）が 計測イベント guest_cta_tap で送る。
 function logGuestCtaView(source: GuestCtaSource): void {
   console.log(
     JSON.stringify({ level: "info", event: "guest_cta_view", source }),
@@ -55,17 +49,8 @@ function logGuestCtaView(source: GuestCtaSource): void {
 
 type ShareBindings = {
   Bindings: Env & { DB: D1Database } & {
-    // 共有ページの og:url / canonical に使う Web 版のベース URL
-    // （例: https://animeishi.uomi.dev。issue #408）。未設定時は
-    // リクエスト URL 自身を正規 URL とする。
     PUBLIC_WEB_URL?: string;
-    // /share/image-proxy が自前の作品画像 URL（/images/works/:id）を
-    // 内部解決するときに使う（issue #636）。wrangler.toml で全環境に
-    // バインド済みだが、未バインドでも従来の DB 照合だけは機能するよう
-    // 省略可にしておく。
     AVATARS?: R2Bucket;
-    // MAL API の Client ID（Workers Secret。issue #238）。serveWorkImage
-    // の再解決にそのまま渡す。未設定なら MAL は使わない。
     MAL_CLIENT_ID?: string;
   };
 };
@@ -103,9 +88,6 @@ const share = new Hono<ShareBindings>()
           c.env.PUBLIC_WEB_URL,
           c.req.url,
         );
-        // 共有解除で無効化されるコンテンツなのでキャッシュさせない。
-        // public キャッシュを許すと、解除後も CDN/ブラウザが古いページを
-        // 返し続ける可能性がある。
         let pageInput: SharedTierListPageInput;
         logGuestCtaView(sharedTierListCtaSource(list.kind));
         if (list.kind === "character") {
@@ -150,7 +132,6 @@ const share = new Hono<ShareBindings>()
           workTitle: list.workTitle,
           tiers: parseTiersJson(list.tiersJson),
           owner: { username: list.ownerUsername },
-          // 作品画像プロキシの URL（GET /images/works/:id）を載せる。
           items: list.items.map((item) =>
             item.kind === "work"
               ? {
@@ -210,16 +191,10 @@ const share = new Hono<ShareBindings>()
           })),
         },
         200,
-        // 共有解除後に中間キャッシュへ残さないため、HTML と同じく
-        // JSON にも保存を許さない（tier 表の共有と同じ考え方）。
         { "Cache-Control": "no-store" },
       );
     },
   )
-  // 視聴履歴の共有リンク（issue #236）。AI が URL だけで読めるよう、
-  // Accept: text/markdown / text/plain には Markdown の表を、ブラウザには
-  // JS なしの素の HTML を返す。どちらにも当てはまらない Accept（*/* 等）も
-  // AI 用途を優先して Markdown に倒す。
   .get(
     "/watch-history/:token",
     zValidator("param", shareTokenParamSchema, shareValidationHook),
@@ -244,10 +219,7 @@ const share = new Hono<ShareBindings>()
         );
       }
 
-      // 共有解除で無効化されるコンテンツなのでキャッシュさせない
-      // （/share/tier-lists と同じ方針）。
       const headers = { "Cache-Control": "no-store" };
-      // 並び替え・絞り込み（issue #518）。canonical は条件を外した URL にする。
       const view = parseWatchHistoryView({
         sort: c.req.query("sort"),
         state: c.req.query("state"),

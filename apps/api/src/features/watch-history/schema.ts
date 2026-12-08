@@ -17,22 +17,6 @@ export const watchHistoryUpsertSchema = z.object({
   }),
 });
 
-// 一括登録の 1 件。作品メタや nodeId は受け付けず、サーバー側で
-// キャッシュ → Annict searchWorks の順に解決する。
-// クライアントが食い違う nodeId/メタを送ると共有作品キャッシュ（annict_works）
-// が汚染され updateStatus が別作品に向くため、ここでは信頼しない。
-// 1 リクエストで処理できる登録件数の上限。これを超える分は
-// クライアント側でチャンク分割して逐次送信する（進捗表示にも使う）。
-//
-// Workers のサブリクエスト上限（Free プラン 50/req、D1・KV・fetch・リトライ
-// を全て数える。issue #219 の照合と同じ考え方）に、最悪ケースでも収める値:
-// - 上限のうち ~10 は認証 D1・Clerk・障害通知（KV+Discord）・Sentry に確保し、
-//   bulk 処理が使えるのは 40 まで
-// - 現在ステータス一括取得: 1 クエリ × リトライ込み最大 3 試行 = 3
-// - 作品 1 件あたり最大 11（D1 キャッシュ読み 1 + nodeId 解決の Annict
-//   検索 3 試行 + updateStatus 3 試行 + 作品 upsert 1 + 履歴 upsert
-//   UPDATE/INSERT/SELECT 3）
-// → 3 + 11 × N ≤ 40 を満たす最大の N が 3。
 const WATCH_HISTORY_BULK_MAX_ENTRIES = 3;
 
 const watchHistoryBulkSchema = z.object({
@@ -57,7 +41,6 @@ const jsonError = (description: string) => ({
   description,
 });
 
-// 不正値の 400 を {error:"Invalid annictWorkId"} で返すため、検証はハンドラ側で行う。
 const annictWorkIdPathSchema = z.object({
   annictWorkId: z.string().openapi({ example: "12345" }),
 });

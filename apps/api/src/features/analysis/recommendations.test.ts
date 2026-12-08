@@ -46,7 +46,6 @@ type TestEnv = {
   };
 };
 
-// Workers AI バインディングのモック。実モデルは呼ばない。
 const aiRun = vi.fn();
 
 const TEST_BINDINGS = {
@@ -56,7 +55,6 @@ const TEST_BINDINGS = {
   AI: { run: aiRun } as unknown as Ai,
 };
 
-// AI が返すおすすめ候補（chat completion 形で包む）。
 const AI_PAYLOAD = {
   recommendations: [
     { title: "おすすめ作品9001", reason: "SF 好きに合いそう" },
@@ -82,8 +80,6 @@ function aiChatCompletion(payload: unknown) {
   };
 }
 
-// Annict searchWorks の応答を組み立てる。searchAnnictWorksByTitle(s) は
-// グローバル fetch を呼ぶため、vi.stubGlobal で差し替える。
 function searchWorksResponse(nodes: unknown[]): Response {
   return new Response(
     JSON.stringify({
@@ -113,8 +109,6 @@ function workNode(annictId: number, overrides: Record<string, unknown> = {}) {
   };
 }
 
-// union 検索（titles 複数）でも単発検索でも同じノード集合を返す既定モック。
-// Response の body は 1 回しか読めないため、呼び出しごとに新しく作る。
 function stubAnnictFetch(nodes: unknown[]) {
   const fetchMock = vi
     .fn()
@@ -252,7 +246,6 @@ describe("AI おすすめ生成 API", () => {
     });
 
     it("POST: AI の候補を Annict に照合して履歴外の作品だけ返し保存する", async () => {
-      // 履歴に 9002 を持たせ、AI がそれも候補に出す状況を作る。
       await seedHistory([101, 9002]);
       stubAnnictFetch([workNode(9001), workNode(9002)]);
       aiRun.mockResolvedValue(aiChatCompletion(AI_PAYLOAD));
@@ -301,7 +294,6 @@ describe("AI おすすめ生成 API", () => {
         cached: boolean;
       }>();
       expect(body.cached).toBe(false);
-      // 履歴にある 9002 は除外され、理由は対応する候補のものが残る。
       expect(body.recommendations.works.map((w) => w.annictWorkId)).toEqual([
         9001,
       ]);
@@ -310,7 +302,6 @@ describe("AI おすすめ生成 API", () => {
         "/images/works/9001",
       );
 
-      // 生成結果が保存される。
       const row = await db.query.recommendations.findFirst({
         where: eq(recommendations.userId, USER_ID),
       });
@@ -320,16 +311,12 @@ describe("AI おすすめ生成 API", () => {
       }[];
       expect(savedWorks.map((w) => w.annictWorkId)).toEqual([9001]);
 
-      // 照合した作品は annict_works にキャッシュされる（WANNA_WATCH の
-      // nodeId 解決に使う）。
       const cachedWork = await db.query.annictWorks.findFirst({
         where: eq(annictWorks.annictWorkId, 9001),
       });
       expect(cachedWork?.nodeId).toBe("node-9001");
     });
 
-    // ハンドラが計算する入力ハッシュと同じものをテスト側で再現する
-    // （分析が現在の履歴から生成されたかの判定に使う）。
     async function currentInputHash() {
       const history = await watchHistoryRepository(
         db,
@@ -397,7 +384,6 @@ describe("AI おすすめ生成 API", () => {
       await seedHistory([101]);
       stubAnnictFetch([]);
       aiRun.mockResolvedValue(aiChatCompletion(AI_PAYLOAD));
-      // 現在の履歴とは違う入力で生成された分析（input_hash 不一致）。
       await insertAnalysis("stale-input-hash");
 
       const res = await postRecommendations();
@@ -411,14 +397,12 @@ describe("AI おすすめ生成 API", () => {
       aiRun.mockResolvedValue(aiChatCompletion(AI_PAYLOAD));
 
       await postRecommendations();
-      // おすすめ生成の後に、同じ履歴から分析が作られた状況。
       await insertAnalysis(await currentInputHash());
 
       const res = await postRecommendations();
       const body = await res.json<{ cached: boolean }>();
       expect(body.cached).toBe(false);
       expect(aiRun).toHaveBeenCalledTimes(2);
-      // 再生成は新しい分析文をプロンプトに含める。
       expect(lastUserPrompt()).toContain("SF 中心の視聴傾向");
     });
 
@@ -429,12 +413,11 @@ describe("AI おすすめ生成 API", () => {
 
       await postRecommendations();
       const callsAfterFirst = fetchMock.mock.calls.length;
-      const second = await postRecommendations(null); // トークン無しでもキャッシュは返る
+      const second = await postRecommendations(null);
       expect(second.status).toBe(200);
       const body = await second.json<{ cached: boolean }>();
       expect(body.cached).toBe(true);
       expect(aiRun).toHaveBeenCalledTimes(1);
-      // キャッシュ応答では Annict を呼ばない。
       expect(fetchMock.mock.calls.length).toBe(callsAfterFirst);
     });
 
@@ -500,7 +483,6 @@ describe("AI おすすめ生成 API", () => {
       const getRes = await getRecommendations();
       const body = await getRes.json<{ recommendations: unknown }>();
       expect(body.recommendations).toBeNull();
-      // 失敗した生成は枠を消費しない（issue #463）。
       const row = await db.query.recommendations.findFirst({
         where: eq(recommendations.userId, USER_ID),
       });
@@ -534,7 +516,6 @@ describe("AI おすすめ生成 API", () => {
           }),
       );
 
-      // 先行リクエストが claim したあと AI 応答待ちで止まる。
       const pending = postRecommendations();
       const findRow = () =>
         db.query.recommendations.findFirst({
@@ -547,8 +528,6 @@ describe("AI おすすめ生成 API", () => {
       }
       expect(claimedRow?.inputHash).not.toBeNull();
 
-      // 生成中に窓切れのリセットが先行し、別リクエストが新しい窓で
-      // 生成回数を消費した状態を作る（issue #463 レビュー指摘の再現）。
       const claimedWindowMs = claimedRow!.windowStartedAt.getTime();
       await db
         .update(recommendations)
@@ -562,7 +541,6 @@ describe("AI おすすめ生成 API", () => {
       rejectAi(new Error("workers ai is down"));
       expect((await pending).status).toBe(502);
 
-      // 先行リクエストの枠返却は古い窓に紐づくため、新しい窓の消費は減らない。
       const row = await findRow();
       expect(row?.generationCount).toBe(2);
     });
@@ -667,21 +645,19 @@ describe("matchCandidateWorks", () => {
       [
         { title: "進撃の巨人", reason: "A" },
         { title: "呪術廻戦", reason: "B" },
-        { title: "無関係な作品", reason: "C" }, // 履歴に入っている想定
+        { title: "無関係な作品", reason: "C" },
       ],
       new Set([3]),
     );
 
     expect(matched.map((m) => m.work.annictWorkId)).toEqual([1, 2]);
     expect(matched.map((m) => m.reason)).toEqual(["A", "B"]);
-    // union 検索 1 回だけ（全候補が union 結果で解決できた）。
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("union で拾えなかった候補は単発検索で救い、別作品への誤照合はしない", async () => {
     const { matchCandidateWorks } =
       await import("@/features/analysis/recommendationService");
-    // union は空、単発検索（2 回目以降）はタイトルに応じた結果を返す。
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
@@ -731,18 +707,13 @@ describe("matchCandidateWorks", () => {
       new Set(),
     );
 
-    // 1 件目は単発検索で解決。2 件目は「全然違う作品」への誤照合はせず落とす。
     expect(matched.map((m) => m.work.annictWorkId)).toEqual([7]);
-    // union 1 回 + 単発検索 2 件（unmatched 分）。
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 
   it("union で部分一致しか取れなかった候補は単発検索で正式タイトルを照合し直す", async () => {
     const { matchCandidateWorks } =
       await import("@/features/analysis/recommendationService");
-    // union 検索は先頭 50 件打ち切りのため、正式作品が圏外にあると
-    // 同シリーズの別作品へ包含スコアで確定し得る。単発検索の結果に
-    // 正式タイトルがあればそちらへ差し替える。
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
@@ -784,7 +755,6 @@ describe("matchCandidateWorks", () => {
     );
 
     expect(matched.map((m) => m.work.annictWorkId)).toEqual([2]);
-    // union 1 回 + 部分一致の再照合 1 回。
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -793,8 +763,6 @@ describe("matchCandidateWorks", () => {
       await import("@/features/analysis/recommendationService");
     vi.stubGlobal(
       "fetch",
-      // 「鬼滅の刃 無限列車編」は union では包含一致止まりのため単発検索も
-      // 走る。Response の body は 1 回しか読めないので毎回生成する。
       vi.fn().mockImplementation(() =>
         Promise.resolve(
           new Response(

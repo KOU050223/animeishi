@@ -14,10 +14,6 @@ export const socialLinkVisibilities = ["public", "friends", "private"] as const;
 
 type SocialLinkKind = (typeof socialLinkKinds)[number];
 
-// 種別ごとの ID 形式。既知のサービスは ID（ユーザー名等）を受け取り
-// URL をサーバー側で組み立てるため、ホスト部に使える文字だけを許す。
-// YouTube のハンドルはピリオド・ハイフン・アンダースコアを含みうる
-// （例: @anime.channel）ため、種別ごとに分けている。
 const ID_PATTERNS: Record<Exclude<SocialLinkKind, "other">, RegExp> = {
   x: /^[A-Za-z0-9_]+$/,
   pixiv: /^[0-9]+$/,
@@ -44,9 +40,7 @@ const socialLinkInputSchema = z
           !url.password
         )
           return;
-      } catch {
-        /* invalid URL */
-      }
+      } catch {}
     } else if (ID_PATTERNS[link.kind].test(link.value)) {
       return;
     }
@@ -59,7 +53,6 @@ const updateSocialLinksSchema = z.object({
 
 export type SocialLinkInput = z.infer<typeof socialLinkInputSchema>;
 
-// 応答の 1 件。url は種別と ID からサーバー側で組み立てた遷移先。
 const socialLinkSchema = z.object({
   kind: z.enum(socialLinkKinds),
   value: z.string(),
