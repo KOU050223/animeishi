@@ -8,7 +8,6 @@ import {
 
 type SentRequest = { authorization: string | null; query: string };
 
-// Annict GraphQL への送信内容を記録し、どのクエリにも通る空の応答を返す。
 function recordingFetch(status = 200): {
   fetchImpl: typeof fetch;
   sent: SentRequest[];
@@ -36,8 +35,6 @@ function recordingFetch(status = 200): {
   return { fetchImpl, sent };
 }
 
-// AnnictWorkCatalog の全メソッドを 1 回ずつ呼ぶ。メソッドを足したらここにも足す
-// （satisfies で呼び忘れを型エラーにする）。
 async function callEveryMethod(catalog: AnnictWorkCatalog): Promise<void> {
   const calls = {
     searchByTitle: () => catalog.searchByTitle("進撃", null),

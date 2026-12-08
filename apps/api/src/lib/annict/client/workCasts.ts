@@ -8,13 +8,6 @@ import {
 } from "./workNodes";
 import type { AnnictLibraryEntry } from "./workNodes";
 
-// --- work.casts（作品に紐づくキャラクター一覧） ---
-//
-// Annict GraphQL の Character 型は画像フィールドを持たない（issue #169 調査）。
-// キャラクター画像はここでは取らず、呼び出し側で Kitsu 等の別ソースから
-// 名寄せして補完する。
-
-// image の選択は workNodes.ts の WORK_IMAGE_FRAGMENT と同一に保つ。
 const WORK_CASTS_QUERY = `
 query WorkCasts($annictIds: [Int!]) {
   searchWorks(annictIds: $annictIds, first: 1) {
@@ -53,11 +46,9 @@ twitterMiniAvatarUrl
 
 type WorkCastsResponse = AnnictResult<typeof WORK_CASTS_QUERY>;
 
-/** 作品に紐づくキャラクター 1 件。sortNumber は Annict のキャスト並び順。 */
 export type AnnictCharacterSummary = {
   annictCharacterId: number;
   name: string;
-  // Annict の Character 型では nameKana/nameEn は null を返しうる
   nameKana: string | null;
   nameEn: string | null;
   sortNumber: number;
@@ -68,11 +59,6 @@ export type AnnictWorkCasts = {
   characters: AnnictCharacterSummary[];
 };
 
-/**
- * 作品のキャスト経由でキャラクター一覧を取得する（Annict Work.casts）。
- * 作品が存在しなければ null。同一キャラクターが複数キャスト行で
- * 現れた場合は sortNumber の小さい方を残して重複を除く。
- */
 export async function fetchAnnictWorkCasts(
   accessToken: string,
   annictWorkId: number,

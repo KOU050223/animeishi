@@ -8,13 +8,8 @@ import { applyApiErrorHandling } from "../test-utils/apiApp";
 import { requireAuth, optionalAuth } from "@/middleware/auth";
 import { deletedUsers, users } from "@/db/schema";
 
-// clerkMiddleware に渡した options を捕捉するため、呼び出し引数を記録する。
 const clerkMiddlewareArgs = vi.hoisted(() => ({
   calls: [] as Record<string, unknown>[],
-  // 本番 @clerk/hono の挙動を再現するためのモード。
-  // "next"    : clerk をセットして next を呼ぶ（通常経路）
-  // "handshake": next を呼ばず Response を返す（clerkAuth 未設定になる）
-  // "throw"   : authenticateRequest 相当の例外を投げる
   behavior: "next" as "next" | "handshake" | "throw",
 }));
 const clerkUsers = vi.hoisted(() => ({
@@ -29,7 +24,6 @@ vi.mock("@clerk/hono", () => ({
       next: () => Promise<void>,
     ) => {
       if (clerkMiddlewareArgs.behavior === "handshake") {
-        // 本番同様、next を呼ばず handshake のリダイレクト応答を返す。
         return new Response(null, { status: 307 });
       }
       if (clerkMiddlewareArgs.behavior === "throw") {
@@ -125,8 +119,6 @@ describe("認証ミドルウェア", () => {
         "/public/ping",
         {
           method: "GET",
-          // optionalAuth は Bearer トークンが無いと Clerk を呼ばないため
-          // このテストでは認証ヘッダを付けて middleware まで到達させる。
           headers: { Authorization: "Bearer test-token" },
         },
         testBindings({
@@ -310,9 +302,6 @@ describe("認証ミドルウェア", () => {
     });
 
     it("clerkMiddleware が handshake 応答を返したら 401 を返す", async () => {
-      // Accept: text/html のドキュメント取得などで Clerk が handshake を
-      // 返すと auth が未設定のままになる。以前は getAuth が throw して
-      // 500 になっていた（issue #154）。
       clerkMiddlewareArgs.behavior = "handshake";
       const app = buildApp();
       const res = await app.request(
@@ -366,7 +355,6 @@ describe("認証ミドルウェア", () => {
     it("削除前に発行された JWT（iat <= deleted_at）は 401 で users 行が再作成されない", async () => {
       const deletedAt = new Date();
       await db.insert(deletedUsers).values({ userId: USER_ID, deletedAt });
-      // 削除前に発行された短命 JWT がまだ有効な状態を再現する。
       signInAs(USER_ID, { iat: Math.floor(deletedAt.getTime() / 1000) - 60 });
 
       const app = buildApp();
@@ -377,7 +365,6 @@ describe("認証ミドルウェア", () => {
       );
 
       expect(res.status).toBe(401);
-      // users 行は再作成されず、tombstone も残ったままであること。
       expect(
         await db.select().from(users).where(eq(users.id, USER_ID)),
       ).toHaveLength(0);
@@ -393,7 +380,7 @@ describe("認証ミドルウェア", () => {
       await db
         .insert(deletedUsers)
         .values({ userId: USER_ID, deletedAt: new Date() });
-      signInAs(USER_ID); // sessionClaims なし = iat 不明
+      signInAs(USER_ID);
 
       const app = buildApp();
       const res = await app.request(
@@ -409,12 +396,8 @@ describe("認証ミドルウェア", () => {
     });
 
     it("削除後に発行された JWT（iat > deleted_at）は tombstone を解除して通す", async () => {
-      // Clerk deleteUser が失敗したケース: D1 側は削除済みだが Clerk 側では
-      // ユーザーが生存しており、削除時刻より新しいトークンを持っている。
       const deletedAt = new Date(Date.now() - 60_000);
       await db.insert(deletedUsers).values({ userId: USER_ID, deletedAt });
-      // iat は秒・deleted_at はミリ秒。切り捨て誤差を避けるため明示的に
-      // 削除時刻より後の値にする。
       signInAs(USER_ID, {
         iat: Math.floor(deletedAt.getTime() / 1000) + 60,
       });
@@ -427,7 +410,6 @@ describe("認証ミドルウェア", () => {
       );
 
       expect(res.status).toBe(200);
-      // tombstone が解除され、通常どおり users 行が再プロビジョニングされる。
       expect(
         await db
           .select()
@@ -440,9 +422,6 @@ describe("認証ミドルウェア", () => {
     });
 
     it("deleted_at 直後に発行されたトークンは自己修復せず 401（削除中トークン対策）", async () => {
-      // tombstone 書込〜Clerk 削除完了の間に発行されたトークンを再現。
-      // iat は削除時刻より新しいが猶予内なので、getUser の結果に関わらず
-      // tombstone は解除しない。
       const deletedAt = new Date();
       await db.insert(deletedUsers).values({ userId: USER_ID, deletedAt });
       signInAs(USER_ID, {
@@ -457,7 +436,6 @@ describe("認証ミドルウェア", () => {
       );
 
       expect(res.status).toBe(401);
-      // 生存確認（getUser）自体が呼ばれない = iat だけでは修復しない
       expect(clerkUsers.getUser).not.toHaveBeenCalled();
       expect(
         await db
@@ -471,8 +449,6 @@ describe("認証ミドルウェア", () => {
     });
 
     it("iat > deleted_at でも Clerk getUser が 404 なら tombstone を残して 401", async () => {
-      // tombstone 書込〜Clerk 削除完了の間に発行されたトークンを再現。
-      // iat は新しいが Clerk 側では既に削除済み → 自己修復しない。
       const deletedAt = new Date(Date.now() - 60_000);
       await db.insert(deletedUsers).values({ userId: USER_ID, deletedAt });
       clerkUsers.getUser.mockRejectedValue(
@@ -506,7 +482,6 @@ describe("認証ミドルウェア", () => {
     });
 
     it("iat > deleted_at で Clerk getUser が一時障害でも tombstone を残して 401", async () => {
-      // 生存確認が取れない限り tombstone は消さない（fail closed）。
       const deletedAt = new Date(Date.now() - 60_000);
       await db.insert(deletedUsers).values({ userId: USER_ID, deletedAt });
       clerkUsers.getUser.mockRejectedValue(
@@ -537,8 +512,6 @@ describe("認証ミドルウェア", () => {
     });
 
     it("users 行が無く Clerk getUser が 404 を返す場合も 401 で再作成しない", async () => {
-      // tombstone を伴わない削除（運用での手動削除など）でも、Clerk 側の
-      // 404 を根拠にプロビジョニングを中止する。
       clerkUsers.getUser.mockRejectedValue(
         new ClerkAPIResponseError("not found", {
           data: [],
@@ -562,8 +535,6 @@ describe("認証ミドルウェア", () => {
     });
 
     it("Clerk getUser が 404 以外で失敗しても従来どおりプロビジョニングする", async () => {
-      // 一時的な障害（ネットワーク・5xx）はプロビジョニングを止めず、
-      // userId を表示名にフォールバックして作成する。
       clerkUsers.getUser.mockRejectedValue(
         new ClerkAPIResponseError("unavailable", {
           data: [],
@@ -628,9 +599,6 @@ describe("認証ミドルウェア", () => {
     });
 
     it("Authorization ヘッダが無ければ Clerk を呼ばず匿名として通過する", async () => {
-      // クローラーやブラウザのドキュメント取得は Bearer を持たない。
-      // Clerk を呼ぶと handshake で getAuth が throw するため、
-      // そもそも呼ばないことで防ぐ（issue #154）。
       const app = buildApp();
       const res = await app.request(
         "/public/ping",

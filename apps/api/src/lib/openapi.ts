@@ -4,10 +4,6 @@ import { HTTPException } from "hono/http-exception";
 import type { Context, Env } from "hono";
 import { handleError, reportApiFailure } from "@/observability";
 
-// OpenAPI ドキュメント生成の基盤（issue #14）。
-// 各 feature の schema.ts で使う共通スキーマ・security 要件と、
-// index.ts から呼ぶ /doc・/ui の登録関数をここに置く。
-
 /**
  * API エラー応答の共通形。ルート・ミドルウェアとも `{error, code}` を返す。
  * `code` はクライアントが表示文言を引くための機械可読な識別子（snake_case）、
@@ -47,10 +43,8 @@ export const annictSharedTokenUnavailableResponse = {
   description: "Annict の共用トークンが使えない（本人の Annict 連携が必要）",
 };
 
-/** 成功のみを返す応答。 */
 export const successResponseSchema = z.object({ success: z.boolean() });
 
-/** Bearer 認証（Clerk JWT）が必要なルートに付ける security 要件。 */
 export const bearerAuth = [{ bearerAuth: [] }];
 
 /**
@@ -63,11 +57,6 @@ export const bearerAuthWithAnnict: Record<string, string[]>[] = [
   { bearerAuth: [] },
 ];
 
-/**
- * HTTPException 由来のエラー応答に付ける code。mediaTypeGate の 415 や
- * 不正 JSON の 400 など、ルート固有でないものはステータスの標準名を
- * snake_case にしたものを使う。
- */
 const HTTP_EXCEPTION_CODES: Record<number, string> = {
   400: "bad_request",
   401: "unauthorized",
@@ -142,21 +131,12 @@ function addOpenApi30BinarySchemas(document: unknown): void {
   }
 }
 
-/**
- * 入力バリデーション失敗時の応答を API 共通の `{error}` 形に揃えるフック。
- * @hono/zod-openapi 既定の `{success: false, error: ZodError}` ではなく、
- * スキーマに書かれたエラーメッセージの先頭 1 件を返す。
- * OpenAPIHono サブアプリの `defaultHook` に指定して使う。
- */
 function openapiValidationHook(
   result: { success: boolean; error?: { issues: { message: string }[] } },
   c: Context,
 ) {
   if (!result.success) {
     const issue = result.error?.issues[0];
-    // zod v4 の refine は params を issue に残せる。利用者向けの理由を
-    // 区別するバリデーション（プロフィール更新など）は params.code を
-    // 付け、クライアントが code から表示文言を引けるようにする（issue #838）。
     const paramsCode = (issue as { params?: { code?: unknown } } | undefined)
       ?.params?.code;
     return c.json(
@@ -169,22 +149,10 @@ function openapiValidationHook(
   }
 }
 
-/**
- * OpenAPI 対応のサブアプリを組み立てる。
- * - `defaultHook` で zod バリデーション失敗を `{error}` の 400 に揃える
- * - hook を経由しない HTTPException（mediaTypeGate の 415・不正 JSON の
- *   400 など）も `onError` で `{error}` JSON に揃える。スローをそのまま
- *   親の `handleError` に渡すと text/plain になるため、エラー応答の形は
- *   常に `{error: message}` で統一する。5xx は reportApiFailure で
- *   Sentry・Discord に送る
- * - それ以外のエラーは親アプリと同じ `handleError` に委譲する
- *   （route() マウント時もサブアプリの errorHandler が優先される）
- */
 export function createOpenApiApp<E extends Env>() {
   const app = new OpenAPIHono<E>({ defaultHook: openapiValidationHook });
   app.onError((e, c) => {
     if (e instanceof HTTPException) {
-      // 5xx はサーバー側の障害なので、親の handleError と同じく記録・通知する。
       if (e.status >= 500) reportApiFailure(e, c, e.status);
       return c.json(
         { error: e.message, code: httpExceptionCode(e.status) },
@@ -196,8 +164,6 @@ export function createOpenApiApp<E extends Env>() {
   return app;
 }
 
-// /doc が返す OpenAPI 3.0 ドキュメントの設定。info は packages/api-contract の
-// 書き出しスクリプト（OpenAPI 3.1 ドキュメント）でも共用する。
 export const openApiDocumentConfig = {
   openapi: "3.0.0",
   info: {
@@ -209,14 +175,6 @@ export const openApiDocumentConfig = {
   },
 };
 
-/**
- * GET /doc（OpenAPI JSON）と GET /ui（Swagger UI）を登録する。
- * 本番を含む全環境で公開する。ドキュメントの閲覧自体に認証は不要だが、
- * bearerAuth を要求する各 API の実行には従来どおり Clerk JWT が必要。
- *
- * AppType（Hono RPC の型）には含めたくないため createRoute ではなく
- * 素の app.get で登録する。
- */
 export function registerOpenApiDocs<E extends Env>(app: OpenAPIHono<E>): void {
   app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
     type: "http",

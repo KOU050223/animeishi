@@ -20,7 +20,6 @@ function sentBody(fetchMock: ReturnType<typeof okFetch>) {
 
 describe("hashedUserKey", () => {
   it("mobile と同じソルト付き SHA-256 の先頭 16 文字になる", async () => {
-    // sha256("animeishi-annict-funnel-v1:user_abc") の先頭 16 文字
     const expected = await crypto.subtle
       .digest(
         "SHA-256",

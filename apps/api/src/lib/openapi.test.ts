@@ -12,8 +12,6 @@ import { routes } from "@/app";
 
 type TestBindings = { Bindings: { ENVIRONMENT?: string } };
 
-// registerOpenApiDocs の検証用に、OpenAPI 対応ルートを持つ
-// 最小のアプリを組み立てる（index.ts の app と同じ登録経路）。
 const pingRoute = createRoute({
   method: "get",
   path: "/ping",
@@ -82,15 +80,11 @@ describe("OpenAPI ドキュメント", () => {
     const doc = await res.json<DocBody>();
     expect(doc.openapi).toBe("3.0.0");
     expect(doc.paths["/ping"]?.get).toBeDefined();
-    // ドキュメントの公開に認証は要らないが、認証必須ルートの
-    // security 要件（bearerAuth）は掲載内容に残る
     expect(doc.paths["/ping"]?.get?.security).toEqual(bearerAuth);
     expect(doc.components.securitySchemes.bearerAuth?.type).toBe("http");
   });
 
   it("route() でマウントしたサブアプリのルートも /doc に掲載される", async () => {
-    // 本番コードは全て .route() によるサブアプリマウント経由なので、
-    // index.ts と同じ構成で registry のマージを検証する
     const sub = createOpenApiApp<TestBindings>();
     sub.openapi(pingRoute, (c) => c.json({ pong: true }, 200));
     const app = new OpenAPIHono<TestBindings>();

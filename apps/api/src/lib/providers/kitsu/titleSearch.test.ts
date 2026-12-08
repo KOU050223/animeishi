@@ -40,7 +40,6 @@ type KitsuAnimeNodeSpec = {
   canonicalTitle?: string;
   abbreviatedTitles?: string[];
   startDate?: string;
-  // この作品が参照する mapping の ID 一覧（included に対応行が要る）
   mappingIds?: string[];
 };
 
@@ -50,7 +49,6 @@ type KitsuMappingSpec = {
   externalId: string;
 };
 
-// Kitsu の JSON:API 検索応答を組み立てる。
 function kitsuResponse(
   data: KitsuAnimeNodeSpec[],
   included: KitsuMappingSpec[] = [],
@@ -91,7 +89,6 @@ function kitsuResponse(
 
 describe("normalizeTitle", () => {
   it("全角半角・記号・空白・ひらがなカタカナの揺れを吸収する", () => {
-    // Annict と Kitsu で実際にあった表記揺れ
     expect(
       normalizeTitle(
         "わたしが恋人になれるわけないじゃん、ムリムリ!（※ムリじゃなかった!?） ～ネクストシャイン！～",
@@ -240,7 +237,6 @@ describe("searchKitsuAnimeByTitle", () => {
       fetchImpl as unknown as typeof fetch,
     );
 
-    // 1 作品あたり検索語ごとに 1 リクエスト（1 + 2 = 3 本）
     expect(fetchImpl).toHaveBeenCalledTimes(3);
     expect(found).toEqual(
       new Map([
@@ -319,9 +315,7 @@ describe("searchKitsuAnimeByTitle", () => {
       "[]",
       '"oops"',
       "{}",
-      // HTTP 200 のまま JSON:API のエラー応答を返す形も失敗扱い
       '{"errors":[{"title":"upstream failure"}]}',
-      // data が配列でない形も同様（"0 件ヒット" と区別できない）
       '{"data":null}',
       '{"data":{"id":"1"}}',
     ]) {
@@ -443,7 +437,6 @@ describe("resolveMissingMalIds", () => {
     expect(hit.imageR2AttemptedAt).toBeNull();
     expect(hit.imageSource).toBeNull();
     expect(hit.resolvedAt).toBeNull();
-    // 見つからなかった作品は試行時刻だけ立つ
     const miss = await row(2);
     expect(miss.malAnimeId).toBeNull();
     expect(miss.kitsuAnimeId).toBeNull();
@@ -471,7 +464,6 @@ describe("resolveMissingMalIds", () => {
             mappingIds: ["m1"],
           },
         ],
-        // myanimelist 以外の mapping（anilist 等）は mal_anime_id にしない
         [{ id: "m1", externalSite: "anilist/anime", externalId: "186621" }],
       ),
     );
@@ -512,7 +504,6 @@ describe("resolveMissingMalIds", () => {
     ).toBe(0);
     expect(fetchImpl).not.toHaveBeenCalled();
 
-    // クールダウン明けは再び対象になる
     fetchImpl.mockResolvedValue(kitsuResponse([]));
     await resolveMissingMalIds(db, {
       now: new Date(now.getTime() + MAL_SEARCH_ATTEMPT_COOLDOWN_MS),
@@ -549,15 +540,12 @@ describe("resolveMissingMalIds", () => {
     };
     await db.insert(annictWorks).values({ ...base, malSearchAttemptedAt: now });
 
-    // 内容が同じ upsert では試行時刻を保つ
     await repo.upsertAnnictWork(base);
     expect((await row(1)).malSearchAttemptedAt?.getTime()).toBe(now.getTime());
 
-    // 改題されたら破棄する
     await repo.upsertAnnictWork({ ...base, title: "正式タイトル" });
     expect((await row(1)).malSearchAttemptedAt).toBeNull();
 
-    // 英題・放送年の変更も同様
     await db
       .update(annictWorks)
       .set({ malSearchAttemptedAt: now })
@@ -592,7 +580,6 @@ describe("resolveMissingMalIds", () => {
     };
     await db.insert(annictWorks).values(base);
 
-    // Annict は kitsu_anime_id を返さない（undefined）ので既存値を保つ
     const { kitsuAnimeId: _omit, ...withoutKitsu } = base;
     await repo.upsertAnnictWork(withoutKitsu);
     expect((await row(1)).kitsuAnimeId).toBe(999);

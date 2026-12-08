@@ -15,7 +15,6 @@ import {
   searchAnnictWorksByTitle,
 } from "./client";
 
-/** user = 本人の Annict トークン、shared = 運営者の共用トークン。 */
 export type AnnictWorkCatalogSource = "user" | "shared";
 
 export type AnnictWorkCatalog = {
@@ -31,18 +30,12 @@ export type AnnictWorkCatalog = {
   ): ReturnType<typeof searchAnnictWorksBySeason>;
   searchByIds(ids: number[]): ReturnType<typeof searchAnnictWorksByIds>;
   fetchWork(annictWorkId: number): ReturnType<typeof fetchAnnictWorkByAnnictId>;
-  /** shared では利用者情報を取らないため、state（視聴ステータス）は常に null。 */
   fetchWorkDetail(
     annictWorkId: number,
   ): ReturnType<typeof fetchAnnictWorkDetail>;
   fetchWorkCasts(annictWorkId: number): ReturnType<typeof fetchAnnictWorkCasts>;
 };
 
-/**
- * 共用トークンが Annict に拒否された（401: 失効・取り消し）ことを表すエラー。
- * 本人のトークン失効（再連携で直る）と違い、利用者側では直せない運営側の障害なので
- * 別の型にして、応答コードと通知の扱いを分ける（lib/annict/errors.ts・observability.ts）。
- */
 export class AnnictSharedTokenRejectedError extends AnnictApiError {
   constructor(cause: AnnictApiError) {
     super("Annict shared read token was rejected", cause.status, cause.detail);
