@@ -1,16 +1,5 @@
-// dアニメの話と Annict の話の対応付け（issue #477 第 2 段階）。
-//
-// 第 1 段階の計測（Issue コメント 2026-11-20）で一致率を確認済みの 3 方式を使う:
-//   A: partId 末尾の連番 → Annict 話一覧の sortNumber 順の位置
-//   B: 話数表記の数字 → Annict の number / numberText の数字
-//   C: サブタイトルの正規化一致（dアニメ側は長いタイトルを先頭で切るため
-//      一定長以上の前方一致も認める）
-// 誤記録を避けるため、2 方式以上が同じ Annict 話を指したものだけを確定する。
-// 合併話（「第1話～第4話」等）は B の候補にしない（単一話に寄せられない）。
-
 /** 対応付けの入力となる dアニメ側の 1 話。視聴済みの話だけを渡す。 */
 export type DanimeEpisodeInput = {
-  /** partId= クエリの値（末尾の連番が A 方式の根拠）。 */
   partId: string;
   /** 話数表記（「第1話」「#1」等）。 */
   label: string;
@@ -18,7 +7,6 @@ export type DanimeEpisodeInput = {
   subtitle: string;
 };
 
-/** 対応付けに必要な Annict 側の話メタ。 */
 export type DanimeAnnictEpisode = {
   annictEpisodeId: number;
   nodeId: string;
@@ -74,8 +62,6 @@ const KANJI_DIGIT: Record<string, number> = {
   九: 9,
 };
 
-// 「三」「十二」「二十五」「百五」程度までの漢数字を数値化する。
-// 表記ゆれ（「壱」「弐」等）は対象外。数値化できなければ null。
 function kanjiToNumber(s: string): number | null {
   if (!/^[零一二三四五六七八九十百]+$/.test(s)) return null;
   let total = 0;
@@ -104,11 +90,9 @@ function toNumber(token: string): number | null {
   return kanjiToNumber(token);
 }
 
-// 話数表記から数字群を抜く（全角数字・漢数字を半角扱いで抽出する）。
 const NUMBER_TOKEN_RE = /\d+(?:\.\d+)?|[一二三四五六七八九十百]+/g;
 
 /**
- * 話数表記を B 方式の照合キーに変換する。
  * 数字を複数含む表記（合併話「第1話～第4話」、話数跨ぎ等）は単一話に
  * 確定できないため null（merged=true）。数字の無い表記（「本編」「OVA」等）は
  * merged=false の null として、他方式の根拠だけで確定可否を判断する。
@@ -123,8 +107,6 @@ export function parseDanimeEpisodeNumber(label: string): {
   return { number: toNumber(tokens[0]!), merged: false };
 }
 
-// Annict 側の話数キー。number があればそれを優先し、無ければ numberText の
-// 数字（「#1」「第1話」等）を使う。複数の数字を含む numberText は候補にしない。
 function annictEpisodeNumber(ep: DanimeAnnictEpisode): number | null {
   if (ep.number != null) return ep.number;
   if (!ep.numberText) return null;
@@ -132,7 +114,6 @@ function annictEpisodeNumber(ep: DanimeAnnictEpisode): number | null {
   return tokens.length === 1 ? Number(tokens[0]) : null;
 }
 
-/** C 方式用のサブタイトル正規化（NFKC・小文字化・空白/句読点/記号の除去）。 */
 export function normalizeEpisodeTitle(title: string): string {
   return title
     .normalize("NFKC")
@@ -140,7 +121,6 @@ export function normalizeEpisodeTitle(title: string): string {
     .replace(/[\p{P}\p{S}\s]+/gu, "");
 }
 
-// dアニメ側の表示切れを拾うための前方一致の最小長（短すぎる前方一致は誤爆する）。
 const PREFIX_MATCH_MIN_LEN = 20;
 
 function titleMatches(danimeTitle: string, annictTitle: string): boolean {
@@ -148,21 +128,19 @@ function titleMatches(danimeTitle: string, annictTitle: string): boolean {
   const b = normalizeEpisodeTitle(annictTitle);
   if (!a || !b) return false;
   if (a === b) return true;
-  // 短い側が一定長以上あれば前方一致を認める
-  // （dアニメはサブタイトルを先頭 40 字程度で切る）。
   const [short, long] = a.length <= b.length ? [a, b] : [b, a];
   return short.length >= PREFIX_MATCH_MIN_LEN && long.startsWith(short);
 }
 
-// partId 末尾の連番 → A 方式の位置キー（1 始まり）。数字を含まなければ null。
+const PART_ID_EPISODE_DIGITS = 3;
+
 function partIdPosition(partId: string): number | null {
   const digits = partId.replace(/\D/g, "");
   if (!digits) return null;
-  const pos = Number(digits.slice(-3));
+  const pos = Number(digits.slice(-PART_ID_EPISODE_DIGITS));
   return Number.isSafeInteger(pos) && pos > 0 ? pos : null;
 }
 
-// 1 方式が返す「一意候補」。該当なし null、複数候補は確定に使えないため除外。
 type Candidate = { annictEpisodeId: number; ambiguous: boolean } | null;
 
 function uniqueCandidate(ids: number[]): Candidate {
@@ -192,9 +170,8 @@ export function matchDanimeWorkEpisodes(
   for (const ep of danimeEpisodes) {
     const parsed = parseDanimeEpisodeNumber(ep.label);
 
-    // A: partId 末尾連番 → sortNumber 順の位置
     const pos = partIdPosition(ep.partId);
-    const a: Candidate =
+    const byPosition: Candidate =
       pos !== null && pos <= sorted.length
         ? {
             annictEpisodeId: sorted[pos - 1]!.annictEpisodeId,
@@ -202,8 +179,7 @@ export function matchDanimeWorkEpisodes(
           }
         : null;
 
-    // B: 話数表記の数字 → Annict number / numberText（一意の場合のみ）
-    const b: Candidate =
+    const byEpisodeNumber: Candidate =
       parsed.number === null
         ? null
         : uniqueCandidate(
@@ -212,8 +188,7 @@ export function matchDanimeWorkEpisodes(
               .map((e) => e.annictEpisodeId),
           );
 
-    // C: サブタイトル正規化一致（一意の場合のみ）
-    const c: Candidate = ep.subtitle
+    const bySubtitle: Candidate = ep.subtitle
       ? uniqueCandidate(
           sorted
             .filter(
@@ -223,7 +198,7 @@ export function matchDanimeWorkEpisodes(
         )
       : null;
 
-    const votes = [a, b, c]
+    const votes = [byPosition, byEpisodeNumber, bySubtitle]
       .filter((v): v is { annictEpisodeId: number; ambiguous: false } =>
         Boolean(v && !v.ambiguous),
       )
@@ -236,10 +211,6 @@ export function matchDanimeWorkEpisodes(
       unresolved.push({ partId: ep.partId, reason: "no_annict_episodes" });
       continue;
     }
-    // 合併話（「第1話～第4話」等）が通常話へ確定するのを防ぐ。B の数字
-    // 候補は merged で無効化されるが、A（位置）と C（サブタイトル）が
-    // たまたま通常話に一致すると確定してしまう。Annict 側も合併話として
-    // 登録されている場合だけ確定を許す。
     if (parsed.merged) {
       const decidedEp =
         decided === undefined
@@ -254,7 +225,9 @@ export function matchDanimeWorkEpisodes(
       }
     }
     if (decided === undefined) {
-      const ambiguous = [a, b, c].some((v) => v?.ambiguous);
+      const ambiguous = [byPosition, byEpisodeNumber, bySubtitle].some(
+        (v) => v?.ambiguous,
+      );
       const reason: DanimeEpisodeUnresolvedReason =
         votes.length >= 2
           ? "disagreement"

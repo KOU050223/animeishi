@@ -37,7 +37,6 @@ describe("decideDanimeImport", () => {
     expect(decideDanimeImport("WATCHED", "STOP_WATCHING")).toBe(
       "protected_state",
     );
-    // WATCHED → WATCHED は変更が無いので same_state 側に倒れる。
   });
 
   it.each(["WATCHING", "WATCHED", "ON_HOLD", "STOP_WATCHING"] as const)(
@@ -51,7 +50,6 @@ describe("decideDanimeImport", () => {
     expect(decideDanimeImport("WATCHING", undefined)).toBe(
       "current_state_unknown",
     );
-    // WATCHED 登録は既存状態を降格させないので現状不明でも通す。
     expect(decideDanimeImport("WATCHED", undefined)).toBe("apply");
   });
 });

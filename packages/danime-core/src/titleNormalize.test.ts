@@ -38,14 +38,12 @@ describe("simplifyTitle", () => {
     expect(simplifyTitle("鬼滅の刃 刀鍛冶の里編")).toBe(
       "鬼滅の刃 刀鍛冶の里編",
     );
-    // 英語の Nth Season 形式・全角数字も対象
     expect(simplifyTitle("MFゴースト 2nd Season")).toBe("MFゴースト");
     expect(simplifyTitle("作品X 第２期")).toBe("作品X");
   });
 
   it("2 文字目以降の括弧以降を切り落とす", () => {
     expect(simplifyTitle("化物語 (2009)")).toBe("化物語");
-    // 先頭が括弧の場合は本体として残す
     expect(simplifyTitle("「アイドル」新作")).toBe("「アイドル」新作");
   });
 });
@@ -88,8 +86,6 @@ describe("isGenericSearchTitle", () => {
   });
 
   it("空文字は不適格、1 文字の作品名は検索対象とする", () => {
-    // 「K」のような 1 文字作品も実在するため検索は許容する
-    // （部分一致のノイズはスコアリング側で弾く）
     expect(isGenericSearchTitle("K")).toBe(false);
     expect(isGenericSearchTitle("　")).toBe(true);
     expect(isGenericSearchTitle("氷菓")).toBe(false);
@@ -123,7 +119,6 @@ describe("seasonSignature", () => {
     expect(seasonSignature("作品 II")).toBe(2);
     expect(seasonSignature("作品 III")).toBe(3);
     expect(seasonSignature("作品 IV")).toBe(4);
-    // 1 文字や英単語の一部分は期数とみなさない
     expect(seasonSignature("作品 X")).toBeNull();
     expect(seasonSignature("Vivid Strike")).toBeNull();
   });
@@ -131,7 +126,6 @@ describe("seasonSignature", () => {
   it("末尾の 4 桁数字は年号とみなして期数にしない", () => {
     expect(seasonSignature("作品 2024")).toBeNull();
     expect(seasonSignature("作品 2024年")).toBeNull();
-    // 1〜2 桁は期数として推定する
     expect(seasonSignature("作品 12")).toBe(12);
   });
 });
@@ -148,9 +142,7 @@ describe("titleSimilarity", () => {
   });
 
   it("劇場版・番外編などのメタ差分は包含スコアから減点される", () => {
-    // ベースタイトル同一の包含（メタ差分なし）
     const plain = titleSimilarity("SHIROBAKO 2丁目", "SHIROBAKO");
-    // 「劇場版」の有無は別作品の証拠なので同じ包含関係でも減点される
     const withMovie = titleSimilarity("劇場版 SHIROBAKO", "SHIROBAKO");
     expect(withMovie).toBeLessThan(plain);
 
@@ -160,7 +152,6 @@ describe("titleSimilarity", () => {
   });
 
   it("英単語中の ova/oad 部分一致はメタ差分にしない", () => {
-    // "road" 内の "oad" は OVA トークンにならない（減点されない）
     const withOva = titleSimilarity("X OVA", "X");
     const withRoad = titleSimilarity("X road", "X");
     expect(withOva).toBeLessThan(withRoad);

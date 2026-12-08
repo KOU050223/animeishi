@@ -1,6 +1,3 @@
-// 抽出結果 JSON の境界検証。WebView の postMessage / ブックマークレット由来の
-// 貼り付けテキストはどちらも「アプリの外から来た入力」なので、要素の形を
-// ここで検証してから集約・レビュー処理に渡す。
 import {
   DANIME_EXTRACT_SCHEMA_VERSION,
   type DanimeExtractedEpisode,
@@ -8,14 +5,12 @@ import {
   type DanimeExtractedWork,
 } from "./types";
 
-// 話データ 1 件の境界検証。partId が無いものは対応付けに使えないので落とす。
 function isEpisode(value: unknown): value is DanimeExtractedEpisode {
   if (typeof value !== "object" || value === null) return false;
   const e = value as Record<string, unknown>;
   return typeof e.partId === "string" && e.partId.length > 0;
 }
 
-// workId → 話配列のマップを検証する。壊れた要素だけ落とし、残りは救済する。
 function normalizeEpisodes(
   value: unknown,
 ): Record<string, DanimeExtractedEpisode[]> | null {
@@ -90,8 +85,6 @@ export function parseDanimeExtractedLists(
     completed,
     history,
   };
-  // 所要時間の可視化用の抽出時間。任意項目で、数値でない値は落とす
-  // （exactOptionalPropertyTypes のため undefined 代入せず欠落させる）。
   if (
     typeof v.extractElapsedMs === "number" &&
     Number.isFinite(v.extractElapsedMs) &&
