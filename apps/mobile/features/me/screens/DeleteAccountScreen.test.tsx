@@ -30,8 +30,6 @@ let mockSummary: {
 };
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -98,7 +96,6 @@ beforeEach(() => {
   };
 });
 
-// 理由入力 → 件数表示 → 最終確認まで既定のルートを通るヘルパー。
 async function advanceToConfirm() {
   await fireEvent.press(screen.getByLabelText("スキップ"));
   await fireEvent.press(screen.getByLabelText("次へ"));
@@ -110,17 +107,14 @@ describe("DeleteAccountScreen", () => {
     const auth = loggedInUser();
     await render(<DeleteAccountScreen />);
 
-    // 理由ステップ（任意）をスキップ → 件数表示へ
     expect(
       screen.getByText("よろしければ、退会の理由を教えてください"),
     ).toBeTruthy();
     await fireEvent.press(screen.getByLabelText("スキップ"));
 
-    // 件数が表示される
     await screen.findByText("削除されるデータ");
     expect(screen.getByText("12 件")).toBeTruthy();
 
-    // 最終確認へ進み、削除ボタンを押す
     await fireEvent.press(screen.getByLabelText("次へ"));
     await screen.findByText("最終確認");
     await fireEvent.press(screen.getByLabelText("削除する"));
@@ -128,7 +122,6 @@ describe("DeleteAccountScreen", () => {
     await waitFor(() => {
       expect(mockDeleteAccount).toHaveBeenCalledTimes(1);
     });
-    // スキップ経路では理由は送信しない
     expect(mockSubmitFeedback).not.toHaveBeenCalled();
     await waitFor(() => {
       expect(mockAnnictTokenRemove).toHaveBeenCalledTimes(1);
@@ -136,8 +129,6 @@ describe("DeleteAccountScreen", () => {
       expect(auth.signOut).toHaveBeenCalledTimes(1);
     });
     expect(mockAlert).not.toHaveBeenCalled();
-    // runDelete はボタンから detached で走る。末尾のマイクロタスクが
-    // 次テストの act に漏れると overlapping act() で壊れるため流し切る。
     await act(async () => {});
   });
 
@@ -150,7 +141,6 @@ describe("DeleteAccountScreen", () => {
       screen.getByLabelText("その他の理由を入力"),
       "UI が分かりづらかった",
     );
-    // 次へ進んでもこの時点では送らない（削除直前に遅らせる）
     await fireEvent.press(screen.getByLabelText("次へ"));
     await screen.findByText("削除されるデータ");
     await fireEvent.press(screen.getByLabelText("次へ"));
@@ -169,7 +159,6 @@ describe("DeleteAccountScreen", () => {
       ]),
       freeText: "UI が分かりづらかった",
     });
-    // POST が DELETE より先に開始される（tombstone による 401 回避）
     expect(mockSubmitFeedback.mock.invocationCallOrder[0]!).toBeLessThan(
       mockDeleteAccount.mock.invocationCallOrder[0]!,
     );
@@ -209,7 +198,6 @@ describe("DeleteAccountScreen", () => {
   }, 15000);
 
   it("名刺ドキュメントがあると件数表示に名刺が含まれる", async () => {
-    // 「1 件」が名刺だけに出るようサーバ側の件数はゼロにする
     mockSummary = {
       data: {
         watchHistories: 0,
@@ -222,7 +210,6 @@ describe("DeleteAccountScreen", () => {
       isError: false,
       refetch: mockRefetchSummary,
     };
-    // 件数に出るかだけを見るので、真偽が分かる最小形でよい
     mockLoadMeishiLibrary.mockResolvedValueOnce({
       version: 1,
       defaultCardId: "card_1",
@@ -281,7 +268,6 @@ describe("DeleteAccountScreen", () => {
     await fireEvent.press(screen.getByLabelText("削除対象データを再取得"));
     expect(mockRefetchSummary).toHaveBeenCalledTimes(1);
 
-    // 審査要件のため先へは進めるが、最終確認で件数未確認を明示する
     await fireEvent.press(screen.getByLabelText("次へ"));
     await screen.findByText("最終確認");
     expect(
@@ -312,13 +298,11 @@ describe("DeleteAccountScreen", () => {
   it("フロー内では戻るボタンが前のステップに戻り、先頭ではプロフィールに戻る", async () => {
     await render(<DeleteAccountScreen />);
 
-    // summary へ進んでから戻るボタンで reason に戻る
     await fireEvent.press(screen.getByLabelText("スキップ"));
     await screen.findByText("削除されるデータ");
     await fireEvent.press(screen.getByTestId("delete-account-back-button"));
     await screen.findByText("よろしければ、退会の理由を教えてください");
 
-    // 先頭で戻ると router.back へ
     await fireEvent.press(screen.getByTestId("delete-account-back-button"));
     expect(mockBack).toHaveBeenCalledTimes(1);
   });

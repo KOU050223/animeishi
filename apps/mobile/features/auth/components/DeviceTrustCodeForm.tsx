@@ -12,11 +12,8 @@ import { getIncompleteSignInMessage } from "@/features/auth/signInStatus";
 import { useThemeColors } from "@/lib/theme";
 
 type Props = {
-  /** 確認コードの送信先（入力されたメールアドレス）。 */
   email: string;
-  /** サインインが完了したとき（セッションは活性化済み）。 */
   onSignedIn: () => void;
-  /** メールアドレスの入力に戻る。 */
   onBack: () => void;
 };
 
@@ -55,11 +52,6 @@ async function resendCode(
   }
 }
 
-/**
- * 新しい端末からのパスワードサインインで、Clerk の Device Trust が求める
- * メールの確認コードを入力するステップ（https://clerk.com/docs/guides/secure/device-trust）。
- * 確認コードは呼び出し側が signIn.mfa.sendEmailCode() で送ってから表示する。
- */
 export function DeviceTrustCodeForm({ email, onSignedIn, onBack }: Props) {
   const { t } = useTranslation();
   const { signIn } = useSignIn();

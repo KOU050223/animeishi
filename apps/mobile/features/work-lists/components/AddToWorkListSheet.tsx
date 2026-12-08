@@ -23,20 +23,13 @@ import {
   useWorkListsContaining,
 } from "@/features/work-lists/useWorkLists";
 
-/**
- * 「リストに追加」シートの対象作品。アニメ一覧のカード（issue #377）や
- * 視聴履歴の行（issue #379）など、開き元が違っても使えるよう、
- * 追加に必要な最小限の情報だけを要求する。
- */
 export type AddToWorkListTarget = {
   annictWorkId: number;
   title: string;
 };
 
-// API のタイトル上限（workListSaveSchema.max(50)）と揃える。
 const TITLE_MAX_LENGTH = 50;
 
-/** 追加先リストの 1 行。追加済みは選択不可にして表示で分かるようにする。 */
 function WorkListRow({
   item,
   added,
@@ -104,7 +97,6 @@ function WorkListRow({
   );
 }
 
-/** シート下部の「新しいリストを作る」。押すとタイトル入力フォームに切り替わる。 */
 function CreateListFooter({
   creating,
   newTitle,
@@ -208,7 +200,6 @@ function CreateListFooter({
   );
 }
 
-/** 一覧の読み込み中・取得失敗時の表示。 */
 function SheetStatus({
   kind,
   onRetry,
@@ -254,18 +245,10 @@ function SheetStatus({
   );
 }
 
-/**
- * 作品を自分の作品リストに入れるシート。
- * 追加先のリストを選ぶと末尾に追加され、既に入っているリストは
- * 「追加済み」で選択不可にする。リストが無いときは、その場で
- * 新しいリストを作ってこの作品を入れられる。
- * 複数のリストに続けて入れられるよう、追加してもシートは閉じない。
- */
 export function AddToWorkListSheet({
   work,
   onClose,
 }: {
-  /** 対象作品。null のときシートは閉じる。 */
   work: AddToWorkListTarget | null;
   onClose: () => void;
 }) {
@@ -273,8 +256,6 @@ export function AddToWorkListSheet({
   const colors = useThemeColors();
   const visible = work != null;
 
-  // 開き直すたびに前回の追加状態・入力を引きずらないよう、
-  // 開閉の変化をレンダー中に検知してリセットする（WorkAddSheet と同じ方式）。
   const [prevVisible, setPrevVisible] = useState(visible);
   const [addedIds, setAddedIds] = useState<ReadonlySet<number>>(new Set());
   const [pendingListId, setPendingListId] = useState<number | null>(null);
@@ -290,14 +271,10 @@ export function AddToWorkListSheet({
     }
   }
 
-  // 閉じている間（work=null）はフェッチしない。
   const lists = useWorkListsContaining(work?.annictWorkId ?? null);
   const add = useAddWorkToWorkList();
   const create = useSaveWorkList();
 
-  // シートは同じインスタンスで対象作品が入れ替わる。前の作品の追加が
-  // 非同期で解決するのは閉じた後・別作品を開いた後になり得るので、
-  // 結果を現在の作品の状態にだけ反映するよう世代を確認する。
   const activeWorkIdRef = useRef<number | null>(null);
   useEffect(() => {
     activeWorkIdRef.current = work?.annictWorkId ?? null;
@@ -313,8 +290,6 @@ export function AddToWorkListSheet({
       {
         onSuccess: () => {
           if (!isCurrent()) return;
-          // containsWork は一覧の再取得完了まで古いままなので、
-          // このシート内で追加したリストは自分で追加済みとして覚える。
           setAddedIds((prev) => new Set(prev).add(listId));
         },
         onError: () => {
@@ -333,8 +308,6 @@ export function AddToWorkListSheet({
     );
   }
 
-  // 「新しいリストを作る」はリスト作成画面へ飛ばさず、この作品だけを
-  // 入れたリストとしてその場で作る（移動すると追加元の一覧に戻れないため）。
   function handleCreate() {
     const title = newTitle.trim();
     if (!work || title.length === 0 || create.isPending) return;
@@ -394,13 +367,9 @@ export function AddToWorkListSheet({
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               padding: 16,
-              // Modal は全画面を覆うため下端はホームインジケータまで届く。
-              // 固定 32 ではホームインジケータ領域に掛かるので inset を足す
-              // （issue #462。タブバーではなくウィンドウの inset を使う）。
               paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
               width: "100%",
               maxWidth: 560,
-              // リスト数が多いときに行一覧をスクロールできるよう高さを確保する。
               height: "60%",
             }}
           >
@@ -431,8 +400,6 @@ export function AddToWorkListSheet({
               {lists.isLoading ? (
                 <SheetStatus kind="loading" />
               ) : lists.isError && lists.data === undefined ? (
-                // 一度でも一覧が取れているなら、バックグラウンド再取得の失敗で
-                // 内容を消さない（古い一覧でも追加操作はできる）。
                 <SheetStatus kind="error" onRetry={() => lists.refetch()} />
               ) : (
                 <FlatList

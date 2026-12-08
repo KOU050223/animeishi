@@ -74,12 +74,9 @@ const WATCH_STATUSES = [
 
 type WatchStatus = (typeof WATCH_STATUSES)[number];
 
-// 失敗通知の種類。キュー上で同じ種類が連続した場合は件数で1件にまとめる。
 type FailureKind = "update" | "delete";
 type FailureNotice = { kind: FailureKind; title: string; message: string };
 
-// 同種の失敗を1件にまとめたときの件数入り文言。単体通知は各呼び出し側が
-// 文言を組み立てるため、まとめた場合だけこの固定文に切り替える。
 function mergedFailureMessage(
   kind: FailureKind,
   count: number,
@@ -90,12 +87,8 @@ function mergedFailureMessage(
     : t("{{count}}件の視聴履歴削除に失敗しました", { count });
 }
 
-// 「元に戻す」トーストの自動で消えるまでの時間。スナックバー相当の
-// 操作猶予として 5 秒取る（短すぎると気づく前に消える）。
 const STATUS_TOAST_MS = 5000;
 
-// 失敗通知キューを1件ずつダイアログに流す。コンポーネント内に置くと
-// 再帰する関数宣言が React Compiler の最適化を妨げるためモジュール関数にする。
 function flushFailureQueue(
   queue: FailureNotice[],
   alertOpenRef: { current: boolean },
@@ -104,7 +97,6 @@ function flushFailureQueue(
   if (alertOpenRef.current) return;
   const first = queue.shift();
   if (!first) return;
-  // 直後に同じ種類が続くなら、件数をまとめて1件の通知にする。
   let count = 1;
   while (queue[0]?.kind === first.kind) {
     queue.shift();
@@ -139,30 +131,20 @@ async function refreshWatchHistory(
   }
 }
 
-// ステータス変更直後に出す「元に戻す」トーストの内容。
-// previousState が「押すと直前のステータスに戻す」先。
 type StatusUndoToast = {
   annictWorkId: number;
   title: string;
   previousState: WatchStatus;
-  /** 変更後ステータスの表示名（トースト本文用。生成時点の言語で翻訳済み）。 */
   toLabel: string;
 };
 
-// 行のステータス変更・削除と、変更を取り消すトースト。
 function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
   const { t } = useTranslation();
   const upsert = useUpsertWatchHistory();
   const remove = useDeleteWatchHistory();
-  // 直前のステータス変更を取り消せるトースト。新しい変更で差し替わる。
   const [statusToast, setStatusToast] = useState<StatusUndoToast | null>(null);
   const statusToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // ステータス更新は楽観的更新のため、失敗時（ロールバック）は必ず
-  // ユーザーに伝える。短時間で消えるトーストだと見落とすため、OK を
-  // 押すまで消えないダイアログで通知する。表示中に起きた失敗は捨てずに
-  // キューへ積み、閉じたあと順に出す。同じ種類が連続する分は件数で
-  // 1件にまとめるため、ダイアログが積み上がらず取りこぼしもない。
   const failureQueueRef = useRef<FailureNotice[]>([]);
   const failureAlertOpenRef = useRef(false);
   const notifyFailure = (kind: FailureKind, title: string, message: string) => {
@@ -239,15 +221,9 @@ function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
     setStatusToast(null);
   }
 
-  // ステータスは行のピッカーで選んだ時点で保存する（issue #379）。
-  // 選択 → 保存の 2 段階をやめる代わりに、誤操作は「元に戻す」トーストで
-  // 取り消せるようにする。キャッシュは楽観更新済みなので応答を待たない。
   function changeStatus(item: WatchHistoryItem, next: WatchStatus) {
     if (next === item.state) return;
-    // 戻し先・計測の from は選択時点の状態。ミューテーション（楽観更新）より
-    // 先に取っておかないと、参照のタイミングで変更後の値を拾いうる。
     const previous = item.state;
-    // 視聴ステータスの変更操作を計測する（issue #214）。
     trackEvent("watch_status_change", {
       [TRACK_EVENT_KEYS.from]: previous,
       [TRACK_EVENT_KEYS.to]: next,
@@ -255,9 +231,6 @@ function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
     void upsert
       .mutateAsync({ annictWorkId: item.annictWorkId, data: { state: next } })
       .catch((e) => {
-        // 表示が巻き戻された失敗では成功を示すトーストが残ると矛盾するので消す。
-        // 後続の楽観値が残る失敗（rolledBack=false）では別の変更分のトーストを
-        // 消さないよう、対象作品のトーストだけを消す。
         if ((e as UpsertWatchHistoryError).rolledBack === true) {
           setStatusToast((cur) =>
             cur?.annictWorkId === item.annictWorkId ? null : cur,
@@ -273,21 +246,13 @@ function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
     });
   }
 
-  // 「元に戻す」: 直前のステータスへ戻す保存をもう一度発行する。
-  // 戻す操作自体の失敗も通常の更新と同じ通知経路（ロールバック＋ダイアログ）に載せる。
   function undoStatusChange() {
     const toast = statusToast;
     dismissStatusToast();
     if (!toast) return;
-    // 取り消しもステータス変更として計測する。変更後にさらに操作されて
-    // いる可能性があるため from は現キャッシュの状態を参照する。
     const current = histories.find(
       (h) => h.annictWorkId === toast.annictWorkId,
     )?.state;
-    // 一覧から消えている（変更後に履歴ごと削除された等）なら何もしない。
-    // PUT は upsert なので送ると削除した履歴が復活してしまう。
-    // 既に直前の状態へ戻っている（更新失敗でロールバック済み等）なら
-    // 同じステータスへの無駄な PUT を送らない。
     if (current == null || current === toast.previousState) return;
     trackEvent("watch_status_change", {
       [TRACK_EVENT_KEYS.from]: current,
@@ -304,20 +269,12 @@ function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
   return { statusToast, changeStatus, confirmDelete, undoStatusChange };
 }
 
-// ライブラリタブの「視聴履歴」セクション（旧視聴履歴タブ）。
-// 画面上部の safe area とセクション切り替えはライブラリ画面側が持つため、
-// ここではセクション名の見出しを出さず件数と操作だけを表示する。
 export function WatchHistorySection() {
   const { t } = useTranslation();
-  // ソフトゲート: 視聴履歴は Annict 連携が前提。未連携のうちは useWatchHistory が
-  // クエリを無効化しているため、ここで連携誘導を出して導線を与える。
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
   const { data: histories, isLoading, isError, refetch } = useWatchHistory();
-  // 並び替え・絞り込みは連携状態や読み込みの切り替えで一覧が作り直されても
-  // 残すため、分岐より上で持つ。
   const view = useWatchHistoryView();
 
-  // 連携状態の確定前はスピナー（未連携かどうかが分かるまで履歴 UI を出さない）。
   if (isConnectionLoading || (isConnected && isLoading)) {
     return (
       <View className="flex-1 bg-white dark:bg-slate-900">
@@ -326,7 +283,6 @@ export function WatchHistorySection() {
     );
   }
 
-  // 未連携: 履歴クエリは無効化されているため、連携誘導を最優先で表示する。
   if (!isConnected) {
     return (
       <View className="flex-1 bg-white dark:bg-slate-900">
@@ -387,24 +343,18 @@ function WatchHistoryList({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
-  // 「リストに追加」シートの対象作品（issue #379）。
   const [listTarget, setListTarget] = useState<WatchHistoryItem | null>(null);
   const [detailWork, setDetailWork] = useState<WatchHistoryItem | null>(null);
   const { sortKey, setSortKey, filters, setFilters } = view;
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const mutations = useWatchHistoryMutations(histories);
-  // Web の広い幅では行一覧を複数列にする（issue #602）。Platform.OS ではなく
-  // 幅だけで判定し、狭い幅では従来どおり 1 列の全幅リストにする。
   const { width } = useWindowDimensions();
   const grid = getRowListGridLayout(width);
   const isGrid = grid.numColumns > 1;
 
-  // 各行の「推しに追加」（issue #379）。アニメ一覧と同じフック・ボタンを使う。
   const favoriteIds = useFavoriteIds();
   const { toggle: toggleFavorite, isPending: isTogglingFavorite } =
     useToggleFavorite(favoriteIds, {
-      // トグル失敗は画面に変化が残らないため、OK を押すまで消えない
-      // ダイアログで必ず伝える（アニメ一覧と同じ方針）。
       onError: (e) =>
         alert(
           t("推しを更新できませんでした"),
@@ -422,7 +372,6 @@ function WatchHistoryList({
   );
 
   const openCharacterTierList = (work: WorkDetailSheetTarget) => {
-    // キャラクター tier 表を開く操作を計測する（issue #214）。
     trackEvent("character_tier_open");
     router.push({
       pathname: "/tier-list",
@@ -473,18 +422,15 @@ function WatchHistoryList({
         // 件数・共有 URL・ソート/絞り込みはヘッダーとして一覧と一緒に流す
         // （issue #470）。要素として渡し、コンポーネント関数の再生成による
         // リマウント（スクロール位置リセット）を避ける。
-        ListHeaderComponent={
-          <WatchHistoryListHeader
-            // グリッド時は行の並ぶコンテンツ幅に揃えて中央寄せする。
-            contentWidth={isGrid ? grid.contentWidth : undefined}
-            visibleCount={visible.length}
-            totalCount={histories.length}
-            filterActive={filterActive}
-            sortKey={sortKey}
-            onChangeSort={setSortKey}
-            onOpenFilter={() => setFilterSheetOpen(true)}
-          />
-        }
+        ListHeaderComponent=<WatchHistoryListHeader
+          contentWidth={isGrid ? grid.contentWidth : undefined}
+          visibleCount={visible.length}
+          totalCount={histories.length}
+          filterActive={filterActive}
+          sortKey={sortKey}
+          onChangeSort={setSortKey}
+          onOpenFilter={() => setFilterSheetOpen(true)}
+        />
         ItemSeparatorComponent={isGrid ? undefined : () => separator}
         renderItem={({ item }) => (
           <View style={isGrid ? { width: grid.columnWidth } : undefined}>
@@ -498,8 +444,6 @@ function WatchHistoryList({
               onAddToList={() => setListTarget(item)}
               onOpenDetail={() => setDetailWork(item)}
             />
-            {/* グリッドでは行間セパレータが列をまたいで引けないため、
-                各行と同じ余白でセルの下辺に線を引く。 */}
             {isGrid ? separator : null}
           </View>
         )}
@@ -516,7 +460,6 @@ function WatchHistoryList({
 
       {filterSheetOpen && (
         <FilterSheet
-          // 年代フィルタの選択肢は一覧に出る作品から作る（存在しない年代を出さない）。
           decades={collectWatchHistoryDecades(histories)}
           filters={filters}
           onChange={setFilters}
@@ -524,8 +467,6 @@ function WatchHistoryList({
         />
       )}
 
-      {/* 「リストに追加」シート（issue #379）。アニメ一覧と同じシートを
-          作品情報の最小セット（id・タイトル）で開く。 */}
       <AddToWorkListSheet
         work={
           listTarget
@@ -597,8 +538,6 @@ function WatchHistoryListHeader({
               })
             : t("{{count}} 件", { count: totalCount })}
         </Text>
-        {/* dアニメ取り込みの導線。フラグ無効時（#751 の env 切り戻し）
-            ・停止スイッチ（#758）が入っている間は出さない。 */}
         {danimeImportEnabled && (
           <TouchableOpacity
             className="bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-lg px-3 py-1.5"
@@ -614,7 +553,6 @@ function WatchHistoryListHeader({
         )}
       </View>
 
-      {/* 共有 URL 導線（#236）。#170 のタブ再編に備えて独立コンポーネントに分離。 */}
       <WatchHistoryShareSection />
 
       {/* ソート切り替えチップ + 絞り込み導線（issue #345）。
@@ -658,8 +596,6 @@ function WatchHistoryListHeader({
   );
 }
 
-// ステータス変更の「元に戻す」トースト。一覧を操作し続けられるよう
-// タップを通すオーバーレイに置き、時間で消える（issue #379）。
 function StatusUndoToastLayer({
   toast,
   bottom,
@@ -678,7 +614,6 @@ function StatusUndoToastLayer({
         position: "absolute",
         left: 0,
         right: 0,
-        // タブバーの下に潜らないよう safe area 分だけ持ち上げる（issue #462）
         bottom,
         zIndex: 20,
       }}
@@ -712,7 +647,6 @@ function StatusUndoToastLayer({
   );
 }
 
-// ソート・絞り込みの選択チップ。
 function SelectChip({
   label,
   selected,
@@ -751,8 +685,6 @@ function SelectChip({
   );
 }
 
-// 押しても選択状態は切り替わらず、絞り込みシートを開くだけのチップ。
-// active は適用中である見た目だけに使い、aria-pressed / selected にはしない。
 function FilterOpenChip({
   label,
   active,
@@ -789,8 +721,6 @@ function FilterOpenChip({
   );
 }
 
-// 放送年代・視聴状態の絞り込みシート（issue #345）。
-// 選択は即時に一覧へ反映し、「絞り込みを適用」またはスワイプで閉じる。
 function FilterSheet({
   decades,
   filters,
@@ -897,9 +827,6 @@ function FilterSheet({
   );
 }
 
-// 視聴履歴の 1 行。ステータスは行のピッカーで選んだ時点で保存され、
-// 編集モーダルの「選択 → 保存」の 2 段階は持たない（issue #379）。
-// 誤操作はセクション側の「元に戻す」トーストで取り消す。
 function WatchHistoryRow({
   history,
   onStatusChange,
@@ -921,8 +848,6 @@ function WatchHistoryRow({
 }) {
   const { t, i18n } = useTranslation();
 
-  // 放送年・視聴者数はソートの判断材料になるため補足として並べる
-  // （issue #345）。どちらも未取得の作品は該当部分を出さない。
   const meta = [
     history.seasonYear != null
       ? t("{{year}}年", { year: history.seasonYear })
@@ -942,8 +867,6 @@ function WatchHistoryRow({
       className="flex-row px-4 py-3 gap-3"
       testID={`watch-history-item-${history.annictWorkId}`}
     >
-      {/* サムネ・タイトルは作品詳細シートを開く導線（issue #471）。
-          行内に他のボタンがあるため、押せるのはこの 2 要素だけに絞る。 */}
       <TouchableOpacity
         onPress={onOpenDetail}
         accessibilityRole="button"

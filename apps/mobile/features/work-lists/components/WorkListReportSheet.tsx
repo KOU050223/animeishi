@@ -6,11 +6,6 @@ import {
   type ReportReason,
 } from "@/features/users/useModeration";
 
-/**
- * 公開作品リストの通報理由を選ぶシート（issue #422）。
- * 理由のプリセットと送信後の流れはユーザー通報（user/[uid]）と同じ。
- * 対象の解決・送信後のブロック提案は呼び出し側が持つ。
- */
 export function WorkListReportSheet({
   visible,
   pending,

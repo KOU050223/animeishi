@@ -7,8 +7,6 @@ import { resetPendingReturnForTest, savePendingReturn } from "./storage";
 import { useGuestCtaReturn } from "./useGuestCtaReturn";
 
 const mockPush = jest.fn();
-// 実際のルーターと同じく、レンダーをまたいで同じオブジェクトを返す
-// （毎回新しいと router の変化で effect が再実行され、遷移検知の検証にならない）。
 const mockRouter = { push: mockPush };
 const mockSegments = jest.fn((): string[] => ["(tabs)", "(home)"]);
 jest.mock("expo-router", () => ({
@@ -40,7 +38,6 @@ describe("useGuestCtaReturn", () => {
       source: "profile",
     });
 
-    // 戻した後の画面遷移では再び開かない。
     mockSegments.mockReturnValue(["user", "[uid]"]);
     await rerender({});
     mockSegments.mockReturnValue(["(tabs)", "(home)"]);
@@ -71,8 +68,6 @@ describe("useGuestCtaReturn", () => {
   });
 
   it("Annict 連携のコールバック処理中は記録を残し、作品一覧に着いてから戻す", async () => {
-    // Web の OAuth はページ全体を遷移させるので、戻ってきた /annict で
-    // フックが初めてマウントされる。
     await savePendingReturn("/user/user_target");
     loggedInUser({ userId: "user_new" });
     mockSegments.mockReturnValue(["annict"]);
@@ -139,7 +134,6 @@ describe("useGuestCtaReturn", () => {
     await rerender({});
     resolveRead();
 
-    // 読み出しの完了まで待ってから、遷移していないことを見る。
     await waitFor(() => expect(AsyncStorage.removeItem).toHaveBeenCalled());
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mockPush).not.toHaveBeenCalled();

@@ -8,11 +8,6 @@ import {
 import { PasskeySignInButton } from "@/features/auth/components/PasskeySignInButton";
 import { resetAuth, getAuthMock, loggedInUser } from "@/test-utils/auth";
 
-// issue #181: Web のパスキーサインイン。コンポーネント自体はフラグを持たず
-// （表示制御は画面側の featureFlags.passkey が担う）、押下時の処理だけを検証する。
-// シグナル API では成功結果は signIn.outcome でリソースに反映し、
-// 失敗は { error } の返り値で表す。
-
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
   useRouter: () => ({ replace: mockReplace }),
@@ -59,7 +54,6 @@ describe("PasskeySignInButton", () => {
     await waitFor(() => {
       expect(auth.signIn.passkey).toHaveBeenCalled();
     });
-    // ローディングが解除されるまで待ってから検証する
     await waitFor(() => {
       expect(onError).toHaveBeenCalledTimes(1);
       expect(onError).toHaveBeenCalledWith(null);

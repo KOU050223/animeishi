@@ -1,6 +1,3 @@
-// 話記録ジョブ（issue #477）の進行状況カード。
-// ジョブが無いときは何も描画しない。実行中は 5 秒ごとに再取得する
-// （ポーリングの切り替えは useDanimeEpisodeJob 内）。
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";

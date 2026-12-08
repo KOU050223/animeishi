@@ -1,6 +1,3 @@
-// dアニメインポート レビュー画面のテスト。
-// featureFlags.danimeImport が無効（env 切り戻し・停止スイッチ）の場合は、
-// 直接遷移されても視聴履歴タブへリダイレクトされることを検証する。
 import React from "react";
 import {
   act,
@@ -38,10 +35,6 @@ jest.mock("expo-router", () => ({
   },
 }));
 
-// フラグはテストごとに切り替える（jest.mock は iOS プラットフォームで解決
-// されるため、フラグ無効と有効の両方を同じファイルで検証する）。
-// getter で遅延評価するのは、jest.mock の巻き上げでファクトリが
-// mockFeatureFlags の初期化より先に走るため。
 const mockFeatureFlags = { danimeImport: false };
 jest.mock("@/lib/featureFlags", () => ({
   featureFlags: {
@@ -51,8 +44,6 @@ jest.mock("@/lib/featureFlags", () => ({
   },
 }));
 
-// 話数記録のプラットフォーム可否もテストごとに切り替える（jest は iOS 解決
-// のため既定値は native の false。Web 版の振る舞いもここで検証する）。
 const mockEpisodeJobSupported = { value: true };
 jest.mock("@/features/import/episodeJobSupported", () => ({
   get episodeJobSupported() {
@@ -77,8 +68,6 @@ jest.mock("@/features/import/useDanimeImport", () => ({
   useDanimeEpisodeJob: () => ({ data: null }),
 }));
 
-// 履歴取得結果はテストごとに差し替える（保護ステータスの検証で
-// WATCHED 等を返したいため）。getter 遅延評価は mockFeatureFlags と同じ理由。
 const mockHistories: {
   data: { annictWorkId: number; state: string }[] | undefined;
   isLoading: boolean;
@@ -159,9 +148,7 @@ describe("DanimeImportReviewScreen（照合失敗）", () => {
         "Annict との通信に失敗しました。時間をおいて再度お試しください。",
       ),
     ).toBeTruthy();
-    // エラー JSON や内部メッセージは画面に出さない
     expect(screen.queryByText(/HTTP 502/)).toBeNull();
-    // 戻る導線は左上のヘッダー位置の BackButton
     expect(screen.getByLabelText("戻る")).toBeTruthy();
     expect(screen.getByLabelText("再試行")).toBeTruthy();
   });
@@ -228,7 +215,6 @@ describe("DanimeImportReviewScreen（既存ステータスの保護）", () => {
 
     await render(<DanimeImportReviewScreen />);
 
-    // 保護対象は理由が表示され、チェックボックスが無効化される。
     expect(
       screen.getByText("Annict で「視聴済」のため変更しません"),
     ).toBeTruthy();
@@ -244,7 +230,6 @@ describe("DanimeImportReviewScreen（既存ステータスの保護）", () => {
       expect(checkbox.props.accessibilityState.checked).toBe(false);
     }
 
-    // 登録対象は新規作品だけ（3 件の保護作品は数えない）。
     expect(screen.getByText("1 件を Annict に登録")).toBeTruthy();
   });
 
@@ -261,13 +246,11 @@ describe("DanimeImportReviewScreen（既存ステータスの保護）", () => {
     await render(<DanimeImportReviewScreen />);
 
     expect(screen.getByText("Annict で「視聴中」登録済み")).toBeTruthy();
-    // 視聴中→視聴中は変更の意味がないので既定オフだが選択はできる。
     const registeredCheckbox = screen.getByLabelText(
       "視聴中作品 を登録対象にする",
     );
     expect(registeredCheckbox.props.accessibilityState.checked).toBe(false);
     expect(registeredCheckbox.props.accessibilityState.disabled).toBeFalsy();
-    // WANNA_WATCH → WATCHING は前進なので既定で登録対象。
     expect(
       screen.getByLabelText("視聴予定作品 を登録対象にする").props
         .accessibilityState.checked,
@@ -318,9 +301,6 @@ describe("DanimeImportReviewScreen（既存ステータスの保護）", () => {
   });
 
   it("話数記録非対応（ネイティブ）ではジョブを送らず Web 版への案内を出す", async () => {
-    // ネイティブでは SecureStore のみのトークンで D1 保存トークン前提の
-    // ジョブを作れず、Web 連携が別アカウントだと誤った先に記録されるため、
-    // ジョブ登録自体を送らない（episodeJobSupported = false）。
     mockEpisodeJobSupported.value = false;
     setStoreLists({
       w1: [{ partId: "p1", watched: true, label: "第1話", subtitle: "始まり" }],
@@ -354,12 +334,10 @@ describe("DanimeImportReviewScreen（既存ステータスの保護）", () => {
     setStoreLists({
       w1: [{ partId: "p1", watched: true, label: "第1話", subtitle: "始まり" }],
     });
-    // Annict 側も WATCHED = 取り込み対象の WATCHED と同じ → same_state。
     mockHistories.data = [{ annictWorkId: 1, state: "WATCHED" }];
     stubMatchSuccess([matchItem("w1", "同状態登録済み作品", 1, "WATCHED")]);
 
     await render(<DanimeImportReviewScreen />);
-    // same_state は既定オフだが保護ではないのでチェック自体はできる。
     const checkbox = screen.getByLabelText(
       "同状態登録済み作品 を登録対象にする",
     );
@@ -445,7 +423,6 @@ describe("DanimeImportReviewScreen（既存ステータスの保護）", () => {
         ],
       }),
     );
-    // 結果画面への到達をオンボーディング完了として計測する（issue #758）。
     await waitFor(() =>
       expect(captureAnalyticsEvent).toHaveBeenCalledWith(
         "danime_import_complete",
@@ -477,8 +454,6 @@ describe("DanimeImportReviewScreen（既存ステータスの保護）", () => {
   });
 });
 
-// active の立ち上がりでの秒数リセットは effect ではなく
-// レンダー中の状態調整で行う（#267）
 describe("useElapsedSeconds", () => {
   beforeEach(async () => {
     jest.useFakeTimers();

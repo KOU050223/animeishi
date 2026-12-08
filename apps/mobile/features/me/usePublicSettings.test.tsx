@@ -8,16 +8,12 @@ import { ApiRequestError } from "@/lib/apiError";
 import { loggedInUser } from "@/test-utils/auth";
 import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 
-// PUT /me/profile/visibility（is_public だけを更新する専用エンドポイント）への
-// リクエストが正しく組み立てられるかだけを確認する。
 const mockVisibilityPut = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
   apiClient: {
     me: {
       profile: {
-        // jest.mock ファクトリは定数の初期化前に評価されるため、
-        // 呼び出し時に参照する形にしておく。
         visibility: {
           $put: (...args: unknown[]) => mockVisibilityPut(...args),
         },
@@ -27,7 +23,6 @@ jest.mock("@/lib/api", () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
-// useProfile（GET /me/profile の取得側）だけ差し替える
 const mockUseProfile = jest.fn(
   (): { data?: { username: string; isPublic: boolean } | undefined } => ({
     data: { username: "testuser", isPublic: true },
@@ -91,8 +86,6 @@ describe("usePublicSettings", () => {
     await act(async () => {
       await q.result.current.toggle("profile", "public");
     });
-    // 認証ヘッダの組み立ては apiFetch に委譲されたため、呼び出し側は
-    // fetch オプションを渡すだけになる。
     expect(mockVisibilityPut).toHaveBeenCalledWith(
       { json: { isPublic: true } },
       { fetch: expect.any(Function) },
@@ -129,8 +122,6 @@ describe("usePublicSettings", () => {
   });
 
   it("更新が失敗したときエラーを投げる", async () => {
-    // 実際のエラー変換は apiFetch 側で行われるため、apiClient の
-    // モックは変換後の ApiRequestError を reject する。
     mockVisibilityPut.mockRejectedValue(
       new ApiRequestError(500, "公開設定の更新に失敗しました"),
     );

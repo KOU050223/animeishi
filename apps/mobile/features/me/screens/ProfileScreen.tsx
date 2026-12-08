@@ -76,7 +76,6 @@ function useToast() {
   return { toast, showToast };
 }
 
-// 名刺に出す 3 項目の編集中の値。プレビューにも即時反映するため画面側で持つ。
 function useProfileDraft(profile: Profile | undefined) {
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
@@ -113,17 +112,13 @@ export function ProfileScreen() {
   const headerHeight = useHeaderHeight();
   const contentTopPadding = Platform.OS === "ios" ? headerHeight : 0;
   const { data: profile, isLoading, isError, refetch } = useProfile();
-  // プレビューは既定の名刺を出す（issue #427: 外に出るものはすべて既定の名刺）
   const { defaultCard: meishiDefaultCard, reload: reloadMeishi } =
     useMeishiLibrary();
   const draft = useProfileDraft(profile);
   const { toast, showToast } = useToast();
-  // 「いま見ている」吹き出し（issue #420）から開く作品詳細シートの対象。
   const [selectedWork, setSelectedWork] =
     useState<WorkDetailSheetTarget | null>(null);
 
-  // 画面上部の連携ステータス行（#424）をタップしたとき、詳細・解除を持つ
-  // 従来の連携カードの位置までスクロールするための参照。
   const scrollRef = useRef<ScrollViewInstance>(null);
   const annictCardY = useRef(0);
   const scrollToAnnictCard = () => {
@@ -137,8 +132,6 @@ export function ProfileScreen() {
   useFocusEffect(
     useCallback(() => {
       void reloadMeishi();
-      // 「いま見ている」は最新の話数記録に追従するため、フォーカスのたびに
-      // プロフィールを取り直す（issue #420）。
       void refetch();
     }, [reloadMeishi, refetch]),
   );
@@ -146,7 +139,6 @@ export function ProfileScreen() {
   const loadFailed = isError && !profile;
 
   return (
-    // 上端はネイティブの large title、下端はタブバーが safe area を吸収する。
     <View
       className="flex-1 bg-slate-50 dark:bg-slate-950"
       style={{ paddingTop: contentTopPadding }}
@@ -158,9 +150,6 @@ export function ProfileScreen() {
         // 下端はネイティブのタブバーに潜り込むため、最後の要素がその下に
         // 隠れないようタブバー分の inset を余白へ足す（issue #462）。
         contentInsetAdjustmentBehavior="never"
-        // 下部の入力欄（自己紹介・好きなセリフなど）がキーボードに隠れないよう、
-        // iOS にキーボード分の contentInset 調整とフォーカス中入力欄への
-        // 自動スクロールを任せる（issue #462）。
         automaticallyAdjustKeyboardInsets
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={
@@ -214,9 +203,6 @@ function ProfileLoadError({ onRetry }: { onRetry: () => void }) {
       >
         <Text className="font-semibold text-white">{t("再試行")}</Text>
       </TouchableOpacity>
-      {/* 連携の確認・解除の集約先として、プロフィール取得に失敗している間も
-          解除導線を残す（ホームにはカードを出さないため）。連携カードは
-          プロフィール取得とは独立したクエリで描画できる。 */}
       <View className="mt-6 self-stretch">
         <AnnictConnectionCard surface="profile_card" />
       </View>
@@ -245,8 +231,6 @@ function ProfileContent({
   const signOut = useSignOut();
   return (
     <>
-      {/* 連携状態をスクロールせずに見える位置に 1 行で出す（issue #424）。
-          詳細・解除は下の従来の連携カードに残す。 */}
       <View className="mb-4 px-4 pt-2">
         <AnnictConnectionStatusRow
           connectedLabel="Annict と連携済み"
@@ -279,7 +263,6 @@ function ProfileContent({
         <AnnictConnectionCard surface="profile_card" />
       </View>
 
-      {/* パスキー登録（#181）。Web のみ。フラグ未対応環境ではセクション自体を出さない */}
       {featureFlags.passkey && (
         <View className="mt-8 px-4">
           <Text className="mb-2 text-sm font-medium text-secondary">
@@ -297,8 +280,6 @@ function ProfileContent({
         <MalAttribution />
       </View>
 
-      {/* サインアウトはアカウント操作なのでホームではなく設定群の末尾に
-          置く（issue #395 Phase 4）。 */}
       <View className="mt-8 px-4">
         <Button
           label={t("サインアウト")}
@@ -317,10 +298,6 @@ function ProfileContent({
   );
 }
 
-// 吹き出しを名刺内のアバター画像の上に重ねるため、プレビュー枠の
-// 実幅からアバター位置（document の transform はカード幅/高さに対する
-// 比率）を換算する。アバターを持たない名刺（白紙テンプレート等）では
-// カード中央上端に寄せる。
 function nowWatchingAnchorFor(
   meishiDoc: MeishiDocument | null,
   previewWidth: number,
@@ -374,8 +351,6 @@ function MeishiPreviewSection({
           profileUrl={buildProfileUrl(profile?.id)}
           document={meishiDoc}
         />
-        {/* 「いま見ている」吹き出し（issue #420）。名刺内の
-            アバター画像の上に重ね、タップで作品詳細シートを開く。 */}
         {nowWatching && previewWidth > 0 ? (
           <View
             pointerEvents="box-none"
@@ -392,8 +367,6 @@ function MeishiPreviewSection({
           </View>
         ) : null}
       </View>
-      {/* プレビューとエディタの名刺が同じものだと分かる説明（issue #531）。
-          公開表現は #593 の「既定の名刺を公開」に揃える。 */}
       <Text className="mt-2 text-xs text-muted">
         {t(
           "名刺一覧で「既定」にした名刺がここに表示されます。まだ名刺が無いときは既定のデザインで表示され、公開プロフィールにも同じ名刺が出ます",
@@ -485,8 +458,6 @@ function ProfileEditForm({
             message: t("プロフィールを保存しました"),
           });
         },
-        // ApiRequestError には API のバリデーションメッセージが載るため
-        // それを優先して出し、通信断などの素のエラーだけ汎用文言にする。
         onError: (error) =>
           showToast({
             type: "error",
@@ -557,7 +528,6 @@ function ProfileEditForm({
   );
 }
 
-// 「公開設定」セクション（issue #604）。行を足していける一覧。
 function ProfilePublicSettings({ showToast }: { showToast: ShowToast }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -614,12 +584,9 @@ function ProfilePublicSettings({ showToast }: { showToast: ShowToast }) {
   );
 }
 
-// 設定項目のセクション一覧。ネイティブでは純正のグループ化リスト
-// （@expo/ui）、Web では従来のカード行に切り替わる（issue #313）。
 function ProfileSettingsList() {
   const { t } = useTranslation();
   const router = useRouter();
-  // 話記録ジョブ（issue #477）の進捗。Web 版の取り込み機能が有効なときだけ取得する。
   const danimeImportEnabled = useDanimeImportEnabled();
   const { data: episodeJob } = useDanimeEpisodeJob(danimeImportEnabled);
 
@@ -631,8 +598,6 @@ function ProfileSettingsList() {
   });
 
   const sections = [
-    // dアニメ取り込みの導線。フラグ無効時（#751 の env 切り戻し）
-    // ・停止スイッチ（#758）が入っている間はセクションごと出さない。
     ...(danimeImportEnabled
       ? [
           {
@@ -645,8 +610,6 @@ function ProfileSettingsList() {
                 "/danime-import",
                 t("dアニメストアからのインポートを開く"),
               ),
-              // 話記録ジョブ（issue #477）があれば進捗行を出す。
-              // タップで取り込み画面（詳細な進捗カード）へ誘導する。
               ...(episodeJob
                 ? [
                     linkRow(
@@ -725,8 +688,6 @@ function ProfileSettingsList() {
         linkRow("support", t("サポート"), "/support", t("サポートを開く")),
       ],
     },
-    // 近づけて交換の試作（issue #698）。EXPO_PUBLIC_NEARBY_SPIKE=true
-    // のビルドでだけ入口を出す。通常のビルドでは見えない。
     ...(process.env.EXPO_PUBLIC_NEARBY_SPIKE === "true"
       ? [
           {

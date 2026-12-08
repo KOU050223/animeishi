@@ -13,8 +13,6 @@ function normalizeSeasonName(seasonName: string): string {
   return seasonName.replace(/-fall$/, "-autumn");
 }
 
-// 指定シーズン（"2026-autumn" 形式）の視聴中作品だけに絞る。
-// API が更新日時降順で返すので、ここでは絞り込みだけして並び替えはしない。
 export function filterWatchingBySeason<T extends WatchingWork>(
   items: readonly T[],
   season: string,
@@ -27,7 +25,6 @@ export function filterWatchingBySeason<T extends WatchingWork>(
   );
 }
 
-// 今期の判定はアニメ一覧の currentSeason と同じ JST 基準に揃える（issue #353）。
 export function filterCurrentSeasonWatching<T extends WatchingWork>(
   items: readonly T[],
   now: Date = new Date(),

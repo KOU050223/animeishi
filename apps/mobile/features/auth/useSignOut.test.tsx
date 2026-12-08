@@ -72,7 +72,6 @@ describe("useSignOut", () => {
       const { result } = await renderHook(() => useSignOut());
       await act(() => result.current());
 
-      // 間引かれた保存（1 秒）が走り終えるのを待ってから確認する。
       await act(() => new Promise((resolve) => setTimeout(resolve, 1500)));
       expect(await AsyncStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
     } finally {

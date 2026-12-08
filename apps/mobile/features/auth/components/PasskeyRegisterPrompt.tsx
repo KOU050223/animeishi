@@ -7,15 +7,9 @@ import { passkeyPromptPending } from "@/features/auth/passkeyPromptPending";
 import { useThemeColors } from "@/lib/theme";
 
 type Props = {
-  /** 登録・スキップ・促進不要のいずれかで促進を閉じるときに呼ぶ。 */
   onDone: () => void;
 };
 
-/**
- * サインアップ直後にパスキー登録を促すステップ（issue #326）。
- * featureFlags.passkey が有効な環境（Web の開発インスタンス）でだけ
- * sign-up から表示される。Web 専用機能のためネイティブでは到達しない。
- */
 export function PasskeyRegisterPrompt({ onDone }: Props) {
   const { t } = useTranslation();
   const { user, isLoaded } = useUser();
@@ -25,8 +19,6 @@ export function PasskeyRegisterPrompt({ onDone }: Props) {
 
   const hasPasskeys = (user?.passkeys?.length ?? 0) > 0;
 
-  // 促進ステップを出なくなった理由（完了・想定外のアンマウント）を問わず
-  // フラグを戻す。残ると以後の AuthGuard 判定が抑制されたままになる。
   useEffect(
     () => () => {
       passkeyPromptPending.current = false;
@@ -35,7 +27,6 @@ export function PasskeyRegisterPrompt({ onDone }: Props) {
   );
 
   useEffect(() => {
-    // 既にパスキーを持っているユーザーには出さない（仕様）。
     if (isLoaded && user && hasPasskeys) onDone();
   }, [isLoaded, user, hasPasskeys, onDone]);
 
@@ -58,7 +49,6 @@ export function PasskeyRegisterPrompt({ onDone }: Props) {
   }
 
   if (!isLoaded || !user || hasPasskeys) {
-    // Clerk のロード待ち・登録済みで onDone 待ちの間は促進 UI を見せない。
     return (
       <View className="flex-1 items-center justify-center">
         <ActivityIndicator color={colors.primaryText} />

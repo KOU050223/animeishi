@@ -1,8 +1,3 @@
-// 視聴履歴セクション（ライブラリタブ内）のテスト。
-// ステータス変更は行のピッカーで即時保存し、「元に戻す」トーストで
-// 取り消せる（issue #379）。編集モーダルの「選択 → 保存」は廃止。
-// dアニメ取り込み導線は featureFlags.danimeImport（と停止スイッチ）で制御する:
-// 有効ではボタンを出し、無効では出さない。
 import React from "react";
 import {
   fireEvent,
@@ -19,7 +14,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-// フラグをテストごとに切り替えられるよう getter で遅延評価する。
 let mockDanimeImport = false;
 jest.mock("@/lib/featureFlags", () => ({
   get featureFlags() {
@@ -32,11 +26,8 @@ jest.mock("@/lib/featureFlags", () => ({
   },
 }));
 
-// mutateAsync の振る舞いをテストごとに差し替えられるよう遅延参照する。
 const mockUpsertMutateAsync = jest.fn();
 const mockRemoveMutateAsync = jest.fn();
-// 履歴の中身もテストごとに差し替えられるよう遅延参照する。
-// 既定は従来テストと同じ 1 件構成。
 let mockHistories: unknown[] = [
   { annictWorkId: 1, title: "テスト作品", state: "WATCHED" },
 ];
@@ -64,7 +55,6 @@ jest.mock("@/features/watch-history/useWatchHistory", () => ({
   },
 }));
 
-// 推し（お気に入り）の状態・トグルをテストごとに差し替えられるようにする（#379）。
 let mockFavoriteIds = new Set<number>();
 const mockToggleFavorite = jest.fn();
 jest.mock("@/features/favorites/useFavorites", () => ({
@@ -75,8 +65,6 @@ jest.mock("@/features/favorites/useFavorites", () => ({
   }),
 }));
 
-// 「リストに追加」シートは API 取得を伴うためスタブにする。対象作品を開いた
-// ことだけ検証する（シート自体の振る舞いは features/work-lists/components のテスト側）。
 jest.mock("@/features/work-lists/components", () => {
   const ActualReact = jest.requireActual<typeof import("react")>("react");
   const { Pressable, Text } =
@@ -108,9 +96,6 @@ jest.mock("@/features/work-lists/components", () => {
   };
 });
 
-// タイトル・サムネ押下で開く作品詳細シート（issue #471）。シート本体の
-// 挙動は AnimeWorkDetailSheet 側のテストに任せ、ここでは「開いたか・
-// 対象作品が正しいか」とキャラ Tier 表への遷移配線だけを見る。
 jest.mock("@/features/works/components/AnimeWorkDetailSheet", () => {
   const ActualReact = jest.requireActual<typeof import("react")>("react");
   const { Pressable, Text } =
@@ -148,8 +133,6 @@ jest.mock("@/features/annict", () => ({
   useAnnictConnection: () => ({ isConnected: true, isLoading: false }),
 }));
 
-// 共有 URL 導線（WatchHistoryShareSection）のフック。画面のテストでは
-// 共有状態を未発行に固定し、発行・解除は実際には呼ばれないスタブにする。
 jest.mock("@/features/watch-history/useWatchHistoryShare", () => ({
   useWatchHistoryShareStatus: () => ({
     data: { shareToken: null },
@@ -161,10 +144,6 @@ jest.mock("@/features/watch-history/useWatchHistoryShare", () => ({
     `${base}/share/watch-history/${token}`,
 }));
 
-// 更新失敗通知は lib/dialog の alert に載せ替えた（トースト廃止）。
-// mock では onClose を呼ばないため、alert 呼び出し後は「ダイアログが
-// 開いたまま」の状態として扱える。
-// confirm は「ユーザーが承諾した」として即座に onConfirm を呼ぶ。
 const mockAlert = jest.fn();
 const mockConfirm = jest.fn(
   (
@@ -190,8 +169,6 @@ jest.mock("@/components/anime-list/WorkThumbnail", () => ({
   WorkThumbnail: () => null,
 }));
 
-// フックの onError が「表示を実際に巻き戻したか」をエラーへ記録する
-// rolledBack フラグを模倣した reject 値を作る。
 function rejectedUpsertError(rolledBack: boolean) {
   const e = new ApiRequestError(
     500,
@@ -201,7 +178,6 @@ function rejectedUpsertError(rolledBack: boolean) {
   return e;
 }
 
-// 行のステータスピッカーを開いて指定ステータスを選ぶ。
 async function pickStatus(annictWorkId: number, state: string) {
   await fireEvent.press(
     screen.getByTestId(`watch-history-status-${annictWorkId}-button`),
@@ -221,10 +197,6 @@ beforeEach(async () => {
   mockUpsertMutateAsync.mockReset();
   mockRemoveMutateAsync.mockReset();
   mockToggleFavorite.mockReset();
-  // 既定は成功扱い（画面側は .catch で失敗だけ拾う）。
-  // 実際のフックは楽観更新で選んだステータスが即座に一覧へ反映されるため、
-  // 既定実装でも state をモックデータへ書き戻して同じ見え方にする
-  // （「元に戻す」の直前状態判定がこれを参照する）。
   mockUpsertMutateAsync.mockImplementation(
     ({
       annictWorkId,
@@ -274,13 +246,11 @@ describe("WatchHistorySection", () => {
   });
 
   it("ピッカーでステータスを選ぶとその時点で保存され「元に戻す」トーストが出る", async () => {
-    // API 応答が帰らない状態を再現するため pending のままにする。
     mockUpsertMutateAsync.mockReturnValue(new Promise(() => {}));
     await render(<WatchHistorySection />);
 
     await pickStatus(1, "WATCHING");
 
-    // 「選択 → 保存」の 2 段階は無く、選んだ時点で発行される。
     expect(mockUpsertMutateAsync).toHaveBeenCalledWith({
       annictWorkId: 1,
       data: { state: "WATCHING" },
@@ -318,8 +288,6 @@ describe("WatchHistorySection", () => {
     await pickStatus(1, "WATCHING");
     expect(screen.getByTestId("watch-history-status-undo")).toBeTruthy();
 
-    // 実タイマーで待つ（フェイクタイマーは RN の描画系と相性が悪く、
-    // 後続テストを汚染するため使わない）。
     await waitFor(
       () =>
         expect(screen.queryByTestId("watch-history-status-undo")).toBeNull(),
@@ -333,7 +301,6 @@ describe("WatchHistorySection", () => {
 
     await pickStatus(1, "WATCHING");
 
-    // OK を押すまで消えないダイアログで「元の状態に戻した」ことまで伝える。
     await waitFor(() =>
       expect(mockAlert).toHaveBeenCalledWith(
         "更新できませんでした",
@@ -341,20 +308,16 @@ describe("WatchHistorySection", () => {
         expect.objectContaining({ okLabel: "OK" }),
       ),
     );
-    // 表示が巻き戻された失敗では成功を示すトーストが残ると矛盾するので消す。
     await waitFor(() =>
       expect(screen.queryByTestId("watch-history-status-undo")).toBeNull(),
     );
   });
 
   it("前回の更新が pending 中でも次のステータス変更を発行できる", async () => {
-    // 楽観更新は連続編集を許容する設計のため、pending 中の変更を無効化
-    // しない（item 単位ロールバック＋スコープ直列化で整合性を保つ）。
     mockUpsertMutateAsync.mockReturnValue(new Promise(() => {}));
     await render(<WatchHistorySection />);
 
     await pickStatus(1, "WATCHING");
-    // 1 回目が pending のまま次の選択を発行できる。
     await pickStatus(1, "ON_HOLD");
 
     expect(mockUpsertMutateAsync).toHaveBeenCalledTimes(2);
@@ -376,19 +339,15 @@ describe("WatchHistorySection", () => {
     mockUpsertMutateAsync.mockRejectedValue(rejectedUpsertError(true));
     await render(<WatchHistorySection />);
 
-    // 1回目の失敗でダイアログが出る（mock は onClose を呼ばないので開いたまま）。
     await pickStatus(1, "WATCHING");
     await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(1));
 
-    // 表示中に同じ種類の失敗が重なっても、都度ダイアログは出さずキューに積む。
     await pickStatus(1, "ON_HOLD");
     await pickStatus(1, "WANNA_WATCH");
     await waitFor(() => expect(mockUpsertMutateAsync).toHaveBeenCalledTimes(3));
-    // catch のマイクロタスク完了を待ってから回数を確定させる。
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mockAlert).toHaveBeenCalledTimes(1);
 
-    // ダイアログを閉じると、キューの2件が「2件」にまとめて1回だけ出る。
     const options = mockAlert.mock.calls[0][2] as { onClose?: () => void };
     options.onClose?.();
     await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(2));
@@ -404,7 +363,6 @@ describe("WatchHistorySection", () => {
     await pickStatus(1, "WATCHING");
     await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(1));
 
-    // ユーザーが OK で閉じる（onClose 発火）と次の失敗でまた出る。
     const options = mockAlert.mock.calls[0][2] as { onClose?: () => void };
     options.onClose?.();
 
@@ -419,17 +377,14 @@ describe("WatchHistorySection", () => {
     );
     await render(<WatchHistorySection />);
 
-    // 更新失敗のダイアログが開く（mock は onClose を呼ばないので開いたまま）。
     await pickStatus(1, "WATCHING");
     await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(1));
 
-    // 表示中に削除が失敗しても捨てず、キューに積む。
     await fireEvent.press(screen.getByLabelText("テスト作品 の視聴履歴を削除"));
     await waitFor(() => expect(mockRemoveMutateAsync).toHaveBeenCalledWith(1));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mockAlert).toHaveBeenCalledTimes(1);
 
-    // 更新ダイアログを閉じると、キューの削除失敗が出る。
     const options = mockAlert.mock.calls[0][2] as { onClose?: () => void };
     options.onClose?.();
     await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(2));
@@ -437,8 +392,6 @@ describe("WatchHistorySection", () => {
   });
 
   it("巻き戻さなかった失敗は「元の状態に戻しました」とは言わない", async () => {
-    // 後続の楽観値が残る失敗は onError がロールバックをスキップするため
-    // rolledBack は付かない。その場合に「戻した」と誤表示しない。
     mockUpsertMutateAsync.mockRejectedValue(rejectedUpsertError(false));
     await render(<WatchHistorySection />);
 
@@ -458,7 +411,6 @@ describe("WatchHistorySection", () => {
       mockFavoriteIds = new Set([1]);
       await render(<WatchHistorySection />);
 
-      // 登録済みなら解除導線のラベルになる。
       expect(
         screen.getByLabelText("テスト作品の推し登録を切り替える"),
       ).toBeTruthy();
@@ -524,8 +476,6 @@ describe("WatchHistorySection", () => {
     it("件数・共有 URL 導線・ソート/絞り込み行は一覧のスクロール領域内にある", async () => {
       await render(<WatchHistorySection />);
 
-      // 上部領域は FlatList の ListHeaderComponent に置き、一覧と一緒に
-      // スクロールで流れる（画面上部に固定しない）。
       const list = within(screen.getByTestId("watch-history-list"));
       expect(list.getByText("1 件")).toBeTruthy();
       expect(list.getByTestId("watch-history-share-section")).toBeTruthy();
@@ -544,7 +494,6 @@ describe("WatchHistorySection", () => {
         screen.getByTestId("watch-history-sort-seasonYear"),
       );
 
-      // 再マウントされるとスクロール位置が先頭に戻るため、同一インスタンスを確認する。
       expect(screen.getByTestId("watch-history-list")).toBe(list);
     });
   });
@@ -576,7 +525,6 @@ describe("WatchHistorySection", () => {
       ];
     });
 
-    // FlatList の行の出現順を annictWorkId の並びとして取り出す。
     const renderedOrder = () =>
       screen
         .getAllByTestId(/^watch-history-item-\d+$/)
@@ -585,7 +533,6 @@ describe("WatchHistorySection", () => {
     it("ソートチップで放送年順・視聴者数順に並べ替わる", async () => {
       await render(<WatchHistorySection />);
 
-      // 既定は更新日順（API 応答の並びそのまま）。
       expect(renderedOrder()).toEqual(["1", "2", "3"]);
 
       await fireEvent.press(
@@ -600,8 +547,6 @@ describe("WatchHistorySection", () => {
     });
 
     it("ソートチップ行は Web で高さが潰れないよう flex の伸縮を無効にする", async () => {
-      // react-native-web の ScrollView 既定の flexGrow/flexShrink: 1 だと
-      // 兄弟の FlatList に押されてチップ行が潰れる（#371）。
       await render(<WatchHistorySection />);
       expect(screen.getByTestId("watch-history-sort-row")).toHaveStyle({
         flexGrow: 0,
@@ -640,10 +585,8 @@ describe("WatchHistorySection", () => {
       await fireEvent.press(screen.getByLabelText("視聴中で絞り込む"));
       expect(renderedOrder()).toEqual(["2"]);
 
-      // 絞り込み中は 絞り込み後 / 全件 の件数を出す。
       expect(screen.getByText("1 / 3 件")).toBeTruthy();
 
-      // リセットで全件に戻る。
       await fireEvent.press(screen.getByLabelText("絞り込みをリセット"));
       expect(renderedOrder()).toEqual(["1", "2", "3"]);
     });
@@ -652,8 +595,6 @@ describe("WatchHistorySection", () => {
       await render(<WatchHistorySection />);
       await fireEvent.press(screen.getByTestId("watch-history-filter-button"));
 
-      // ライブラリ側の絞り込みシートと表記を揃え、表示ラベルと
-      // アクセシビリティラベルを一致させる（issue #635）。
       const applyButton = screen.getByLabelText("絞り込みを適用");
       expect(screen.getByText("絞り込みを適用")).toBeTruthy();
 
@@ -674,7 +615,6 @@ describe("WatchHistorySection", () => {
       await render(<WatchHistorySection />);
 
       await fireEvent.press(screen.getByTestId("watch-history-filter-button"));
-      // フィクスチャに存在しない状態「断念」で 0 件にする。
       await fireEvent.press(screen.getByLabelText("断念で絞り込む"));
 
       expect(screen.queryAllByTestId(/^watch-history-item-\d+$/)).toHaveLength(

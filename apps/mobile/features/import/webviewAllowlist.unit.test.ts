@@ -16,7 +16,6 @@ describe("isDanimeWebViewUrlAllowed", () => {
   });
 
   it("dアカウント認証で遷移する docomo のホストは許可する", () => {
-    // id.smt: OIDC 認可、cfg.smt: ログインフォーム・2段階認証
     expect(
       isDanimeWebViewUrlAllowed(
         "https://id.smt.docomo.ne.jp/cgi8/touchtown/oidc/authorizactn?client_id=x",
@@ -49,14 +48,12 @@ describe("isDanimeWebViewUrlAllowed", () => {
   });
 
   it("userinfo 埋め込み・末尾ドットの偽装は許可しない", () => {
-    // https://許可ホスト@evil.com/ は実際の遷移先が evil.com になる
     expect(
       isDanimeWebViewUrlAllowed("https://animestore.docomo.ne.jp@evil.com/"),
     ).toBe(false);
     expect(
       isDanimeWebViewUrlAllowed("https://id.smt.docomo.ne.jp@evil.com/"),
     ).toBe(false);
-    // 末尾ドット付き FQDN は許可ホストと一致扱いしない（保守的にブロック）
     expect(isDanimeWebViewUrlAllowed("https://animestore.docomo.ne.jp./")).toBe(
       false,
     );

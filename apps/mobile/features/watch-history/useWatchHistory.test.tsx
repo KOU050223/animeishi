@@ -54,8 +54,6 @@ jest.mock("@/lib/api", () => ({
   clerkSessionToken: async () => "clerk_jwt",
 }));
 
-// useWatchHistory の import 元（barrel）。連携状態は常に連携済み、
-// Annict 認証ヘッダは空でよい（apiClient 側はモック済み）。
 jest.mock("@/features/annict", () => ({
   buildAnnictAuthHeader: async () => ({}),
   useAnnictConnection: () => ({ isConnected: true, isLoading: false }),
@@ -110,7 +108,6 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
 
   it("API 応答を待たずキャッシュのステータスを先に書き換える", async () => {
     client.setQueryData(queryKey, seedHistory());
-    // PUT を保留させて「応答前」のキャッシュを検証する。
     let resolvePut: (v: unknown) => void = () => {};
     mockPut.mockImplementation(
       () =>
@@ -131,21 +128,17 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
     });
 
     await waitFor(() => expect(getStates(client)?.[0]?.state).toBe("WATCHED"));
-    // 対象外の作品は書き換わらない。
     expect(getStates(client)?.[1]?.state).toBe("ON_HOLD");
 
     await act(async () => {
       resolvePut({ ok: true, json: async () => ({}) });
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    // settle 後はサーバーの正データを取り直すためクエリが無効化される。
     expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true);
   });
 
   it("更新が失敗したら楽観値をロールバックする", async () => {
     client.setQueryData(queryKey, seedHistory());
-    // 実際のエラー変換は apiFetch 側で行われるため、apiClient の
-    // モックは変換後の ApiRequestError を reject する。
     mockPut.mockRejectedValue(
       new ApiRequestError(500, "視聴履歴の更新に失敗しました"),
     );
@@ -184,7 +177,6 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
       wrapper: createWrapper(client),
     });
 
-    // 作品A・作品B の更新を両方 API 応答保留中に発行する。
     await act(() => {
       result.current.mutate({ annictWorkId: 1, data: { state: "WATCHED" } });
       result.current.mutate({ annictWorkId: 2, data: { state: "WATCHED" } });
@@ -194,7 +186,6 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
       expect(getStates(client)?.[1]?.state).toBe("WATCHED");
     });
 
-    // A 側だけ失敗させる → A だけロールバックし、B の楽観表示は維持される。
     await act(async () => {
       resolvers[0]?.reject(
         new ApiRequestError(500, "視聴履歴の更新に失敗しました"),
@@ -203,7 +194,6 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
     await waitFor(() => expect(getStates(client)?.[0]?.state).toBe("WATCHING"));
     expect(getStates(client)?.[1]?.state).toBe("WATCHED");
 
-    // upsert はスコープで直列化されているため、B の PUT は A の settle 後に走る。
     await waitFor(() => expect(resolvers).toHaveLength(2));
     await act(async () => {
       resolvers[1]?.resolve({ ok: true, json: async () => ({}) });
@@ -227,7 +217,6 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
       wrapper: createWrapper(client),
     });
 
-    // 同一作品へ WATCHED → ON_HOLD と続けて発行し、1 回目だけ失敗させる。
     await act(() => {
       result.current.mutate({ annictWorkId: 1, data: { state: "WATCHED" } });
       result.current.mutate({ annictWorkId: 1, data: { state: "ON_HOLD" } });
@@ -239,10 +228,8 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
         new ApiRequestError(500, "視聴履歴の更新に失敗しました"),
       );
     });
-    // 1 回目の失敗で 2 回目の楽観値（ユーザーの最新の意図）を巻き戻さない。
     expect(getStates(client)?.[0]?.state).toBe("ON_HOLD");
 
-    // スコープで直列化されているため、2 回目の PUT は 1 回目の settle 後に走る。
     await waitFor(() => expect(resolvers).toHaveLength(2));
     await act(async () => {
       resolvers[1]?.resolve({ ok: true, json: async () => ({}) });
@@ -271,8 +258,6 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
       result.current.mutate({ annictWorkId: 1, data: { state: "ON_HOLD" } });
     });
 
-    // 応答順の入れ替わりで古い選択がサーバーの最終状態になるのを防ぐため、
-    // 2 件目の PUT は 1 件目が settle するまで開始されない。
     await waitFor(() => expect(resolvers).toHaveLength(1));
 
     await act(async () => {
@@ -304,16 +289,12 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
     });
     await waitFor(() => expect(resolvers).toHaveLength(1));
 
-    // A が先に settle しても B の PUT はまだ残っているため再取得しない
-    // （再取得すると B の PUT 未反映の一覧でキャッシュが上書きされ、
-    // B の楽観値が一瞬巻き戻る）。
     await act(async () => {
       resolvers[0]?.resolve({ ok: true, json: async () => ({}) });
     });
     await waitFor(() => expect(resolvers).toHaveLength(2));
     expect(client.getQueryState(queryKey)?.isInvalidated ?? false).toBe(false);
 
-    // B が settle してキューが空になった時点で初めて無効化される。
     await act(async () => {
       resolvers[1]?.resolve({ ok: true, json: async () => ({}) });
     });
@@ -324,8 +305,6 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
 
   it("失敗応答の code を ApiRequestError に載せる", async () => {
     client.setQueryData(queryKey, seedHistory());
-    // Annict トークン未登録の 401 応答（requireAnnictToken）を再現する。
-    // code の伝播は apiFetch が行うため、変換後の ApiRequestError を reject する。
     mockPut.mockRejectedValue(
       new ApiRequestError(
         401,
@@ -439,8 +418,6 @@ describe("useDeleteWatchHistory の楽観的更新", () => {
 
   it("削除が失敗したら消した行を元の位置に戻す", async () => {
     client.setQueryData(queryKey, seedHistory());
-    // 実際のエラー変換は apiFetch 側で行われるため、apiClient の
-    // モックは変換後の ApiRequestError を reject する。
     mockDelete.mockRejectedValue(
       new ApiRequestError(500, "視聴履歴の削除に失敗しました"),
     );
@@ -456,7 +433,6 @@ describe("useDeleteWatchHistory の楽観的更新", () => {
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(getStates(client)?.map((i) => i.annictWorkId)).toEqual([1, 2]);
     expect(getStates(client)?.[0]?.state).toBe("WATCHING");
-    // 巻き戻したことがエラーに記録される（「元の状態に戻しました」の判定用）。
     const error = result.current.error as { rolledBack?: boolean } | null;
     expect(error?.rolledBack).toBe(true);
     expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true);
@@ -489,8 +465,6 @@ describe("useDeleteWatchHistory の楽観的更新", () => {
       { wrapper: createWrapper(client) },
     );
 
-    // 解除の直後に別ステータスを設定しても、DELETE が settle するまで
-    // PUT は始まらない（順序が入れ替わると最終状態が意図と逆になる）。
     await act(() => {
       result.current.remove.mutate(1);
       result.current.upsert.mutate({
@@ -514,10 +488,6 @@ describe("useDeleteWatchHistory の楽観的更新", () => {
   });
 
   it("キャッシュに対象行が無くても失敗時は rolledBack=true が付く", async () => {
-    // 一覧未取得のまま作品詳細シートから解除したケース。
-    // 消した行が無いので巻き戻す必要がなく、表示は元のまま＝rolledBack=true。
-    // 実際のエラー変換は apiFetch 側で行われるため、apiClient の
-    // モックは変換後の ApiRequestError を reject する。
     mockDelete.mockRejectedValue(
       new ApiRequestError(500, "視聴履歴の削除に失敗しました"),
     );
@@ -652,7 +622,6 @@ describe("useWatchHistory 取得時の作品詳細キャッシュ整合", () => 
     client.setQueryData(detailKey(2), {
       work: { annictWorkId: 2, state: "WATCHED" },
     });
-    // 別ユーザーの詳細キャッシュは本人の履歴と突き合わせない。
     client.setQueryData([...WORK_DETAIL_QUERY_KEY, "other_user", 1], {
       work: { annictWorkId: 1, state: "WATCHED" },
     });
@@ -669,9 +638,7 @@ describe("useWatchHistory 取得時の作品詳細キャッシュ整合", () => 
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    // 履歴が WATCHING に同期されたのに WATCHED のままの詳細だけ無効化。
     expect(client.getQueryState(detailKey(1))?.isInvalidated).toBe(true);
-    // 一致している詳細キャッシュは触らない（表示中のシートを再取得させない）。
     expect(client.getQueryState(detailKey(2))?.isInvalidated ?? false).toBe(
       false,
     );
@@ -741,7 +708,6 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    // 詳細シートと一覧が同じステータスを出すように履歴側へ追従させる。
     expect(getStates(client)?.[0]?.state).toBe("WATCHING");
     expect(getStates(client)?.[1]?.state).toBe("ON_HOLD");
   });
@@ -782,8 +748,6 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
   });
 
   it("部分追従しても履歴クエリの取得時刻は維持される（全件同期の鮮度を上げない）", async () => {
-    // stale な履歴を古い dataUpdatedAt で再現する。部分書き換えで取得時刻が
-    // 更新されると、ライブラリ側が fresh と誤認して全件同期を省いてしまう。
     const past = Date.now() - 10 * 60 * 1000;
     client.setQueryData(
       queryKey,
@@ -848,8 +812,6 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
     client.setQueryData(queryKey, [
       { annictWorkId: 1, title: "作品A", state: "WATCHED" },
     ]);
-    // PUT を保留して「書き込み中」を作る。この間に詳細が返っても
-    // 楽観値（ON_HOLD）を viewerStatusState（WATCHING）で上書きしない。
     let resolvePut: (v: unknown) => void = () => {};
     mockPut.mockImplementation(
       () =>

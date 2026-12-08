@@ -43,7 +43,6 @@ describe("AppVersionFooter", () => {
     expect(screen.getByText("アプリバージョン: 1.0.0 (42)")).toBeTruthy();
     expect(screen.getByText("環境: development")).toBeTruthy();
     expect(screen.getByText("更新 ID: update-id-1")).toBeTruthy();
-    // コミット SHA は短縮表示
     expect(screen.getByText("コミット: abc1234")).toBeTruthy();
     expect(screen.getByText("API: def5678 (production)")).toBeTruthy();
   });
@@ -61,7 +60,6 @@ describe("AppVersionFooter", () => {
     expect(screen.queryByText(/^更新 ID:/)).toBeNull();
     expect(screen.queryByText(/^コミット:/)).toBeNull();
     expect(screen.queryByText(/^API:/)).toBeNull();
-    // production では開発向け行をマウントせず、API バージョンの取得も行わない
     expect(mockUseApiVersion).not.toHaveBeenCalled();
   });
 
@@ -111,8 +109,6 @@ describe("AppVersionFooter", () => {
   });
 
   it("取得失敗時は成功済みデータより「取得失敗」を優先して表示する", async () => {
-    // React Query はリフェッチ失敗時に直前の data を保持する。
-    // isError のときはその古い値ではなく失敗表示に切り替える。
     mockUseApiVersion.mockReturnValue({
       isError: true,
       data: {

@@ -28,10 +28,6 @@ import {
 import { useReportWorkListFlow } from "@/features/work-lists/useReportWorkListFlow";
 import type { ReportReason } from "@/features/users/useModeration";
 
-// ひろば「みつける」の作品リストフィード（issue #422）。
-// is_public を立てた作品リストをフレンド以外も含めて一覧し、
-// 「いいね順 / 新着順」の切り替え・いいね・通報ができる。
-// カーソルページングで末尾スクロールのたびに続きを読む。
 export function DiscoverWorkLists() {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -222,9 +218,6 @@ function PublicWorkListCard({
         {item.thumbnails.length > 0 ? (
           <View className="mb-2 flex-row gap-1.5">
             {item.thumbnails.map((thumb) => (
-              // Web ではカード全面のボタンがコンテンツの下に敷かれるため、
-              // 個別作品ボタンのイベントを pointerEvents="auto" で復活させる
-              // （ui/card-pressable/CardPressable.web.tsx 参照）
               <View key={thumb.annictWorkId} pointerEvents="auto">
                 <WorkDetailPressable work={thumb}>
                   <WorkThumbnail
@@ -250,7 +243,6 @@ function PublicWorkListCard({
         <TouchableOpacity
           className="flex-row items-center gap-1 rounded-md px-1.5 py-1"
           onPress={onPressLike}
-          // 自分のリストにはいいね不可（API 側も 400 で弾く）。
           disabled={isOwn || likePending}
           accessibilityRole="button"
           accessibilityLabel={

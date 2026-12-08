@@ -1,8 +1,4 @@
-// 作品リスト編集画面のテスト（issue #349）。
 import { featureFlags } from "@/lib/featureFlags";
-// 「新規作成（id 無し）」「既存編集（id あり）」の 2 経路に加え、
-// 作品の追加・並べ替え・削除、保存、共有 URL の発行・表示・解除、
-// Tier 表作成への引き継ぎを描画で確かめる。
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import WorkListScreen from "@/app/work-list";
@@ -12,8 +8,6 @@ const mockPush = jest.fn();
 let mockParams: { id?: string } = {};
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -45,7 +39,6 @@ jest.mock("@/lib/apiUrl", () => ({
   resolveApiUrl: jest.fn(),
 }));
 
-// 共有 URL は Web ドメイン（EXPO_PUBLIC_WEB_URL）基準に切り替わった（issue #408）
 jest.mock("@/lib/webUrl", () => ({
   webUrl: "https://web.test",
 }));
@@ -132,8 +125,6 @@ function savedList(
 }
 
 beforeEach(async () => {
-  // 自由 Tier は機能フラグで段階公開（#724）。「このリストで Tier 表を
-  // 作る」ボタンを出すため有効にする。
   Object.defineProperty(featureFlags, "customTierList", { value: true });
   jest.clearAllMocks();
   mockParams = {};
@@ -198,7 +189,6 @@ describe("WorkListScreen", () => {
 
     expect(screen.getByText("追加作品")).toBeTruthy();
     expect(mockSheetProps?.existingWorkIds.has(30)).toBe(true);
-    // tier 表向けの文言ではなく作品リスト向けの説明が渡る
     expect(mockSheetProps?.description).toContain("末尾");
   });
 
@@ -214,7 +204,6 @@ describe("WorkListScreen", () => {
       screen.getByTestId("work-list-title"),
       "並べ替え後",
     );
-    // 2 番目（id=2）を 1 番目へ上げる
     await fireEvent.press(screen.getByTestId("work-list-move-up-2"));
     await fireEvent.press(screen.getByTestId("work-list-save"));
 
@@ -322,7 +311,6 @@ describe("WorkListScreen", () => {
   });
 
   it("詳細取得の完了前はタイトルを入力しても保存できない", async () => {
-    // 読み込み中に保存すると空の内容で全置換し、既存の作品が消えるため。
     mockParams = { id: "7" };
     mockSavedLoading = true;
 
@@ -339,7 +327,6 @@ describe("WorkListScreen", () => {
   });
 
   it("存在しないリスト（404）でも保存できない", async () => {
-    // 取得済みで null（404）= 削除済み。PUT が失敗するだけなので止める。
     mockParams = { id: "7" };
     mockSaved = null;
     mockSavedLoading = false;
@@ -390,7 +377,6 @@ describe("WorkListScreen", () => {
 
     await fireEvent.press(screen.getByTestId("work-list-share"));
 
-    // 保存（mutateAsync）の完了後に発行される
     expect(mockSaveMutateAsync).toHaveBeenCalledWith(
       expect.objectContaining({ title: "共有するリスト" }),
     );

@@ -1,14 +1,3 @@
-// dアニメストア インポート画面（Web）。
-//
-// dアニメは CSP の frame-ancestors で外部 iframe を禁止しているため、
-// WebView 方式は使えない。代わりにブックマークレットを使う:
-//   1. ユーザーがブラウザのブックマークバーに javascript: URL を登録（初回のみ）
-//   2. dアニメのマイページを開いた状態でブックマークを実行
-//   3. ブックマークレットが Animeishi のタブ（この画面の ?recv=1 版）を開き、
-//      postMessage で抽出結果を転送 → 自動でレビュー画面へ進む
-//   4. 転送に失敗した場合は結果がクリップボードにコピーされるので、
-//      フォールバックとして手動貼り付けにも対応する
-// 抽出コアはネイティブ注入スクリプトと同一のものを共有する。
 import { useTranslation } from "react-i18next";
 import { createElement, useEffect, useState } from "react";
 import {
@@ -51,22 +40,14 @@ export function DanimeImportWebScreen({
   const [error, setError] = useState<string | null>(null);
   const setLists = useDanimeImportStore((s) => s.setLists);
   const danimeImportEnabled = useDanimeImportEnabled();
-  // ブックマークレットは転送先オリジンを埋め込んで生成する（プレビュー/本番で
-  // オリジンが変わるため location.origin から作る）。
   const bookmarklet = buildDanimeBookmarklet(window.location.origin);
 
-  // ?recv=1 で開かれたタブはブックマークレットからの postMessage を待つ受信窓。
-  // animestore オリジンから届いた抽出結果を検証してレビュー画面へ進む。
   const isReceiver = recv === "1";
   useEffect(() => {
     if (!isReceiver) return;
-    // 送信側は ack 到着まで 500ms 間隔で再送するため、同一メッセージが
-    // 複数回到達し得る。2 回目以降を処理すると router.push が積み上がるので
-    // 最初の 1 回だけ処理する。
     let handled = false;
     function onMessage(e: MessageEvent) {
       if (handled) return;
-      // animestore オリジン以外からのメッセージは無視する。
       if (e.origin !== DANIME_ORIGIN) return;
       const data = e.data as { type?: string; payload?: unknown } | null;
       if (!data || data.type !== DANIME_POSTBACK_DATA) return;
@@ -76,15 +57,12 @@ export function DanimeImportWebScreen({
         setError(t("抽出結果の形式が正しくありませんでした。"));
         return;
       }
-      // ack を返すと送信側の再送が止まる。
       try {
         (e.source as Window | null)?.postMessage(
           { type: DANIME_POSTBACK_ACK },
           e.origin,
         );
-      } catch {
-        // ack 失敗時は送信側がタイムアウトでクリップボードに退避する。
-      }
+      } catch {}
       setLists(lists);
       router.push("/danime-import-review");
     }
@@ -114,12 +92,10 @@ export function DanimeImportWebScreen({
     router.push("/danime-import-review");
   }
 
-  // 停止スイッチ（issue #758）が入っている間は取り込みを始めさせない。
   if (!danimeImportEnabled) {
     return <Redirect href="/(tabs)/library?section=history" />;
   }
 
-  // ---- 受信待機モード（ブックマークレットが開いたタブ）----
   if (isReceiver) {
     return (
       <SafeAreaView className="flex-1 bg-white dark:bg-slate-900 items-center justify-center px-8">
@@ -147,9 +123,6 @@ export function DanimeImportWebScreen({
     );
   }
 
-  // ---- 通常モード ----
-  // ブックマークレットで開いた別タブから戻ってきた場合など、遷移履歴が無いと
-  // 「前の画面へ戻る」が効かないため、そのときはホームへ戻す（issue #392）。
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();
@@ -163,9 +136,6 @@ export function DanimeImportWebScreen({
       className="flex-1 bg-white dark:bg-slate-900"
       edges={["bottom"]}
     >
-      {/* native 版は WebView 主体のためカスタムクロムだが、Web 版は通常の
-          フォーム画面なのでネイティブヘッダーを出す（_layout.tsx の
-          headerShown: false をこの画面だけ上書きする）。 */}
       <Stack.Screen
         options={{
           headerShown: true,
@@ -181,7 +151,6 @@ export function DanimeImportWebScreen({
         }}
       />
       <ScrollView contentContainerClassName="px-4 py-6">
-        {/* 実行中・直近の話記録ジョブ（issue #477）があれば進捗を出す */}
         <View className="mb-3">
           <DanimeEpisodeJobStatus />
         </View>

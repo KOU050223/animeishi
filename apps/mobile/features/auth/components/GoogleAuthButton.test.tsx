@@ -10,10 +10,6 @@ import { onboardingPending } from "@/features/onboarding";
 import { resetAuth, getAuthMock } from "@/test-utils/auth";
 import type { GoogleAuthResult } from "@/features/auth/googleAuth";
 
-// issue #412: ネイティブ Google 新規登録のオンボーディング振り分け。
-// AuthGuard が isSignedIn を見て先にホームへ飛ばさないよう、
-// onboardingPending は setActive より前に立てる必要がある（PR #457 指摘）。
-
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
   useRouter: () => ({ replace: mockReplace }),
@@ -41,7 +37,6 @@ describe("GoogleAuthButton", () => {
       isNewUser: true,
     });
 
-    // setActive 実行時点で pending が既に立っていることを検証する
     let pendingAtSetActive: boolean | null = null;
     auth.setActive.mockImplementation(async () => {
       pendingAtSetActive = onboardingPending.current;

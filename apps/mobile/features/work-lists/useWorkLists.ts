@@ -21,14 +21,8 @@ import type {
   WorkListShareResponse,
 } from "@/lib/queries/workLists";
 
-// 作品リスト（issue #349）の取得・保存フック。
-// useTierList（issue #348、#724）と同じ構造で、クエリキーの名前空間を
-// 別にして tier 表のキャッシュと混ざらないようにする。
 const workListQueryKey = workListQueries.saved.key;
 const workListsQueryKey = workListQueries.list.all;
-// 公開一覧（ひろば「みつける」タブ, issue #422）。sort ごとにキャッシュを分ける。
-// 先頭 2 要素が共通プレフィックスなので、これで一覧・詳細の両方を
-// invalidate できる（useModeration のブロック操作からも使う）。
 export const PUBLIC_WORK_LISTS_KEY = workListQueries.public.all;
 const publicWorkListsQueryKey = workListQueries.public.key;
 const publicWorkListQueryKey = workListQueries.public.detail.key;
@@ -39,7 +33,6 @@ export type {
   PublicWorkListsResponse,
 } from "@/lib/queries/workLists";
 
-/** 自分の作品リストの一覧（作成済みのリストを開く導線に使う）。 */
 export function useWorkLists() {
   const { isSignedIn } = useAuth();
 
@@ -49,11 +42,6 @@ export function useWorkLists() {
   });
 }
 
-/**
- * 自分の作品リストの一覧を、対象作品が入っているか（containsWork）の
- * フラグ付きで返す。「リストに追加」シート（issue #377）の追加済み表示用。
- * annictWorkId が null の間はフェッチしない（シートが閉じている間）。
- */
 export function useWorkListsContaining(annictWorkId: number | null) {
   const { isSignedIn } = useAuth();
   const enabled =
@@ -68,11 +56,6 @@ export function useWorkListsContaining(annictWorkId: number | null) {
   });
 }
 
-/**
- * 作品 1 件を既存リストの末尾に追加する（issue #377）。
- * 全置換ではなく部分追加のため、追加前にリスト内容を取り直す必要がない。
- * 既に入っている作品はサーバ側で no-op になり、現在のリストが返る。
- */
 export function useAddWorkToWorkList() {
   const queryClient = useQueryClient();
 
@@ -92,21 +75,12 @@ export function useAddWorkToWorkList() {
       return res.json();
     },
     onSuccess: (data, input) => {
-      // レスポンスは GET /:id と同じ形なので detail キャッシュに直接反映する
-      //（useSaveWorkList と同じ方針）。
       queryClient.setQueryData(workListQueryKey(input.listId), data);
-      // 一覧（containsWork・itemCount）が古くなるため破棄する。contains 付きの
-      // 派生キーも ["work-list", "list"] プレフィックスでまとめて無効化される。
       void queryClient.invalidateQueries({ queryKey: workListsQueryKey });
     },
   });
 }
 
-/**
- * 保存済みの作品リストを取得する。id が無い（新規作成中）ときは
- * クエリを無効化し null を返す。id 指定の 404 は「もう存在しないリスト」
- * として null に倒す（削除済みのリストを開いた場合にエラー画面にしない）。
- */
 export function useSavedWorkList(id: number | null) {
   const { isSignedIn } = useAuth();
 
@@ -116,11 +90,6 @@ export function useSavedWorkList(id: number | null) {
   });
 }
 
-/**
- * 作品リストを保存する（全置換）。
- * id が無ければ POST で新規作成し、あれば PUT /:id で更新する。
- * items の並び順がそのまま position になる（サーバが配列順から採番する）。
- */
 export function useSaveWorkList() {
   const queryClient = useQueryClient();
 
@@ -145,22 +114,13 @@ export function useSaveWorkList() {
       return res.json() as Promise<SavedWorkListResponse>;
     },
     onSuccess: (data) => {
-      // invalidate で再取得させると、レスポンス到着までの間に進んだ編集を
-      // 画面側の hydrate が上書きしてしまう。レスポンスは GET と同じ形
-      // なので、そのままキャッシュに反映する（tier 表と同じ方針）。
       queryClient.setQueryData(workListQueryKey(data.id), data);
-      // 新規作成・タイトル変更で一覧（work-lists 画面）が古くなるため破棄する。
       void queryClient.invalidateQueries({ queryKey: workListsQueryKey });
-      // isPublic の切り替えで「みつける」の一覧・詳細の出入りが変わる。
       void queryClient.invalidateQueries({ queryKey: PUBLIC_WORK_LISTS_KEY });
     },
   });
 }
 
-/**
- * 共有トークンを発行する。トークンは冪等（再呼び出しで変わらない）。
- * 共有の対象はサーバに保存された内容なので、呼ぶ前に保存を完了させておくこと。
- */
 export function useShareWorkList() {
   const queryClient = useQueryClient();
 
@@ -177,19 +137,16 @@ export function useShareWorkList() {
       return res.json() as Promise<WorkListShareResponse>;
     },
     onSuccess: (data, id) => {
-      // 共有状態を保存済みキャッシュにも反映し、「共有中」判定に使えるようにする。
       queryClient.setQueryData(
         workListQueryKey(id),
         (prev: { shareToken?: string | null } | undefined) =>
           prev ? { ...prev, shareToken: data.shareToken } : prev,
       );
-      // 一覧（work-lists 画面）の行も shareToken を見ているため無効化する。
       void queryClient.invalidateQueries({ queryKey: workListsQueryKey });
     },
   });
 }
 
-/** 共有トークンを破棄する。破棄後は共有 URL が 404 を返す。 */
 export function useUnshareWorkList() {
   const queryClient = useQueryClient();
 
@@ -216,11 +173,6 @@ export function useUnshareWorkList() {
   });
 }
 
-/**
- * 公開作品リストの一覧（ひろば「みつける」, issue #422）。
- * カーソルページングの API のため useInfiniteQuery で取り、
- * nextCursor がある限り続きを読める（useActivityFeed と同じ構造）。
- */
 export function usePublicWorkLists(sort: PublicWorkListSort) {
   const { isSignedIn } = useAuth();
 
@@ -230,11 +182,6 @@ export function usePublicWorkLists(sort: PublicWorkListSort) {
   });
 }
 
-/**
- * 公開リスト 1 件の詳細（登録作品つき。issue #422）。
- * みつけるカードの遷移先画面が読む。一覧と同じ可視条件なので、
- * 見えないリストは 404（data undefined・isError）になる。
- */
 export function usePublicWorkList(id: number | null) {
   const { isSignedIn } = useAuth();
 
@@ -244,17 +191,11 @@ export function usePublicWorkList(id: number | null) {
   });
 }
 
-/**
- * 公開リストへのいいねの切り替え（issue #422）。
- * PUT/DELETE とも冪等な API で、応答の likeCount・likedByMe を
- * 両ソートのキャッシュにそのまま反映する。
- */
 export function useToggleWorkListLike() {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn: async (input: { id: number; like: boolean }) => {
-      // 流量制限ミドルウェアの 429 は code から表示文言を引く（issue #838）。
       const fetch = apiFetch({
         onHttpError: async (errorRes) => {
           if (errorRes.status === 429) {
@@ -305,7 +246,6 @@ export function useToggleWorkListLike() {
               : prev,
         );
       }
-      // 詳細画面のキャッシュも同じ応答で更新する。
       queryClient.setQueryData(
         publicWorkListQueryKey(input.id),
         (prev: { likeCount: number; likedByMe: boolean } | undefined) =>
@@ -321,10 +261,6 @@ export function useToggleWorkListLike() {
   });
 }
 
-/**
- * 公開作品リストの通報（issue #422）。理由はユーザー通報と同じ
- * プリセット/自由入力をそのまま送る。429 はサーバーの理由を見せる。
- */
 export function useReportWorkList() {
   const queryClient = useQueryClient();
 
@@ -355,14 +291,11 @@ export function useReportWorkList() {
       return res.json();
     },
     onSuccess: () => {
-      // 通報の直後に所有者ブロックへ進む流れのため、ブロック成立前から
-      // 一覧を古いまま残さないよう再取得に倒す。
       void queryClient.invalidateQueries({ queryKey: PUBLIC_WORK_LISTS_KEY });
     },
   });
 }
 
-/** 作品リストを削除する（items もカスケードで消える）。 */
 export function useDeleteWorkList() {
   const queryClient = useQueryClient();
 
@@ -381,7 +314,6 @@ export function useDeleteWorkList() {
     onSuccess: (_data, id) => {
       queryClient.removeQueries({ queryKey: workListQueryKey(id) });
       void queryClient.invalidateQueries({ queryKey: workListsQueryKey });
-      // 公開中のリストを消したら「みつける」からも消える。
       void queryClient.invalidateQueries({ queryKey: PUBLIC_WORK_LISTS_KEY });
     },
   });

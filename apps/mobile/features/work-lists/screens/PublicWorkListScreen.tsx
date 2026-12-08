@@ -67,7 +67,6 @@ function LikeButton({
   onPress: () => void;
 }) {
   const { t } = useTranslation();
-  // 自分のリストにはいいね不可（API 側も 400 で弾く）。
   const disabled = isOwn || pending;
   return (
     <TouchableOpacity
@@ -208,13 +207,6 @@ function WorkItemRow({
   );
 }
 
-/**
- * 公開作品リストの閲覧画面（issue #422）。
- * ひろば「みつける」のカードから遷移し、登録作品を position 昇順で
- * 一覧する。読み取り専用で、いいね・通報の導線を持つ。
- * 一覧と同じ可視条件で解決するため、開けないリストはエラー表示にする
- * （非公開化・ブロックで開いたあとに見えなくなった場合も同じ扱い）。
- */
 export type PublicWorkListScreenParams = { id?: string };
 
 export function PublicWorkListScreen({

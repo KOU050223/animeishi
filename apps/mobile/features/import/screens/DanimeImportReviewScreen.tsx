@@ -1,17 +1,3 @@
-// dアニメインポートのレビュー画面（ハイブリッド方式）。
-//
-//   - exact（高確度一致）: 既定でチェック ON
-//   - candidates（曖昧）: ユーザーが候補から選ぶまで未チェック
-//   - none（未マッチ）: スキップ表示
-// さらに Annict 上の現在ステータスと突き合わせ（decideDanimeImport）、
-//   - 同じステータスが既に登録済み → 既定で除外（再登録しても意味がない）
-//   - 視聴済・一時停止・断念の作品 → 選択自体を無効化して理由を表示する
-//     （issue #374。取り込みでユーザーの明示的なステータスを戻さない）
-//   - 履歴が未取得のまま照合が終わっても安全に扱うため、照合は履歴クエリの
-//     完了を待ってから実行し、取得失敗時は WATCHING 対象を既定で保留にする
-// 確定後は API 上限件数ずつ /me/watch-histories/bulk に送り、
-// 進捗と失敗を表示する。
-// API 側も同じ判定で保護対象を弾くため、ここでの制御は案内が主目的。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -60,19 +46,15 @@ import { BackButton } from "@/components/ui";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useThemeColors } from "@/lib/theme";
 
-// 行に出す「登録しない理由」。表示文言（i18n）への変換は描画側で行う。
 type RowNote =
   | { kind: "same_state" | "protected_state"; state: string }
   | { kind: "current_state_unknown" | "watched_duplicate" };
 
 type Row = {
   item: DanimeMatchItem;
-  /** 登録対象として選ばれている Annict 作品。null なら登録不可。 */
   selected: DanimeAnnictWork | null;
   checked: boolean;
-  /** true なら取り込みで変更しない作品（保護対象）。チェック不可。 */
   locked: boolean;
-  /** 「登録済みのため除外」などの注記。 */
   note: RowNote | null;
 };
 
@@ -82,21 +64,11 @@ type DoneResult = {
   aborted: boolean;
   requestError: TranslationKey | null;
   requestErrorStatus: number | null;
-  /** 登録フェーズの経過時間（ms、クライアント側計測）。 */
   elapsedMs: number;
-  /**
-   * 話記録ジョブ（issue #477）の登録結果。
-   * null = 対象の話データが無く登録しなかった。true/false は
-   * サーバーがジョブを新規作成したか（false = 実行中ジョブが既にあり、
-   * 今回の話はキューされなかった）。
-   */
   episodeJobCreated: boolean | null;
-  /** 話データがあったがプラットフォーム未対応で記録しなかった。 */
   episodeJobSkipped: boolean;
 };
 
-// フェーズ所要時間の可視化（issue #115）。抽出は抽出スクリプトが payload に
-// 載せ、照合/登録はクライアント側で計測する。
 type MatchTiming = {
   elapsedMs: number;
   stats?: DanimeMatchStats | undefined;
@@ -106,11 +78,8 @@ function formatSec(ms: number, t: TFunction): string {
   return t("{{seconds}}秒", { seconds: (ms / 1000).toFixed(1) });
 }
 
-// active の間だけ経過秒数を 0.5 秒刻みで返す（照合中・登録中の表示用）。
 export function useElapsedSeconds(active: boolean): number {
   const [seconds, setSeconds] = useState(0);
-  // active が立ち上がったら計測を 0 に戻す。effect での同期 setState を
-  // 避けるため、前回値との比較でレンダー中にリセットする。
   const [prevActive, setPrevActive] = useState(active);
   if (prevActive !== active) {
     setPrevActive(active);
@@ -128,10 +97,6 @@ export function useElapsedSeconds(active: boolean): number {
   return seconds;
 }
 
-// Annict の現在ステータスと突き合わせて既定の checked / locked / note を決める。
-// 判定自体は API 側とも共有する danime-core の decideDanimeImport に集約する。
-// currentState が undefined（履歴クエリ失敗・未取得）のときは WATCHING 登録を
-// 降格させ得るため既定で保留にする。WATCHED 登録は降格になり得ないので許可する。
 function initialRowState(
   item: DanimeMatchItem,
   selected: DanimeAnnictWork | null,
@@ -152,12 +117,9 @@ function initialRowState(
         note: { kind: "same_state", state: item.targetState },
       };
     case "protected_state":
-      // ユーザーが明示的に付けた最終状態なので、取り込みでは
-      // チェック自体を付けられない（issue #374）。
       return {
         checked: false,
         locked: true,
-        // protected_state が返るのは currentState が保護対象の値のときだけ。
         note: { kind: "protected_state", state: currentState! },
       };
     case "apply":
@@ -165,7 +127,6 @@ function initialRowState(
   }
 }
 
-// Annict ステータス値 → i18n キー経由の表示名。未知の値はそのまま出す。
 function statusLabel(state: string, t: TFunction): string {
   const key = WATCH_STATUS_LABELS[state as keyof typeof WATCH_STATUS_LABELS] as
     | TranslationKey
@@ -190,8 +151,6 @@ function noteText(note: RowNote, t: TFunction): string {
   }
 }
 
-// 照合結果から行を組み立てる。currentStates / historyUnknown は既存ステータス
-// による降格防止（initialRowState）に使う。
 function buildRows(
   results: DanimeMatchItem[],
   currentStates: Map<number, string>,
@@ -206,9 +165,6 @@ function buildRows(
     );
     return { item, selected, ...state };
   });
-  // 異なる dアニメ workId の行が同じ Annict 作品にマッチした場合、
-  // WATCHED と WATCHING の両方を送ると後勝ちで降格する。
-  // WATCHED 側を残し、WATCHING 側は既定で外す。
   const watchedIds = new Set(
     built
       .filter((r) => r.checked && r.item.targetState === "WATCHED")
@@ -227,8 +183,6 @@ function buildRows(
   );
 }
 
-// 選んだ作品の Annict 上の現在ステータス。履歴が未取得なら undefined（不明）、
-// 未登録なら null。
 function currentStateOf(
   work: DanimeAnnictWork | null,
   currentStates: Map<number, string>,
@@ -238,10 +192,6 @@ function currentStateOf(
   return currentStates.get(work.annictWorkId) ?? null;
 }
 
-// same_state（Annict に同じ状態で登録済み）は作品登録の既定チェックが
-// 外れているが、話の記録は対象にする。チェック済み作品だけだと
-// Annict 利用者の大半の話がジョブに載らない（issue #691）。
-// ユーザーが既定チェックを自分で外した作品は checked/note とも対象外のまま。
 function collectEpisodeWorks(
   rows: Row[],
   lists: DanimeExtractedLists,
@@ -261,8 +211,6 @@ function collectEpisodeWorks(
     .filter((w) => w.episodes.some((e) => e.watched));
 }
 
-// 同一 Annict 作品への重複登録は WATCHED を優先して 1 件に潰す
-// （buildRows の UI 側除外とは別の最終防衛線）。
 function toRegisterEntries(rows: Row[]): BulkRegisterEntry[] {
   const byId = new Map<number, BulkRegisterEntry>();
   for (const r of rows) {
@@ -289,8 +237,6 @@ const EMPTY_BULK_RESULT: BulkRegisterResult = {
   elapsedMs: 0,
 };
 
-// 「抽出 X秒 / 照合 Y秒（検索 N回）」形式のフェーズ所要時間サマリ。
-// 取れている分だけ連結する（抽出時間は旧 payload / 手動貼り付けで欠け得る）。
 function buildTimingSummary(
   t: TFunction,
   lists: DanimeExtractedLists | null,
@@ -335,7 +281,6 @@ function matchStatsSuffix(
   return `（${t("Annict 検索 {{count}} 回", { count: searches })}${retries}）`;
 }
 
-// 作品の一括登録と、続けて登録する話記録ジョブ（issue #477）の進行を持つ。
 function useImportRegistration(episodeWorks: DanimeEpisodeJobWorkInput[]) {
   const bulk = useBulkRegisterWatchHistory();
   const episodeJob = useCreateDanimeEpisodeJob();
@@ -349,12 +294,8 @@ function useImportRegistration(episodeWorks: DanimeEpisodeJobWorkInput[]) {
   async function createEpisodeJob(
     eligibleWorks: DanimeEpisodeJobWorkInput[],
   ): Promise<boolean | null> {
-    // 話数記録は Web 連携のサーバー保存トークン前提のジョブのため、
-    // ネイティブでは送らない（features/import/episodeJobSupported.ts 参照）。
     if (!episodeJobSupported || eligibleWorks.length === 0) return null;
     setEpisodeJobPending(true);
-    // ジョブ登録の失敗は作品登録の成功を巻き戻さない。
-    // null のまま残し、結果画面では話記録を表示しない。
     const created = await episodeJob
       .mutateAsync({ works: eligibleWorks })
       .then((out) => out.created)
@@ -376,7 +317,6 @@ function useImportRegistration(episodeWorks: DanimeEpisodeJobWorkInput[]) {
     const episodeJobCreated = await createEpisodeJob(eligibleWorks);
     const succeeded = res.results.filter((r) => r.ok).length;
     const failed = res.results.filter((r) => !r.ok).length;
-    // オンボーディングの完了率（issue #758）。結果画面に到達した時点を完了とする。
     trackEvent("danime_import_complete", {
       [TRACK_EVENT_KEYS.succeeded]: String(succeeded),
       [TRACK_EVENT_KEYS.failed]: String(failed),
@@ -431,7 +371,6 @@ function useImportRegistration(episodeWorks: DanimeEpisodeJobWorkInput[]) {
   };
 }
 
-// 照合を 1 度だけ実行し、結果の行と所要時間を持つ。
 function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
   const match = useDanimeMatch();
   // isLoading はクエリ無効化（Annict 未連携）時も false になるため、
@@ -441,19 +380,14 @@ function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
   const [matchTiming, setMatchTiming] = useState<MatchTiming | null>(null);
   const startedRef = useRef(false);
 
-  // 履歴が届いていない（クエリ失敗・未連携）なら既存ステータスは不明として扱う。
   const historyUnknown = histories === undefined;
 
-  // 既存ステータスの索引（ダウングレード防止用）。
-  // kept renderRow の依存なので参照を固定する。
   const currentStates = useMemo(() => {
     const m = new Map<number, string>();
     for (const h of histories ?? []) m.set(h.annictWorkId, h.state);
     return m;
   }, [histories]);
 
-  // 照合 API に渡す登録済み作品 ID（別シーズン候補の除外ヒント）。
-  // 照合 effect の依存なので参照を固定する。
   const registeredWorkIds = useMemo(
     () => (histories ?? []).map((h) => h.annictWorkId),
     [histories],
@@ -471,15 +405,11 @@ function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
     );
   }
 
-  // マッチングは 1 度だけ実行（StrictMode の二重 effect 対策）。
-  // 既存ステータスによる降格防止を正しく効かせるため、履歴クエリの
-  // 完了（成功/失敗/無効のいずれか）を待ってから照合する。
   useEffect(() => {
     if (!lists || startedRef.current || isHistoriesLoading) return;
     startedRef.current = true;
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies
     runMatch(lists);
-  }, [lists, isHistoriesLoading, registeredWorkIds]);
+  }, [lists, isHistoriesLoading, runMatch]);
 
   function retryMatch() {
     if (!lists) return;
@@ -487,7 +417,6 @@ function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
     runMatch(lists);
   }
 
-  // kept renderRow の依存なので参照を固定する。
   const toggleRow = useCallback((index: number) => {
     setRows(
       (prev) =>
@@ -499,7 +428,6 @@ function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
     );
   }, []);
 
-  // kept renderRow の依存なので参照を固定する。
   const selectCandidate = useCallback(
     (rowIndex: number, work: DanimeAnnictWork) => {
       setRows(
@@ -511,9 +439,6 @@ function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
               work,
               currentStateOf(work, currentStates, historyUnknown),
             );
-            // 候補選択は「登録したい」意思表示なのでチェック ON にする。
-            // ダウングレード等の注意は note として残す。ただし保護対象
-            // （視聴済・一時停止・断念）は登録に回せないのでチェックしない。
             return { ...r, selected: work, checked: !locked, locked, note };
           }) ?? null,
       );
@@ -537,14 +462,11 @@ export function DanimeImportReviewScreen() {
   const lists = useDanimeImportStore((s) => s.lists);
   const danimeImportEnabled = useDanimeImportEnabled();
 
-  // フラグ無効時（#751 の env 切り戻し）・停止スイッチ（#758）中は、
-  // 直接遷移されてもホームへ戻す。
   if (!danimeImportEnabled) {
     return <Redirect href="/(tabs)/library?section=history" />;
   }
 
   if (!lists) {
-    // ストアが空 = 取込画面を経ずに来た → 取込画面へ戻す。
     return <Redirect href="/danime-import" />;
   }
 
@@ -562,7 +484,6 @@ function DanimeImportReview({ lists }: { lists: DanimeExtractedLists }) {
   const registration = useImportRegistration(episodeWorks);
   const matchElapsedSec = useElapsedSeconds(review.matching);
 
-  // FlatList の renderItem は行の再描画を抑えるため参照を固定する。
   const renderRow = useCallback<ListRenderItem<Row>>(
     ({ item: row, index }) => (
       <ReviewRow
@@ -642,7 +563,6 @@ function DanimeImportReview({ lists }: { lists: DanimeExtractedLists }) {
   );
 }
 
-// ---- 結果画面 ----
 function ImportResultView({
   result,
   timingSummary,
@@ -724,7 +644,6 @@ function EpisodeJobResult({ result }: { result: DoneResult }) {
   return null;
 }
 
-// ---- マッチング中 ----
 function MatchingView({
   workCount,
   elapsedSec,
@@ -750,10 +669,6 @@ function MatchingView({
   );
 }
 
-// ---- 照合失敗 ----
-// エラー文言は code ごとのユーザー向け案内に変換する（API のエラー JSON を
-// そのまま出さない。詳細は useDanimeMatch がコンソールに残す）。
-// BackButton は他の画面と同じく左上のヘッダー位置（issue #219）。
 function MatchErrorView({
   error,
   onRetry,
@@ -790,7 +705,6 @@ function MatchErrorView({
   );
 }
 
-// ---- レビュー一覧 ----
 function ReviewHeader({
   checkedCount,
   total,
@@ -909,8 +823,6 @@ function RegisterFooter({
     </View>
   );
 }
-
-// ---- 行コンポーネント ----
 
 function ReviewRow({
   row,
@@ -1045,8 +957,6 @@ function SelectedWork({
 
   return (
     <View className="flex-row items-center gap-2 mt-2">
-      {/* 照合候補は Annict から直接引いた作品で画像プロキシの URL を持たないため、
-          Annict の画像をそのまま出す。 */}
       <WorkThumbnail
         uri={work.imageUrl}
         title={work.title}

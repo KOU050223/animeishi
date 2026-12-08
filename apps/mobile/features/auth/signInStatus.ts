@@ -1,6 +1,5 @@
 import type { TFunction } from "i18next";
 
-/** サインインが complete にならなかったときに、ステータスから出す文言。 */
 export function getIncompleteSignInMessage(
   status: string | null,
   t: TFunction,

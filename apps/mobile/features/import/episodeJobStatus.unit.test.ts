@@ -1,10 +1,8 @@
-// 話記録ジョブ（issue #477）の状態 → 表示文言の対応付けテスト。
 import { describe, expect, it } from "vitest";
 import type { TFunction } from "i18next";
 import { episodeJobStatusText } from "./episodeJobStatus";
 import type { DanimeEpisodeJob } from "./useDanimeImport";
 
-// i18next 依存を持ち込まず、キーと補間値をそのまま連結して返す偽物。
 const fakeT = ((key: string, opts?: Record<string, unknown>) =>
   opts ? `${key}|${JSON.stringify(opts)}` : key) as unknown as TFunction;
 

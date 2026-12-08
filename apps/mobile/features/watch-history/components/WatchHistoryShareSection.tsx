@@ -14,11 +14,6 @@ import { useThemeColors } from "@/lib/theme";
 
 const COPIED_LABEL_MS = 2000;
 
-/**
- * 視聴履歴の共有 URL（AI に渡す用）の発行・コピー・解除の導線（issue #236）。
- * #170 のタブ再編で視聴履歴画面が移動しても貼り替えられるよう、
- * 画面にはこのコンポーネントを置くだけにする。
- */
 export function WatchHistoryShareSection() {
   const { t } = useTranslation();
   const colors = useThemeColors();

@@ -14,18 +14,9 @@ import { useSignOut } from "@/features/auth/useSignOut";
 import { useThemeColors } from "@/lib/theme";
 
 type Props = {
-  /** エラーメッセージの表示を呼び出し側（画面の error 表示）に委ねる。 */
   onError: (message: string | null) => void;
 };
 
-/**
- * 「パスキーでサインイン」ボタン（issue #181）。Web 専用。
- * 表示自体は featureFlags.passkey（Web のみ true になり得る）で制御するため、
- * このコンポーネントはフラグ評価を持たず、押下時の処理だけを持つ。
- *
- * flow: "discoverable" はボタン押下をトリガーにブラウザ/OS の
- * パスキー選択ダイアログを開く方式（autofill は入力欄連動のため不採用）。
- */
 export function PasskeySignInButton({ onError }: Props) {
   const { t } = useTranslation();
   const { signIn } = useSignIn();
@@ -50,8 +41,6 @@ export function PasskeySignInButton({ onError }: Props) {
           await signOut();
         }
 
-        // Core 3 のシグナル API は例外ではなく { error } を返す。
-        // 下の catch ベースの処理をそのまま使うため例外へ戻す。
         const { error } = await signIn.passkey({ flow: "discoverable" });
         throwIfAuthError(error);
 

@@ -56,20 +56,10 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // サインアップ完了後の進行先（issue #326）。パスキーが使える環境では
-  // ホームへ遷移する前に登録促進ステップをこの画面内で挟む。
-  // 促進ステップも (auth) 内の表示のため、finalize（内部で setActive）で
-  // isSignedIn が立つと AuthGuard の「サインイン済みは (auth) からホームへ」
-  // に追い出される。
-  // 追い出し抑止のフラグはガードの effect が走りうるすべてのタイミングに
-  // 間に合わせる必要があるので、finalize より先に立てる。
-  // 失敗時はエラー値を返して呼び出し側の catch へ伝え、成功時は null。
   async function activateSessionAndContinue(): Promise<unknown> {
     if (!signUp) return null;
     const showPasskeyPrompt = featureFlags.passkey;
     if (showPasskeyPrompt) passkeyPromptPending.current = true;
-    // finalize() は { error } を返すが、ネットワーク障害等では例外も
-    // あり得る。どちらで失敗しても促進フラグが残らないよう例外も捕捉する。
     const { error: finalizeError } = await signUp
       .finalize()
       .catch((err: unknown) => ({ error: err }));
@@ -81,9 +71,6 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
       setPendingPasskeyPrompt(true);
       return null;
     }
-    // 新規登録の完了直後だけ初回オンボーディングへ（issue #412）。
-    // ガードの「サインイン済みは (auth) からホームへ」に先んじて
-    // pending を立ててから遷移する（パスキー促進と同じ仕組み）。
     onboardingPending.current = true;
     router.replace("/onboarding");
     return null;
@@ -120,10 +107,6 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
     // 後始末は Promise の finally で行う。
     await (async () => {
       try {
-        // Core 3 のシグナル API は例外ではなく { error } を返す。
-        // 下の catch ベースの処理（session_exists 復旧・エラー文言変換）を
-        // そのまま使うため、throwIfAuthError で例外へ戻す。
-        // 結果は戻り値ではなく signUp リソースの status 等に反映される。
         const { error: signUpError } = await signUp.password({
           emailAddress: parsed.output.email,
           password: parsed.output.password,
@@ -131,8 +114,6 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
         });
         throwIfAuthError(signUpError);
 
-        // メール認証が必須でない Clerk 設定では password() の時点で complete になる。
-        // その場合は認証コード入力を挟まず、そのままセッションを有効化して完了する。
         if (signUp.status === "complete" && signUp.createdSessionId) {
           throwIfAuthError(await activateSessionAndContinue());
           return;
@@ -152,15 +133,10 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
           return;
         }
 
-        // complete でもメール認証待ちでもない（他の必須項目不足等）は継続できない。
         setError(
           t("サインアップを完了できませんでした。もう一度お試しください。"),
         );
       } catch (err: unknown) {
-        // 既に有効なセッションがある場合は新規作成を再試行しても失敗するだけ。
-        // client 上にセッションがあっても isSignedIn=false だと
-        // 遷移するだけでは AuthGuard に戻されてループするため、
-        // 既存セッションを活性化してから遷移する。
         if (getClerkErrorCode(err) === "session_exists") {
           const recovered = await recoverExistingSession({
             client,
@@ -300,7 +276,6 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
         testID="sign-up-button"
       />
 
-      {/* 外部プロバイダでのサインアップ。本番で未設定の間はフラグで隠す */}
       {featureFlags.googleSignIn && (
         <>
           <View className="flex-row items-center mb-4">
@@ -317,7 +292,6 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
   );
 }
 
-// PC (Web) で横に間延びしないよう幅を制限し、md 以上はカード表示
 function AuthFormShell({ children }: { children: ReactNode }) {
   return (
     <SafeAreaView
@@ -461,8 +435,6 @@ function SignUpLegalLinks() {
   );
 }
 
-// 共有ページ（API の HTML）の登録 CTA は JS を持たない（issue #236）ため、
-// タップは遷移先のこの画面で入口パラメータを見て計測する（issue #217 / #562）。
 function useTrackSharePageCtaTap(params: SignUpScreenParams) {
   const source = normalizeGuestCtaSource(params[GUEST_CTA_SOURCE_PARAM]);
 

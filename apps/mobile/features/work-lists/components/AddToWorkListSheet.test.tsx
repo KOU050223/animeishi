@@ -1,9 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import { AddToWorkListSheet } from "./AddToWorkListSheet";
 
-// API 呼び出しは useWorkLists 系フックのテストで検証する。
-// シート側は「行の描画と追加・作成の受け渡し」だけを見るため、
-// フックは状態ごとに差し替えられるモックにする。
 const mockUseWorkListsContaining = jest.fn();
 const mockAddMutate = jest.fn();
 const mockCreateMutate = jest.fn();
@@ -119,7 +116,6 @@ describe("AddToWorkListSheet", () => {
 
     await fireEvent.press(getByTestId("add-to-work-list-row-1"));
 
-    // LIST_B 分と合わせて 2 件「追加済み」になる
     expect(getAllByText("追加済み")).toHaveLength(2);
   });
 

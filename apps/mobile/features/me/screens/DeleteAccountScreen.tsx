@@ -31,12 +31,8 @@ import {
 
 type Step = "reason" | "summary" | "confirm";
 
-// 理由の POST の完了待ち上限。数秒で打ち切って削除は続行する。
 const FEEDBACK_TIMEOUT_MS = 3000;
 
-// POST /me/deletion-feedback に送る理由の識別子。集計のキーなので
-// 表示文言（label）とは分けて固定値を送る。API 側はキーの中身を
-// 検証しないため、選択肢の追加・文言変更はクライアントだけで完結する。
 const REASON_KEYS = [
   "missing_features",
   "hard_to_use",
@@ -50,7 +46,6 @@ type ReasonKey = (typeof REASON_KEYS)[number];
 
 type SummaryRow = { label: string; count: number };
 
-// ① 退会理由。任意入力なので「スキップ」も置く。
 function ReasonStep({
   selectedReasons,
   onToggleReason,
@@ -145,9 +140,6 @@ function ReasonStep({
   );
 }
 
-// ② 消えるデータの件数。読み込み中は「次へ」を無効にする。
-// 取得失敗時は再試行を出しつつ、審査要件（アプリ内で削除できること）を
-// 満たすため先へは進める。その場合は最終確認で件数未確認を明示する。
 function SummaryStep({
   rows,
   isLoading,
@@ -224,7 +216,6 @@ function SummaryStep({
   );
 }
 
-// ③ 最終確認。件数を確認できなかった場合はその旨も明示する。
 function ConfirmStep({
   countsUnavailable,
   deleting,
@@ -264,12 +255,6 @@ function ConfirmStep({
   );
 }
 
-/**
- * アカウント削除の段階フロー（issue #426）。
- * ① 退会理由（複数選択＋自由記述・任意）→ ② 消えるデータの件数 →
- * ③ 最終確認 → DELETE /me → 端末内データの片付け → サインアウト。
- * 審査要件の削除導線そのものは DeleteAccountSection からの push 遷移で維持する。
- */
 export function DeleteAccountScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -301,10 +286,6 @@ export function DeleteAccountScreen() {
     });
   }
 
-  // 理由の POST は削除直前に送る。DELETE が先に完了すると tombstone で
-  // 後続の POST が 401 になり回答が失われるため、送信を遅らせて
-  // 削除前に完了を待つ。遅らせる分、戻って編集された最新の回答が
-  // 一度だけ送られる形になる。
   async function submitFeedbackWithTimeout() {
     const reasons = [...selectedReasons];
     const text = freeText.trim();
@@ -321,8 +302,6 @@ export function DeleteAccountScreen() {
     ]);
   }
 
-  // 戻る導線はフロー内のステップを優先し、先頭では呼び出し元の
-  // プロフィール画面へ戻す（blocked-users と同じ規約）。
   function handleBack() {
     if (step === "confirm") {
       setStep("summary");
@@ -341,7 +320,6 @@ export function DeleteAccountScreen() {
 
   async function runDelete() {
     haptics.warning();
-    // 理由の保存失敗・タイムアウトで退会をブロックしない（issue #426 の要件）。
     await submitFeedbackWithTimeout();
     try {
       await deleteAccount.mutateAsync();
@@ -351,9 +329,6 @@ export function DeleteAccountScreen() {
       });
       return;
     }
-    // 削除済みアカウントのデータを端末に残さない。名刺ドキュメントは
-    // サーバーに無い端末内データだが、「すべてのデータが消える」と
-    // 表示している以上ここで消す。
     queryClient.clear();
     await annictTokenStorage.remove().catch(() => {});
     await clearMeishiDocument().catch(() => {});
@@ -389,7 +364,6 @@ export function DeleteAccountScreen() {
           ),
         }}
       />
-      {/* 理由入力など下部の要素がキーボードに隠れないよう持ち上げる（issue #462） */}
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}

@@ -4,12 +4,6 @@ import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "@/components/ui/SafeAreaView";
 import { useThemeColors } from "@/lib/theme";
 
-/**
- * ネイティブ版の /sso-callback は Google SSO のブラウザセッションが
- * リダイレクトを捕捉するため、通常ここへは到達しない。
- * 深いリンク経由で万が一着地した場合の受け皿としてスピナーだけを表示する
- * （issue #89。未認証ルート扱いで (auth) グループ内に置く）。
- */
 export function SsoCallbackNativeScreen() {
   const { t } = useTranslation();
   const colors = useThemeColors();
@@ -24,7 +18,6 @@ export function SsoCallbackNativeScreen() {
         <Text className="mt-4 text-secondary">
           {t("サインインを完了しています…")}
         </Text>
-        {/* 万が一ブラウザセッション外で着地した場合の退避導線 */}
         <Link href="/sign-in" asChild>
           <TouchableOpacity
             className="mt-6"

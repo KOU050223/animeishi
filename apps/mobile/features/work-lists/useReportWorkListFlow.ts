@@ -4,12 +4,6 @@ import { alert, confirm } from "@/lib/dialog";
 import { useBlockUser } from "@/features/users/useModeration";
 import { useReportWorkList } from "@/features/work-lists/useWorkLists";
 
-/**
- * 公開作品リストの通報フロー（issue #422）。
- * 通報が通ったあと、ユーザー通報（issue #148）と同じく所有者の
- * ブロックを提案する。失敗はサーバーの理由をアラートする。
- * みつける一覧カードと詳細画面の両方から使う。
- */
 export function useReportWorkListFlow() {
   const { t } = useTranslation();
   const { userId } = useAuth();
@@ -26,8 +20,6 @@ export function useReportWorkListFlow() {
       { id: input.id, reason: input.reason },
       {
         onSuccess: () => {
-          // 自分のリストは API 側でも 400 にするが、UI 上は通報導線を
-          // 出さないのでここに来るのは他人のリストだけ。
           if (input.ownerUserId !== userId) {
             confirm(
               t("通報を受け付けました"),

@@ -9,9 +9,6 @@ import { PasskeyRegisterPrompt } from "@/features/auth/components/PasskeyRegiste
 import { passkeyPromptPending } from "@/features/auth/passkeyPromptPending";
 import { loggedInUser, resetAuth } from "@/test-utils/auth";
 
-// issue #326: サインアップ直後のパスキー登録促進ステップ。
-// 遷移先の決定（onDone 呼び出し）までをこのコンポーネントの責務として検証する。
-
 const onDone = jest.fn();
 
 beforeEach(async () => {
@@ -83,7 +80,6 @@ describe("PasskeyRegisterPrompt", () => {
     });
     expect(onDone).not.toHaveBeenCalled();
 
-    // 失敗しても「あとで」で抜けられる
     await fireEvent.press(screen.getByTestId("skip-passkey-button"));
     await waitFor(() => {
       expect(onDone).toHaveBeenCalledTimes(1);

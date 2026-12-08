@@ -1,5 +1,3 @@
-// 話記録ジョブ（issue #477）の状態 → 表示テキスト。
-// 取り込み画面・レビュー結果画面・プロフィールで共有する。
 import type { TFunction } from "i18next";
 import type { DanimeEpisodeJob } from "./useDanimeImport";
 

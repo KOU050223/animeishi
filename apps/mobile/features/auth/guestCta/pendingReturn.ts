@@ -1,12 +1,5 @@
-// 未ログインで公開プロフィールの CTA を押した人を、登録（とオンボーディング）
-// の後に元のプロフィールへ戻すための記録（issue #562）。
-// 保存・読み出しの判定だけを持ち、ストレージには依存しない。
-
-/** 登録後に戻す記録の有効期間。メール認証とオンボーディングを挟んでも足りる長さ。 */
 export const PENDING_RETURN_TTL_MS = 60 * 60 * 1000;
 
-// 戻り先は公開プロフィールだけに絞る。任意パスを許すと、ストレージを
-// 書き換えられたときに登録直後の遷移先を差し替えられる。
 const RETURNABLE_PATH = /^\/user\/[A-Za-z0-9_-]+$/;
 
 export function isReturnablePath(path: string): boolean {
@@ -25,7 +18,6 @@ export function serializePendingReturn(path: string, now: number): string {
   return JSON.stringify(record);
 }
 
-/** 保存値から戻り先を取り出す。壊れた値・期限切れ・許可外のパスは null。 */
 export function parsePendingReturn(
   raw: string | null,
   now: number,
