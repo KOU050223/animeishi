@@ -124,7 +124,6 @@ describe("AASA（apple-app-site-association）", () => {
     ]);
     expect(body.applinks.details[0]?.components.map((c) => c["/"])).toEqual([
       "/",
-      "/welcome",
       "/sign-in",
       "/sign-up",
       "/forgot-password",
