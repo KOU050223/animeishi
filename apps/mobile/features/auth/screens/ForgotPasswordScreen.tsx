@@ -29,10 +29,6 @@ import type { TranslationKey } from "@/lib/i18n/keys";
 const INPUT_CLASS =
   "border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground";
 
-/**
- * パスワード再設定（issue #558）。
- * メールアドレス → メールに届いたコードと新しいパスワード → サインイン完了、の 2 段階。
- */
 export type ForgotPasswordScreenParams = { email?: string };
 
 export function ForgotPasswordScreen({
@@ -74,7 +70,6 @@ export function ForgotPasswordScreen({
       throwIfAuthError((await signIn.resetPasswordEmailCode.sendCode()).error);
       setStep("reset");
     } catch (err: unknown) {
-      // サインインの文言（「メールアドレスまたはパスワードが違います」）はこの画面では意味が通らない
       setError(
         getClerkErrorCode(err) === "form_identifier_not_found"
           ? t("このメールアドレスで登録されたアカウントが見つかりません")
@@ -103,7 +98,6 @@ export function ForgotPasswordScreen({
     setLoading(true);
     setError(null);
     try {
-      // コードの検証が通った後で失敗した場合も、再送信時は検証済みなら飛ばす
       if (signIn.status !== "needs_new_password") {
         throwIfAuthError(
           (
@@ -117,7 +111,6 @@ export function ForgotPasswordScreen({
         (
           await signIn.resetPasswordEmailCode.submitPassword({
             password: parsed.output.password,
-            // パスワードを忘れた理由が漏洩の可能性もあるため、他の端末のセッションは切る
             signOutOfOtherSessions: true,
           })
         ).error,

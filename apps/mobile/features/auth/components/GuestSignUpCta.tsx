@@ -6,12 +6,6 @@ import { useTranslation } from "react-i18next";
 import { trackEvent } from "@/lib/events";
 import { profileReturnPath, savePendingReturn } from "@/features/auth/guestCta";
 
-/**
- * 未ログインで公開プロフィールを開いた人向けの下部固定 CTA（issue #562）。
- * 名刺 QR を読んだアプリ未導入の人が行き止まりにならないよう、登録へ誘導する。
- * スクロール領域の外（画面下端）に置き、内容の末尾を隠さない。
- * Clerk の読み込み前とサインイン済みでは出さない。
- */
 export function GuestSignUpCta({
   uid,
   username,
@@ -35,7 +29,6 @@ function GuestSignUpCtaBar({
   const router = useRouter();
 
   useEffect(() => {
-    // 画面進入直後はルートレイアウトの screen 同期より先に走りうるため明示する。
     trackEvent(
       "guest_cta_view",
       { source: "profile" },
@@ -43,8 +36,6 @@ function GuestSignUpCtaBar({
     );
   }, []);
 
-  // App Store 公開（#107）までは Web 版の新規登録へ誘導する。登録・オンボーディング
-  // の後は useGuestCtaReturn（ルートレイアウト）がこのプロフィールへ戻す。
   const handlePress = () => {
     trackEvent("guest_cta_tap", { source: "profile" });
     const returnPath = uid ? profileReturnPath(uid) : null;

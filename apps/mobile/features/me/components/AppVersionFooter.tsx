@@ -6,9 +6,6 @@ import { useApiVersion } from "@/features/health/useApiVersion";
 
 const SHORT_SHA_LENGTH = 7;
 
-// 画面下部に置くバージョン表示。一般ユーザー向けにはアプリバージョンだけを
-// 出し、環境・コミット・API バージョンなどの開発向け情報は production
-// 以外の環境でのみ表示する（issue #526）。
 export function AppVersionFooter() {
   const { t } = useTranslation();
   const appInfo = getAppInfo();
@@ -29,9 +26,6 @@ export function AppVersionFooter() {
   );
 }
 
-// 開発向けのデプロイ情報行。デプロイ済みバージョンの切り分け用で、
-// 取得できない項目は行ごと出さない。production ではマウントされないため
-// /health のクエリも発行されない。
 function DevInfoRows() {
   const { t } = useTranslation();
   const appInfo = getAppInfo();
@@ -62,8 +56,6 @@ function DevInfoRows() {
         </Text>
       ) : null}
       {apiHealth.isError ? (
-        // 永続化キャッシュの古い値を現行バージョンとして出さないよう、
-        // 直近の取得失敗は成功済み data より優先して表示する。
         <Text className="text-xs text-muted">{t("API: 取得失敗")}</Text>
       ) : apiVersion ? (
         <Text className="text-xs text-muted">

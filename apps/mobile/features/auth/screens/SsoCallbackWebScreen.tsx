@@ -9,19 +9,12 @@ import { handleOAuthRedirect } from "@/features/auth/googleAuth";
 import { featureFlags } from "@/lib/featureFlags";
 import { useThemeColors } from "@/lib/theme";
 
-/**
- * Web の OAuth リダイレクト完了ルート（/sso-callback、issue #89）。
- * Google からの戻りで URL に付いた認証パラメータを clerk-js に処理させ、
- * フロー開始時に指定した redirectUrlComplete（= "/"）へ遷移する。
- * <AuthenticateWithRedirectCallback /> の自前実装版。
- */
 export function SsoCallbackWebScreen() {
   const clerk = useClerk();
   const router = useRouter();
   const { t } = useTranslation();
   const colors = useThemeColors();
   const [failed, setFailed] = useState(false);
-  // StrictMode の二重 effect でも完了処理を一度だけにする。
   const ran = useRef(false);
 
   useEffect(() => {
@@ -35,18 +28,11 @@ export function SsoCallbackWebScreen() {
       try {
         const url = new URL(to, window.location.origin);
         if (url.origin === window.location.origin) {
-          // 同一オリジンと確認済みなのでパス文字列は必ず内部ルート。
-          // 生成済み typed routes（ローカル）では string を union に入れられない
-          // ため Href への窄めが必要。一方 CI は routes 未生成で Href が
-          // string を含み、string への直接断言は「余計な断言」で lint 落ちする。
-          // unknown の変数に退避してから窄めれば両環境で断言が有効になる。
           const href: unknown = url.pathname + url.search + url.hash;
           router.replace(href as Href);
           return;
         }
-      } catch {
-        // そのまま location.href へ渡す。
-      }
+      } catch {}
       window.location.href = to;
     };
 
@@ -54,14 +40,6 @@ export function SsoCallbackWebScreen() {
       handleRedirectCallback: (params, customNavigate) =>
         clerk.handleRedirectCallback(params, customNavigate),
       navigate,
-      // issue #332: Google 経由の新規登録完了だけをパスキー登録促進
-      // ルートへ。clerk-js は完了したリソース（signIn / signUp）で
-      // 遷移先 URL を分けるため、signUpForceRedirectUrl を指定すれば
-      // 新規登録のみ促進ルートへ、既存ユーザーのサインインは
-      // これまでどおりホームへ遷移する。
-      // issue #412: 促進が無い（フラグ OFF）環境では初回オンボーディングへ
-      // 直行し、促進が有る環境でも促進の完了後は /onboarding へ進む
-      // （passkey-prompt.web.tsx 側の遷移先）。
       signUpForceRedirectUrl: featureFlags.passkey
         ? new URL("/passkey-prompt", window.location.origin).toString()
         : new URL("/onboarding?fresh=1", window.location.origin).toString(),

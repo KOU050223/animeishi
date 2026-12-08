@@ -17,13 +17,6 @@ import {
   useDeleteWorkList,
 } from "@/features/work-lists/useWorkLists";
 
-/**
- * オリジナル作品リストの一覧（issue #349）。
- *
- * 「ゆるく周回するアニメ」「必修アニメ」のようなテーマ別のリストを
- * 1 人で複数持てるため、作成済みのリストもここから開き直す。
- * 入口はライブラリタブの推しセクション（#352 で置き場所を再検討中）。
- */
 export function WorkListsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -76,9 +69,6 @@ export function WorkListsScreen() {
       className="flex-1 bg-white dark:bg-slate-900"
       edges={["bottom"]}
     >
-      {/* 戻るボタンはネイティブヘッダー側（issue #395 Phase 2）。
-          headerLeft を自前で出すのは、直リンク時にライブラリタブへ戻す規約と
-          E2E が参照する testID を維持するため。 */}
       <Stack.Screen
         options={{
           title: t("作品リスト"),

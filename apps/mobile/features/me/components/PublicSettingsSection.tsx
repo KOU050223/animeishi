@@ -1,15 +1,8 @@
 import { Pressable, Switch, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
-// 公開範囲の語彙はイベント参加の公開範囲（issue #440 の
-// public / friends / private）に揃える。いまある 2 段階の行は
-// "public" / "private" だけを取り、SNS リンクの 3 段階の行
-// （交換した相手だけ = friends、#637 テーマ D）を足すときも同じ型を使う。
 export type PublicSettingVisibility = "public" | "friends" | "private";
 
-// 「公開設定」セクションの 1 行。行を足すときは呼び出し側がこの配列の
-// 項目を増やす。現在の行はすべて 2 段階でスイッチを出すため、3 段階の
-// 行を足すときは VisibilityRow に選択式の操作部品を追加する。
 export type PublicSettingItem = {
   key: string;
   label: string;

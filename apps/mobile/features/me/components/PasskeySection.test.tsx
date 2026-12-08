@@ -8,8 +8,6 @@ import {
 import { PasskeySection } from "@/features/me/components/PasskeySection";
 import { loggedInUser, resetAuth } from "@/test-utils/auth";
 
-// issue #181: プロフィール画面のパスキー登録セクション（Web のみ表示）。
-
 const onSuccess = jest.fn();
 const onError = jest.fn();
 

@@ -1,5 +1,3 @@
-// 照合失敗時のユーザー向け文言。API のエラー JSON（{error, code}）を
-// そのまま出さず、code ごとの案内に変換する（issue #219）。
 import { describe, it, expect } from "vitest";
 import { ApiRequestError } from "@/lib/apiError";
 import { danimeMatchErrorMessage } from "./matchErrorMessage";

@@ -4,12 +4,6 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useThemeColors } from "@/lib/theme";
 
-/**
- * 「リストに追加」シートを開くボタン（issue #377）。
- * アニメ一覧の推し登録ボタン（FavoriteButton）と同じ丸型のアイコンボタン。
- * 置き場所ごとの見た目の微調整は style で上書きできるようにして、
- * 視聴履歴（#379）など別の面からも使い回せる形にしている。
- */
 export function AddToWorkListButton({
   onPress,
   disabled,
@@ -19,7 +13,6 @@ export function AddToWorkListButton({
 }: {
   onPress: () => void;
   disabled?: boolean;
-  /** 対象作品のタイトル。アクセシビリティラベルに使う。 */
   title: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;

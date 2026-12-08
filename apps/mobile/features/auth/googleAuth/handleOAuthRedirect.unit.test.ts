@@ -1,13 +1,6 @@
-// issue #89: Web の OAuth コールバック完了処理。
-// clerk-js の handleRedirectCallback を正しい引数で呼び、
-// 遷移は注入された navigate へ委譲することを検証する。
 import { describe, expect, it, vi } from "vitest";
 import { handleOAuthRedirect } from "./handleOAuthRedirect";
 
-// clerk-js はコールバック完了時に、完了したリソースが signIn なら
-// signInFallbackRedirectUrl（force があればそちら優先）、signUp なら
-// signUpForceRedirectUrl → signUpFallbackRedirectUrl の順で遷移先を選ぶ。
-// この優先順位だけを再現するスタブ（issue #332 の分岐テスト用）。
 function clerkLikeRedirectCallback(result: "signin" | "signup") {
   return vi.fn(
     async (
@@ -51,7 +44,6 @@ describe("handleOAuthRedirect", () => {
         _params: unknown,
         customNavigate?: (to: string) => Promise<unknown>,
       ) => {
-        // clerk-js は完了後にフローで指定された遷移先を customNavigate へ渡す。
         await customNavigate?.("/");
       },
     );

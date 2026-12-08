@@ -1,8 +1,3 @@
-// dアニメ取り込み画面（ネイティブ）のテスト。
-// jest-expo は iOS プラットフォームで解決するため @/app/danime-import は
-// danime-import.native.tsx に解決される。#751 でネイティブでも既定有効に
-// なったため、有効時の WebView UI・遷移先制限と、フラグ無効時
-// （env 切り戻し・停止スイッチ）の Web 版案内の両方を検証する。
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Linking } from "react-native";
@@ -14,10 +9,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush, back: mockBack }),
 }));
 
-// フラグはテストごとに切り替える（jest.mock は iOS プラットフォームで解決
-// されるため、フラグ有効と無効の両方を同じファイルで検証する）。
-// getter で遅延評価するのは、jest.mock の巻き上げでファクトリが
-// mockFeatureFlags の初期化より先に走るため。
 const mockFeatureFlags = { danimeImport: true };
 jest.mock("@/lib/featureFlags", () => ({
   featureFlags: {
@@ -27,15 +18,11 @@ jest.mock("@/lib/featureFlags", () => ({
   },
 }));
 
-// 話数記録の進捗カードは useQuery に依存するため、描画有無だけを
-// 検証できるようスタブ化する。
 const mockEpisodeJobStatus = jest.fn((_props?: unknown) => null);
 jest.mock("@/features/import/components/EpisodeJobStatus", () => ({
   DanimeEpisodeJobStatus: (props: unknown) => mockEpisodeJobStatus(props),
 }));
 
-// WebView は props を退避するスタブにして、遷移先制限のハンドラを
-// テストから直接呼べるようにする。
 let webViewProps: {
   onShouldStartLoadWithRequest?: (request: {
     url: string;
@@ -63,7 +50,6 @@ describe("DanimeImportScreen（ネイティブ・フラグ有効）", () => {
     expect(screen.getByTestId("danime-extract-button")).toBeTruthy();
     expect(screen.getByLabelText("戻る")).toBeTruthy();
     expect(screen.queryByTestId("danime-open-web-button")).toBeNull();
-    // プロフィールの話数記録の進捗行からの遷移先として進捗カードを載せる
     expect(mockEpisodeJobStatus).toHaveBeenCalled();
   });
 

@@ -23,9 +23,6 @@ export function useProfile() {
   });
 }
 
-/**
- * 退会フロー（issue #426）で消えるデータの件数（GET /me/deletion-summary）。
- */
 export function useDeletionSummary() {
   const { isSignedIn, userId } = useAuth();
 
@@ -35,13 +32,6 @@ export function useDeletionSummary() {
   });
 }
 
-/**
- * 退会理由の送信（POST /me/deletion-feedback）。
- * user_id と紐付けず集計専用で保存される。失敗しても退会をブロック
- * しない前提のため、呼び出し側はエラーを握り潰して進めてよい。
- * 無効化するキャッシュを持たない書き込みなので useMutation ではなく
- * 素の関数で呼び、完了待ち・タイムアウトは呼び出し側が制御する。
- */
 export async function submitDeletionFeedback(input: {
   reasons: string[];
   freeText?: string;
@@ -52,12 +42,6 @@ export async function submitDeletionFeedback(input: {
   );
 }
 
-/**
- * アカウント削除（DELETE /me）。
- * サーバー側で D1 のユーザーデータ・R2 アバター・Clerk ユーザー本体が削除される。
- * 成功後は Clerk 上のユーザーが存在しないため、呼び出し側はローカル状態を
- * 片付けて signOut まで行うこと（profile 画面の削除導線を参照）。
- */
 export function useDeleteAccount() {
   // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- 成功後に呼び出し側が queryClient.clear() する
   return useMutation({
@@ -84,8 +68,6 @@ export function useUpdateProfile() {
       const res = await apiClient.me.profile.$put(
         { json: input },
         {
-          // 400 はバリデーション失敗。理由は code から表示文言を引く
-          // （username_invalid_chars 等。issue #838）。
           fetch: apiFetch({
             onHttpError: async (errorRes) => {
               const code = await readApiErrorCode(errorRes);

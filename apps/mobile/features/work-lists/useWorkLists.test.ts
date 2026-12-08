@@ -20,8 +20,6 @@ import {
 import { loggedInUser, signedOutUser, resetAuth } from "@/test-utils/auth";
 import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 
-// apiClient の経路ごとの呼び出しをモックし、作品リストの
-// フック（CRUD・共有・404 の扱い・キャッシュ更新）を検証する。
 const mockListGet = jest.fn();
 const mockDetailGet = jest.fn();
 const mockPost = jest.fn();
@@ -194,7 +192,6 @@ describe("useAddWorkToWorkList", () => {
     result.current.mutate({ listId: 7, annictWorkId: 2 });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    // ["work-list", "list"] プレフィックスで contains 派生キーも無効化される
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ["work-list", "list"],
     });
@@ -501,8 +498,6 @@ describe("useToggleWorkListLike", () => {
   });
 
   it("失敗しても一覧・詳細のキャッシュは元のまま", async () => {
-    // いいねは楽観更新していないため、失敗時は何も書き戻さないことが
-    // 「表示状態が元に戻る」ことの裏付けになる（issue #811）。
     mockLikePut.mockRejectedValue(
       new ApiRequestError(429, "いいねは1時間に10回までです"),
     );
@@ -548,8 +543,6 @@ describe("useToggleWorkListLike", () => {
     result.current.mutate({ id: 3, like: true });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    // いいね用の apiFetch オプションから本番の onHttpError を取り出して
-    // 文言変換そのものを検証する（useReportWorkList のテストと同じ手法）。
     const options = mockApiFetch.mock.calls
       .map(
         (call) =>
@@ -588,8 +581,6 @@ describe("useReportWorkList", () => {
   });
 
   it("429 はサーバーの理由メッセージを投げる", async () => {
-    // 429 のサーバー文言は apiFetch の onHttpError が ApiRequestError の
-    // message に保持する（issue #715）。
     mockReportPost.mockRejectedValue(
       new ApiRequestError(429, "通報は1時間に5回までです"),
     );
@@ -612,8 +603,6 @@ describe("useReportWorkList", () => {
     result.current.mutate({ id: 3, reason: "スパム" });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    // 通報 POST 用の apiFetch オプションから本番の onHttpError を取り出して
-    // 文言変換そのものを検証する（モックした mockReportPost では通らない経路）。
     const options = mockApiFetch.mock.calls
       .map(
         (call) =>

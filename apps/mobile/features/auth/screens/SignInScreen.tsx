@@ -37,8 +37,6 @@ import type { TranslationKey } from "@/lib/i18n/keys";
 const INPUT_CLASS =
   "border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground";
 
-// credentials: メールアドレスとパスワード / device-code: 新しい端末の確認コード
-// （Clerk の Device Trust。https://clerk.com/docs/guides/secure/device-trust）
 type Step = "credentials" | "device-code";
 
 export function SignInScreen() {
@@ -52,8 +50,6 @@ export function SignInScreen() {
 
   const [step, setStep] = useState<Step>("credentials");
   const [email, setEmail] = useState("");
-  // 確認コードの送信先。応答待ちの間に入力欄が書き換えられても、実際に送った
-  // アドレスを案内するため、入力値とは別に持つ。
   const [codeSentTo, setCodeSentTo] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -85,10 +81,6 @@ export function SignInScreen() {
           await signOut();
         }
 
-        // Core 3 のシグナル API は例外ではなく { error } を返す。
-        // 下の catch ベースの処理（session_exists 復旧・エラー文言変換）を
-        // そのまま使うため、throwIfAuthError で例外へ戻す。
-        // 結果は戻り値ではなく signIn リソースの status / createdSessionId に反映される。
         const { error: signInError } = await signIn.password({
           identifier: parsed.output.email,
           password: parsed.output.password,
@@ -103,11 +95,6 @@ export function SignInScreen() {
           setError(getIncompleteSignInMessage(signIn.status, t));
         }
       } catch (err: unknown) {
-        // session_exists は有効なセッションが既に残っている状態
-        // （サインアップ直後にセッションだけ作成されたケース等）。
-        // client 上にセッションがあっても isSignedIn=false だと
-        // 遷移するだけでは AuthGuard に戻されてループするため、
-        // 既存セッションを活性化してから遷移する。
         if (getClerkErrorCode(err) === "session_exists") {
           const recovered = await recoverExistingSession({
             client,
@@ -138,9 +125,6 @@ export function SignInScreen() {
     router.replace("/");
   }
 
-  // 新しい端末からのパスワードサインイン。デモアカウントはメールを受け取れない
-  // 審査員・自動キャプチャが使うため、API が発行する ticket でサインインする。
-  // それ以外は登録メールアドレスに確認コードを送って入力してもらう。
   async function handleNewDevice(identifier: string, secret: string) {
     if (!signIn) return;
     if (isReviewAccountEmail(identifier)) {
@@ -171,7 +155,6 @@ export function SignInScreen() {
           contentContainerClassName="flex-grow justify-center px-6 py-10"
           keyboardShouldPersistTaps="handled"
         >
-          {/* PC (Web) で横に間延びしないよう幅を制限し、md 以上はカード表示 */}
           <View className="w-full max-w-[420px] self-center md:rounded-2xl md:border md:border-slate-200 md:dark:border-slate-700 md:p-8">
             <Text className="text-3xl font-bold text-center mb-8 text-foreground">
               {t("アニ名刺")}
@@ -251,7 +234,6 @@ export function SignInScreen() {
                   )}
                 </TouchableOpacity>
 
-                {/* 外部プロバイダでのサインイン。本番で未設定のものはフラグで隠す */}
                 {(featureFlags.googleSignIn || featureFlags.passkey) && (
                   <View className="flex-row items-center mb-4">
                     <View className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />

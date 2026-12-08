@@ -13,7 +13,6 @@ import { loggedInUser, resetAuth } from "@/test-utils/auth";
 const mockMutateProfile = jest.fn();
 const mockReloadDocument = jest.fn();
 
-// useHeaderHeight はナビゲーションコンテキスト外では値を返せないため固定値にする。
 jest.mock("expo-router/react-navigation", () => ({
   useHeaderHeight: () => 96,
 }));
@@ -58,8 +57,6 @@ jest.mock("@/features/me/components/AppVersionFooter", () => ({
   },
 }));
 
-// 吹き出しタップで開く作品詳細シート（issue #420）。シート本体の挙動は
-// 別テストに任せ、ここでは「開いたか・対象作品が正しいか」だけを見る。
 jest.mock("@/features/works/components", () => ({
   AnimeWorkDetailSheet: ({ work }: { work: { title: string } | null }) => {
     const { Text } = require("react-native");
@@ -86,12 +83,9 @@ const NOW_WATCHING = {
   seasonName: "2026-autumn",
   seasonYear: 2026,
   hostedImageUrl: null,
-  // 吹き出しは記録から 24 時間で消えるため、常に期限内になるよう
-  // 固定日時ではなく実行時刻から生成する。
   recordedAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
 };
 
-// 取得結果をテストごとに切り替えられるよう、変数経由で返す。
 const mockProfileData = {
   id: "user_1",
   username: "テストユーザー",
@@ -135,8 +129,6 @@ jest.mock("@/features/social-links/socialLinks", () => ({
   useSocialLinks: () => ({ data: { items: [] } }),
 }));
 
-// 話記録ジョブ（issue #477）は QueryClientProvider 配下でしか動かない
-// useQuery を使うので、このテストではジョブ無しとして差し替える。
 jest.mock("@/features/import/useDanimeImport", () => ({
   useDanimeEpisodeJob: () => ({ data: null }),
 }));
@@ -207,7 +199,6 @@ describe("ProfileScreen の読み込み表示", () => {
 });
 
 describe("ProfileScreen の名刺プレビュー", () => {
-  // issue #531: プレビューとエディタの名刺が同じものだと分かる説明を出す
   it("プレビューと名刺一覧・公開プロフィールの関係を説明する", async () => {
     await render(<ProfileScreen />);
 
@@ -237,7 +228,6 @@ describe("ProfileScreen の名刺プレビュー", () => {
   });
 });
 
-// issue #420: 直近 24h の話数記録を名刺内アバターの上に吹き出しで出す。
 describe("ProfileScreen の「いま見ている」吹き出し", () => {
   function profileWithNowWatching(nowWatching: typeof NOW_WATCHING | null) {
     mockProfile = {
@@ -253,8 +243,6 @@ describe("ProfileScreen の「いま見ている」吹き出し", () => {
     profileWithNowWatching(NOW_WATCHING);
     await render(<ProfileScreen />);
 
-    // 吹き出しのアンカーはプレビュー枠の実幅から計算するため、
-    // レイアウト確定を再現してから出る。
     await fireEvent(screen.getByTestId("meishi-preview-frame"), "layout", {
       nativeEvent: { layout: { width: 320, height: 200 } },
     });
@@ -296,7 +284,6 @@ describe("ProfileScreen の「いま見ている」吹き出し", () => {
       nativeEvent: { layout: { width: 320, height: 200 } },
     });
 
-    // 期限切れの判定はタイマーコールバックで行うため、非表示になるまで待つ
     await waitFor(() =>
       expect(screen.queryByTestId("now-watching-bubble")).toBeNull(),
     );
@@ -316,15 +303,12 @@ describe("ProfileScreen の保存トースト", () => {
 
     expect(toastLayer.props.pointerEvents).toBe("box-none");
     expect(layerStyle.position).toBe("absolute");
-    // iOS の透過ヘッダー下に潜り込まないよう、本文と同じ上端余白から出す
     expect(layerStyle.top).toBe(96);
     expect(layerStyle.left).toBe(0);
     expect(layerStyle.right).toBe(0);
     expect(layerStyle.zIndex).toBeGreaterThan(0);
   });
 
-  // issue #581: 400 のバリデーションエラーは API の具体メッセージを出し、
-  // 原因が分からない汎用表示だけにしない。
   it("保存失敗時は API のエラーメッセージを表示する", async () => {
     mockMutateProfile.mockImplementation((_input, options) => {
       options?.onError?.(
@@ -428,8 +412,6 @@ describe("ProfileScreen の法務情報セクション", () => {
 });
 
 describe("ProfileScreen のヘッダー下余白", () => {
-  // iOS の透過ネイティブヘッダーはコンテンツが下に潜り込むため、
-  // ヘッダー高さ分の上端余白を取る（issue #395 Phase 2）。
   it("透過ヘッダー分の上端余白を取る（iOS）", async () => {
     await render(<ProfileScreen />);
 
@@ -438,8 +420,6 @@ describe("ProfileScreen のヘッダー下余白", () => {
     });
   });
 
-  // Android はヘッダーが不透明でコンテンツがバー下から始まるため、
-  // iOS と同じ余白を取るとヘッダー下に空白ができる（issue #491）。
   it("不透明ヘッダーの Android では上端余白を取らない", async () => {
     Object.defineProperty(Platform, "OS", { value: "android" });
     await render(<ProfileScreen />);

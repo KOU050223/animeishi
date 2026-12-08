@@ -1,7 +1,3 @@
-// 視聴履歴の共有 URL 組み立て（issue #236）のテスト。
-// ベースは Web ドメイン（EXPO_PUBLIC_WEB_URL 由来の webUrl）を渡す想定。
-// /share/* は Web Worker が API へ転送する（issue #408）。
-// Expo 依存の import を含むモジュールのため vitest ではなく jest で書く。
 import { buildWatchHistoryShareUrl } from "@/features/watch-history/useWatchHistoryShare";
 
 describe("buildWatchHistoryShareUrl", () => {

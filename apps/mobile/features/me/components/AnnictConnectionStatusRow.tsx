@@ -13,15 +13,6 @@ import {
 import type { TranslationKey } from "@/lib/i18n/keys";
 import { useThemeColors } from "@/lib/theme";
 
-/**
- * プロフィール画面上部に連携状態を 1 行で出す行（issue #424）。
- * 連携済みは ✓ 付きのステータス行で、タップすると従来の連携カード
- * （詳細・解除）の位置までスクロールする。未連携は「連携する」CTA を
- * その場で開始する。
- *
- * ラベルは呼び出し側が画面文脈に応じて渡す。
- * `surface` はファネル計測（issue #64）の誘導元識別子。
- */
 export function AnnictConnectionStatusRow({
   connectedLabel,
   unconnectedLabel,
@@ -30,15 +21,10 @@ export function AnnictConnectionStatusRow({
   onShowDetails,
   testID,
 }: {
-  /** 連携済み時のステータス文言（= 日本語キー）。 */
   connectedLabel: TranslationKey;
-  /** 未連携時のステータス文言（= 日本語キー）。 */
   unconnectedLabel: TranslationKey;
-  /** 連携 CTA のボタンラベル（= 日本語キー）。 */
   connectLabel: TranslationKey;
-  /** ファネル計測の誘導元（prompt_view / cta_tap / oauth_result の surface 属性）。 */
   surface: AnnictFunnelSurface;
-  /** 連携済み行のタップ時。従来の連携カード（詳細・解除）への移動に使う。 */
   onShowDetails?: (() => void) | undefined;
   testID?: string;
 }) {
@@ -49,8 +35,6 @@ export function AnnictConnectionStatusRow({
   const track = useAnnictFunnel(surface);
   const [errorText, setErrorText] = useState<string | null>(null);
 
-  // 連携 CTA が見えている状態（未連携かつ状態確定済み）だけを誘導の表示として数える。
-  // AnnictConnectionCard と同じ条件に揃え、解除で未連携に戻ったときは再計上される。
   useEffect(() => {
     if (!isLoading && !isConnected) {
       track("prompt_view");

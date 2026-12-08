@@ -1,10 +1,3 @@
-// dアニメストア インポート画面（ネイティブ）。
-//
-// WebView で視聴履歴ページを開き、ユーザーにその場で dアカウントログインしてもらう。
-// 「読み取り開始」を押すと抽出スクリプトを注入し、WebView 内の same-origin fetch で
-// 全ページの履歴を取得 → postMessage で受け取ってレビュー画面へ遷移する。
-// dアカウントの認証情報・セッション Cookie は WebView 内に留まり、
-// アプリ側にも Animeishi API にも送信されない。
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Component, useRef, useState } from "react";
@@ -47,8 +40,6 @@ const DanimeWebView = WebView as unknown as new (
   props: WebViewProps,
 ) => DanimeWebViewInstance;
 
-// Web 版の取り込み画面への導線（フラグ無効時の案内用）。
-// EXPO_PUBLIC_WEB_URL は EAS プロファイルで本番 URL が設定済み。
 const DANIME_IMPORT_WEB_URL = `${(
   process.env.EXPO_PUBLIC_WEB_URL ?? "https://animeishi.uomi.dev"
 ).replace(/\/+$/, "")}/danime-import`;
@@ -101,9 +92,6 @@ export function DanimeImportNativeScreen() {
   const [error, setError] = useState<string | null>(null);
   const setLists = useDanimeImportStore((s) => s.setLists);
 
-  // フラグ無効時（審査 5.2.2 指摘時の env 切り戻し）・停止スイッチ
-  // （#758）中は、ディープリンク等で直接遷移された場合に備えて
-  // Web 版への導線を案内する。
   if (!danimeImportEnabled) {
     return (
       <SafeAreaView
@@ -145,7 +133,7 @@ export function DanimeImportNativeScreen() {
     try {
       msg = JSON.parse(event.nativeEvent.data) as DanimeExtractMessage;
     } catch {
-      return; // dアニメ側のページが投げる無関係な postMessage は無視
+      return;
     }
     setExtracting(false);
     if (msg.type === DANIME_EXTRACT_ERR) {
@@ -153,7 +141,6 @@ export function DanimeImportNativeScreen() {
       return;
     }
     if (msg.type !== DANIME_EXTRACT_OK) return;
-    // ページから届く入力なので保存前に形を検証する。
     const lists = parseDanimeExtractedLists(msg.payload);
     if (!lists) {
       setError(t("抽出結果の形式が正しくありませんでした。"));
@@ -178,8 +165,6 @@ export function DanimeImportNativeScreen() {
           )}
         </Text>
         {error && <Text className="text-xs text-danger mt-2">{error}</Text>}
-        {/* プロフィールの話数記録の進捗行からの遷移先として、ジョブが
-            あれば進行状況カードを出す（Web 版と同じ導線）。 */}
         <View className="mt-2">
           <DanimeEpisodeJobStatus />
         </View>
@@ -190,8 +175,6 @@ export function DanimeImportNativeScreen() {
           ref={webViewRef}
           source={{ uri: DANIME_HISTORY_URL }}
           onMessage={onMessage}
-          // dアカウントログインは docomo の OIDC（*.smt.docomo.ne.jp）へ
-          // 遷移する。許可範囲は webviewAllowlist.ts を参照。
           onShouldStartLoadWithRequest={shouldStartLoadWithRequest}
           domStorageEnabled
           sharedCookiesEnabled
@@ -230,7 +213,6 @@ export function DanimeImportNativeScreen() {
         />
       </View>
 
-      {/* extracting 中は読み取り結果を待っている旨を薄く被せる */}
       {extracting && (
         <View
           className="absolute inset-x-0 top-1/3 items-center"

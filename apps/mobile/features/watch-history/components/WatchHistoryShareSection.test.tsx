@@ -1,5 +1,3 @@
-// 視聴履歴の共有 URL 導線（issue #236）のテスト。
-// API との往復は lib フックのモックに置き換え、UI の分岐だけを検証する。
 import React from "react";
 import {
   fireEvent,
@@ -75,7 +73,6 @@ describe("WatchHistoryShareSection", () => {
     await fireEvent.press(screen.getByTestId("watch-history-share-create"));
 
     await waitFor(() => expect(mockShareMutateAsync).toHaveBeenCalledTimes(1));
-    // 発行前はコピー・解除導線を出さない
     expect(screen.queryByText("コピー")).toBeNull();
     expect(screen.queryByText("解除")).toBeNull();
   });

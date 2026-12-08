@@ -1,5 +1,3 @@
-// 作品リスト一覧画面のテスト（issue #349）。
-// 新規作成への導線と、作成済みリストの一覧・開く・削除を描画で確かめる。
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import WorkListsScreen from "@/app/work-lists";
@@ -8,8 +6,6 @@ import { confirm } from "@/lib/dialog";
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");

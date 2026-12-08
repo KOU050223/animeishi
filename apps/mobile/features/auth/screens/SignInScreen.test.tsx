@@ -8,21 +8,12 @@ import {
 import SignInScreen from "@/app/(auth)/sign-in";
 import { loggedInUser, resetAuth, getAuthMock } from "@/test-utils/auth";
 
-// Clerk のモックは __mocks__/@clerk/expo.ts に一本化されている。
-// 認証状態は @/test-utils/auth のファクトリで表現し、signIn.password 等の
-// jest.fn は getAuthMock()（= 現在のモックステート）から取り出して設定する。
-// シグナル API の結果は signIn.outcome に入れておくと次のメソッド呼び出しで
-// リソース（status 等）へ反映され、{ error } の返り値にもなる。
-
-// expo-router のフックをモック
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
   useRouter: () => ({ replace: mockReplace }),
   Link: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
 
-// デモアカウント判定と ticket 取得（API 呼び出し）はモックする。
-// 既定はデモアカウントではない一般ユーザー。
 const mockIsReviewAccountEmail = jest.fn((_email: string) => false);
 const mockRequestDemoSignInTicket = jest.fn(
   async (_email: string, _password: string) => "ticket_demo",
@@ -137,7 +128,6 @@ describe("SignInScreen", () => {
 
   it("Clerk のエラーコードを日本語メッセージに変換して表示する", async () => {
     const auth = getAuthMock();
-    // Clerk は英語の message と code を返す。code を基準に日本語化する。
     auth.signIn.password.mockResolvedValueOnce({
       error: {
         errors: [
@@ -195,7 +185,6 @@ describe("SignInScreen", () => {
     await waitFor(() => {
       expect(screen.getByText("サインインに失敗しました")).toBeTruthy();
     });
-    // 英語のメッセージが漏れていないことを確認
     expect(screen.queryByText(/We were unable/)).toBeNull();
   });
 
@@ -223,9 +212,6 @@ describe("SignInScreen", () => {
 
   it("session_exists エラーでは既存セッションを活性化してホームへ遷移する", async () => {
     const auth = getAuthMock();
-    // サインアップ直後にセッションだけ作成された状態など、
-    // client 上にセッションが残っているのに isSignedIn=false だと
-    // 遷移だけでは AuthGuard に戻されてループする。活性化が必要。
     auth.client.sessions = [{ id: "sess_existing" }];
     auth.signIn.password.mockResolvedValueOnce({
       error: {
@@ -258,8 +244,6 @@ describe("SignInScreen", () => {
 
   it("session_exists で既存セッションを取り出せない場合はサインアウトして再試行を促す", async () => {
     const auth = getAuthMock();
-    // client にセッションが無い（復元不能）ケース。
-    // 既定のモック状態（sessions が空）のまま試行する。
     auth.signIn.password.mockResolvedValueOnce({
       error: {
         errors: [
@@ -288,7 +272,6 @@ describe("SignInScreen", () => {
   });
 
   it("既にサインイン済みの場合は先にサインアウトしてからサインインする", async () => {
-    // ログイン済みユーザーを表現
     const auth = loggedInUser();
     auth.signIn.outcome = {
       status: "complete",
@@ -316,14 +299,12 @@ describe("SignInScreen", () => {
       expect(mockReplace).toHaveBeenCalledWith("/");
     });
 
-    // 既存セッションの破棄はサインイン作成より前に行われる
     expect(auth.signOut.mock.invocationCallOrder[0]!).toBeLessThan(
       auth.signIn.password.mock.invocationCallOrder[0]!,
     );
   });
 
   it("サインイン済みでない場合はサインアウトを呼ばない", async () => {
-    // 既定（resetAuth 後）は未サインイン状態
     const auth = getAuthMock();
     auth.signIn.outcome = {
       status: "complete",
@@ -444,8 +425,6 @@ describe("SignInScreen", () => {
 
   describe("パスキーサインイン（issue #181）", () => {
     it("ネイティブではパスキーボタンを表示しない（#107 待ちのためフラグで無効）", async () => {
-      // jest-expo は iOS で解決するため featureFlags.passkey は
-      // passkey.native.ts（常に false）になる。
       await render(<SignInScreen />);
       expect(screen.queryByTestId("passkey-sign-in-button")).toBeNull();
     });

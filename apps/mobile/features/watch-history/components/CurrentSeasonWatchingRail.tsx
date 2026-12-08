@@ -13,8 +13,6 @@ import type { TranslationKey } from "@/lib/i18n/keys";
 import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { useWatchHistory } from "@/features/watch-history/useWatchHistory";
 
-// シーズンキー → 季節名の i18n キー。SEASONS（アニメ一覧用）は日本語ラベルを
-// 直接持つため en で訳せないので、訳語の解決用に別マップを持つ。
 const SEASON_I18N_KEYS: Record<SeasonKey, TranslationKey> = {
   winter: "冬",
   spring: "春",
@@ -26,12 +24,7 @@ export function CurrentSeasonWatchingRail() {
   const { t } = useTranslation();
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
   const { data, isLoading, isError, refetch } = useWatchHistory();
-  // 初回フォーカスは useQuery の初回取得と重複するため再取得を飛ばす
   const hasFocused = useRef(false);
-  // 依存配列に isConnected を入れると、未連携→連携でコールバックが
-  // 作り直されて effect が再実行され、enabled 反転で始まったばかりの
-  // 初回取得を refetch がキャンセルして二重に投げる。最新値だけ欲しい
-  // ので ref 経由にする。
   const isConnectedRef = useRef(isConnected);
   useEffect(() => {
     isConnectedRef.current = isConnected;
@@ -50,9 +43,6 @@ export function CurrentSeasonWatchingRail() {
     }, [refetch]),
   );
 
-  // 「今期」の対象範囲（放送開始シーズン）を画面に明記する（issue #598）。
-  // 範囲外の視聴中作品（過去シーズンの残存ステータス等）はレールに出ないため、
-  // 対象が見えないとライブラリ側の件数と不整合に見える。
   const { year, key } = currentSeason();
   const works = filterWatchingBySeason(data ?? [], `${year}-${key}`);
   const seasonLabel = t("{{year}}年{{season}}", {
@@ -85,7 +75,6 @@ type WatchingWork = NonNullable<
   ReturnType<typeof useWatchHistory>["data"]
 >[number];
 
-// 連携状態・取得状態ごとにレールの中身を出し分ける。
 function WatchingRailBody({
   isConnectionLoading,
   isConnected,
@@ -105,7 +94,6 @@ function WatchingRailBody({
 }) {
   if (isConnectionLoading) return <WatchingRailSkeleton />;
   if (!isConnected) {
-    // 閉じるボタンを付けない: 連携すれば自然に消えるため（#424 の決定）
     return (
       <CurrentSeasonConnectCard
         description="Annict と連携すると、ここに今期視聴中の作品が並びます"
@@ -168,8 +156,6 @@ function WatchingRailError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-// 空表示では「今期」の範囲外に残っている視聴中作品（過去シーズンの
-// ステータス等）がどこで確認できるかまで示す（issue #598）。
 function WatchingRailEmpty({ seasonLabel }: { seasonLabel: string }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -200,8 +186,6 @@ function WatchingRailEmpty({ seasonLabel }: { seasonLabel: string }) {
   );
 }
 
-// 読み込み中は横並びサムネイル（WorkThumbnail 96x136 + タイトル 2 行）と
-// 同じ並びの骨を敷く。枚数は幅に収まる先頭の 3 枚分。
 function WatchingRailSkeleton() {
   const { t } = useTranslation();
   return (

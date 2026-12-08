@@ -10,7 +10,6 @@ const sampleWorks = [
   "月面喫茶の夜",
 ] as const;
 
-// S/A/B ティアの見本。タプルのリテラル添字で取るため要素が undefined にならない。
 const sampleTiers = [
   { tier: "S", work: sampleWorks[0] },
   { tier: "A", work: sampleWorks[1] },

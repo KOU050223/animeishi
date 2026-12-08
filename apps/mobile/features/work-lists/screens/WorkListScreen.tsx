@@ -33,22 +33,8 @@ import {
   useUnshareWorkList,
 } from "@/features/work-lists/useWorkLists";
 
-/**
- * オリジナル作品リストの編集画面（issue #349）。
- *
- * タイトル・説明を付けて、検索した作品を順位付きで並べる。
- * 「このリストで Tier 表を作る」は #348 の作成画面へ workIds で作品を
- * 引き継ぐ。共有は視聴履歴と同じくトークン URL の発行・コピー・解除。
- *
- * ルートパラメータ:
- * - `id` : 既存のリストを開く（work-lists 一覧からの遷移）。無ければ新規作成。
- */
-
-/** API のタイトル上限（workListSaveSchema.max(50)）と揃える。 */
 const TITLE_MAX_LENGTH = 50;
-/** API の説明上限（workListSaveSchema.max(500)）と揃える。 */
 const DESCRIPTION_MAX_LENGTH = 500;
-/** 「コピーしました」表示の継続時間。 */
 const COPIED_LABEL_MS = 2000;
 
 export type WorkListScreenParams = { id?: string };
@@ -68,7 +54,6 @@ function entriesOf(saved: SavedWorkList): WorkListEntry[] {
   }));
 }
 
-/** workId の作品を direction（-1 で上、1 で下）へ 1 つ動かした並び。 */
 function moveEntry(
   list: WorkListEntry[],
   workId: number,
@@ -84,12 +69,6 @@ function moveEntry(
   return next;
 }
 
-/**
- * 編集中のリスト（タイトル・説明・作品・公開設定）。保存済みデータで
- * 状態を差し替える。編集中（isDirty）は上書きしない（tier-list（kind=custom）と
- * 同じく、effect での同期 setState を避けるためレンダー中に調整する）。
- * 新規（id 無し）は初期値のまま。
- */
 function useWorkListDraft(
   listId: number | null,
   saved: SavedWorkList,
@@ -98,9 +77,7 @@ function useWorkListDraft(
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [works, setWorks] = useState<WorkListEntry[]>([]);
-  // ひろばの公開一覧に載せるか（issue #422）。共有 URL とは独立した設定。
   const [isPublic, setIsPublic] = useState(false);
-  // 未保存の変更があるか。保存ボタンの活性と「保存済み」表示の出し分けに使う。
   const [isDirty, setIsDirty] = useState(false);
   const [hydrated, setHydrated] = useState<{
     id: number | null;
@@ -147,8 +124,6 @@ export function WorkListScreen({ params }: { params: WorkListScreenParams }) {
   return <WorkListEditor initialId={positiveIdOrNull(params.id)} />;
 }
 
-// 作品の検索・追加は本人の Annict トークンか共用トークンが要る（issue #561）。
-// どちらも無いと作品を集められないため、連携誘導を最優先で出す（tier-list（kind=custom）と同じ）。
 function WorkListAccessGate({ loading }: { loading: boolean }) {
   const colors = useThemeColors();
   if (loading) {
@@ -175,9 +150,6 @@ function goBackFromWorkList(router: ReturnType<typeof useRouter>) {
   router.replace("/work-lists");
 }
 
-// 戻るボタンはネイティブヘッダー側（issue #395 Phase 2）。headerLeft を
-// 自前で出すのは、未保存時の確認ダイアログ付き handleBack と
-// E2E が参照する testID を維持するため。
 function WorkListScreenOptions({
   onBack,
   title,
@@ -220,9 +192,6 @@ function workListActionState({
   isSaving: boolean;
   isSharing: boolean;
 }) {
-  // 詳細取得の完了前に保存すると空の内容で全置換し、既存の作品が消える。
-  // 404（削除済み）のリストも PUT が失敗するだけなので、id 指定では
-  // saved が確定するまで保存・共有を開始させない（tier-list（kind=custom）と同じ）。
   const savedMissing = listId !== null && !isSavedLoading && !saved;
   const inputDisabled =
     isSavedLoading || savedMissing || title.trim().length === 0;
@@ -237,9 +206,6 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
   const router = useRouter();
   const { canBrowseWorks, isLoading: isAccessLoading } = useWorkCatalogAccess();
 
-  // 新規作成の最初の保存（POST）で id が確定する。以降の保存は PUT に
-  // 切り替わるよう、確定した id を画面状態として持つ（tier-list（kind=custom）
-  // と同じく URL は書き換えない）。
   const [listId, setListId] = useState<number | null>(initialId);
   const { data: saved, isLoading: isSavedLoading } = useSavedWorkList(listId);
   const save = useSaveWorkList();
@@ -254,16 +220,12 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
   });
 
   const editingDisabled = isSharing || save.isPending;
-  // 共有・保存の最中は編集を受け付けない。
   const guarded =
     <A extends unknown[]>(fn: (...args: A) => void) =>
     (...args: A) => {
       if (!editingDisabled) fn(...args);
     };
 
-  // 検索シートから選ばれた作品を末尾に追加する。
-  // シートの onAdd は TierItem（imageUrl が optional）で渡ってくるため
-  // ここで WorkListEntry の形に寄せる。
   const handleAddWork = guarded((work: TierItem) =>
     draft.updateWorks((prev) =>
       prev.some((w) => w.id === work.id)
@@ -312,8 +274,6 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
   });
 
   const handleSave = () => {
-    // ボタン無効化とは別に中側でも弾く（読み込み完了を待たずに
-    // 空の内容で全置換されるのを防ぐ）。
     if (saveDisabled) return;
     save.mutate(saveInput({ listId, title, description, works, isPublic }), {
       onSuccess: (data) => {
@@ -346,8 +306,6 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
     setIsSharing(false);
   };
 
-  // リスト内の作品を #348 の作成画面へ引き継ぐ。作品は検索追加時点で
-  // annict_works にキャッシュ済みなので、未保存の並びでも解決できる。
   const handleCreateTierList = () => {
     if (works.length === 0) return;
     router.push({
@@ -361,8 +319,6 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
 
   const shareToken = saved?.shareToken ?? null;
 
-  // 連携の確認中・未連携の間もこのコンポーネントは残し、下書きを捨てない
-  // （連携状態が揺れて戻ったときに未保存の編集が消えないようにする）。
   if (isAccessLoading || !canBrowseWorks) {
     return (
       <SafeAreaView
@@ -428,7 +384,6 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
           </Text>
         </TouchableOpacity>
 
-        {/* 自由 Tier は機能フラグで段階公開（issue #724）。 */}
         {featureFlags.customTierList ? (
           <CreateTierListButton
             disabled={works.length === 0}
@@ -436,7 +391,6 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
           />
         ) : null}
 
-        {/* 共有 URL（発行済みのときだけ表示。視聴履歴の共有と同じ方式） */}
         {shareToken && listId !== null ? (
           <WorkListShareUrl
             listId={listId}
@@ -560,8 +514,6 @@ function WorkListMetaFields({
   const colors = useThemeColors();
   return (
     <>
-      {/* タイトルはリスト名そのもの。保存の前提（空不可・50 文字）を
-          入力側に置く（tier-list（kind=custom）と同じ考え方）。 */}
       <Input
         value={draft.title}
         onChangeText={guarded(draft.setTitle)}
@@ -581,10 +533,6 @@ function WorkListMetaFields({
         className="mt-2 rounded-lg border border-slate-300 p-3 text-base text-foreground dark:border-slate-600"
       />
 
-      {/* 公開設定（issue #422）。ON にするとひろば「みつける」の
-          公開一覧に載り、誰でも見られていいね・通報できるようになる。
-          共有 URL（share_token）とは独立した設定で、URL だけ配りたい
-          場合は OFF のまま共有できる。切り替えは保存で確定する。 */}
       <View className="mt-3 flex-row items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 dark:border-slate-700">
         <View className="mr-3 flex-1">
           <Text className="text-sm font-medium text-foreground">
@@ -707,8 +655,6 @@ function WorkListRow({
           {item.title}
         </Text>
       </WorkDetailPressable>
-      {/* 並べ替えはドラッグではなく上下ボタン。web / native で
-          同じ操作系にし、長いリストでも確実に動かせるようにする。 */}
       <TouchableOpacity
         onPress={() => onMove(-1)}
         disabled={!canMoveUp}

@@ -1,6 +1,3 @@
-// 公開作品リストの閲覧画面のテスト（issue #422）。
-// 登録作品の一覧・所有者名・いいね・通報の導線と、
-// 見えないリスト（404 相当）の表示を確かめる。
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import PublicWorkListScreen from "@/app/public-work-list";
@@ -166,7 +163,6 @@ describe("PublicWorkListScreen", () => {
       "いいねは1時間に10回までです",
       { okLabel: "OK" },
     );
-    // 失敗時に likedByMe・likeCount の表示は元のまま（楽観更新していない）。
     expect(screen.getByText("12")).toBeTruthy();
   });
 

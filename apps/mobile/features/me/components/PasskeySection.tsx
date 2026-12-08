@@ -6,17 +6,10 @@ import { toAuthErrorMessage } from "@/features/auth/authErrors";
 import { useThemeColors } from "@/lib/theme";
 
 type Props = {
-  /** 結果メッセージの表示を呼び出し側（トースト等）に委ねる。 */
   onSuccess: (message: string) => void;
   onError: (message: string) => void;
 };
 
-/**
- * パスキー登録セクション（issue #181）。Web 専用。
- * 表示自体は featureFlags.passkey（Web のみ true になり得る）で制御する。
- * createPasskey はブラウザ/OS のパスキー作成ダイアログを開き、
- * この端末（またはパスワードマネージャ）にクレデンシャルを登録する。
- */
 export function PasskeySection({ onSuccess, onError }: Props) {
   const { t } = useTranslation();
   const { user } = useUser();

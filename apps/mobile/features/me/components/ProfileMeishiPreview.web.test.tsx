@@ -20,9 +20,6 @@ it("Web の名刺はクリックで全体を拡大表示し、閉じられる", 
   expect(screen.getByTestId("profile-meishi-zoom-dialog")).toBeTruthy();
   expect(screen.getAllByText("名刺")).toHaveLength(2);
 
-  // 背景の backdrop と閉じるボタンの両方が「名刺を閉じる」で読み上げられ、
-  // どちらの操作でも閉じられる。閉じて開き直すと要素が作り直されるため、
-  // 各回で取り直して押す。
   const findCloseControls = () =>
     screen.getAllByRole("button", { name: "名刺を閉じる" });
   expect(findCloseControls()).toHaveLength(2);

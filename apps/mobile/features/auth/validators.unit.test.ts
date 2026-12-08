@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import * as v from "valibot";
 import { signInSchema, signUpSchema } from "@/features/auth/validators";
 
-// ---- signInSchema ----
 describe("signInSchema", () => {
   it("有効なサインインデータを受け入れる", () => {
     expect(
@@ -32,7 +31,6 @@ describe("signInSchema", () => {
   });
 });
 
-// ---- signUpSchema ----
 describe("signUpSchema", () => {
   const valid = {
     email: "user@example.com",

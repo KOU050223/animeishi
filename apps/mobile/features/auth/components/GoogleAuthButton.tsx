@@ -15,15 +15,9 @@ import { onboardingPending } from "@/features/onboarding";
 import { useThemeColors } from "@/lib/theme";
 
 type Props = {
-  /** エラーメッセージの表示を呼び出し側（画面の error 表示）に委ねる。 */
   onError: (message: string | null) => void;
 };
 
-/**
- * 「Google で続ける」ボタン（issue #89）。
- * フロー本体は features/auth/googleAuth の拡張子分割実装（native: SSO ブラウザセッション /
- * web: ページリダイレクト）に委譲し、ここでは結果の遷移とエラー整形だけを扱う。
- */
 export function GoogleAuthButton({ onError }: Props) {
   const { t } = useTranslation();
   const { startGoogleAuth } = useGoogleAuth();
@@ -40,11 +34,7 @@ export function GoogleAuthButton({ onError }: Props) {
     setLoading(true);
     onError(null);
 
-    // session_exists 復旧とエラー表示は外側 catch と setActive 失敗の
-    // 2 箇所から呼ぶため閉じ込める。
     const reportFailure = async (err: unknown) => {
-      // session_exists は有効なセッションが既に残っている状態。
-      // メール/パスワードと同じく既存セッションを活性化して遷移する。
       if (getClerkErrorCode(err) === "session_exists") {
         const recovered = await recoverExistingSession({
           client,
@@ -71,8 +61,6 @@ export function GoogleAuthButton({ onError }: Props) {
     // 後始末は Promise の finally で行う。
     await (async () => {
       try {
-        // メール/パスワードのサインインと同じく、別アカウントへの切替のため
-        // 既存セッションが残っていれば先にサインアウトする。
         if (isSignedIn) {
           await signOut();
         }
@@ -80,15 +68,6 @@ export function GoogleAuthButton({ onError }: Props) {
         const result = await startGoogleAuth();
 
         if (result.status === "session-created") {
-          // Google 経由の新規登録だけ初回オンボーディングへ（issue #412）。
-          // setActive で isSignedIn が立つと AuthGuard の
-          // 「サインイン済みは (auth) からホームへ」が発火しうるため、
-          // メール/パスワード登録と同じく setActive より先に pending を立てる。
-          // setActive が失敗したときはフラグを戻す（ガード抑止が残ると
-          // サインイン後も (auth) から追い出されなくなる）。
-          // 失敗を throw で外側の catch に乗せると React Compiler が
-          // try/catch 内の throw を扱えず最適化を諦めるため、
-          // ここで直接 reportFailure を呼ぶ。
           if (result.isNewUser) onboardingPending.current = true;
           let activationError: unknown;
           let activationFailed = false;
@@ -111,7 +90,6 @@ export function GoogleAuthButton({ onError }: Props) {
             ),
           );
         }
-        // cancelled（ユーザーが閉じた）/ redirected（Web 遷移中）は表示しない。
       } catch (err: unknown) {
         await reportFailure(err);
       }

@@ -1,7 +1,3 @@
-// useDanimeMatch のチャンク分割テスト。
-// issue #219: 大量の works を 1 リクエストで照合すると API 側の CPU 時間上限に
-// 達して 503 になるため、クライアントは 100 件単位で分割して逐次送信する。
-// このテストは分割・逐次送信・結果の結合が正しく行われることを保証する。
 import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -100,8 +96,6 @@ function annictWork(annictWorkId: number, title?: string): DanimeAnnictWork {
   };
 }
 
-// 全件を exact で返すレスポンス。確定作品は workFor で作品ごとに指定できる
-// （省略時は danimeWorkId の番号で一意な作品）。
 function exactResponse(
   works: { danimeWorkId: string; title: string }[],
   workFor: (danimeWorkId: string) => DanimeAnnictWork = (id) =>
@@ -139,32 +133,22 @@ describe("useDanimeMatch", () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    // 250 件 → 100 + 100 + 50 の 3 リクエスト
     expect(mockMatchPost).toHaveBeenCalledTimes(3);
     const sentSizes = mockMatchPost.mock.calls.map(
       ([arg]) => (arg as { json: { works: unknown[] } }).json.works.length,
     );
     expect(sentSizes).toEqual([100, 100, 50]);
-    // どのリクエストも分割サイズ（100）を超えない
     for (const size of sentSizes) {
       expect(size).toBeLessThanOrEqual(100);
     }
-    // 全件分の結果が順序維持で結合される
     const out = result.current.data;
     expect(out?.items).toHaveLength(250);
     expect(out?.items[0]?.danimeWorkId).toBe("w0");
     expect(out?.items[249]?.danimeWorkId).toBe("w249");
-    // stats はチャンク間で合算される
     expect(out?.stats?.firstPassSearches).toBe(3);
   });
 
-  // issue #219: チャンク分割により API が検出できなくなる「正規化タイトルが
-  // 同じ別の Annict 作品が別チャンクで exact 確定する」曖昧さを、結合後に
-  // クライアント側で解消する（同一リクエスト内なら API が行う
-  // 「同名複数 exact 候補 → candidates」の判定と揃える）。
   it("チャンク越しで正規化タイトルが同じ別作品が exact 確定したら candidates に降格する", async () => {
-    // w0（チャンク1）→ id 0「テスト作品」、w100（チャンク2）→ id 100
-    // 「テスト・作品」（中黒の表記揺れで正規化後は同一）。別 annictWorkId
     const lists = listsOf(150);
     mockMatchPost.mockImplementation(async ({ json }) =>
       exactResponse(json.works, (id) =>
@@ -185,22 +169,15 @@ describe("useDanimeMatch", () => {
     expect(out?.items).toHaveLength(150);
     const first = out?.items[0];
     const second = out?.items[100];
-    // 同名の別 Annict 作品（id 0 / 100）に確定 → 両方 candidates に降格し、
-    // グループ内の全作品が candidates に入る
     expect(first?.status).toBe("candidates");
     expect(first?.work).toBeNull();
     expect(first?.candidates.map((c) => c.annictWorkId)).toEqual([0, 100]);
     expect(second?.status).toBe("candidates");
     expect(second?.work).toBeNull();
     expect(second?.candidates.map((c) => c.annictWorkId)).toEqual([0, 100]);
-    // タイトルが一意な他作品は exact のまま
     expect(out?.items[1]?.status).toBe("exact");
   });
 
-  // issue #219: 画面には code ごとのユーザー文言を出すため、API の
-  // エラー JSON（{error, code}）の code だけ ApiRequestError に残す。
-  // 変換は apiFetch の onHttpError が担うため、本番のコールバックを
-  // 取り出して検証する。
   it("API エラー JSON の code を ApiRequestError に載せ、本文はメッセージに含めない", async () => {
     mockMatchPost.mockImplementation(async ({ json }) =>
       okResponse(json.works),
@@ -271,7 +248,6 @@ describe("useDanimeMatch", () => {
 
   it("チャンク越しで同じ annictWorkId に確定した場合は exact のまま", async () => {
     const lists = listsOf(150);
-    // 両方とも同じ Annict 作品に確定したケース（dアニメ側の重複登録など）
     mockMatchPost.mockImplementation(async ({ json }) =>
       exactResponse(json.works, () => annictWork(999)),
     );
@@ -285,9 +261,6 @@ describe("useDanimeMatch", () => {
     expect(result.current.data?.items[100]?.status).toBe("exact");
   });
 
-  // issue #219: API がサブリクエスト予算で検索を打ち切った作品は pending
-  // （= 次回に回す）で返る。クライアントは pending 分だけを再送して
-  // 全件の照合を完了させる。
   it("pending として返された作品は次のリクエストで再送し、全件確定する", async () => {
     let firstRound = true;
     mockMatchPost.mockImplementation(async ({ json }) => {
@@ -333,24 +306,18 @@ describe("useDanimeMatch", () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    // 初回 + pending 再送の 2 リクエスト
     expect(mockMatchPost).toHaveBeenCalledTimes(2);
-    // 再送には pending 分だけが含まれる
     const resent = mockMatchPost.mock.calls[1]?.[0] as {
       json: { works: { danimeWorkId: string }[] };
     };
     expect(resent.json.works.map((w) => w.danimeWorkId)).toEqual(["w1"]);
-    // 最終結果は全件確定
     expect(result.current.data?.items.every((i) => i.status === "exact")).toBe(
       true,
     );
-    // stats.pending は応答の件数を合算せず、最終結果から数え直す
-    // （初回の pending 1 は再送で確定済みなので 0）。
     expect(result.current.data?.stats?.pending).toBe(0);
   });
 
   it("1 ラウンドで 1 件も確定しない場合は再送を打ち切り pending のまま返す", async () => {
-    // 予算切れが続く等で pending しか返らない場合に無限ループしない。
     mockMatchPost.mockImplementation(async ({ json }) => ({
       ok: true,
       json: async () => ({
@@ -372,7 +339,6 @@ describe("useDanimeMatch", () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    // 初回の 1 リクエストだけ（進捗なしで打ち切り）
     expect(mockMatchPost).toHaveBeenCalledTimes(1);
     expect(
       result.current.data?.items.every((i) => i.status === "pending"),
@@ -381,8 +347,6 @@ describe("useDanimeMatch", () => {
 });
 
 describe("useBulkRegisterWatchHistory", () => {
-  // 一括登録は共通点（視聴済み数・一緒に視聴中）の入力である履歴を
-  // 書き換えるため、完了後に共通点キャッシュを無効化する必要がある。
   it("一括登録が完了したら共通点のキャッシュを無効化する", async () => {
     const client = createTestQueryClient({
       defaultOptions: {
