@@ -110,8 +110,6 @@ describe("matchCharacterImages", () => {
   });
 
   it("姓名の順序が逆でも一致する（「姓 名」↔「名 姓」。issue #493）", () => {
-    // Annict と Kitsu で姓名順が逆に登録されているキャラを拾う。
-    // 日本語名・ローマ字名のどちらでも 2 語なら入れ替え候補になる。
     const result = matchCharacterImages(
       [annict(1, "小鳥遊 六花"), annict(2, "六花", null, "Rikka Takanashi")],
       [kitsu(["六花 小鳥遊"]), kitsu(["Takanashi Rikka"])],
@@ -121,13 +119,11 @@ describe("matchCharacterImages", () => {
   });
 
   it("3 語以上の名前は順序入れ替えの対象外にする", () => {
-    // 並べ替えの組が一意に決まらないため、入れ替え候補は作らない。
     const result = matchCharacterImages(
       [annict(1, "アインズ・ウール・ゴウン")],
       [kitsu(["ゴウン アインズ"]), kitsu(["アインズ・ウール・ゴウン"])],
     );
     expect(result.get(1)).toBe("https://img.example/c.png");
-    // 入れ替えだけで一致させることはない
     const miss = matchCharacterImages(
       [annict(1, "ウール アインズ ゴウン")],
       [kitsu(["ゴウン ウール"])],
@@ -136,9 +132,6 @@ describe("matchCharacterImages", () => {
   });
 
   it("順序入れ替えは Annict 側の候補だけに足す（Kitsu 側の ambiguous 衝突を増やさない）", () => {
-    // Kitsu に「A B」と「B A」の両キャラがいても、Annict「A B」は
-    // 従来どおり「A B」のキャラに一致する（Kitsu 側に入れ替え候補を
-    // 足すと "ab"/"ba" が両方 ambiguous になって取りこぼす）。
     const ab = kitsu(["山田 太郎"], "https://img.example/ab.png");
     const ba = kitsu(["太郎 山田"], "https://img.example/ba.png");
     const result = matchCharacterImages([annict(1, "山田 太郎")], [ab, ba]);
@@ -146,9 +139,6 @@ describe("matchCharacterImages", () => {
   });
 
   it("直接候補（nameKana・nameEn 含む）をすべて試してから入れ替え候補を試す", () => {
-    // name の入れ替え形「太郎 山田」に別キャラが居ても、nameEn の直接一致が
-    // 先に当たる。入れ替え候補を各名前の直後に試すと「B A 順の別キャラ」に
-    // 誤割当する（PR #643 の Devin Review 指摘）。
     const correct = kitsu(["Taro Yamada"], "https://img.example/taro.png");
     const decoy = kitsu(["太郎 山田"], "https://img.example/decoy.png");
     const result = matchCharacterImages(
@@ -174,7 +164,6 @@ describe("matchCharacterImages", () => {
   });
 
   it("1 人の Kitsu キャラが複数の Annict キャラに割り当たった場合は両方とも採用しない", () => {
-    // どちらかが誤マッチなので、誤って別キャラの顔を出すより両方外す。
     const shared = kitsu(["キャラA", "キャラA（本名）"]);
     const result = matchCharacterImages(
       [annict(1, "キャラA"), annict(2, "キャラA（本名）")],
@@ -317,8 +306,6 @@ describe("fetchKitsuCharacters", () => {
     expect(result.map((character) => character.names[0])).toEqual(["キャラA"]);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
-  // mappings で MAL ID → Kitsu 作品 ID（k<malId>）を解決し、
-  // /anime/<id>/characters には渡したキャラクター一覧を返すモック。
   const mockFetch = (
     characters: Parameters<typeof makeKitsuCharactersResponse>[0],
     options: { mappingsFound?: boolean } = {},
@@ -359,15 +346,12 @@ describe("fetchKitsuCharacters", () => {
         imageUrl: "https://media.kitsu.app/l.png",
       },
     ]);
-    // mappings → /anime/k1234/characters の順で呼ばれる
     const urls = fetchMock.mock.calls.map((c) => requestUrl(c[0]));
     expect(isKitsuMappingsUrl(urls[0]!)).toBe(true);
     expect(urls[1]).toContain("/anime/k1234/characters");
   });
 
   it("original を最優先にし、無ければ large / medium / small にフォールバックする", async () => {
-    // Kitsu の加工済み派生画像はキャラによって中身が壊れているため
-    // （issue #474）、原画像の original を優先する。
     const fetchMock = mockFetch([
       {
         id: "c1",
@@ -518,7 +502,6 @@ describe("fetchKitsuCharacters", () => {
       );
     });
     await fetchKitsuCharacters(1234, fetchMock);
-    // mappings 1 + characters 1 ページで終わる
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -533,7 +516,6 @@ describe("fetchKitsuCharacters", () => {
             ? input.href
             : input.url;
       if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ m1234: {} });
-      // 常に next を返して無限ページングを装う
       return makeKitsuCharactersResponse(
         [{ id: "c1", canonicalName: "キャラA" }],
         next,

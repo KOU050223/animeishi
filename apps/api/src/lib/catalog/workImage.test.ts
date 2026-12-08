@@ -58,9 +58,6 @@ async function getWork(db: Db, annictWorkId = 1) {
   return row;
 }
 
-// URL ごとの応答を決め打ちする fetch。未定義の URL は 404。
-// Kitsu の API はクエリ文字列付きで呼ばれるので、KITSU（mappings）/
-// KITSU_ANIME（作品一覧）キーで受ける。
 const KITSU = "kitsu";
 const KITSU_ANIME = "kitsuAnime";
 function routeFetch(routes: Record<string, () => Response>) {
@@ -133,8 +130,6 @@ describe("workImageSourceCandidates", () => {
   });
 
   it("&amp; でエスケープされた URL は & に戻してから候補にする", () => {
-    // 本番 DB に `&` が `&amp;` で入っている行があったための防御。
-    // そのまま fetch すると署名パラメータ名が壊れて必ず失敗する。
     expect(
       workImageSourceCandidates({
         imageUrl: null,
@@ -186,7 +181,6 @@ describe("serveWorkImage", () => {
     });
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe(source);
-    // R2 には置かず、検証済みの記録としてキーだけを DB に残す。
     expect((await getWork(db)).imageR2Key).toBe(workImageKey(1, source, "png"));
     expect((await env.AVATARS.list()).objects).toHaveLength(0);
   });
@@ -242,9 +236,6 @@ describe("serveWorkImage", () => {
   });
 
   it("旧オブジェクトが残る行で再検証に失敗したら記録を外し、以後は誘導しない", async () => {
-    // オブジェクトがあると「キーだけ残った行」の掃除分岐に入らず、
-    // 記録を残したまま試行時刻だけ立てると、失敗した時刻が検証期限を
-    // 延ばして死んだ URL へ 302 を返し続ける（Devin Review 指摘）。
     const source = "https://img.example.com/annict.png";
     const key = workImageKey(1, source, "png");
     await env.AVATARS.put(key, PNG_BYTES, {
@@ -261,11 +252,8 @@ describe("serveWorkImage", () => {
     });
     expect(res.status).toBe(404);
     expect((await getWork(db)).imageR2Key).toBeNull();
-    // オブジェクト自体は後片付けまで残す
     expect(await env.AVATARS.get(key)).not.toBeNull();
 
-    // 2 回目以降はクールダウンで外部を叩かず 404 のまま。
-    // （死んだ URL への 302 復活が無いことの回帰確認）
     const second = await serveWorkImage(db, env.AVATARS, 1, {
       fetchImpl: vi.fn() as unknown as typeof fetch,
     });
@@ -273,10 +261,6 @@ describe("serveWorkImage", () => {
   });
 
   it("blocked 行にオブジェクトが残っていてもクールダウン中は外部を叩かない", async () => {
-    // 削除スクリプトが R2 削除に失敗してオブジェクトを残した行では、
-    // クールダウン中も失敗した Annict URL へ再 fetch が繰り返される
-    // （Devin Review 指摘）。配信できないオブジェクトが残る行も
-    // クールダウン対象に含める。
     const annict = "https://img.example.com/poster.png";
     const malKey = "works/1/deadbeef.jpg";
     await env.AVATARS.put(malKey, PNG_BYTES, {
@@ -336,10 +320,6 @@ describe("serveWorkImage", () => {
   });
 
   it("旧式の Annict オブジェクトが残っていても検証記録があれば再検証せずリダイレクトする", async () => {
-    // #636 より前の実装は Annict 画像も R2 に置いていた。オブジェクトが
-    // 同じキーに残っていても、キーのハッシュが今の Annict 候補と一致するなら
-    // 「その URL へ誘導してよい」記録なので、表示のたびに元 URL を
-    // 取り直さない（後片付けはルールブックの手順で行う）。
     const source = "https://img.example.com/annict.png";
     const key = workImageKey(1, source, "png");
     await env.AVATARS.put(key, PNG_BYTES, {
@@ -357,7 +337,6 @@ describe("serveWorkImage", () => {
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe(source);
     expect(fetchImpl).not.toHaveBeenCalled();
-    // 旧オブジェクトは配信も削除もしない（後片付けはオーナー作業）
     expect(await env.AVATARS.get(key)).not.toBeNull();
   });
 
@@ -473,8 +452,6 @@ describe("serveWorkImage", () => {
   });
 
   it("Annict の URL が実際には 404 でも、補完 URL で取り込める", async () => {
-    // 本番で欠損が多かった原因: URL の見た目はまともで placeholder 判定に
-    // 掛からないが、実体は消えている公式サイト画像。
     await insertWork(db, {
       imageUrl: "https://old-official.example.com/og.png",
       resolvedImageUrl: "https://s4.anilist.co/1.jpg",
@@ -517,10 +494,6 @@ describe("serveWorkImage", () => {
   });
 
   it("resolvedImageUrl が失効した署名付き URL でも、Kitsu を引き直して取り込む", async () => {
-    // Kitsu の新しい作品は 15 分で失効する署名付き URL
-    // （kitsu-production-media.s3...backblazeb2.com?X-Amz-...）が返る。
-    // 失効後は candidates 側の fetch が 403 になるため、MAL ID で Kitsu の
-    // mappings を引き直して新しい署名付き URL を取り、その場で R2 に保存する。
     const expired =
       "https://kitsu-production-media.s3.us-west-002.backblazeb2.com/anime/50212/poster_image/2816144fa83a3ed0cfd57210096749ad.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261001T000000Z&X-Amz-Expires=900&X-Amz-Signature=old";
     const reissued =
@@ -574,8 +547,6 @@ describe("serveWorkImage", () => {
       expect.stringContaining("kitsu.io"),
       expect.anything(),
     );
-    // Kitsu miss が確定したのでネガキャッシュが書き込まれる
-    // （Kitsu リクエスト自体の失敗とは区別する）。
     expect((await getWork(db)).imageSource).toBe("none");
   });
 
@@ -605,8 +576,6 @@ describe("serveWorkImage", () => {
   });
 
   it("MAL ID が無く Kitsu 作品 ID のみの作品も、全滅時に Kitsu を引き直して取り込む", async () => {
-    // タイトル検索（issue #227）で MAL mapping が無かった行は
-    // kitsu_anime_id だけを持つ。/anime?filter[id]= でポスターを引き直す。
     await insertWork(db, {
       imageUrl: "https://old-official.example.com/og.png",
       kitsuAnimeId: 50743,
@@ -653,7 +622,6 @@ describe("serveWorkImage", () => {
       );
       return maxAge + swr;
     };
-    // 取り込み済み（R2 から返す）
     const key = "works/1/deadbeef.png";
     await env.AVATARS.put(key, PNG_BYTES, {
       httpMetadata: { contentType: "image/png" },
@@ -668,7 +636,6 @@ describe("serveWorkImage", () => {
       totalSeconds(stored.headers.get("cache-control")),
     ).toBeLessThanOrEqual(12 * 60 * 60);
 
-    // その場で MAL API から引いて取り込む
     await insertWork(db, {
       annictWorkId: 2,
       imageUrl: "https://old-official.example.com/og.png",
@@ -689,7 +656,6 @@ describe("serveWorkImage", () => {
       totalSeconds(fetched.headers.get("cache-control")),
     ).toBeLessThanOrEqual(12 * 60 * 60);
 
-    // Kitsu 由来は従来どおり 1 日
     await insertWork(db, {
       annictWorkId: 3,
       resolvedImageUrl: "https://media.kitsu.app/3.jpg",
@@ -709,7 +675,6 @@ describe("serveWorkImage", () => {
     it("補完 URL は使わず、Annict の元 URL にリダイレクトする", async () => {
       const annict = "https://img.example.com/poster.png";
       const mal = "https://cdn.myanimelist.net/images/anime/21l.jpg";
-      // 削除後に補完 URL が書き戻っていても拾わないことを確かめる。
       await insertWork(db, {
         imageUrl: annict,
         resolvedImageUrl: mal,
@@ -735,8 +700,6 @@ describe("serveWorkImage", () => {
     });
 
     it("削除スクリプトが R2 を消す前の MAL 画像は配信せず、キーも残す", async () => {
-      // 削除スクリプトは行を 'blocked' にしてから R2 を消し、消せたキーを外す。
-      // その間に残っている MAL 画像は配信しない。キーの掃除はスクリプトに任せる。
       const mal = "https://cdn.myanimelist.net/images/anime/21l.jpg";
       const key = workImageKey(1, mal, "jpg");
       await env.AVATARS.put(key, PNG_BYTES, {
@@ -770,7 +733,6 @@ describe("serveWorkImage", () => {
           Response.json({ main_picture: { large: picture } }),
         [picture]: () => makeImageResponse("image/jpeg"),
       });
-      // MAL の画像を取りに行った時点で削除スクリプトが走ったことにする。
       const blockingFetch = vi.fn(
         async (input: RequestInfo | URL, init?: RequestInit) => {
           if (requestUrl(input) === picture) {
@@ -825,9 +787,6 @@ describe("serveWorkImage", () => {
   });
 
   it("imageSource='none' が TTL 内なら Kitsu を引き直さない", async () => {
-    // 'none' は「Kitsu にも画像が無い」ことが確定済みのネガキャッシュ。
-    // 確定から TTL（IMAGE_FALLBACK_NONE_RESOLVE_AFTER_MS）以内は
-    // 表示されても Kitsu を叩かない。
     await insertWork(db, {
       imageUrl: "https://old-official.example.com/og.png",
       malAnimeId: 50099,
@@ -871,10 +830,6 @@ describe("serveWorkImage", () => {
   });
 
   it("imageSource='none' が TTL 切れなら Kitsu を引き直して取り込む", async () => {
-    // 'none' 確定後に Annict の URL が「見た目は正常だが実体は 404」に
-    // 更新されると cron の pending 対象外（非 placeholder URL は対象外）
-    // になるため、プロキシ側でも TTL 切れの 'none' は再解決する。
-    // 将来 Kitsu に画像が登録された作品をここで救う。
     await insertWork(db, {
       imageUrl: "https://old-official.example.com/og.png",
       malAnimeId: 5114,
@@ -902,8 +857,6 @@ describe("serveWorkImage", () => {
   });
 
   it("TTL 切れ 'none' の再解決が依然 miss なら resolvedAt を更新して先送りする", async () => {
-    // resolvedAt は秒精度で保存されるため、再解決前の古い値より
-    // 新しくなったことだけを確認する。
     const stale = new Date(
       Date.now() - IMAGE_FALLBACK_NONE_RESOLVE_AFTER_MS - 60_000,
     );
@@ -950,7 +903,6 @@ describe("serveWorkImage", () => {
     expect(second.status).toBe(404);
     expect(fetchImpl).not.toHaveBeenCalled();
 
-    // クールダウン明けは再挑戦する
     await serveWorkImage(db, env.AVATARS, 1, {
       now: new Date(now.getTime() + WORK_IMAGE_FAILURE_COOLDOWN_MS + 1),
       fetchImpl: fetchImpl as unknown as typeof fetch,
@@ -998,8 +950,6 @@ describe("serveWorkImage", () => {
   });
 
   it("キーはあるが R2 のオブジェクトが消えていれば取り込み直す", async () => {
-    // クールダウン中でも取り込み直す（失敗すれば末尾でキーを外して
-    // 試行時刻を立てるので、オブジェクト欠損のまま 404 が続かない）。
     const source = "https://s4.anilist.co/1.jpg";
     await insertWork(db, {
       resolvedImageUrl: source,
@@ -1115,9 +1065,6 @@ describe("serveWorkImage", () => {
   });
 
   describe("署名付き URL（Kitsu / Backblaze B2）の取り扱い", () => {
-    // 署名クエリ（X-Amz-*）は再発行のたびに変わるため、キーのハッシュは
-    // クエリを除いた部分から取る。そうしないと取り込み済みでも毎回
-    // 「取り込み元が変わった」と誤判定されて取り直しが走る。
     const signedAt = (signature: string) =>
       `https://kitsu-production-media.s3.us-west-002.backblazeb2.com/anime/50212/poster_image/2816144fa83a3ed0cfd57210096749ad.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Date=20261022T000000Z&X-Amz-Expires=900&X-Amz-Signature=${signature}`;
 
@@ -1179,7 +1126,6 @@ describe("serveWorkImage", () => {
       await insertWork(db, { resolvedImageUrl: escaped });
       const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
         const url = requestUrl(input);
-        // &amp; のまま叩かれたら失敗とみなす
         return url === unescaped
           ? makeImageResponse("image/jpeg")
           : new Response("bad query", { status: 403 });

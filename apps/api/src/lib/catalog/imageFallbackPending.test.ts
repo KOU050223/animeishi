@@ -70,8 +70,6 @@ describe("resolvePendingImageFallbacks", () => {
   });
 
   it("kitsu_anime_id のみの行も pending 対象になり、Kitsu の作品リソースから解決する", async () => {
-    // タイトル検索（issue #227）で MAL mapping が無かった行は
-    // kitsu_anime_id だけを持つ。/anime?filter[id]= で直接引く。
     await insertWork(db, {
       annictWorkId: 150,
       malAnimeId: null,
@@ -115,8 +113,6 @@ describe("resolvePendingImageFallbacks", () => {
     const row = await db.query.annictWorks.findFirst({
       where: (t, { eq }) => eq(t.annictWorkId, 200),
     });
-    // Workers から届かない Jikan には行かず、Kitsu に無ければその場で
-    // 'none' に確定させる（再試行は resolvedAt 起点の TTL 再解決が担う）。
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(requestUrl(fetchMock.mock.calls[0]?.[0])).toContain("kitsu.io");
     expect(row?.resolvedImageUrl).toBeNull();
@@ -130,7 +126,6 @@ describe("resolvePendingImageFallbacks", () => {
       malAnimeId: 8888,
       imageUrl: null,
     });
-    // Kitsu が 5xx → 結果なし（pending のまま残る。'none' にはしない）
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
       .mockImplementation(async () => new Response("boom", { status: 503 }));
@@ -141,11 +136,9 @@ describe("resolvePendingImageFallbacks", () => {
     const row = await db.query.annictWorks.findFirst({
       where: (t, { eq }) => eq(t.annictWorkId, 300),
     });
-    // 未解決のままだが attempted マーカーは立っている
     expect(row?.imageSource).toBeNull();
     expect(row?.imageFallbackAttemptedAt).not.toBeNull();
 
-    // クールダウン中は pending 対象外 → fetch されない
     fetchMock.mockClear();
     const second = await resolvePendingImageFallbacks(db);
     expect(second).toBe(0);
@@ -182,7 +175,6 @@ describe("resolvePendingImageFallbacks", () => {
       malAnimeId: 21,
       imageUrl: null,
       imageSource: "none",
-      // TTL 内の 'none' は再解決対象にしない
       resolvedAt: new Date(),
     });
     await insertWork(db, {
@@ -225,7 +217,6 @@ describe("resolvePendingImageFallbacks", () => {
       malAnimeId: 21,
       imageUrl: null,
       imageSource: "blocked",
-      // resolvedAt が古くても 'none' と違って再解決しない
       resolvedAt: new Date(0),
     });
     const fetchMock = vi.spyOn(globalThis, "fetch");
@@ -248,8 +239,6 @@ describe("resolvePendingImageFallbacks", () => {
 
     const persisted = await resolvePendingImageFallbacks(db);
 
-    // ネットワーク失敗は一時障害として結果を返さない（'none' にはしない）。
-    // 試行は記録されているためクールダウン切れ後に再試行される。
     expect(persisted).toBe(0);
     const row = await db.query.annictWorks.findFirst({
       where: (t, { eq }) => eq(t.annictWorkId, 600),
@@ -276,7 +265,6 @@ describe("resolvePendingImageFallbacks", () => {
 
     const persisted = await resolvePendingImageFallbacks(db);
 
-    // 'none' 確定後に Kitsu 側へ画像が登録されたケースを拾い直す
     expect(persisted).toBe(1);
     const row = await db.query.annictWorks.findFirst({
       where: (t, { eq }) => eq(t.annictWorkId, 700),
@@ -307,12 +295,10 @@ describe("resolvePendingImageFallbacks", () => {
       where: (t, { eq }) => eq(t.annictWorkId, 800),
     });
     expect(row?.imageSource).toBe("none");
-    // resolved_at は秒精度で保存されるため、元の値より新しいかで判定する
     expect(row?.resolvedAt?.getTime()).toBeGreaterThan(
       staleResolvedAt.getTime(),
     );
 
-    // resolvedAt が新しくなったので、直後の実行では対象外になる
     fetchMock.mockClear();
     expect(await resolvePendingImageFallbacks(db)).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
