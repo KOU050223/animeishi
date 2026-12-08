@@ -24,8 +24,6 @@ import type {
 
 const VISIBILITIES: SocialLinkVisibility[] = ["public", "friends", "private"];
 
-// 編集中の並べ替え・削除で index がずれてもフォーカスや入力状態が
-// ずれないよう、ドラフトは安定した key を持つ。保存時に取り除く。
 type DraftItem = SocialLinkInput & { key: number };
 
 export function SocialLinksScreen() {
@@ -35,8 +33,6 @@ export function SocialLinksScreen() {
   const save = useSaveSocialLinks();
   const [draft, setDraft] = useState<DraftItem[] | null>(null);
   const [error, setError] = useState(false);
-  // 取得済みの項目は位置が変わらないため -1-i を初期 key にする。
-  // 追加する項目の key は既存の最大値+1（イベントハンドラ内で計算）。
   const items: DraftItem[] =
     draft ?? (data?.items ?? []).map((item, i) => ({ ...item, key: -1 - i }));
 
@@ -95,9 +91,6 @@ export function SocialLinksScreen() {
           </Text>
         </Pressable>
       ) : (
-        // 項目が増えると下側の入力欄がキーボードに隠れるため、iOS に
-        // キーボード分の inset 調整とフォーカス入力欄への自動スクロールを
-        // 任せる（issue #462）。
         <ScrollView
           contentContainerClassName="px-4 py-6 pb-12 gap-4"
           automaticallyAdjustKeyboardInsets

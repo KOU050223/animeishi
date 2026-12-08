@@ -25,8 +25,6 @@ export function BlockedUsersScreen() {
   const { data: blocked, isLoading, isError, refetch } = useBlockedUsers();
   const unblock = useUnblockUser();
 
-  // meishi/edit と同じ規約。遷移元はプロフィールタブの設定項目なので、
-  // 直リンクで履歴が無い場合もプロフィールタブへ戻す。
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();
@@ -35,9 +33,6 @@ export function BlockedUsersScreen() {
     router.replace("/(tabs)/profile");
   };
 
-  // 戻るボタンはネイティブヘッダー側に移した（issue #395 Phase 2）。
-  // headerLeft を自前で出すのは、直リンク時にプロフィールタブへ戻す規約と
-  // E2E が参照する testID を維持するため。
   const screenOptions = (
     <Stack.Screen
       options={{
@@ -61,7 +56,6 @@ export function BlockedUsersScreen() {
         username: item.username,
       }),
       () => {
-        // 解除失敗は画面に変化が残らないため、ダイアログで必ず伝える。
         // 呼び出し別コールバックは連続 mutate で前の呼び出し分が発火しない
         // ため、mutateAsync の promise で失敗を個別に拾う。
         void unblock

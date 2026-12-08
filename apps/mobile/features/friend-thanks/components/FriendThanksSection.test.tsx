@@ -1,6 +1,3 @@
-// 名刺帳の相手詳細の「お礼」セクション（issue #694）のテスト。
-// 届いた・送ったお礼の表示、開いたときの既読化、送信シートの起動、
-// 1 日 1 通のガードを確認する。
 import React from "react";
 import {
   fireEvent,
@@ -114,11 +111,9 @@ describe("FriendThanksSection", () => {
     mockSent = [sentItem];
     await render(<FriendThanksSection uid="friend_1" />);
 
-    // 定型文はキーではなく表示文言で出る
     expect(screen.getAllByText("名刺ありがとうございました！")).toBeTruthy();
     expect(screen.getByText("また会いましょうね")).toBeTruthy();
     expect(screen.getAllByText("お話しできて楽しかったです")).toBeTruthy();
-    // 受け手側にだけ届いた/送ったの区別が出る
     expect(screen.getByText(/^届いたお礼/)).toBeTruthy();
     expect(screen.getByText(/^送ったお礼/)).toBeTruthy();
   });
@@ -153,7 +148,6 @@ describe("FriendThanksSection", () => {
   });
 
   it("日本時間で今日すでに送っているとボタンが「今日はもう送っています」で無効になる", async () => {
-    // いまの JST 暦日内の createdAt にすると当日扱いになる。
     mockSent = [{ ...sentItem, createdAt: new Date().toISOString() }];
     await render(<FriendThanksSection uid="friend_1" />);
 

@@ -1,5 +1,3 @@
-// 推しセクション（ライブラリタブ内）のテスト。解除失敗は画面に変化が残らないため、
-// OK を押すまで消えないダイアログで必ず通知することを確認する。
 import React from "react";
 import {
   fireEvent,
@@ -19,7 +17,6 @@ const mockRemoveMutateAsync = jest.fn();
 let mockFavoritesLoading = false;
 let mockFavoritesError = false;
 const mockAlert = jest.fn();
-// confirm は「ユーザーが承諾した」として即座に onConfirm を呼ぶ。
 const mockConfirm = jest.fn(
   (
     _title: string,
@@ -46,7 +43,6 @@ jest.mock("@/features/favorites/useFavorites", () => ({
   useRemoveFavorite: () => ({
     mutateAsync: (...args: unknown[]) => mockRemoveMutateAsync(...args),
   }),
-  // 検索語が空のとき matchesFavoriteQuery は呼ばれないためスタブで足りる。
   matchesFavoriteQuery: () => true,
 }));
 
@@ -69,7 +65,6 @@ beforeEach(async () => {
   mockFavoritesLoading = false;
   mockFavoritesError = false;
   mockRemoveMutateAsync.mockReset();
-  // 既定は成功扱い（画面側は .catch で失敗だけ拾う）。
   mockRemoveMutateAsync.mockResolvedValue(null);
 });
 

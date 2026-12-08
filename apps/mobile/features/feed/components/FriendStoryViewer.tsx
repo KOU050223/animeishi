@@ -16,12 +16,8 @@ import { WATCH_STATUS_LABELS } from "@/features/watch-history/watchStatusLabels"
 import { formatRelativeTime } from "@/features/feed/activityText";
 import { useOpenWorkDetail } from "@/features/works/workDetailContext";
 
-// 1 スライドの表示時間。Instagram のストーリー（写真 5 秒）に合わせる。
 const SLIDE_DURATION_MS = 5000;
 
-// 視聴活動（watch_status）を全画面スライドで見せるビューア（issue #266）。
-// 右側タップ・時間経過で次へ、左側タップで前へ。最後まで見るか閉じると
-// onClose が呼ばれる。既読化は開く側（FriendStoryRail）が担う。
 export function FriendStoryViewer({
   friend,
   onClose,
@@ -65,11 +61,7 @@ export function FriendStoryViewer({
     [],
   );
 
-  // 自動送りタイマーの effect 依存に使うため参照を固定する
-  // （index 変化時だけ再生成され、それ以外の再描画でタイマーが
-  // リセットされないようにする）。
   const goNext = useCallback(() => {
-    // 最後のスライドで「次へ」はビューアを閉じる
     if (index + 1 >= items.length) {
       onClose();
       return;
@@ -81,8 +73,6 @@ export function FriendStoryViewer({
     setIndex((current) => Math.max(0, current - 1));
   };
 
-  // スライドごとの自動送りタイマー。プログレスバーの塗りつぶしと
-  // 送りタイミングを同じ Animated で駆動する。
   useEffect(() => {
     progress.setValue(0);
     const animation = Animated.timing(progress, {
@@ -95,8 +85,6 @@ export function FriendStoryViewer({
       if (finished) goNext();
     });
     return () => animation.stop();
-    // goNext は index 依存で再生成されるため、スライド送りごとに
-    // タイマーとプログレスバーがリセットされる
   }, [progress, goNext]);
 
   if (!item) return null;
@@ -124,7 +112,6 @@ export function FriendStoryViewer({
     >
       <View className="flex-1 bg-black">
         <SafeAreaView className="flex-1" edges={["top", "bottom"]}>
-          {/* 進行バー（画像がはみ出して上に重ならないよう z-10 を付ける） */}
           <View className="z-10 flex-row gap-1 px-3 pt-2">
             {items.map((storyItem, i) => (
               <View
@@ -150,7 +137,6 @@ export function FriendStoryViewer({
             ))}
           </View>
 
-          {/* ヘッダー（タップ領域より手前に置き、閉じるボタンを優先する） */}
           <View className="z-10 mt-2 flex-row items-center gap-2 px-3">
             {friend.actor.profileImageUrl ? (
               <Image
@@ -187,7 +173,6 @@ export function FriendStoryViewer({
             </TouchableOpacity>
           </View>
 
-          {/* スライド本体 + タップ領域 */}
           <View className="flex-1">
             <View className="flex-1 items-center justify-center gap-4 px-8">
               {item.work?.hostedImageUrl ? (
@@ -215,7 +200,6 @@ export function FriendStoryViewer({
               </Text>
             </View>
 
-            {/* タップ領域: 左 = 前へ、右 = 次へ */}
             <View style={StyleSheet.absoluteFill} className="flex-row">
               <Pressable
                 className="h-full"
@@ -267,9 +251,6 @@ const styles = StyleSheet.create({
     height: 32,
     borderRadius: 16,
   },
-  // 高さ起点でサイズを決める。width 起点（%）だと横幅が広い環境で高さが
-  // ビューポートを超え、画像が進捗バーに重なりタイトルが画面外に出る
-  // （issue #600）。maxWidth は横幅の絶対上限。
   workImage: {
     height: "55%",
     aspectRatio: 3 / 4,

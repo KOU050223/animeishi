@@ -30,17 +30,12 @@ import {
   getRowListGridLayout,
 } from "@/components/anime-list/animeListUtils";
 
-// ライブラリタブの「推し」セクション（旧お気に入りタブ）。
-// 画面上部の safe area とセクション切り替えはライブラリ画面側が持つため、
-// ここではセクション名の見出しを出さず件数と検索欄だけを表示する。
 export function FavoritesSection() {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
   const [query, setQuery] = useState("");
-  // Web の広い幅では行一覧を複数列にする（issue #602）。Platform.OS ではなく
-  // 幅だけで判定し、狭い幅では従来どおり 1 列の全幅リストにする。
   const { width } = useWindowDimensions();
   const grid = getRowListGridLayout(width);
   const isGrid = grid.numColumns > 1;
@@ -66,16 +61,11 @@ export function FavoritesSection() {
       t("推し登録を解除"),
       t("このアニメを推しから外しますか？"),
       () => {
-        // お気に入り解除の操作を計測する（issue #214）。
-        // 一覧画面のトグルは useToggleFavorite 側で送るため、ここは
-        // 確認ダイアログ経由の解除専用。
         trackEvent("favorite_toggle", {
           [TRACK_EVENT_KEYS.action]: "remove",
         });
-        // 解除失敗は画面に変化が残らないため、ダイアログで必ず伝える。
         // 呼び出し別コールバックは連続 mutate で前の呼び出し分が発火しない
         // ため、mutateAsync の promise で失敗を個別に拾う。
-        // ApiRequestError はユーザー向け日本語メッセージを持つ。
         void remove
           .mutateAsync(annictWorkId)
           .catch(() =>
@@ -122,8 +112,6 @@ export function FavoritesSection() {
 
   return (
     <View className="flex-1 bg-white dark:bg-slate-900">
-      {/* グリッド時は行の並ぶコンテンツ幅に揃えてヘッダーを中央寄せする
-          （px-4 の内側が contentWidth になるよう +32 している）。 */}
       <View
         className="px-4 pt-1 pb-3"
         style={
@@ -132,8 +120,6 @@ export function FavoritesSection() {
             : undefined
         }
       >
-        {/* 作品リスト（issue #349）への入口。#352 で恒久的な置き場所は
-            ひろばタブに決まったが、既存導線は残す決定のためこのボタンも残す。 */}
         <TouchableOpacity
           className="mb-3 flex-row items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2.5 dark:border-indigo-800 dark:bg-indigo-950"
           onPress={() => router.push("/work-lists")}
@@ -170,7 +156,6 @@ export function FavoritesSection() {
 
       <FlatList
         // numColumns の途中変更は未対応なので、列数が変わるたびに再マウントする
-        // （アニメ一覧と同じ対処）。
         key={`favorites-${grid.numColumns}`}
         data={enriched}
         numColumns={grid.numColumns}
@@ -210,8 +195,6 @@ export function FavoritesSection() {
               favorite={item.favorite}
               onRemove={() => confirmRemove(item.favorite.annictWorkId)}
             />
-            {/* グリッドでは行間セパレータが列をまたいで引けないため、
-                各セルの下辺に同じ色の線を引く。 */}
             {isGrid ? (
               <View
                 style={styles.separator}

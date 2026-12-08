@@ -20,11 +20,6 @@ import {
 } from "@/features/friend-thanks/useFriendThanks";
 import type { ThanksPresetKey } from "@/features/friend-thanks/useFriendThanks";
 
-/**
- * 名刺交換後のお礼（issue #694）の送信シート。
- * 定型文を 1 つ選び（必須）、任意で 1 行（60 文字まで・改行不可）を
- * 添えて送る。定型文はキーで保存され、受け手の言語で表示される。
- */
 export function FriendThanksSheet({
   visible,
   sending = false,
@@ -32,7 +27,6 @@ export function FriendThanksSheet({
   onSubmit,
 }: {
   visible: boolean;
-  /** 送信処理中。true の間はボタンを無効化する。 */
   sending?: boolean;
   onClose: () => void;
   onSubmit: (presetKey: ThanksPresetKey, body: string | null) => void;
@@ -41,9 +35,6 @@ export function FriendThanksSheet({
   const colors = useThemeColors();
   const [presetKey, setPresetKey] = useState<ThanksPresetKey | null>(null);
   const [body, setBody] = useState("");
-  // シートが開くたびに入力を初期状態に戻す（前回の送信内容を残さない）。
-  // effect での同期 setState を避けるため、前回値との比較でレンダー中に
-  // リセットする（FriendNoteSheet と同じやり方）。
   const [prevVisible, setPrevVisible] = useState(visible);
   if (prevVisible !== visible) {
     setPrevVisible(visible);
@@ -90,9 +81,6 @@ export function FriendThanksSheet({
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               padding: 16,
-              // Modal は全画面を覆うため下端はホームインジケータまで届く。
-              // 固定 32 ではホームインジケータ領域に掛かるので inset を足す
-              // （issue #462。タブバーではなくウィンドウの inset を使う）。
               paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
               width: "100%",
               maxWidth: 560,
@@ -159,7 +147,6 @@ export function FriendThanksSheet({
               value={body}
               onChangeText={setBody}
               maxLength={FRIEND_THANKS_BODY_MAX_LENGTH}
-              // 1 行だけの任意入力（改行不可・60 文字まで）。
               placeholder={t("ひとこと添える（任意）")}
               style={{
                 borderWidth: 1,

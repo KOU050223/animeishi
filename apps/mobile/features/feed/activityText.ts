@@ -2,8 +2,6 @@ import type { ActivityFeedItem } from "@/features/feed/useActivityFeed";
 import { WATCH_STATUS_LABELS } from "@/features/watch-history/watchStatusLabels";
 import type { TFunction } from "i18next";
 
-// フィード 1 件を「『タイトル』を…しました」という行にする。
-// work を持たない活動（シーズンの Tier 表など）は meta 側の題材を使う。
 export function activityText(item: ActivityFeedItem, t: TFunction): string {
   switch (item.type) {
     case "watch_status": {
@@ -62,7 +60,6 @@ export function activityGroupText(
   });
 }
 
-// Tier 表の題材。キャラクター版は対象作品名、シーズン版は表のタイトルがある。
 function tierListLabel(item: ActivityFeedItem, t: TFunction): string {
   const title = item.meta?.title;
   const base = item.work

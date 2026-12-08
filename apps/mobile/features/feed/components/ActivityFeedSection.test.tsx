@@ -3,15 +3,12 @@ import { render, screen, fireEvent } from "@testing-library/react-native";
 import { ActivityFeedSection } from "@/features/feed/components/ActivityFeedSection";
 
 // RNTL 14 では UNSAFE_getByType が無いため queryAll でホスト要素を探す
-// （ui/Button.test.tsx と同じ手法）。
 const findIndicators = () =>
   screen.container.queryAll(
     (node) =>
       typeof node.type === "string" && node.type.includes("ActivityIndicator"),
   );
 
-// API・認証の振る舞いは features/feed/useActivityFeed の結合部なので、
-// ここではフックの戻り値を差し替えてセクションの UI 分岐を検証する。
 let mockFeed: {
   data?:
     | {
@@ -58,8 +55,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-// 空状態の案内出し分け（issue #533）はフレンド数で決まるため差し替えられる
-// ようにする。フィードと同じくテストごとに上書きする。
 let mockFriends: {
   data?: { friendId: string }[] | undefined;
   isLoading: boolean;
@@ -99,7 +94,6 @@ function loadedFeed(items: unknown[], nextCursor: number | null = null) {
 
 beforeEach(() => {
   mockFeed = loadedFeed([]);
-  // 既定はフレンドあり。フレンド 0 人のケースは各テストで上書きする。
   mockFriends = { data: [{ friendId: "f1" }], isLoading: false };
   mockPush.mockClear();
 });
@@ -275,8 +269,6 @@ describe("ActivityFeedSection", () => {
 
   it("maxItems を超える活動は表示せず、すべて見るで onShowAll を呼ぶ", async () => {
     const onShowAll = jest.fn();
-    // 同じユーザー・同じステータスの連続は 1 行にまとまるため（issue #533）、
-    // 行数の検証にはまとまらない異なるステータスの活動を使う。
     mockFeed = loadedFeed([
       feedItem({ id: 1, meta: { state: "WATCHING" } }),
       feedItem({ id: 2, meta: { state: "WATCHED" } }),

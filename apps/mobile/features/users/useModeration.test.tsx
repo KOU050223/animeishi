@@ -58,7 +58,6 @@ describe("useReportUser", () => {
     await act(async () => {
       result.current.mutate({ userId: "user_target", reason: "スパム・宣伝" });
     });
-    // mutation が settle（成功 or 失敗）するまで待つ
     await waitFor(() =>
       expect(result.current.isError || result.current.isSuccess).toBe(true),
     );
@@ -78,13 +77,10 @@ describe("useReportUser", () => {
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockReportPost).toHaveBeenCalledWith(
       { param: { id: "user_target" }, json: { reason: "スパム・宣伝" } },
-      // 認証ヘッダの組み立ては apiFetch に委譲したため fetch オプションのみ。
       { fetch: expect.any(Function) },
     );
   });
 
-  // 429 / 失敗応答の文言変換は apiFetch の onHttpError が担うため、
-  // 本番のコールバックを取り出して応答を与えて検証する。
   async function getReportHttpError() {
     mockReportPost.mockResolvedValue({
       ok: true,
@@ -107,7 +103,6 @@ describe("useReportUser", () => {
     const err = (await onHttpError(
       new Response(
         JSON.stringify({
-          // error は開発者向け英語（issue #838）。画面には出さない。
           error: "Duplicate report target",
           code: "duplicate_target",
         }),
@@ -151,7 +146,6 @@ describe("getReportErrorMessage", () => {
     ).toBe(
       "通報の送信回数が上限に達しました。しばらくしてから再度お試しください",
     );
-    // edge のユーザー単位流量制限（issue #715）
     expect(
       getReportErrorMessage(new ApiRequestError(429, "reason", "rate_limited")),
     ).toBe("リクエストが多すぎます。しばらくしてからお試しください");

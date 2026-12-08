@@ -1,13 +1,6 @@
 import { downloadImageFile } from "@/features/tier-lists/share/image";
 import type { SaveReceivedMeishi } from "./types";
 
-/**
- * Web: 公開スナップショットの URL から元の PNG を fetch して
- * ダウンロードする（issue #675 の「Web はダウンロード」）。画面上の
- * DOM 再キャプチャではなく配信済みの画像そのものを保存する。
- * downloadImageFile は tierList/share のバレルに出ていないため ./image を
- * 直接参照する（saveQrImage.web.ts と同じ内部参照）。
- */
 export const saveReceivedMeishi: SaveReceivedMeishi = async ({
   imageUrl,
   title,

@@ -1,20 +1,13 @@
-// QR・フレンドタブのテスト（issue #170、#407）。
-// QR / アクティビティ / フレンド を上部セグメントで切り替え、
-// 旧パスからのリダイレクト（?section=...）でも対応セクションを開く。
 import React from "react";
 import { Platform } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import SocialScreen from "@/app/(tabs)/social/index";
 
-// useLocalSearchParams の値はテストごとに差し替える。
-// setParams は実際はナビゲーション状態を更新して再描画するため、
-// モックでは params の差し替えまで行い、再描画は rerender で再現する。
 let mockParams: { section?: string } = {};
 let mockFriendRequestCount = 0;
 const mockSetParams = jest.fn((p: Record<string, string>) => {
   mockParams = { ...mockParams, ...p };
 });
-// useHeaderHeight はナビゲーションコンテキスト外では値を返せないため固定値にする。
 jest.mock("expo-router/react-navigation", () => ({
   useHeaderHeight: () => 96,
 }));
@@ -23,7 +16,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ setParams: mockSetParams }),
 }));
 
-// セクション中身は別テストで担保するため、表示識別だけのスタブにする。
 jest.mock("@/features/friends/components/QrSection", () => ({
   QrSection: () => {
     const ActualReact = require("react");
@@ -46,7 +38,6 @@ jest.mock("@/features/feed/components/ActivityFeedSection", () => ({
   },
 }));
 
-// セグメントのバッジ件数（フレンド申請）は本テストの関心外のため 0 固定にする。
 jest.mock("@/features/friend-requests/useFriendRequests", () => ({
   useReceivedFriendRequestCount: () => mockFriendRequestCount,
 }));
@@ -119,8 +110,6 @@ describe("SocialScreen", () => {
     expect(screen.getByTestId("section-activity")).toBeTruthy();
   });
 
-  // iOS の透過ネイティブヘッダーはコンテンツが下に潜り込むため、
-  // セグメント切り替えはヘッダー高さ分だけ下げる。
   it("透過ヘッダー分の上端余白を取る（iOS）", async () => {
     await render(<SocialScreen />);
 
@@ -129,8 +118,6 @@ describe("SocialScreen", () => {
     });
   });
 
-  // Android はヘッダーが不透明でコンテンツがバー下から始まるため、
-  // iOS と同じ余白を取るとヘッダー下に空白ができる（issue #491）。
   it("不透明ヘッダーの Android では上端余白を取らない", async () => {
     Object.defineProperty(Platform, "OS", { value: "android" });
     await render(<SocialScreen />);

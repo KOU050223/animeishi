@@ -3,8 +3,6 @@ import { apiClient } from "@/lib/api";
 
 const API_VERSION_QUERY_KEY = ["apiVersion"] as const;
 
-// /health は認証不要。バージョン表示は補助情報のため、失敗しても
-// リトライせず呼び出し側で行を出さないだけに留める。
 export function useApiVersion() {
   return useQuery({
     queryKey: API_VERSION_QUERY_KEY,

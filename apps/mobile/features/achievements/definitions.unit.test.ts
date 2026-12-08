@@ -10,8 +10,6 @@ import {
 } from "./definitions";
 import type { Achievement } from "./types";
 
-// 日本語キーをそのまま返し、{{name}} 補間だけ処理する簡易 t。
-// （ja はキーがそのまま文言になる設計のため、これで表示結果と一致する）
 const t = ((key: string, opts?: Record<string, unknown>) => {
   let s = key;
   for (const [k, v] of Object.entries(opts ?? {})) {
@@ -127,8 +125,6 @@ describe("mergeSeenKeys", () => {
   });
 
   it("今回の応答に無い既見キー（一時的に判定不可の実績）も残す", () => {
-    // Annict 障害で season_completion が available=false の回は
-    // earnedAchievementKeys に含まれないが、既見からは消さない
     const merged = mergeSeenKeys(new Set(["season_completion@2026-autumn"]), [
       "watch_count_10",
     ]);

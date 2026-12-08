@@ -21,7 +21,6 @@ import type { ExchangeRecordUpdate } from "@/features/exchange-records/useExchan
 const EXCHANGE_PLACE_MAX_LENGTH = 100;
 const EXCHANGE_EVENT_MAX_LENGTH = 100;
 
-// 場所の入力欄 + 「場所を残す」ボタン。位置の解決中はボタンを無効化する。
 function PlaceField({
   value,
   resolving,
@@ -93,7 +92,6 @@ function PlaceField({
   );
 }
 
-// イベント名の自由入力欄。
 function EventField({
   eventName,
   colors,
@@ -135,15 +133,6 @@ function EventField({
   );
 }
 
-/**
- * 交換記録の場所・イベント編集シート（issue #661）。
- * 交換直後の任意シートと、名刺帳の相手詳細からの後付け編集の両方で使う。
- *
- * - 「場所を残す」を押したときだけ位置権限を求め、座標は端末上で
- *   地名に変換して破棄する（resolvePlaceName がテキストだけを返す）。
- * - イベントは自由入力で残す。
- * - スキップ（何も残さず閉じる）は常にできる。
- */
 export function ExchangeRecordSheet({
   visible,
   initialPlaceName,
@@ -165,13 +154,8 @@ export function ExchangeRecordSheet({
   const [placeName, setPlaceName] = useState(initialPlaceName ?? "");
   const [eventName, setEventName] = useState(initialEventName ?? "");
   const [resolvingPlace, setResolvingPlace] = useState(false);
-  // 場所解決の待機中に手入力があったことを記録する。完了時に
-  // 手入力を上書きしないためのフラグ（state にすると解決完了より
-  // 先に再レンダーされるので ref で持つ）。
   const placeEditedWhileResolving = useRef(false);
 
-  // シートが開くたび入力を最新の記録値に戻す（FriendNoteSheet と同じ
-  // レンダー中リセットで effect の同期 setState を避ける）。
   const [prevSync, setPrevSync] = useState({
     visible,
     initialPlaceName,
@@ -200,8 +184,6 @@ export function ExchangeRecordSheet({
     // 解除を書く構造にしている。
     try {
       const result = await resolvePlaceName();
-      // 待機中に場所欄を手入力していたら、その入力を優先して
-      // 取得結果は適用しない。
       if (result.kind === "ok" && !placeEditedWhileResolving.current) {
         setPlaceName(result.name);
       } else if (result.kind === "denied") {
@@ -268,8 +250,6 @@ export function ExchangeRecordSheet({
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               padding: 16,
-              // Modal は全画面を覆うため下端はホームインジケータまで届く
-              // （issue #462）。
               paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
               width: "100%",
               maxWidth: 560,

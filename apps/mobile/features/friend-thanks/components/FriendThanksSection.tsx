@@ -14,7 +14,6 @@ import {
 } from "@/features/friend-thanks/useFriendThanks";
 import { FriendThanksSheet } from "./FriendThanksSheet";
 
-// 「2026年11月21日」形式。解釈できない値は空文字。
 function formatThanksDate(iso: string, language: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
@@ -25,21 +24,12 @@ function formatThanksDate(iso: string, language: string): string {
   }).format(date);
 }
 
-// 日本時間の暦日で「今日送った分」があるか。API の 1 日 1 通制限は
-// JST 基準なので、ボタンを押す前に同じ基準で送付済みかを知らせる。
 const jstDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Tokyo" });
 function sentTodayJst(items: SentThanksItem[]): boolean {
   const today = jstDay.format(new Date());
   return items.some((i) => jstDay.format(new Date(i.createdAt)) === today);
 }
 
-/**
- * 名刺帳の相手詳細に出す「お礼」セクション（issue #694）。
- * その相手から届いたお礼を新しい順に出し、「お礼を送る」で
- * 定型文＋1 行を送れる。送った分は取り消せる。
- * セクションを開いた（= 表示した）時点でその相手からの未読を既読にする。
- * フレンド以外には呼び出し側が出さない前提（API も送付を 404 にする）。
- */
 export function FriendThanksSection({ uid }: { uid: string }) {
   const { t, i18n } = useTranslation();
   const { received, sent, isError } = useFriendThanksFor(uid);
@@ -50,9 +40,6 @@ export function FriendThanksSection({ uid }: { uid: string }) {
 
   const hasUnread = received.some((r) => r.readAt === null);
   useEffect(() => {
-    // 「開いたら既読にする」。セクションが描画された時点でこの相手からの
-    // 未読を既読にする（届いたお礼一覧を開いたときは画面側が全件既読）。
-    // react-query の mutate は安定した参照なので deps に含めてよい。
     if (hasUnread) markReceivedRead(uid);
   }, [hasUnread, uid, markReceivedRead]);
 

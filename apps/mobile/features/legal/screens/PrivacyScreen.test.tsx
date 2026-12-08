@@ -7,8 +7,6 @@ const mockReplace = jest.fn();
 let mockCanGoBack = true;
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -46,7 +44,6 @@ describe("PrivacyScreen", () => {
   it("タイトルと主要なセクションを表示する", async () => {
     await render(<PrivacyScreen />);
 
-    // タイトルとフッターリンクの 2 箇所に出るため複数ヒットを許容する。
     expect(screen.getAllByText("プライバシーポリシー").length).toBeGreaterThan(
       0,
     );
@@ -60,7 +57,6 @@ describe("PrivacyScreen", () => {
   it("実装で実際に利用している外部サービスを列挙する", async () => {
     await render(<PrivacyScreen />);
 
-    // コード調査に基づく外部送信先。未実装のサービス（例: Gemini）は書かない。
     expect(screen.getByText(/Clerk（認証）/)).toBeTruthy();
     expect(screen.getByText(/Annict（視聴記録連携）/)).toBeTruthy();
     expect(screen.getByText(/AniList・Jikan/)).toBeTruthy();

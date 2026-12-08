@@ -19,7 +19,6 @@ import {
   type ReceivedThanksItem,
 } from "@/features/friend-thanks/useFriendThanks";
 
-// 「2026年11月21日」形式。解釈できない値は空文字。
 function formatThanksDate(iso: string, language: string): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return "";
@@ -30,10 +29,6 @@ function formatThanksDate(iso: string, language: string): string {
   }).format(date);
 }
 
-// 届いたお礼の一覧（issue #694）。名刺帳上部の「新しいお礼が N 件」
-// から開く。開いた時点で全件既読にする（プッシュ通知は送らないため、
-// ここが届いたことに気づく導線）。各行を押すと相手の詳細（通報・
-// ブロックの導線がある）へ進む。
 export function ThanksScreen() {
   const { t, i18n } = useTranslation();
   const colors = useThemeColors();
@@ -41,9 +36,6 @@ export function ThanksScreen() {
   const { data, isLoading, isError, refetch } = useFriendThanks();
   const markRead = useMarkFriendThanksRead();
 
-  // 「開いたら既読にする」。画面を開いた時点で届いた全件を既読にする。
-  // react-query の mutate は同一 mutation で安定した参照なので
-  // マウント時の 1 回だけ発火する。
   const { mutate: markReceivedRead } = markRead;
   useEffect(() => {
     markReceivedRead(undefined);

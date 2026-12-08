@@ -26,31 +26,13 @@ import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable
 import { ListLoadingSkeleton } from "@/components/ui/ListLoadingSkeleton";
 
 export type ActivityFeedListProps = {
-  /** リスト先頭に挿すコンテンツ。ホームではストーリーリング等を載せる。 */
   ListHeaderComponent?: ComponentType | ReactElement;
-  /**
-   * フィード末尾に挿すコンテンツ。次ページ読み込み中のスピナーと
-   * 「すべて見る」より後ろに描画される。
-   */
   ListFooterComponent?: ComponentType | ReactElement;
-  /**
-   * pull-to-refresh の処理を上書きする。省略時はフィードの refetch だけを
-   * 行う。ホームのように他のクエリもまとめて更新したい画面が渡す。
-   */
   onRefresh?: () => Promise<unknown> | void;
-  /**
-   * 表示する件数の上限。指定すると無限スクロールをやめ、上限を超える
-   * 活動があるときは onShowAll への導線を出す。ホームはヘッダーとフッターの
-   * レールに挟まれており、フィードが伸びるとフッターまで届かなくなるため使う。
-   */
   maxItems?: number;
-  /** maxItems で切った残りを見るための遷移。maxItems と組で渡す。 */
   onShowAll?: () => void;
 };
 
-// フレンドの活動フィード（issue #265 の一覧本体）。読み込み・エラー・空は
-// ListEmptyComponent に寄せてあり、ヘッダー付きで使う画面（ホーム。issue
-// #353）でもロード中にヘッダーが消えない。
 export function ActivityFeedList({
   ListHeaderComponent,
   ListFooterComponent,
@@ -75,7 +57,6 @@ export function ActivityFeedList({
     isLoading || (isError && !data)
       ? []
       : (data?.pages.flatMap((page) => page.items) ?? []);
-  // maxItems はまとめ後の行数に掛ける（1 まとめ = 1 行）。
   const entries = groupActivityItems(allItems);
   const isLimited = maxItems !== undefined;
   const rows = isLimited ? entries.slice(0, maxItems) : entries;
@@ -150,8 +131,6 @@ export function ActivityFeedList({
               </Text>
             </TouchableOpacity>
           ) : null}
-          {/* ComponentType と ReactElement の両方を受ける
-              （FlatList の同名 prop と同じ型） */}
           {typeof ListFooterComponent === "function" ? (
             <ListFooterComponent />
           ) : (
@@ -196,8 +175,6 @@ function FeedStatus({
   return <FeedEmptyState />;
 }
 
-// フレンド数は別クエリなので、0 人と確定するまでは導線を出さず従来の
-// 空メッセージのままにする（issue #533）。
 function FeedEmptyState() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -253,12 +230,9 @@ function FeedEmptyState() {
   );
 }
 
-// 複数作品をまとめた行なので、どれか 1 作品への詳細リンクは付けない
-// （issue #533）。
 function ActivityGroupRow({ items }: { items: ActivityFeedItem[] }) {
   const { t } = useTranslation();
   const first = items[0];
-  // groupActivityItems は 3 件以上のまとまりだけを group にするため空にはならない。
   if (!first) return null;
   return (
     <View

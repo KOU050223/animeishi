@@ -45,9 +45,6 @@ const CATEGORIES: {
 
 function describeApp(): { appVersion: string; platform: string } {
   const info = getAppInfo();
-  // Web は buildVersion を持たず、同じ version のまま何度もデプロイされるため、
-  // デプロイを特定できるコミットも添える。native は同じビルドに OTA 更新が
-  // 重なるため、適用中の更新 ID も添える。
   const build = info.buildVersion ? ` (${info.buildVersion})` : "";
   const commit = info.commitSha ? `+${info.commitSha.slice(0, 7)}` : "";
   const update = info.updateId ? ` ota:${info.updateId.slice(0, 8)}` : "";
@@ -71,7 +68,6 @@ export function FeedbackScreen() {
   const bodyEmpty = body.trim().length === 0;
   const canSubmit = !bodyEmpty && !sendFeedback.isPending;
 
-  // 直リンク（Web の URL 直打ち等）では履歴が無いため、ホームへ戻す。
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();
@@ -91,7 +87,6 @@ export function FeedbackScreen() {
           submitting.current = false;
         },
         onSuccess: () => {
-          // 送信中に追記された本文は消さない。
           setBody((latest) => (latest === sentBody ? "" : latest));
           alert(
             t("送信しました"),
@@ -132,7 +127,6 @@ export function FeedbackScreen() {
           ),
         }}
       />
-      {/* 下部の入力・送信ボタンがキーボードに隠れないよう持ち上げる（issue #462） */}
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}

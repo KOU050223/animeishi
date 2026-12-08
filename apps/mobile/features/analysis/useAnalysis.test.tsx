@@ -31,8 +31,6 @@ jest.mock("@/lib/api", () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
-// useGenerateAnalysis は生成前に連携状態を見て履歴同期を挟む。
-// 連携状態はテストごとに差し替えられるよう関数経由にする。
 let mockIsConnected = true;
 jest.mock("@/features/annict", () => ({
   buildAnnictAuthHeader: async () => ({ "X-Annict-Token": "annict-token" }),
@@ -62,8 +60,6 @@ describe("useAnalysis / useGenerateAnalysis", () => {
     };
   }
 
-  // useWatchHistory.test.tsx と同じ理由で、Mutation の GC タイマーを
-  // 確実に止めてから Jest を抜ける。
   beforeEach(async () => {
     resetAuth();
     jest.clearAllMocks();
@@ -90,8 +86,6 @@ describe("useAnalysis / useGenerateAnalysis", () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(result.current.data).toEqual(ANALYSIS_BODY);
-    // 認証ヘッダの組み立ては apiFetch に委譲されたため、呼び出し側は
-    // fetch オプションを渡すだけになる。
     expect(mockGet).toHaveBeenCalledWith({}, { fetch: expect.any(Function) });
   });
 
@@ -101,14 +95,11 @@ describe("useAnalysis / useGenerateAnalysis", () => {
     const { result } = await renderHook(() => useAnalysis(), {
       wrapper: createWrapper(client),
     });
-    // enabled=false のまま pending（fetch されない）。
     expect(result.current.fetchStatus).toBe("idle");
     expect(mockGet).not.toHaveBeenCalled();
   });
 
   it("useAnalysis: API エラーは ApiRequestError になる", async () => {
-    // 実際のエラー変換は apiFetch 側で行われるため、apiClient の
-    // モックは変換後の ApiRequestError を reject する。
     mockGet.mockRejectedValue(
       new ApiRequestError(500, "分析結果の取得に失敗しました"),
     );
@@ -140,7 +131,6 @@ describe("useAnalysis / useGenerateAnalysis", () => {
   });
 
   it("useGenerateAnalysis: 429 はサーバーのエラーメッセージを ApiRequestError に載せる", async () => {
-    // {error} の文言を拾う変換は apiFetch の onHttpError 側で行われる。
     mockPost.mockRejectedValue(
       new ApiRequestError(
         429,
@@ -178,8 +168,6 @@ describe("useAnalysis / useGenerateAnalysis", () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    // 生成 POST 用の apiFetch オプションから本番の onHttpError を取り出して
-    // 文言変換そのものを検証する（モックした mockPost では通らない経路）。
     const genOptions = mockApiFetch.mock.calls
       .map(
         (call) =>
@@ -217,20 +205,15 @@ describe("useAnalysis / useGenerateAnalysis", () => {
       result.current.mutate();
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    // 同期 GET が POST より先に呼ばれる（POST は D1 スナップショットを
-    // 見るため、read-through で先に最新化する必要がある）。
     expect(mockWatchHistoryGet).toHaveBeenCalledTimes(1);
     expect(mockPost).toHaveBeenCalledTimes(1);
     expect(mockWatchHistoryGet.mock.invocationCallOrder[0]!).toBeLessThan(
       mockPost.mock.invocationCallOrder[0]!,
     );
-    // 同期 GET には apiFetch（Clerk JWT + Annict トークン付与）が渡される。
-    // ヘッダの中身は apiFetch 側の責務（lib/api.test.ts で検証）。
     expect(mockWatchHistoryGet).toHaveBeenCalledWith(
       {},
       { fetch: expect.any(Function) },
     );
-    // 生成 POST 自体は Annict ヘッダを付けない（annict オプトインなし）。
     const genOptions = mockApiFetch.mock.calls
       .map((call) => call[0] as { annict?: boolean })
       .find((opts) => !("errorMessage" in opts));
@@ -277,7 +260,6 @@ describe("useAnalysis / useGenerateAnalysis", () => {
     expect((result.current.error as ApiRequestError).message).toContain(
       "視聴履歴の同期",
     );
-    // 古い履歴での生成を避けるため POST には進まない。
     expect(mockPost).not.toHaveBeenCalled();
   });
 });

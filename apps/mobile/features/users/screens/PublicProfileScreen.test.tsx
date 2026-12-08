@@ -20,8 +20,6 @@ const NOW_WATCHING = {
   seasonName: "2026-autumn",
   seasonYear: 2026,
   hostedImageUrl: null,
-  // 吹き出しは記録から 24 時間で消えるため、常に期限内になるよう
-  // 固定日時ではなく実行時刻から生成する。
   recordedAt: new Date(Date.now() - 60 * 60 * 1000).toISOString(),
 };
 
@@ -52,8 +50,6 @@ const mockConfirm = jest.fn(
 const mockPush = jest.fn();
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -92,9 +88,6 @@ jest.mock("@/features/users/useModeration", () => ({
 }));
 
 const mockFriendsRefetch = jest.fn();
-// 取得失敗でキャッシュが無い状態（data: undefined）を表現できるよう
-// undefined を許容する。エラー時も前回データを保持する設計のため
-// 「失敗かつデータ無し」だけがエラー表示になる（issue #417 レビュー対応）。
 let mockFriendsData: { friendId: string }[] | undefined = [];
 let mockFriendsError = false;
 jest.mock("@/features/friends/useFriends", () => ({
@@ -133,7 +126,6 @@ jest.mock("@/features/friend-requests/useFriendRequests", () => ({
   }),
 }));
 
-// 名刺交換のお礼（issue #694）。既定は空（届いた・送ったともに無し）。
 jest.mock("@/features/friend-thanks/useFriendThanks", () => ({
   useFriendThanksFor: () => ({ received: [], sent: [], isError: false }),
   useSendFriendThanks: () => ({ mutate: jest.fn(), isPending: false }),
@@ -144,8 +136,6 @@ jest.mock("@/features/friend-thanks/useFriendThanks", () => ({
   FRIEND_THANKS_BODY_MAX_LENGTH: 60,
 }));
 
-// 吹き出しタップで開く作品詳細シート。シート本体の挙動は別テストに任せ、
-// ここでは「開いたか・対象作品が正しいか」だけを見る。
 jest.mock("@/features/works/components", () => ({
   AnimeWorkDetailSheet: ({ work }: { work: { title: string } | null }) => {
     const { Text } = require("react-native");
@@ -158,7 +148,6 @@ jest.mock("@/features/favorites/useFavorites", () => ({
   useToggleFavorite: () => ({ toggle: jest.fn(), isPending: false }),
 }));
 
-// 吹き出しの話数表示（「第N話」）が引く話一覧。テストごとに差し替える。
 let mockWorkEpisodesData:
   | {
       episodes: {
@@ -192,14 +181,11 @@ jest.mock("@/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
 }));
 
-// 名刺画像の保存（issue #675）。プラットフォーム実装は呼び出し内容だけ見る。
 const mockSaveReceivedMeishi = jest.fn((_input: unknown) => Promise.resolve());
 jest.mock("@/features/received-meishi", () => ({
   saveReceivedMeishi: (input: unknown) => mockSaveReceivedMeishi(input),
 }));
 
-// expo-image の Image は testID を持たないため、要素タイプで拾う
-// （QrSection.test.tsx と同じ手法）。
 const findExpoImages = () =>
   screen.container.queryAll(
     (node) => typeof node.type === "string" && node.type.endsWith("ExpoImage"),
@@ -285,7 +271,6 @@ describe("PublicProfilePage", () => {
       expect.any(Function),
       expect.objectContaining({ destructive: true }),
     );
-    // モック confirm は承諾を即時実行するため、そのままブロックに進む
     expect(mockBlockMutate).toHaveBeenCalledWith(
       "user_target",
       expect.any(Object),
@@ -462,7 +447,6 @@ describe("PublicProfilePage", () => {
       "user_target",
       expect.any(Object),
     );
-    // pending は「申請中」に遷移するだけなので、名刺交換成立の演出は出さない
     expect(screen.queryByTestId("exchange-success-overlay")).toBeNull();
   });
 
@@ -482,10 +466,8 @@ describe("PublicProfilePage", () => {
     await fireEvent.press(screen.getByTestId("send-friend-request-button"));
 
     await waitFor(() => expect(screen.getByText("名刺交換成立")).toBeTruthy());
-    // すでに user/[uid] にいるため「プロフィールを見る」は出さない（issue #414）
     expect(screen.queryByTestId("exchange-success-profile-link")).toBeNull();
 
-    // 「閉じる」で演出が閉じる
     await fireEvent.press(screen.getByTestId("exchange-success-close"));
     expect(screen.queryByTestId("exchange-success-overlay")).toBeNull();
   });
@@ -746,7 +728,6 @@ describe("PublicProfilePage", () => {
     expect(mockReplace).toHaveBeenCalledWith("/");
   });
 
-  // issue #420: 直近 24h の話数記録をアイコン上の吹き出しに出す。
   describe("いま見ている吹き出し", () => {
     function mockProfileWithNowWatching(
       nowWatching: typeof NOW_WATCHING | null,
@@ -808,7 +789,6 @@ describe("PublicProfilePage", () => {
         expect(screen.getAllByText("対象ユーザー").length).toBeGreaterThan(0),
       );
 
-      // 期限切れの判定はタイマーコールバックで行うため、非表示になるまで待つ
       await waitFor(() =>
         expect(screen.queryByTestId("now-watching-bubble")).toBeNull(),
       );
@@ -833,7 +813,6 @@ describe("PublicProfilePage", () => {
     });
   });
 
-  // issue #675: QR / 共有リンクから来た人に名刺そのものを見せる。
   describe("名刺の表示と保存", () => {
     const SNAPSHOT_URL =
       "https://api.example/me/meishi-assets/user_target/public-snapshot.png?v=v1";
@@ -852,7 +831,6 @@ describe("PublicProfilePage", () => {
       );
       expect(screen.getByTestId("received-meishi-snapshot")).toBeTruthy();
       expect(screen.getByTestId("save-meishi-button")).toBeTruthy();
-      // 名刺を出しても従来のプロフィール表示は残す
       expect(screen.getAllByText("対象ユーザー").length).toBeGreaterThan(0);
     });
 
@@ -900,12 +878,10 @@ describe("PublicProfilePage", () => {
         nativeEvent: { error: "failed" },
       });
 
-      // 空の View を撮らせる保存ボタンが残らないよう、名刺の表示領域ごと消す
       await waitFor(() =>
         expect(screen.queryByTestId("received-meishi")).toBeNull(),
       );
       expect(screen.queryByTestId("save-meishi-button")).toBeNull();
-      // 従来のプロフィール表示は残る
       expect(screen.getAllByText("対象ユーザー").length).toBeGreaterThan(0);
     });
 

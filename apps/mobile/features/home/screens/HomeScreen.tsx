@@ -27,7 +27,6 @@ import { useThemeColors } from "@/lib/theme";
 import { alert } from "@/lib/dialog";
 import { useMarkScreenInteractive } from "@/lib/observe";
 
-// ホームでは直近の動きだけを見せ、続きは QR・フレンドタブのアクティビティで読む
 const HOME_FEED_MAX_ITEMS = 5;
 
 export function HomeScreen() {
@@ -44,9 +43,6 @@ export function HomeScreen() {
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  // タブ切替では画面のマウントが維持され stale のまま残る。活動フィードは
-  // staleTime（5 分）内だと再取得されないため、ホーム復帰のタイミングでだけ無効化する。
-  // 初回フォーカスは初回取得と重複するので飛ばす（FriendStoryRail 等と同じ仕組み）。
   const hasFocused = useRef(false);
   // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
   useFocusEffect(
@@ -60,8 +56,6 @@ export function HomeScreen() {
     }, [queryClient]),
   );
 
-  // ActivityFeedList 既定の更新はフィードの refetch だけなので、
-  // ヘッダーの各レールが使うクエリもまとめて無効化する
   async function refreshAll() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ACTIVITY_FEED_QUERY_KEY }),
@@ -81,7 +75,6 @@ export function HomeScreen() {
   }
 
   return (
-    // 上端はネイティブヘッダー（large title）が面倒を見る。下端はタブバー側で吸収する。
     <SafeAreaView
       className="flex-1 bg-slate-50 dark:bg-slate-950"
       edges={[]}
@@ -123,8 +116,6 @@ export function HomeScreen() {
         maxItems={HOME_FEED_MAX_ITEMS}
         onShowAll={() => router.push("/(tabs)/social?section=activity")}
         ListFooterComponent={
-          // 「できること」の一覧への控えめな入口（issue #608）。
-          // フィード末尾の小さなリンクに留め、主役のレール・フィードを邪魔しない。
           <View className="items-center pt-8">
             <TouchableOpacity
               className="min-h-11 items-center justify-center px-4"
@@ -144,9 +135,6 @@ export function HomeScreen() {
   );
 }
 
-// 自分の名刺・QR 交換・不具合報告の導線。画面上部の大きな導線は縮めて
-// ヘッダーアイコンに集約する（issue #353）。アイコンだけでは行き先が
-// 分からないため、短いラベルをアイコン下に併記する（issue #596）。
 function HomeHeaderButtons() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -174,7 +162,6 @@ function HomeHeaderButtons() {
   );
 }
 
-// ヘッダーの 44pt に収めるため、アイコンをやや小さくしてラベルを下に置く。
 // accessibilityLabel は表示ラベルと揃える（音声操作は見えている文言でボタンを
 // 指定するため、別名を置くと呼び出せなくなる）。
 function HeaderIconButton({

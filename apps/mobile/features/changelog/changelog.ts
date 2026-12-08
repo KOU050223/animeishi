@@ -1,31 +1,19 @@
-// /changelog 画面（features/changelog/screens/ChangelogScreen.tsx）に表示する静的データ。
-// 機能一覧・更新情報・今後の予定をここで管理し、追記は各配列への追記で済ませる。
-// 文言は日本語固定（support.tsx / LegalDocument と同じく i18n 対象外）。
-
-/** 「このアプリでできること」の 1 項目。 */
 export type FeatureItem = {
   title: string;
   description: string;
 };
 
-/** 「更新情報」の 1 エントリ。新しいものを先頭に並べる。 */
 export type ChangelogEntry = {
-  /** 表示用の日付（例: "2026年10月15日"）。 */
   date: string;
   title: string;
-  /** 補足説明（任意）。 */
   description?: string;
 };
 
-/** 「今後追加したい機能」の 1 項目。issue は対応する GitHub issue 番号。 */
 export type PlannedFeature = {
   title: string;
-  /** GitHub issue 番号。タップで issue を開く導線に使う。 */
   issue?: number;
 };
 
-// 現状ユーザーが使える機能。未提供の機能（フラグで隠しているもの・未着手のもの）は
-// ここには書かず PLANNED_FEATURES 側に置く。
 export const FEATURES: FeatureItem[] = [
   {
     title: "アニメ名刺の作成",
@@ -96,8 +84,6 @@ export const FEATURES: FeatureItem[] = [
   },
 ];
 
-// 更新履歴。日付単位でまとめ、新しいものを先頭に追加する。
-// 内部的な変更（CI・リファクタ等）はユーザーに関係しないため含めない。
 export const UPDATES: ChangelogEntry[] = [
   {
     date: "2026年11月25日",
@@ -220,8 +206,6 @@ export const UPDATES: ChangelogEntry[] = [
   },
 ];
 
-// issue 番号は GitHub（KOU050223/animeishi）の open issue と対応させている。
-// issue が close されたらここから外し、実装済みなら FEATURES / UPDATES 側へ移す。
 export const PLANNED_FEATURES: PlannedFeature[] = [
   { title: "どの画面からも作品詳細を開く", issue: 628 },
   { title: "名刺を画像として保存・公開", issue: 593 },

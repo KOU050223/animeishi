@@ -40,15 +40,12 @@ function kindSectionTitle(t: TFunction, kind: AchievementKind) {
   }
 }
 
-// 実績（バッジ）一覧（issue #415）。獲得済みは通常表示、未獲得はグレー表示、
-// 進捗は n/N で示す。プロフィール画面から遷移する非タブ画面。
 export function AchievementsScreen() {
   const colors = useThemeColors();
   const { t } = useTranslation();
   const router = useRouter();
   const { data, isLoading, isError, refetch } = useAchievements();
 
-  // changelog / analysis と同じ規約。直リンクでは遷移履歴が無いためホームへ戻す。
   const handleBack = () => {
     if (router.canGoBack()) {
       router.back();

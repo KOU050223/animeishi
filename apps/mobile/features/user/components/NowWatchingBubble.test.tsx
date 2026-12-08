@@ -53,7 +53,6 @@ describe("NowWatchingBubble の表示期限", () => {
       />,
     );
 
-    // 期限切れの判定はタイマーコールバックで行うため、非表示になるまで待つ
     await waitFor(() =>
       expect(screen.queryByTestId("now-watching-bubble")).toBeNull(),
     );

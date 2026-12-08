@@ -17,12 +17,6 @@ const templateNameKeys: Record<string, TranslationKey> = {
   sakura: "さくら",
 };
 
-/**
- * オンボーディング 2 問目（issue #412）: 名刺のテンプレートを選ぶ。
- * 名刺エディタと同じ MEISHI_TEMPLATES をそのまま使い、
- * エディタの TemplatePicker と同じプレビュー（サンプル値）で並べる。
- * 確定（名刺ライブラリへのカード保存）は次へボタン側で行う。
- */
 export function TemplateStep({
   stepIndex,
   totalSteps,
@@ -37,7 +31,6 @@ export function TemplateStep({
   totalSteps: number;
   selectedTemplateId: string | null;
   onSelect: (templateId: string) => void;
-  /** 「次へ」。テンプレート選択済みのときだけ有効。 */
   onNext: () => void;
   saving: boolean;
   error: string | null;
