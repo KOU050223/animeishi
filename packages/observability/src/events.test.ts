@@ -37,7 +37,6 @@ describe("EventRateLimiter", () => {
     const limiter = new EventRateLimiter(1, 60_000);
     expect(limiter.shouldAllow("event_a", 1_000)).toBe(true);
     expect(limiter.shouldAllow("event_a", 30_000)).toBe(false);
-    // 61 秒後は最初の記録がウィンドウ外になるため再び許可される
     expect(limiter.shouldAllow("event_a", 62_000)).toBe(true);
   });
 

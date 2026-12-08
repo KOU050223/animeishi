@@ -1,23 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { routes } from "@/index";
 
-// 全ルートを OpenAPI（createRoute）にそろえる方針（issue #735）。
-// JSON を返さないルートだけをここに列挙して /doc から外す。
 const NON_JSON_ROUTES = [
-  // 共有ページの HTML
   /^GET \/share\//,
-  // 画像バイナリの配信
   /^GET \/images\//,
   /^GET \/me\/profile\/avatar\/\*$/,
   /^GET \/me\/meishi-assets\/\*$/,
-  // OpenAPI ドキュメント自体
   /^GET \/doc$/,
   /^GET \/ui$/,
 ];
 
 const ALLOWLIST = [...NON_JSON_ROUTES];
 
-// Hono のパス（`:id`・`:id{[0-9]+}`）を OpenAPI のパス（`{id}`）にそろえる。
 function toOpenApiPath(path: string): string {
   return path.replace(/:(\w+)(\{[^}]*\})?/g, "{$1}");
 }

@@ -23,10 +23,7 @@ try {
     [
       // .bin/tsc は Windows では直接実行できない shim なので、Node からエントリを起動する。
       join(workspaceRoot, "node_modules/@typescript/native/bin/tsc"),
-      // typegen では型エラーを検査しない。API の型エラーは API の typecheck が
-      // 検出し、ここで失敗させると prepare 経由の vp install まで止まるため。
       "--noCheck",
-      // post-checkout / post-merge や並列 worktree で余分なワーカーを起こさない。
       "--checkers",
       "1",
       "-p",
