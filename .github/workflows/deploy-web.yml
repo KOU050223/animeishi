@@ -48,6 +48,8 @@ jobs:
           # workers.dev ホストから開かれても常にカスタムドメインの URL を出す。
           EXPO_PUBLIC_WEB_URL: ${{ vars.EXPO_PUBLIC_WEB_URL || 'https://animeishi.uomi.dev' }}
           EXPO_PUBLIC_ANNICT_CLIENT_ID: ${{ vars.EXPO_PUBLIC_ANNICT_CLIENT_ID }}
+          # App Store 公開後に true へ切り替える（apps/mobile/lib/featureFlags/smartAppBanner.ts）
+          EXPO_PUBLIC_FEATURE_SMART_APP_BANNER: ${{ vars.EXPO_PUBLIC_FEATURE_SMART_APP_BANNER }}
           EXPO_PUBLIC_ENVIRONMENT: production
           EXPO_PUBLIC_SENTRY_DSN: ${{ vars.EXPO_PUBLIC_SENTRY_DSN }}
           # プロダクト計測（issue #758）。未登録なら空になり、計測は何もしない（no-op）

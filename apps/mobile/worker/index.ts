@@ -7,6 +7,7 @@
 // 届くが、ローカル開発やパターン変更時に他パスが来ても
 // ASSETS へフォールバックできるよう、ここでもパスを見て振り分ける。
 
+import { appleAppSiteAssociation } from "./appleAppSiteAssociation";
 import {
   type SecurityHeadersEnv,
   withSecurityHeaders,
@@ -188,6 +189,14 @@ function forwardToApi(
 async function route(request: Request, env: Env): Promise<Response> {
   const url = new URL(request.url);
   const pathname = url.pathname;
+
+  if (pathname === "/.well-known/apple-app-site-association") {
+    // Apple は拡張子なし・リダイレクトなし・JSON を要求する。静的アセットの
+    // MIME 推測や _headers の上書きに依存せず、Worker が型を固定して返す。
+    return Response.json(appleAppSiteAssociation, {
+      headers: { "cache-control": "public, max-age=3600" },
+    });
+  }
 
   if (isSharePath(pathname)) {
     return forwardToApi(request, url, env, { crawler: false });

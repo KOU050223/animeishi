@@ -26,6 +26,7 @@ not_found_handling = "single-page-application"
 # 新しいページ（app/ 以下のルート）を追加したらここにも登録する。
 # 登録漏れでも従来どおり SPA として動くだけで、壊れはしない。
 run_worker_first = [
+  "/.well-known/apple-app-site-association",
   "/share/*",
   "/user/*",
   "/",
