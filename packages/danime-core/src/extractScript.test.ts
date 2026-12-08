@@ -1,9 +1,5 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url": "https://animestore.docomo.ne.jp/animestore/mpa_hst_pc?workType=0"}
-// 抽出スクリプト（DANIME_EXTRACT_SCRIPT）を jsdom 上で実際に eval して、
-// dアニメページ風のフィクスチャ HTML からの抽出・ページング・エラー分岐を検証する。
-// oxlint-disable: eval / javascript: URL はこのテストの検証対象そのもの。
-/* oxlint-disable no-eval, no-script-url */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   DANIME_EXTRACT_ERR,
@@ -30,7 +26,6 @@ beforeEach(() => {
   globalThis.fetch = fetchMock as unknown as typeof fetch;
 });
 
-// jsdom には Response が無いため、スクリプトが使うフィールドだけのスタブを返す。
 function htmlResponse(html: string, url = "") {
   return {
     ok: true,
@@ -40,7 +35,6 @@ function htmlResponse(html: string, url = "") {
   };
 }
 
-// ページフォーム + ページャ + カードを持つフィクスチャを組み立てる。
 function pageHtml(opts: {
   cards: { workId?: string; title: string; partIds?: string[] }[];
   current?: number;
@@ -79,9 +73,6 @@ function pageHtml(opts: {
   </body></html>`;
 }
 
-// 作品ページ（ci_pc）の話カードフィクスチャ。
-// .itemModule.watched が視聴済み。duplicates は同じ partId のカードが
-// 「続きから」用に重複して出るケースの再現。
 function workPageHtml(opts: {
   episodes: {
     partId: string;
@@ -115,10 +106,19 @@ function workPageHtml(opts: {
   </body></html>`;
 }
 
+function evaluateScript(
+  code: string,
+  scope: Record<string, unknown> = {},
+): Promise<void> {
+  // oxlint-disable-next-line no-implied-eval -- WebView に注入する文字列スクリプトの実行そのものを検証する
+  const run = new Function(...Object.keys(scope), `return ${code.trim()}`) as (
+    ...args: unknown[]
+  ) => Promise<void>;
+  return run(...Object.values(scope));
+}
+
 async function runScript(): Promise<PostMessage> {
-  // eval は IIFE の Promise を返す。スクリプト内の非同期処理完了を待つ。
-  const promise = eval(DANIME_EXTRACT_SCRIPT) as Promise<void>;
-  await promise;
+  await evaluateScript(DANIME_EXTRACT_SCRIPT);
   expect(postMessage).toHaveBeenCalledTimes(1);
   return JSON.parse(postMessage.mock.calls[0]?.[0] as string) as PostMessage;
 }
@@ -160,7 +160,6 @@ describe("DANIME_EXTRACT_SCRIPT", () => {
       { workId: "201", title: "作品B", partIds: ["20101"] },
       { workId: "202", title: "作品C", partIds: ["20201", "20202"] },
     ]);
-    // 所要時間の可視化: 抽出フェーズの経過時間を payload に含める。
     expect(typeof payload.extractElapsedMs).toBe("number");
     expect(payload.extractElapsedMs).toBeGreaterThanOrEqual(0);
   });
@@ -192,7 +191,6 @@ describe("DANIME_EXTRACT_SCRIPT", () => {
       history: { workId: string }[];
       completed: unknown[];
     };
-    // completed が空でも history にデータがあれば成功として扱う。
     expect(payload.history.map((w) => w.workId).sort()).toEqual(["301", "302"]);
   });
 
@@ -289,12 +287,9 @@ describe("DANIME_EXTRACT_SCRIPT", () => {
   });
 
   it("dアニメ以外のページで実行すると fetch せず wrong_page を返す", async () => {
-    // direct eval は呼び出しスコープの変数を見るため、ローカルの location で
-    // グローバルを覆い「別オリジンで実行された」状況を再現する。
-    // oxlint-disable-next-line no-unused-vars -- eval 内スクリプトが参照する
-    const location = { hostname: "pr-111-animeishi.example.dev" };
-
-    await eval(DANIME_EXTRACT_SCRIPT);
+    await evaluateScript(DANIME_EXTRACT_SCRIPT, {
+      location: { hostname: "pr-111-animeishi.example.dev" },
+    });
     expect(fetchMock).not.toHaveBeenCalled();
     expect(postMessage).toHaveBeenCalledTimes(1);
     const msg = JSON.parse(postMessage.mock.calls[0]?.[0] as string);
@@ -325,9 +320,6 @@ describe("DANIME_EXTRACT_SCRIPT", () => {
 });
 
 describe("話単位の抽出（ci_pc）", () => {
-  // 作品ページの話カードを partId ごとにまとめて payload.episodes に入れる。
-  // 一覧ページの partId リンクとは別系統の情報（視聴済み・話数表記・
-  // サブタイトル）を拾う。
   function mockWithWorkPages(
     workPages: Record<
       string,
@@ -402,14 +394,9 @@ describe("話単位の抽出（ci_pc）", () => {
     mockWithWorkPages({
       "710": [
         { partId: "00071001", label: "第1話", watched: true, duplicate: true },
-        // duplicate カードの再掲は元の watched のまま（先頭が未視聴・
-        // 続きから側が視聴済み、のような順序差を OR で救う）
         { partId: "00071002", label: "第2話", duplicate: true, watched: true },
       ],
     });
-    // 2 枚目のカードは視聴済みで出るが 1 枚目は未視聴、という並びを作るため
-    // フィクスチャでは duplicate 側を watched=true にしている。
-    // → 先頭カードだけを見る実装だと取りこぼす。
 
     const msg = await runScript();
     const payload = msg.payload as {
@@ -512,8 +499,6 @@ describe("ブックマークレット経路（ReactNativeWebView なし）", () 
   let alertMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    // WebView 経路ではないので ReactNativeWebView を消し、window.open の
-    // 返り値をアプリ側タブのスタブにする。
     delete (window as unknown as { ReactNativeWebView?: unknown })
       .ReactNativeWebView;
     appWin = { postMessage: vi.fn(), close: vi.fn() };
@@ -540,14 +525,12 @@ describe("ブックマークレット経路（ReactNativeWebView なし）", () 
   });
 
   it("Animeishi 受信タブを開き postMessage で抽出結果を転送する", async () => {
-    await eval(danimeExtractScript(APP_ORIGIN));
+    await evaluateScript(danimeExtractScript(APP_ORIGIN));
 
-    // 受信タブは抽出前に同期で開かれる（ポップアップブロック対策）。
     expect(window.open).toHaveBeenCalledWith(
       `${APP_ORIGIN}/danime-import?recv=1`,
       "_blank",
     );
-    // 結果は ReactNativeWebView ではなく受信タブへの postMessage で送る。
     expect(postMessage).not.toHaveBeenCalled();
     expect(appWin.postMessage).toHaveBeenCalled();
     const [msg, origin] = appWin.postMessage.mock.calls[0]! as [
@@ -567,7 +550,7 @@ describe("ブックマークレット経路（ReactNativeWebView なし）", () 
   });
 
   it("ack を受け取ると転送完了を通知する", async () => {
-    await eval(danimeExtractScript(APP_ORIGIN));
+    await evaluateScript(danimeExtractScript(APP_ORIGIN));
     expect(alertMock).not.toHaveBeenCalled();
 
     window.dispatchEvent(
@@ -583,7 +566,6 @@ describe("ブックマークレット経路（ReactNativeWebView なし）", () 
   });
 
   it("抽出に失敗した場合は開いた受信タブを閉じてエラーを通知する", async () => {
-    // 未ログイン判定は res.url に /animestore/auth を含むこと。
     fetchMock.mockImplementation(async () =>
       htmlResponse(
         "<html><body>login</body></html>",
@@ -591,7 +573,7 @@ describe("ブックマークレット経路（ReactNativeWebView なし）", () 
       ),
     );
 
-    await eval(danimeExtractScript(APP_ORIGIN));
+    await evaluateScript(danimeExtractScript(APP_ORIGIN));
     expect(appWin.close).toHaveBeenCalled();
     expect(alertMock).toHaveBeenCalledWith(expect.stringContaining("ログイン"));
   });
@@ -602,13 +584,9 @@ describe("buildDanimeBookmarklet", () => {
     const bm = buildDanimeBookmarklet("https://animeishi.example");
     expect(bm.startsWith("javascript:")).toBe(true);
 
-    // ブラウザは javascript: URL を実行前に percent-decode する。
-    // デコード後のコードが構文エラーなく動くことを実際に eval で確認する
-    // （生の // コメントや正規表現中の # が URL を壊さないことの回帰テスト）。
     const code = decodeURIComponent(bm.slice("javascript:".length));
     expect(code).toContain("mpa_hst_pc");
     expect(code).toContain("mpa_cmp_pc");
-    // 転送先オリジンが埋め込まれている。
     expect(code).toContain("https://animeishi.example");
 
     fetchMock.mockImplementation(async (url: string) => {
@@ -621,7 +599,7 @@ describe("buildDanimeBookmarklet", () => {
         pageHtml({ cards: [{ workId: "201", title: "作品B" }] }),
       );
     });
-    await eval(code);
+    await evaluateScript(code);
     expect(postMessage).toHaveBeenCalledTimes(1);
     const msg = JSON.parse(postMessage.mock.calls[0]?.[0] as string);
     expect(msg.type).toBe(DANIME_EXTRACT_OK);

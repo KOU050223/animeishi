@@ -5,8 +5,6 @@ describe("mapWithConcurrency", () => {
   it("入力順を維持したまま全要素を処理する", async () => {
     const items = Array.from({ length: 20 }, (_, i) => i);
     const results = await mapWithConcurrency(items, 4, async (n) => {
-      // 後ろの要素ほど早く終わるようにして、完了順が入力順と
-      // ずれても結果が入力順に戻ることを確認する。
       await new Promise((r) => setTimeout(r, (20 - n) % 3));
       return n * 2;
     });

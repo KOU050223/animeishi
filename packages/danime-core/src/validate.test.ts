@@ -91,12 +91,10 @@ describe("parseDanimeExtractedLists", () => {
       episodes: {
         "1": [
           { partId: "00001", watched: true, label: "第1話", subtitle: "サブ" },
-          // label/subtitle 欠落は空文字に補完、watched の非真値は false。
           { partId: "00002" },
-          // partId の無い要素は対応付けに使えないので落とす。
           { watched: true },
         ],
-        "2": "壊れた値", // 配列でない workId エントリは落とす
+        "2": "壊れた値",
       },
       episodeFetchFailures: 2,
     });

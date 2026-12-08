@@ -1,11 +1,3 @@
-// dアニメ取り込みで既存ステータスを上書きするかの判定（issue #374）。
-//
-// ユーザーが Annict / Animeishi 上で明示的に付けた「視聴済・一時停止・断念」は
-// 取り込みで変更しない。dアニメで見返した作品が「視聴中」へ戻ったり、
-// 自分で止めた作品が再有効化されたりするのを防ぐため、クライアントの
-// レビュー画面と API の bulk 登録の両方がこの判定を使う。
-
-/** 取り込みで上書きしない Annict ステータス。 */
 export const DANIME_IMPORT_PROTECTED_STATES = [
   "WATCHED",
   "ON_HOLD",
@@ -32,8 +24,6 @@ export function decideDanimeImport(
   currentState: string | null | undefined,
 ): DanimeImportAction {
   if (currentState === undefined) {
-    // 現状不明のまま WATCHING を登録すると、実は保護対象だった作品を
-    // 降格させ得るため保留する。WATCHED 登録は降格にならないので通す。
     return targetState === "WATCHING" ? "current_state_unknown" : "apply";
   }
   if (currentState === targetState) return "same_state";

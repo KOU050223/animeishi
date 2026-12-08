@@ -1,10 +1,3 @@
-// 話対応付けの純ロジックのテスト。Issue #477 の計測（2026-11-20 コメント）で
-// 確認された代表ケースを再現する:
-//   - 合併話（「第1話～第4話」）は単一話に確定しない
-//   - 話数ずれ・追加話・サブタイトル切れの吸収
-//   - B/C が一致するとき A の食い違いより 2 方式一致を優先
-//   - 1 方式だけの根拠・方式間の食い違いは確定しない
-//   - 同じ Annict 話への重複寄せは後続を確定しない
 import { describe, expect, it } from "vitest";
 import {
   matchDanimeWorkEpisodes,
@@ -14,7 +7,6 @@ import {
   type DanimeEpisodeInput,
 } from "./episodeMatch";
 
-// Annict 話一覧のフィクスチャ。sortNumber 順（= A 方式の位置）で作る。
 function annictEp(
   i: number,
   opts?: Partial<DanimeAnnictEpisode>,
@@ -107,9 +99,6 @@ describe("matchDanimeWorkEpisodes", () => {
   });
 
   it("2 方式以上の一致があれば確定する（A が外れても B+C で確定）", () => {
-    // dアニメ側の並びと Annict の sortNumber がずれる作品（OVA 混入等）。
-    // partId 末尾 2 番 → A は sortNumber 2 番目を指すが、B と C は
-    // 12 話目に一致する → B+C の 2 票で確定。
     const annict = annictEps(12, (i) => ({
       title: i === 12 ? "最終回" : null,
     }));
@@ -122,7 +111,6 @@ describe("matchDanimeWorkEpisodes", () => {
   });
 
   it("1 方式だけの根拠は確定しない（no_evidence）", () => {
-    // ラベルも数字を持たずサブタイトルも空 → 位置（A）だけの根拠。
     const annict = annictEps(3);
     const res = matchDanimeWorkEpisodes(
       [danimeEp("00001002", "本編", "")],
@@ -135,13 +123,9 @@ describe("matchDanimeWorkEpisodes", () => {
   });
 
   it("方式間が食い違う話は確定しない（disagreement）", () => {
-    // B（第2話）と C（サブ3）は別々の話を指し、A（位置2）は B と一致。
-    // → 2 方式（A+B）で一致するのでこれは確定する。disagreement にするには
-    // A の位置も別の話を指す必要がある。
     const annict = annictEps(5, (i) => ({
       title: i === 4 ? "特別編" : `話${i}`,
     }));
-    // A: 位置5 → ep5、B: 第2話 → ep2、C: 「特別編」→ ep4。全部バラバラ。
     const res = matchDanimeWorkEpisodes(
       [danimeEp("00005005", "第2話", "特別編")],
       annict,
@@ -163,8 +147,6 @@ describe("matchDanimeWorkEpisodes", () => {
   });
 
   it("合併話が位置とサブタイトルで通常話に一致しても確定しない", () => {
-    // 配信上「第1話～第4話」が一覧の 1 番目にあり、たまたま Annict の
-    // 1 話と A（位置）・C（サブタイトル）が一致しても、通常話には書かない。
     const annict = [annictEp(1, { title: "まとめ" })];
     const res = matchDanimeWorkEpisodes(
       [danimeEp("00006001", "第1話～第4話", "まとめ")],
@@ -175,7 +157,6 @@ describe("matchDanimeWorkEpisodes", () => {
   });
 
   it("Annict にも合併話として存在する場合は A+C で確定できる", () => {
-    // 計測で 2 件あった「Annict 側も合併話として登録されている」ケース。
     const annict = [
       annictEp(1, {
         number: null,
@@ -192,8 +173,6 @@ describe("matchDanimeWorkEpisodes", () => {
   });
 
   it("追加話（dアニメにだけある配信）は確定しない", () => {
-    // dアニメ 13 話に対し Annict は 12 話まで。位置 13 は範囲外、
-    // 第13話に一致する Annict 話も無い → 根拠なし。
     const annict = annictEps(12);
     const res = matchDanimeWorkEpisodes(
       [danimeEp("00013013", "第13話", "存在しない回")],
@@ -204,7 +183,6 @@ describe("matchDanimeWorkEpisodes", () => {
   });
 
   it("dアニメ側で切れたサブタイトルは前方一致で確定する", () => {
-    // dアニメは長いサブタイトルを先頭 40 字程度で切る。
     const long =
       "とても長いサブタイトルで表示が切れてしまうケースの再現用テキスト";
     const annict = [
@@ -220,7 +198,6 @@ describe("matchDanimeWorkEpisodes", () => {
   });
 
   it("B の数字が複数話に一致する場合は ambiguous で確定しない", () => {
-    // Annict 側に同じ number の話が複数ある（再放送・話数重複）。
     const annict = [
       annictEp(1, { number: 1 }),
       annictEp(2, { number: 1, numberText: "第1話（再放送）" }),
@@ -230,7 +207,6 @@ describe("matchDanimeWorkEpisodes", () => {
       [danimeEp("00009099", "第1話", "")],
       annict,
     );
-    // B は 2 候補で使えず、A は位置 99 で範囲外 → 根拠なし
     expect(res.matched).toEqual([]);
     expect(res.unresolved).toEqual([
       { partId: "00009099", reason: "ambiguous" },
@@ -242,7 +218,6 @@ describe("matchDanimeWorkEpisodes", () => {
     const res = matchDanimeWorkEpisodes(
       [
         danimeEp("00001001", "第1話", "同じ話"),
-        // partId 位置は外れるが B+C で同じ話を指す重複配信
         danimeEp("00001002", "第1話", "同じ話"),
       ],
       annict,
@@ -269,7 +244,6 @@ describe("matchDanimeWorkEpisodes", () => {
       [danimeEp("00012012", "第十二話")],
       annict,
     );
-    // A（位置12）と B（12）が一致
     expect(res.matched[0]!.annictEpisodeId).toBe(annict[11]!.annictEpisodeId);
   });
 });
