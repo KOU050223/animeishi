@@ -319,7 +319,6 @@ describe("PropertyPanel", () => {
       />,
     );
 
-    // #111827 は「黒」として読み上げられ、現在の色なので selected
     const selected = screen.getByLabelText("黒");
     expect(selected.props.accessibilityState).toEqual({ selected: true });
     const unselected = screen.getByLabelText("白");

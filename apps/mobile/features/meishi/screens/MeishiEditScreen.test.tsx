@@ -69,8 +69,6 @@ jest.mock("@/features/meishi/components/EditorCanvas", () => ({
   },
 }));
 
-// Web 版は editorBody 内オーバーレイとして描画される（issue #528）。
-// 画面テストで配置を確かめるため、visible のときだけ目印を出す。
 jest.mock("@/features/meishi/components/AddElementSheet", () => ({
   AddElementSheet: ({ visible }: { visible: boolean }) => {
     if (!visible) return null;
@@ -133,7 +131,6 @@ jest.mock("@/lib/profileUrl", () => ({
     userId ? `http://localhost:8081/user/${userId}` : null,
 }));
 
-// 画像共有のスナップショット描画・撮像は本テストの対象外。
 jest.mock("@/features/meishi/imageShare", () => ({
   useMeishiImageShare: () => ({
     shareImage: mockShareMeishiImage,
@@ -148,7 +145,6 @@ jest.mock("@/features/meishi/publicSnapshot/usePublicMeishiSnapshot", () => ({
     snapshotElement: null,
   }),
 }));
-// 印刷用書き出しのスナップショット描画・撮像は本テストの対象外。
 jest.mock("@/features/meishi/printExport", () => ({
   useMeishiPrintExport: () => ({
     exportPrintImages: jest.fn(),
@@ -282,7 +278,6 @@ describe("MeishiEditScreen の保存フィードバック", () => {
 });
 
 describe("MeishiEditScreen の初回テンプレート選択", () => {
-  // 起動時の自動オープンはレンダー中の状態調整で行う（#267）
   it("ドキュメント読み込み完了時に空ならテンプレート選択を一度だけ開く", async () => {
     mockDoc = null;
     mockDocLoaded = true;
@@ -290,7 +285,6 @@ describe("MeishiEditScreen の初回テンプレート選択", () => {
 
     expect(screen.getByText("テンプレート選択")).toBeTruthy();
 
-    // 再レンダーを繰り返しても開いたまま（再レンダー上限にならない）
     await rerender(
       <GestureHandlerRootView>
         <MeishiEditScreen />
@@ -337,9 +331,6 @@ describe("MeishiEditScreen の戻るボタン", () => {
 });
 
 describe("MeishiEditScreen の要素追加パネル（issue #528）", () => {
-  // Web 版は editorBody 内オーバーレイとして描画される。パネルが editorBody
-  // の中に・戻るボタンが外にある構造を固定しておけば、Web でパネルが
-  // ヘッダーを覆う不具合の再発を検出できる。
   it("パネル表示中も戻るボタンはパネルの外（ヘッダー）にあり押せる", async () => {
     mockCanGoBack.mockReturnValue(true);
     await renderScreen();
@@ -411,7 +402,6 @@ describe("MeishiEditScreen の要素選択解除（issue #494）", () => {
     mockDoc = docWithTextElement;
     await renderScreen();
 
-    // 名刺上の要素をタップして選択状態にする（編集パネル表示・追加ボタン非表示）
     await fireEvent.press(screen.getByLabelText("名刺の要素を選択"));
     expect(screen.queryByLabelText("要素を追加")).toBeNull();
 

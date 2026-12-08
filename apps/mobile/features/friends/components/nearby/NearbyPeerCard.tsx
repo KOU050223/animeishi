@@ -1,12 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 
-// 相手の名刺ドキュメントを取る公開 API は無い（ExchangeSuccessOverlay と同じ
-// 事情）ため、近づけて交換の演出中は名前と頭文字だけの名刺を見せる。
-// 相手が送ってきたアイコン URL は、登録前に読み込むと相手の指定した配信先へ
-// こちらの IP と時刻が伝わるため使わない。
-// 色は名刺テンプレ「ミッドナイト」に揃える。
-
 function GradientFill({
   id,
   from,
@@ -86,7 +80,6 @@ export function NearbyPeerCardFront({
   );
 }
 
-/** 回転中に見える名刺の裏面。 */
 export function NearbyCardBack({ width }: { width: number }) {
   return (
     <View style={[styles.card, styles.back, { width, height: width / 1.6 }]}>

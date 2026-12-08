@@ -30,7 +30,6 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-// 成立時のハプティクス呼び出しを検証するため実装を差し替える。
 jest.mock("@/lib/haptics", () => ({
   haptics: {
     success: jest.fn(),
@@ -40,8 +39,6 @@ jest.mock("@/lib/haptics", () => ({
   },
 }));
 
-// 成立カードは相手の公開プロフィールだけで組む。閲覧者自身の
-// favorites / watch history を参照しないことをモックでガードする。
 jest.mock("@/features/favorites/useFavorites", () => ({
   useFavorites: jest.fn(() => ({ data: undefined })),
 }));
@@ -102,7 +99,6 @@ describe("ExchangeSuccessOverlay", () => {
       expect(screen.getByText("よろしく")).toBeTruthy();
       expect(screen.getByText("共通のアニメ")).toBeTruthy();
     });
-    // 相手のカードに閲覧者自身の favorites / watch history が混入しない。
     expect(useFavorites).not.toHaveBeenCalled();
   });
 
@@ -210,7 +206,6 @@ describe("ExchangeSuccessOverlay", () => {
 
     await fireEvent.press(screen.getByTestId("exchange-success-show-my-qr"));
 
-    // 遷移先の制御は呼び出し側なので、オーバーレイ自身は閉じず遷移もしない。
     expect(onShowMyQr).toHaveBeenCalledTimes(1);
     expect(mockOnClose).not.toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
@@ -240,7 +235,6 @@ describe("ExchangeSuccessOverlay", () => {
 
     await fireEvent.press(screen.getByTestId("exchange-success-thanks-button"));
 
-    // 送信シートの開閉は呼び出し側が持つので、オーバーレイ自身は閉じない。
     expect(onSendThanks).toHaveBeenCalledTimes(1);
     expect(mockOnClose).not.toHaveBeenCalled();
   });

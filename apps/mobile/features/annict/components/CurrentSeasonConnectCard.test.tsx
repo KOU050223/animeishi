@@ -10,8 +10,6 @@ import { ANNICT_FUNNEL_EVENT } from "@animeishi/observability";
 import { CurrentSeasonConnectCard } from "@/features/annict/components/CurrentSeasonConnectCard";
 import type { AnnictConnectResult } from "@/features/annict";
 
-// useAnnictConnect は expo-web-browser / SecureStore 等のネイティブ依存を持つため、
-// connect の戻り値だけ差し替えてカードの UI/分岐を検証する。
 const mockConnect = jest.fn<Promise<AnnictConnectResult>, []>();
 const mockUseAnnictConnect = jest.fn();
 

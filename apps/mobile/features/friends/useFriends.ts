@@ -19,15 +19,10 @@ export const FRIEND_REQUESTS_QUERY_KEY = friendQueries.requests.all;
 const friendsQueryKey = friendQueries.key;
 const friendRequestsQueryKey = friendQueries.requests.key;
 
-// フレンド関係が変わると一覧・申請一覧・活動フィード・ストーリーの内容が
-// 変わるため、すべて無効化する（各キャッシュは userId サフィックス付きなので
-// prefix で無効化する）。QR の即時成立でも申請行が消えうるため申請一覧を含む
-// （issue #417）。
 export function invalidateFriendRelatedQueries(
   queryClient: ReturnType<typeof useQueryClient>,
   userId: string | null | undefined,
 ) {
-  // 解除・ブロック後に以前の共通点をキャッシュから表示しない。
   queryClient.removeQueries({ queryKey: COMMON_POINTS_QUERY_KEY });
   void queryClient.invalidateQueries({
     queryKey: userId ? friendsQueryKey(userId) : FRIENDS_QUERY_KEY,
@@ -38,17 +33,13 @@ export function invalidateFriendRelatedQueries(
       : FRIEND_REQUESTS_QUERY_KEY,
   });
   void queryClient.invalidateQueries({ queryKey: ACTIVITY_FEED_QUERY_KEY });
-  // フレンド成立で交換記録が作られ、解除・ブロックで消える（issue #661）
   void queryClient.invalidateQueries({
     queryKey: EXCHANGE_RECORDS_QUERY_KEY,
   });
-  // お礼も解除・ブロックで消える（issue #694）
   void queryClient.invalidateQueries({ queryKey: FRIEND_THANKS_QUERY_KEY });
   void queryClient.invalidateQueries({
     queryKey: FRIEND_WATCH_STORIES_QUERY_KEY,
   });
-  // 公開プロフィールに載る SNS リンクの可視範囲は閲覧者とのフレンド関係で
-  // 変わる（issue #658）ため、全プロフィール分を prefix で無効化する。
   void queryClient.invalidateQueries({ queryKey: PUBLIC_PROFILE_QUERY_KEY });
 }
 
@@ -61,23 +52,14 @@ export function useFriends() {
   });
 }
 
-// POST /me/friends は対面 QR の即時成立専用。トークン TTL より早い周期で
-// 再取得して、提示中の QR が期限切れにならないようにする。
 const QR_TOKEN_REFETCH_INTERVAL_MS = 60_000;
 
-/**
- * 対面 QR 交換用の短期トークンを取得する（issue #417）。
- * マイ QR の QR ペイロードに `?qt=` で埋め込み、読み取った側が
- * POST /me/friends にそのまま渡す。トークン無しの即時成立は API が
- * 403 で拒否するため、リモート追加は申請フローしか通らない。
- */
 export function useQrExchangeToken() {
   const { isSignedIn, userId } = useAuth();
 
   return useQuery({
     ...friendQueries.qrToken.query({ userId }),
     enabled: !!isSignedIn && !!userId,
-    // QR を提示し続ける間トークンを生かし続けるため定期再取得する。
     refetchInterval: QR_TOKEN_REFETCH_INTERVAL_MS,
   });
 }
@@ -87,8 +69,6 @@ export function useAddFriend() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    // qrToken（qt）または offlineToken（ot）のどちらかで即時成立する
-    // （issue #663）。オフライン側の QR には ot しか載っていない。
     mutationFn: async (input: {
       friendId: string;
       qrToken?: string | undefined;

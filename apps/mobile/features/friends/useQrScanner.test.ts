@@ -3,7 +3,6 @@ import type { BarcodeScanningResult } from "expo-camera";
 import { useQrScanner } from "@/features/friends/useQrScanner";
 import { encodeMiniMeishi } from "@/features/friends/qrParser";
 
-// expo-camera のネイティブ依存を排し、権限フックだけをモックする。
 jest.mock("expo-camera", () => ({
   useCameraPermissions: () => [
     { granted: true, canAskAgain: true, expires: "never", status: "granted" },
@@ -11,7 +10,6 @@ jest.mock("expo-camera", () => ({
   ],
 }));
 
-// BarcodeScanningResult の最小スタブ（data 以外はテストで未使用）。
 function scan(data: string): BarcodeScanningResult {
   return {
     data,
@@ -63,7 +61,6 @@ describe("useQrScanner", () => {
     const onScanned = jest.fn();
     const { result } = await renderHook(() => useQrScanner({ onScanned }));
 
-    // 表示側と同じエンコード関数で mc を作り、ラウンドトリップを見る。
     const mc = encodeMiniMeishi({ username: "会場たろう" });
     const raw = `https://animeishi.uomi.dev/user/${CLERK_ID}?ot=1760000000.sig&mc=${mc}`;
     await act(() => result.current.handleBarcodeScanned(scan(raw)));
@@ -99,7 +96,6 @@ describe("useQrScanner", () => {
     expect(onScanned).not.toHaveBeenCalled();
     expect(result.current.scanned).toBe(false);
 
-    // その後に有効な QR を読めば成功する。
     await act(() => result.current.handleBarcodeScanned(scan(CLERK_ID)));
     expect(onScanned).toHaveBeenCalledTimes(1);
   });

@@ -20,8 +20,6 @@ const dataMessage = (url: string) => encodeNearbyMessage({ kind: "data", url });
 const signal = (kind: Exclude<NearbyMessage["kind"], "data">) =>
   encodeNearbyMessage({ kind });
 
-// ネイティブモジュールの窓口だけを差し替え、状態遷移（reducer）と
-// ハプティクスの判定は本物を通す。
 type Listener = (payload: unknown) => void;
 const mockListeners = new Map<string, Set<Listener>>();
 const mockSendPayload = jest.fn();
@@ -102,7 +100,6 @@ jest.mock("@/features/meishi/components/MeishiCard", () => ({
   },
 }));
 
-// 成立後の画面の流れは ExchangeResultLayer（ScanView と共有）側で担保する。
 const mockResultLayerProps = jest.fn();
 jest.mock("@/features/friends/components/ExchangeResultLayer", () => ({
   ExchangeResultLayer: (props: { result: { kind: string } }) => {
@@ -128,8 +125,6 @@ jest.mock("@/lib/haptics", () => ({
   },
 }));
 
-// 送る＋間 → 受け取る＋着地 の 2 段。後段のタイマーは前段の state 更新後に
-// 張られるため、まとめて進めずに区切る。
 async function playSwap() {
   await advance(SEND_MS + GAP_MIN_MS);
   await advance(RECEIVE_MS + LAND_MS);
@@ -187,7 +182,6 @@ describe("NearbyExchangeView", () => {
       },
       expect.anything(),
     );
-    // 着地まで成立の画面は出さない。
     expect(screen.queryByTestId("result-success")).toBeNull();
 
     await playSwap();
@@ -355,7 +349,6 @@ describe("NearbyExchangeView（タップで交換）", () => {
     await fireEvent.press(screen.getByTestId("nearby-tap-request-p1"));
     expect(mockSendPayload).toHaveBeenCalledWith("p1", signal("request"));
     expect(screen.getByText("返事を待っています…")).toBeTruthy();
-    // 承認が来るまで交換データは送らない。
     expect(mockSendPayload).not.toHaveBeenCalledWith(
       "p1",
       dataMessage(MY_NEARBY_PAYLOAD),

@@ -26,8 +26,6 @@ jest.mock("@/features/annict/useAnnictConnect.web", () => ({
   exchangeAnnictWebCallback: (...args: unknown[]) => mockExchange(...args),
 }));
 
-// バレルのネイティブ依存（SecureStore 等）を避け、画面が使う実装だけ差し替える。
-// 正規オリジンへの中継は今回の対象外なので relayTarget は常に null。
 jest.mock("@/features/annict", () => ({
   annictErrorKey: (reason: string) => `annict.error.${reason}`,
   ANNICT_CONNECTION_QUERY_KEY: ["annict", "connection"],
@@ -68,8 +66,6 @@ describe("AnnictCallbackScreen (web)", () => {
       ),
     );
 
-    // 連携後は Annict レビュー由来の初期評価（annictRating）を GET で
-    // 拾えるため、未連携時に取った評価キャッシュを捨てる（issue #416 レビュー）。
     await waitForMockCall(invalidateSpy.mock.calls, ([arg]) =>
       JSON.stringify(arg).includes('"work-ratings"'),
     );

@@ -23,10 +23,6 @@ import { useSocialLinks } from "@/features/social-links/socialLinks";
 import { SocialLinksList } from "@/features/social-links/components/SocialLinksList";
 import type { ThemeColors } from "@/lib/theme";
 
-/**
- * 名刺の全画面表示（issue #427）。一覧からタップした名刺を
- * ピンチ&ズーム対応の大きさで見せる。編集へは右上のボタンから遷移する。
- */
 export type MeishiViewerScreenParams = { id: string };
 
 export function MeishiViewerScreen({
@@ -52,7 +48,6 @@ export function MeishiViewerScreen({
   };
   const context = useMeishiRenderContext(cardProfile);
 
-  // 編集画面から戻ってきたときに保存済みの最新デザインを反映する。
   // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
   useFocusEffect(
     useCallback(() => {
@@ -62,7 +57,6 @@ export function MeishiViewerScreen({
 
   const card = cards.find((c) => c.id === id) ?? null;
 
-  // 印刷用データ（表・裏の高解像度 PNG）の書き出し（issue #665）。
   const {
     exportPrintImages,
     isExporting: isPrintExporting,
@@ -153,7 +147,6 @@ export function MeishiViewerScreen({
           </Text>
         </View>
       )}
-      {/* 印刷用書き出しの画面外スナップショット（実行中のみ描画される） */}
       {printSnapshotElement}
     </SafeAreaView>
   );
@@ -184,9 +177,6 @@ function createStyles(colors: ThemeColors) {
     body: {
       flex: 1,
     },
-    // SNS リンクが多いと名刺＋一覧が画面からはみ出すため縦スクロールにする
-    // （issue #658）。中央寄せは一覧が短いときの見た目を維持するため
-    // contentContainer の justifyContent 側で行う。
     bodyContent: {
       flexGrow: 1,
       alignItems: "center",

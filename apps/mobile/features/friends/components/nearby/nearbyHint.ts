@@ -2,7 +2,6 @@ import type { TFunction } from "i18next";
 import { proximityLevel } from "@/features/friends/nearbyExchange";
 import type { StagePhase } from "./NearbyExchangeStage";
 
-/** 近づけて交換の画面下に出す案内（見出しと補足）。 */
 export function nearbyHint(
   t: TFunction,
   {
@@ -16,15 +15,10 @@ export function nearbyHint(
   }: {
     phase: StagePhase;
     peerName: string;
-    /** 主役の相手までの距離。測れていなければ null。 */
     meters: number | null;
-    /** 入れ替わり中に相手のデータが届いたか。 */
     received: boolean;
-    /** 相手の名刺が着地したか。 */
     landed: boolean;
-    /** 着地後、まだ登録の応答を待っているか。 */
     registering: boolean;
-    /** 近づけて交換できる相手がおらず、タップで交換する相手だけがいる。 */
     tapPeersOnly?: boolean;
   },
 ): { title: string; subtitle: string } {

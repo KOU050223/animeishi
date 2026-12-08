@@ -4,9 +4,6 @@ import { useMeishiLibrary } from "@/features/meishi/useMeishiLibrary";
 import { loadMeishiLibrary } from "@/features/meishi/storage";
 import type { MeishiDocument, MeishiLibrary } from "@/features/meishi/types";
 
-// 実ストレージ（AsyncStorage は jest 環境でメモリ実装）を通して振る舞いを
-// 見る。操作の直列化はモックを挟むと検証できないため。
-
 const LIBRARY_KEY = "meishi-library:v1";
 
 const sampleDoc: MeishiDocument = {
@@ -140,8 +137,6 @@ describe("useMeishiLibrary", () => {
     const { result } = await renderHook(() => useMeishiLibrary());
     await waitFor(() => expect(result.current.loaded).toBe(true));
 
-    // レビュー指摘: 連続操作で先の保存が後の状態を上書きする不具合。
-    // a の複製と a の削除を待たずに投げても、直列化により順に適用される。
     await act(async () => {
       const p1 = result.current.duplicateCard("a");
       const p2 = result.current.removeCard("a");
@@ -153,7 +148,6 @@ describe("useMeishiLibrary", () => {
     expect(result.current.cards.some((c) => c.name === "名刺 1 のコピー")).toBe(
       true,
     );
-    // 画面 state と保存済みが一致している（保存の巻き戻りがない）
     const stored = await loadMeishiLibrary();
     expect(stored!.cards.map((c) => c.id)).toEqual(ids);
   });

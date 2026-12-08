@@ -7,14 +7,9 @@ import { ANNICT_FUNNEL_EVENT } from "@animeishi/observability";
 import { ApiRequestError } from "@/lib/apiError";
 import { getAuthMock, loggedInUser, resetAuth } from "@/test-utils/auth";
 
-// EXPO_PUBLIC_ANNICT_CLIENT_ID は useAnnictConnect.ts のモジュール評価時に
-// 定数化されるため、import より前に設定する必要がある。jest.mock と同様に
-// ホイストされる位置で env を立ててから対象モジュールを require する。
 process.env.EXPO_PUBLIC_ANNICT_CLIENT_ID = "test-client-id";
 const { useAnnictConnect } = require("@/features/annict/useAnnictConnect");
 
-// OAuth フローの外部依存（ブラウザ・ディープリンク・乱数・SecureStore・API）はモックし、
-// in-flight ガード（連打で openAuthSessionAsync を二重起動しないこと）の挙動だけ検証する。
 const mockOpenAuthSession = jest.fn();
 jest.mock("expo-web-browser", () => ({
   openAuthSessionAsync: (...args: unknown[]) => mockOpenAuthSession(...args),
@@ -50,8 +45,6 @@ const funnelCalls = () =>
 beforeEach(async () => {
   jest.clearAllMocks();
   resetAuth();
-  // connect 内で Clerk JWT を取得する経路（exchange 呼び出し）を通すため、
-  // 既定でサインイン済み + getToken が JWT を返す状態にする。
   loggedInUser();
   getAuthMock().getToken = async () => "clerk_jwt";
 });
@@ -63,7 +56,6 @@ function wrapper({ children }: { children: React.ReactNode }) {
 
 describe("useAnnictConnect の in-flight ガード", () => {
   it("連携が進行中の間は二重起動せず、2 回目は cancelled を返す", async () => {
-    // 1 回目の openAuthSessionAsync を保留させ、connect を進行中のまま留める。
     let resolveAuth: (v: { type: string }) => void = () => {};
     mockOpenAuthSession.mockImplementationOnce(
       () =>
@@ -80,7 +72,6 @@ describe("useAnnictConnect の in-flight ガード", () => {
       firstPromise.catch(() => {});
     });
 
-    // 進行中に 2 回目を呼ぶ → ブラウザを再度開かず cancelled で返る。
     let secondResult!: { status: string };
     await act(async () => {
       secondResult = await result.current.connect();
@@ -88,13 +79,11 @@ describe("useAnnictConnect の in-flight ガード", () => {
     expect(secondResult.status).toBe("cancelled");
     expect(mockOpenAuthSession).toHaveBeenCalledTimes(1);
 
-    // 1 回目をキャンセルで終わらせてガードを解放する。
     await act(async () => {
       resolveAuth({ type: "cancel" });
       await firstPromise;
     });
 
-    // 解放後は再び連携を開始できる（openAuthSessionAsync が再度呼ばれる）。
     mockOpenAuthSession.mockResolvedValueOnce({ type: "cancel" });
     await act(async () => {
       await result.current.connect();
@@ -149,7 +138,6 @@ describe("ファネル計測（oauth_result）", () => {
       type: "success",
       url: "animeishi://annict?code=abc&state=test-state",
     });
-    // apiFetch は HTTP 失敗を ApiRequestError に変換して投げる。
     apiClient.me.annict.exchange.$post.mockRejectedValueOnce(
       new ApiRequestError(500, "boom"),
     );
@@ -192,7 +180,6 @@ describe("ファネル計測（oauth_result）", () => {
       "annict.surface": "tier_list",
       "annict.result": "success",
     });
-    // 生の userId は属性に出ない（ハッシュ不可環境では省略される）。
     expect(attrs?.["annict.user_key"]).not.toBe("user_test");
   });
 
@@ -244,7 +231,6 @@ describe("評価クエリのキャッシュ扱い（issue #416 レビュー）",
       await result.current.connect();
     });
 
-    // 未連携時に取った annictRating: null のキャッシュを残さない。
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ["work-ratings"],
     });
@@ -258,7 +244,6 @@ describe("評価クエリのキャッシュ扱い（issue #416 レビュー）",
       await result.current.disconnect();
     });
 
-    // annictRating（Annict レビュー由来の初期値候補）は連携前提のため。
     expect(removeSpy).toHaveBeenCalledWith({ queryKey: ["work-ratings"] });
   });
 });

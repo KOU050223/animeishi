@@ -18,7 +18,6 @@ const emitEvent = async (event: string, payload: Record<string, unknown>) => {
 };
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画し、タイトルと戻るボタンを検証できるようにする。
   Stack: {
     Screen: ({ options }: { options?: { title?: string } }) => {
       const { Text } = require("react-native");
@@ -41,7 +40,6 @@ jest.mock("@/features/me/useProfile", () => ({
 }));
 
 jest.mock("@/features/friends/nearbyExchange", () => ({
-  // 純ロジック（閾値・ハプティクス状態機械）は本物を使う。
   ...jest.requireActual("@/features/friends/nearbyExchange/proximityLevel"),
   nearbyExchange: {
     start: (...args: unknown[]) => mockStart(...args),
@@ -120,11 +118,9 @@ describe("NearbySpikeScreen", () => {
     expect(screen.getByText("成立")).toBeTruthy();
     expect(mockImpactHeavy).toHaveBeenCalledTimes(1);
 
-    // touch のまま更新が続いても 1 回だけ
     await emitEvent("onDistance", { peerId: "peer-1", meters: 0.09 });
     expect(mockImpactHeavy).toHaveBeenCalledTimes(1);
 
-    // 一度離れてから近づき直すと再度鳴る
     await emitEvent("onDistance", { peerId: "peer-1", meters: 0.5 });
     await emitEvent("onDistance", { peerId: "peer-1", meters: 0.07 });
     expect(mockImpactHeavy).toHaveBeenCalledTimes(2);

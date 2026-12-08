@@ -1,6 +1,5 @@
 import type { CollageStateFilter } from "./types";
 
-// コラージュに並べる作品画像は作品画像プロキシの URL だけを使う（issue #224）。
 type WorkImageSource = { hostedImageUrl?: string | null };
 
 export type MeishiAnimeContextSource = {
@@ -14,8 +13,6 @@ export function buildMeishiAnimeContext(source: MeishiAnimeContextSource) {
   const watchHistoryImages = compactImageUrls(watchHistory);
   const favoriteImages = compactImageUrls(favorites);
 
-  // コラージュの「リスト選択・ステータス絞り込み」（issue #96）用に、
-  // ステータス別の画像 URL 集合も組み立てる。
   const byState: Partial<Record<Exclude<CollageStateFilter, "all">, string[]>> =
     {};
   for (const item of watchHistory) {

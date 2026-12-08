@@ -6,7 +6,6 @@ import type { FriendUpdateItem } from "@/features/friends/useFriendUpdates";
 import { WATCH_STATUS_LABELS } from "@/features/watch-history/watchStatusLabels";
 import { formatRelativeTime } from "@/features/feed/activityText";
 
-// 近況 1 件の表示文。相手の詳細ページ内なのでユーザー名は付けない。
 function updateText(item: FriendUpdateItem, t: TFunction): string {
   switch (item.type) {
     case "watch_status": {
@@ -29,19 +28,11 @@ function updateText(item: FriendUpdateItem, t: TFunction): string {
   }
 }
 
-/**
- * 名刺帳の相手の近況（issue #660）。相手の詳細（公開プロフィール）で
- * フレンドにだけ出す「最近」欄。いいね・コメントは付けず、
- * 相手が非公開なら API が空を返すのでセクション自体も出ない。
- * フレンド以外には呼び出し側が出さない前提（API も 404 を返す）。
- */
 export function FriendUpdatesSection({ uid }: { uid: string }) {
   const { t } = useTranslation();
   const updates = useFriendUpdates(uid);
 
   if (updates.isError) {
-    // 取得失敗は「近況なし」と見分けがつくようエラー表示と再試行を出す
-    // （ExchangeRecordSection と同じ扱い）。
     return (
       <View className="mt-6 w-full self-start" testID="friend-updates-section">
         <Text className="text-sm font-semibold text-secondary">
@@ -63,7 +54,6 @@ export function FriendUpdatesSection({ uid }: { uid: string }) {
   }
 
   const items = updates.data?.items ?? [];
-  // 読み込み中・0 件のときはセクション自体を出さない（静かに出す）。
   if (items.length === 0) return null;
 
   return (

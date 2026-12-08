@@ -5,18 +5,10 @@ import { ApiRequestError } from "@/lib/apiError";
 import { ANNICT_CONNECTION_QUERY_KEY } from "./connectionKey";
 import { type UseAnnictConnection } from "./useAnnictConnection";
 
-/**
- * Annict 連携済みかどうかをサーバーに問い合わせて返す（Web）。
- *
- * Web はトークンをサーバー(D1)に暗号化保存するため、SecureStore を見ず
- * `GET /me/annict` の connected を判定に使う。Clerk 認証が前提。
- */
 export function useAnnictConnection(): UseAnnictConnection {
   const { isLoaded, isSignedIn, userId } = useAuth();
 
   const query = useQuery({
-    // userId を含めて別ユーザーとキャッシュを分離する。同一ブラウザで別アカウントに
-    // 切り替えたとき、前ユーザーの connected=true が再利用されるのを防ぐ。
     queryKey: [...ANNICT_CONNECTION_QUERY_KEY, userId],
     enabled: !!isSignedIn && !!userId,
     queryFn: async () => {
@@ -27,9 +19,6 @@ export function useAnnictConnection(): UseAnnictConnection {
           {},
           {
             fetch: apiFetch({
-              // HTTP 失敗は「未連携」として返す契約のため ApiRequestError
-              // で判別する。ネットワーク不通などは従来どおりクエリの
-              // エラーとして扱う。
               onHttpError: async (errorRes) =>
                 new ApiRequestError(errorRes.status, "annict status failed"),
             }),
@@ -45,7 +34,6 @@ export function useAnnictConnection(): UseAnnictConnection {
   });
 
   return {
-    // サインイン中かつクエリが connected を返したときだけ true。
     isConnected: (!!isSignedIn && query.data?.connected) ?? false,
     // Clerk のセッション復元中（isLoaded=false）はクエリが disabled で
     // query.isLoading が立たない。連携状態が未確定の間もロード中として返し、

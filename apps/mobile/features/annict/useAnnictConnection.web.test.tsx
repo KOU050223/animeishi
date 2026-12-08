@@ -6,7 +6,6 @@ import { renderHook, waitFor } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createTestQueryClient } from "@/test-utils/queryClient";
 
-// Web 実装を直接 import して検証する（バンドラの .web 解決に依存せず単体で確認）。
 import { useAnnictConnection } from "@/features/annict/useAnnictConnection.web";
 
 const mockAnnictGet = jest.fn();
@@ -21,7 +20,6 @@ jest.mock("@/lib/api", () => ({
   clerkSessionToken: () => mockAuth.getToken(),
 }));
 
-// Clerk の認証状態をテストごとに切り替えられるよう変数経由で返す。
 let mockAuth: {
   isLoaded: boolean;
   isSignedIn: boolean;
@@ -71,8 +69,6 @@ describe("useAnnictConnection (web)", () => {
   });
 
   it("Clerk のセッション復元中（isLoaded=false）は未確定として isLoading=true を返す", async () => {
-    // enabled=false のため query.isLoading は立たず、クエリは発行されない。
-    // この区間で「未連携」とみなすと連携済みユーザーに連携カード等が一瞬出る。
     mockAuth = { ...mockAuth, isLoaded: false, isSignedIn: false };
     const { result } = await renderHook(() => useAnnictConnection(), {
       wrapper: makeWrapper(),

@@ -29,10 +29,6 @@ import { useProfile } from "@/features/me/useProfile";
 import { useThemeColors } from "@/lib/theme";
 import type { ThemeColors } from "@/lib/theme";
 
-/**
- * 名刺のデッキ一覧（issue #427）。複数の名刺を並べて表示し、
- * 作成・複製・削除・既定の切り替え・全画面表示への遷移を行う。
- */
 export function MeishiDeckScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -79,7 +75,6 @@ export function MeishiDeckScreen() {
     );
   }, [publishDocument, publish]);
 
-  // エディタや全画面表示から戻ってきたときに最新の内容を反映する。
   // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
   useFocusEffect(
     useCallback(() => {
@@ -341,7 +336,6 @@ function createStyles(colors: ThemeColors) {
       borderBottomColor: colors.border,
     },
     headerTitle: { fontSize: 14, fontWeight: "600", color: colors.text },
-    // BackButton と同じ幅のスペーサーでタイトルを中央に置く
     headerSpacer: { width: 40 },
     grid: { padding: 8 },
     defaultHelp: {
@@ -351,7 +345,6 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 8,
       paddingVertical: 8,
     },
-    // FlatList の numColumns=2 が列幅を分けるので、セルは列いっぱいに広げる
     cell: { flex: 1, padding: 8 },
     // ListFooterComponent は全幅になるため、1 セル分の見た目に合わせて半分に
     newCardCell: { width: "50%", padding: 8 },

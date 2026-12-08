@@ -27,9 +27,6 @@ export function TextEditSheet({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const [value, setValue] = useState(initialValue);
-  // シートが開くたび（あるいは開いたまま初期値が変わったとき）入力値を
-  // 最新の initialValue に戻す。effect での同期 setState を避けるため、
-  // 前回値との比較でレンダー中にリセットする。
   const [prevSync, setPrevSync] = useState({ visible, initialValue });
   if (prevSync.visible !== visible || prevSync.initialValue !== initialValue) {
     setPrevSync({ visible, initialValue });
@@ -68,9 +65,6 @@ export function TextEditSheet({
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               padding: 16,
-              // Modal は全画面を覆うため下端はホームインジケータまで届く。
-              // 固定 32 ではホームインジケータ領域に掛かるので inset を足す
-              // （issue #462。タブバーではなくウィンドウの inset を使う）。
               paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
               width: "100%",
               maxWidth: 560,

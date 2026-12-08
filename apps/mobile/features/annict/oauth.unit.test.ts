@@ -108,7 +108,6 @@ describe("resolveAnnictRelayTarget", () => {
     expect(parsed.origin).toBe(PREVIEW);
     expect(parsed.pathname).toBe("/annict");
     expect(parsed.searchParams.get("code")).toBe("auth_code");
-    // state は戻り先の sessionStorage と全体一致で照合されるため改変しない。
     expect(parsed.searchParams.get("state")).toBe(state);
   });
 
@@ -154,8 +153,6 @@ describe("resolveAnnictRelayTarget", () => {
   });
 
   it("正規 URL が独自ドメインでも、設定値由来のホストのプレビューへ中継できる", () => {
-    // canonical を独自ドメインで受け、redirect_uri の設定値が workers.dev 側の
-    // ホストを指す構成。既知ホスト一覧に無いホストでも設定値から導出して許可する。
     process.env.EXPO_PUBLIC_ANNICT_WEB_REDIRECT_URI =
       "https://web.exampleteam.workers.dev/annict";
     const state = encodeWebOAuthState(

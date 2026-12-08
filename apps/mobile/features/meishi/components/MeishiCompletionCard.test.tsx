@@ -3,8 +3,6 @@ import { render, screen, fireEvent } from "@testing-library/react-native";
 import { MeishiCompletionCard } from "@/features/meishi/components/MeishiCompletionCard";
 import type { MeishiCompletion } from "@/features/meishi/useMeishiCompletion";
 
-// 判定ロジックは features/meishi/completion の単体テスト側で検証する。
-// ここではフックの戻り値を差し替えてカードの UI 分岐と遷移を検証する。
 let mockCompletion: MeishiCompletion;
 const mockReload = jest.fn();
 const mockPush = jest.fn();
@@ -15,7 +13,6 @@ jest.mock("@/features/meishi/useMeishiCompletion", () => ({
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
-  // フォーカス時の再読み込み。テストでは即時実行に差し替える。
   useFocusEffect: (effect: () => void | (() => void)) => {
     const ActualReact = require("react");
     ActualReact.useEffect(effect, [effect]);
@@ -96,13 +93,11 @@ describe("MeishiCompletionCard", () => {
     mockCompletion = completion(["template"]);
     await render(<MeishiCompletionCard />);
 
-    // 達成済みはチェック表示だけで遷移ボタンを出さない
     expect(screen.queryByTestId("meishi-completion-step-avatar")).toBeNull();
     expect(
       screen.queryByTestId("meishi-completion-step-displayName"),
     ).toBeNull();
     expect(screen.queryByTestId("meishi-completion-step-favorites")).toBeNull();
-    // 達成済みでも進捗は見せる
     expect(screen.getByText("アイコン")).toBeTruthy();
     expect(
       screen.getByText(
@@ -115,7 +110,6 @@ describe("MeishiCompletionCard", () => {
     mockCompletion = completion(["template"]);
     await render(<MeishiCompletionCard />);
 
-    // 達成済み 3 件には完了行、未達 1 件には遷移ボタンが出る
     for (const step of ["avatar", "displayName", "favorites"]) {
       expect(
         screen.getByTestId(`meishi-completion-step-done-${step}`),

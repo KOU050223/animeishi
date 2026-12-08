@@ -3,16 +3,11 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { AnimeImagePicker } from "@/features/meishi/components/AnimeImagePicker";
 import { ApiRequestError } from "@/lib/apiError";
 
-// 作品検索は API（Annict プロキシ）へ行くため、フックをモックして
-// 「連携済み/未連携」と検索結果だけを制御する。
 const mockUseAnimeList = jest.fn();
 jest.mock("@/features/works/useAnimeList", () => ({
   useAnimeList: (...args: unknown[]) => mockUseAnimeList(...args),
 }));
 
-// マイリストタブ（視聴履歴側）のソフトゲート判定は親の useAnnictConnection が担う。
-// バレルごと潰すと buildAnnictAuthHeader 等が巻き添えになるため、
-// 解決先のプラットフォーム実装モジュールだけをモックする。
 let mockAnnictConnected = true;
 jest.mock("@/features/annict/useAnnictConnection", () => ({
   useAnnictConnection: () => ({
@@ -151,14 +146,12 @@ describe("AnimeImagePicker", () => {
     });
 
     await fireEvent.press(screen.getByLabelText("マイリスト"));
-    // 既定はお気に入りなので視聴履歴の作品は出ない
     expect(screen.queryByLabelText("視聴中作品の画像を追加")).toBeNull();
 
     await fireEvent.press(screen.getByLabelText("視聴中"));
     await fireEvent.press(screen.getByLabelText("視聴中作品の画像を追加"));
 
     expect(onPick).toHaveBeenCalledWith("https://img.example/watching-1.jpg");
-    // 別ステータスの作品は絞り込みで出ない
     expect(screen.queryByLabelText("視聴済作品の画像を追加")).toBeNull();
   });
 

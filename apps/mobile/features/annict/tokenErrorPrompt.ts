@@ -1,11 +1,3 @@
-// API が返す Annict トークン起因のエラーを、その場で連携/再連携できる
-// ダイアログに変換する（issue #423）。
-// - annict_token_required: トークン未登録（requireAnnictToken で 401）
-// - annict_token_invalid : 登録済みトークンが Annict 側で失効・取り消し
-//   （Annict API の 401 を annictErrorResponse が 401 に変換したもの）
-// - annict_shared_token_unavailable: 未連携の利用者向けの共用トークンが使えない
-//   （運営側で失効・未設定。issue #561）。本人が連携すれば使えるようになる
-// どれも「連携すれば直る」ため、汎用エラーではなく連携導線を出す。
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { AnnictFunnelSurface } from "@animeishi/observability";
@@ -16,12 +8,6 @@ import { annictErrorKey } from "./errorMessages";
 import { useAnnictFunnel } from "./funnel";
 import { useAnnictConnect } from "./useAnnictConnect";
 
-/**
- * 記録系 API が Annict トークン起因で失敗したときに「連携する / あとで」の
- * ダイアログを出し、「連携する」で OAuth 連携をその場で開始するフック。
- * 返す関数はエラーを処理したとき true を返す。false のときは呼び出し側が
- * 従来どおりの汎用エラー処理を行う。
- */
 export function useAnnictTokenErrorPrompt(surface: AnnictFunnelSurface) {
   const { t } = useTranslation();
   const { connect } = useAnnictConnect();
@@ -37,8 +23,6 @@ export function useAnnictTokenErrorPrompt(surface: AnnictFunnelSurface) {
       () => {
         track("cta_tap");
         void connect({ surface }).then((result) => {
-          // 連携自体の失敗はソフトゲートと同じ文言対応（annictErrorKey）で
-          // 通知する。キャンセルはダイアログ側の導線が閉じるだけなので出さない。
           if (result.status === "error") {
             alert(
               t("Annict 連携に失敗しました"),
@@ -48,12 +32,6 @@ export function useAnnictTokenErrorPrompt(surface: AnnictFunnelSurface) {
             return;
           }
           if (result.status === "success") {
-            // 再連携で別アカウントに切り替わると、旧トークンで取った
-            // viewerStatusState が新アカウントの実状態とずれるため、
-            // 作品詳細と視聴履歴を新トークンで再取得させる。
-            // useWorkDetail を import すると循環参照になるため、
-            // WORK_DETAIL_QUERY_KEY（["works", "detail"]）はリテラルで書く
-            // （useAnnictConnect の disconnect と同じ扱い）。
             void queryClient.invalidateQueries({
               queryKey: ["works", "detail"],
             });

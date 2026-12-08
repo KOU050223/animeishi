@@ -38,7 +38,6 @@ export const useMeishiImageShare: UseMeishiImageShare = ({
     setIsSharing(false);
   };
 
-  // 押下前から画面外に描画しておき、押したら即撮影する（上記コメント参照）。
   const snapshotElement = (
     <View style={styles.snapshotOffscreen}>
       <MeishiShareSnapshot ref={snapshotRef} document={doc} context={context} />

@@ -70,7 +70,6 @@ jest.mock("@/features/achievements/useAchievements", () => ({
 }));
 
 const mockExportPrintImages = jest.fn();
-// 印刷用書き出しのスナップショット描画・撮像は本テストの対象外。
 jest.mock("@/features/meishi/printExport", () => ({
   useMeishiPrintExport: () => ({
     exportPrintImages: mockExportPrintImages,

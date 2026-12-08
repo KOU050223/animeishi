@@ -21,8 +21,6 @@ const STEPS: { label: string; phase: StagePhase; meters: number | null }[] = [
 const progressOf = (meters: number | null) =>
   meters == null ? 0 : Math.max(0, Math.min(1, Math.log10(1 / meters)));
 
-// 近づけて交換の演出（D 案、issue #693）を実機 2 台なしで確かめるための画面。
-// EXPO_PUBLIC_NEARBY_SPIKE=true のビルドでだけ入口が出る（/dev/nearby と同じ）。
 export function NearbyStagePreviewScreen() {
   const { t } = useTranslation();
   const { data: profile } = useProfile();

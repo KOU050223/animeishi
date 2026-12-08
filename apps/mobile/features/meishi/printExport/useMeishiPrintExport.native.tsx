@@ -10,12 +10,6 @@ import { runMeishiPrintExport } from "./capture";
 import { getPrintLayout } from "./printLayout";
 import type { UseMeishiPrintExport } from "./types";
 
-/**
- * 名刺の印刷用書き出し（issue #665）。書き出し実行の瞬間だけ
- * スナップショットを画面外に描画 → 画像の読み込みを待って撮影 →
- * 表・裏の PNG を順に OS の共有シートへ渡す（共有シートは
- * 1 ファイルずつしか渡せないため、表面→裏面の順で連続して開く）。
- */
 export const useMeishiPrintExport: UseMeishiPrintExport = ({
   document,
   context,
@@ -53,9 +47,6 @@ export const useMeishiPrintExport: UseMeishiPrintExport = ({
           width: layout.widthPx,
           height: layout.heightPx,
         };
-        // 2 面の撮影は逐次にする。view-shot のキャプチャは画面外でも
-        // レンダリング資源を使うため、並列で走らせると大きな面
-        // （1146×720 × 2 面）の描画が競合しうる。
         const frontUri = await captureRef(front, {
           ...options,
           fileName: "meishi-front",

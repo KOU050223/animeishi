@@ -11,13 +11,6 @@ import { resolveMeishiDocument } from "../templates";
 import { runMeishiPrintExport } from "./capture";
 import type { UseMeishiPrintExport } from "./types";
 
-/**
- * 名刺の印刷用書き出し（issue #665）の Web 版。画像共有と違って
- * ダウンロードには Web Share API のユーザー操作期限が無いため、
- * スナップショットは共有のたびにマウントして待つ方式でよい
- * （1146×720 の大きな描画を常時ぶら下げる必要がない）。
- * 表・裏それぞれを PNG にして 2 ファイル連続でダウンロードする。
- */
 export const useMeishiPrintExport: UseMeishiPrintExport = ({
   document,
   context,
@@ -48,10 +41,6 @@ export const useMeishiPrintExport: UseMeishiPrintExport = ({
       mountSnapshot: () => setSnapshotRequested(true),
       snapshotReadyRef,
       deliver: async (front, back) => {
-        // スナップショットは出力サイズ（1146×720）と同じ実寸で
-        // 描いているため pixelRatio は 1。2 面の撮影は逐次にする
-        // （html-to-image は面ごとに画像プロキシ差し替えと canvas 変換を
-        // 行うため、並列で走らせると描画が競合しうる）。
         const frontFile = await captureTierListImageFile(front, {
           title: "meishi-front",
           backgroundColor: "#ffffff",

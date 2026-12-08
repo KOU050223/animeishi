@@ -8,12 +8,6 @@ import {
 import { alert } from "@/lib/dialog";
 import { FriendNoteSheet } from "./FriendNoteSheet";
 
-/**
- * 名刺帳の私用メモ（issue #659）。相手の詳細（公開プロフィール）で
- * フレンドにだけ出すセクション。メモは API が本人にしか返さないため、
- * ここでも相手・第三者には見えない。フレンド以外には呼び出し側が
- * 出さない前提（API も 404 を返す）。
- */
 export function FriendNoteSection({ uid }: { uid: string }) {
   const { t } = useTranslation();
   const note = useFriendNote(uid);
@@ -25,7 +19,6 @@ export function FriendNoteSection({ uid }: { uid: string }) {
       { friendId: uid, body },
       {
         onSuccess: () => setEditing(false),
-        // 保存失敗時はシートを開いたまま入力を残す
         onError: () =>
           alert(
             t("メモを保存できませんでした"),

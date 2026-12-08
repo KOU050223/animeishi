@@ -75,10 +75,7 @@ describe("enqueueExchange / readExchangeQueue", () => {
 
     await AsyncStorage.setItem(
       "exchangeQueue:v1",
-      JSON.stringify([
-        { ...item(USER_A), id: "ok-1" },
-        { friendId: USER_B }, // id / scannedAt 欠落
-      ]),
+      JSON.stringify([{ ...item(USER_A), id: "ok-1" }, { friendId: USER_B }]),
     );
     const queue = await readExchangeQueue();
     expect(queue).toHaveLength(1);
@@ -133,7 +130,6 @@ describe("flushExchangeQueue", () => {
       },
     });
 
-    // オフライン中に後続を試しても同じく失敗するため、1 件目で打ち切る。
     expect(sentTo).toEqual([USER_A]);
     expect(result.remaining).toBe(2);
     expect(await readExchangeQueue()).toHaveLength(2);
@@ -153,8 +149,6 @@ describe("flushExchangeQueue", () => {
 
   it("flush 中に追加された項目を消さない", async () => {
     await queueItems(item(USER_A));
-    // USER_A の送信と並行して USER_B がキューへ積まれた想定。
-    // 差分削除なので、flush 開始時の一覧に無かった項目は残る。
     const result = await flushExchangeQueue({
       send: async (entry) => {
         await enqueueExchange(item(USER_B));

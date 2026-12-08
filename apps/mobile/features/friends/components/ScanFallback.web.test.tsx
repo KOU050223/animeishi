@@ -1,5 +1,3 @@
-// Web 版のスキャン不可時フォールバック（issue #595）。カメラが使えない
-// 理由の説明と、代替手段の案内・ひろば「みつける」への導線を確かめる。
 // jest は iOS 解決のため "./ScanFallback" ではネイティブ版を読む。
 // Web 版を直接 import して検証する。
 import { fireEvent, render, screen } from "@testing-library/react-native";

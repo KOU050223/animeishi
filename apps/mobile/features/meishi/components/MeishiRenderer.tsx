@@ -13,14 +13,9 @@ export type MeishiRendererProps = {
   document: MeishiDocument;
   context: MeishiRenderContext;
   borderRadius?: number;
-  /** 共有画像スナップショットのキャプチャ待ち用。通常描画では未指定でよい。 */
   onImageLoadEnd?: OnImageLoadEnd | undefined;
 };
 
-/**
- * MeishiDocument を受け取ってレンダリングするだけの純関数コンポーネント。
- * 編集機能は含まない（エディタ側の EditorCanvas を使う）。
- */
 export function MeishiRenderer({
   document,
   context,

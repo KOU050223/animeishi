@@ -2,9 +2,6 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type { ScanFallbackProps } from "./ScanFallback";
 
-// ネイティブでは権限拒否は OS の設定で解除できるため、理由の提示と
-// 再要求ボタンだけを出す。カメラ自体を使えない環境（Web 版）向けの
-// 代替手段の案内は ScanFallback.web が担う（issue #595）。
 export function ScanFallback({ reason, onRetry }: ScanFallbackProps) {
   const { t } = useTranslation();
   return (

@@ -1,5 +1,3 @@
-// フレンドセクション（QR・フレンドタブ内）のテスト。削除失敗は画面に変化が残らないため、
-// OK を押すまで消えないダイアログで必ず通知することを確認する。
 import React from "react";
 import {
   act,
@@ -16,7 +14,6 @@ const mockPush = jest.fn();
 const mockAlert = jest.fn();
 let mockFriendsLoading = false;
 let mockFriendsError = false;
-// confirm は「ユーザーが承諾した」として即座に onConfirm を呼ぶ。
 const mockConfirm = jest.fn(
   (
     _title: string,
@@ -40,8 +37,6 @@ let mockRequestsData: {
   sent: MockRequestItem[];
 } = { received: [], sent: [] };
 
-// フォーカス復帰時に実行されるコールバック。テストから直接呼んで
-// 再取得の配線を見る（issue #694）。
 let mockFocusCallback: (() => void) | undefined;
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: (...args: unknown[]) => mockPush(...args) }),
@@ -50,8 +45,6 @@ jest.mock("expo-router", () => ({
   },
 }));
 
-// MeishiCard が Gesture を import するため、ネイティブモジュールを読まない
-// スタブに差し替える（PropertyPanel.test.tsx と同じパターン）。
 jest.mock("react-native-gesture-handler", () => {
   const chain: Record<string, unknown> = {};
   for (const name of [
@@ -86,8 +79,6 @@ jest.mock("react-native-gesture-handler", () => {
   };
 });
 
-// 名刺帳の既定のモック相手。createdAt / source は名刺カードの
-// 交換日表示に使う（issue #659）。
 // createdAt を UTC 0 時ちょうどにすると西側のタイムゾーンではローカル日付が
 // 前日になりテストが落ちる（issue #893）。UTC+14（Kiritimati）でも同日になる
 // UTC 08:00 以上 10:00 未満の範囲に置く。
@@ -123,7 +114,6 @@ jest.mock("@/features/friend-requests/useFriendRequests", () => ({
   }),
 }));
 
-// イベント絞り込み（issue #661）の交換記録。既定は空（絞り込み UI なし）。
 let mockExchangeRecordsData: { friendId: string; eventName: string | null }[] =
   [];
 jest.mock("@/features/exchange-records/useExchangeRecords", () => ({
@@ -133,7 +123,6 @@ jest.mock("@/features/exchange-records/useExchangeRecords", () => ({
   }),
 }));
 
-// 届いたお礼の未読件数（issue #694）。既定は 0（未読バナーなし）。
 let mockUnreadThanksCount = 0;
 const mockThanksRefetch = jest.fn();
 jest.mock("@/features/friend-thanks/useFriendThanks", () => ({
@@ -161,7 +150,6 @@ beforeEach(async () => {
   mockExchangeRecordsData = [];
   mockUnreadThanksCount = 0;
   mockFocusCallback = undefined;
-  // 既定は成功扱い（画面側は .catch で失敗だけ拾う）。
   mockRemoveMutateAsync.mockResolvedValue(null);
 });
 
@@ -345,16 +333,13 @@ describe("FriendsSection", () => {
     ];
     await render(<FriendsSection />);
 
-    // イベント名のチップと「すべて」が出る
     expect(screen.getByLabelText("コミックマーケット")).toBeTruthy();
     expect(screen.getByLabelText("すべて")).toBeTruthy();
 
-    // 絞り込むとイベントで会った友達Aだけが残り、順序は変えずに間引く
     await fireEvent.press(screen.getByLabelText("コミックマーケット"));
     expect(screen.queryByLabelText("友達Aをフレンドから削除")).toBeTruthy();
     expect(screen.queryByLabelText("友達Bをフレンドから削除")).toBeNull();
 
-    // 同じチップを再度押すと絞り込み解除
     await fireEvent.press(screen.getByLabelText("コミックマーケット"));
     expect(screen.queryByLabelText("友達Bをフレンドから削除")).toBeTruthy();
   });

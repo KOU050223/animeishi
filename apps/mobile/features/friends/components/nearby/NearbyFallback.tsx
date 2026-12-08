@@ -11,11 +11,6 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "@/lib/theme";
 
-/**
- * 近づけて交換が使えないときの画面（issue #693。docs/design/nearby-exchange の
- * fallback-unsupported / fallback-denied）。理由を伝え、その場はマイ QR で
- * 交換できるよう QR を並べる。
- */
 export function NearbyFallback({
   reason,
   qrValue,
@@ -25,7 +20,6 @@ export function NearbyFallback({
   reason: "unsupported" | "denied";
   qrValue: string;
   username: string;
-  /** マイ QR セグメントへ切り替える（共有・保存の操作はそちらにある）。 */
   onShowQr: () => void;
 }) {
   const { t } = useTranslation();

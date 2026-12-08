@@ -9,14 +9,6 @@ import { extractUserIdFromSharedText } from "@/features/friends/incomingShare/ex
 import { scanQrFromImage } from "@/features/friends/incomingShare";
 import { useThemeColors } from "@/lib/theme";
 
-/**
- * 他アプリからの共有（expo-sharing の受信）の受け皿画面（issue #316）。
- *
- * `+native-intent.ts` が `<scheme>://expo-sharing` をここへ振り替える。
- * - テキスト / URL 共有: 名刺 URL から uid を取り出して user/[uid] を開く
- * - 画像共有: 画像内の QR を読み取り、同じく user/[uid] を開く
- * - Animeishi の名刺以外が来たらエラー表示で終える
- */
 export function IncomingShareNativeScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -28,11 +20,7 @@ export function IncomingShareNativeScreen() {
     error,
     clearSharedPayloads,
   } = useIncomingShare();
-  // 画像内 QR の読み取り結果が名刺でなかった場合だけ状態が要る。
-  // それ以外の失敗（名刺でないテキスト・対象外の型）は共有内容から導出する。
   const [scanFailed, setScanFailed] = useState(false);
-  // 処理済みペイロードの印。解決完了・クリア後の再レンダーで同じ共有を
-  // 二度処理しないため。別の共有が届いたときはキーが変わるので再処理される。
   const handledKeyRef = useRef<string | null>(null);
 
   const textUserId =
@@ -41,15 +29,11 @@ export function IncomingShareNativeScreen() {
       .map((p) => extractUserIdFromSharedText(p.value))
       .find(Boolean) ?? null;
   const imagePayload = sharedPayloads.find((p) => p.shareType === "image");
-  // 解決済み URI を優先し、なければ生の value（ファイル URI）を使う
   const imageUri =
     resolvedSharedPayloads.find(
       (p) => p.contentType === "image" && p.contentUri,
     )?.contentUri ?? imagePayload?.value;
 
-  // 名刺として処理できない共有（名刺でないテキスト / 対象外の型のみ /
-  // 画像の URI が確定しなかった）か、共有を伴わずに開かれた場合は
-  // エラー表示で終える。
   const failed =
     !!error ||
     scanFailed ||
@@ -63,7 +47,6 @@ export function IncomingShareNativeScreen() {
       .map((p) => `${p.shareType}|${p.value}`)
       .join("\n");
     if (handledKeyRef.current === key) return;
-    // 別の共有が届いたので、前の共有によるスキャン失敗表示を解除する
     setScanFailed(false);
 
     if (textUserId) {

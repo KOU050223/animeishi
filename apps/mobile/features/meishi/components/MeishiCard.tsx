@@ -20,14 +20,8 @@ export type MeishiCardProps = {
   profileImageUrl?: string | null | undefined;
   profileUrl?: string | null | undefined;
   document?: MeishiDocument | null | undefined;
-  /** ピンチ&ズームを有効にするか。一覧のサムネイル等では false にする。 */
   zoomable?: boolean;
   profileOnly?: boolean;
-  /**
-   * bio・好きなセリフ・画像などバインド先が未設定の欄を、プレースホルダー
-   * ではなく非表示にする。公開一覧用（issue #591）。既定は false で、
-   * 自分のプロフィール画面のプレビューは従来どおりプレースホルダーを出す。
-   */
   hideUnsetFields?: boolean;
 };
 
@@ -39,10 +33,6 @@ function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
 
-/**
- * 名刺の表示用ラッパー。ピンチ&ズーム対応。
- * document が渡されればそれを、無ければ classic テンプレをフォールバックとしてレンダリングする。
- */
 export function MeishiCard(props: MeishiCardProps) {
   if (props.profileOnly) return <ProfileOnlyMeishiCard {...props} />;
   return <FullMeishiCard {...props} />;
@@ -85,8 +75,6 @@ function MeishiCardView({
   const savedTranslateX = useSharedValue(0);
   const savedTranslateY = useSharedValue(0);
 
-  // 書き込みは .set() で行う（.value への代入は hook 戻り値の変更として
-  // React Compiler 系 lint の react/immutability に引っかかる）。
   const pinch = Gesture.Pinch()
     .onUpdate((e) => {
       scale.set(clamp(savedScale.value * e.scale, MIN_SCALE, MAX_SCALE));

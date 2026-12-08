@@ -125,7 +125,6 @@ describe("IncomingShareScreen", () => {
 
     expect(await screen.findByText("名刺を開けませんでした")).toBeTruthy();
 
-    // 同じ画面に別の共有（名刺 URL テキスト）が届く
     mockShare.sharedPayloads = [{ shareType: "text", value: WEB_CARD_URL }];
     await rerender(<IncomingShareScreen />);
 
@@ -151,14 +150,10 @@ describe("IncomingShareScreen", () => {
     mockShare.sharedPayloads = [imagePayload];
     const { rerender } = await render(<IncomingShareScreen />);
 
-    // 初回は生 value でスキャンが始まる（解決がまだ始まっていない）
     await waitFor(() =>
       expect(mockScan).toHaveBeenCalledWith("file:///raw.png"),
     );
 
-    // refresh: sharedPayloads の参照が変わり isResolving=true になる。
-    // 未完了のスキャンはキャンセルされるが、処理済み印が残ると解決後に
-    // 再スキャンされずスピナーのまま止まる（実機で観測された不具合）
     mockShare = {
       ...mockShare,
       sharedPayloads: [imagePayload],
@@ -167,7 +162,6 @@ describe("IncomingShareScreen", () => {
     await rerender(<IncomingShareScreen />);
     expect(mockScan).toHaveBeenCalledTimes(1);
 
-    // 解決完了: isResolving=false + contentUri が届き、再スキャンして遷移する
     mockShare = {
       ...mockShare,
       isResolving: false,
@@ -203,12 +197,10 @@ describe("IncomingShareScreen", () => {
       expect(mockScan).toHaveBeenCalledWith("file:///qr-a.png"),
     );
 
-    // スキャン未完了のまま別の共有（名刺 URL テキスト）に切り替わる
     mockShare.sharedPayloads = [{ shareType: "text", value: WEB_CARD_URL }];
     await rerender(<IncomingShareScreen />);
     await waitFor(() => expect(mockReplace).toHaveBeenCalled());
 
-    // 遅れて旧スキャンが別ユーザーの名刺を返しても遷移・失敗表示しない
     resolveScan(["https://animeishi.uomi.dev/user_user_stale000000000"]);
     await waitFor(() => expect(mockReplace).toHaveBeenCalledTimes(1));
     expect(mockReplace).toHaveBeenCalledWith({

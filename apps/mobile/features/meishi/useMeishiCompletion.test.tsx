@@ -3,10 +3,6 @@ import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { useMeishiCompletion } from "@/features/meishi/useMeishiCompletion";
 import type { MeishiCardData, MeishiDocument, MeishiLibrary } from "./types";
 
-// 実ストレージ（AsyncStorage は jest 環境でメモリ実装）を通して
-// reload がドキュメントを読み直すことを検証する。
-// プロフィール・推しの取得は API 依存なのでモックにする。
-
 const LIBRARY_KEY = "meishi-library:v1";
 
 const sampleDoc: MeishiDocument = {
@@ -71,7 +67,6 @@ describe("useMeishiCompletion", () => {
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(result.current.isComplete).toBe(false);
 
-    // 名刺エディタでの保存に相当する状態をストレージに作る
     await seedLibrary(
       libraryFixture([
         {
@@ -94,7 +89,6 @@ describe("useMeishiCompletion", () => {
     mockProfile = { data: undefined, isLoading: false, isError: true };
     const { result } = await renderHook(() => useMeishiCompletion());
     await waitFor(() => expect(result.current.isLoading).toBe(false));
-    // missing には未取得の値も未達として残るが、表示側は isError で出し分ける
     expect(result.current.isError).toBe(true);
   });
 });

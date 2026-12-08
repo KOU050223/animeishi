@@ -12,12 +12,6 @@ import {
   type AddElementSheetProps,
 } from "./AddElementSheetContent";
 
-/**
- * Web: Modal + 全画面スクリム（ui/bottom-sheet の Web 実装）だと画面上部の
- * ヘッダーまで覆われて戻るボタンが押せなくなるため、Modal は使わず親
- * （名刺エディタの editorBody）内に収まる絶対配置のオーバーレイにする
- * （issue #528）。呼び出し側は position:relative なコンテナの中に置くこと。
- */
 export function AddElementSheet({
   visible,
   onClose,

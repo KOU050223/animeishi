@@ -33,7 +33,6 @@ describe("ExchangeQueuedOverlay", () => {
       screen.getByText("接続が回復したら名刺交換が完了します"),
     ).toBeTruthy();
     expect(screen.getByText("オフライン相手")).toBeTruthy();
-    // 受け付けた感触はハプティクスでも伝える。
     expect(haptics.success).toHaveBeenCalledTimes(1);
   });
 

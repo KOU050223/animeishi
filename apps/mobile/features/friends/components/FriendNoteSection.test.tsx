@@ -1,5 +1,3 @@
-// 名刺帳の私用メモ（issue #659）のテスト。メモの表示・編集シートの開閉・
-// 保存（空なら削除）・失敗時のダイアログを確認する。
 import React from "react";
 import {
   fireEvent,
@@ -55,7 +53,6 @@ describe("FriendNoteSection", () => {
     await render(<FriendNoteSection uid="friend_1" />);
 
     await fireEvent.press(screen.getByText("既存メモ"));
-    // シートには既存本文が入った状態で開く
     const input = screen.getByPlaceholderText("この人のことを覚えておくメモ");
     await fireEvent.changeText(input, "更新したメモ");
     await fireEvent.press(screen.getByText("保存"));

@@ -13,7 +13,6 @@ import { exchangeAnnictWebCallback } from "@/features/annict/useAnnictConnect.we
 import { refetchWorksAfterAnnictConnect } from "@/features/annict/afterConnect";
 import { clerkSessionToken } from "@/lib/api";
 
-// 連携完了後に戻す画面。作品検索から連携する導線が主のためアニメ一覧へ戻す。
 const RETURN_PATH = "/(tabs)/library?section=anime";
 
 type Phase =
@@ -21,13 +20,6 @@ type Phase =
   | { kind: "success" }
   | { kind: "error"; reason: string };
 
-/**
- * Annict OAuth の Web コールバック着地ルート（/annict、Web 専用）。
- *
- * authorize 後に `https://<host>/annict?code=...&state=...` へ戻る。sessionStorage
- * の state と照合し、exchange(mode:web) を叩いてサーバー(D1)にトークンを暗号化
- * 保存する。成功後は連携元画面へ戻す。ネイティブは annict.native.tsx が担う。
- */
 export function AnnictCallbackWebScreen() {
   const router = useRouter();
   const { t } = useTranslation();
@@ -95,17 +87,10 @@ export function AnnictCallbackWebScreen() {
   );
 }
 
-/**
- * コールバック URL の code を交換し、表示すべき結果を返す。
- * 別オリジンへ中継したときは画面を切り替えないため null を返す。
- */
 async function completeAnnictWebCallback(
   queryClient: QueryClient,
   getUserId: () => string | null | undefined,
 ): Promise<Phase | null> {
-  // 登録済みの正規 redirect_uri で受け取った code を、state に埋め込まれた
-  // 本来のオリジン（プレビュー等）へ中継する。state が sessionStorage にあるのは
-  // 戻り先側なので、ここでは照合せず許可済みオリジンへそのまま転送するだけ。
   const relayTarget = resolveAnnictRelayTarget(
     window.location.href,
     window.location.origin,
@@ -118,7 +103,6 @@ async function completeAnnictWebCallback(
   const result = await exchangeAnnictWebCallback(
     window.location.href,
     clerkSessionToken,
-    // ファネル計測（issue #64）の oauth_result にハッシュ化して使う。
     { getUserId },
   );
   if (result.status !== "success") {
@@ -127,13 +111,6 @@ async function completeAnnictWebCallback(
       reason: result.status === "error" ? result.reason : "unexpected",
     };
   }
-  // 連携状態を再取得させてから元画面へ戻す。評価クエリも捨てる —
-  // 連携後は Annict レビュー由来の初期評価（annictRating）を GET で
-  // 拾えるため（issue #416 レビュー）。キーは useWorkRating の
-  // WORK_RATING_QUERY_KEY と一致させる（import すると循環参照になる）。
-  // 実績クエリも捨てる — 今期完走は Annict トークンが無いと判定不可
-  // で返るため（issue #415）。キーは useAchievements の
-  // ACHIEVEMENTS_QUERY_KEY と一致。
   await Promise.all([
     queryClient.invalidateQueries({
       queryKey: ANNICT_CONNECTION_QUERY_KEY,

@@ -8,8 +8,6 @@ import { loggedInUser, resetAuth } from "@/test-utils/auth";
 import { resetEventTrackingForTest } from "@/lib/events";
 import { trackAnnictFunnel, useAnnictFunnel } from "./funnel";
 
-// ハッシュ化は expo-crypto 経由。テストでは固定値を返して
-// 「生の userId を送らない」「先頭16文字に切る」ことだけを検証する。
 jest.mock("expo-crypto", () => ({
   CryptoDigestAlgorithm: { SHA256: "SHA-256" },
   digestStringAsync: jest.fn(
@@ -23,8 +21,6 @@ const infoMock = () => jest.mocked(captureAnalyticsEvent);
 beforeEach(async () => {
   jest.clearAllMocks();
   resetAuth();
-  // 汎用経路（lib/events.ts）のレート制限・ハッシュキャッシュ・
-  // コンテキストはモジュール状態なのでテスト間でリセットする。
   resetEventTrackingForTest();
 });
 
@@ -67,7 +63,6 @@ describe("trackAnnictFunnel", () => {
 
     await waitFor(() => expect(infoMock()).toHaveBeenCalledTimes(1));
     const attributes = infoMock().mock.calls[0]?.[1] as Record<string, string>;
-    // sha256 ダイジェストの先頭16文字。ソルト込み入力がそのまま出ないこと。
     expect(attributes["annict.user_key"]).toBe("0123456789abcdef");
     expect(JSON.stringify(attributes)).not.toContain("user_2abcRAW");
   });
@@ -98,8 +93,6 @@ describe("trackAnnictFunnel", () => {
   });
 
   it("prompt_view の連打で上限に達しても cta_tap / oauth_result は送れる", async () => {
-    // ファネルは全ステップ同一イベント名を共有するため、レート制限は
-    // ステップ別キーで分けている。表示の連打が結果の記録を潰さないこと。
     for (let i = 0; i < EVENT_RATE_LIMIT.maxPerWindow + 5; i++) {
       trackAnnictFunnel({ step: "prompt_view" });
     }
@@ -146,7 +139,6 @@ describe("useAnnictFunnel", () => {
     result.current("cta_tap");
 
     await waitFor(() => expect(infoMock()).toHaveBeenCalledTimes(1));
-    // waitFor で 1 回呼ばれたことが保証されている。
     const [message, attributes] = infoMock().mock.calls[0]!;
     expect(message).toBe(ANNICT_FUNNEL_EVENT);
     expect(attributes["annict.step"]).toBe("cta_tap");
