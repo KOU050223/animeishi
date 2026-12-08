@@ -13,7 +13,7 @@
     "fmt:check": "vp fmt --check --ignore-path ../../.oxfmtignore ."
   },
   "dependencies": {
-    "hono": "^4.13.23"
+    "hono": "^5.0.0"
   },
   "devDependencies": {
     "@animeishi/api": "workspace:*",

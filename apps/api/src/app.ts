@@ -111,3 +111,7 @@ registerOpenApiDocs(app);
 
 export type AppType = typeof routes;
 export { routes };
+
+// Hono CLI（`hono request` など）は src/app.ts の default export を読む。
+// index.ts の default は Sentry で包んだハンドラで、Hono アプリとして読めない。
+export default app;
