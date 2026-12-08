@@ -7,7 +7,6 @@ export const shareTierListUrl: ShareTierListUrl = async (url) => {
   return "shared";
 };
 
-// ネイティブの Share.share は "blocked" を返さないため、通常経路では呼ばれない。
 export const copyTierListUrl: CopyTierListUrl = () => {
   throw new Error("copyTierListUrl は Web 専用です");
 };

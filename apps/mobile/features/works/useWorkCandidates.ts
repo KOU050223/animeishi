@@ -4,10 +4,6 @@ import { workQueries } from "@/lib/queries/works";
 
 export type { WorkCandidate } from "@/lib/queries/works";
 
-/**
- * 作品候補の取得。title は絞り込み（空なら人気順の既定一覧）。
- * 検索語のデバウンスは呼び出し側で行う。
- */
 export function useWorkCandidates(title: string) {
   const { isSignedIn } = useAuth();
   const normalizedTitle = title.trim();

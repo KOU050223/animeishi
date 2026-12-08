@@ -66,7 +66,6 @@ describe("boardEditorReducer", () => {
   it("未保存の判定は base と draft の比較から導出する", () => {
     const state = run(ready(), { type: "assign", itemId: 1, tierKey: "0" });
     expect(isBoardDirty(state)).toBe(true);
-    // 元に戻せば未保存ではなくなる
     expect(
       isBoardDirty(run(state, { type: "assign", itemId: 1, tierKey: null })),
     ).toBe(false);

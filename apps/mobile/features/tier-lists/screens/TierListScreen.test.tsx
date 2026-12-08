@@ -1,7 +1,3 @@
-// tier 表画面（シーズン版）のテスト。
-// 保存済みデータの盤面反映は effect ではなくレンダー中の状態調整で行う（#267）。
-// 「同じ入力では再適用しない（再レンダー上限にならない）」「saved 更新・
-// シーズン変更では再適用する」「未保存の編集中は上書きしない」を描画で確かめる。
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import TierListScreen from "@/app/tier-list";
@@ -23,16 +19,12 @@ import type {
 
 const initialSeason = toSeasonParam(currentSeason().year, currentSeason().key);
 
-// シーズンごとの保存データ。undefined = 未保存。
 let mockSavedBySeason: Record<string, unknown> = {};
 let mockSavedLoading = false;
 const mockSavedSeasons: string[] = [];
-// 画面に渡される遷移パラメータ（?season=）。
 let mockParams: { season?: string } = {};
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -70,8 +62,6 @@ jest.mock("@/features/works/components/SeasonFilter", () => ({
   },
 }));
 
-// 盤面への反映内容（tiers / assignment / title 反映後の props）を
-// そのまま検査するため TierBoard はスタブ化する。
 let mockBoardProps: {
   header?: React.ReactNode;
   tiers: TierRow[];
@@ -106,7 +96,6 @@ jest.mock("@/features/tier-lists/useSeasonWorks", () => ({
   }),
 }));
 
-// season 以外の候補ソースはこのテストでは使わない（kind=season で開く）。
 jest.mock("@/features/tier-lists/useWorkCharacters", () => ({
   useWorkCharacters: () => ({
     characters: [],
@@ -122,8 +111,6 @@ jest.mock("@/features/tier-lists/useWorksLookup", () => ({
   useWorksLookup: () => ({ data: undefined, isLoading: false, isError: false }),
 }));
 
-// Annict 連携のゲートは「連携済み」で通す。未連携時の出し分けは
-// AnnictSoftGate のテスト側で扱う。
 jest.mock("@/features/annict", () => ({
   useWorkCatalogAccess: () => ({
     canBrowseWorks: true,
@@ -413,8 +400,6 @@ describe("TierListScreen の盤面 hydrate（レンダー中の状態調整）",
     await rerender(<TierListScreen />);
     await rerender(<TierListScreen />);
 
-    // 再適用されると新しい Map が作られる。同じインスタンスなら
-    // 再適用（＝再レンダー上限ループ）は起きていない。
     expect(mockBoardProps?.assignment).toBe(first);
   });
 
@@ -439,16 +424,13 @@ describe("TierListScreen の盤面 hydrate（レンダー中の状態調整）",
     ]);
     const { rerender } = await render(<TierListScreen />);
 
-    // ユーザーの並べ替え（isDirty 化）
     await act(() => mockBoardProps?.onAssign(7, "1"));
 
-    // バックグラウンド refetch で別内容の saved が届く
     mockSavedBySeason[initialSeason] = savedList("v2", [
       { annictWorkId: 9, tierKey: "0" },
     ]);
     await rerender(<TierListScreen />);
 
-    // 編集は残り、新しい saved の配置・タイトルは反映されない
     expect(mockBoardProps?.assignment.get(7)).toBe("1");
     expect(mockBoardProps?.assignment.get(9)).toBeUndefined();
     expect(screen.getByText("v1")).toBeTruthy();
@@ -466,7 +448,6 @@ describe("TierListScreen の盤面 hydrate（レンダー中の状態調整）",
     mockSavedBySeason[initialSeason] = savedList("v1", []);
     const { rerender } = await render(<TierListScreen />);
 
-    // 編集して dirty にし、その間に refetch で saved が v2 になる
     await act(() => mockBoardProps?.onAssign(7, "1"));
     mockSavedBySeason[initialSeason] = savedList("v2", [
       { annictWorkId: 9, tierKey: "0" },
@@ -474,7 +455,6 @@ describe("TierListScreen の盤面 hydrate（レンダー中の状態調整）",
     await rerender(<TierListScreen />);
     expect(mockBoardProps?.assignment.get(9)).toBeUndefined();
 
-    // 保存 → onSuccess で isDirty 解除 → 最新の saved が反映される
     await fireEvent.press(screen.getByTestId("tier-list-save"));
     expect(mockSaveMutate).toHaveBeenCalled();
     await act(() => onSuccessRef.current?.(savedList("v2", [])));
@@ -494,12 +474,10 @@ describe("TierListScreen の確認ダイアログを挟む保存", () => {
     mockSavedBySeason[initialSeason] = savedList("v1", []);
     const { rerender } = await render(<TierListScreen />);
 
-    // 未配置の追加作品があると保存前に確認ダイアログが出る
     await act(() => mockBoardProps?.onAddItem?.({ id: 99, title: "追加作品" }));
     await fireEvent.press(screen.getByTestId("tier-list-save"));
     expect(confirm).toHaveBeenCalled();
 
-    // 確認の表示中に配置を変えてから承認する
     await act(() => mockBoardProps?.onAssign(7, "1"));
     await rerender(<TierListScreen />);
     await act(() => approve?.());
@@ -515,8 +493,6 @@ describe("TierListScreen の確認ダイアログを挟む保存", () => {
 
 describe("TierListScreen の重複作品の畳み込み（issue #521）", () => {
   it("シーズン候補に同じ id が重複しても盤面には 1 件だけ渡す", async () => {
-    // ページ結合などで同じ annictWorkId の作品が複数入った場合でも、
-    // 盤面には 1 件だけ載せる。
     mockWorks = [
       { id: 1, title: "氷の城壁 第2期" },
       { id: 1, title: "氷の城壁 第2期" },
@@ -529,8 +505,6 @@ describe("TierListScreen の重複作品の畳み込み（issue #521）", () => 
   });
 
   it("同じタイトルでも id が違う作品は別作品として両方渡す", async () => {
-    // 同名の別作品（続編・リメイク等）を誤って畳まないよう、
-    // 畳み込みは id でのみ行う。
     mockWorks = [
       { id: 1, title: "氷の城壁" },
       { id: 2, title: "氷の城壁" },
@@ -595,8 +569,6 @@ describe("TierListScreen の説明文と公開設定（issue #476）", () => {
   });
 
   it("保存済みデータの読み込み中はメタ入力と保存ボタンが無効", async () => {
-    // 読み込み中に公開設定を変えて保存すると、空の初期盤面で
-    // 既存の配置が上書きされてしまうため。
     mockSavedLoading = true;
     await render(<TierListScreen />);
 

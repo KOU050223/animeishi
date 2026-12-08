@@ -60,8 +60,6 @@ describe("assignItem", () => {
   });
 
   it("beforeItemId を渡すとそのアイテムの直前に挿入する（行内の並べ替え）", () => {
-    // issue #218: 同じ tier 内でカードを別カードの前に落としたとき、
-    // 末尾ではなくその位置に挿入されること。
     const next = assignItem(
       new Map([
         [1, "s"],
@@ -101,7 +99,6 @@ describe("assignItem", () => {
       3,
     );
     expect(next.get(1)).toBe("a");
-    // 既に tier "a" にいた 2 の後ろ・3 の前に挿入される
     expect(itemsInTier(ITEMS, next, "a").map((w) => w.id)).toEqual([2, 1, 3]);
   });
 
@@ -110,11 +107,9 @@ describe("assignItem", () => {
       [1, "s"],
       [2, "s"],
     ]);
-    // アンカーが別 tier にいる
     expect([
       ...assignItem(new Map([...base, [3, "a"]]), 1, "s", 3).keys(),
     ]).toEqual([2, 3, 1]);
-    // アンカー自体が名簿に無い
     expect([...assignItem(base, 1, "s", 999).keys()]).toEqual([2, 1]);
   });
 
@@ -129,8 +124,6 @@ describe("assignItem", () => {
   });
 
   it("beforeItemId が自分自身でも別 tier への移動なら移動する", () => {
-    // 移動先が今の tier と違うのにアンカーが自分を指すのは変な引数だが、
-    // 移動自体を抑止する理由にはならない（アンカー不在として末尾に置く）。
     const next = assignItem(
       new Map([
         [1, "s"],
@@ -204,7 +197,6 @@ describe("mergeBoardItems", () => {
     ];
     const merged = mergeBoardItems(ITEMS, manual);
     expect(merged.map((item) => item.id)).toEqual([1, 2, 3, 4]);
-    // シーズン候補側（先の供給元）のタイトルが残る
     expect(merged[1]?.title).toBe("アニメ2");
   });
 
@@ -283,8 +275,6 @@ describe("parseTiersJson", () => {
   });
 
   it("有効な行と不正な行が混在していても null を返す", () => {
-    // 不正な行だけを捨てると、その行のアイテムが表示も保存もされず消えるため、
-    // 一部でも壊れていれば全体を既定値にフォールバックさせる。
     expect(
       parseTiersJson(JSON.stringify([TIERS[0], { key: "bad" }])),
     ).toBeNull();
@@ -322,14 +312,11 @@ describe("sameBoard", () => {
 
   it("配置順が違うだけでも false（position に影響するため）", () => {
     const reordered = snapshot();
-    // snapshot() の items はリテラルで 2 件固定のため添字は必ず存在する。
     reordered.items = [reordered.items[1]!, reordered.items[0]!];
     expect(sameBoard(snapshot(), reordered)).toBe(false);
   });
 
   it("説明文・公開設定が違うだけでも false（issue #476）", () => {
-    // 盤面以外の変更だけでも未保存と判定しないと、保存応答の反映で
-    // 編集中の説明文や公開設定が黙って上書きされる。
     expect(
       sameBoard(snapshot(), { ...snapshot(), description: "説明文" }),
     ).toBe(false);

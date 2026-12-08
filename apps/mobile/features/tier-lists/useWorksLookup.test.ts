@@ -7,12 +7,7 @@ import { ApiRequestError } from "@/lib/apiError";
 import { loggedInUser, signedOutUser, resetAuth } from "@/test-utils/auth";
 import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 
-// apiClient の /works/lookup 呼び出しをモックし、ID まとめ解決の
-// バッチ分割（50 件上限）と結果の連結順を検証する。
 const mockLookupGet = jest.fn();
-// 認証ヘッダ・Annict ヘッダの付与は共通 fetch（apiFetch）側の責務になったため、
-// ここでは apiFetch が適切なオプションで呼ばれたことだけを見る
-// （ヘッダ実装の検証は lib/api.test.ts）。
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
   apiClient: {
@@ -23,8 +18,6 @@ jest.mock("@/lib/api", () => ({
 
 let mockCanBrowseWorks = true;
 jest.mock("@/features/annict", () => ({
-  // 本人は未連携のまま（共用トークンで作品情報だけ使える状態）を既定にして、
-  // 取得条件が連携状態ではなく canBrowseWorks で決まることを確かめる（issue #561）。
   useWorkCatalogAccess: () => ({
     canBrowseWorks: mockCanBrowseWorks,
     isConnected: false,
@@ -80,7 +73,6 @@ describe("useWorksLookup", () => {
     expect(mockLookupGet).toHaveBeenCalledTimes(1);
     const [arg] = mockLookupGet.mock.calls[0];
     expect(arg.query).toEqual({ ids: "3,1,2" });
-    // Annict トークン付きの共通 fetch で呼んでいる。
     expect(mockApiFetch).toHaveBeenCalledWith(
       expect.objectContaining({ annict: true }),
     );
@@ -125,8 +117,6 @@ describe("useWorksLookup", () => {
           }),
         ),
       )
-      // 失敗応答は共通 fetch（apiFetch）が ApiRequestError に変換して
-      // $get を reject させるため、モック側も reject で表現する。
       .mockRejectedValueOnce(
         new ApiRequestError(400, "作品の取得に失敗しました"),
       );

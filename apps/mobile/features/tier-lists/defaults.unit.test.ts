@@ -54,8 +54,6 @@ describe("defaultCharacterTierListTitle", () => {
   });
 
   it("長い作品タイトルでもサーバの上限（50 文字）を超えない", () => {
-    // 上限超過のまま保存すると常に 400 になり、タイトル編集 UI がないため
-    // ユーザーが回復できない。既定タイトルは必ず 50 文字以内に収める。
     expect(
       defaultCharacterTierListTitle("あ".repeat(60)).length,
     ).toBeLessThanOrEqual(50);

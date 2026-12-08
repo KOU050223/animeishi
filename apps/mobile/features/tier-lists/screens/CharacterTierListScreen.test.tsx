@@ -1,9 +1,3 @@
-// キャラクター版 tier 表画面のテスト（tier-list.tsx を kind=character で開く。
-// 画面は #724 で 3 kind 共通に統合済み）。
-// 保存済みデータの盤面反映と作品タイトルの同期は effect ではなく
-// レンダー中の状態調整で行う（#267）。hydrate の一度きり性
-// （再レンダー上限にならない）・未保存編集中の上書き保護・
-// 遅れて届く作品タイトルへの追従を描画で確かめる。
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import TierListScreen from "@/app/tier-list";
@@ -31,8 +25,6 @@ let mockCharactersError = false;
 let mockFetchedWorkTitle: string | null = null;
 
 jest.mock("expo-router", () => ({
-  // Stack.Screen の options を描画する。画面が headerLeft / title として
-  // 渡したもの（戻るボタンの testID・画面タイトル）をテストできるようにする。
   Stack: {
     Screen: ({ options }: any) => {
       const { Text } = require("react-native");
@@ -60,7 +52,6 @@ jest.mock("@/features/annict/components/AnnictSoftGate", () => ({
   AnnictSoftGate: () => null,
 }));
 
-// 盤面への反映内容を検査するため TierBoard はスタブ化する。
 let mockBoardProps: {
   header?: React.ReactNode;
   tiers: TierRow[];
@@ -91,7 +82,6 @@ jest.mock("@/features/tier-lists/useWorkCharacters", () => ({
   }),
 }));
 
-// character 以外の候補ソースはこのテストでは使わない。
 jest.mock("@/features/tier-lists/useSeasonWorks", () => ({
   useSeasonWorks: () => ({
     works: [],
@@ -110,7 +100,6 @@ jest.mock("@/features/works/useAnimeList", () => ({
   usePrefetchSeasonWorks: jest.fn(),
 }));
 
-// Annict 連携のゲートは「連携済み」で通す。
 jest.mock("@/features/annict", () => ({
   useWorkCatalogAccess: () => ({
     canBrowseWorks: true,
@@ -261,7 +250,6 @@ describe("TierListScreen の盤面 hydrate（レンダー中の状態調整）",
     const { rerender } = await render(<TierListScreen />);
     await act(() => mockBoardProps?.onAssign(7, "1"));
 
-    // バックグラウンド refetch で別内容の saved が届く
     mockSaved = savedList("v2", [{ annictCharacterId: 9, tierKey: "0" }]);
     await rerender(<TierListScreen />);
 
@@ -355,8 +343,6 @@ describe("TierListScreen の説明文と公開設定（issue #476）", () => {
   });
 
   it("保存済みデータの読み込み中はメタ入力と保存ボタンが無効", async () => {
-    // 読み込み中に公開設定を変えて保存すると、空の初期盤面で
-    // 既存の配置が上書きされてしまうため。
     mockSavedLoading = true;
     await render(<TierListScreen />);
 

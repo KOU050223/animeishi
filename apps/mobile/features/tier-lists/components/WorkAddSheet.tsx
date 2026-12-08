@@ -22,12 +22,6 @@ import { useWorkSearch } from "@/features/tier-lists/useWorkSearch";
 import type { TierItem } from "@/features/tier-lists/types";
 import { formatYearSeason } from "@/components/anime-list/animeListUtils";
 
-/**
- * 未分類トレイへ作品を追加するための検索シート（issue #168）。
- * シーズン候補に載らない作品を Annict のタイトル検索で見つけて追加する。
- * 追加した作品は未分類トレイの末尾に置かれ、そこから各 tier へドラッグできる。
- * 複数まとめて追加できるよう、追加してもシートは閉じない。
- */
 export function WorkAddSheet({
   visible,
   onClose,
@@ -40,34 +34,22 @@ export function WorkAddSheet({
 }: {
   visible: boolean;
   onClose: () => void;
-  /** 検索結果の作品が選ばれたとき。追加済みかの判定は呼び出し側が持つ。 */
   onAdd: (work: TierItem) => void;
-  /** 既に盤面にある作品 id。検索結果で「追加済み」表示にして二重追加を防ぐ。 */
   existingWorkIds: ReadonlySet<number>;
-  /** シートの見出し。表示文言は基盤側に既定値を持たせず呼び出し側が渡す。 */
   heading: string;
-  /** 見出しの下の説明文。追加先の振る舞い（未分類 / 末尾）を呼び出し側が説明する。 */
   description: string;
-  /** 行末のアクション文言（「<タイトル>を<actionLabel>」で読み上げにも使う）。
-      追加済み表示は常に「追加済み」。 */
   actionLabel: string;
-  /** タップで閉じる背景（スクリム）のアクセシビリティラベル。 */
   scrimAccessibilityLabel: string;
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const [query, setQuery] = useState("");
-  // 開くたびに新しい検索として始める（前回の語・結果を引きずらない）。
-  // effect での同期 setState を避けるため、前回値との比較で
-  // レンダー中にリセットする。
   const [prevVisible, setPrevVisible] = useState(visible);
   if (prevVisible !== visible) {
     setPrevVisible(visible);
     if (visible) setQuery("");
   }
 
-  // シートは Modal 内で常時マウントされるため、閉じている間は enabled で
-  // 検索を無効化する（デバウンス済みの旧語で再フェッチが走らないように）。
   const search = useWorkSearch(query, visible);
 
   return (
@@ -108,8 +90,6 @@ export function WorkAddSheet({
               paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
               width: "100%",
               maxWidth: 560,
-              // 結果一覧をスクロールできるよう高さを確保する
-              // （内容量まかせだと FlatList が伸びきって下端が見えなくなる）。
               height: "72%",
             }}
           >
@@ -192,7 +172,6 @@ function WorkSearchResults({
   onAdd,
 }: {
   search: WorkSearch;
-  /** 検索応答内に同じ作品が複数載る場合に備えて id で潰したもの（issue #521）。 */
   works: SearchWork[];
   existingWorkIds: ReadonlySet<number>;
   actionLabel: string;
@@ -257,8 +236,6 @@ function WorkSearchResults({
       keyExtractor={(item) => String(item.annictWorkId)}
       keyboardShouldPersistTaps="handled"
       ListFooterComponent={
-        // タイトル検索は先頭ページのみ取得するため、末尾に
-        // さらなる絞り込みを促す。
         search.hasMore ? (
           <Text
             style={{
@@ -276,10 +253,6 @@ function WorkSearchResults({
         <WorkSearchRow
           work={item}
           added={existingWorkIds.has(item.annictWorkId)}
-          // 検索語を変えた直後は前の語の結果を仮表示している
-          // （デバウンス待ち / keepPreviousData）。その一覧は
-          // 新しい語の結果ではないので、入れ替わるまで追加操作を
-          // 受け付けない。
           stale={search.resultsStale}
           actionLabel={actionLabel}
           onAdd={onAdd}

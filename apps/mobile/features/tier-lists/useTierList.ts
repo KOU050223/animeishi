@@ -11,11 +11,6 @@ import type {
 import type { TierListKind } from "./useMergedTierLists";
 import type { TierRow } from "./types";
 
-// 3 種類（season / character / custom）の tier 表を扱うフック（issue #724 で
-// API が /me/tier-lists に一本化されたのに合わせて、kind ごとのフックを
-// 1 組に統合した）。保存済みキャッシュはスコープキーで分ける。
-
-/** 自分の tier 表の一覧（ひろばの横スクロールとハブ画面で使う）。 */
 export function useMyTierLists() {
   const { isSignedIn } = useAuth();
 
@@ -25,10 +20,6 @@ export function useMyTierLists() {
   });
 }
 
-/**
- * 保存済みの tier 表を取得する。未作成のスコープでは null を返す
- * （未作成はエラーではなく正常な状態のため）。
- */
 export function useSavedTierList(scope: TierListScope | null) {
   const { isSignedIn } = useAuth();
 
@@ -39,13 +30,11 @@ export function useSavedTierList(scope: TierListScope | null) {
 }
 
 export type SaveTierListInput = {
-  /** 既存表の更新。無ければ kind + スコープ値で POST（custom は新規）。 */
   id?: number | undefined;
   kind: TierListKind;
   season?: string | undefined;
   annictWorkId?: number | undefined;
   title: string;
-  // 表の説明文と公開設定（issue #476）。省略時はサーバが既存値を維持する。
   description?: string | null;
   isPublic?: boolean;
   tiers: TierRow[];
@@ -55,13 +44,6 @@ export type SaveTierListInput = {
   )[];
 };
 
-/**
- * tier 表を保存する（全置換）。
- * id があれば PUT /:id、無ければ kind とスコープ値で POST
- * （season / character はスコープキーで upsert、custom は新規作成）。
- * ドラッグのたびではなくドロップ確定時にだけ呼ぶこと。ジェスチャ中の呼び出しは
- * UI スレッドをまたぐ上、並べ替え途中の不完全な状態を保存してしまう。
- */
 export function useSaveTierList(_scope: TierListScope | null) {
   const queryClient = useQueryClient();
 
@@ -102,12 +84,6 @@ export function useSaveTierList(_scope: TierListScope | null) {
       return res.json() as Promise<SavedTierListResponse>;
     },
     onSuccess: (data, input) => {
-      // invalidate で再取得させると、レスポンス到着までの間に進んだ編集を
-      // 画面側の hydrate が上書きしてしまう。レスポンスは GET と同じ形
-      // なので、そのままキャッシュに反映する。
-      // 反映先スコープはフック引数ではなく保存開始時の input から組み立てる。
-      // 保存中にシーズン切替などで scope が変わると、閉じたスコープの
-      // キャッシュへ別スコープの内容を書き込んでしまうため。
       const savedScope: TierListScope | null =
         input.kind === "season"
           ? input.season != null || data.season != null
@@ -130,21 +106,14 @@ export function useSaveTierList(_scope: TierListScope | null) {
           data,
         );
       }
-      // 新規作成・タイトル変更で一覧が古くなるため破棄する。
       void queryClient.invalidateQueries({
         queryKey: tierListQueries.list.all,
       });
-      // isPublic の切り替えで「みつける」の一覧・詳細の出入りが変わる。
       void queryClient.invalidateQueries({ queryKey: PUBLIC_TIER_LISTS_KEY });
     },
   });
 }
 
-/**
- * 共有トークンを発行する。トークンは冪等（再呼び出しで変わらない）。
- * 共有の対象はサーバに保存された内容なので、呼ぶ前に useSaveTierList で
- * 保存を完了させておくこと。
- */
 export function useShareTierList(scope: TierListScope | null) {
   const queryClient = useQueryClient();
 
@@ -161,14 +130,12 @@ export function useShareTierList(scope: TierListScope | null) {
       return res.json() as Promise<TierListShareResponse>;
     },
     onSuccess: (data) => {
-      // 共有状態を保存済みキャッシュにも反映し、「共有中」判定に使えるようにする。
       if (!scope) return;
       queryClient.setQueryData(
         tierListQueries.saved.key(scope),
         (prev: SavedTierListResponse | null | undefined) =>
           prev ? { ...prev, shareToken: data.shareToken } : prev,
       );
-      // 一覧の「共有中」表示も shareToken を見ているため無効化する。
       void queryClient.invalidateQueries({
         queryKey: tierListQueries.list.all,
       });
@@ -176,7 +143,6 @@ export function useShareTierList(scope: TierListScope | null) {
   });
 }
 
-/** tier 表を削除する（items といいね・通報はカスケードで消える）。 */
 export function useDeleteTierList() {
   const queryClient = useQueryClient();
 
@@ -207,7 +173,6 @@ export function useDeleteTierList() {
       void queryClient.invalidateQueries({
         queryKey: tierListQueries.list.all,
       });
-      // 公開中のリストを消したら「みつける」からも消える。
       void queryClient.invalidateQueries({ queryKey: PUBLIC_TIER_LISTS_KEY });
     },
   });

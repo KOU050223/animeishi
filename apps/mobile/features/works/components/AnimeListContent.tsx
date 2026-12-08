@@ -80,15 +80,11 @@ function useAnimeListSort() {
       return;
     }
     setSortKey(key);
-    // 人気順は「多い順」が期待値なのでキーごとに既定の向きを持つ。
     setSortOrder(ANIME_LIST_SORT_DEFAULT_ORDER[key]);
   }
   return { sortKey, sortOrder, toggleSort };
 }
 
-// シーズン絞り込みの選択状態（初期は JST の今年・今期。API の「今期」判定に揃える）。
-// 検索語が空のときだけ効く。通年指定（"all"）はその年の 4 クール全部。
-// initialSeason（詳細シートのシーズンチップ等、issue #535）があればそこから始める。
 function useSeasonFilterState(initialSeason: string | undefined) {
   const [initialFilter] = useState(() => parseSeasonFilterParam(initialSeason));
   const [filterYear, setFilterYear] = useState(
@@ -107,9 +103,6 @@ function useSeasonFilterState(initialSeason: string | undefined) {
   };
 }
 
-// 絞り込み中は「絞り込み後 / 絞り込み前」の件数を出す（視聴履歴と同じ表記）。
-// シーズン表示の件数は「Annict から取得したそのシーズンの全作品数」
-// （自分の記録数ではない）であることが伝わるよう「全」を冠する（issue #602）。
 function resultCountText(
   t: TFunction,
   {
@@ -165,30 +158,14 @@ function resultSummaryText(
     : t("{{season}}・{{countText}}", { season: seasonLabel, count, countText });
 }
 
-/**
- * 一覧を出すか、ローディング・エラーの空表示にするか。
- *
- * 検索バーは ListHeaderComponent 内にあるため、状態ごとに早期 return すると
- * 入力欄ごと消えてしまう。未連携/ローディング/エラー/未入力は ListEmptyComponent 側で
- * 表現し、検索バーは常に画面に残す。
- */
 function listDisplayState(
   list: ReturnType<typeof useAnimeList>,
   visibleCount: number,
 ) {
-  // 作品情報を使える状態でフェッチ中のときだけローディング扱いにする（使えない
-  // ときの pending を「連携前」と区別する）。検索語が空でも今期アニメを取得するためローディングを出す。
-  // シーズン/検索キー切り替えでキャッシュ未ヒットの間（placeholderData が前回
-  // 結果を差し込んでいる間）もローディング扱いにする。前シーズンの一覧を
-  // 残したまま新しいラベルを出すと切り替えが効いたか分かりにくいため（issue #173）。
   const fetchingNew =
     list.isLoading || (list.isPlaceholderData && list.isFetching);
   return {
     showLoading: list.canBrowseWorks && fetchingNew,
-    // 表示できる作品があるのにバックグラウンド再取得の失敗でエラー画面へ
-    // 置き換えない。tier 表側の画像補完ポーリングが同じクエリキーを再取得する
-    // （キャッシュ共有）ため、その失敗もここに現れうる。作品が無い初回失敗だけ
-    // 空配列にして ListEmptyComponent のエラー表示へ繋げる。
     hideForError: list.isError && visibleCount === 0,
   };
 }
@@ -197,7 +174,6 @@ function listContentStyle(isWide: boolean, bottomInset: number) {
   return {
     alignItems: isWide ? ("center" as const) : ("flex-start" as const),
     paddingHorizontal: isWide ? 0 : 18,
-    // 上端の safe area はライブラリタブ側の SafeAreaView が取る（issue #170）。
     paddingTop: isWide ? 26 : 12,
     paddingBottom: bottomInset + 28,
   };
@@ -213,12 +189,7 @@ export function AnimeListContent({
   favoriteIds: Set<number>;
   toggleFavorite: (annictWorkId: number) => void;
   isToggling: boolean;
-  // 検索遷移（library?q=）で検索語を入れた状態で開くための初期値。
-  // 途中変更は key によるリマウントで反映する（呼び出し側が key を変える）。
   initialQuery?: string | undefined;
-  // シーズン一覧遷移（library?season=、issue #535）で指定シーズンを
-  // 絞り込んだ状態で開くための初期値（"2026-spring" / 通年 "2026"）。
-  // 途中変更は initialQuery と同じく key のリマウントで反映する。
   initialSeason?: string | undefined;
 }) {
   const { t } = useTranslation();
@@ -230,8 +201,6 @@ export function AnimeListContent({
   const { contentWidth, cardWidth, numColumns, isWide } = layout;
   const [query, setQuery] = useState(initialQuery ?? "");
   const sort = useAnimeListSort();
-  // メディア種別・ジャンル/タグの絞り込み（issue #346）。
-  // シーズン絞り込みとは独立に、検索結果・シーズン一覧のどちらにも効く。
   const [filters, setFilters] = useState<AnimeListFilters>(
     NO_ANIME_LIST_FILTERS,
   );
@@ -240,43 +209,26 @@ export function AnimeListContent({
   const { filterYear, filterSeason } = seasonFilter;
   const filterActive = isAnimeListFilterActive(filters);
 
-  // 検索語があれば title 検索、無ければ選択中のシーズンで一覧を取得する（クライアント側に
-  // 作品マスタは持たず Annict searchWorks をプロキシ経由で叩く）。
-  // メディア/ジャンルの絞り込みは取得済みの配列に掛けるため、絞り込み中は
-  // 先頭 50 件で打ち止めにならないようタイトル検索でも全ページを追い読みする
-  // （issue #346: 後続ページにだけある一致作品を見落とさないため）。
   const list = useAnimeList(query, toSeasonParam(filterYear, filterSeason), {
     fetchAllPages: filterActive || filterSheetOpen,
   });
   const { data, isFetching, refetch, canBrowseWorks } = list;
   const allWorks = data ?? [];
 
-  // 前後シーズンを先読みして切り替え直後の待ちを消す（issue #173）。
-  // 表示中のクエリが走っている間は譲り、確定してから発火させる。
-  // 検索語があるときはシーズン切り替え自体が起きないので無効化する。
   usePrefetchSeasonWorks(
     adjacentSeasonParams(filterYear, filterSeason),
     list.isSeason && !isFetching,
   );
 
   const [refreshing, setRefreshing] = useState(false);
-  // カード押下で開く作品詳細シートの対象（issue #347）。
   const [selectedWork, setSelectedWork] = useState<AnimeTitle | null>(null);
-  // 「リストに追加」シートの対象（issue #377）。
   const [listTarget, setListTarget] = useState<AnimeTitle | null>(null);
-  // 取得済みの一覧にメディア/ジャンルの絞り込みを掛けてからソートする
-  // （Annict searchWorks には media・ジャンルの絞り込み引数が無いため
-  // クライアント側で掛ける。issue #346）。
   const sorted = useSortedAnimeList(
     filterAnimeList(allWorks, filters),
     sort.sortKey,
     sort.sortOrder,
   );
-  // 一覧 API は閲覧者の視聴状態を返さないため、自分の視聴履歴と突き合わせる（issue #421）。
-  // Annict 未連携のうちは useWatchHistory が無効なので空になり、スタンプは出ない。
   const { data: watchHistory } = useWatchHistory();
-  // renderItem（FlatList に渡すため固定するコールバック）の依存に
-  // 入るため参照を固定する。
   const watchStateByWorkId = useMemo(
     () =>
       new Map<number, WatchState>(
@@ -298,11 +250,7 @@ export function AnimeListContent({
 
   const { showLoading, hideForError } = listDisplayState(list, sorted.length);
 
-  // キャラクター tier 表への入口（issue #169）。対象作品をパラメータで渡し、
-  // 画面側は作品のキャスト一覧を取得する。#347 でカード上のボタンから
-  // 詳細シートのボタンに移した。
   const openCharacterTierList = (work: WorkDetailSheetTarget) => {
-    // キャラクター tier 表を開く操作を計測する（issue #214）。
     trackEvent("character_tier_open");
     router.push({
       pathname: "/tier-list",
@@ -314,7 +262,6 @@ export function AnimeListContent({
     });
   };
 
-  // 行ごとのコールバック生成を減らすための参照の固定は React Compiler に任せる。
   const renderItem = ({ item }: { item: AnimeTitle }) => (
     <AnimeCard
       item={item}
@@ -370,18 +317,15 @@ export function AnimeListContent({
           seasonFilter={seasonFilter}
         />
         renderItem={renderItem}
-        ListEmptyComponent={
-          <AnimeListEmpty
-            layout={layout}
-            list={list}
-            hasQuery={query.trim().length > 0}
-            showLoading={showLoading}
-            hideForError={hideForError}
-            // サーバーの結果はあったが絞り込みで全件落ちた状態（空状態の案内を分ける）。
-            filteredOutAll={filterActive && allWorks.length > 0}
-            seasonLabel={formatSeasonLabel(filterYear, filterSeason, t)}
-          />
-        }
+        ListEmptyComponent=<AnimeListEmpty
+          layout={layout}
+          list={list}
+          hasQuery={query.trim().length > 0}
+          showLoading={showLoading}
+          hideForError={hideForError}
+          filteredOutAll={filterActive && allWorks.length > 0}
+          seasonLabel={formatSeasonLabel(filterYear, filterSeason, t)}
+        />
       />
       <AnimeWorkDetailSheet
         work={selectedWork}
@@ -408,7 +352,6 @@ export function AnimeListContent({
       />
       {filterSheetOpen ? (
         <AnimeListFilterSheet
-          // ジャンル絞り込みの選択肢は一覧に出る作品から作る（存在しないジャンルを出さない）。
           genreOptions={collectAnimeGenres(
             allWorks,
             filters.media,
@@ -465,9 +408,6 @@ function AnimeCard({
           <Text style={styles.cardTitle} numberOfLines={2}>
             {item.title}
           </Text>
-          {/* Web ではコンテンツ全体が pointer-events:none のラッパー内に
-            あるため、この View でボタンのイベントを復活させる
-            （CardPressable.web.tsx 参照） */}
           <View style={styles.cardActions} pointerEvents="auto">
             <AddToWorkListButton
               onPress={() => onAddToList(item)}
@@ -562,17 +502,12 @@ function AnimeListHeader({
               {hasQuery ? t("コレクション") : t("シーズンで探す")}
             </Text>
             <Text style={styles.resultText}>{summary}</Text>
-            {/* シーズン件数は自分の記録数ではなく Annict の全作品数
-                であることを注記する（issue #602）。 */}
             {!hasQuery ? (
               <Text style={styles.noteText}>
                 {t("件数は Annict から取得したそのシーズンの全作品数です")}
               </Text>
             ) : null}
           </View>
-          {/* Tier 表の作成導線（issue #169/#348）。ヒーロー内の大きな
-              ボタンをやめ、ツールバー行のコンパクトなボタンにする（issue #170）。
-              シーズン版・自由作成版の選択はハブ画面（/tier-lists）で行う。 */}
           <TouchableOpacity
             className="items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 dark:border-indigo-800 dark:bg-indigo-950"
             onPress={() => router.push("/tier-lists")}
@@ -597,19 +532,14 @@ function AnimeListHeader({
           {sortButton("year", t("年度"), "calendar-clear-outline")}
           {sortButton("watchersCount", t("人気"), "flame-outline")}
         </View>
-        {/* 「人気」が Annict の視聴者数（watchersCount）順であることを
-            ユーザーに伝える注記（issue #602）。 */}
         <Text style={styles.noteText}>
           {t("「人気」は Annict の視聴者数順です")}
         </Text>
-        {/* メディア種別・ジャンル/タグの絞り込み導線（issue #346）。
-            選択自体は AnimeListFilterSheet（ボトムシート）で行う。 */}
         <View style={styles.filterRow}>
           <FilterChip count={filterCount} onPress={onOpenFilter} />
         </View>
       </View>
 
-      {/* シーズン絞り込みは title 検索時には効かないため、検索語が無いときだけ出す。 */}
       {!hasQuery ? (
         <SeasonFilter
           year={seasonFilter.filterYear}
@@ -678,13 +608,7 @@ function AnimeListEmpty({
       numColumns={layout.numColumns}
     />
   );
-  // 連携状態（SecureStore）・共用トークン有無の確認中は canBrowseWorks=false になるため、
-  // 連携済みユーザーに一瞬ソフトゲートを見せて誤って OAuth を再開させないよう、
-  // 確定するまではローディング表示（スケルトン）にとどめる（watch-history と挙動を揃える）。
   if (list.isAccessLoading) return skeleton;
-  // 共用トークンの失効など、本人が連携すれば直るエラーは連携誘導に切り替える（issue #561）。
-  // 未連携でも共用トークンで検索できる。共用トークンが無い・使えないときだけ、
-  // 検索結果ではなく連携誘導を出す。ソフトゲートからその場で連携できる。
   if (
     !list.canBrowseWorks ||
     (hideForError && isAnnictTokenError(list.error))
@@ -697,9 +621,6 @@ function AnimeListEmpty({
       />
     );
   }
-  // カード型スケルトンで即時フィードバックする（issue #173）。
-  // シーズン切り替えの約 5 秒の間、スピナーだけだと操作が効いたか
-  // 不安になるため、実カードと同じ配置のプレースホルダーを敷く。
   if (showLoading) return skeleton;
   if (list.isError) {
     return (
@@ -717,8 +638,6 @@ function AnimeListEmpty({
       />
     );
   }
-  // 検索語が空のときは選択シーズンの作品を取得しているが、結果が 0 件のケース。
-  // 放送前で未登録のシーズンで起こりうる。
   if (!hasQuery) {
     return (
       <EmptyMessage

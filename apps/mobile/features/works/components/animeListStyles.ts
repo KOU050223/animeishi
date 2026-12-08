@@ -2,35 +2,18 @@ import { useMemo } from "react";
 import { StyleSheet, useColorScheme } from "react-native";
 import { GRID_GAP } from "@/components/anime-list/animeListUtils";
 
-/**
- * アニメ一覧画面の配色。カード・チップ・ラベル等の部品色を持つ。
- * 画面のベース背景は持たない: 暖色系の独自背景はネイティブヘッダー（白/
- * slate-900）と色が食い違うため、画面背景は他タブと同じテーマ標準色を
- * 呼び出し側が敷く（issue #469）。
- *
- * 直接参照するのではなく `useAnimeListStyles()` / `useAnimeListPalette()` 経由で
- * 現在スキームに対応する値を取る（判定元は dark: バリアントと同じ
- * RN の useColorScheme）。
- */
 export type AnimeListPalette = {
-  /** オレンジ系のアクセント（セクションラベル・ポスター代替面）。 */
   accent: string;
-  /** 見出し・強調テキスト。 */
   title: string;
-  /** 説明文・ラベル等の副テキスト。 */
   subtitle: string;
-  /** 検索バー。 */
   searchBg: string;
   searchBorder: string;
   searchText: string;
-  /** 検索バー内のアイコン・クリアボタン。 */
   searchIcon: string;
   clearButtonBg: string;
   clearIcon: string;
-  /** 白いチップ系ボタン（ソート・シーズン）。 */
   chipBg: string;
   chipBorder: string;
-  /** 選択中チップは反転した塗りにする。 */
   chipActiveBg: string;
   chipActiveBorder: string;
   chipText: string;
@@ -38,36 +21,27 @@ export type AnimeListPalette = {
   chipDisabledBg: string;
   chipDisabledBorder: string;
   chipTextDisabled: string;
-  /** 作品カード。 */
   cardBg: string;
   cardBorder: string;
-  /** boxShadow 値全体を持つ（オフセット・ぼかし・色を含む）。 */
   cardShadow: string;
   cardTitle: string;
   cardSubtitle: string;
-  /** ポスター・スケルトンの代替面。 */
   skeleton: string;
-  /** シーズン・ジャンルの小チップ。 */
   seasonChipText: string;
   genreChipBg: string;
   genreChipText: string;
-  /** お気に入りボタン。 */
   favoriteBg: string;
   favoriteBorder: string;
   favoriteActiveBg: string;
   favoriteActiveBorder: string;
   favoriteIcon: string;
   favoriteIconActive: string;
-  /** 空状態/エラーのアイコンを入れる白い箱。 */
   iconBoxBg: string;
   iconBoxBorder: string;
-  /** エラー時は rose 系に変える。 */
   errorBoxBg: string;
   errorBoxBorder: string;
   errorIcon: string;
-  /** 空状態の中性アイコン。 */
   stateIcon: string;
-  /** 画面の主ボタン（再試行）。反転した塗りにする。 */
   primaryButtonBg: string;
   primaryButtonText: string;
 };
@@ -165,17 +139,13 @@ const animeListPalettes = {
   dark: darkPalette,
 } as const;
 
-/** 現在スキームのアニメ一覧パレット。アイコン等、style 外で色が要る箇所向け。 */
 export function useAnimeListPalette(): AnimeListPalette {
   const colorScheme = useColorScheme();
   return animeListPalettes[colorScheme === "dark" ? "dark" : "light"];
 }
 
-/** 現在スキームに対応する StyleSheet。パレット差し替え時だけ再生成する。 */
 export function useAnimeListStyles() {
   const palette = useAnimeListPalette();
-  // AnimeListContent の FlatList#renderItem（固定するコールバック）の依存に
-  // 入るため参照を固定する。
   return useMemo(() => createStyles(palette), [palette]);
 }
 
@@ -246,8 +216,6 @@ function createStyles(p: AnimeListPalette) {
       lineHeight: 22,
       fontWeight: "900",
     },
-    // 「人気」ソートの定義・シーズン件数の意味（issue #602）を注記する
-    // 小さな副テキスト。主表示より小さく muted 色で添える。
     noteText: {
       marginTop: 2,
       color: p.subtitle,
@@ -339,8 +307,6 @@ function createStyles(p: AnimeListPalette) {
       padding: 10,
       boxShadow: p.cardShadow,
     },
-    // Web 実装の CardPressable はカード内にコンテンツ用のラッパー View を
-    // 挟むため、card と同じ並びをここにも定義する（card と一緒に直す）。
     cardInner: {
       flex: 1,
       flexDirection: "row",
@@ -397,9 +363,6 @@ function createStyles(p: AnimeListPalette) {
       fontWeight: "900",
       letterSpacing: 0,
     },
-    // cardTitleRow 内のアクションボタン群。Web ではカード全体を覆う
-    // オーバーレイボタンの下にコンテンツが pointer-events:none で置かれるため、
-    // この View に pointerEvents="auto" を指定してボタンのイベントを復活させる。
     cardActions: {
       flexDirection: "row",
       gap: 8,
@@ -436,9 +399,6 @@ function createStyles(p: AnimeListPalette) {
       backgroundColor: p.favoriteActiveBg,
       borderColor: p.favoriteActiveBorder,
     },
-    // 作品一覧のローディングスケルトン（AnimeListSkeleton）。実カードと同じ
-    // 行方向レイアウト（ポスター + テキスト行）で敷く。骨の色は
-    // Skeleton 側のテーマトークンが決めるため、ここには寸法だけ定義する。
     skeletonContainer: {
       flexDirection: "row",
       flexWrap: "wrap",

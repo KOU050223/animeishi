@@ -1,6 +1,3 @@
-// アニメセクション（ライブラリタブ内）のテスト。この画面の責務はフックの配線だけなので、
-// AnimeListContent はスタブ化し「useToggleFavorite に渡す onError が
-// ダイアログ通知する」ことだけを確認する。
 import React from "react";
 import { render } from "@testing-library/react-native";
 import { AnimeSection } from "@/features/works/components/AnimeSection";
@@ -20,7 +17,6 @@ jest.mock("@/features/favorites/useFavorites", () => ({
   },
 }));
 
-// key リマウントの検証用にマウント回数を数える（issue #535）。
 let mountCount = 0;
 jest.mock("@/features/works/components", () => ({
   AnimeListContent: () => {
@@ -68,8 +64,6 @@ describe("AnimeSection", () => {
   });
 
   it("navNonce が変わると AnimeListContent をリマウントする（issue #535）", async () => {
-    // 同じシーズンのチップを再度押した遷移でも一覧の検索語・絞り込みを
-    // リセットするため、リマウントで新しい一覧インスタンスにする。
     const { rerender } = await render(
       <AnimeSection initialSeason="2025-winter" navNonce="1" />,
     );
@@ -78,7 +72,6 @@ describe("AnimeSection", () => {
     await rerender(<AnimeSection initialSeason="2025-winter" navNonce="2" />);
     expect(mountCount).toBe(2);
 
-    // params が変わらない限りは再マウントしない。
     await rerender(<AnimeSection initialSeason="2025-winter" navNonce="2" />);
     expect(mountCount).toBe(2);
   });

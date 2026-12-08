@@ -79,10 +79,8 @@ import { useAnimeListPalette } from "./animeListStyles";
 
 const WATCH_STATUSES = Object.keys(WATCH_STATUS_LABELS) as WatchState[];
 
-/** 保存操作の結果表示に使う状態。 */
 type SaveFeedbackState = "saving" | "saved" | "error";
 
-// 3 段階評価の選択肢（issue #416）。表示順はイマイチ→良い→最高。
 const WORK_RATINGS: WorkRating[] = ["bad", "good", "great"];
 
 function normalizeState(state: string | null | undefined): WatchState | null {
@@ -91,13 +89,6 @@ function normalizeState(state: string | null | undefined): WatchState | null {
 
 export type { WorkDetailSheetTarget } from "./workDetailFormat";
 
-/**
- * アニメ一覧カードを押したときに開く作品詳細シート（issue #347）。
- * 一覧から外した「キャラ Tier 表」導線・英語タイトルに加え、視聴ステータスの
- * 変更・推し登録・Annict の詳細情報をまとめて出す。
- * #346（検索軸の追加）が同じ一覧を触るため、一覧本体から独立した
- * コンポーネントにしている。
- */
 export function AnimeWorkDetailSheet({
   work,
   onClose,
@@ -106,7 +97,6 @@ export function AnimeWorkDetailSheet({
   isTogglingFavorite,
   onOpenCharacterTierList,
 }: {
-  /** 対象作品。null のときシートは閉じる。 */
   work: WorkDetailSheetTarget | null;
   onClose: () => void;
   isFavorite: boolean;
@@ -118,19 +108,13 @@ export function AnimeWorkDetailSheet({
   const { height } = useWindowDimensions();
   const { t } = useTranslation();
   const detail = useWorkDetail(work?.annictWorkId ?? null);
-  // 未連携が確定しているときはステータス欄を連携導線に差し替える（issue #423）。
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
-  // 連携済み判定でもトークン失効なら API が annict_token_required /
-  // annict_token_invalid を返す。その場合はその場で再連携できるダイアログを出す。
   const promptAnnictTokenError = useAnnictTokenErrorPrompt("work_detail_sheet");
 
   const [listTarget, setListTarget] = useState<WorkDetailSheetTarget | null>(
     null,
   );
   const pendingListTarget = useRef<WorkDetailSheetTarget | null>(null);
-  // 閉じる要求の直後に別の作品で開き直した場合、閉じ切り通知が来ない
-  // （onClosed の遅延タイマーが解除される）ので保留中の追加要求は捨てる。
-  // 残したままだと次に閉じたときに古い作品の追加シートが不意に開く。
   useEffect(() => {
     if (work != null) pendingListTarget.current = null;
   }, [work]);
@@ -142,25 +126,17 @@ export function AnimeWorkDetailSheet({
 
   function openCharacterTierList() {
     if (!work) return;
-    // 先に閉じないと Tier 表から戻ったとき一覧の上にシートが残る
-    // （issue #347 レビュー指摘）。
     onClose();
     onOpenCharacterTierList(work);
   }
 
-  // 放送シーズンのチップから、そのシーズン / 年通年の作品一覧
-  // （ライブラリタブのアニメ一覧の絞り込み）へ移る（issue #535）。
-  // どの画面のシートからでも同じ導線にするため遷移はシート側が持つ。
   function openSeasonList(seasonParam: string) {
-    // 先に閉じないと一覧へ移ったあともシートが残る（上の Tier 表と同じ理由）。
     onClose();
     router.push(seasonListHref(seasonParam));
   }
 
   function openWorkPage() {
     if (!work) return;
-    // 先に閉じないと作品ページから戻ったとき一覧の上にシートが残る
-    // （上の Tier 表と同じ理由）。
     onClose();
     router.push({
       pathname: "/work/[id]",
@@ -206,21 +182,12 @@ export function AnimeWorkDetailSheet({
                 onSelect={status.selectStatus}
                 feedback={status.feedback}
               />
-              {
-                // 評価は作品への意見なので、視聴状態を戻しても D1 の評価は残す
-                // （issue #416）。そのため出し分けは「視聴済み、または既に評価が
-                // ある」作品: 視聴中に戻した作品でも評価を外せるようにする。
-                // API 側も視聴状態では拒否しない。
-                // 視聴済みかの判定が Annict 由来の state に依存するため、未連携
-                // では評価済み作品しかセクションは出ない。
-                <RatingSection
-                  work={work}
-                  isWatched={status.currentState === "WATCHED"}
-                />
-              }
+              <RatingSection
+                work={work}
+                isWatched={status.currentState === "WATCHED"}
+              />
+
               {isConnected ? (
-                // 話数記録は Annict 連携必須（record の読み書きを API 経由で
-                // Annict に行うため。issue #439）。未連携は上の連携導線を使う。
                 <EpisodeSection
                   work={work}
                   isWatched={status.currentState === "WATCHED"}
@@ -262,10 +229,6 @@ export function AnimeWorkDetailSheet({
 
 type WorkDetailQuery = ReturnType<typeof useWorkDetail>;
 
-/**
- * 作品の視聴ステータス。選択を楽観表示し、保存の進捗を出す。
- * 話数の記録が終わったときの自動更新（issue #467）もここで持つ。
- */
 function useWorkStatus({
   work,
   detail,
@@ -281,9 +244,6 @@ function useWorkStatus({
   const upsert = useUpsertWatchHistory();
   const remove = useDeleteWatchHistory();
   const promptAnnictTokenError = onTokenError;
-  // ステータス変更はサーバー応答（viewerStatusState の取り直し）が遅いため、
-  // 選択値を楽観表示する。開く作品が変わったら前の楽観値は下ろす
-  // （レンダー中の派生 state リセットパターン。effect 同期は避ける）。
   const [optimistic, setOptimistic] = useState<{
     workId: number;
     state: WatchState | null;
@@ -303,9 +263,6 @@ function useWorkStatus({
       revision: statusSession.revision + 1,
     });
   }
-  // 保存が連続して始まりうる（チップ連打・記録完了による自動更新）。
-  // 先行する操作の完了・失敗が後続の操作の「保存中」表示を上書きしないよう、
-  // 結果表示を更新してよいのは最後に開始した操作だけという判定に使う。
   const statusSaveSeq = useRef(0);
   const serverState = normalizeState(detail.data?.work?.state);
   const currentState =
@@ -341,12 +298,8 @@ function useWorkStatus({
       .catch((e: unknown) => {
         if (statusSaveSeq.current === op) {
           setStatusFeedback({ workId, session, state: "error" });
-          // 楽観値を下ろしてサーバー値に戻す。ロールバックできたかで
-          // 「元の状態に戻しました」と言えるかが変わる（視聴履歴と同じ扱い）。
           setOptimistic(null);
         }
-        // Annict トークン未登録・失効は再連携ダイアログに変換するため、
-        // 汎用の失敗通知は出さない（issue #423）。
         if (promptAnnictTokenError(e)) return;
         const rolledBack = (e as UpsertWatchHistoryError).rolledBack === true;
         alert(
@@ -358,10 +311,6 @@ function useWorkStatus({
         );
       })
       .finally(() => {
-        // viewerStatusState 由来の state を取り直してから楽観値を下ろす。
-        // 成功後も残したままだと、シートを開き直したとき古い選択値が
-        // 新しいサーバー値を覆ってしまう（issue #347 レビュー指摘）。
-        // 後続の操作が始まっている場合、その楽観値までは下ろさない。
         void queryClient
           .invalidateQueries({ queryKey: detailQueryKey })
           .then(() => {
@@ -371,8 +320,6 @@ function useWorkStatus({
   }
 
   function selectStatus(state: WatchState) {
-    // 選択中のチップの再タップは未設定に戻す（issue #436）。
-    // 解除は DELETE /:annictWorkId（Annict に NO_STATE を送り履歴行を消す）。
     const next: WatchState | null = state === currentState ? null : state;
     trackEvent("watch_status_change", {
       [TRACK_EVENT_KEYS.from]: currentState ?? "NO_STATE",
@@ -381,10 +328,6 @@ function useWorkStatus({
     applyStatus(next);
   }
 
-  // 話数記録による自動ステータス更新（issue #467）で、判定に「発火時点」
-  // ではなく「記録が全部 settle した時点」の state を使うための経路。
-  // 記録の直列実行中にチップで別ステータスを付けられた場合も、最新値を
-  // 見て上書きしない判断ができる（ref の同期は effect で行う）。
   const latestStatus = useRef<{
     workId: number | null;
     stateKnown: boolean;
@@ -394,8 +337,6 @@ function useWorkStatus({
   useEffect(() => {
     latestStatus.current = {
       workId: work?.annictWorkId ?? null,
-      // detail.data が無いときの null は「未設定」ではなく「未取得」を
-      // 意味し得るため、明示ステータスの誤上書きを防ぐ判定に分けて持つ。
       stateKnown:
         work != null &&
         (optimistic?.workId === work.annictWorkId || detail.data != null),
@@ -404,13 +345,8 @@ function useWorkStatus({
     };
   });
 
-  // 話数の記録が全部終わった時点で呼ばれる。未設定 → 視聴中、全話記録で
-  // → 視聴済み。ユーザーが明示的に付けたステータス（視聴予定・一時停止・
-  // 断念）は上書きしない（issue #467 の方針決定）。
   function handleEpisodesRecorded(annictWorkId: number, allWatched: boolean) {
     const { workId, stateKnown, state, apply } = latestStatus.current;
-    // 記録の直列実行中に別作品へ切り替わった・詳細未取得でステータスを
-    // 判定できないケースは自動更新しない。
     if (workId !== annictWorkId || !stateKnown) return;
     if (allWatched) {
       if (state === null || state === "WATCHING") apply("WATCHED");
@@ -445,9 +381,6 @@ function WorkPageLink({
   const colors = useThemeColors();
   if (userId == null) {
     return (
-      // 未ログイン（公開プロフィールの閲覧者）は作品ページも詳細情報も
-      // 開けない（AuthGuard と useWorkDetail がサインインを要求する）ため、
-      // 作品を追える唯一の導線として Annict リンクを出す。
       <DetailLink
         label={t("Annict で見る")}
         url={annictWorkUrl(work.annictWorkId)}
@@ -490,14 +423,7 @@ function WorkStatusArea({
 }) {
   if (isConnectionLoading) {
     return (
-      // 連携状態が確定するまでチップ/ゲートのどちらも出さない
-      // （連携済みユーザーに一瞬ゲートを見せないため。一覧と同じ扱い）。
-      // ラベルは付けない: 読み上げは詳細情報側のスケルトンが担う。
       <StatusSectionFrame>
-        {/* 実側のチップ列と同じく横スクロール枠に入れる
-                    （5 枚並ぶと狭い画面で幅をはみ出すため）。
-                    骨は muted にしない: シートの面は surface で、
-                    dark では skeletonMuted と同色になり消えてしまう。 */}
         <SkeletonGroup testID="work-detail-status-skeleton">
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View className="flex-row gap-2">
@@ -512,8 +438,6 @@ function WorkStatusArea({
   }
   if (!isConnected) {
     return (
-      // 未連携でステータスを選んでも API が必ず失敗するため、
-      // チップではなくその場で連携できる導線に差し替える。
       <StatusSectionFrame>
         <AnnictSoftGate
           variant="compact"
@@ -574,7 +498,6 @@ function WorkLinkRow({
   );
 }
 
-/** 保存操作の進捗・結果の表示。3 つの操作欄で共有する。 */
 function SaveFeedbackText({
   state,
   testID,
@@ -589,8 +512,6 @@ function SaveFeedbackText({
     <Text
       accessibilityLiveRegion="polite"
       testID={testID}
-      // nativewind の className は省略可能プロパティなので、未指定時は
-      // キーごと渡さない（exactOptionalPropertyTypes 対応）。
       {...(className !== undefined ? { className } : {})}
     >
       {t(
@@ -604,7 +525,6 @@ function SaveFeedbackText({
   );
 }
 
-/** 「視聴ステータス」見出しの枠。チップ・ゲート・読み込みの各表示で共有する。 */
 function StatusSectionFrame({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   return (
@@ -615,7 +535,6 @@ function StatusSectionFrame({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** 視聴ステータス変更チップ（タップで即反映、選択中の再タップで解除）。 */
 function StatusSection({
   currentState,
   disabled,
@@ -672,16 +591,6 @@ function StatusSection({
   );
 }
 
-/**
- * 視聴済み作品へのワンタップ 3 段階評価（issue #416）。
- * 表示する選択値は「D1 の評価 → Annict レビュー初期値（annictRating）」の順。
- * Annict 初期値は未保存の候補なので、選択中の再タップでは表示だけ下ろし、
- * D1 に評価がある場合だけ DELETE を送る。
- *
- * 評価は作品への意見なので視聴状態を戻しても残る（API も視聴状態では
- * 拒否しない）。そのためセクション自体は「視聴済み or 保存済み評価あり」
- * で出し、視聴中へ戻した作品でも評価を外せるようにする。
- */
 function RatingSection({
   work,
   isWatched,
@@ -698,17 +607,11 @@ function RatingSection({
     workId: number;
     state: SaveFeedbackState;
   } | null>(null);
-  // 結果表示を更新してよいのは最後の保存操作だけ（親の statusSaveSeq と同じ判定）。
   const ratingSaveSeq = useRef(0);
-  // 別作品に切り替わったら前の作品の保存結果は破棄する。A→B→A と戻った
-  // ときも再表示させない（親の statusSession と同じ派生 state リセット）。
   if (feedback != null && feedback.workId !== work.annictWorkId) {
     setFeedback(null);
   }
 
-  // 解除（未評価）は「Annict 初期値も選ばない」という端末側の状態でしか
-  // 表せない（再取得すると annictRating が再び候補として返るため）。
-  // ステータスと同じく、開いている作品が変わったら下ろす。
   const [optimistic, setOptimistic] = useState<{
     workId: number;
     rating: WorkRating | null;
@@ -716,10 +619,6 @@ function RatingSection({
   const storedRating = ratingQuery.data?.rating ?? null;
   const visible = isWatched || storedRating != null;
 
-  // 「評価するとおすすめの精度が上がります」は初回だけ出す。
-  // 表示済みフラグは端末ローカルでよい（issue #416 の決定）。
-  // セクションが非表示の間は読み込まない（見えていないのに
-  // 既読扱いにしないため）。
   const [showHint, setShowHint] = useState(false);
   useEffect(() => {
     if (!visible) return;
@@ -739,14 +638,12 @@ function RatingSection({
       : (storedRating ?? ratingQuery.data?.annictRating ?? null);
 
   function selectRating(rating: WorkRating) {
-    // 選択中の再タップは解除（ステータスチップと同じ操作感）。
     const next: WorkRating | null = rating === displayedRating ? null : rating;
     trackEvent("work_rating_change", {
       [TRACK_EVENT_KEYS.from]: displayedRating ?? "none",
       [TRACK_EVENT_KEYS.to]: next ?? "none",
     });
     setOptimistic({ workId: work.annictWorkId, rating: next });
-    // Annict 初期値の表示を下ろすだけなら、サーバーに消すものが無い。
     if (next === null && storedRating == null) return;
     const workId = work.annictWorkId;
     const op = ++ratingSaveSeq.current;
@@ -763,7 +660,6 @@ function RatingSection({
       .catch((e: unknown) => {
         if (ratingSaveSeq.current === op) {
           setFeedback({ workId, state: "error" });
-          // 楽観値を下ろしてサーバー値に戻す（ステータス変更と同じ扱い）。
           setOptimistic(null);
         }
         const rolledBack = (e as WorkRatingError).rolledBack === true;
@@ -777,9 +673,6 @@ function RatingSection({
       });
   }
 
-  // 視聴済みでなく保存済み評価も無い作品はセクション自体を出さない
-  // （読み込み中・取得失敗も同様に畳む。Annict 初期値だけの候補は
-  // 「評価がある」には含めない）。
   if (!visible) return null;
 
   return (
@@ -854,11 +747,6 @@ function RatingSection({
   );
 }
 
-/**
- * 話数の記録・解除の保存処理と結果表示。記録の直列実行中にシートが別作品へ
- * 切り替わり得るため、完了通知には記録開始時の作品 ID を添える
- * （issue #467 の自動更新は親側で作品が一致するときだけ反映する）。
- */
 function useEpisodeRecording({
   workId,
   episodes,
@@ -877,9 +765,7 @@ function useEpisodeRecording({
     workId: number;
     state: SaveFeedbackState;
   } | null>(null);
-  // 結果表示を更新してよいのは最後の保存操作だけ（親の statusSaveSeq と同じ判定）。
   const saveSeq = useRef(0);
-  // 別作品に切り替わったら前の作品の保存結果は破棄する（評価セクションと同じ）。
   if (feedback != null && feedback.workId !== workId) {
     setFeedback(null);
   }
@@ -888,8 +774,6 @@ function useEpisodeRecording({
     if (saveSeq.current === op) {
       setFeedback({ workId, state: "error" });
     }
-    // Annict トークン未登録・失効は再連携ダイアログに変換するため、
-    // 汎用の失敗通知は出さない（ステータス変更と同じ扱い）。
     if (onTokenError(e)) return;
     const rolledBack = (e as EpisodeRecordError).rolledBack === true;
     alert(
@@ -901,10 +785,6 @@ function useEpisodeRecording({
     );
   }
 
-  // N 話のチェックは、それ以前の未記録分を含めて記録する。API に一括記録は
-  // 無いため、直列化済み（EPISODE_RECORD_WRITE_SCOPE）の既存 mutation を
-  // 対象話分だけ順に投げる。リクエストは 1 件ずつ処理されるため Annict の
-  // レート制限を突きにくく、話ごとの楽観更新・巻き戻しもそのまま効く。
   async function recordThrough(op: number, episode: WorkEpisode) {
     const targets = episodes.filter(
       (e) => !e.watched && e.sortNumber <= episode.sortNumber,
@@ -917,15 +797,12 @@ function useEpisodeRecording({
         .filter((_, i) => results[i]?.status === "fulfilled")
         .map((e) => e.annictEpisodeId),
     );
-    // 1 話も記録できなかった場合はステータスを進めない。
     if (recorded.size > 0) {
       onEpisodesRecorded(
         workId,
         episodes.every((e) => e.watched || recorded.has(e.annictEpisodeId)),
       );
     }
-    // 複数話のうち失敗があっても通知は 1 件だけ出す。巻き戻し自体は
-    // 各 mutation の onError が話単位で済ませている。
     const firstError = results.find(
       (r): r is PromiseRejectedResult => r.status === "rejected",
     )?.reason;
@@ -962,17 +839,6 @@ function useEpisodeRecording({
   };
 }
 
-/**
- * 話数のチェック一覧と「次の話を記録」ボタン（issue #439）。
- * チェックの正は Annict の record（watched = viewerDidTrack）で、
- * 一覧の取得時に API が Annict 側の既存記録を D1 の記録ログと合わせる。
- * 話が 1 件も無い作品（話数未定・マスタ未登録）はセクション自体を出さない。
- *
- * N 話をチェックすると、それより前の未記録分もまとめて記録する（issue #466）。
- * 解除はタップした 1 話だけを外す。記録が全部終わると onEpisodesRecorded で
- * 「全話記録済みになったか」を親へ通知し、視聴ステータスの自動更新
- * （issue #467）に使われる。
- */
 function EpisodeSection({
   work,
   isWatched,
@@ -997,8 +863,6 @@ function EpisodeSection({
   });
 
   if (episodesQuery.isLoading) {
-    // セクションの見出し・記録ボタン・チェック行の並びを骨で敷く。
-    // ラベルは付けない: 読み上げは詳細情報側のスケルトンが担う。
     return (
       <SkeletonGroup className="gap-2" testID="episode-list-skeleton">
         <Skeleton className="h-4 w-16 rounded" />
@@ -1014,7 +878,6 @@ function EpisodeSection({
   }
   if (episodes.length === 0) return null;
 
-  // 「次の話」= 未視聴の先頭の話。全話記録済みならボタンを無効表示にする。
   const nextEpisode = episodes.find((e) => !e.watched);
 
   return (
@@ -1052,7 +915,6 @@ function EpisodeSection({
   );
 }
 
-/** 話数一覧の取得失敗表示。 */
 function EpisodeSectionError({ onRetry }: { onRetry: () => void }) {
   const { t } = useTranslation();
   return (
@@ -1077,7 +939,6 @@ function EpisodeSectionError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-/** 「次の話を記録」ボタン。全話記録済みなら無効表示にする。 */
 function EpisodeNextRecordButton({
   nextEpisode,
   isMutating,
@@ -1127,7 +988,6 @@ function EpisodeNextRecordButton({
   );
 }
 
-/** 話ごとの視聴記録チェック行。タップした話だけ記録・解除する。 */
 function EpisodeCheckRow({
   episode,
   disabled,
@@ -1174,7 +1034,6 @@ function EpisodeCheckRow({
   );
 }
 
-/** 推し登録とキャラ Tier 表への導線。 */
 function ActionRow({
   title,
   isFavorite,
@@ -1214,8 +1073,6 @@ function ActionRow({
           {isFavorite ? t("推し登録を解除") : t("推しに登録")}
         </Text>
       </TouchableOpacity>
-      {/* キャラ版は機能フラグで段階公開（issue #724）。既定の
-          Release ビルドではシーズン版だけが作れる。 */}
       {featureFlags.characterTierList ? (
         <TouchableOpacity
           className="flex-1 items-center rounded-lg bg-indigo-50 py-2.5 dark:bg-indigo-950"

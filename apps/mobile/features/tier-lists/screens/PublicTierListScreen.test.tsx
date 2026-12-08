@@ -1,6 +1,3 @@
-// 公開 tier 表の閲覧画面のテスト（issue #418）。
-// tier 行ごとの配置・所有者名・いいね・通報の導線と、
-// 見えないリスト（404 相当）の表示を確かめる。
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import PublicTierListScreen from "@/app/public-tier-list";
@@ -229,7 +226,6 @@ describe("PublicTierListScreen", () => {
       "いいねは1時間に10回までです",
       { okLabel: "OK" },
     );
-    // 失敗時に likedByMe・likeCount の表示は元のまま（楽観更新していない）。
     expect(screen.getByText("12")).toBeTruthy();
   });
 
@@ -258,8 +254,6 @@ describe("PublicTierListScreen", () => {
   });
 
   it("旧データに同じ作品の重複行が残っていても 1 件だけ出す（issue #521）", async () => {
-    // 保存 API は item id の重複を弾くが、重複行が残った旧データでも
-    // 同じ作品が行内に複数並ばないようにする。
     mockData = detail({
       items: [
         {

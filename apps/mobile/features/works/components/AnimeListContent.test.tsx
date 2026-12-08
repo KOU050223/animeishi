@@ -4,18 +4,11 @@ import { currentSeason } from "@/components/anime-list/animeListUtils";
 import { ApiRequestError } from "@/lib/apiError";
 import { featureFlags } from "@/lib/featureFlags";
 
-// 一覧のデータ取得（Annict プロキシ検索・接続状態）は useAnimeList の
-// テストで検証する。ここでは「カードの描画・押下で詳細シートが開く」
-// 配線だけを見るため、フックは固定値のモックにする。
 const mockPush = jest.fn();
 const mockMutateAsync = jest.fn();
-// ソート状態（useState の初期値・toggleSort）が useSortedAnimeList の引数に
-// 現れるため、引数を捕捉して「何で並べようとしたか」を検証する。
 const mockUseSortedAnimeList = jest.fn(
   (data: unknown, _sortKey: unknown, _sortOrder: unknown) => data ?? [],
 );
-// 検索語・シーズン絞り込みの選択状態が useAnimeList の引数に現れるため、
-// 引数を捕捉して「何を取りに行こうとしたか」を検証する。
 const mockUseAnimeList = jest.fn(
   (_query: unknown, _season: unknown, _options: unknown) => ({
     data: [WORK],
@@ -59,9 +52,6 @@ jest.mock("@/features/works/useWorkDetail", () => ({
   ],
 }));
 
-// 詳細シートの評価フックも実物だと QueryClient が要るためスタブにする
-// （評価セクション自体は AnimeWorkDetailSheet.test.tsx で検証）。
-// 未評価を返すので視聴済み以外ではセクションは出ない。
 jest.mock("@/features/work-ratings/useWorkRating", () => ({
   useWorkRating: () => ({
     data: undefined,
@@ -74,8 +64,6 @@ jest.mock("@/features/work-ratings/useWorkRating", () => ({
   WORK_RATING_LABELS: { bad: "イマイチ", good: "良い", great: "最高" },
 }));
 
-// 詳細シート内の話数一覧・記録フックも実物だと QueryClient が要るため
-// スタブにする（話数セクション自体は AnimeWorkDetailSheet.test.tsx で検証）。
 jest.mock("@/features/works/useWorkEpisodes", () => ({
   useWorkEpisodes: () => ({
     data: undefined,
@@ -119,8 +107,6 @@ jest.mock("@/lib/events", () => ({
   trackEvent: jest.fn(),
 }));
 
-// 詳細シートの Annict 連携系はネイティブ依存を持つためスタブにする。
-// 既定は連携済み・エラーはトークン起因でない扱い。
 const mockPromptAnnictTokenError = jest.fn();
 jest.mock("@/features/annict", () => ({
   useAnnictConnection: () => ({ isConnected: true, isLoading: false }),
@@ -136,8 +122,6 @@ jest.mock("@/features/annict", () => ({
   ...jest.requireActual("@/features/annict/apiErrorCodes"),
 }));
 
-// 「リストに追加」シートのフックは実物だと QueryClient が要るため、
-// 一覧側のテストではスタブにする（シート自体は AddToWorkListSheet.test.tsx）。
 jest.mock("@/features/work-lists/useWorkLists", () => ({
   useWorkListsContaining: () => ({
     data: [],
@@ -155,7 +139,6 @@ const WORK = {
   state: null,
   title: "テストアニメ",
   titleKana: null,
-  // 英語タイトルは検索の一致対象として残るが、カードには表示しない（issue #347）
   titleEn: "Hidden English Title",
   seasonName: "2026-spring",
   seasonYear: 2026,
@@ -182,7 +165,6 @@ const contentElement = (
   />
 );
 
-// useSortedAnimeList に最後に渡されたソート条件。
 const lastSort = () => {
   const call = mockUseSortedAnimeList.mock.calls.at(-1);
   return { sortKey: call?.[1], sortOrder: call?.[2] };
@@ -190,8 +172,6 @@ const lastSort = () => {
 
 describe("AnimeListContent", () => {
   beforeEach(async () => {
-    // キャラ Tier は機能フラグで段階公開（#724）。導線のテストで
-    // ボタンを出すため有効にする。
     Object.defineProperty(featureFlags, "characterTierList", { value: true });
     jest.clearAllMocks();
     mockMutateAsync.mockResolvedValue({});
@@ -235,8 +215,6 @@ describe("AnimeListContent", () => {
   });
 
   it("検索遷移（?q= → initialQuery）で開いても既定ソートは人気順のまま", async () => {
-    // 検索語入りで開く経路（おすすめカード等のディープリンク）でも
-    // ソートの初期値は変わらない。
     await render(contentElement({ initialQuery: "進撃" }));
 
     expect(lastSort()).toEqual({ sortKey: "watchersCount", sortOrder: "desc" });
@@ -282,7 +260,6 @@ describe("AnimeListContent", () => {
     const { key: currentKey } = currentSeason();
     await render(contentElement({ initialSeason: "spring-2025" }));
 
-    // 不正値は無視して今期のシーズンチップが選ばれた状態で開く。
     expect(
       screen.getByTestId(`season-filter-season-${currentKey}`).props
         .accessibilityState?.selected,
@@ -321,7 +298,6 @@ describe("AnimeListContent", () => {
     await render(contentElement({ initialSeason: "2025-winter" }));
 
     await fireEvent.press(screen.getByTestId("anime-filter-button"));
-    // テスト作品は media 未設定なので TV 絞り込みで 0 件になる。
     await fireEvent.press(screen.getByTestId("anime-filter-media-TV"));
 
     expect(screen.getByText("2025年 冬・0 / 全1件")).toBeTruthy();
@@ -347,11 +323,9 @@ describe("AnimeListContent", () => {
   it("ソートボタンで選んだキーは既定値に戻されず切り替わる", async () => {
     await render(contentElement());
 
-    // 既定の人気（降順）を再押下すると昇順へトグルする。
     await fireEvent.press(screen.getByLabelText("人気 降順"));
     expect(lastSort()).toEqual({ sortKey: "watchersCount", sortOrder: "asc" });
 
-    // 別キーを選ぶとそのキーの既定の向き（タイトルは昇順）で切り替わる。
     await fireEvent.press(screen.getByLabelText("タイトル"));
     expect(lastSort()).toEqual({ sortKey: "title", sortOrder: "asc" });
   });
@@ -399,7 +373,6 @@ describe("AnimeListContent", () => {
       pathname: "/tier-list",
       params: { kind: "character", workId: "42", workTitle: "テストアニメ" },
     });
-    // Tier 表から戻ったとき一覧の上にシートが残らないよう、遷移前に閉じる。
     expect(screen.queryByTestId("anime-work-detail-sheet")).toBeNull();
   });
 
@@ -408,10 +381,7 @@ describe("AnimeListContent", () => {
 
     await fireEvent.press(screen.getByTestId("anime-item-add-to-list-42"));
 
-    // 対象作品がシートの見出しに出る（シート自体の振る舞いは
-    // AddToWorkListSheet.test.tsx で検証する）。
     expect(screen.getByText("リストに追加")).toBeTruthy();
-    // カードのタイトルとシートのサブ見出しで 2 件見える。
     expect(screen.getAllByText("テストアニメ")).toHaveLength(2);
   });
 

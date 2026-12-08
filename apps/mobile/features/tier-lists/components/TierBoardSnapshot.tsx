@@ -8,52 +8,29 @@ import {
 } from "@/features/tier-lists/label";
 import type { TierRow } from "@/features/tier-lists/types";
 
-/** 画像共有でスナップショットに並べるアイテム。保存済み tier 表の items と同じ形。 */
 export type SnapshotItem = {
-  /** 作品なら annictWorkId、キャラクターなら annictCharacterId。 */
   id: number;
   tierKey: string;
   title: string;
-  /**
-   * 表示用の画像 URL。作品なら API の作品画像プロキシ URL
-   * （GET /images/works/:id の hostedImageUrl）、キャラクターなら Annict の画像。
-   */
   imageUrl?: string | null;
 };
 
 export type TierBoardSnapshotProps = {
   title: string;
   tiers: TierRow[];
-  /** position 昇順（サーバの返す順そのまま）で渡す。tierKey が tiers に無いアイテムは描画しない。 */
   items: SnapshotItem[];
-  /**
-   * 全作品画像の読み込みが完了（成功・失敗問わず onLoadEnd 到達）したときに
-   * 一度だけ呼ばれる。view-shot のキャプチャ開始タイミングに使う。
-   * 画像が 1 枚も無い場合はマウント直後に呼ばれる。
-   */
   onReady?: () => void;
 };
 
-/** 共有画像の横幅。作品カードは 1 行に並ぶだけ敷き詰める。 */
 const SNAPSHOT_WIDTH = 640;
 const CARD_SIZE = 64;
 
-/**
- * 画像エクスポート用の表示専用 tier 表。
- * ドラッグ&ドロップ版（TierBoard）とは別物で、未分類トレイ・ハイライト・
- * ジェスチャを持たない。画面外にレンダリングして view-shot で PNG 化する。
- * 配色は撮影時点のカラースキームに追従する（ユーザーが見ている盤面と
- * 同じ見た目の画像になる）。
- */
 export const TierBoardSnapshot = forwardRef<
   ViewInstance,
   TierBoardSnapshotProps
 >(function TierBoardSnapshot({ title, tiers, items, onReady }, ref) {
   const colors = useThemeColors();
   const styles = createStyles(colors);
-  // 読み込み待ち対象は「実際に描画される画像」だけ。
-  // tiers に無い tierKey のアイテムは描画されず onLoadEnd も来ないため、
-  // 数に含めると onReady が発火せずキャプチャがタイムアウト待ちになる。
   const imageCount = (() => {
     const tierKeys = new Set(tiers.map((t) => t.key));
     return items.filter((item) => tierKeys.has(item.tierKey) && !!item.imageUrl)
@@ -70,7 +47,6 @@ export const TierBoardSnapshot = forwardRef<
     }
   };
 
-  // 画像ゼロなら待つものが無いのでマウント直後に ready を通知する。
   useEffect(() => {
     if (imageCount === 0 && !firedRef.current) {
       firedRef.current = true;
@@ -107,11 +83,7 @@ export const TierBoardSnapshot = forwardRef<
                     uri={item.imageUrl}
                     style={styles.cardImage}
                     placeholder=<View style={styles.cardImageFallback} />
-                    // 読み込み完了直後に撮るため、フェードイン途中の
-                    // 半透明な画像が写らないよう transition は付けない。
                     transition={0}
-                    // onLoadEnd は成功・失敗どちらでも来る。
-                    // 失敗した画像は placeholder のまま共有する（再試行より確実性優先）。
                     onLoadEnd={markImageSettled}
                   />
                   <Text style={styles.cardTitle} numberOfLines={2}>

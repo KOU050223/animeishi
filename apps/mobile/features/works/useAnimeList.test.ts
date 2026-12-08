@@ -12,13 +12,7 @@ import { loggedInUser, signedOutUser, resetAuth } from "@/test-utils/auth";
 import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 import { createTestQueryClient } from "@/test-utils/queryClient";
 
-// Annict 連携（SecureStore トークン / 連携状態）と apiClient をモックし、
-// useAnimeList のサーバー検索フロー（クエリ駆動の取得・レスポンス整形）を検証する。
-// jest.mock のファクトリは巻き上げられるため、参照する変数は mock 接頭辞が必須。
 const mockSearchGet = jest.fn();
-// 認証ヘッダ・Annict ヘッダの付与は共通 fetch（apiFetch）側の責務になったため、
-// ここでは apiFetch が適切なオプションで呼ばれたことだけを見る
-// （ヘッダ実装の検証は lib/api.test.ts）。
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
   apiClient: {
@@ -30,13 +24,8 @@ jest.mock("@/lib/api", () => ({
 let mockCanBrowseWorks = true;
 let mockIsAccessLoading = false;
 jest.mock("@/features/annict", () => ({
-  // 実装では確認中は canBrowseWorks が未確定（false）になる。
-  // useAnimeList は canBrowseWorks でフェッチを gate するため、
-  // モックでも同じ契約（loading 中は canBrowseWorks=false）に揃える。
   useWorkCatalogAccess: () => ({
     canBrowseWorks: mockIsAccessLoading ? false : mockCanBrowseWorks,
-    // 本人は未連携のまま（共用トークンで作品情報だけ使える状態）を既定にして、
-    // 取得条件が連携状態ではなく canBrowseWorks で決まることを確かめる（issue #561）。
     isConnected: false,
     isLoading: mockIsAccessLoading,
   }),
@@ -106,7 +95,6 @@ const MOCK_WORKS = [
 
 describe("dedupeWorksById", () => {
   it("同じ annictWorkId を先出の 1 件に畳み、並び順を保持する（issue #521）", () => {
-    // MOCK_WORKS はリテラルで 3 件固定のため添字は必ず存在する。
     const w1 = MOCK_WORKS[0]!;
     const w2 = MOCK_WORKS[1]!;
     const w3 = MOCK_WORKS[2]!;
@@ -202,7 +190,6 @@ describe("useAnimeList", () => {
     await waitFor(() => expect(result.current.data).toBeDefined());
     expect(result.current.isSeason).toBe(true);
     expect(result.current.data?.[0]?.title).toBe("今期アニメ");
-    // 検索語が空なので title を載せない（サーバーが今期シーズンを既定にする）。
     const [arg] = mockSearchGet.mock.calls[0]!;
     expect(arg.query.title).toBeUndefined();
   });
@@ -249,13 +236,10 @@ describe("useAnimeList", () => {
     await waitFor(() => expect(result.current.data).toBeDefined());
     expect(result.current.data).toHaveLength(1);
     expect(result.current.data?.[0]?.title).toBe("進撃の巨人");
-    // ページング情報を落とさず公開する。
     expect(result.current.hasNextPage).toBe(true);
     expect(result.current.endCursor).toBe("cur1");
 
-    // 検索結果は今期アニメ初期表示ではない。
     expect(result.current.isSeason).toBe(false);
-    // title を載せ、Annict トークン付きの共通 fetch で呼んでいる。
     const [arg] = mockSearchGet.mock.calls[0]!;
     expect(arg.query.title).toBe("進撃");
     expect(mockApiFetch).toHaveBeenCalledWith(
@@ -264,8 +248,6 @@ describe("useAnimeList", () => {
   });
 
   it("シーズン検索で hasNextPage があれば after で自動追い読みし結果を連結する", async () => {
-    // サーバー側のページ上限に達した場合（hasNextPage=true + endCursor）でも
-    // 表示が途中で打ち切られないよう、次ページを自動で辿る。
     mockSearchGet
       .mockResolvedValueOnce(
         okSearchResponse({
@@ -297,7 +279,6 @@ describe("useAnimeList", () => {
     ]);
     expect(result.current.hasNextPage).toBe(false);
     expect(mockSearchGet).toHaveBeenCalledTimes(2);
-    // 2 ページ目は endCursor を after に載せて継続取得する
     const [first] = mockSearchGet.mock.calls[0]!;
     const [second] = mockSearchGet.mock.calls[1]!;
     expect(first.query.season).toBe("2026-spring");
@@ -307,9 +288,6 @@ describe("useAnimeList", () => {
   });
 
   it("追い読みしたページに同じ作品が再出現しても data では 1 件に畳む（issue #521）", async () => {
-    // Annict の順位変動・継続カーソル境界で、後続ページに先のページの
-    // 作品が重なって返ることがある。未分類欄に同じ作品が複数並ぶ
-    // 原因になるため、ページ結合時に id で潰す。
     mockSearchGet
       .mockResolvedValueOnce(
         okSearchResponse({
@@ -324,7 +302,6 @@ describe("useAnimeList", () => {
       .mockResolvedValueOnce(
         okSearchResponse({
           works: [
-            // 前ページの末尾作品が次ページ先頭に再出現するケース。
             { annictWorkId: 2, nodeId: "n2", state: null, title: "作品B" },
             { annictWorkId: 3, nodeId: "n3", state: null, title: "作品C" },
           ],
@@ -344,7 +321,6 @@ describe("useAnimeList", () => {
   });
 
   it("タイトル検索では hasNextPage があっても自動追い読みしない", async () => {
-    // 広い語で全件走査すると際限がないため、タイトル検索は先頭ページのみ。
     mockSearchGet.mockResolvedValue(
       okSearchResponse({
         works: [
@@ -360,7 +336,6 @@ describe("useAnimeList", () => {
     });
 
     await waitFor(() => expect(result.current.data).toBeDefined());
-    // 追い読みが起きないことを確認するため少し待つ
     await new Promise((r) => setTimeout(r, 100));
     expect(mockSearchGet).toHaveBeenCalledTimes(1);
     expect(result.current.hasNextPage).toBe(true);
@@ -368,8 +343,6 @@ describe("useAnimeList", () => {
   });
 
   it("fetchAllPages を渡したタイトル検索は全ページを自動追い読みする", async () => {
-    // メディア/ジャンルのクライアント側絞り込みが有効なときは、先頭ページに
-    // 無い一致作品を見落とさないため絞り込み対象の全件を取得する（issue #346）。
     mockSearchGet
       .mockResolvedValueOnce(
         okSearchResponse({
@@ -431,11 +404,9 @@ describe("usePrefetchSeasonWorks", () => {
     await waitFor(() => expect(mockSearchGet).toHaveBeenCalledTimes(2));
     const seasons = mockSearchGet.mock.calls.map(([arg]) => arg.query.season);
     expect(seasons).toEqual(["2026-summer", "2027-winter"]);
-    // title 検索ではなくシーズン検索として叩く。
     for (const [arg] of mockSearchGet.mock.calls) {
       expect(arg.query.title).toBeUndefined();
     }
-    // Annict トークン付きの共通 fetch で呼んでいる。
     expect(mockApiFetch).toHaveBeenCalledWith(
       expect.objectContaining({ annict: true }),
     );
@@ -476,9 +447,6 @@ describe("usePrefetchSeasonWorks", () => {
   });
 
   it("プリフェッチが失敗したときデータを持たないエラーエントリを残さない", async () => {
-    // 失敗エントリが残ると、後でそのシーズンへ切り替えた画面が
-    // 自動リフェッチ中ずっとエラー表示になるため除去対象にする。
-    // gcTime 既定値のままにしないと GC が先に消して検証にならない。
     const client = createTestQueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -513,8 +481,6 @@ describe("usePrefetchSeasonWorks", () => {
     });
 
     await waitFor(() => expect(mockSearchGet).toHaveBeenCalledTimes(1));
-    // 再取得が失敗して error 状態になっても、データを持つエントリは消さず
-    // 一覧にはキャッシュ済みの作品が出せる。
     await waitFor(() =>
       expect(client.getQueryState(key)?.status).toBe("error"),
     );

@@ -30,15 +30,6 @@ const KIND_BADGE_STYLES: Record<MergedTierListItem["kind"], string> = {
   custom: "bg-emerald-100 text-success-text dark:bg-emerald-950",
 };
 
-/**
- * Tier 表の作成導線と作成済み一覧のハブ（issue #348）。
- *
- * 「シーズンから作る」・「作品を選んでキャラで作る」・「テーマを決めて
- * 自由に作る」をここで選ばせる（編集は tier-list.tsx の 1 画面に統合。
- * issue #724）。キャラ版・自由版は機能フラグが有効なときだけ選択肢に
- * 出す。作成済みの表は 3 種類ともここから開き直せる（#352 で全種類の
- * 一覧に拡張）。
- */
 export function TierListsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -120,7 +111,6 @@ export function TierListsScreen() {
     });
   };
 
-  // ピッカーで選んだ作品でキャラクター tier 表を開く。
   const openCharacterTierList = (work: TierItem) => {
     setPickerOpen(false);
     router.push({
@@ -138,9 +128,6 @@ export function TierListsScreen() {
       className="flex-1 bg-white dark:bg-slate-900"
       edges={["bottom"]}
     >
-      {/* 戻るボタンはネイティブヘッダー側（issue #395 Phase 2）。
-          headerLeft を自前で出すのは、直リンク時にホームへ戻す規約と
-          E2E が参照する testID を維持するため。 */}
       <Stack.Screen
         options={{
           title: t("Tier 表"),

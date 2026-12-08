@@ -15,10 +15,6 @@ import {
   workBroadcastSeason,
 } from "@/components/anime-list/animeListUtils";
 
-// 作品詳細シート（AnimeWorkDetailSheet）と作品ページ（app/work/[id]）で
-// 共有する、作品情報の表示部分。
-
-/** ポスター・タイトル（日英）・シーズン・メディア種別のヘッダー部。 */
 export function WorkDetailHeader({
   work,
   mediaLabel,
@@ -29,14 +25,10 @@ export function WorkDetailHeader({
   onOpenSeasonList: (seasonParam: string) => void;
 }) {
   const { t } = useTranslation();
-  // 放送シーズンのチップ（issue #535）。押すとそのシーズン / 年通年の
-  // 作品一覧へ移る。seasonYear / seasonName が無い作品（または Annict が
-  // 返さない形式）はチップを出さない。年だけ取れた作品は年チップのみ出す。
   const season = workBroadcastSeason(work);
   return (
     <View className="flex-row gap-4">
       <AnimePoster uri={work.hostedImageUrl} title={work.title} />
-      {/* pr-6 は Web シート右上の閉じるボタンと長いタイトルの重なりを避ける余白 */}
       <View className="flex-1 min-w-0 justify-center pr-6">
         <Text className="text-lg font-bold text-foreground" numberOfLines={3}>
           {work.title}
@@ -74,7 +66,6 @@ export function WorkDetailHeader({
   );
 }
 
-/** 放送シーズンから同時期の作品一覧へ移るチップ（issue #535）。 */
 function SeasonLinkChip({
   label,
   onPress,
@@ -101,20 +92,17 @@ function SeasonLinkChip({
   );
 }
 
-/** セクションの見出し（視聴ステータス・評価・話数で共有）。 */
 export function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
     <Text className="text-sm font-medium text-secondary mb-2">{children}</Text>
   );
 }
 
-/** Annict の詳細情報。読み込み中・失敗はカードの情報だけ表示する。 */
 export function WorkDetailInfo({
   detail,
   creditsInitiallyExpanded = false,
 }: {
   detail: ReturnType<typeof useWorkDetail>;
-  /** 作品ページではスタッフ・キャストを最初から全件出す。 */
   creditsInitiallyExpanded?: boolean;
 }) {
   const { t } = useTranslation();
@@ -195,27 +183,14 @@ const MAJOR_STAFF_ROLES = new Set([
   "アニメーション制作",
 ]);
 
-// 常時表示するスタッフの判定。issue #536 は「制作会社」を主要役職とは
-// 別立てで列挙しているため、団体は役職ラベル（「制作協力」「企画」等）
-// に関わらず常時表示する。
 function isVisibleStaff(staff: WorkDetail["staffs"][number]): boolean {
   return (
     staff.resource.kind === "organization" || MAJOR_STAFF_ROLES.has(staff.role)
   );
 }
 
-// 初期表示するキャスト数。Annict の casts は SORT_NUMBER 順（主要キャラが
-// 先頭）で返る。これ以降のキャストと主要役職以外のスタッフは
-// 「もっと見る」で展開する。
 const INITIAL_CAST_COUNT = 10;
 
-/**
- * 制作会社・スタッフ・キャストのチップ一覧（issue #536 第 1 段階）。
- * チップを押すと Annict の人物・団体ページを外部ブラウザで開く
- * （アプリ内の逆引き一覧は第 2 段階・別 Issue）。スタッフは役職付き、
- * キャストは演じたキャラクター名付きで出す。スタッフ・キャストとも
- * 無い作品ではセクション自体を出さない。
- */
 function CreditsSection({
   staffs,
   casts,
@@ -267,8 +242,6 @@ function CreditsSection({
           <SectionTitle>{t("キャスト")}</SectionTitle>
           <View className="flex-row flex-wrap gap-1.5">
             {visibleCasts.map((cast) => {
-              // 読み上げでも兼役の担当キャラを区別できるよう、表示と
-              // 同じ条件でキャラクター名をラベルに含める。
               const castName = cast.characterName
                 ? `${cast.personName}（${cast.characterName}）`
                 : cast.personName;
@@ -313,7 +286,6 @@ function CreditsSection({
   );
 }
 
-/** Annict の人物・団体ページを外部ブラウザで開くチップ。 */
 function CreditChip({
   label,
   url,
@@ -411,8 +383,6 @@ function WorkDetailSection({
           },
         ]
       : []),
-    // 主導線は animeishi の作品ページ。Annict は外部リンクの一つとして
-    // 最後に控えめに置く。
     {
       label: t("Annict で見る"),
       url: annictWorkUrl(work.annictWorkId),
@@ -428,9 +398,6 @@ function WorkDetailSection({
       </View>
       <CreditsSection
         key={work.annictWorkId}
-        // 詳細クエリは端末の永続キャッシュから復元されるため、フィールド追加
-        // 前の応答には staffs / casts が無い。そのまま渡すとクラッシュする
-        // ため空配列に正規化する（再取得が終われば新しい応答に置き換わる）。
         staffs={work.staffs ?? []}
         casts={work.casts ?? []}
         initiallyExpanded={creditsInitiallyExpanded}

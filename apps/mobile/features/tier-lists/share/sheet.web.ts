@@ -1,7 +1,5 @@
 import type { CopyTierListUrl, ShareTierListUrl } from "./types";
 
-// RN 向け tsconfig の DOM lib では Navigator.share / clipboard が
-// 型に無いことがあるため、自前で補う。
 type WebNavigator = Navigator & {
   share?: (data: { url: string }) => Promise<void>;
   clipboard?: { writeText(text: string): Promise<void> };
@@ -23,7 +21,6 @@ export const shareTierListUrl: ShareTierListUrl = async (url) => {
     } catch (e) {
       // ユーザーがシートを閉じただけ（AbortError）は完了扱い
       if ((e as DOMException).name === "AbortError") return "shared";
-      // NotAllowedError 等はクリップボードへフォールバック
     }
   }
   try {

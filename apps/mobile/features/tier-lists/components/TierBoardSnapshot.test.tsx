@@ -16,7 +16,6 @@ const mockUseColorScheme = jest.mocked(useColorScheme);
 const setScheme = (colorScheme: "light" | "dark") =>
   mockUseColorScheme.mockReturnValue(colorScheme);
 
-// スキームを切り替えたテストが後続へ漏れないよう、各テストの前に light へ戻す。
 beforeEach(async () => {
   setScheme("light");
 });
@@ -74,7 +73,6 @@ describe("TierBoardSnapshot", () => {
   });
 
   describe("配色", () => {
-    // 共有画像は撮影時点のスキームに追従する（盤面と同じ見た目になる）。
     const rootBackgroundOf = (root: { props: { style?: unknown } }) =>
       StyleSheet.flatten(root.props.style as StyleProp<ViewStyle>)
         ?.backgroundColor;
@@ -101,7 +99,6 @@ describe("TierBoardSnapshot", () => {
     });
 
     it("tier ラベルの文字色は行の背景色とのコントラストで決まる", async () => {
-      // TIERS の s は #ff7f7f。明るい側なので濃色文字が返る。
       const { getByText } = await render(
         <TierBoardSnapshot title="t" tiers={TIERS} items={ITEMS} />,
       );
@@ -147,11 +144,9 @@ describe("TierBoardSnapshot", () => {
       );
       expect(images).toHaveLength(2);
 
-      // 1 枚目の完了ではまだ呼ばれない
       images[0]?.props.onLoadEnd();
       expect(onReady).not.toHaveBeenCalled();
 
-      // 全件完了で一度だけ呼ばれる（読み込み失敗でも onLoadEnd は来る）
       images[1]?.props.onLoadEnd();
       expect(onReady).toHaveBeenCalledTimes(1);
     });
@@ -166,15 +161,11 @@ describe("TierBoardSnapshot", () => {
       );
       expect(images).toHaveLength(2);
       for (const image of images) {
-        // expo-image 3.x は transition={0} を { duration: 0 } に正規化して
-        // ネイティブビューへ渡す。
         expect(image.props.transition).toEqual({ duration: 0 });
       }
     });
 
     it("tiers に無い tierKey の画像付き作品は読み込み待ちに含めない", async () => {
-      // 描画されない画像は onLoadEnd が来ない。読み込み待ち対象に数えると
-      // onReady が永久に発火せずキャプチャがタイムアウト待ちになる。
       const onReady = jest.fn();
       await render(
         <TierBoardSnapshot

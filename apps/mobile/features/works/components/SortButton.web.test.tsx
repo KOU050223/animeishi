@@ -2,9 +2,6 @@
  * @jest-environment <rootDir>/jest.jsdom-env.cjs
  */
 
-// jsdom + react-dom + react-native-web で実際の DOM を作って検証する。
-// jest の resolver は iOS 固定で .native 実装を選ぶため、Web DOM のテストでは
-// ブラウザのバンドルで選ばれる .web 実装を明示的に使う。
 jest.doMock("react-native", () => jest.requireActual("react-native-web"));
 jest.doMock("@/lib/accessibility", () =>
   jest.requireActual("@/lib/accessibility/selection.web"),
@@ -34,13 +31,10 @@ const roots: ReactRoot[] = [];
 
 beforeAll(() => {
   jest.resetModules();
-  // eslint-disable-next-line @typescript-eslint/no-require-imports -- import() は変換されず vm-modules 前提になるため require を使う
   ({ act } = require("react") as typeof import("react"));
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   ({ createRoot } = require("react-dom/client") as {
     createRoot: typeof createRoot;
   });
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
   ({ SortButton } = require("./SortButton") as typeof import("./SortButton"));
 });
 

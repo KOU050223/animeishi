@@ -2,7 +2,6 @@ import { fireEvent, render } from "@testing-library/react-native";
 import { SeasonFilter } from "./SeasonFilter";
 import type { SeasonKey } from "@/components/anime-list/animeListUtils";
 
-// 2026-10-15（秋）に固定する。選択上限は 2027 春（今期+2 シーズン）。
 const NOW = new Date(2026, 9, 15);
 
 const renderFilter = async (
@@ -57,7 +56,6 @@ describe("SeasonFilter", () => {
     await fireEvent.press(getByTestId("season-filter-year-button"));
     await fireEvent.press(getByTestId("season-filter-year-option-2027"));
 
-    // 2027 は冬・春しか選べないため、秋は春にクランプされる
     expect(onChange).toHaveBeenCalledWith(2027, "spring");
   });
 
@@ -118,7 +116,6 @@ describe("SeasonFilter", () => {
       const { getByTestId, onChange } = await renderAllYear("all");
       await fireEvent.press(getByTestId("season-filter-year-button"));
       await fireEvent.press(getByTestId("season-filter-year-option-2027"));
-      // 2027 年は冬・春しか選べないが、通年はどの年でも選べるためそのまま
       expect(onChange).toHaveBeenCalledWith(2027, "all");
     });
   });
