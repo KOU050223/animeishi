@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { WATCH_STATE_LABELS } from "@animeishi/shared";
 import { WATCH_STATES } from "@/db/schema";
 import type { WorkRatingValue } from "@/db/schema";
 import { VALID_GENRES } from "../me/schema";
@@ -21,14 +22,6 @@ const MAX_SUMMARY_CHARS = 600;
 const MAX_INSIGHT_CHARS = 160;
 
 const MAX_TITLE_CHARS = 80;
-
-export const STATE_LABELS: Record<(typeof WATCH_STATES)[number], string> = {
-  WATCHING: "視聴中",
-  WATCHED: "視聴済",
-  ON_HOLD: "一時停止",
-  STOP_WATCHING: "断念",
-  WANNA_WATCH: "視聴予定",
-};
 
 export const RATING_LABELS: Record<WorkRatingValue, string> = {
   bad: "イマイチ",
@@ -156,13 +149,14 @@ function buildUserPrompt(
 ): string {
   const stateCounts = Object.fromEntries(
     WATCH_STATES.map((state) => [
-      STATE_LABELS[state],
+      WATCH_STATE_LABELS[state],
       input.stateCounts[state] ?? 0,
     ]),
   );
   const works = input.works.map((w) => ({
     title: w.title,
-    state: STATE_LABELS[w.state as keyof typeof STATE_LABELS] ?? w.state,
+    state:
+      WATCH_STATE_LABELS[w.state as keyof typeof WATCH_STATE_LABELS] ?? w.state,
     ...(w.rating ? { rating: RATING_LABELS[w.rating] } : {}),
   }));
   const genreLine =
@@ -176,7 +170,7 @@ function buildUserPrompt(
     facts: d.facts,
     evidenceWorks: d.evidenceWorks.map((w) => ({
       title: w.title,
-      state: STATE_LABELS[w.state] ?? w.state,
+      state: WATCH_STATE_LABELS[w.state] ?? w.state,
     })),
   }));
   const sectionKeys = drafts.map((d) => d.key).join("、");
@@ -267,11 +261,11 @@ export function extractMessageContent(result: unknown): string | null {
   return typeof message?.content === "string" ? message.content : null;
 }
 
-function parseAiOutput(content: string): {
-  summary: string;
-  recommendedGenres: Genre[];
-  insights: Record<string, string>;
-} {
+export function parseAiJsonOutput<T>(
+  content: string,
+  schema: z.ZodType<T>,
+  createError: (message: string) => Error,
+): T {
   // reasoning が content 先頭に <think>...</think> として混ざって返る実装も
   // あり得るため、先頭の思考ブロックだけを取り除く（JSON の値に含まれる
   // "</think>" まで切らないよう、先頭アンカーで最短一致させる）。
@@ -285,19 +279,32 @@ function parseAiOutput(content: string): {
   try {
     raw = JSON.parse(trimmed);
   } catch {
-    throw new AnalysisGenerationError("AI 応答が JSON ではありません");
+    throw createError("AI 応答が JSON ではありません");
   }
-  const parsed = aiOutputSchema.safeParse(raw);
+  const parsed = schema.safeParse(raw);
   if (!parsed.success) {
-    throw new AnalysisGenerationError("AI 応答のスキーマが不正です");
+    throw createError("AI 応答のスキーマが不正です");
   }
-  const recommendedGenres = [...new Set(parsed.data.recommendedGenres)].filter(
+  return parsed.data;
+}
+
+function parseAiOutput(content: string): {
+  summary: string;
+  recommendedGenres: Genre[];
+  insights: Record<string, string>;
+} {
+  const data = parseAiJsonOutput(
+    content,
+    aiOutputSchema,
+    (message) => new AnalysisGenerationError(message),
+  );
+  const recommendedGenres = [...new Set(data.recommendedGenres)].filter(
     (g): g is Genre => (VALID_GENRES as readonly string[]).includes(g),
   );
   return {
-    summary: parsed.data.summary.slice(0, MAX_SUMMARY_CHARS),
+    summary: data.summary.slice(0, MAX_SUMMARY_CHARS),
     recommendedGenres: recommendedGenres.slice(0, MAX_RECOMMENDED_GENRES),
-    insights: parsed.data.insights ?? {},
+    insights: data.insights ?? {},
   };
 }
 

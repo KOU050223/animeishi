@@ -31,6 +31,7 @@ module.exports = {
       "<rootDir>/../../packages/danime-core/src/index.ts",
     "^@animeishi/observability$":
       "<rootDir>/../../packages/observability/src/index.ts",
+    "^@animeishi/shared$": "<rootDir>/../../packages/shared/src/index.ts",
     "^@sentry/react-native$": "<rootDir>/__mocks__/@sentry/react-native.ts",
     "^@expo/ui$": "<rootDir>/__mocks__/@expo/ui.tsx",
     "^(\\.{1,2}/.*)\\.js$": "$1",

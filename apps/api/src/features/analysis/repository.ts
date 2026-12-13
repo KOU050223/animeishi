@@ -3,6 +3,7 @@ import type { DrizzleDb } from "@/db/client";
 import { analyses } from "@/db/schema";
 import type { Analysis } from "@/db/schema";
 import { VALID_GENRES } from "../me/schema";
+import { createGenerationSlot } from "./generationSlot";
 import type { AnalysisSection } from "./report";
 
 const ANALYSIS_CACHE_TTL_SEC = 24 * 60 * 60;
@@ -118,6 +119,14 @@ function toSavedAnalysis(row: Analysis): SavedAnalysis | undefined {
 }
 
 export function analysisRepository(db: DrizzleDb, currentUserId: string) {
+  const slot = createGenerationSlot(db, currentUserId, {
+    table: analyses,
+    clearPayloadColumns: sql`summary = NULL, genres_json = NULL, work_count = NULL, generated_at = NULL`,
+    rateLimitWindowSec: ANALYSIS_RATE_LIMIT_WINDOW_SEC,
+    maxGenerationsPerWindow: ANALYSIS_MAX_GENERATIONS_PER_WINDOW,
+    createRateLimitError: (waitSec) => new AnalysisRateLimitError(waitSec),
+  });
+
   return {
     async getMyAnalysis(): Promise<SavedAnalysis | undefined> {
       const row = await db.query.analyses.findFirst({
@@ -140,68 +149,8 @@ export function analysisRepository(db: DrizzleDb, currentUserId: string) {
       return toSavedAnalysis(row);
     },
 
-    async claimGeneration(nowSec: number, inputHash: string): Promise<number> {
-      const windowStartThresholdSec = nowSec - ANALYSIS_RATE_LIMIT_WINDOW_SEC;
-
-      const claimed = await db.run(sql`
-        INSERT INTO ${analyses} (user_id, window_started_at, generation_count, input_hash)
-        SELECT ${currentUserId}, ${nowSec}, 1, ${inputHash}
-        WHERE NOT EXISTS (
-          SELECT 1 FROM ${analyses}
-          WHERE user_id = ${currentUserId}
-            AND window_started_at > ${windowStartThresholdSec}
-        )
-        ON CONFLICT(user_id) DO UPDATE SET
-          window_started_at = ${nowSec},
-          generation_count = 1,
-          input_hash = ${inputHash},
-          summary = NULL,
-          genres_json = NULL,
-          work_count = NULL,
-          generated_at = NULL
-        WHERE ${analyses.windowStartedAt} <= ${windowStartThresholdSec}
-      `);
-      if (claimed.meta.changes > 0) return nowSec;
-
-      const incremented = await db.get<{ window_started_at: number }>(sql`
-        UPDATE ${analyses}
-        SET generation_count = generation_count + 1,
-          input_hash = ${inputHash},
-          summary = NULL,
-          genres_json = NULL,
-          work_count = NULL,
-          generated_at = NULL
-        WHERE user_id = ${currentUserId}
-          AND window_started_at > ${windowStartThresholdSec}
-          AND generation_count < ${ANALYSIS_MAX_GENERATIONS_PER_WINDOW}
-        RETURNING window_started_at
-      `);
-      if (incremented) return incremented.window_started_at;
-
-      const row = await db.query.analyses.findFirst({
-        where: eq(analyses.userId, currentUserId),
-        columns: { windowStartedAt: true },
-      });
-      const waitSec = row
-        ? Math.max(
-            1,
-            Math.floor(row.windowStartedAt.getTime() / 1000) +
-              ANALYSIS_RATE_LIMIT_WINDOW_SEC -
-              nowSec,
-          )
-        : ANALYSIS_RATE_LIMIT_WINDOW_SEC;
-      throw new AnalysisRateLimitError(waitSec);
-    },
-
-    async releaseGeneration(windowStartedAtSec: number): Promise<void> {
-      await db.run(sql`
-        UPDATE ${analyses}
-        SET generation_count = generation_count - 1
-        WHERE user_id = ${currentUserId}
-          AND window_started_at = ${windowStartedAtSec}
-          AND generation_count > 0
-      `);
-    },
+    claimGeneration: slot.claimGeneration,
+    releaseGeneration: slot.releaseGeneration,
 
     async saveMyAnalysis(data: {
       summary: string;
@@ -211,20 +160,17 @@ export function analysisRepository(db: DrizzleDb, currentUserId: string) {
       workCount: number;
       generatedAt: Date;
     }): Promise<boolean> {
-      const result = await db.run(sql`
-        UPDATE ${analyses}
-        SET summary = ${data.summary},
+      return slot.saveWithCas(
+        data.inputHash,
+        sql`summary = ${data.summary},
           genres_json = ${JSON.stringify({
             v: ANALYSIS_PAYLOAD_VERSION,
             genres: data.recommendedGenres,
             sections: data.sections,
           })},
           work_count = ${data.workCount},
-          generated_at = ${Math.floor(data.generatedAt.getTime() / 1000)}
-        WHERE user_id = ${currentUserId}
-          AND input_hash = ${data.inputHash}
-      `);
-      return result.meta.changes > 0;
+          generated_at = ${Math.floor(data.generatedAt.getTime() / 1000)}`,
+      );
     },
   };
 }

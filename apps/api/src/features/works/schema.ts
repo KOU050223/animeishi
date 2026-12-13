@@ -1,4 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
+import { WORKS_LOOKUP_MAX_IDS } from "@animeishi/shared";
 import { requireAnnictWorkCatalog } from "@/lib/annict/middleware";
 import {
   annictRateLimitedResponse,
@@ -28,11 +29,16 @@ const worksLookupQuerySchema = z.object({
     .string()
     .min(1)
     .openapi({
-      description: "カンマ区切りの annictWorkId（最大 50 件）",
+      description: `カンマ区切りの annictWorkId（最大 ${WORKS_LOOKUP_MAX_IDS} 件）`,
       example: "1,2,3",
     })
     .transform((raw) => raw.split(",").map(Number))
-    .pipe(z.array(z.number().int().positive()).min(1).max(50, "Up to 50 ids")),
+    .pipe(
+      z
+        .array(z.number().int().positive())
+        .min(1)
+        .max(WORKS_LOOKUP_MAX_IDS, `Up to ${WORKS_LOOKUP_MAX_IDS} ids`),
+    ),
 });
 
 const worksCandidatesQuerySchema = z.object({

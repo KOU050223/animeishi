@@ -1,4 +1,5 @@
 import { ImageManipulator, type ImageResult } from "expo-image-manipulator";
+import { MEISHI_ASSET_MAX_BYTES } from "@animeishi/shared";
 import {
   resolveImageOutputFormat,
   type ImageOutputFormat,
@@ -43,7 +44,7 @@ export async function compressAvatarImage(
   return { ...saved, mimeType };
 }
 
-export const MEISHI_IMAGE_MAX_BYTES = 500 * 1024;
+export const MEISHI_IMAGE_MAX_BYTES = MEISHI_ASSET_MAX_BYTES;
 
 const MEISHI_IMAGE_ATTEMPTS: readonly {
   maxDimension: number;

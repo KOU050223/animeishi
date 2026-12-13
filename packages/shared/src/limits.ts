@@ -1,0 +1,4 @@
+export const MEISHI_ASSET_MAX_BYTES = 500 * 1024;
+export const WORKS_LOOKUP_MAX_IDS = 50;
+export const WORK_IMAGE_RETRY_DELAYS_MS = [1500, 4000] as const;
+export const WORK_IMAGE_MAX_RETRY_ATTEMPT = WORK_IMAGE_RETRY_DELAYS_MS.length;

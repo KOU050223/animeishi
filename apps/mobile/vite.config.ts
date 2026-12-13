@@ -19,6 +19,10 @@ export default defineConfig({
           "../../packages/observability/src/index.ts",
         ),
       },
+      {
+        find: /^@animeishi\/shared$/,
+        replacement: resolve(__dirname, "../../packages/shared/src/index.ts"),
+      },
     ],
   },
   test: {
@@ -64,6 +68,8 @@ export default defineConfig({
               pattern: "packages/observability/package.json",
               base: "workspace",
             },
+            { pattern: "packages/shared/src/**", base: "workspace" },
+            { pattern: "packages/shared/package.json", base: "workspace" },
           ],
           output: [],
         },
@@ -95,6 +101,8 @@ export default defineConfig({
               pattern: "packages/observability/package.json",
               base: "workspace",
             },
+            { pattern: "packages/shared/src/**", base: "workspace" },
+            { pattern: "packages/shared/package.json", base: "workspace" },
           ],
           output: [],
         },

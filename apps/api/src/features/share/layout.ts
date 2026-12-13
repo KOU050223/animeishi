@@ -2,24 +2,25 @@ import {
   GUEST_CTA_SOURCE_PARAM,
   type GuestCtaSource,
 } from "@animeishi/observability";
+import { colors } from "@animeishi/shared";
 import { html, raw, type HtmlEscapedString } from "@/lib/html";
 
 const BASE_CSS = `
     :root {
-      --bg: #f8fafc; --surface: #ffffff; --surface-muted: #f1f5f9;
-      --border: #e2e8f0; --text: #0f172a; --text-secondary: #475569;
-      --text-muted: #64748b; --primary: #4f46e5; --primary-text: #4f46e5;
-      --primary-soft: #eef2ff; --primary-border: #a5b4fc;
-      --poster-fallback: #e2e8f0;
+      --bg: ${colors.light.backgroundMuted}; --surface: ${colors.light.surface}; --surface-muted: ${colors.light.surfaceMuted};
+      --border: ${colors.light.border}; --text: ${colors.light.text}; --text-secondary: ${colors.light.textSecondary};
+      --text-muted: ${colors.light.textMuted}; --primary: ${colors.light.primary}; --primary-text: ${colors.light.primaryText};
+      --primary-soft: ${colors.light.primarySoft}; --primary-border: ${colors.light.primaryBorder};
+      --poster-fallback: ${colors.light.tierCardFallback};
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #020617; --surface: #0f172a; --surface-muted: #1e293b;
-        --border: #1e293b; --text: #f1f5f9; --text-secondary: #cbd5e1;
-        --text-muted: #94a3b8; --primary: #4f46e5; --primary-text: #818cf8;
-        --primary-soft: #312e81; --primary-border: #4338ca;
-        --poster-fallback: #334155;
+        --bg: ${colors.dark.backgroundMuted}; --surface: ${colors.dark.surface}; --surface-muted: ${colors.dark.surfaceMuted};
+        --border: ${colors.dark.border}; --text: ${colors.dark.text}; --text-secondary: ${colors.dark.textSecondary};
+        --text-muted: ${colors.dark.textMuted}; --primary: ${colors.dark.primary}; --primary-text: ${colors.dark.primaryText};
+        --primary-soft: ${colors.dark.primarySoft}; --primary-border: ${colors.dark.primaryBorder};
+        --poster-fallback: ${colors.dark.tierCardFallback};
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
       }
     }
@@ -28,7 +29,7 @@ const BASE_CSS = `
       font-family: system-ui, -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
       -webkit-font-smoothing: antialiased; }
     .container { width: 100%; max-width: var(--page-width, 760px); margin: 0 auto; padding: 0 16px; }
-    .hero { background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%); color: #ffffff; padding: 20px 0 28px; }
+    .hero { background: linear-gradient(135deg, ${colors.light.primary} 0%, #7c3aed 100%); color: ${colors.light.onPrimary}; padding: 20px 0 28px; }
     .brand { margin: 0 0 20px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; opacity: 0.9; }
     .kind { display: inline-block; margin: 0 0 8px; padding: 2px 10px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.18); font-size: 0.75rem; font-weight: 600; }
@@ -50,7 +51,7 @@ const BASE_CSS = `
       padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
       background: var(--surface); border-top: 1px solid var(--border); box-shadow: var(--shadow); }
     .guest-cta a { display: block; max-width: 480px; margin: 0 auto; padding: 14px 16px; border-radius: 12px;
-      background: var(--primary); color: #ffffff; text-align: center; font-weight: 700; text-decoration: none; }
+      background: var(--primary); color: ${colors.light.onPrimary}; text-align: center; font-weight: 700; text-decoration: none; }
 `;
 
 export type SharePageInput = {
