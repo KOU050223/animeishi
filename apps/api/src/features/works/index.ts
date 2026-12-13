@@ -1,5 +1,4 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
 import type { AuthEnv, AuthVariables } from "@/middleware/auth";
 import {
   catalogStatusRoute,
@@ -29,12 +28,8 @@ import {
 } from "./service";
 import { createDb } from "@/db/client";
 
-function getBindings(c: Context): AuthEnv["Bindings"] & {
-  DB: D1Database;
-} {
-  return c.env as AuthEnv["Bindings"] & {
-    DB: D1Database;
-  };
+function getBindings(c: Context): AuthEnv["Bindings"] {
+  return c.env as AuthEnv["Bindings"];
 }
 
 const WORKS_CANDIDATES_DEFAULT_LIMIT = 30;
@@ -42,7 +37,6 @@ const WORKS_CANDIDATES_DEFAULT_LIMIT = 30;
 const KITSU_DERIVATIVE_RERESOLVE_DEADLINE_MS = Date.UTC(2026, 10, 15);
 
 const app = createOpenApiApp<AuthVariables>();
-app.use("*", requireAuth);
 const works = app
   .openapi(catalogStatusRoute, (c) =>
     c.json({ sharedCatalogAvailable: sharedAnnictReadToken(c) != null }, 200),

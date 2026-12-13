@@ -1,5 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { requireAnnictToken } from "@/lib/annict/middleware";
+import { requireAuth } from "@/middleware/auth";
 import {
   annictRateLimitedResponse,
   annictUpstreamErrorResponse,
@@ -74,7 +75,7 @@ export const getWorkEpisodesRoute = createRoute({
   tags: ["works"],
   summary: "作品の話数一覧と自分の記録状況を取得する",
   security: bearerAuthWithAnnict,
-  middleware: [requireAnnictToken] as const,
+  middleware: [requireAuth, requireAnnictToken] as const,
   request: { params: annictWorkIdParamSchema },
   responses: {
     200: {

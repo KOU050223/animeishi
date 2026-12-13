@@ -1,15 +1,13 @@
 import { createDb } from "@/db/client";
 import { createOpenApiApp } from "@/lib/openapi";
 import { workImageUrl } from "@/lib/catalog/workImage";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthVariables } from "@/middleware/auth";
+import type { AuthEnv } from "@/middleware/auth";
 import { commonRepository } from "./repository";
 import { getCommonRoute } from "./schema";
 
-const app = createOpenApiApp<AuthVariables>();
-app.use("*", requireAuth);
+const app = createOpenApiApp<AuthEnv>();
 export const common = app.openapi(getCommonRoute, async (c) => {
-  const db = createDb((c.env as { DB: D1Database }).DB);
+  const db = createDb(c.env.DB);
   const repo = commonRepository(db, c.var.clerkUserId);
   const { id } = c.req.valid("param");
   if (!(await repo.isAllowed(id))) {

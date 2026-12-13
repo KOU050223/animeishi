@@ -13,18 +13,18 @@ import {
   uploadMeishiAssetRoute,
   uploadMeishiSnapshotRoute,
 } from "./schema";
-import { requireAuth } from "@/middleware/auth";
 import type { AuthEnv, AuthVariables } from "@/middleware/auth";
 import {
   usersRepository,
   findUserById,
+  recordAnonymousDeletionFeedback,
   DeletedUserError,
 } from "../users/repository";
 import { listCardSnapshotKeysForUserDeletion } from "../exchange-records/repository";
 import { EXCHANGE_CARD_SNAPSHOT_KEY_PREFIX } from "../exchange-records/cardSnapshot";
 import { findNowWatching } from "../user/repository";
 import { nowWatchingResponse } from "../user/service";
-import { createDb } from "@/db/client";
+import { createDb, type DrizzleDb } from "@/db/client";
 import { isClerkAPIResponseError } from "@clerk/backend/errors";
 import { captureApiError } from "@/observability";
 import { createOpenApiApp } from "@/lib/openapi";
@@ -44,8 +44,7 @@ import {
   r2ImageResponse,
 } from "./service";
 
-type MeBindings = Omit<AuthEnv["Bindings"], "DB"> & {
-  DB: D1Database;
+type MeBindings = AuthEnv["Bindings"] & {
   AVATARS: R2Bucket;
 };
 
@@ -53,8 +52,86 @@ function getBindings(c: Context): MeBindings {
   return c.env as MeBindings;
 }
 
+async function deleteUserR2Assets(
+  bucket: R2Bucket,
+  userId: string,
+  extraKeys: readonly string[],
+  onError: (err: unknown) => void,
+): Promise<void> {
+  for (const prefix of [
+    `avatars/${userId}/`,
+    `meishi-assets/${userId}/`,
+    `${EXCHANGE_CARD_SNAPSHOT_KEY_PREFIX}${userId}/`,
+  ]) {
+    try {
+      let cursor: string | undefined;
+      do {
+        const listed = await bucket.list({
+          prefix,
+          ...(cursor ? { cursor } : {}),
+        });
+        if (listed.objects.length > 0) {
+          await bucket.delete(listed.objects.map((o) => o.key));
+        }
+        cursor = listed.truncated ? listed.cursor : undefined;
+      } while (cursor);
+    } catch (err) {
+      onError(err);
+      throw err;
+    }
+  }
+
+  if (extraKeys.length > 0) {
+    try {
+      await bucket.delete([...extraKeys]);
+    } catch (err) {
+      onError(err);
+      throw err;
+    }
+  }
+}
+
+async function deleteClerkUserIdempotently(
+  deleteClerkUser: (userId: string) => Promise<unknown>,
+  userId: string,
+): Promise<void> {
+  try {
+    await deleteClerkUser(userId);
+  } catch (err) {
+    if (!(isClerkAPIResponseError(err) && err.status === 404)) {
+      throw err;
+    }
+  }
+}
+
+async function deleteAccountInOrder(params: {
+  db: DrizzleDb;
+  bucket: R2Bucket;
+  userId: string;
+  deleteClerkUser: (userId: string) => Promise<unknown>;
+  onR2Error: (err: unknown) => void;
+}): Promise<void> {
+  const { db, bucket, userId, deleteClerkUser, onR2Error } = params;
+  const snapshotKeys = await listCardSnapshotKeysForUserDeletion(db, userId);
+
+  const orderedSteps = [
+    async function deleteR2AssetsBeforeD1() {
+      await deleteUserR2Assets(bucket, userId, snapshotKeys, onR2Error);
+    },
+    async function deleteD1DataAndWriteTombstone() {
+      await usersRepository(db, userId).deleteMyAccount();
+    },
+    async function deleteClerkAccountLast() {
+      await deleteClerkUserIdempotently(deleteClerkUser, userId);
+    },
+  ] as const;
+
+  for (const runStep of orderedSteps) {
+    await runStep();
+  }
+}
+
 const app = createOpenApiApp<AuthVariables>();
-app.use("*", requireAuth);
 const me = app
   .openapi(deleteMeishiSnapshotRoute, async (c) => {
     await getBindings(c).AVATARS.delete(
@@ -311,59 +388,19 @@ const me = app
   .openapi(postDeletionFeedbackRoute, async (c) => {
     const data = c.req.valid("json");
     const db = createDb(getBindings(c).DB);
-    await usersRepository(db, c.var.clerkUserId).recordDeletionFeedback(data);
+    await recordAnonymousDeletionFeedback(db, data);
     return c.body(null, 201);
   })
   .openapi(deleteMeRoute, async (c) => {
     const bindings = getBindings(c);
-    const userId = c.var.clerkUserId;
-    const db = createDb(bindings.DB);
-
-    const snapshotKeys = await listCardSnapshotKeysForUserDeletion(db, userId);
-
-    for (const prefix of [
-      `avatars/${userId}/`,
-      `meishi-assets/${userId}/`,
-      `${EXCHANGE_CARD_SNAPSHOT_KEY_PREFIX}${userId}/`,
-    ]) {
-      try {
-        let cursor: string | undefined;
-        do {
-          const listed = await bindings.AVATARS.list({
-            prefix,
-            ...(cursor ? { cursor } : {}),
-          });
-          if (listed.objects.length > 0) {
-            await bindings.AVATARS.delete(listed.objects.map((o) => o.key));
-          }
-          cursor = listed.truncated ? listed.cursor : undefined;
-        } while (cursor);
-      } catch (err) {
-        captureApiError(err, c);
-        throw err;
-      }
-    }
-
-    if (snapshotKeys.length > 0) {
-      try {
-        await bindings.AVATARS.delete(snapshotKeys);
-      } catch (err) {
-        captureApiError(err, c);
-        throw err;
-      }
-    }
-
-    await usersRepository(db, userId).deleteMyAccount();
-
     const clerk = c.get("clerk");
-    try {
-      await clerk.users.deleteUser(userId);
-    } catch (err) {
-      if (!(isClerkAPIResponseError(err) && err.status === 404)) {
-        throw err;
-      }
-    }
-
+    await deleteAccountInOrder({
+      db: createDb(bindings.DB),
+      bucket: bindings.AVATARS,
+      userId: c.var.clerkUserId,
+      deleteClerkUser: (id) => clerk.users.deleteUser(id),
+      onR2Error: (err) => captureApiError(err, c),
+    });
     return c.body(null, 204);
   });
 

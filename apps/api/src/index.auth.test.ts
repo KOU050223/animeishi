@@ -91,18 +91,23 @@ describe("重ねてマウントしたサブアプリの requireAuth（issue #710
     counts.ensureUserExists = 0;
   });
 
-  it.each(["/users/public", "/me/friends", "/works/1", "/works/1/episodes"])(
-    "%s では Clerk 検証と D1 照会が 1 回だけ走る",
-    async (path) => {
-      await request(path);
+  it.each([
+    "/users/public",
+    "/users/other/common",
+    "/me/profile",
+    "/me/friends",
+    "/works/1",
+    "/works/1/episodes",
+    "/me/import/danime/episode-jobs/current",
+  ])("%s では Clerk 検証と D1 照会が 1 回だけ走る", async (path) => {
+    await request(path);
 
-      expect(counts).toEqual({
-        clerkMiddleware: 1,
-        getMyAuthState: 1,
-        ensureUserExists: 1,
-      });
-    },
-  );
+    expect(counts).toEqual({
+      clerkMiddleware: 1,
+      getMyAuthState: 1,
+      ensureUserExists: 1,
+    });
+  });
 });
 
 describe("requireAuth の D1 往復回数（issue #711）", () => {

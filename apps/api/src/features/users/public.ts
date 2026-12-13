@@ -1,5 +1,4 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
 import type { AuthEnv, AuthVariables } from "@/middleware/auth";
 import { usersRepository } from "./repository";
 import type { PublicUserSummary } from "./repository";
@@ -11,13 +10,8 @@ import {
   publicMeishiSnapshotUrl,
 } from "../me/service";
 
-function getBindings(
-  c: Context,
-): Omit<AuthEnv["Bindings"], "DB"> & { DB: D1Database; AVATARS: R2Bucket } {
-  return c.env as Omit<AuthEnv["Bindings"], "DB"> & {
-    DB: D1Database;
-    AVATARS: R2Bucket;
-  };
+function getBindings(c: Context): AuthEnv["Bindings"] & { AVATARS: R2Bucket } {
+  return c.env as AuthEnv["Bindings"] & { AVATARS: R2Bucket };
 }
 
 const LIST_LIMIT_DEFAULT = 20;
@@ -38,7 +32,6 @@ function listItemResponse(item: PublicUserSummary) {
 }
 
 const app = createOpenApiApp<AuthVariables>();
-app.use("*", requireAuth);
 const publicUsersRoute = app
   .openapi(listPublicUsersRoute, async (c) => {
     const { sort = "likes", cursor, limit } = c.req.valid("query");

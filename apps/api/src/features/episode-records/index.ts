@@ -173,7 +173,6 @@ const episodeRecords = episodeRecordsApp
   });
 
 const workEpisodesApp = createOpenApiApp<AuthVariables>();
-workEpisodesApp.use("*", requireAuth);
 const workEpisodes = workEpisodesApp.openapi(
   getWorkEpisodesRoute,
   async (c) => {
