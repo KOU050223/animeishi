@@ -256,9 +256,12 @@ Clerk 認証(`clerkUserId`)をキーに参照する**。ネイティブは従来
   `createdAt` / `updatedAt`。トークンは AES-GCM で暗号化して保存（平文で置かない）。
 - **暗号鍵**: `ANNICT_ENCRYPTION_KEY`(Workers Secret, 32byte base64)。`lib/annict/crypto.ts` が
   Web Crypto API(`crypto.subtle`)で暗号化/復号する。
-- **`POST /me/annict/exchange`**: `mode: "web"` のとき交換後トークンを暗号化して D1 保存し、
+- **`POST /me/annict/exchange/web`**: 交換後トークンを暗号化して D1 保存し、
   **トークンをレスポンスボディに含めない**（連携済みフラグと annictUserId のみ返す）。
-  `mode: "native"`(既定)は従来通りトークンをボディで返す。
+  ネイティブは `POST /me/annict/exchange/native` でトークンをボディで受け取る。こちらは
+  http(s) の redirect_uri を 400 で拒否し、Web にトークンが渡らないようにする。
+  当初は 1 つのルートを `mode` で分けていたが、`mode` の取り違えがトークン漏洩に直結するため
+  ルートごと分けた（#922）。
 - **`requireAnnictToken`**: トークン解決の順序を **`X-Annict-Token` ヘッダ → D1(clerkUserId で復号)** とする。
   D1 経由では `clerkUserId` が要るため `AuthVariables`(requireAuth の後段)を前提にする。
 - **`POST /me/annict/disconnect`**: D1 行削除（Web の連携解除）。
@@ -268,7 +271,7 @@ Clerk 認証(`clerkUserId`)をキーに参照する**。ネイティブは従来
 ### フロント側 (apps/mobile / Web)
 
 - **`app/annict.tsx`**: Web の OAuth 着地ルート。URL の `code`/`state` を読み、`state` を照合(sessionStorage)、
-  `exchange`(mode:web, Clerk JWT 付き)を叩き、成功後に連携元画面へ `router.replace`。
+  `exchange/web`(Clerk JWT 付き)を叩き、成功後に連携元画面へ `router.replace`。
 - **`useAnnictConnect`**: Web は `openAuthSessionAsync` を使わず通常のページ遷移で authorize へ飛ばし、
   戻りは `annict.tsx` が処理する。ネイティブは従来フロー。
 - **`useAnnictConnection`**: Web はサーバー `GET /me/annict` の結果で判定（localStorage を見ない）。

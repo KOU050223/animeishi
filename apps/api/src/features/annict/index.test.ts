@@ -116,21 +116,20 @@ describe("Annict ルート (Web 連携)", () => {
     globalThis.fetch = originalFetch;
   });
 
-  it("POST /exchange (mode:web): トークンを D1 に暗号化保存し、ボディにトークンを含めない", async () => {
+  it("POST /exchange/web: トークンを D1 に暗号化保存し、ボディにトークンを含めない", async () => {
     globalThis.fetch = mockAnnictFetch({
       accessToken: "annict_tok_secret",
     });
 
     const app = buildApp();
     const res = await app.request(
-      "/me/annict/exchange",
+      "/me/annict/exchange/web",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           code: "auth_code",
           redirectUri: "https://animeishi.uomi.dev/annict",
-          mode: "web",
         }),
       },
       TEST_BINDINGS,
@@ -153,19 +152,18 @@ describe("Annict ルート (Web 連携)", () => {
     expect(row!.annictUserId).toBe(42);
   });
 
-  it("POST /exchange (mode:web) 後に GET / が connected:true を返す", async () => {
+  it("POST /exchange/web の後に GET / が connected:true を返す", async () => {
     globalThis.fetch = mockAnnictFetch({});
     const app = buildApp();
 
     await app.request(
-      "/me/annict/exchange",
+      "/me/annict/exchange/web",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           code: "auth_code",
           redirectUri: "https://animeishi.uomi.dev/annict",
-          mode: "web",
         }),
       },
       TEST_BINDINGS,
@@ -178,21 +176,20 @@ describe("Annict ルート (Web 連携)", () => {
     expect(body.annictUserId).toBe(42);
   });
 
-  it("POST /exchange (mode:native): 従来通りトークンをボディで返す", async () => {
+  it("POST /exchange/native: トークンをボディで返し、D1 には保存しない", async () => {
     globalThis.fetch = mockAnnictFetch({
       accessToken: "native_tok",
     });
     const app = buildApp();
 
     const res = await app.request(
-      "/me/annict/exchange",
+      "/me/annict/exchange/native",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           code: "auth_code",
           redirectUri: "animeishi://annict",
-          mode: "native",
         }),
       },
       TEST_BINDINGS,
@@ -207,18 +204,38 @@ describe("Annict ルート (Web 連携)", () => {
     expect(row).toBeUndefined();
   });
 
-  it("POST /disconnect: D1 のトークンを削除し connected:false を返す", async () => {
-    globalThis.fetch = mockAnnictFetch({});
+  it("POST /exchange/native: Web の redirect_uri は 400 で拒否し、トークンを返さない", async () => {
+    globalThis.fetch = mockAnnictFetch({ accessToken: "leaked" });
     const app = buildApp();
-    await app.request(
-      "/me/annict/exchange",
+
+    const res = await app.request(
+      "/me/annict/exchange/native",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           code: "auth_code",
           redirectUri: "https://animeishi.uomi.dev/annict",
-          mode: "web",
+        }),
+      },
+      TEST_BINDINGS,
+    );
+
+    expect(res.status).toBe(400);
+    expect(await res.text()).not.toContain("leaked");
+  });
+
+  it("POST /disconnect: D1 のトークンを削除し connected:false を返す", async () => {
+    globalThis.fetch = mockAnnictFetch({});
+    const app = buildApp();
+    await app.request(
+      "/me/annict/exchange/web",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          code: "auth_code",
+          redirectUri: "https://animeishi.uomi.dev/annict",
         }),
       },
       TEST_BINDINGS,
@@ -238,7 +255,7 @@ describe("Annict ルート (Web 連携)", () => {
     expect(row).toBeUndefined();
   });
 
-  it("mode:web だが暗号鍵未設定: 500 を返す", async () => {
+  it("POST /exchange/web で暗号鍵が未設定なら 500 を返す", async () => {
     globalThis.fetch = mockAnnictFetch({});
     const app = buildApp();
     const noKeyBindings = {
@@ -247,14 +264,13 @@ describe("Annict ルート (Web 連携)", () => {
     };
 
     const res = await app.request(
-      "/me/annict/exchange",
+      "/me/annict/exchange/web",
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           code: "auth_code",
           redirectUri: "https://animeishi.uomi.dev/annict",
-          mode: "web",
         }),
       },
       noKeyBindings,

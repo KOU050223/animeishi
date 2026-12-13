@@ -118,9 +118,9 @@ async function runNativeAnnictConnect({
       return finish({ status: "error", reason: "unauthorized" });
     }
 
-    const res = await apiClient.me.annict.exchange
+    const res = await apiClient.me.annict.exchange.native
       .$post(
-        { json: { code: parsed.code, redirectUri, mode: "native" } },
+        { json: { code: parsed.code, redirectUri } },
         {
           fetch: apiFetch({
             onHttpError: async (errorRes) =>

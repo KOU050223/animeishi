@@ -7,20 +7,26 @@ import {
 
 // redirect_uri はトークン交換時の検証に使われるため、モバイルが実際に使った値を
 // そのまま送る（Annict アプリ設定に登録済みの deep link）。
-export const annictExchangeSchema = z
-  .object({
-    code: z.string().trim().min(1, "Authorization code is required"),
-    redirectUri: z
-      .string()
-      .trim()
-      .min(1, "redirect_uri is required")
-      .url("Invalid redirect_uri format"),
-    mode: z.enum(["native", "web"]),
-  })
-  .refine((v) => !(/^https?:\/\//.test(v.redirectUri) && v.mode !== "web"), {
-    error: 'mode:"web" is required for a Web redirect_uri',
-    path: ["mode"],
-  });
+const annictExchangeBaseSchema = z.object({
+  code: z.string().trim().min(1, "Authorization code is required"),
+  redirectUri: z
+    .string()
+    .trim()
+    .min(1, "redirect_uri is required")
+    .url("Invalid redirect_uri format"),
+});
+
+export const annictExchangeWebSchema = annictExchangeBaseSchema;
+
+// アクセストークンを応答に載せるのはネイティブだけ。Web の redirect_uri で
+// 呼ばれたら拒否し、ブラウザにトークンを渡さない。
+export const annictExchangeNativeSchema = annictExchangeBaseSchema.refine(
+  (v) => !/^https?:\/\//.test(v.redirectUri),
+  {
+    error: "Use /exchange/web for a Web redirect_uri",
+    path: ["redirectUri"],
+  },
+);
 
 const jsonError = (description: string) => ({
   content: { "application/json": { schema: errorResponseSchema } },
@@ -39,30 +45,52 @@ const annictExchangeNativeResponseSchema = z.object({
   annictUserId: z.number(),
 });
 
-export const annictExchangeRoute = createRoute({
+export const annictExchangeWebRoute = createRoute({
   method: "post",
-  path: "/exchange",
+  path: "/exchange/web",
   tags: ["annict"],
-  summary: "Annict の認可コードをアクセストークンに交換する",
+  summary: "Annict の認可コードを交換し、トークンを暗号化して保存する（Web）",
   security: bearerAuth,
   request: {
     body: {
-      content: { "application/json": { schema: annictExchangeSchema } },
+      content: { "application/json": { schema: annictExchangeWebSchema } },
       required: true,
     },
   },
   responses: {
     200: {
       content: {
-        "application/json": {
-          schema: z.union([
-            annictExchangeWebResponseSchema,
-            annictExchangeNativeResponseSchema,
-          ]),
-        },
+        "application/json": { schema: annictExchangeWebResponseSchema },
       },
-      description:
-        "交換結果（mode:web は連携済みフラグ、mode:native はアクセストークン）",
+      description: "連携済み",
+    },
+    400: jsonError("入力エラー・認可コードが不正または期限切れ"),
+    401: jsonError("未認証"),
+    500: jsonError("Annict 連携が構成されていない"),
+    502: jsonError("Annict の障害"),
+  },
+});
+
+export const annictExchangeNativeRoute = createRoute({
+  method: "post",
+  path: "/exchange/native",
+  tags: ["annict"],
+  summary: "Annict の認可コードをアクセストークンに交換して返す（ネイティブ）",
+  security: bearerAuth,
+  request: {
+    body: {
+      content: {
+        "application/json": { schema: annictExchangeNativeSchema },
+      },
+      required: true,
+    },
+  },
+  responses: {
+    200: {
+      content: {
+        "application/json": { schema: annictExchangeNativeResponseSchema },
+      },
+      description: "アクセストークン",
     },
     400: jsonError("入力エラー・認可コードが不正または期限切れ"),
     401: jsonError("未認証"),

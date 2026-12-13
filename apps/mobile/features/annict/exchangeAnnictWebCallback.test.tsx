@@ -18,7 +18,9 @@ jest.mock("@mobile/lib/api", () => ({
   apiClient: {
     me: {
       annict: {
-        exchange: { $post: (...a: unknown[]) => mockExchangePost(...a) },
+        exchange: {
+          web: { $post: (...a: unknown[]) => mockExchangePost(...a) },
+        },
       },
     },
   },
@@ -51,7 +53,7 @@ describe("exchangeAnnictWebCallback", () => {
     process.env.EXPO_PUBLIC_ANNICT_WEB_REDIRECT_URI = ORIGINAL_WEB_REDIRECT;
   });
 
-  it("state 一致で exchange(mode:web) を叩き success を返す", async () => {
+  it("state 一致で exchange/web を叩き success を返す", async () => {
     window.sessionStorage.setItem(ANNICT_STATE_STORAGE_KEY, STATE);
     mockExchangePost.mockResolvedValue({ ok: true });
 
@@ -61,7 +63,6 @@ describe("exchangeAnnictWebCallback", () => {
     expect(mockExchangePost).toHaveBeenCalledTimes(1);
     const [payload, options] = mockExchangePost.mock.calls[0];
     expect(payload.json.code).toBe("auth_code");
-    expect(payload.json.mode).toBe("web");
     expect(payload.json.redirectUri).toBe("https://animeishi.uomi.dev/annict");
     expect(options.fetch).toEqual(expect.any(Function));
     expect(window.sessionStorage.getItem(ANNICT_STATE_STORAGE_KEY)).toBeNull();
