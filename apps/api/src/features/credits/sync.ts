@@ -179,7 +179,20 @@ export async function syncAnnictCredits(
       },
       options.fetchImpl,
     );
-    changed += await persistWorkCredits(db, page.works, now);
+    try {
+      changed += await persistWorkCredits(db, page.works, now);
+    } catch (err) {
+      // 不正な 1 作品でページ全体が書けないとき、カーソルを止めると巡回が
+      // 永久にそのページで詰まる。ページを飛ばし、次の巡回で取り直す
+      console.error(
+        JSON.stringify({
+          level: "warn",
+          event: "annict_credits_persist_failed",
+          sweep: sweep.key,
+          error: err instanceof Error ? err.message : String(err),
+        }),
+      );
+    }
     const next = {
       cursor: page.hasNextPage ? page.endCursor : null,
       completedAt: page.hasNextPage ? null : now,

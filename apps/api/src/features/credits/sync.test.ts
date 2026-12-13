@@ -209,6 +209,37 @@ describe("syncAnnictCredits", () => {
   });
 });
 
+describe("syncAnnictCredits（書き込みの失敗）", () => {
+  let db: Awaited<ReturnType<typeof setupTestDb>>;
+
+  beforeEach(async () => {
+    db = await setupTestDb(env.DB);
+  });
+
+  it("書き込めないページがあっても巡回は先へ進む", async () => {
+    // キャストの ID が重複していると主キー違反で書き込めない
+    const broken = node({
+      annictId: 502,
+      title: "壊れた作品",
+      staffs: [],
+      casts: [
+        { annictId: 9, personId: 31, personName: "声優A", character: "甲" },
+        { annictId: 9, personId: 32, personName: "声優B", character: "乙" },
+      ],
+    });
+    const { fetchImpl } = fakeAnnict(() => ({
+      nodes: [broken],
+      hasNextPage: true,
+      endCursor: "c1",
+    }));
+
+    await syncAnnictCredits(db, "token", { now: NOW, fetchImpl });
+
+    const sweeps = await db.select().from(annictCreditSweeps);
+    expect(sweeps.map((s) => s.cursor)).toEqual(["c1", "c1"]);
+  });
+});
+
 describe("nextAnnictSeason", () => {
   it("秋の次は翌年の冬", () => {
     expect(nextAnnictSeason("2026-autumn")).toBe("2027-winter");
