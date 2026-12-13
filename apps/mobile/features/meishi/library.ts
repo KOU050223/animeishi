@@ -39,8 +39,8 @@ export function addCard(
     id: options.id ?? newId(),
     name: options.name ?? nextCardName(library.cards),
     document,
-    createdAt: now,
-    updatedAt: now,
+    createdAtMs: now,
+    updatedAtMs: now,
   };
   return {
     card,
@@ -64,8 +64,8 @@ export function duplicateCard(
     id: options.id ?? newId(),
     name: `${source.name} のコピー`,
     document: source.document,
-    createdAt: now,
-    updatedAt: now,
+    createdAtMs: now,
+    updatedAtMs: now,
   };
   const sourceIndex = library.cards.findIndex((c) => c.id === id);
   const cards = [...library.cards];
@@ -79,7 +79,7 @@ export function removeCard(library: MeishiLibrary, id: string): MeishiLibrary {
   let defaultCardId = library.defaultCardId;
   if (defaultCardId === id) {
     const oldest = cards.reduce<MeishiCardData | null>(
-      (acc, c) => (acc === null || c.createdAt < acc.createdAt ? c : acc),
+      (acc, c) => (acc === null || c.createdAtMs < acc.createdAtMs ? c : acc),
       null,
     );
     defaultCardId = oldest?.id ?? null;
@@ -105,7 +105,7 @@ export function updateCardDocument(
   return {
     ...library,
     cards: library.cards.map((c) =>
-      c.id === id ? { ...c, document, updatedAt: now } : c,
+      c.id === id ? { ...c, document, updatedAtMs: now } : c,
     ),
   };
 }

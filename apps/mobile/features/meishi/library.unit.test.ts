@@ -32,8 +32,8 @@ function cardFixture(partial: Partial<MeishiCardData> = {}): MeishiCardData {
     id: "card-1",
     name: "名刺 1",
     document: docA,
-    createdAt: 1000,
-    updatedAt: 1000,
+    createdAtMs: 1000,
+    updatedAtMs: 1000,
     ...partial,
   };
 }
@@ -52,8 +52,8 @@ describe("addCard", () => {
   it("追加したカードに「名刺 N」の自動命名とタイムスタンプを付ける", () => {
     const { library, card } = addCard(emptyLibrary(), docA, { now: 42 });
     expect(card.name).toBe("名刺 1");
-    expect(card.createdAt).toBe(42);
-    expect(card.updatedAt).toBe(42);
+    expect(card.createdAtMs).toBe(42);
+    expect(card.updatedAtMs).toBe(42);
     expect(library.cards).toHaveLength(1);
   });
 
@@ -99,7 +99,7 @@ describe("duplicateCard", () => {
     expect(result!.card.name).toBe("名刺 1 のコピー");
     expect(result!.card.document).toEqual(docA);
     expect(result!.card.id).toBe("copy");
-    expect(result!.card.createdAt).toBe(2000);
+    expect(result!.card.createdAtMs).toBe(2000);
     expect(result!.library.cards).toHaveLength(2);
   });
 
@@ -166,13 +166,13 @@ describe("setDefaultCard", () => {
 });
 
 describe("updateCardDocument", () => {
-  it("対象カードのドキュメントを差し替えて updatedAt を更新する", () => {
+  it("対象カードのドキュメントを差し替えて updatedAtMs を更新する", () => {
     const lib = addCard(emptyLibrary(), docA, { id: "a", now: 1 }).library;
     const next = updateCardDocument(lib, "a", docB, { now: 99 });
     const card = next.cards[0];
     expect(card?.document).toEqual(docB);
-    expect(card?.updatedAt).toBe(99);
-    expect(card?.createdAt).toBe(1);
+    expect(card?.updatedAtMs).toBe(99);
+    expect(card?.createdAtMs).toBe(1);
   });
 });
 
