@@ -6,7 +6,7 @@ export const analyses = sqliteTable("analyses", {
     .primaryKey()
     .references(() => users.id, { onDelete: "cascade" }),
   summary: text("summary"),
-  genresJson: text("genres_json"),
+  payloadJson: text("payload_json"),
   inputHash: text("input_hash"),
   workCount: integer("work_count"),
   generatedAt: integer("generated_at", { mode: "timestamp" }),

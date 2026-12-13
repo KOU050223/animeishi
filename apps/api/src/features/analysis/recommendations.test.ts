@@ -330,7 +330,7 @@ describe("AI おすすめ生成 API", () => {
       return db.insert(analyses).values({
         userId: USER_ID,
         summary: "SF 中心の視聴傾向",
-        genresJson: JSON.stringify({ v: 2, genres: ["SF"], sections: [] }),
+        payloadJson: JSON.stringify({ v: 2, genres: ["SF"], sections: [] }),
         inputHash,
         generatedAt: new Date(),
         workCount: 1,
