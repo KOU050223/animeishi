@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 type FavoritesResponse = InferResponseType<
   (typeof apiClient.me)["favorites"]["$get"],
@@ -26,7 +26,7 @@ export const favoriteQueries = {
               }),
             },
           );
-          return res.json() as Promise<FavoritesResponse>;
+          return readOkJson(res);
         },
       }),
   },

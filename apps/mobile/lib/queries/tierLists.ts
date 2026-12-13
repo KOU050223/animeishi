@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { ApiRequestError } from "@/lib/apiError";
 export type PublicTierListsResponse = InferResponseType<
   (typeof apiClient)["tier-lists"]["public"]["$get"],
@@ -9,28 +9,10 @@ export type PublicTierListsResponse = InferResponseType<
 export type PublicTierListItem = PublicTierListsResponse["items"][number];
 export type PublicTierListsSort = "likes" | "new";
 
-type MyTierListsResponse = InferResponseType<
-  (typeof apiClient.me)["tier-lists"]["$get"],
-  200
->;
 export type SavedTierListResponse = InferResponseType<
   (typeof apiClient.me)["tier-lists"][":id"]["$get"],
   200
 >;
-type WorkCharactersResponse = InferResponseType<
-  (typeof apiClient.works)[":annictWorkId"]["characters"]["$get"],
-  200
->;
-type PublicTierListDetailResponse = InferResponseType<
-  (typeof apiClient)["tier-lists"][":id"]["$get"],
-  200
->;
-export type TierListLikeResponse = InferResponseType<
-  (typeof apiClient)["tier-lists"][":id"]["like"]["$put"],
-  200
->;
-export type TierListShareResponse = { shareToken: string };
-
 const PUBLIC_LIST_PAGE_LIMIT = "20";
 
 export type TierListScope =
@@ -54,7 +36,7 @@ export const tierListQueries = {
               }),
             },
           );
-          return res.json() as Promise<MyTierListsResponse>;
+          return readOkJson(res);
         },
       }),
   },
@@ -89,7 +71,7 @@ export const tierListQueries = {
                   }),
                 },
               );
-              return (await res.json()) as SavedTierListResponse;
+              return await readOkJson(res);
             } catch (error) {
               if (error instanceof ApiRequestError && error.status === 404) {
                 return null;
@@ -112,7 +94,7 @@ export const tierListQueries = {
               }),
             },
           );
-          const rows = (await res.json()) as MyTierListsResponse;
+          const rows = await readOkJson(res);
           const head = rows[0];
           if (!head) return null;
           const detail = await apiClient.me["tier-lists"][":id"].$get(
@@ -143,9 +125,7 @@ export const tierListQueries = {
               }),
             },
           );
-          return res.json() as Promise<
-            InferResponseType<typeof apiClient.works.search.$get, 200>
-          >;
+          return readOkJson(res);
         },
       }),
   },
@@ -165,7 +145,7 @@ export const tierListQueries = {
               }),
             },
           );
-          return res.json() as Promise<WorkCharactersResponse>;
+          return readOkJson(res);
         },
       }),
   },
@@ -188,7 +168,7 @@ export const tierListQueries = {
                 }),
               },
             );
-            return res.json() as Promise<PublicTierListDetailResponse>;
+            return readOkJson(res);
           },
         }),
     },
@@ -212,7 +192,7 @@ export const tierListQueries = {
                 }),
               },
             );
-            return res.json() as Promise<PublicTierListsResponse>;
+            return readOkJson(res);
           },
           getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
         }),

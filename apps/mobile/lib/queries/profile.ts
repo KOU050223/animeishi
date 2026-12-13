@@ -1,11 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
-
-type ProfileResponse = InferResponseType<
-  (typeof apiClient.me.profile)["$get"],
-  200
->;
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 export const profileQueries = {
   all: ["profile"] as const,
@@ -25,7 +19,7 @@ export const profileQueries = {
               }),
             },
           );
-          return res.json() as Promise<ProfileResponse>;
+          return readOkJson(res);
         },
       }),
   },
@@ -44,13 +38,8 @@ export const profileQueries = {
               }),
             },
           );
-          return res.json() as Promise<DeletionSummaryResponse>;
+          return readOkJson(res);
         },
       }),
   },
 } as const;
-
-type DeletionSummaryResponse = InferResponseType<
-  (typeof apiClient.me)["deletion-summary"]["$get"],
-  200
->;

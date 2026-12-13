@@ -19,6 +19,7 @@ const mockPut = jest.fn();
 const mockDelete = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
+  readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {
       "work-ratings": {

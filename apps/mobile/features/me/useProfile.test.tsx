@@ -7,6 +7,7 @@ import { createTestQueryClient } from "@/test-utils/queryClient";
 const mockFeedbackPost = jest.fn();
 const mockMeDelete = jest.fn();
 jest.mock("@/lib/api", () => ({
+  readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {
       "deletion-feedback": {

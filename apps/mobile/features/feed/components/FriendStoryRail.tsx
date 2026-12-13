@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { useFocusEffect } from "expo-router";
 import {
   View,
   Text,
@@ -20,21 +19,16 @@ import {
 import type { StorySeenMap } from "@/features/feed/friendStorySeen";
 import { useThemeColors } from "@/lib/theme";
 import { FriendStoryViewer } from "@/features/feed/components/FriendStoryViewer";
+import { useRefetchOnRefocus } from "@/lib/useRefetchOnRefocus";
 
 export function FriendStoryRail() {
   const { userId } = useAuth();
   const { data, refetch } = useFriendWatchStories();
   const [seenMap, setSeenMap] = useState<StorySeenMap>({});
   const [viewing, setViewing] = useState<FriendWatchStory | null>(null);
-  const hasFocused = useRef(false);
-
-  // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
-  useFocusEffect(
-    useCallback(() => {
-      if (hasFocused.current) void refetch();
-      hasFocused.current = true;
-    }, [refetch]),
-  );
+  useRefetchOnRefocus(() => {
+    void refetch();
+  });
 
   useEffect(() => {
     if (!userId) return;

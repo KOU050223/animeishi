@@ -4,7 +4,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
@@ -59,10 +59,7 @@ export function useToggleUserLike() {
             { param },
             { fetch: fetcher },
           );
-      return res.json() as Promise<{
-        likeCount: number;
-        likedByMe: boolean;
-      }>;
+      return readOkJson(res);
     },
     onSuccess: (data, input) => {
       for (const sort of ["likes", "new"] as const) {

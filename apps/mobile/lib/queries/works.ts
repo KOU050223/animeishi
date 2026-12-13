@@ -1,7 +1,7 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import { WORKS_LOOKUP_MAX_IDS } from "@animeishi/shared";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
 import {
   WATCH_HISTORY_QUERY_KEY,
@@ -69,7 +69,7 @@ async function fetchWorksSearchPage(params: {
       }),
     },
   );
-  return res.json() as Promise<WorksSearchResponse>;
+  return readOkJson(res);
 }
 
 export const workQueries = {
@@ -125,7 +125,7 @@ export const workQueries = {
               }),
             },
           );
-          const json = (await res.json()) as WorkDetailResponse;
+          const json = await readOkJson(res);
           const writesPending =
             client.isMutating({
               predicate: (m) =>
@@ -186,7 +186,7 @@ export const workQueries = {
               }),
             },
           );
-          const json = (await res.json()) as WorkEpisodesResponse;
+          const json = await readOkJson(res);
           void client.invalidateQueries({
             queryKey: ACHIEVEMENTS_QUERY_KEY,
           });
@@ -210,7 +210,7 @@ export const workQueries = {
               }),
             },
           );
-          return res.json() as Promise<WorkCandidatesResponse>;
+          return readOkJson(res);
         },
       }),
   },
@@ -233,7 +233,7 @@ export const workQueries = {
                 }),
               },
             );
-            return ((await res.json()) as WorksLookupResponse).works;
+            return (await readOkJson(res)).works;
           };
           const works: WorksLookupResponse["works"] = [];
           for (let i = 0; i < args.ids.length; i += WORKS_LOOKUP_MAX_IDS) {

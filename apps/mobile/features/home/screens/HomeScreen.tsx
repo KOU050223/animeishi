@@ -1,8 +1,7 @@
-import { useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Stack, useFocusEffect, useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import {
   Platform,
@@ -26,6 +25,7 @@ import { featureFlags } from "@/lib/featureFlags";
 import { useThemeColors } from "@/lib/theme";
 import { alert } from "@/lib/dialog";
 import { useMarkScreenInteractive } from "@/lib/observe";
+import { useRefetchOnRefocus } from "@/lib/useRefetchOnRefocus";
 
 const HOME_FEED_MAX_ITEMS = 5;
 
@@ -43,18 +43,9 @@ export function HomeScreen() {
   const queryClient = useQueryClient();
   const router = useRouter();
 
-  const hasFocused = useRef(false);
-  // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
-  useFocusEffect(
-    useCallback(() => {
-      if (hasFocused.current) {
-        void queryClient.invalidateQueries({
-          queryKey: ACTIVITY_FEED_QUERY_KEY,
-        });
-      }
-      hasFocused.current = true;
-    }, [queryClient]),
-  );
+  useRefetchOnRefocus(() => {
+    void queryClient.invalidateQueries({ queryKey: ACTIVITY_FEED_QUERY_KEY });
+  });
 
   async function refreshAll() {
     await Promise.all([

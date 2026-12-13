@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { CurrentSeasonConnectCard } from "@/features/annict/components/CurrentSeasonConnectCard";
@@ -12,6 +11,7 @@ import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable
 import type { TranslationKey } from "@/lib/i18n/keys";
 import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
 import { useWatchHistory } from "@/features/watch-history/useWatchHistory";
+import { useRefetchOnRefocus } from "@/lib/useRefetchOnRefocus";
 
 const SEASON_I18N_KEYS: Record<SeasonKey, TranslationKey> = {
   winter: "冬",
@@ -24,24 +24,11 @@ export function CurrentSeasonWatchingRail() {
   const { t } = useTranslation();
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
   const { data, isLoading, isError, refetch } = useWatchHistory();
-  const hasFocused = useRef(false);
-  const isConnectedRef = useRef(isConnected);
-  useEffect(() => {
-    isConnectedRef.current = isConnected;
-  }, [isConnected]);
-
-  // タブ切替では画面のマウントが維持され stale のまま残るため、
-  // ホームへ戻ったタイミングで再取得して最新の視聴状態を拾う
-  // （FriendStoryRail と同じ仕組み）。未連携だとクエリ自体が
-  // 無効化されているが refetch は enabled を無視して投げるので、
-  // 401 になるだけのリクエストを飛ばさないよう連携時だけに絞る。
-  // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
-  useFocusEffect(
-    useCallback(() => {
-      if (hasFocused.current && isConnectedRef.current) void refetch();
-      hasFocused.current = true;
-    }, [refetch]),
-  );
+  // 未連携だとクエリ自体が無効化されているが、refetch は enabled を無視して
+  // 投げるので、401 になるだけのリクエストを飛ばさないよう連携時だけに絞る。
+  useRefetchOnRefocus(() => {
+    if (isConnected) void refetch();
+  });
 
   const { year, key } = currentSeason();
   const works = filterWatchingBySeason(data ?? [], `${year}-${key}`);

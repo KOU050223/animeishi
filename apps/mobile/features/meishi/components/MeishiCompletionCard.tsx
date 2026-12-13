@@ -1,6 +1,5 @@
-import { useCallback, useRef } from "react";
 import { Pressable, Text, View } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -12,6 +11,7 @@ import type { MeishiCompletionStep } from "@/features/meishi/completion";
 import { useMeishiCompletion } from "@/features/meishi/useMeishiCompletion";
 import type { TranslationKey } from "@/lib/i18n/keys";
 import { useThemeColors } from "@/lib/theme";
+import { useRefetchOnRefocus } from "@/lib/useRefetchOnRefocus";
 
 const STEP_DESTINATIONS: Record<MeishiCompletionStep, Href> = {
   avatar: "/(tabs)/profile",
@@ -34,14 +34,9 @@ export function MeishiCompletionCard() {
   const { missing, isComplete, isLoading, isError, reload } =
     useMeishiCompletion();
 
-  const hasFocused = useRef(false);
-  // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
-  useFocusEffect(
-    useCallback(() => {
-      if (hasFocused.current) void reload();
-      hasFocused.current = true;
-    }, [reload]),
-  );
+  useRefetchOnRefocus(() => {
+    void reload();
+  });
 
   if (isLoading || isComplete || isError) return null;
 

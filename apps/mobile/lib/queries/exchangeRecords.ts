@@ -1,17 +1,12 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 type ExchangeRecordsResponse = InferResponseType<
   (typeof apiClient.me)["exchange-records"]["$get"],
   200
 >;
 export type ExchangeRecordItem = ExchangeRecordsResponse[number];
-
-export type ExchangeRecordCreateResponse = Extract<
-  InferResponseType<(typeof apiClient.me)["exchange-records"]["$post"]>,
-  { id: number }
->;
 
 export const exchangeRecordQueries = {
   all: ["exchange-records"] as const,
@@ -31,7 +26,7 @@ export const exchangeRecordQueries = {
               }),
             },
           );
-          return res.json() as Promise<ExchangeRecordsResponse>;
+          return readOkJson(res);
         },
       }),
   },

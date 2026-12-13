@@ -11,6 +11,7 @@ import { useAnnictConnection } from "@/features/annict/useAnnictConnection.web";
 const mockAnnictGet = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
+  readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {
       annict: { $get: (...a: unknown[]) => mockAnnictGet(...a) },

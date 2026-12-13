@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
@@ -9,7 +9,6 @@ import {
 import { apiErrorMessage } from "@/lib/apiErrorMessages";
 import { invalidateFriendRelatedQueries } from "@/features/friends/useFriends";
 import { friendQueries } from "@/lib/queries/friends";
-import type { FriendRequestSendResponse } from "@/lib/queries/friends";
 
 export type { FriendRequestItem } from "@/lib/queries/friends";
 
@@ -70,7 +69,7 @@ export function useSendFriendRequest() {
           }),
         },
       );
-      return res.json() as Promise<FriendRequestSendResponse>;
+      return readOkJson(res);
     },
     onSuccess: () => {
       invalidateFriendRelatedQueries(queryClient, userId);

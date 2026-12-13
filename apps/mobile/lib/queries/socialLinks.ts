@@ -1,11 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch, clerkSessionToken } from "@/lib/api";
-
-type SocialLinksResponse = InferResponseType<
-  (typeof apiClient.me)["social-links"]["$get"],
-  200
->;
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 export const socialLinkQueries = {
   all: ["social-links"] as const,
@@ -16,7 +10,6 @@ export const socialLinkQueries = {
       queryOptions({
         queryKey: socialLinkQueries.key(args.userId),
         queryFn: async () => {
-          if (!(await clerkSessionToken())) throw new Error("Unauthorized");
           const res = await apiClient.me["social-links"].$get(
             {},
             {
@@ -25,7 +18,7 @@ export const socialLinkQueries = {
               }),
             },
           );
-          return res.json() as Promise<SocialLinksResponse>;
+          return readOkJson(res);
         },
       }),
   },

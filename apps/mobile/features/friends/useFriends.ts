@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { ApiRequestError, readApiErrorCode } from "@/lib/apiError";
 import { ACTIVITY_FEED_QUERY_KEY } from "@/features/feed/useActivityFeed";
 import { FRIEND_WATCH_STORIES_QUERY_KEY } from "@/features/feed/useFriendWatchStories";
@@ -9,7 +9,6 @@ import { FRIEND_THANKS_QUERY_KEY } from "@/features/friend-thanks/useFriendThank
 import { PUBLIC_PROFILE_QUERY_KEY } from "@/features/user/publicProfile";
 import { COMMON_POINTS_QUERY_KEY } from "@/features/users/useCommonPoints";
 import { friendQueries } from "@/lib/queries/friends";
-import type { AddFriendResponse } from "@/lib/queries/friends";
 
 export type { FriendItem } from "@/lib/queries/friends";
 
@@ -104,7 +103,7 @@ export function useAddFriend() {
           }),
         },
       );
-      return res.json() as Promise<AddFriendResponse>;
+      return readOkJson(res);
     },
     onSuccess: () => {
       invalidateFriendRelatedQueries(queryClient, userId);

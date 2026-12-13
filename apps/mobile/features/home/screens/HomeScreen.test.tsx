@@ -2,6 +2,7 @@ import React from "react";
 import { Platform } from "react-native";
 import { WorkDetailContext } from "@/features/works/workDetailContext";
 import {
+  act,
   render,
   screen,
   fireEvent,
@@ -13,6 +14,11 @@ import { featureFlags } from "@/lib/featureFlags";
 import { currentSeason, SEASONS } from "@/components/anime-list/animeListUtils";
 import type { WatchState } from "@/features/watch-history/watchStatusLabels";
 import { loggedInUser, resetAuth } from "@/test-utils/auth";
+
+const mockFocusListeners = new Set<() => void>();
+function mockRefocus() {
+  for (const run of mockFocusListeners) run();
+}
 
 jest.mock("@/lib/dialog", () => require("@/lib/dialog/dialog.web"));
 
@@ -35,9 +41,17 @@ jest.mock("expo-router/react-navigation", () => ({
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
+  // 実機と同じく、マウント時に 1 回と、mockRefocus() で戻ってきたときに呼ぶ。
   useFocusEffect: (effect: () => void | (() => void)) => {
     const React = require("react");
-    React.useEffect(effect, [effect]);
+    const latest = React.useRef(effect);
+    latest.current = effect;
+    React.useEffect(() => {
+      const run = () => latest.current();
+      mockFocusListeners.add(run);
+      run();
+      return () => mockFocusListeners.delete(run);
+    }, []);
   },
   Stack: {
     Screen: ({
@@ -325,9 +339,9 @@ describe("HomeScreen", () => {
 
   it("ホームへ戻ると活動フィードを再取得する", async () => {
     loggedInUser();
-    const { rerender } = await render(<HomeScreen />);
+    await render(<HomeScreen />);
     expect(mockInvalidateQueries).not.toHaveBeenCalled();
-    await rerender(<HomeScreen />);
+    await act(() => mockRefocus());
     expect(mockInvalidateQueries).toHaveBeenCalledWith({
       queryKey: ["activity-feed"],
     });

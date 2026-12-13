@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
@@ -16,7 +16,6 @@ import { tierListQueries } from "@/lib/queries/tierLists";
 import type {
   PublicTierListsResponse,
   PublicTierListsSort,
-  TierListLikeResponse,
 } from "@/lib/queries/tierLists";
 
 export const PUBLIC_TIER_LISTS_KEY = tierListQueries.public.all;
@@ -76,7 +75,7 @@ export function useToggleTierListLike() {
             { param },
             { fetch },
           );
-      return res.json() as Promise<TierListLikeResponse>;
+      return readOkJson(res);
     },
     onSuccess: (data, input) => {
       for (const sort of ["likes", "new"] as const) {

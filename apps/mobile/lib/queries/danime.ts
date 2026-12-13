@@ -1,5 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { ApiRequestError } from "@/lib/apiError";
 
 export type DanimeEpisodeJob = {
@@ -38,7 +38,7 @@ export const danimeQueries = {
               }),
             },
           );
-          return ((await res.json()) as { job: DanimeEpisodeJob | null }).job;
+          return (await readOkJson(res)).job;
         },
       }),
   },

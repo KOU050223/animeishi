@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 export type WorkRatingResponse = InferResponseType<
   (typeof apiClient.me)["work-ratings"][":annictWorkId"]["$get"],
@@ -29,7 +29,7 @@ export const workRatingQueries = {
               }),
             },
           );
-          return res.json() as Promise<WorkRatingResponse>;
+          return readOkJson(res);
         },
       }),
   },

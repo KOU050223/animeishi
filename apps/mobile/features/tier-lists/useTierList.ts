@@ -1,12 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { PUBLIC_TIER_LISTS_KEY } from "./usePublicTierLists";
 import { tierListQueries } from "@/lib/queries/tierLists";
 import type {
   SavedTierListResponse,
   TierListScope,
-  TierListShareResponse,
 } from "@/lib/queries/tierLists";
 import type { TierListKind } from "./useMergedTierLists";
 import type { TierRow } from "./types";
@@ -81,7 +80,7 @@ export function useSaveTierList(_scope: TierListScope | null) {
             },
             { fetch },
           );
-      return res.json() as Promise<SavedTierListResponse>;
+      return readOkJson(res);
     },
     onSuccess: (data, input) => {
       const savedScope: TierListScope | null =
@@ -127,7 +126,7 @@ export function useShareTierList(scope: TierListScope | null) {
           }),
         },
       );
-      return res.json() as Promise<TierListShareResponse>;
+      return readOkJson(res);
     },
     onSuccess: (data) => {
       if (!scope) return;

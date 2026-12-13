@@ -15,6 +15,7 @@ const mockReportPost = jest.fn();
 const mockBlockPost = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
+  readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     users: {
       ":id": {

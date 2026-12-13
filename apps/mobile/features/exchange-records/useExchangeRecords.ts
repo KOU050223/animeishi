@@ -1,8 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { exchangeRecordQueries } from "@/lib/queries/exchangeRecords";
-import type { ExchangeRecordCreateResponse } from "@/lib/queries/exchangeRecords";
 
 export type { ExchangeRecordItem } from "@/lib/queries/exchangeRecords";
 
@@ -48,7 +47,7 @@ export function useCreateExchangeRecord() {
           }),
         },
       );
-      return res.json() as Promise<ExchangeRecordCreateResponse>;
+      return readOkJson(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({

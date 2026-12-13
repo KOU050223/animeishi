@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 export type GetAnalysisResponse = InferResponseType<
   (typeof apiClient.me.analysis)["$get"],
@@ -37,7 +37,7 @@ export const analysisQueries = {
               }),
             },
           );
-          return res.json() as Promise<GetAnalysisResponse>;
+          return readOkJson(res);
         },
       }),
   },
@@ -61,7 +61,7 @@ export const analysisQueries = {
                 }),
               },
             );
-            return res.json() as Promise<GetRecommendationsResponse>;
+            return readOkJson(res);
           },
         }),
     },
