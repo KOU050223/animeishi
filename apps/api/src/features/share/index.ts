@@ -40,6 +40,7 @@ import type {
   TierListItemWithWork,
 } from "../tier-lists/repository";
 import type { GuestCtaSource } from "@animeishi/observability";
+import type { SharedWatchHistoryJson } from "@animeishi/shared";
 
 function logGuestCtaView(source: GuestCtaSource): void {
   console.log(
@@ -220,6 +221,23 @@ const share = new Hono<ShareBindings>()
       }
 
       const headers = { "Cache-Control": "no-store" };
+      // 既定（*/* など）は Markdown を返す（AI エージェント向け）。JSON は
+      // アプリが明示したときだけにして、既存の読み手の形を変えない
+      if (!wantsHtml && accept.includes("application/json")) {
+        const body: SharedWatchHistoryJson = {
+          owner: { username: history.ownerUsername },
+          items: history.items.map((item) => ({
+            annictWorkId: item.annictWorkId,
+            title: item.title,
+            seasonName: item.seasonName,
+            seasonYear: item.seasonYear,
+            state: item.state,
+            updatedAt: item.updatedAt.toISOString(),
+            hostedImageUrl: workImageUrl(c.req.url, item.annictWorkId),
+          })),
+        };
+        return c.json(body, 200, headers);
+      }
       const view = parseWatchHistoryView({
         sort: c.req.query("sort"),
         state: c.req.query("state"),

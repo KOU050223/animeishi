@@ -17,6 +17,7 @@ import {
   fetchWorkListItems,
   type WorkListItemWithWork,
 } from "../work-lists/repository";
+import type { WatchState } from "@animeishi/shared";
 
 export async function isKnownImageUrl(
   db: DrizzleDb,
@@ -128,7 +129,7 @@ export type SharedWatchHistoryEntry = {
   title: string;
   seasonName: string | null;
   seasonYear: number | null;
-  state: string;
+  state: WatchState;
   updatedAt: Date;
   imageUrl: string | null;
   resolvedImageUrl: string | null;

@@ -7,6 +7,7 @@ import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
 import { requestUrl } from "../../test-utils/fetch";
 import { tierListsRoute } from "@api/features/tier-lists";
+import type { SharedWatchHistoryJson } from "@animeishi/shared";
 import { watchHistory } from "@api/features/watch-history";
 import { workListsRoute } from "@api/features/work-lists";
 import { share } from "@api/features/share";
@@ -1343,6 +1344,26 @@ describe("視聴履歴の共有", () => {
     );
     expect(res.status).toBe(200);
     expect(res.headers.get("Content-Type")).toContain("text/markdown");
+  });
+
+  it("GET /share/watch-history/:token: Accept: application/json ではアプリ向けの JSON を返す", async () => {
+    const app = buildWatchHistoryApp();
+    const token = await issueToken(app);
+
+    const res = await app.request(
+      `/share/watch-history/${token}`,
+      { method: "GET", headers: { Accept: "application/json" } },
+      TEST_BINDINGS,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Cache-Control")).toBe("no-store");
+    const body = await res.json<SharedWatchHistoryJson>();
+    expect(body.owner.username).toBe("履歴テストユーザー");
+    expect(body.items.map((item) => [item.title, item.state])).toEqual([
+      ["見たアニメB", "WATCHING"],
+      ["見たアニメA", "WATCHED"],
+    ]);
+    expect(body.items[0]?.hostedImageUrl).toContain("/works/");
   });
 
   it("GET /share/watch-history/:token: Accept: text/html では JS なしの HTML 表を返す", async () => {

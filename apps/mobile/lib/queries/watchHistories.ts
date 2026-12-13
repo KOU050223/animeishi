@@ -1,6 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
+import type { SharedWatchHistoryJson } from "@animeishi/shared";
 import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
+import { ApiRequestError } from "@mobile/lib/apiError";
 import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/lib/queries/achievements";
 import { WATCH_HISTORY_QUERY_KEY } from "@mobile/features/watch-history/watchHistoryKey";
 import {
@@ -84,4 +86,31 @@ export const watchHistoryQueries = {
         }),
     },
   },
+} as const;
+
+/** 共有リンク（/share/watch-history/:token）で見る他人の視聴履歴。 */
+export const sharedWatchHistoryQueries = {
+  key: (token: string) => ["shared-watch-history", token] as const,
+  query: (args: { token: string }) =>
+    queryOptions({
+      queryKey: sharedWatchHistoryQueries.key(args.token),
+      queryFn: async (): Promise<SharedWatchHistoryJson> => {
+        const res = await apiClient.share["watch-history"][":token"].$get(
+          { param: { token: args.token } },
+          {
+            fetch: apiFetch({
+              allowGuest: true,
+              errorMessage: "共有された視聴履歴の取得に失敗しました",
+            }),
+            // 既定は Markdown を返すルートなので JSON を明示する
+            headers: { Accept: "application/json" },
+          },
+        );
+        const body: unknown = await res.json();
+        if (typeof body !== "object" || body === null || !("items" in body)) {
+          throw new ApiRequestError(res.status, "unexpected_response");
+        }
+        return body as SharedWatchHistoryJson;
+      },
+    }),
 } as const;
