@@ -59,7 +59,7 @@ jest.mock("@/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
 }));
 
-jest.mock("@/features/annict/storage", () => ({
+jest.mock("@/lib/annictToken/storage", () => ({
   annictTokenStorage: {
     get: jest.fn(async () => null),
     set: jest.fn(async () => {}),

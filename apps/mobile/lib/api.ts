@@ -13,7 +13,7 @@ import {
   readRetryAfterSeconds,
 } from "@/lib/apiError";
 import { apiErrorMessage } from "@/lib/apiErrorMessages";
-import { buildAnnictAuthHeader } from "@/features/annict/buildAnnictAuthHeader";
+import { buildAnnictAuthHeader } from "@/lib/annictToken/buildAnnictAuthHeader";
 import type { TranslationKey } from "@/lib/i18n/keys";
 
 type RpcSchema = typeof rpcSchema;

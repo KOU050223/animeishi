@@ -6,7 +6,7 @@ import { useAuth } from "@clerk/expo";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { apiClient, apiFetch, clerkSessionToken } from "@/lib/api";
 import { ApiRequestError } from "@/lib/apiError";
-import { annictTokenStorage } from "./storage";
+import { annictTokenStorage } from "@/lib/annictToken/storage";
 import { buildAuthorizeUrl, parseAuthCallback } from "./oauth";
 import { ANNICT_CONNECTION_QUERY_KEY } from "./connectionKey";
 import { trackAnnictFunnel } from "./funnel";
@@ -16,6 +16,9 @@ import type {
   AnnictConnectOptions,
   AnnictConnectResult,
 } from "./useAnnictConnect";
+import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
+import { workQueries } from "@/lib/queries/works";
+import { workRatingQueries } from "@/lib/queries/workRatings";
 
 const ANNICT_CLIENT_ID = process.env.EXPO_PUBLIC_ANNICT_CLIENT_ID ?? "";
 const ANNICT_NATIVE_REDIRECT_URI =
@@ -145,8 +148,8 @@ async function runNativeAnnictConnect({
       queryClient.invalidateQueries({
         queryKey: ANNICT_CONNECTION_QUERY_KEY,
       }),
-      queryClient.invalidateQueries({ queryKey: ["work-ratings"] }),
-      queryClient.invalidateQueries({ queryKey: ["achievements"] }),
+      queryClient.invalidateQueries({ queryKey: workRatingQueries.all }),
+      queryClient.invalidateQueries({ queryKey: ACHIEVEMENTS_QUERY_KEY }),
       refetchWorksAfterAnnictConnect(queryClient),
     ]);
 
@@ -177,9 +180,9 @@ export function useAnnictConnect() {
   const disconnect = async () => {
     await annictTokenStorage.remove();
     queryClient.removeQueries({ queryKey: WATCH_HISTORY_QUERY_KEY });
-    queryClient.removeQueries({ queryKey: ["works", "detail"] });
-    queryClient.removeQueries({ queryKey: ["work-ratings"] });
-    queryClient.removeQueries({ queryKey: ["achievements"] });
+    queryClient.removeQueries({ queryKey: workQueries.detail.all });
+    queryClient.removeQueries({ queryKey: workRatingQueries.all });
+    queryClient.removeQueries({ queryKey: ACHIEVEMENTS_QUERY_KEY });
     await queryClient.invalidateQueries({
       queryKey: ANNICT_CONNECTION_QUERY_KEY,
     });

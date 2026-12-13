@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useMemo,
+  useEffectEvent,
   useRef,
   useState,
   type ReactElement,
@@ -333,14 +334,8 @@ function useRegisterIncoming({
   const [stored, setStored] = useState<Registration | null>(null);
   const handledRaw = useRef<string | null>(null);
 
-  useEffect(() => {
-    if (receivedRaw == null) {
-      handledRaw.current = null;
-      return;
-    }
-    if (handledRaw.current === receivedRaw) return;
-    handledRaw.current = receivedRaw;
-    if (!incoming) {
+  const register = useEffectEvent((raw: string, payload: QrPayload | null) => {
+    if (!payload) {
       alert(
         t("交換できませんでした"),
         t("相手のアプリを最新にしてから、もう一度近づけてください"),
@@ -348,8 +343,7 @@ function useRegisterIncoming({
       );
       return;
     }
-    const raw = receivedRaw;
-    const { userId, qrToken, offlineToken, miniMeishi } = incoming;
+    const { userId, qrToken, offlineToken, miniMeishi } = payload;
     addFriend.mutate(
       { friendId: userId, qrToken, offlineToken },
       {
@@ -386,8 +380,17 @@ function useRegisterIncoming({
         },
       },
     );
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- #928
-  }, [receivedRaw, incoming, t]);
+  });
+
+  useEffect(() => {
+    if (receivedRaw == null) {
+      handledRaw.current = null;
+      return;
+    }
+    if (handledRaw.current === receivedRaw) return;
+    handledRaw.current = receivedRaw;
+    register(receivedRaw, incoming);
+  }, [receivedRaw, incoming]);
 
   const registration =
     stored != null && stored.raw === receivedRaw ? stored : null;

@@ -4,7 +4,7 @@ import { loggedInUser, resetAuth } from "@/test-utils/auth";
 import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 
 const mockBuildAnnictAuthHeader = jest.fn();
-jest.mock("@/features/annict/buildAnnictAuthHeader", () => ({
+jest.mock("@/lib/annictToken/buildAnnictAuthHeader", () => ({
   buildAnnictAuthHeader: () => mockBuildAnnictAuthHeader(),
 }));
 

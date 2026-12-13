@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import Svg, { Circle, Rect } from "react-native-svg";
 import QRCode from "react-native-qrcode-svg";
 import {
-  resolveCollageImages,
+  collageCellImages,
   resolveImageUri,
   type OnImageLoadEnd,
 } from "@/features/meishi/renderableImages";
@@ -269,7 +269,7 @@ function AnimeCollageRender({
   renderScale: number;
   onImageLoadEnd?: OnImageLoadEnd | undefined;
 }) {
-  const images = resolveCollageImages(el, ctx).slice(0, el.cols * el.rows);
+  const cells = collageCellImages(el, ctx);
   const gapPx = el.gap * boxWidth;
   const cellW = (boxWidth - gapPx * (el.cols - 1)) / el.cols;
   const cellH = (boxHeight - gapPx * (el.rows - 1)) / el.rows;
@@ -284,8 +284,7 @@ function AnimeCollageRender({
         gap: gapPx,
       }}
     >
-      {Array.from({ length: el.cols * el.rows }).map((_, i) => {
-        const uri = images[i];
+      {cells.map((uri, i) => {
         return (
           <View
             key={i}

@@ -20,7 +20,7 @@ jest.mock("expo-linking", () => ({
 jest.mock("expo-crypto", () => ({
   randomUUID: () => "test-state",
 }));
-jest.mock("@/features/annict/storage", () => ({
+jest.mock("@/lib/annictToken/storage", () => ({
   annictTokenStorage: { set: jest.fn(), remove: jest.fn(), get: jest.fn() },
 }));
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());

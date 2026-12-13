@@ -21,7 +21,7 @@ export function resolveImageUri(
   }
 }
 
-export function resolveCollageImages(
+function resolveCollageImages(
   el: AnimeCollageElement,
   ctx: MeishiRenderContext,
 ): string[] {
@@ -35,6 +35,16 @@ export function resolveCollageImages(
   return legacy;
 }
 
+/** コラージュの各セルに描く画像。長さは cols × rows で、空のセルは null。 */
+export function collageCellImages(
+  el: AnimeCollageElement,
+  ctx: MeishiRenderContext,
+): (string | null)[] {
+  const images = resolveCollageImages(el, ctx);
+  return Array.from({ length: el.cols * el.rows }, (_, i) => images[i] || null);
+}
+
+/** 描画で onImageLoadEnd が呼ばれる画像の数（描画と同じ関数で数える）。 */
 export function countRenderableImages(
   document: MeishiDocument,
   ctx: MeishiRenderContext,
@@ -44,9 +54,7 @@ export function countRenderableImages(
     if (el.type === "image") {
       if (resolveImageUri(el, ctx)) count += 1;
     } else if (el.type === "animeCollage") {
-      count += resolveCollageImages(el, ctx)
-        .slice(0, el.cols * el.rows)
-        .filter((uri) => !!uri).length;
+      count += collageCellImages(el, ctx).filter((uri) => uri !== null).length;
     }
   }
   return count;

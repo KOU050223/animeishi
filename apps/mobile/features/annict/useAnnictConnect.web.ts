@@ -21,6 +21,9 @@ import type {
   AnnictConnectResult,
   UseAnnictConnect,
 } from "./useAnnictConnect";
+import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
+import { workQueries } from "@/lib/queries/works";
+import { workRatingQueries } from "@/lib/queries/workRatings";
 
 function getAnnictClientId(): string {
   return process.env.EXPO_PUBLIC_ANNICT_CLIENT_ID ?? "";
@@ -206,9 +209,9 @@ async function runWebAnnictDisconnect(queryClient: QueryClient): Promise<void> {
     }
   } finally {
     queryClient.removeQueries({ queryKey: WATCH_HISTORY_QUERY_KEY });
-    queryClient.removeQueries({ queryKey: ["works", "detail"] });
-    queryClient.removeQueries({ queryKey: ["work-ratings"] });
-    queryClient.removeQueries({ queryKey: ["achievements"] });
+    queryClient.removeQueries({ queryKey: workQueries.detail.all });
+    queryClient.removeQueries({ queryKey: workRatingQueries.all });
+    queryClient.removeQueries({ queryKey: ACHIEVEMENTS_QUERY_KEY });
     await queryClient.invalidateQueries({
       queryKey: ANNICT_CONNECTION_QUERY_KEY,
     });

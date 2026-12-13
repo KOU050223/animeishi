@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -187,6 +187,7 @@ function useStageTimeline({
   }, [swapping, reduceMotion]);
 
   const receiving = swapping && received && gapDone;
+  const landed = useEffectEvent(onLanded);
   useEffect(() => {
     if (!receiving) return;
     const receiveMs = reduceMotion ? 0 : RECEIVE_MS;
@@ -197,12 +198,11 @@ function useStageTimeline({
     const landTimer = setTimeout(() => {
       land.set(withTiming(1, { duration: landMs }));
     }, receiveMs);
-    const doneTimer = setTimeout(onLanded, receiveMs + landMs);
+    const doneTimer = setTimeout(() => landed(), receiveMs + landMs);
     return () => {
       clearTimeout(landTimer);
       clearTimeout(doneTimer);
     };
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- #928
   }, [receiving, reduceMotion, recv, land]);
 
   return { approach, found, send, recv, land, spin };
