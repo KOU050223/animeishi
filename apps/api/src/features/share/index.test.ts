@@ -1134,7 +1134,6 @@ describe("GET /share/image-proxy", () => {
     const key = workImageKey(9002, KNOWN_IMAGE_URL_2, "png");
     await env.AVATARS.put(key, imageBytes, {
       httpMetadata: { contentType: "image/png" },
-      customMetadata: { source: "kitsu" },
     });
     try {
       const db = drizzle(env.DB, { schema });

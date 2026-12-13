@@ -53,7 +53,7 @@ export function workImageSourceCandidates(row: {
 }): string[] {
   const candidates: string[] = [];
   const push = (url: string | null | undefined) => {
-    const trimmed = url?.trim().replace(/&amp;/g, "&");
+    const trimmed = url?.trim();
     if (!trimmed || isSnsImageUrl(trimmed) || !isPublicImageUrl(trimmed))
       return;
     if (!candidates.includes(trimmed)) candidates.push(trimmed);
@@ -83,9 +83,8 @@ function sourceUrlHash(url: string): string {
  * と毎回誤判定され、表示のたびに取り直しが走る。
  */
 function stableUrlForHash(url: string): string {
-  const unescaped = url.replace(/&amp;/g, "&");
   try {
-    const parsed = new URL(unescaped);
+    const parsed = new URL(url);
     // URLSearchParams.keys() は生きたイテレータなので、消しながら回すと
     // 次のキーを飛ばしうる。先に配列化してから削除する。
     for (const key of Array.from(parsed.searchParams.keys())) {
@@ -94,7 +93,7 @@ function stableUrlForHash(url: string): string {
     parsed.hash = "";
     return parsed.toString();
   } catch {
-    return unescaped;
+    return url;
   }
 }
 
@@ -312,11 +311,7 @@ async function readWorkImageState(
     ownKey.startsWith(`${workImageKeyPrefix(annictWorkId, url)}.`);
   const stored = ownKey ? await bucket.get(ownKey) : null;
   const storedFromFallback =
-    ownKey != null &&
-    (stored?.customMetadata?.source === "kitsu" ||
-      stored?.customMetadata?.source === "mal" ||
-      (resolvedCandidates.some(keyIsFor) &&
-        !allAnnictCandidates.some(keyIsFor)));
+    ownKey != null && !allAnnictCandidates.some(keyIsFor);
 
   return {
     annictWorkId,
@@ -522,10 +517,6 @@ async function storeFetchedImage(
   const key = workImageKey(annictWorkId, hit.url, hit.image.ext);
   await bucket.put(key, hit.image.data, {
     httpMetadata: { contentType: hit.image.contentType },
-    customMetadata:
-      resolvedSource === "mal" || resolvedSource === "kitsu"
-        ? { source: resolvedSource }
-        : {},
   });
   const linked = await repo.linkImageR2Key(
     annictWorkId,

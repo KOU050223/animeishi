@@ -8,7 +8,6 @@ import {
 import { requestUrl } from "@api/test-utils/fetch";
 import {
   fetchKitsuCharacters,
-  isKitsuDerivativeImageUrl,
   matchCharacterImages,
   normalizeCharacterName,
   type KitsuCharacter,
@@ -47,40 +46,6 @@ const annict = (
   nameKana: string | null = null,
   nameEn: string | null = null,
 ) => ({ annictCharacterId, name, nameKana, nameEn });
-
-describe("isKitsuDerivativeImageUrl", () => {
-  it("Kitsu CDN の加工済み派生画像（<variant>-<hash>）を検出する", () => {
-    for (const variant of ["tiny", "small", "medium", "large"]) {
-      expect(
-        isKitsuDerivativeImageUrl(
-          `https://media.kitsu.app/character/88093/image/${variant}-abcdef.jpeg`,
-        ),
-      ).toBe(true);
-    }
-  });
-
-  it("original 形式の URL（サイズ名なし）は対象外", () => {
-    expect(
-      isKitsuDerivativeImageUrl(
-        "https://media.kitsu.app/characters/images/88093/original.jpg",
-      ),
-    ).toBe(false);
-    expect(
-      isKitsuDerivativeImageUrl(
-        "https://media.kitsu.app/character/105901/image/762b0293d9cd5de95289ea8a9b072b9e.jpg",
-      ),
-    ).toBe(false);
-  });
-
-  it("Kitsu CDN 以外のホストは対象外", () => {
-    expect(
-      isKitsuDerivativeImageUrl(
-        "https://example.com/character/1/image/large-abcdef.jpeg",
-      ),
-    ).toBe(false);
-    expect(isKitsuDerivativeImageUrl("not a url")).toBe(false);
-  });
-});
 
 describe("matchCharacterImages", () => {
   it("正規化名が一致するキャラクターに画像を名寄せする", () => {

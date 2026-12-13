@@ -128,15 +128,6 @@ describe("workImageSourceCandidates", () => {
       workImageSourceCandidates({ imageUrl: "", resolvedImageUrl: undefined }),
     ).toEqual([]);
   });
-
-  it("&amp; でエスケープされた URL は & に戻してから候補にする", () => {
-    expect(
-      workImageSourceCandidates({
-        imageUrl: null,
-        resolvedImageUrl: "https://img.example.com/p.png?a=1&amp;b=2",
-      }),
-    ).toEqual(["https://img.example.com/p.png?a=1&b=2"]);
-  });
 });
 
 describe("workImageUrl", () => {
@@ -405,7 +396,6 @@ describe("serveWorkImage", () => {
     const key = workImageKey(1, source, "png");
     await env.AVATARS.put(key, PNG_BYTES, {
       httpMetadata: { contentType: "image/png" },
-      customMetadata: { source: "mal" },
     });
     await insertWork(db, {
       imageUrl: source,
@@ -442,7 +432,6 @@ describe("serveWorkImage", () => {
     const key = "works/1/deadbeef.png";
     await env.AVATARS.put(key, PNG_BYTES, {
       httpMetadata: { contentType: "image/png" },
-      customMetadata: { source: "kitsu" },
     });
     await insertWork(db, { imageR2Key: key });
     const fetchImpl = vi.fn();
@@ -649,7 +638,6 @@ describe("serveWorkImage", () => {
     const key = "works/1/deadbeef.png";
     await env.AVATARS.put(key, PNG_BYTES, {
       httpMetadata: { contentType: "image/png" },
-      customMetadata: { source: "mal" },
     });
     await insertWork(db, { imageR2Key: key, imageSource: "mal" });
     const stored = await serveWorkImage(db, env.AVATARS, 1, {
@@ -995,7 +983,6 @@ describe("serveWorkImage", () => {
     ) {
       await env.AVATARS.put(oldKey(), PNG_BYTES, {
         httpMetadata: { contentType: "image/png" },
-        customMetadata: { source: "kitsu" },
       });
       await insertWork(db, {
         imageR2Key: oldKey(),
@@ -1115,7 +1102,6 @@ describe("serveWorkImage", () => {
       const oldKey = workImageKey(1, oldUrl, "jpg");
       await env.AVATARS.put(oldKey, PNG_BYTES, {
         httpMetadata: { contentType: "image/jpeg" },
-        customMetadata: { source: "kitsu" },
       });
       await insertWork(db, {
         resolvedImageUrl: newUrl,
@@ -1136,25 +1122,6 @@ describe("serveWorkImage", () => {
         workImageKey(1, newUrl, "jpg"),
       );
       expect(await env.AVATARS.head(oldKey)).toBeNull();
-    });
-
-    it("DB に &amp; で入っている署名付き URL は & に戻してから取りに行く", async () => {
-      const escaped = signedAt("sig").replace(/&/g, "&amp;");
-      const unescaped = signedAt("sig");
-      await insertWork(db, { resolvedImageUrl: escaped });
-      const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
-        const url = requestUrl(input);
-        return url === unescaped
-          ? makeImageResponse("image/jpeg")
-          : new Response("bad query", { status: 403 });
-      });
-
-      const res = await serveWorkImage(db, env.AVATARS, 1, {
-        fetchImpl: fetchImpl as unknown as typeof fetch,
-      });
-
-      expect(res.status).toBe(200);
-      expect(fetchImpl).toHaveBeenCalledWith(unescaped, expect.anything());
     });
   });
 });
