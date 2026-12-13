@@ -5,13 +5,24 @@ import type { AnnictSearcher, DanimeAnnictWork } from "@animeishi/danime-core";
 
 const LOCAL_SEARCH_MAX_ROWS = 200;
 
+const D1_MAX_BIND_PARAMS = 100;
+const LOCAL_SEARCH_COLUMNS = [
+  annictWorks.title,
+  annictWorks.titleKana,
+  annictWorks.titleEn,
+] as const;
+const LIMIT_BIND_PARAMS = 1;
+const LOCAL_SEARCH_MAX_TITLES_PER_QUERY = Math.floor(
+  (D1_MAX_BIND_PARAMS - LIMIT_BIND_PARAMS) / LOCAL_SEARCH_COLUMNS.length,
+);
+
 const CONTROL_CHARS = /\p{Cc}/gu;
 
 export function createLocalWorkSearcher(
   db: DrizzleDb,
   consume: () => boolean,
 ): AnnictSearcher {
-  return async (titles) => {
+  const search: AnnictSearcher = async (titles) => {
     const queries = [
       ...new Set(
         titles
@@ -44,11 +55,9 @@ export function createLocalWorkSearcher(
         .from(annictWorks)
         .where(
           or(
-            ...queries.flatMap((t) => [
-              sql`instr(${annictWorks.title}, ${t}) > 0`,
-              sql`instr(${annictWorks.titleKana}, ${t}) > 0`,
-              sql`instr(${annictWorks.titleEn}, ${t}) > 0`,
-            ]),
+            ...queries.flatMap((t) =>
+              LOCAL_SEARCH_COLUMNS.map((col) => sql`instr(${col}, ${t}) > 0`),
+            ),
           ),
         )
         .orderBy(desc(annictWorks.watchersCount))
@@ -76,4 +85,7 @@ export function createLocalWorkSearcher(
       malAnimeId: row.malAnimeId,
     }));
   };
+  return Object.assign(search, {
+    maxBatchSize: LOCAL_SEARCH_MAX_TITLES_PER_QUERY,
+  });
 }

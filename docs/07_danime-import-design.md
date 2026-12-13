@@ -47,7 +47,7 @@ dアニメストアの視聴履歴・コンプリート作品を取り込み、�
 
 ### 抽出コア
 
-`packages/danime-core` の `DANIME_EXTRACT_SCRIPT` が本体。
+`packages/danime-core` の `danimeExtractScript`（ネイティブ用定数 `DANIME_NATIVE_EXTRACT_SCRIPT`）が本体。
 抽出・集約・検証・タイトル照合のコアロジックは framework 非依存の
 `packages/danime-core`（`@animeishi/danime-core`）に切り出してあり、
 mobile・API が同じ実装を共有する。2 経路で共用する:

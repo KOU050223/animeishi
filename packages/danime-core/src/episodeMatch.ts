@@ -141,12 +141,21 @@ function partIdPosition(partId: string): number | null {
   return Number.isSafeInteger(pos) && pos > 0 ? pos : null;
 }
 
-type Candidate = { annictEpisodeId: number; ambiguous: boolean } | null;
+type EpisodeVote =
+  | { kind: "unique"; annictEpisodeId: number }
+  | { kind: "ambiguous" }
+  | { kind: "none" };
 
-function uniqueCandidate(ids: number[]): Candidate {
-  if (ids.length === 1) return { annictEpisodeId: ids[0]!, ambiguous: false };
-  if (ids.length > 1) return { annictEpisodeId: -1, ambiguous: true };
-  return null;
+function uniqueCandidate(ids: number[]): EpisodeVote {
+  if (ids.length === 1) return { kind: "unique", annictEpisodeId: ids[0]! };
+  if (ids.length > 1) return { kind: "ambiguous" };
+  return { kind: "none" };
+}
+
+function isAnnictMergedEpisode(ep: DanimeAnnictEpisode | undefined): boolean {
+  return (
+    ep !== undefined && parseDanimeEpisodeNumber(ep.numberText ?? "").merged
+  );
 }
 
 /**
@@ -171,24 +180,24 @@ export function matchDanimeWorkEpisodes(
     const parsed = parseDanimeEpisodeNumber(ep.label);
 
     const pos = partIdPosition(ep.partId);
-    const byPosition: Candidate =
+    const byPosition: EpisodeVote =
       pos !== null && pos <= sorted.length
         ? {
+            kind: "unique",
             annictEpisodeId: sorted[pos - 1]!.annictEpisodeId,
-            ambiguous: false,
           }
-        : null;
+        : { kind: "none" };
 
-    const byEpisodeNumber: Candidate =
+    const byEpisodeNumber: EpisodeVote =
       parsed.number === null
-        ? null
+        ? { kind: "none" }
         : uniqueCandidate(
             sorted
               .filter((e) => annictEpisodeNumber(e) === parsed.number)
               .map((e) => e.annictEpisodeId),
           );
 
-    const bySubtitle: Candidate = ep.subtitle
+    const bySubtitle: EpisodeVote = ep.subtitle
       ? uniqueCandidate(
           sorted
             .filter(
@@ -196,11 +205,13 @@ export function matchDanimeWorkEpisodes(
             )
             .map((e) => e.annictEpisodeId),
         )
-      : null;
+      : { kind: "none" };
 
-    const votes = [byPosition, byEpisodeNumber, bySubtitle]
-      .filter((v): v is { annictEpisodeId: number; ambiguous: false } =>
-        Boolean(v && !v.ambiguous),
+    const candidates = [byPosition, byEpisodeNumber, bySubtitle];
+    const votes = candidates
+      .filter(
+        (v): v is { kind: "unique"; annictEpisodeId: number } =>
+          v.kind === "unique",
       )
       .map((v) => v.annictEpisodeId);
     const counts = new Map<number, number>();
@@ -216,18 +227,13 @@ export function matchDanimeWorkEpisodes(
         decided === undefined
           ? undefined
           : sorted.find((e) => e.annictEpisodeId === decided);
-      const annictMerged =
-        decidedEp !== undefined &&
-        parseDanimeEpisodeNumber(decidedEp.numberText ?? "")?.merged === true;
-      if (!annictMerged) {
+      if (!isAnnictMergedEpisode(decidedEp)) {
         unresolved.push({ partId: ep.partId, reason: "merged" });
         continue;
       }
     }
     if (decided === undefined) {
-      const ambiguous = [byPosition, byEpisodeNumber, bySubtitle].some(
-        (v) => v?.ambiguous,
-      );
+      const ambiguous = candidates.some((v) => v.kind === "ambiguous");
       const reason: DanimeEpisodeUnresolvedReason =
         votes.length >= 2
           ? "disagreement"

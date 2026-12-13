@@ -152,10 +152,10 @@ const EDITION_DIFF_PENALTY = 0.15;
 
 export function prepareTitle(title: string): TitleSignature {
   const normalized = normalizeTitle(title);
-  const loose = title.normalize("NFKC").toLowerCase();
+  const normalizedWithSpaces = title.normalize("NFKC").toLowerCase();
   const meta = new Set<string>();
   for (const [re, key] of EDITION_TOKEN_RULES) {
-    if (re.test(normalized) || re.test(loose)) meta.add(key);
+    if (re.test(normalized) || re.test(normalizedWithSpaces)) meta.add(key);
   }
   const bigrams = new Map<string, number>();
   for (let i = 0; i < normalized.length - 1; i++) {

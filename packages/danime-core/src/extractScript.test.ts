@@ -1,10 +1,16 @@
 // @vitest-environment jsdom
 // @vitest-environment-options {"url": "https://animestore.docomo.ne.jp/animestore/mpa_hst_pc?workType=0"}
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { runDanimeExtract } from "./extractRunner";
+import { DANIME_EXTRACT_RUNNER_JS } from "./extractRunner.generated";
 import {
   DANIME_EXTRACT_ERR,
   DANIME_EXTRACT_OK,
-  DANIME_EXTRACT_SCRIPT,
+  DANIME_NATIVE_EXTRACT_SCRIPT,
   DANIME_POSTBACK_ACK,
   DANIME_POSTBACK_DATA,
   buildDanimeBookmarklet,
@@ -79,7 +85,6 @@ function workPageHtml(opts: {
     label?: string;
     subtitle?: string;
     watched?: boolean;
-    duplicate?: boolean;
   }[];
 }): string {
   const card = (e: {
@@ -99,10 +104,6 @@ function workPageHtml(opts: {
     </div>`;
   return `<html><body>
     ${opts.episodes.map(card).join("")}
-    ${opts.episodes
-      .filter((e) => e.duplicate)
-      .map(card)
-      .join("")}
   </body></html>`;
 }
 
@@ -118,12 +119,12 @@ function evaluateScript(
 }
 
 async function runScript(): Promise<PostMessage> {
-  await evaluateScript(DANIME_EXTRACT_SCRIPT);
+  await evaluateScript(DANIME_NATIVE_EXTRACT_SCRIPT);
   expect(postMessage).toHaveBeenCalledTimes(1);
   return JSON.parse(postMessage.mock.calls[0]?.[0] as string) as PostMessage;
 }
 
-describe("DANIME_EXTRACT_SCRIPT", () => {
+describe("DANIME_NATIVE_EXTRACT_SCRIPT", () => {
   it("コンプリートと履歴の両ページから作品を抽出して postMessage する", async () => {
     fetchMock.mockImplementation(async (url: string) => {
       if (url.includes("mpa_cmp_pc")) {
@@ -287,7 +288,7 @@ describe("DANIME_EXTRACT_SCRIPT", () => {
   });
 
   it("dアニメ以外のページで実行すると fetch せず wrong_page を返す", async () => {
-    await evaluateScript(DANIME_EXTRACT_SCRIPT, {
+    await evaluateScript(DANIME_NATIVE_EXTRACT_SCRIPT, {
       location: { hostname: "pr-111-animeishi.example.dev" },
     });
     expect(fetchMock).not.toHaveBeenCalled();
@@ -328,7 +329,6 @@ describe("話単位の抽出（ci_pc）", () => {
         label?: string;
         subtitle?: string;
         watched?: boolean;
-        duplicate?: boolean;
       }[]
     >,
   ) {
@@ -393,8 +393,12 @@ describe("話単位の抽出（ci_pc）", () => {
   it("同じ partId の重複カードは視聴済みを OR でまとめる", async () => {
     mockWithWorkPages({
       "710": [
-        { partId: "00071001", label: "第1話", watched: true, duplicate: true },
-        { partId: "00071002", label: "第2話", duplicate: true, watched: true },
+        { partId: "00071001", label: "第1話", watched: false },
+        { partId: "00071001", label: "第1話", watched: true },
+        { partId: "00071002", label: "第2話", watched: true },
+        { partId: "00071002", label: "第2話", watched: false },
+        { partId: "00071003", label: "第3話", watched: false },
+        { partId: "00071003", label: "第3話", watched: false },
       ],
     });
 
@@ -402,11 +406,12 @@ describe("話単位の抽出（ci_pc）", () => {
     const payload = msg.payload as {
       episodes: Record<string, { partId: string; watched: boolean }[]>;
     };
-    expect(payload.episodes["710"]).toHaveLength(2);
+    expect(payload.episodes["710"]).toHaveLength(3);
     expect(payload.episodes["710"]).toEqual(
       expect.arrayContaining([
         { partId: "00071001", watched: true, label: "第1話", subtitle: "" },
         { partId: "00071002", watched: true, label: "第2話", subtitle: "" },
+        { partId: "00071003", watched: false, label: "第3話", subtitle: "" },
       ]),
     );
   });
@@ -579,12 +584,36 @@ describe("ブックマークレット経路（ReactNativeWebView なし）", () 
   });
 });
 
+describe("extractRunner.generated.ts の整合", () => {
+  it("extractRunner.ts を ES2017 でトランスパイルした結果と一致し import を含まない", () => {
+    expect(typeof runDanimeExtract).toBe("function");
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(resolve(here, "extractRunner.ts"), "utf8");
+    const transpiled = ts.transpileModule(source, {
+      fileName: "extractRunner.ts",
+      compilerOptions: {
+        target: ts.ScriptTarget.ES2017,
+        module: ts.ModuleKind.ESNext,
+        removeComments: true,
+      },
+    });
+    const expected = transpiled.outputText.replace(/^export\s+/, "").trim();
+    expect(DANIME_EXTRACT_RUNNER_JS).toBe(expected);
+    expect(DANIME_EXTRACT_RUNNER_JS).not.toMatch(/\bimport\s/);
+  });
+});
+
 describe("buildDanimeBookmarklet", () => {
-  it("javascript: URL で、percent-decode 後に抽出コアとして実行できる", async () => {
+  it("javascript: URL として encodeURIComponent 済みで、percent-decode 後に抽出コアとして実行できる", async () => {
     const bm = buildDanimeBookmarklet("https://animeishi.example");
     expect(bm.startsWith("javascript:")).toBe(true);
 
-    const code = decodeURIComponent(bm.slice("javascript:".length));
+    const encoded = bm.slice("javascript:".length);
+    expect(encoded).not.toMatch(/[#\r\n ]/);
+    expect(new URL(bm).hash).toBe("");
+
+    const code = decodeURIComponent(encoded);
+    expect(encodeURIComponent(code)).toBe(encoded);
     expect(code).toContain("mpa_hst_pc");
     expect(code).toContain("mpa_cmp_pc");
     expect(code).toContain("https://animeishi.example");

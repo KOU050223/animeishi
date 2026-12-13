@@ -104,9 +104,9 @@ describe("classifyWork", () => {
 
   it("検索語に期数がなくても、元入力の期数で exact 判定をガードする", () => {
     const result = classifyWork(
-      { ...INPUT, title: "MFゴースト" },
+      { ...INPUT, title: "MFゴースト 2nd Season" },
       [work({ annictId: 1, title: "MFゴースト" })],
-      { seasonRefTitle: "MFゴースト 2nd Season" },
+      { scoringTitle: "MFゴースト" },
     );
     expect(result.status).toBe("candidates");
     expect(result.work).toBeNull();
@@ -591,10 +591,42 @@ describe("matchDanimeWorks: pending とローカル検索（issue #219）", () =
     );
     expect(results[0]?.status).toBe("exact");
     expect(results[0]?.work?.annictWorkId).toBe(1);
+    if (results[0]?.status === "exact") {
+      expect(results[0].source).toBe("local");
+    }
     expect(results[1]?.status).toBe("exact");
+    if (results[1]?.status === "exact") {
+      expect(results[1].source).toBe("remote");
+    }
     const sentToAnnict = searcher.mock.calls.flatMap((c) => c[0]);
     expect(sentToAnnict).not.toContain("鬼滅の刃");
     expect(stats.localPassSearches).toBe(1);
+  });
+
+  it("localSearch が宣言した maxBatchSize ごとに分割して照合する", async () => {
+    const receivedBatchSizes: number[] = [];
+    const localSearch: AnnictSearcher = Object.assign(
+      vi.fn(async (titles: string[]) => {
+        receivedBatchSizes.push(titles.length);
+        return titles.map((t, idx) => work({ annictId: idx + 1, title: t }));
+      }),
+      { maxBatchSize: 2 },
+    );
+    const searcher = mockSearcher(() => []);
+    const { stats } = await matchDanimeWorks(
+      searcher,
+      [
+        { danimeWorkId: "1", title: "作品A", targetState: "WATCHED" },
+        { danimeWorkId: "2", title: "作品B", targetState: "WATCHED" },
+        { danimeWorkId: "3", title: "作品C", targetState: "WATCHED" },
+        { danimeWorkId: "4", title: "作品D", targetState: "WATCHED" },
+        { danimeWorkId: "5", title: "作品E", targetState: "WATCHED" },
+      ],
+      undefined,
+      { localSearch },
+    );
+    expect(receivedBatchSizes).toEqual([2, 2, 1]);
+    expect(stats.localPassSearches).toBe(3);
   });
 
   it("localSearch の候補は Annict 側の候補プールに合流する", async () => {

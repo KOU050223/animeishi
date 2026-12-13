@@ -9,7 +9,8 @@ export default defineConfig({
   run: {
     tasks: {
       typecheck: {
-        command: "tsc --noEmit --checkers 1",
+        command:
+          "tsc --noEmit --checkers 1 && tsc --noEmit --checkers 1 -p tsconfig.extract.json",
         cache: {
           // tsc はネイティブバイナリで自動追跡に載らないため入力を明示する
           // （issue #806。詳細は docs/development/toolchain.md の

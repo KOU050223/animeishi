@@ -20,11 +20,30 @@ export type DanimeMatchInput = {
 
 export type DanimeMatchStatus = "exact" | "candidates" | "none" | "pending";
 
-export type DanimeMatchResult = DanimeMatchInput & {
-  status: DanimeMatchStatus;
-  work: DanimeAnnictWork | null;
-  candidates: DanimeAnnictWork[];
-};
+export type DanimeExactMatchSource = "local" | "remote";
+
+export type DanimeMatchResult =
+  | (DanimeMatchInput & {
+      status: "exact";
+      work: DanimeAnnictWork;
+      candidates: [];
+      source?: DanimeExactMatchSource;
+    })
+  | (DanimeMatchInput & {
+      status: "candidates";
+      work: null;
+      candidates: DanimeAnnictWork[];
+    })
+  | (DanimeMatchInput & {
+      status: "none";
+      work: null;
+      candidates: [];
+    })
+  | (DanimeMatchInput & {
+      status: "pending";
+      work: null;
+      candidates: [];
+    });
 
 export type DanimeSearchPhase = "localPass" | "firstPass" | "secondPass";
 
@@ -37,18 +56,21 @@ export interface DanimeSearchContext {
  * ヒットした Annict 作品候補を返す。実装側でページング方針・認証・
  * 通信先（API プロキシ / Annict 直叩き / D1 キャッシュ）を持つ。
  *
+ * 1 回の呼び出しで渡せるタイトル数に上限がある実装（D1 のバインド変数上限等）は
+ * maxBatchSize で上限を宣言する。
+ *
  * 検索自体を行えなかった（サブリクエスト予算切れ等）場合は null を返す。
  * null を返した入力は pending 扱いになり、未検索のまま none に
  * 確定しない（issue #219）。
  */
-export type AnnictSearcher = (
+export type AnnictSearcher = ((
   titles: string[],
   context?: DanimeSearchContext,
-) => Promise<DanimeAnnictWork[] | null>;
+) => Promise<DanimeAnnictWork[] | null>) & {
+  maxBatchSize?: number;
+};
 
 const SEARCH_CHUNK_SIZE = 10;
-
-const LOCAL_SEARCH_CHUNK_SIZE = 30;
 
 const CANDIDATE_THRESHOLD = 0.5;
 
@@ -78,7 +100,8 @@ export type DanimeMatchOutput = {
 
 type ClassifyOptions = {
   registeredWorkIds?: ReadonlySet<number> | undefined;
-  seasonRefTitle?: string;
+  /** 検索語（単純化タイトル等）で採点したいときに渡す。期数ガードには input.title を使う。 */
+  scoringTitle?: string;
 };
 
 type PreparedCandidate = {
@@ -98,20 +121,22 @@ function prepareCandidate(work: DanimeAnnictWork): PreparedCandidate {
 
 function classifyPreparedWork(
   input: DanimeMatchInput,
-  inputSig: TitleSignature,
+  scoringSig: TitleSignature,
   pool: readonly PreparedCandidate[],
-  options: ClassifyOptions,
+  options: {
+    registeredWorkIds?: ReadonlySet<number> | undefined;
+    seasonGuard?: number | null;
+  },
 ): DanimeMatchResult {
-  const { registeredWorkIds, seasonRefTitle } = options;
-  const inputSeason = seasonRefTitle
-    ? seasonSignature(seasonRefTitle)
-    : inputSig.season;
+  const { registeredWorkIds } = options;
+  const inputSeason =
+    options.seasonGuard !== undefined ? options.seasonGuard : scoringSig.season;
   const scored = pool
     .map((c) => ({
       work: c.work,
       titleSig: c.titleSig,
       score: Math.max(
-        ...c.fieldSigs.map((s) => signatureSimilarity(inputSig, s)),
+        ...c.fieldSigs.map((s) => signatureSimilarity(scoringSig, s)),
       ),
     }))
     .filter((s) => s.score >= CANDIDATE_THRESHOLD)
@@ -126,7 +151,7 @@ function classifyPreparedWork(
 
   const exacts = scored.filter(
     (s) =>
-      s.titleSig.normalized === inputSig.normalized &&
+      s.titleSig.normalized === scoringSig.normalized &&
       (inputSeason === null || s.titleSig.season === inputSeason),
   );
 
@@ -159,12 +184,15 @@ export function classifyWork(
   pool: DanimeAnnictWork[],
   options: ClassifyOptions = {},
 ): DanimeMatchResult {
-  return classifyPreparedWork(
-    input,
-    prepareTitle(input.title),
-    pool.map(prepareCandidate),
-    options,
-  );
+  const { registeredWorkIds, scoringTitle } = options;
+  const scoringSig = prepareTitle(scoringTitle ?? input.title);
+  const seasonGuard = scoringTitle
+    ? seasonSignature(input.title)
+    : scoringSig.season;
+  return classifyPreparedWork(input, scoringSig, pool.map(prepareCandidate), {
+    registeredWorkIds,
+    seasonGuard,
+  });
 }
 
 function moviePrefixVariant(title: string): string | null {
@@ -180,18 +208,67 @@ function alnumVariantQueries(title: string): string[] {
   );
 }
 
+const SECOND_PASS_QUERY_STAGES: readonly {
+  stage: "original" | "alnumVariants" | "moviePrefixVariant" | "simplified";
+  queries: (title: string) => string[];
+}[] = [
+  { stage: "original", queries: (title) => [title] },
+  { stage: "alnumVariants", queries: (title) => alnumVariantQueries(title) },
+  {
+    stage: "moviePrefixVariant",
+    queries: (title) => {
+      const variant = moviePrefixVariant(title);
+      return variant ? [variant] : [];
+    },
+  },
+  {
+    stage: "simplified",
+    queries: (title) => {
+      const simplified = simplifyTitle(title);
+      return [simplified, toHalfWidthAlnum(simplified)];
+    },
+  },
+];
+
 function secondPassQueries(title: string): string[] {
-  const simplified = simplifyTitle(title);
-  const movieVariant = moviePrefixVariant(title);
-  return [
-    title,
-    ...alnumVariantQueries(title),
-    ...(movieVariant ? [movieVariant] : []),
-    simplified,
-    toHalfWidthAlnum(simplified),
-  ]
+  return SECOND_PASS_QUERY_STAGES.flatMap(({ queries }) => queries(title))
     .filter((q) => q && !isGenericSearchTitle(q))
     .filter((q, i, arr) => arr.indexOf(q) === i);
+}
+
+function createSearchBudget(limit: number) {
+  let used = 0;
+  let exhausted = false;
+  return {
+    isExhausted(): boolean {
+      return exhausted || used >= limit;
+    },
+    tryReserve(): boolean {
+      if (exhausted || used >= limit) return false;
+      used++;
+      return true;
+    },
+    refund(): void {
+      used = Math.max(0, used - 1);
+    },
+    exhaust(): void {
+      exhausted = true;
+    },
+    get used(): number {
+      return used;
+    },
+  };
+}
+
+function finalizeResult(
+  classified: DanimeMatchResult,
+  title: string,
+  source: DanimeExactMatchSource,
+): DanimeMatchResult {
+  if (classified.status === "exact") {
+    return { ...classified, title, source };
+  }
+  return { ...classified, title };
 }
 
 /**
@@ -202,6 +279,7 @@ function secondPassQueries(title: string): string[] {
  * （API 側は D1 の annict_works）で照合する。exact に確定したタイトルは
  * searcher に送らないため、リクエストあたりの Annict 往復が減る
  * （issue #219: Workers のサブリクエスト上限 50 への対策）。
+ * ローカルのみで確定した exact は source: "local" で区別できる。
  * ローカルの候補は Annict 側の候補プールにも合流させる。
  */
 export async function matchDanimeWorks(
@@ -268,9 +346,13 @@ export async function matchDanimeWorks(
   let unresolved = matchInputs;
   if (options.localSearch) {
     const localSearch = options.localSearch;
+    const localBatchSize = Math.max(
+      1,
+      localSearch.maxBatchSize ?? matchInputs.length,
+    );
     const found = (
       await mapWithConcurrency(
-        chunkInputs(matchInputs, LOCAL_SEARCH_CHUNK_SIZE),
+        chunkInputs(matchInputs, localBatchSize),
         SEARCH_CONCURRENCY,
         async (chunk) => {
           const res = await localSearch(titlesOf(chunk), {
@@ -292,10 +374,14 @@ export async function matchDanimeWorks(
         { registeredWorkIds: registered },
       );
       if (classified.status === "exact") {
-        results.set(input.danimeWorkId, {
-          ...classified,
-          title: originalTitle.get(input.danimeWorkId)!,
-        });
+        results.set(
+          input.danimeWorkId,
+          finalizeResult(
+            classified,
+            originalTitle.get(input.danimeWorkId)!,
+            "local",
+          ),
+        );
       } else {
         unresolved.push(input);
       }
@@ -326,10 +412,14 @@ export async function matchDanimeWorks(
       basePool,
       { registeredWorkIds: registered },
     );
-    results.set(input.danimeWorkId, {
-      ...classified,
-      title: originalTitle.get(input.danimeWorkId)!,
-    });
+    results.set(
+      input.danimeWorkId,
+      finalizeResult(
+        classified,
+        originalTitle.get(input.danimeWorkId)!,
+        "remote",
+      ),
+    );
   }
 
   const retryTargets = unresolved.filter(
@@ -337,8 +427,7 @@ export async function matchDanimeWorks(
       results.get(i.danimeWorkId)?.status !== "exact" &&
       !pendingWorkIds.has(i.danimeWorkId),
   );
-  let secondPassSearches = 0;
-  let searchSkipped = false;
+  const secondPassBudget = createSearchBudget(MAX_SECOND_PASS_SEARCHES);
   const markPendingRest = (fromIndex: number) => {
     for (const rest of retryTargets.slice(fromIndex)) {
       if (results.get(rest.danimeWorkId)?.status !== "exact") {
@@ -347,7 +436,7 @@ export async function matchDanimeWorks(
     }
   };
   for (let i = 0; i < retryTargets.length; i += SEARCH_CONCURRENCY) {
-    if (secondPassSearches >= MAX_SECOND_PASS_SEARCHES || searchSkipped) {
+    if (secondPassBudget.isExhausted()) {
       markPendingRest(i);
       break;
     }
@@ -361,15 +450,14 @@ export async function matchDanimeWorks(
             ? alnumVariantQueries(input.title)
             : secondPassQueries(input.title);
         for (const q of queries) {
-          if (secondPassSearches >= MAX_SECOND_PASS_SEARCHES || searchSkipped) {
+          if (!secondPassBudget.tryReserve()) {
             pendingWorkIds.add(input.danimeWorkId);
             break;
           }
-          secondPassSearches++;
           const found = await searcher([q], { phase: "secondPass" });
           if (found === null) {
-            secondPassSearches--;
-            searchSkipped = true;
+            secondPassBudget.refund();
+            secondPassBudget.exhaust();
             pendingWorkIds.add(input.danimeWorkId);
             break;
           }
@@ -384,29 +472,33 @@ export async function matchDanimeWorks(
             extra.push(prepareCandidate(w));
           }
           const classified = classifyPreparedWork(
-            { ...input, title: q },
+            input,
             prepareTitle(q),
             extra.length > 0 ? [...basePool, ...extra] : basePool,
             {
               registeredWorkIds: registered,
-              seasonRefTitle: input.title,
+              seasonGuard: inputSigs.get(input.danimeWorkId)!.season,
             },
           );
           if (classified.status === "none") continue;
-          results.set(input.danimeWorkId, {
-            ...classified,
-            title: originalTitle.get(input.danimeWorkId)!,
-          });
+          results.set(
+            input.danimeWorkId,
+            finalizeResult(
+              classified,
+              originalTitle.get(input.danimeWorkId)!,
+              "remote",
+            ),
+          );
           break;
         }
       },
     );
   }
 
-  stats.secondPassSearches = secondPassSearches;
-  const finalResults = items.map((i) => {
+  stats.secondPassSearches = secondPassBudget.used;
+  const finalResults: DanimeMatchResult[] = items.map((i) => {
     if (pendingWorkIds.has(i.danimeWorkId)) {
-      return { ...i, status: "pending" as const, work: null, candidates: [] };
+      return { ...i, status: "pending", work: null, candidates: [] };
     }
     return results.get(i.danimeWorkId)!;
   });
