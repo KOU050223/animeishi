@@ -9,7 +9,7 @@ import {
   useColorScheme,
 } from "react-native";
 import { Redirect, Stack, useRouter } from "expo-router";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import {
   buildDanimeBookmarklet,
   DANIME_HISTORY_URL,
@@ -18,11 +18,11 @@ import {
   DANIME_POSTBACK_DATA,
   parseDanimeExtractedLists,
 } from "@animeishi/danime-core";
-import { BackButton, Input } from "@/components/ui";
-import { DanimeEpisodeJobStatus } from "@/features/import/components/EpisodeJobStatus";
-import { useDanimeImportStore } from "@/store/danimeImportStore";
-import { useThemeColors } from "@/lib/theme";
-import { useDanimeImportEnabled } from "@/lib/featureFlags/useDanimeImportEnabled";
+import { BackButton, Input } from "@mobile/components/ui";
+import { DanimeEpisodeJobStatus } from "@mobile/features/import/components/EpisodeJobStatus";
+import { useDanimeImportStore } from "@mobile/store/danimeImportStore";
+import { useThemeColors } from "@mobile/lib/theme";
+import { useDanimeImportEnabled } from "@mobile/lib/featureFlags/useDanimeImportEnabled";
 
 export type DanimeImportWebScreenParams = { recv?: string };
 

@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { friendQueries } from "@/lib/queries/friends";
+import { friendQueries } from "@mobile/lib/queries/friends";
 
-export type { FriendUpdateItem } from "@/lib/queries/friends";
+export type { FriendUpdateItem } from "@mobile/lib/queries/friends";
 
 export function useFriendUpdates(
   friendId: string | undefined,

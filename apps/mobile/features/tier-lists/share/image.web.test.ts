@@ -10,7 +10,7 @@ import {
   shareImageFile,
   shareTierListImage,
 } from "./image.web";
-import { apiUrl } from "@/lib/apiUrl";
+import { apiUrl } from "@mobile/lib/apiUrl";
 
 const mockToPng = jest.fn();
 jest.mock("html-to-image", () => ({

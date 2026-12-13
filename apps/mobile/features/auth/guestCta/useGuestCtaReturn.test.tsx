@@ -1,7 +1,11 @@
 import { renderHook, waitFor } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { trackEvent } from "@/lib/events";
-import { loggedInUser, resetAuth, signedOutUser } from "@/test-utils/auth";
+import { trackEvent } from "@mobile/lib/events";
+import {
+  loggedInUser,
+  resetAuth,
+  signedOutUser,
+} from "@mobile/test-utils/auth";
 import { serializePendingReturn } from "./pendingReturn";
 import { resetPendingReturnForTest, savePendingReturn } from "./storage";
 import { useGuestCtaReturn } from "./useGuestCtaReturn";
@@ -14,7 +18,7 @@ jest.mock("expo-router", () => ({
   useSegments: () => mockSegments(),
 }));
 
-jest.mock("@/lib/events", () => ({ trackEvent: jest.fn() }));
+jest.mock("@mobile/lib/events", () => ({ trackEvent: jest.fn() }));
 
 beforeEach(async () => {
   jest.clearAllMocks();

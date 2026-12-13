@@ -3,7 +3,7 @@
  */
 import { createElement } from "react";
 import { fireEvent, render } from "@testing-library/react-native";
-import WelcomeScreen from "@/app/welcome.web";
+import WelcomeScreen from "@mobile/app/welcome.web";
 
 const mockUseAuth = jest.fn(() => ({ isLoaded: true, isSignedIn: false }));
 const mockNavigate = jest.fn();
@@ -48,7 +48,7 @@ jest.mock("react-native-qrcode-svg", () => {
   return () => React.createElement(View, { testID: "sample-qr-code" });
 });
 
-jest.mock("@/components/profile/MalAttribution", () => ({
+jest.mock("@mobile/components/profile/MalAttribution", () => ({
   MalAttribution: () => null,
 }));
 

@@ -1,16 +1,16 @@
 import React from "react";
 import { renderHook, waitFor } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import type { QueryClient } from "@tanstack/react-query";
-import { captureAnalyticsEvent } from "@/lib/analytics/client";
+import { captureAnalyticsEvent } from "@mobile/lib/analytics/client";
 import { ANNICT_FUNNEL_EVENT } from "@animeishi/observability";
-import { ApiRequestError } from "@/lib/apiError";
-import { WATCH_HISTORY_QUERY_KEY } from "@/features/watch-history/watchHistoryKey";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { WATCH_HISTORY_QUERY_KEY } from "@mobile/features/watch-history/watchHistoryKey";
 import { useAnnictTokenErrorPrompt } from "./tokenErrorPrompt";
-import type { AnnictConnectResult } from "@/features/annict";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
+import type { AnnictConnectResult } from "@mobile/features/annict";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 const mockConnect = jest.fn<
   Promise<AnnictConnectResult>,
@@ -20,11 +20,11 @@ const mockUseAnnictConnect = jest.fn();
 const mockConfirm = jest.fn();
 const mockAlert = jest.fn();
 
-jest.mock("@/features/annict/useAnnictConnect", () => ({
+jest.mock("@mobile/features/annict/useAnnictConnect", () => ({
   useAnnictConnect: () => mockUseAnnictConnect(),
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
   confirm: (...args: unknown[]) => mockConfirm(...args),
 }));

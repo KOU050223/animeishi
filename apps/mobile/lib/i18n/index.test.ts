@@ -1,4 +1,4 @@
-import i18n, { resources } from "@/lib/i18n";
+import i18n, { resources } from "@mobile/lib/i18n";
 
 function placeholders(value: unknown): string[] {
   if (typeof value !== "string") return [];

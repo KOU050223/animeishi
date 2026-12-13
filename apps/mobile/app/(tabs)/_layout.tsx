@@ -1,9 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { NativeTabs } from "expo-router/native-tabs";
 import type { ComponentProps } from "react";
-import { useThemeColors } from "@/lib/theme";
-import { tabBadgeText } from "@/lib/tabBadge";
-import { useReceivedFriendRequestCount } from "@/features/friend-requests/useFriendRequests";
+import { useThemeColors } from "@mobile/lib/theme";
+import { tabBadgeText } from "@mobile/lib/tabBadge";
+import { useReceivedFriendRequestCount } from "@mobile/features/friend-requests/useFriendRequests";
 import { useTranslation } from "react-i18next";
 
 const tabIcon = (name: ComponentProps<typeof Ionicons>["name"]) => (

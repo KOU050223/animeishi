@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { AppState } from "react-native";
-import { haptics } from "@/lib/haptics";
+import { haptics } from "@mobile/lib/haptics";
 import {
   initialNearbySessionState,
   nearbySessionReducer,

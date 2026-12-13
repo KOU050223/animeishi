@@ -4,10 +4,10 @@ import { AnimeListFilterSheet } from "./AnimeListFilterSheet";
 import {
   NO_ANIME_LIST_FILTERS,
   UNKNOWN_GENRE_KEY,
-} from "@/features/works/animeListSortFilter";
-import i18n from "@/lib/i18n";
+} from "@mobile/features/works/animeListSortFilter";
+import i18n from "@mobile/lib/i18n";
 
-jest.mock("@/components/ui/bottom-sheet", () => ({
+jest.mock("@mobile/components/ui/bottom-sheet", () => ({
   BottomSheet: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 

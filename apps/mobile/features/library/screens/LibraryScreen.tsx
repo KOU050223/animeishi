@@ -1,14 +1,14 @@
 import { Platform, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { SegmentedControl } from "@/components/ui";
-import { AnimeSection } from "@/features/works/components/AnimeSection";
-import { WatchHistorySection } from "@/features/watch-history/components/WatchHistorySection";
-import { FavoritesSection } from "@/features/favorites/components/FavoritesSection";
-import { useThemeColors } from "@/lib/theme";
-import { useMarkScreenInteractive } from "@/lib/observe";
+import { SegmentedControl } from "@mobile/components/ui";
+import { AnimeSection } from "@mobile/features/works/components/AnimeSection";
+import { WatchHistorySection } from "@mobile/features/watch-history/components/WatchHistorySection";
+import { FavoritesSection } from "@mobile/features/favorites/components/FavoritesSection";
+import { useThemeColors } from "@mobile/lib/theme";
+import { useMarkScreenInteractive } from "@mobile/lib/observe";
 
 const SECTIONS = ["anime", "history", "favorites"] as const;
 type Section = (typeof SECTIONS)[number];

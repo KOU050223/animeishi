@@ -3,7 +3,7 @@ import {
   configureObserve,
   useMarkScreenInteractive,
   wrapWithObserveRoot,
-} from "@/lib/observe";
+} from "@mobile/lib/observe";
 
 jest.mock("expo-observe", () => ({
   Observe: { configure: jest.fn() },

@@ -1,8 +1,8 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import AnalysisScreen from "@/app/analysis";
-import { ApiRequestError } from "@/lib/apiError";
-import { featureFlags } from "@/lib/featureFlags";
+import AnalysisScreen from "@mobile/app/analysis";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { featureFlags } from "@mobile/lib/featureFlags";
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
@@ -38,7 +38,7 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
-jest.mock("@/features/analysis/useAnalysis", () => ({
+jest.mock("@mobile/features/analysis/useAnalysis", () => ({
   useAnalysis: () => ({
     data: {
       analysis: {
@@ -85,7 +85,7 @@ const RECOMMENDED_WORK = {
   reason: "好みに合いそう",
 };
 
-jest.mock("@/features/analysis/useRecommendations", () => ({
+jest.mock("@mobile/features/analysis/useRecommendations", () => ({
   useRecommendations: () => mockUseRecommendations(),
   useGenerateRecommendations: () => ({
     mutate: jest.fn(),
@@ -93,7 +93,7 @@ jest.mock("@/features/analysis/useRecommendations", () => ({
   }),
 }));
 
-jest.mock("@/features/watch-history/useWatchHistory", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
   useUpsertWatchHistory: () => ({
     mutate: mockMutateHistory,
     mutateAsync: jest.fn(() => Promise.resolve({})),
@@ -113,7 +113,7 @@ jest.mock("@/features/watch-history/useWatchHistory", () => ({
   },
 }));
 
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavoriteIds: () => new Set<number>(),
   useToggleFavorite: () => ({
     toggle: mockToggleFavorite,
@@ -121,7 +121,7 @@ jest.mock("@/features/favorites/useFavorites", () => ({
   }),
 }));
 
-jest.mock("@/features/works/useWorkDetail", () => ({
+jest.mock("@mobile/features/works/useWorkDetail", () => ({
   useWorkDetail: () => ({
     data: undefined,
     isLoading: false,
@@ -137,7 +137,7 @@ jest.mock("@/features/works/useWorkDetail", () => ({
   ],
 }));
 
-jest.mock("@/features/work-ratings/useWorkRating", () => ({
+jest.mock("@mobile/features/work-ratings/useWorkRating", () => ({
   useWorkRating: () => ({
     data: undefined,
     isLoading: false,
@@ -149,7 +149,7 @@ jest.mock("@/features/work-ratings/useWorkRating", () => ({
   WORK_RATING_LABELS: { bad: "イマイチ", good: "良い", great: "最高" },
 }));
 
-jest.mock("@/features/works/useWorkEpisodes", () => ({
+jest.mock("@mobile/features/works/useWorkEpisodes", () => ({
   useWorkEpisodes: () => ({
     data: undefined,
     isLoading: false,
@@ -167,22 +167,22 @@ jest.mock("@tanstack/react-query", () => ({
   }),
 }));
 
-jest.mock("@/lib/events", () => ({
+jest.mock("@mobile/lib/events", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
   confirm: jest.fn(),
 }));
 
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   useAnnictConnection: () => mockUseAnnictConnection(),
   useAnnictConnect: () => mockUseAnnictConnect(),
   useAnnictFunnel: () => mockFunnelTrack,
   useAnnictTokenErrorPrompt: (...args: unknown[]) =>
     mockUseAnnictTokenErrorPrompt(...args),
-  annictErrorKey: jest.requireActual("@/features/annict/errorMessages")
+  annictErrorKey: jest.requireActual("@mobile/features/annict/errorMessages")
     .annictErrorKey,
 }));
 

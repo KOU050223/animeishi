@@ -1,6 +1,6 @@
 import { useAuth } from "@clerk/expo";
 import { useQuery, type QueryClient } from "@tanstack/react-query";
-import { commonPointsQueries } from "@/lib/queries/commonPoints";
+import { commonPointsQueries } from "@mobile/lib/queries/commonPoints";
 
 export const COMMON_POINTS_QUERY_KEY = commonPointsQueries.all;
 

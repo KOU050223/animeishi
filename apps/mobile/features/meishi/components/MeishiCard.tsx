@@ -5,13 +5,13 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
-import { MeishiRenderer } from "@/features/meishi/components/MeishiRenderer";
-import { resolveMeishiDocument } from "@/features/meishi/templates";
+import { MeishiRenderer } from "@mobile/features/meishi/components/MeishiRenderer";
+import { resolveMeishiDocument } from "@mobile/features/meishi/templates";
 import type {
   MeishiDocument,
   MeishiRenderContext,
-} from "@/features/meishi/types";
-import { useMeishiRenderContext } from "@/features/meishi/useMeishiRenderContext";
+} from "@mobile/features/meishi/types";
+import { useMeishiRenderContext } from "@mobile/features/meishi/useMeishiRenderContext";
 
 export type MeishiCardProps = {
   username?: string | null | undefined;

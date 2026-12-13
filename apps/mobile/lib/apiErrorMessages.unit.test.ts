@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { apiErrorMessage, apiErrorMessageKey } from "@/lib/apiErrorMessages";
+import {
+  apiErrorMessage,
+  apiErrorMessageKey,
+} from "@mobile/lib/apiErrorMessages";
 
 describe("apiErrorMessageKey", () => {
   it("既知の code は対応する翻訳キーを返す", () => {

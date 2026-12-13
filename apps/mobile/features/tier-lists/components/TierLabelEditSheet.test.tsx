@@ -1,9 +1,12 @@
 import type { ComponentProps } from "react";
 import { fireEvent, render } from "@testing-library/react-native";
-import { confirm } from "@/lib/dialog";
+import { confirm } from "@mobile/lib/dialog";
 import { TierLabelEditSheet } from "./TierLabelEditSheet";
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: jest.fn(),
+  confirm: jest.fn(),
+}));
 
 const mockConfirm = jest.mocked(confirm);
 

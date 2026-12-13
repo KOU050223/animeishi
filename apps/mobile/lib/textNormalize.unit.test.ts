@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hiraganaToKana, kanaToHiragana } from "@/lib/textNormalize";
+import { hiraganaToKana, kanaToHiragana } from "@mobile/lib/textNormalize";
 
 describe("hiraganaToKana", () => {
   it("ひらがなをカタカナに変換する", () => {

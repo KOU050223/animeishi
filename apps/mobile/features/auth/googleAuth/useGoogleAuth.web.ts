@@ -1,5 +1,5 @@
 import { useSignIn } from "@clerk/expo";
-import { throwIfAuthError } from "@/features/auth/authErrors";
+import { throwIfAuthError } from "@mobile/features/auth/authErrors";
 import type { GoogleAuthResult, UseGoogleAuth } from "./types";
 
 export const useGoogleAuth: UseGoogleAuth = () => {

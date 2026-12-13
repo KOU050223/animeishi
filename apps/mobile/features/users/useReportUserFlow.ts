@@ -1,13 +1,13 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { alert, confirm } from "@/lib/dialog";
+import { alert, confirm } from "@mobile/lib/dialog";
 import {
   getReportErrorMessage,
   useBlockUser,
   useReportUser,
-} from "@/features/users/useModeration";
-import { PUBLIC_USERS_KEY } from "@/features/users/usePublicUsers";
+} from "@mobile/features/users/useModeration";
+import { PUBLIC_USERS_KEY } from "@mobile/features/users/usePublicUsers";
 
 export function useReportUserFlow() {
   const { t } = useTranslation();

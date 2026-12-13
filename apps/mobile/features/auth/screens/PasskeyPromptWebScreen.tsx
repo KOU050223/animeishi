@@ -1,8 +1,8 @@
 import { Redirect, useRouter } from "expo-router";
 import { View } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { PasskeyRegisterPrompt } from "@/features/auth/components/PasskeyRegisterPrompt";
-import { featureFlags } from "@/lib/featureFlags";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { PasskeyRegisterPrompt } from "@mobile/features/auth/components/PasskeyRegisterPrompt";
+import { featureFlags } from "@mobile/lib/featureFlags";
 
 export function PasskeyPromptWebScreen() {
   const router = useRouter();

@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { TouchableOpacity } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
 import {
   useAnimeListPalette,
   useAnimeListStyles,
-} from "@/features/works/components/animeListStyles";
+} from "@mobile/features/works/components/animeListStyles";
 
 export function FavoriteButton({
   isFavorite,

@@ -1,8 +1,8 @@
 import type { MutableRefObject, RefObject } from "react";
 import type { ViewInstance } from "react-native";
-import { alert } from "@/lib/dialog";
-import { trackEvent } from "@/lib/events";
-import { shareTierListImage } from "@/features/tier-lists/share";
+import { alert } from "@mobile/lib/dialog";
+import { trackEvent } from "@mobile/lib/events";
+import { shareTierListImage } from "@mobile/features/tier-lists/share";
 
 const SNAPSHOT_WAIT_MAX_MS = 5000;
 

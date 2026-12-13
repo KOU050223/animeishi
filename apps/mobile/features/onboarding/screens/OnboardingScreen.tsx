@@ -7,26 +7,26 @@ import {
   loadOnboardingStatus,
   saveOnboardingStatus,
   type OnboardingStatus,
-} from "@/features/onboarding";
-import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
-import { getTemplate } from "@/features/meishi/templates";
-import { addCard, findCard } from "@/features/meishi/library";
+} from "@mobile/features/onboarding";
+import { usePostAuthFlowStore } from "@mobile/features/auth/postAuthFlow";
+import { getTemplate } from "@mobile/features/meishi/templates";
+import { addCard, findCard } from "@mobile/features/meishi/library";
 import {
   loadMeishiLibrary,
   updateMeishiLibrary,
-} from "@/features/meishi/storage";
-import type { MeishiDocument } from "@/features/meishi/types";
-import { useAddFavorite } from "@/features/favorites/useFavorites";
-import type { WorkCandidate } from "@/features/works/useWorkCandidates";
-import { ApiRequestError } from "@/lib/apiError";
-import { trackEvent } from "@/lib/events";
+} from "@mobile/features/meishi/storage";
+import type { MeishiDocument } from "@mobile/features/meishi/types";
+import { useAddFavorite } from "@mobile/features/favorites/useFavorites";
+import type { WorkCandidate } from "@mobile/features/works/useWorkCandidates";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { trackEvent } from "@mobile/lib/events";
 import {
   FavoriteWorksStep,
   ONBOARDING_FAVORITE_COUNT,
-} from "@/features/onboarding/components/FavoriteWorksStep";
-import { TemplateStep } from "@/features/onboarding/components/TemplateStep";
-import { CompletionStep } from "@/features/onboarding/components/CompletionStep";
-import { AnnictStep } from "@/features/onboarding/components/AnnictStep";
+} from "@mobile/features/onboarding/components/FavoriteWorksStep";
+import { TemplateStep } from "@mobile/features/onboarding/components/TemplateStep";
+import { CompletionStep } from "@mobile/features/onboarding/components/CompletionStep";
+import { AnnictStep } from "@mobile/features/onboarding/components/AnnictStep";
 
 const TOTAL_STEPS = 4;
 

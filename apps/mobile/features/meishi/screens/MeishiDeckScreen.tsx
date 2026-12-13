@@ -9,25 +9,25 @@ import {
   View,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
-import { MeishiCard } from "@/features/meishi/components/MeishiCard";
-import { BackButton } from "@/components/ui";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { confirm } from "@/lib/dialog";
-import { buildProfileUrl } from "@/lib/profileUrl";
-import { MEISHI_ASPECT_RATIO } from "@/features/meishi/defaults";
-import { useMeishiLibrary } from "@/features/meishi/useMeishiLibrary";
-import { loadMeishiLibrary } from "@/features/meishi/storage";
-import { usePublicMeishiSnapshot } from "@/features/meishi/publicSnapshot/usePublicMeishiSnapshot";
-import { useFavorites } from "@/features/favorites/useFavorites";
-import { useWatchHistory } from "@/features/watch-history/useWatchHistory";
-import { useAchievements } from "@/features/achievements/useAchievements";
-import { buildMeishiAnimeContext } from "@/features/meishi/animeContext";
-import type { MeishiCardData } from "@/features/meishi/types";
-import { useProfile } from "@/features/me/useProfile";
-import { useThemeColors } from "@/lib/theme";
-import type { ThemeColors } from "@/lib/theme";
+import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
+import { BackButton } from "@mobile/components/ui";
+import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
+import { confirm } from "@mobile/lib/dialog";
+import { buildProfileUrl } from "@mobile/lib/profileUrl";
+import { MEISHI_ASPECT_RATIO } from "@mobile/features/meishi/defaults";
+import { useMeishiLibrary } from "@mobile/features/meishi/useMeishiLibrary";
+import { loadMeishiLibrary } from "@mobile/features/meishi/storage";
+import { usePublicMeishiSnapshot } from "@mobile/features/meishi/publicSnapshot/usePublicMeishiSnapshot";
+import { useFavorites } from "@mobile/features/favorites/useFavorites";
+import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
+import { useAchievements } from "@mobile/features/achievements/useAchievements";
+import { buildMeishiAnimeContext } from "@mobile/features/meishi/animeContext";
+import type { MeishiCardData } from "@mobile/features/meishi/types";
+import { useProfile } from "@mobile/features/me/useProfile";
+import { useThemeColors } from "@mobile/lib/theme";
+import type { ThemeColors } from "@mobile/lib/theme";
 
 export function MeishiDeckScreen() {
   const { t } = useTranslation();

@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import {
   PublicWorkListScreen,
   type PublicWorkListScreenParams,
-} from "@/features/work-lists/screens/PublicWorkListScreen";
+} from "@mobile/features/work-lists/screens/PublicWorkListScreen";
 
 export default function PublicWorkListRoute() {
   const params = useLocalSearchParams<PublicWorkListScreenParams>();

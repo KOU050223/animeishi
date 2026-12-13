@@ -1,7 +1,7 @@
 import React from "react";
 import { Platform } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import HirobaScreen from "@/app/(tabs)/hiroba/index";
+import HirobaScreen from "@mobile/app/(tabs)/hiroba/index";
 
 jest.mock("expo-router/react-navigation", () => ({
   useHeaderHeight: () => 96,
@@ -16,14 +16,14 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ setParams: mockSetParams }),
 }));
 
-jest.mock("@/components/hiroba/CreateSection", () => ({
+jest.mock("@mobile/components/hiroba/CreateSection", () => ({
   CreateSection: () => {
     const ActualReact = require("react");
     const { Text } = require("react-native");
     return ActualReact.createElement(Text, { testID: "section-create" });
   },
 }));
-jest.mock("@/components/hiroba/DiscoverSection", () => ({
+jest.mock("@mobile/components/hiroba/DiscoverSection", () => ({
   DiscoverSection: () => {
     const ActualReact = require("react");
     const { Text } = require("react-native");

@@ -1,4 +1,4 @@
-import { NearbyStagePreviewScreen } from "@/features/friends/screens/NearbyStagePreviewScreen";
+import { NearbyStagePreviewScreen } from "@mobile/features/friends/screens/NearbyStagePreviewScreen";
 
 export default function NearbyStagePreviewRoute() {
   return <NearbyStagePreviewScreen />;

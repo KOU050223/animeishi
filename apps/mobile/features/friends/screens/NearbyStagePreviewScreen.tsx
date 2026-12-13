@@ -2,13 +2,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { Redirect, Stack } from "expo-router";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { MeishiCard } from "@/features/meishi/components/MeishiCard";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
 import {
   NearbyExchangeStage,
   type StagePhase,
-} from "@/features/friends/components/nearby/NearbyExchangeStage";
-import { useProfile } from "@/features/me/useProfile";
+} from "@mobile/features/friends/components/nearby/NearbyExchangeStage";
+import { useProfile } from "@mobile/features/me/useProfile";
 
 const STEPS: { label: string; phase: StagePhase; meters: number | null }[] = [
   { label: "探索", phase: "search", meters: null },

@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
-import { watchHistoryQueries } from "@/lib/queries/watchHistories";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
+import { watchHistoryQueries } from "@mobile/lib/queries/watchHistories";
 
 export function buildWatchHistoryShareUrl(
   shareToken: string,

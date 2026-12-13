@@ -1,7 +1,7 @@
 import React from "react";
 import { Platform } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import SocialScreen from "@/app/(tabs)/social/index";
+import SocialScreen from "@mobile/app/(tabs)/social/index";
 
 let mockParams: { section?: string } = {};
 let mockFriendRequestCount = 0;
@@ -16,21 +16,21 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ setParams: mockSetParams }),
 }));
 
-jest.mock("@/features/friends/components/QrSection", () => ({
+jest.mock("@mobile/features/friends/components/QrSection", () => ({
   QrSection: () => {
     const ActualReact = require("react");
     const { Text } = require("react-native");
     return ActualReact.createElement(Text, { testID: "section-qr" });
   },
 }));
-jest.mock("@/features/friends/components/FriendsSection", () => ({
+jest.mock("@mobile/features/friends/components/FriendsSection", () => ({
   FriendsSection: () => {
     const ActualReact = require("react");
     const { Text } = require("react-native");
     return ActualReact.createElement(Text, { testID: "section-friends" });
   },
 }));
-jest.mock("@/features/feed/components/ActivityFeedSection", () => ({
+jest.mock("@mobile/features/feed/components/ActivityFeedSection", () => ({
   ActivityFeedSection: () => {
     const ActualReact = require("react");
     const { Text } = require("react-native");
@@ -38,7 +38,7 @@ jest.mock("@/features/feed/components/ActivityFeedSection", () => ({
   },
 }));
 
-jest.mock("@/features/friend-requests/useFriendRequests", () => ({
+jest.mock("@mobile/features/friend-requests/useFriendRequests", () => ({
   useReceivedFriendRequestCount: () => mockFriendRequestCount,
 }));
 

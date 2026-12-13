@@ -16,9 +16,9 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { WorkImage } from "@/components/anime-list/WorkImage";
-import { useThemeColors } from "@/lib/theme";
-import type { TierItem } from "@/features/tier-lists/types";
+import { WorkImage } from "@mobile/components/anime-list/WorkImage";
+import { useThemeColors } from "@mobile/lib/theme";
+import type { TierItem } from "@mobile/features/tier-lists/types";
 import { useCardTapProps } from "./cardTap";
 import type { DropZoneRegistry } from "./dropZones";
 import { useTierListStyles } from "./tierListStyles";

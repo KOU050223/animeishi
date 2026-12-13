@@ -1,7 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, clerkSessionToken, readOkJson } from "@/lib/api";
-import { ApiRequestError } from "@/lib/apiError";
+import {
+  apiClient,
+  apiFetch,
+  clerkSessionToken,
+  readOkJson,
+} from "@mobile/lib/api";
+import { ApiRequestError } from "@mobile/lib/apiError";
 import { ANNICT_CONNECTION_QUERY_KEY } from "./connectionKey";
 import { type UseAnnictConnection } from "./useAnnictConnection";
 

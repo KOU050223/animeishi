@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react-native";
-import SsoCallbackScreen from "@/app/(auth)/sso-callback.web";
-import { getAuthMock, resetAuth } from "@/test-utils/auth";
+import SsoCallbackScreen from "@mobile/app/(auth)/sso-callback.web";
+import { getAuthMock, resetAuth } from "@mobile/test-utils/auth";
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
@@ -10,7 +10,7 @@ jest.mock("expo-router", () => ({
 }));
 
 let mockPasskey = false;
-jest.mock("@/lib/featureFlags", () => ({
+jest.mock("@mobile/lib/featureFlags", () => ({
   get featureFlags() {
     return {
       googleSignIn: true,

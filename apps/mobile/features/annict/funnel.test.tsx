@@ -1,11 +1,11 @@
 import { renderHook, waitFor } from "@testing-library/react-native";
-import { captureAnalyticsEvent } from "@/lib/analytics/client";
+import { captureAnalyticsEvent } from "@mobile/lib/analytics/client";
 import {
   ANNICT_FUNNEL_EVENT,
   EVENT_RATE_LIMIT,
 } from "@animeishi/observability";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { resetEventTrackingForTest } from "@/lib/events";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { resetEventTrackingForTest } from "@mobile/lib/events";
 import { trackAnnictFunnel, useAnnictFunnel } from "./funnel";
 
 jest.mock("expo-crypto", () => ({

@@ -10,9 +10,9 @@ import {
 } from "react-native";
 import Animated, { useReducedMotion, ZoomIn } from "react-native-reanimated";
 import { useTranslation } from "react-i18next";
-import { haptics } from "@/lib/haptics";
-import type { MiniMeishi } from "@/features/friends/qrParser";
-import { useThemeColors } from "@/lib/theme";
+import { haptics } from "@mobile/lib/haptics";
+import type { MiniMeishi } from "@mobile/features/friends/qrParser";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export type ExchangeQueuedOverlayProps = {
   uid: string;

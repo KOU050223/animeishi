@@ -5,9 +5,9 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import MeishiDeckScreen from "@/app/meishi/index";
-import type { MeishiCardData } from "@/features/meishi/types";
-import { loadMeishiLibrary } from "@/features/meishi/storage";
+import MeishiDeckScreen from "@mobile/app/meishi/index";
+import type { MeishiCardData } from "@mobile/features/meishi/types";
+import { loadMeishiLibrary } from "@mobile/features/meishi/storage";
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
@@ -51,18 +51,18 @@ jest.mock("expo-router", () => ({
   },
 }));
 
-jest.mock("@/features/meishi/components/MeishiCard", () => ({
+jest.mock("@mobile/features/meishi/components/MeishiCard", () => ({
   MeishiCard: () => {
     const { Text } = require("react-native");
     return <Text>名刺サムネイル</Text>;
   },
 }));
 
-jest.mock("@/components/ui/bottom-sheet", () => ({
+jest.mock("@mobile/components/ui/bottom-sheet", () => ({
   BottomSheet: ({ visible, children }: any) => (visible ? children : null),
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   confirm: (
     title: string,
     message: string,
@@ -71,7 +71,7 @@ jest.mock("@/lib/dialog", () => ({
   ) => mockConfirm(title, message, onConfirm, options),
 }));
 
-jest.mock("@/features/me/useProfile", () => ({
+jest.mock("@mobile/features/me/useProfile", () => ({
   useProfile: () => ({
     data: {
       id: "user_1",
@@ -82,23 +82,26 @@ jest.mock("@/features/me/useProfile", () => ({
     },
   }),
 }));
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavorites: () => ({ data: [] }),
 }));
-jest.mock("@/features/watch-history/useWatchHistory", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
   useWatchHistory: () => ({ data: [] }),
 }));
-jest.mock("@/features/achievements/useAchievements", () => ({
+jest.mock("@mobile/features/achievements/useAchievements", () => ({
   useAchievements: () => ({ data: undefined }),
 }));
-jest.mock("@/features/meishi/publicSnapshot/usePublicMeishiSnapshot", () => ({
-  usePublicMeishiSnapshot: () => ({
-    publish: mockPublishSnapshot,
-    clear: jest.fn(),
-    snapshotElement: null,
+jest.mock(
+  "@mobile/features/meishi/publicSnapshot/usePublicMeishiSnapshot",
+  () => ({
+    usePublicMeishiSnapshot: () => ({
+      publish: mockPublishSnapshot,
+      clear: jest.fn(),
+      snapshotElement: null,
+    }),
   }),
-}));
-jest.mock("@/features/meishi/storage", () => ({
+);
+jest.mock("@mobile/features/meishi/storage", () => ({
   loadMeishiLibrary: jest.fn(),
 }));
 
@@ -123,7 +126,7 @@ let mockCards: MeishiCardData[] = cards;
 let mockDefaultCard: MeishiCardData | null = cards[0] ?? null;
 let mockLoaded = true;
 
-jest.mock("@/features/meishi/useMeishiLibrary", () => ({
+jest.mock("@mobile/features/meishi/useMeishiLibrary", () => ({
   useMeishiLibrary: () => ({
     cards: mockCards,
     defaultCard: mockDefaultCard,

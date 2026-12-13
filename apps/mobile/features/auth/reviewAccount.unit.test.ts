@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
-import { isReviewAccountEmail } from "@/features/auth/reviewAccount";
+import { isReviewAccountEmail } from "@mobile/features/auth/reviewAccount";
 
-vi.mock("@/lib/api", () => ({ apiClient: {} }));
+vi.mock("@mobile/lib/api", () => ({ apiClient: {} }));
 
 describe("isReviewAccountEmail", () => {
   it("設定されたアドレスと一致すればデモアカウントとみなす", () => {

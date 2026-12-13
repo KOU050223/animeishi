@@ -1,6 +1,6 @@
 import React from "react";
 import { Platform } from "react-native";
-import { WorkDetailContext } from "@/features/works/workDetailContext";
+import { WorkDetailContext } from "@mobile/features/works/workDetailContext";
 import {
   act,
   render,
@@ -8,19 +8,22 @@ import {
   fireEvent,
   within,
 } from "@testing-library/react-native";
-import HomeScreen from "@/app/(tabs)/(home)/index";
-import { featureFlags } from "@/lib/featureFlags";
+import HomeScreen from "@mobile/app/(tabs)/(home)/index";
+import { featureFlags } from "@mobile/lib/featureFlags";
 
-import { currentSeason, SEASONS } from "@/components/anime-list/animeListUtils";
-import type { WatchState } from "@/features/watch-history/watchStatusLabels";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
+import {
+  currentSeason,
+  SEASONS,
+} from "@mobile/components/anime-list/animeListUtils";
+import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 const mockFocusListeners = new Set<() => void>();
 function mockRefocus() {
   for (const run of mockFocusListeners) run();
 }
 
-jest.mock("@/lib/dialog", () => require("@/lib/dialog/dialog.web"));
+jest.mock("@mobile/lib/dialog", () => require("@mobile/lib/dialog/dialog.web"));
 
 const mockInvalidateQueries = jest.fn();
 jest.mock("@tanstack/react-query", () => ({
@@ -62,29 +65,32 @@ jest.mock("expo-router", () => ({
   },
 }));
 
-jest.mock("@/features/feed/components/FriendStoryRail", () => ({
+jest.mock("@mobile/features/feed/components/FriendStoryRail", () => ({
   FriendStoryRail: () => {
     const { Text } = require("react-native");
     return <Text testID="friend-story-rail">ストーリーリング</Text>;
   },
 }));
 
-jest.mock("@/features/meishi/components/MeishiCompletionCard", () => ({
+jest.mock("@mobile/features/meishi/components/MeishiCompletionCard", () => ({
   MeishiCompletionCard: () => {
     const { View } = require("react-native");
     return <View testID="meishi-completion-card" />;
   },
 }));
 
-jest.mock("@/features/annict/components/CurrentSeasonConnectCard", () => ({
-  CurrentSeasonConnectCard: () => {
-    const { Text } = require("react-native");
-    return <Text>Annict連携</Text>;
-  },
-}));
+jest.mock(
+  "@mobile/features/annict/components/CurrentSeasonConnectCard",
+  () => ({
+    CurrentSeasonConnectCard: () => {
+      const { Text } = require("react-native");
+      return <Text>Annict連携</Text>;
+    },
+  }),
+);
 
 let mockAnnictConnection = { isConnected: true, isLoading: false };
-jest.mock("@/features/annict/useAnnictConnection", () => ({
+jest.mock("@mobile/features/annict/useAnnictConnection", () => ({
   useAnnictConnection: () => mockAnnictConnection,
   buildAnnictAuthHeader: async () => ({}),
 }));
@@ -95,7 +101,7 @@ let mockWatchHistory: {
   isError: boolean;
   refetch: jest.Mock;
 };
-jest.mock("@/features/watch-history/useWatchHistory", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
   useWatchHistory: () => mockWatchHistory,
   WATCH_HISTORY_QUERY_KEY: ["watch-history"],
 }));
@@ -109,16 +115,16 @@ let mockFeed: {
   fetchNextPage: jest.Mock;
   isFetchingNextPage: boolean;
 };
-jest.mock("@/features/feed/useActivityFeed", () => ({
+jest.mock("@mobile/features/feed/useActivityFeed", () => ({
   useActivityFeed: () => mockFeed,
   ACTIVITY_FEED_QUERY_KEY: ["activity-feed"],
 }));
 
-jest.mock("@/features/friends/useFriends", () => ({
+jest.mock("@mobile/features/friends/useFriends", () => ({
   useFriends: () => ({ data: [{ friendId: "f1" }], isLoading: false }),
 }));
 
-jest.mock("@/features/feed/useFriendWatchStories", () => ({
+jest.mock("@mobile/features/feed/useFriendWatchStories", () => ({
   useFriendWatchStories: () => ({ data: undefined, refetch: jest.fn() }),
   FRIEND_WATCH_STORIES_QUERY_KEY: ["friend-watch-stories"],
 }));

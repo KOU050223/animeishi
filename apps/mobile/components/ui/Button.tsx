@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, Text, View } from "react-native";
 import type { PressableProps } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ComponentProps } from "react";
-import { useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@mobile/lib/theme";
 
 type ButtonVariant = "primary" | "secondary" | "destructive";
 

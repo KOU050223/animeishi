@@ -2,20 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, View } from "react-native";
 import { Redirect, Stack, useRouter } from "expo-router";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { BackButton } from "@/components/ui";
-import { haptics } from "@/lib/haptics";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { BackButton } from "@mobile/components/ui";
+import { haptics } from "@mobile/lib/haptics";
 import {
   createProximityHaptics,
   nearbyExchange,
   proximityLevel,
   TOUCH_THRESHOLD_METERS,
-} from "@/features/friends/nearbyExchange";
+} from "@mobile/features/friends/nearbyExchange";
 import type {
   DirectionVector,
   ProximityHaptics,
-} from "@/features/friends/nearbyExchange";
-import { useProfile } from "@/features/me/useProfile";
+} from "@mobile/features/friends/nearbyExchange";
+import { useProfile } from "@mobile/features/me/useProfile";
 
 type PeerView = {
   peerId: string;

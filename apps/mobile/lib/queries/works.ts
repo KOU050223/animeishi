@@ -1,12 +1,12 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import { WORKS_LOOKUP_MAX_IDS } from "@animeishi/shared";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
-import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
+import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/lib/queries/achievements";
 import {
   WATCH_HISTORY_QUERY_KEY,
   WATCH_HISTORY_WRITE_SCOPE,
-} from "@/features/watch-history/watchHistoryKey";
+} from "@mobile/features/watch-history/watchHistoryKey";
 
 export function dedupeWorksById<T extends { annictWorkId: number }>(
   works: readonly T[],

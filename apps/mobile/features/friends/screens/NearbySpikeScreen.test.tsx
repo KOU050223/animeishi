@@ -1,7 +1,7 @@
 import React from "react";
 import { act, render, screen } from "@testing-library/react-native";
-import NearbySpikeScreen from "@/app/dev/nearby";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
+import NearbySpikeScreen from "@mobile/app/dev/nearby";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 const mockStart = jest.fn();
 const mockStop = jest.fn();
@@ -35,12 +35,14 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
-jest.mock("@/features/me/useProfile", () => ({
+jest.mock("@mobile/features/me/useProfile", () => ({
   useProfile: () => ({ data: { username: "テスト太郎" } }),
 }));
 
-jest.mock("@/features/friends/nearbyExchange", () => ({
-  ...jest.requireActual("@/features/friends/nearbyExchange/proximityLevel"),
+jest.mock("@mobile/features/friends/nearbyExchange", () => ({
+  ...jest.requireActual(
+    "@mobile/features/friends/nearbyExchange/proximityLevel",
+  ),
   nearbyExchange: {
     start: (...args: unknown[]) => mockStart(...args),
     stop: () => mockStop(),
@@ -56,7 +58,7 @@ jest.mock("@/features/friends/nearbyExchange", () => ({
   },
 }));
 
-jest.mock("@/lib/haptics", () => ({
+jest.mock("@mobile/lib/haptics", () => ({
   haptics: {
     impactLight: () => mockImpactLight(),
     impactMedium: () => mockImpactMedium(),

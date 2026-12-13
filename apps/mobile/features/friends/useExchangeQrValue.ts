@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@clerk/expo";
-import { buildProfileUrl } from "@/lib/profileUrl";
-import { buildQrExchangeUrl } from "@/features/friends/qrParser";
-import { readOfflineExchangeToken } from "@/features/friends/offlineExchangeToken";
-import { useProfile } from "@/features/me/useProfile";
-import { useQrExchangeToken } from "@/features/friends/useFriends";
+import { buildProfileUrl } from "@mobile/lib/profileUrl";
+import { buildQrExchangeUrl } from "@mobile/features/friends/qrParser";
+import { readOfflineExchangeToken } from "@mobile/features/friends/offlineExchangeToken";
+import { useProfile } from "@mobile/features/me/useProfile";
+import { useQrExchangeToken } from "@mobile/features/friends/useFriends";
 
 export function useExchangeQrValue(): {
   qrValue: string | null;

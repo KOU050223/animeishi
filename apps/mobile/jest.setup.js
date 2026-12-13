@@ -73,7 +73,7 @@ Object.defineProperty(navigator, "languages", {
   configurable: true,
 });
 
-jest.mock("@/lib/analytics/client", () => ({
+jest.mock("@mobile/lib/analytics/client", () => ({
   isAnalyticsEnabled: jest.fn(() => false),
   captureAnalyticsEvent: jest.fn(async () => {}),
   identifyAnalyticsUser: jest.fn(async () => {}),
@@ -113,7 +113,7 @@ notifyManager.setBatchNotifyFunction((callback) => {
   actSync(callback);
 });
 
-require("@/lib/i18n");
+require("@mobile/lib/i18n");
 
 // react-test-renderer は初回 render 時に Reconciler と RN のビュー設定を
 // 遅延初期化するため、テストファイル内の最初の render だけが数秒かかる

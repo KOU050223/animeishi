@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { WatchState } from "@/features/watch-history/watchStatusLabels";
-import { filterCurrentSeasonWatching } from "@/features/watch-history/currentSeasonWatching";
+import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
+import { filterCurrentSeasonWatching } from "@mobile/features/watch-history/currentSeasonWatching";
 
 const NOW = new Date("2026-11-03T00:00:00+09:00");
 

@@ -19,7 +19,7 @@ jest.doMock("@expo/vector-icons/Ionicons", () => ({
   __esModule: true,
   default: () => null,
 }));
-jest.doMock("@/lib/theme", () => ({
+jest.doMock("@mobile/lib/theme", () => ({
   useThemeColors: () => ({
     scrim: "rgba(0, 0, 0, 0.5)",
     surface: "#fff",

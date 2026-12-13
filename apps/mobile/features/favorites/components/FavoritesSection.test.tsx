@@ -5,8 +5,8 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import { FavoritesSection } from "@/features/favorites/components/FavoritesSection";
-import { ApiRequestError } from "@/lib/apiError";
+import { FavoritesSection } from "@mobile/features/favorites/components/FavoritesSection";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -26,7 +26,7 @@ const mockConfirm = jest.fn(
   ) => onConfirm(),
 );
 
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavorites: () => ({
     data: [
       {
@@ -46,7 +46,7 @@ jest.mock("@/features/favorites/useFavorites", () => ({
   matchesFavoriteQuery: () => true,
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   confirm: (
     title: string,
     message: string,
@@ -56,7 +56,7 @@ jest.mock("@/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
 }));
 
-jest.mock("@/components/anime-list/WorkThumbnail", () => ({
+jest.mock("@mobile/components/anime-list/WorkThumbnail", () => ({
   WorkThumbnail: () => null,
 }));
 

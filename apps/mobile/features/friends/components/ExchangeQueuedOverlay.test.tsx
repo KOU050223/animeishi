@@ -1,9 +1,9 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { ExchangeQueuedOverlay } from "@/features/friends/components/ExchangeQueuedOverlay";
-import { haptics } from "@/lib/haptics";
+import { ExchangeQueuedOverlay } from "@mobile/features/friends/components/ExchangeQueuedOverlay";
+import { haptics } from "@mobile/lib/haptics";
 
-jest.mock("@/lib/haptics", () => ({
+jest.mock("@mobile/lib/haptics", () => ({
   haptics: {
     success: jest.fn(),
     warning: jest.fn(),

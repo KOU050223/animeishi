@@ -9,12 +9,12 @@ import {
   Animated,
   StyleSheet,
 } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { useTranslation } from "react-i18next";
-import type { FriendWatchStory } from "@/features/feed/useFriendWatchStories";
-import { WATCH_STATUS_LABELS } from "@/features/watch-history/watchStatusLabels";
-import { formatRelativeTime } from "@/features/feed/activityText";
-import { useOpenWorkDetail } from "@/features/works/workDetailContext";
+import type { FriendWatchStory } from "@mobile/features/feed/useFriendWatchStories";
+import { WATCH_STATUS_LABELS } from "@mobile/features/watch-history/watchStatusLabels";
+import { formatRelativeTime } from "@mobile/features/feed/activityText";
+import { useOpenWorkDetail } from "@mobile/features/works/workDetailContext";
 
 const SLIDE_DURATION_MS = 5000;
 

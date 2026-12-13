@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 import { StyleSheet, View, type ViewInstance } from "react-native";
 import { useTranslation } from "react-i18next";
-import { MeishiPrintSnapshot } from "@/features/meishi/components/MeishiPrintSnapshot";
-import { alert } from "@/lib/dialog";
+import { MeishiPrintSnapshot } from "@mobile/features/meishi/components/MeishiPrintSnapshot";
+import { alert } from "@mobile/lib/dialog";
 import {
   captureTierListImageFile,
   downloadImageFile,
-} from "@/features/tier-lists/share/image";
+} from "@mobile/features/tier-lists/share/image";
 import { resolveMeishiDocument } from "../templates";
 import { runMeishiPrintExport } from "./capture";
 import type { UseMeishiPrintExport } from "./types";

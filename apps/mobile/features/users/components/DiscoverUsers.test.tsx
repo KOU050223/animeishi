@@ -1,16 +1,16 @@
 import React from "react";
 import { View } from "react-native";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { DiscoverUsers } from "@/features/users/components/DiscoverUsers";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
+import { DiscoverUsers } from "@mobile/features/users/components/DiscoverUsers";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const mockMeishiCard = jest.fn((_props: unknown): React.ReactNode => null);
-jest.mock("@/features/meishi/components/MeishiCard", () => ({
+jest.mock("@mobile/features/meishi/components/MeishiCard", () => ({
   MeishiCard: (props: unknown) => mockMeishiCard(props),
 }));
-jest.mock("@/lib/profileUrl", () => ({
+jest.mock("@mobile/lib/profileUrl", () => ({
   buildProfileUrl: (id: string) => `https://example.com/user/${id}`,
 }));
 
@@ -25,14 +25,17 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   }),
 }));
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: jest.fn(),
+  confirm: jest.fn(),
+}));
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-jest.mock("@/components/ui/bottom-sheet", () => {
+jest.mock("@mobile/components/ui/bottom-sheet", () => {
   const ActualReact = require("react");
   const { View: ActualView } = require("react-native");
   return {
@@ -81,7 +84,7 @@ const mockRefetch = jest.fn(async () => ({}));
 const mockToggleMutate = jest.fn();
 const mockReportSubmit = jest.fn();
 
-jest.mock("@/features/users/usePublicUsers", () => ({
+jest.mock("@mobile/features/users/usePublicUsers", () => ({
   usePublicUsers: () => ({
     data: { pages: [{ items: mockItems, nextCursor: null }] },
     isLoading: mockLoading,
@@ -94,7 +97,7 @@ jest.mock("@/features/users/usePublicUsers", () => ({
   useToggleUserLike: () => ({ mutate: mockToggleMutate }),
 }));
 
-jest.mock("@/features/users/useReportUserFlow", () => ({
+jest.mock("@mobile/features/users/useReportUserFlow", () => ({
   useReportUserFlow: () => ({
     submit: mockReportSubmit,
     isPending: false,

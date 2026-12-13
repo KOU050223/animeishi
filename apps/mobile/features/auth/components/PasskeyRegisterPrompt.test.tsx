@@ -5,9 +5,9 @@ import {
   fireEvent,
   waitFor,
 } from "@testing-library/react-native";
-import { PasskeyRegisterPrompt } from "@/features/auth/components/PasskeyRegisterPrompt";
-import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
+import { PasskeyRegisterPrompt } from "@mobile/features/auth/components/PasskeyRegisterPrompt";
+import { usePostAuthFlowStore } from "@mobile/features/auth/postAuthFlow";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 const onDone = jest.fn();
 

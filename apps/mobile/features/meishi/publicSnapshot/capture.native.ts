@@ -1,7 +1,7 @@
 import { captureRef } from "react-native-view-shot";
 import type { RefObject } from "react";
 import type { ViewInstance } from "react-native";
-import { readLocalFileBlob } from "@/lib/readLocalFileBlob";
+import { readLocalFileBlob } from "@mobile/lib/readLocalFileBlob";
 
 export async function capturePublicSnapshot(
   ref: RefObject<ViewInstance | null>,

@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
-import { episodeLabel } from "@/features/works/episodeLabel";
-import type { NowWatching } from "@/features/user/publicProfile";
-import { useThemeColors } from "@/lib/theme";
-import { useWorkEpisodes } from "@/features/works/useWorkEpisodes";
+import { episodeLabel } from "@mobile/features/works/episodeLabel";
+import type { NowWatching } from "@mobile/features/user/publicProfile";
+import { useThemeColors } from "@mobile/lib/theme";
+import { useWorkEpisodes } from "@mobile/features/works/useWorkEpisodes";
 
 const TAIL_WIDTH = 7;
 const TAIL_HEIGHT = 7;

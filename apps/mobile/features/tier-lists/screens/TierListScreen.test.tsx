@@ -1,21 +1,21 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import TierListScreen from "@/app/tier-list";
-import { alert, confirm } from "@/lib/dialog";
+import TierListScreen from "@mobile/app/tier-list";
+import { alert, confirm } from "@mobile/lib/dialog";
 import {
   currentSeason,
   toSeasonParam,
   type SeasonKey,
-} from "@/components/anime-list/animeListUtils";
+} from "@mobile/components/anime-list/animeListUtils";
 import {
   DEFAULT_TIERS,
   defaultTierListTitle,
-} from "@/features/tier-lists/defaults";
+} from "@mobile/features/tier-lists/defaults";
 import type {
   TierAssignment,
   TierItem,
   TierRow,
-} from "@/features/tier-lists/types";
+} from "@mobile/features/tier-lists/types";
 
 const initialSeason = toSeasonParam(currentSeason().year, currentSeason().key);
 
@@ -44,16 +44,19 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: jest.fn(),
+  confirm: jest.fn(),
+}));
 
-jest.mock("@/lib/events", () => ({ trackEvent: jest.fn() }));
+jest.mock("@mobile/lib/events", () => ({ trackEvent: jest.fn() }));
 
-jest.mock("@/features/annict/components/AnnictSoftGate", () => ({
+jest.mock("@mobile/features/annict/components/AnnictSoftGate", () => ({
   AnnictSoftGate: () => null,
 }));
 
 let mockOnSeasonChange: ((year: number, key: SeasonKey) => void) | undefined;
-jest.mock("@/features/works/components/SeasonFilter", () => ({
+jest.mock("@mobile/features/works/components/SeasonFilter", () => ({
   SeasonFilter: (props: {
     onChange: (year: number, key: SeasonKey) => void;
   }) => {
@@ -73,20 +76,20 @@ let mockBoardProps: {
   onMoveTier: (tierKey: string, direction: "up" | "down") => void;
   onAddItem?: (item: TierItem) => void;
 } | null = null;
-jest.mock("@/features/tier-lists/components/TierBoard", () => ({
+jest.mock("@mobile/features/tier-lists/components/TierBoard", () => ({
   TierBoard: (props: NonNullable<typeof mockBoardProps>) => {
     mockBoardProps = props;
     return props.header;
   },
 }));
 
-jest.mock("@/features/tier-lists/components/TierBoardSnapshot", () => ({
+jest.mock("@mobile/features/tier-lists/components/TierBoardSnapshot", () => ({
   TierBoardSnapshot: () => null,
 }));
 
 let mockWorks: TierItem[] = [];
 let mockWorksError = false;
-jest.mock("@/features/tier-lists/useSeasonWorks", () => ({
+jest.mock("@mobile/features/tier-lists/useSeasonWorks", () => ({
   useSeasonWorks: () => ({
     works: mockWorks,
     isLoading: false,
@@ -96,7 +99,7 @@ jest.mock("@/features/tier-lists/useSeasonWorks", () => ({
   }),
 }));
 
-jest.mock("@/features/tier-lists/useWorkCharacters", () => ({
+jest.mock("@mobile/features/tier-lists/useWorkCharacters", () => ({
   useWorkCharacters: () => ({
     characters: [],
     workTitle: null,
@@ -107,18 +110,18 @@ jest.mock("@/features/tier-lists/useWorkCharacters", () => ({
   }),
 }));
 
-jest.mock("@/features/tier-lists/useWorksLookup", () => ({
+jest.mock("@mobile/features/tier-lists/useWorksLookup", () => ({
   useWorksLookup: () => ({ data: undefined, isLoading: false, isError: false }),
 }));
 
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   useWorkCatalogAccess: () => ({
     canBrowseWorks: true,
     isLoading: false,
   }),
 }));
 
-jest.mock("@/features/works/useAnimeList", () => ({
+jest.mock("@mobile/features/works/useAnimeList", () => ({
   usePrefetchSeasonWorks: jest.fn(),
 }));
 
@@ -130,7 +133,7 @@ const mockCancelShare = jest.fn();
 const mockPresentShareUrl = jest.fn();
 const mockPresentOptions = jest.fn();
 let mockUseRealWebShare = false;
-jest.mock("@/features/tier-lists/useTierList", () => ({
+jest.mock("@mobile/features/tier-lists/useTierList", () => ({
   useSavedTierList: (scope: { kind: string; season?: string } | null) => {
     const season = scope?.kind === "season" ? scope.season : undefined;
     if (season) mockSavedSeasons.push(season);
@@ -149,12 +152,12 @@ jest.mock("@/features/tier-lists/useTierList", () => ({
   useShareTierList: () => ({ mutateAsync: mockShareMutateAsync }),
 }));
 
-jest.mock("@/features/tier-lists/share", () => {
+jest.mock("@mobile/features/tier-lists/share", () => {
   const { useTierUrlShare } = jest.requireActual(
-    "@/features/tier-lists/share/urlShare.web",
+    "@mobile/features/tier-lists/share/urlShare.web",
   );
   const { presentTierShareOptions } = jest.requireActual(
-    "@/features/tier-lists/share/options.web",
+    "@mobile/features/tier-lists/share/options.web",
   );
   return {
     buildTierListShareUrl: () => "https://example.com/share/tier-lists/token",

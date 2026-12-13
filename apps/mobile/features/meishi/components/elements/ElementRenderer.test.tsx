@@ -1,7 +1,7 @@
 import React from "react";
 import { StyleSheet } from "react-native";
 import { render, screen } from "@testing-library/react-native";
-import { ElementRenderer } from "@/features/meishi/components/elements/ElementRenderer";
+import { ElementRenderer } from "@mobile/features/meishi/components/elements/ElementRenderer";
 import type {
   AchievementBadgeElement,
   AnimeCollageElement,
@@ -9,7 +9,7 @@ import type {
   MeishiElement,
   MeishiRenderContext,
   TextElement,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({

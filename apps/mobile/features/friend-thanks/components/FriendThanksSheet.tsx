@@ -10,15 +10,15 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { initialWindowMetrics } from "react-native-safe-area-context";
-import { Input } from "@/components/ui";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
-import { useThemeColors } from "@/lib/theme";
+import { Input } from "@mobile/components/ui";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   FRIEND_THANKS_BODY_MAX_LENGTH,
   THANKS_PRESET_KEYS,
   THANKS_PRESET_TEXT,
-} from "@/features/friend-thanks/useFriendThanks";
-import type { ThanksPresetKey } from "@/features/friend-thanks/useFriendThanks";
+} from "@mobile/features/friend-thanks/useFriendThanks";
+import type { ThanksPresetKey } from "@mobile/features/friend-thanks/useFriendThanks";
 
 export function FriendThanksSheet({
   visible,

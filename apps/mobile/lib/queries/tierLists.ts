@@ -1,7 +1,7 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
-import { ApiRequestError } from "@/lib/apiError";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
+import { ApiRequestError } from "@mobile/lib/apiError";
 export type PublicTierListsResponse = InferResponseType<
   (typeof apiClient)["tier-lists"]["public"]["$get"],
   200

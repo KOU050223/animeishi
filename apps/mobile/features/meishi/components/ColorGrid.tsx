@@ -1,8 +1,8 @@
 import { Pressable, ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
-import { COLOR_PALETTE } from "@/features/meishi/defaults";
-import { useThemeColors } from "@/lib/theme";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import { COLOR_PALETTE } from "@mobile/features/meishi/defaults";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export function ColorGrid({
   value,

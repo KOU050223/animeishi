@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { type Href, Link, Stack, useRouter } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { BackButton, Button } from "@/components/ui";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { BackButton, Button } from "@mobile/components/ui";
 
 export type LegalSection = {
   heading: string;

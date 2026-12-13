@@ -1,10 +1,10 @@
 import { Pressable, Text, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ComponentProps } from "react";
-import type { MeishiElementType } from "@/features/meishi/types";
-import { useThemeColors } from "@/lib/theme";
+import type { MeishiElementType } from "@mobile/features/meishi/types";
+import { useThemeColors } from "@mobile/lib/theme";
 import { useTranslation } from "react-i18next";
-import type { TranslationKey } from "@/lib/i18n/keys";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 

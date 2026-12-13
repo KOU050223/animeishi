@@ -1,8 +1,8 @@
 import { useCallback, useRef } from "react";
 import { StyleSheet, View, type ViewInstance } from "react-native";
-import { MeishiShareSnapshot } from "@/features/meishi/components/MeishiShareSnapshot";
-import { apiFetch } from "@/lib/api";
-import { apiUrl } from "@/lib/apiUrl";
+import { MeishiShareSnapshot } from "@mobile/features/meishi/components/MeishiShareSnapshot";
+import { apiFetch } from "@mobile/lib/api";
+import { apiUrl } from "@mobile/lib/apiUrl";
 import { resolveMeishiDocument } from "../templates";
 import type { MeishiDocument, MeishiRenderContext } from "../types";
 import { capturePublicSnapshot } from "./capture";

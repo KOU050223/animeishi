@@ -14,29 +14,29 @@ import {
   GUEST_CTA_SOURCE_PARAM,
   normalizeGuestCtaSource,
 } from "@animeishi/observability";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { useTranslation } from "react-i18next";
-import { Input } from "@/components/ui";
-import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
+import { Input } from "@mobile/components/ui";
+import { GoogleAuthButton } from "@mobile/features/auth/components/GoogleAuthButton";
 import * as v from "valibot";
-import { signUpSchema } from "@/features/auth/validators";
+import { signUpSchema } from "@mobile/features/auth/validators";
 import {
   getClerkErrorCode,
   throwIfAuthError,
   toAuthErrorMessage,
-} from "@/features/auth/authErrors";
-import { recoverExistingSession } from "@/features/auth/recoverExistingSession";
-import { useSignOut } from "@/features/auth/useSignOut";
-import { featureFlags } from "@/lib/featureFlags";
+} from "@mobile/features/auth/authErrors";
+import { recoverExistingSession } from "@mobile/features/auth/recoverExistingSession";
+import { useSignOut } from "@mobile/features/auth/useSignOut";
+import { featureFlags } from "@mobile/lib/featureFlags";
 import {
   activateSessionWithPostAuthFlow,
   usePostAuthFlowStore,
   type PostAuthStep,
-} from "@/features/auth/postAuthFlow";
-import { PasskeyRegisterPrompt } from "@/features/auth/components/PasskeyRegisterPrompt";
-import { useThemeColors } from "@/lib/theme";
-import { trackEvent } from "@/lib/events";
-import type { TranslationKey } from "@/lib/i18n/keys";
+} from "@mobile/features/auth/postAuthFlow";
+import { PasskeyRegisterPrompt } from "@mobile/features/auth/components/PasskeyRegisterPrompt";
+import { useThemeColors } from "@mobile/lib/theme";
+import { trackEvent } from "@mobile/lib/events";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 export type SignUpScreenParams = Record<string, string | undefined>;
 

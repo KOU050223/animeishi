@@ -3,7 +3,7 @@ import { useAuth } from "@clerk/expo";
 import {
   activityFeedQueries,
   type ActivityFeedItem,
-} from "@/lib/queries/activity";
+} from "@mobile/lib/queries/activity";
 
 export type { ActivityFeedItem };
 

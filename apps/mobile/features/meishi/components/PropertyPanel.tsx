@@ -10,20 +10,20 @@ import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { Image as ExpoImage } from "expo-image";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useTranslation } from "react-i18next";
-import { FONT_FAMILY_OPTIONS } from "@/features/meishi/defaults";
+import { FONT_FAMILY_OPTIONS } from "@mobile/features/meishi/defaults";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { haptics } from "@/lib/haptics";
-import { useThemeColors } from "@/lib/theme";
+import { haptics } from "@mobile/lib/haptics";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   dragImageFocus,
   imageContentPosition,
   nudgeImageFocus,
-} from "@/features/meishi/imageFocus";
-import { resolveImageUri } from "@/features/meishi/renderableImages";
+} from "@mobile/features/meishi/imageFocus";
+import { resolveImageUri } from "@mobile/features/meishi/renderableImages";
 import { ColorGrid } from "./ColorGrid";
-import type { ThemeColors } from "@/lib/theme";
+import type { ThemeColors } from "@mobile/lib/theme";
 import type { TFunction } from "i18next";
-import type { TranslationKey } from "@/lib/i18n/keys";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 import type {
   CollageStateFilter,
   ImageElement,
@@ -31,7 +31,7 @@ import type {
   MeishiRenderContext,
   MeishiElement,
   TextSource,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 type Props = {
   element: MeishiElement;

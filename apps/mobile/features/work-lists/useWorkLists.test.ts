@@ -1,8 +1,8 @@
 import { createElement } from "react";
 import { renderHook, waitFor } from "@testing-library/react-native";
-import { ApiRequestError } from "@/lib/apiError";
+import { ApiRequestError } from "@mobile/lib/apiError";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import {
   useWorkLists,
   useWorkListsContaining,
@@ -17,8 +17,12 @@ import {
   useToggleWorkListLike,
   useReportWorkList,
 } from "./useWorkLists";
-import { loggedInUser, signedOutUser, resetAuth } from "@/test-utils/auth";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
+import {
+  loggedInUser,
+  signedOutUser,
+  resetAuth,
+} from "@mobile/test-utils/auth";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 const mockListGet = jest.fn();
 const mockDetailGet = jest.fn();
@@ -34,7 +38,7 @@ const mockLikePut = jest.fn();
 const mockLikeDelete = jest.fn();
 const mockReportPost = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     "work-lists": {

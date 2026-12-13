@@ -1,22 +1,25 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { DiscoverTierLists } from "@/features/tier-lists/components/DiscoverTierLists";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
+import { DiscoverTierLists } from "@mobile/features/tier-lists/components/DiscoverTierLists";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: jest.fn(),
+  confirm: jest.fn(),
+}));
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-jest.mock("@/components/anime-list/WorkThumbnail", () => ({
+jest.mock("@mobile/components/anime-list/WorkThumbnail", () => ({
   WorkThumbnail: () => null,
 }));
 
-jest.mock("@/components/ui/bottom-sheet", () => {
+jest.mock("@mobile/components/ui/bottom-sheet", () => {
   const React = require("react");
   const { View } = require("react-native");
   return {
@@ -73,7 +76,7 @@ const mockRefetch = jest.fn(async () => ({}));
 const mockToggleMutate = jest.fn();
 const mockReportSubmit = jest.fn();
 
-jest.mock("@/features/tier-lists/usePublicTierLists", () => ({
+jest.mock("@mobile/features/tier-lists/usePublicTierLists", () => ({
   usePublicTierLists: () => ({
     data: { pages: [{ items: mockItems, nextCursor: null }] },
     isLoading: mockLoading,
@@ -86,7 +89,7 @@ jest.mock("@/features/tier-lists/usePublicTierLists", () => ({
   useToggleTierListLike: () => ({ mutate: mockToggleMutate }),
 }));
 
-jest.mock("@/features/tier-lists/useReportTierListFlow", () => ({
+jest.mock("@mobile/features/tier-lists/useReportTierListFlow", () => ({
   useReportTierListFlow: () => ({
     submit: mockReportSubmit,
     isPending: false,

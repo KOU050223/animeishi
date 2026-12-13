@@ -1,17 +1,17 @@
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Button } from "@/components/ui";
-import { MeishiCard } from "@/features/meishi/components/MeishiCard";
-import { useMeishiCompletion } from "@/features/meishi/useMeishiCompletion";
+import { Button } from "@mobile/components/ui";
+import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
+import { useMeishiCompletion } from "@mobile/features/meishi/useMeishiCompletion";
 import {
   MEISHI_COMPLETION_STEPS,
   MEISHI_COMPLETION_STEP_LABELS,
-} from "@/features/meishi/completion";
-import type { MeishiDocument } from "@/features/meishi/types";
-import { useProfile } from "@/features/me/useProfile";
-import { buildProfileUrl } from "@/lib/profileUrl";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/features/meishi/completion";
+import type { MeishiDocument } from "@mobile/features/meishi/types";
+import { useProfile } from "@mobile/features/me/useProfile";
+import { buildProfileUrl } from "@mobile/lib/profileUrl";
+import { useThemeColors } from "@mobile/lib/theme";
 import { OnboardingScaffold } from "./OnboardingScaffold";
 
 export function CompletionStep({

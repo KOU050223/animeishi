@@ -6,7 +6,7 @@ import type { Query } from "@tanstack/react-query";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { getAppInfo } from "@/lib/appInfo";
+import { getAppInfo } from "@mobile/lib/appInfo";
 
 export const QUERY_CACHE_STORAGE_KEY = "animeishi-query-cache";
 

@@ -1,6 +1,6 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import { SeasonFilter } from "./SeasonFilter";
-import type { SeasonKey } from "@/components/anime-list/animeListUtils";
+import type { SeasonKey } from "@mobile/components/anime-list/animeListUtils";
 
 const NOW = new Date(2026, 9, 15);
 

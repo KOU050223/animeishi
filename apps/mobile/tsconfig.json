@@ -5,7 +5,7 @@
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "paths": {
-      "@/*": ["./*"]
+      "@mobile/*": ["./*"]
     },
     "types": ["jest", "node", "expo/types"],
     "skipLibCheck": true

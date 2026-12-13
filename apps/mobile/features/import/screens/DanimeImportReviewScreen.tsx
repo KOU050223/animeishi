@@ -8,25 +8,25 @@ import {
 } from "react-native";
 import type { ListRenderItem } from "react-native";
 import { Redirect, useRouter } from "expo-router";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { useDanimeImportStore } from "@/store/danimeImportStore";
-import { useDanimeImportEnabled } from "@/lib/featureFlags/useDanimeImportEnabled";
-import { trackEvent } from "@/lib/events";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { useDanimeImportStore } from "@mobile/store/danimeImportStore";
+import { useDanimeImportEnabled } from "@mobile/lib/featureFlags/useDanimeImportEnabled";
+import { trackEvent } from "@mobile/lib/events";
 import { TRACK_EVENT_KEYS } from "@animeishi/observability";
 import {
   useBulkRegisterWatchHistory,
   useCreateDanimeEpisodeJob,
   useDanimeMatch,
-} from "@/features/import/useDanimeImport";
-import { danimeMatchErrorMessage } from "@/features/import/matchErrorMessage";
-import { episodeJobSupported } from "@/features/import/episodeJobSupported";
-import { DanimeEpisodeJobStatus } from "@/features/import/components/EpisodeJobStatus";
+} from "@mobile/features/import/useDanimeImport";
+import { danimeMatchErrorMessage } from "@mobile/features/import/matchErrorMessage";
+import { episodeJobSupported } from "@mobile/features/import/episodeJobSupported";
+import { DanimeEpisodeJobStatus } from "@mobile/features/import/components/EpisodeJobStatus";
 import type {
   BulkRegisterEntry,
   BulkRegisterResult,
   DanimeEpisodeJobWorkInput,
   DanimeMatchStats,
-} from "@/features/import/useDanimeImport";
+} from "@mobile/features/import/useDanimeImport";
 import {
   decideDanimeImport,
   toMatchWorks,
@@ -37,14 +37,14 @@ import {
 import {
   useWatchHistory,
   WATCH_STATUS_LABELS,
-} from "@/features/watch-history/useWatchHistory";
+} from "@mobile/features/watch-history/useWatchHistory";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import type { TranslationKey } from "@/lib/i18n/keys";
-import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
-import { BackButton } from "@/components/ui";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { BackButton } from "@mobile/components/ui";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@mobile/lib/theme";
 
 type RowNote =
   | { kind: "same_state" | "protected_state"; state: string }

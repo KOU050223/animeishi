@@ -14,14 +14,14 @@ import {
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { initialWindowMetrics } from "react-native-safe-area-context";
-import { Input } from "@/components/ui";
-import { alert } from "@/lib/dialog";
-import { useThemeColors } from "@/lib/theme";
+import { Input } from "@mobile/components/ui";
+import { alert } from "@mobile/lib/dialog";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   useAddWorkToWorkList,
   useSaveWorkList,
   useWorkListsContaining,
-} from "@/features/work-lists/useWorkLists";
+} from "@mobile/features/work-lists/useWorkLists";
 
 export type AddToWorkListTarget = {
   annictWorkId: number;

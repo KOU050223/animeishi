@@ -1,7 +1,7 @@
-import { featureFlags } from "@/lib/featureFlags";
+import { featureFlags } from "@mobile/lib/featureFlags";
 import { useMyTierLists } from "./useTierList";
 
-import type { TranslationKey } from "@/lib/i18n/keys";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 export type TierListKind = "season" | "character" | "custom";
 

@@ -1,7 +1,7 @@
 import React from "react";
 import { Linking } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { MalAttribution } from "@/components/profile/MalAttribution";
+import { MalAttribution } from "@mobile/components/profile/MalAttribution";
 
 describe("MalAttribution", () => {
   it("MAL の帰属表示を表示する", async () => {

@@ -4,10 +4,10 @@ import { useRouter } from "expo-router";
 import { useIncomingShare } from "expo-sharing";
 import { useTranslation } from "react-i18next";
 
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { extractUserIdFromSharedText } from "@/features/friends/incomingShare/extractUserId";
-import { scanQrFromImage } from "@/features/friends/incomingShare";
-import { useThemeColors } from "@/lib/theme";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { extractUserIdFromSharedText } from "@mobile/features/friends/incomingShare/extractUserId";
+import { scanQrFromImage } from "@mobile/features/friends/incomingShare";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export function IncomingShareNativeScreen() {
   const { t } = useTranslation();

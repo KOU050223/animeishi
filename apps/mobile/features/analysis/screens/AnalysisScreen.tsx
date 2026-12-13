@@ -6,41 +6,41 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   useAnalysis,
   useGenerateAnalysis,
   type AnalysisResult,
-} from "@/features/analysis/useAnalysis";
+} from "@mobile/features/analysis/useAnalysis";
 import {
   useGenerateRecommendations,
   useRecommendations,
   type RecommendedWork,
-} from "@/features/analysis/useRecommendations";
+} from "@mobile/features/analysis/useRecommendations";
 import {
   useUpsertWatchHistory,
   useWatchHistory,
-} from "@/features/watch-history/useWatchHistory";
-import { WATCH_STATUS_LABELS } from "@/features/watch-history/watchStatusLabels";
+} from "@mobile/features/watch-history/useWatchHistory";
+import { WATCH_STATUS_LABELS } from "@mobile/features/watch-history/watchStatusLabels";
 import {
   useFavoriteIds,
   useToggleFavorite,
-} from "@/features/favorites/useFavorites";
-import { ApiRequestError } from "@/lib/apiError";
-import { useAnnictTokenErrorPrompt } from "@/features/annict";
-import { trackEvent } from "@/lib/events";
+} from "@mobile/features/favorites/useFavorites";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { useAnnictTokenErrorPrompt } from "@mobile/features/annict";
+import { trackEvent } from "@mobile/lib/events";
 import { TRACK_EVENT_KEYS } from "@animeishi/observability";
-import { useThemeColors } from "@/lib/theme";
-import { BackButton } from "@/components/ui";
+import { useThemeColors } from "@mobile/lib/theme";
+import { BackButton } from "@mobile/components/ui";
 import {
   AnimeWorkDetailSheet,
   type WorkDetailSheetTarget,
-} from "@/features/works/components";
-import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
-import { formatWorkSeason } from "@/components/anime-list/animeListUtils";
-import { alert } from "@/lib/dialog";
+} from "@mobile/features/works/components";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { formatWorkSeason } from "@mobile/components/anime-list/animeListUtils";
+import { alert } from "@mobile/lib/dialog";
 
 // generatedAt（ISO 8601）の表示用。Hermes の Intl 実装差を避けるため
 // toLocaleString ではなく手動で整形する。

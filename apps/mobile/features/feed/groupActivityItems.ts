@@ -1,4 +1,4 @@
-import type { ActivityFeedItem } from "@/features/feed/useActivityFeed";
+import type { ActivityFeedItem } from "@mobile/features/feed/useActivityFeed";
 
 export const ACTIVITY_GROUP_GAP_MS = 5 * 60 * 1000;
 export const ACTIVITY_GROUP_MIN_ITEMS = 3;

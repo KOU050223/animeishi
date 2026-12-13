@@ -4,7 +4,7 @@ import { ActivityIndicator, Modal, Pressable, Text, View } from "react-native";
 import type { ShareTierListUrl, UseTierUrlShare } from "./types";
 import { copyTierListUrl } from "./sheet";
 import { canShareImageFile, downloadImageFile, shareImageFile } from "./image";
-import { trackEvent } from "@/lib/events";
+import { trackEvent } from "@mobile/lib/events";
 import { TRACK_EVENT_KEYS } from "@animeishi/observability";
 
 function buildXIntentUrl(url: string, text?: string): string {

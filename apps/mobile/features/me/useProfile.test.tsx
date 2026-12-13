@@ -1,12 +1,12 @@
 import React from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react-native";
-import { useDeleteAccount } from "@/features/me/useProfile";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { useDeleteAccount } from "@mobile/features/me/useProfile";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 
 const mockFeedbackPost = jest.fn();
 const mockMeDelete = jest.fn();
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {

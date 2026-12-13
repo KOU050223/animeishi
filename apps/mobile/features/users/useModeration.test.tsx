@@ -5,16 +5,16 @@ import {
   getReportErrorMessage,
   useReportUser,
   useBlockUser,
-} from "@/features/users/useModeration";
-import { ApiRequestError } from "@/lib/apiError";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { createTestQueryClient } from "@/test-utils/queryClient";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
+} from "@mobile/features/users/useModeration";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 const mockReportPost = jest.fn();
 const mockBlockPost = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     users: {

@@ -5,22 +5,22 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { BackButton } from "@/components/ui";
+import { BackButton } from "@mobile/components/ui";
 import {
   achievementDescription,
   achievementIconName,
   achievementName,
-} from "@/features/achievements/definitions";
-import { useAchievements } from "@/features/achievements/useAchievements";
+} from "@mobile/features/achievements/definitions";
+import { useAchievements } from "@mobile/features/achievements/useAchievements";
 import type {
   Achievement,
   AchievementKind,
-} from "@/features/achievements/types";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/features/achievements/types";
+import { useThemeColors } from "@mobile/lib/theme";
 import type { TFunction } from "i18next";
 
 const KIND_ORDER: AchievementKind[] = [

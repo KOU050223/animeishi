@@ -1,11 +1,14 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { DiscoverSection } from "@/components/hiroba/DiscoverSection";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
+import { DiscoverSection } from "@mobile/components/hiroba/DiscoverSection";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: jest.fn(),
+  confirm: jest.fn(),
+}));
 
 const mockPush = jest.fn();
 let mockParams: { target?: string } = {};
@@ -17,15 +20,15 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush, setParams: mockSetParams }),
 }));
 
-jest.mock("@/components/anime-list/WorkThumbnail", () => ({
+jest.mock("@mobile/components/anime-list/WorkThumbnail", () => ({
   WorkThumbnail: () => null,
 }));
 
-jest.mock("@/features/meishi/components/MeishiCard", () => ({
+jest.mock("@mobile/features/meishi/components/MeishiCard", () => ({
   MeishiCard: () => null,
 }));
 
-jest.mock("@/components/ui/bottom-sheet", () => {
+jest.mock("@mobile/components/ui/bottom-sheet", () => {
   const React = require("react");
   const { View } = require("react-native");
   return {
@@ -89,7 +92,7 @@ const mockRefetch = jest.fn(async () => ({}));
 const mockToggleMutate = jest.fn();
 const mockReportSubmit = jest.fn();
 
-jest.mock("@/features/work-lists/useWorkLists", () => ({
+jest.mock("@mobile/features/work-lists/useWorkLists", () => ({
   usePublicWorkLists: () => ({
     data: { pages: [{ items: mockItems, nextCursor: null }] },
     isLoading: mockLoading,
@@ -102,7 +105,7 @@ jest.mock("@/features/work-lists/useWorkLists", () => ({
   useToggleWorkListLike: () => ({ mutate: mockToggleMutate }),
 }));
 
-jest.mock("@/features/work-lists/useReportWorkListFlow", () => ({
+jest.mock("@mobile/features/work-lists/useReportWorkListFlow", () => ({
   useReportWorkListFlow: () => ({
     submit: mockReportSubmit,
     isPending: false,
@@ -119,21 +122,21 @@ const inertList = () => ({
   refetch: jest.fn(async () => ({})),
 });
 
-jest.mock("@/features/tier-lists/usePublicTierLists", () => ({
+jest.mock("@mobile/features/tier-lists/usePublicTierLists", () => ({
   usePublicTierLists: () => inertList(),
   useToggleTierListLike: () => ({ mutate: jest.fn() }),
 }));
 
-jest.mock("@/features/tier-lists/useReportTierListFlow", () => ({
+jest.mock("@mobile/features/tier-lists/useReportTierListFlow", () => ({
   useReportTierListFlow: () => ({ submit: jest.fn(), isPending: false }),
 }));
 
-jest.mock("@/features/users/usePublicUsers", () => ({
+jest.mock("@mobile/features/users/usePublicUsers", () => ({
   usePublicUsers: () => inertList(),
   useToggleUserLike: () => ({ mutate: jest.fn() }),
 }));
 
-jest.mock("@/features/users/useReportUserFlow", () => ({
+jest.mock("@mobile/features/users/useReportUserFlow", () => ({
   useReportUserFlow: () => ({ submit: jest.fn(), isPending: false }),
 }));
 

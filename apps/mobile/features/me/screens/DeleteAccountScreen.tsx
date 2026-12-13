@@ -11,19 +11,22 @@ import {
 import { Stack, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { BackButton, Button, Input } from "@/components/ui";
-import { alert } from "@/lib/dialog";
-import { haptics } from "@/lib/haptics";
-import { annictTokenStorage } from "@/lib/annictToken/storage";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { BackButton, Button, Input } from "@mobile/components/ui";
+import { alert } from "@mobile/lib/dialog";
+import { haptics } from "@mobile/lib/haptics";
+import { annictTokenStorage } from "@mobile/lib/annictToken/storage";
 import {
   clearMeishiDocument,
   loadMeishiLibrary,
-} from "@/features/meishi/storage";
-import { queryClient } from "@/lib/queryClient";
-import { useSignOut } from "@/features/auth/useSignOut";
-import { useThemeColors } from "@/lib/theme";
-import { useDeleteAccount, useDeletionSummary } from "@/features/me/useProfile";
+} from "@mobile/features/meishi/storage";
+import { queryClient } from "@mobile/lib/queryClient";
+import { useSignOut } from "@mobile/features/auth/useSignOut";
+import { useThemeColors } from "@mobile/lib/theme";
+import {
+  useDeleteAccount,
+  useDeletionSummary,
+} from "@mobile/features/me/useProfile";
 
 type Step = "reason" | "summary" | "confirm";
 

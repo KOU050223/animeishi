@@ -7,8 +7,8 @@ import {
   TAG_KEYS,
   type ErrorKind,
 } from "@animeishi/observability";
-import { ApiRequestError } from "@/lib/apiError";
-import { resolveRuntime } from "@/lib/observabilityRuntime";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { resolveRuntime } from "@mobile/lib/observabilityRuntime";
 
 export type ObservabilityEnv = {
   sentryDsn?: string | undefined;

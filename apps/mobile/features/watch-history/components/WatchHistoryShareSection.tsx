@@ -2,15 +2,15 @@ import { useEffect, useRef, useState } from "react";
 import { View, Text, TouchableOpacity, ActivityIndicator } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
-import { webUrl } from "@/lib/webUrl";
-import { alert, confirm } from "@/lib/dialog";
+import { webUrl } from "@mobile/lib/webUrl";
+import { alert, confirm } from "@mobile/lib/dialog";
 import {
   buildWatchHistoryShareUrl,
   useShareWatchHistory,
   useUnshareWatchHistory,
   useWatchHistoryShareStatus,
-} from "@/features/watch-history/useWatchHistoryShare";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/features/watch-history/useWatchHistoryShare";
+import { useThemeColors } from "@mobile/lib/theme";
 
 const COPIED_LABEL_MS = 2000;
 

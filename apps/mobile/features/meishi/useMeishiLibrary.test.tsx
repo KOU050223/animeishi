@@ -1,8 +1,11 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { useMeishiLibrary } from "@/features/meishi/useMeishiLibrary";
-import { loadMeishiLibrary } from "@/features/meishi/storage";
-import type { MeishiDocument, MeishiLibrary } from "@/features/meishi/types";
+import { useMeishiLibrary } from "@mobile/features/meishi/useMeishiLibrary";
+import { loadMeishiLibrary } from "@mobile/features/meishi/storage";
+import type {
+  MeishiDocument,
+  MeishiLibrary,
+} from "@mobile/features/meishi/types";
 
 const LIBRARY_KEY = "meishi-library:v1";
 

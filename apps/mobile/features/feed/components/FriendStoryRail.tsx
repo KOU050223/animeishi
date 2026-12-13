@@ -9,17 +9,17 @@ import {
   FlatList,
   StyleSheet,
 } from "react-native";
-import { useFriendWatchStories } from "@/features/feed/useFriendWatchStories";
-import type { FriendWatchStory } from "@/features/feed/useFriendWatchStories";
+import { useFriendWatchStories } from "@mobile/features/feed/useFriendWatchStories";
+import type { FriendWatchStory } from "@mobile/features/feed/useFriendWatchStories";
 import {
   isFriendUnread,
   loadStorySeenMap,
   markStorySeen,
-} from "@/features/feed/friendStorySeen";
-import type { StorySeenMap } from "@/features/feed/friendStorySeen";
-import { useThemeColors } from "@/lib/theme";
-import { FriendStoryViewer } from "@/features/feed/components/FriendStoryViewer";
-import { useRefetchOnRefocus } from "@/lib/useRefetchOnRefocus";
+} from "@mobile/features/feed/friendStorySeen";
+import type { StorySeenMap } from "@mobile/features/feed/friendStorySeen";
+import { useThemeColors } from "@mobile/lib/theme";
+import { FriendStoryViewer } from "@mobile/features/feed/components/FriendStoryViewer";
+import { useRefetchOnRefocus } from "@mobile/lib/useRefetchOnRefocus";
 
 export function FriendStoryRail() {
   const { userId } = useAuth();

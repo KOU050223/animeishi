@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react-native";
-import { ActivityFeedSection } from "@/features/feed/components/ActivityFeedSection";
+import { ActivityFeedSection } from "@mobile/features/feed/components/ActivityFeedSection";
 
 // RNTL 14 では UNSAFE_getByType が無いため queryAll でホスト要素を探す
 const findIndicators = () =>
@@ -46,7 +46,7 @@ let mockFeed: {
   isFetchingNextPage: boolean;
 };
 
-jest.mock("@/features/feed/useActivityFeed", () => ({
+jest.mock("@mobile/features/feed/useActivityFeed", () => ({
   useActivityFeed: () => mockFeed,
 }));
 
@@ -59,7 +59,7 @@ let mockFriends: {
   data?: { friendId: string }[] | undefined;
   isLoading: boolean;
 };
-jest.mock("@/features/friends/useFriends", () => ({
+jest.mock("@mobile/features/friends/useFriends", () => ({
   useFriends: () => mockFriends,
 }));
 

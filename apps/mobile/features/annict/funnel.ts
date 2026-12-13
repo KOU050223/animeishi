@@ -9,7 +9,7 @@ import {
   type AnnictFunnelSurface,
   TRACK_EVENT_KEYS,
 } from "@animeishi/observability";
-import { flushTrackedEvents, trackEvent } from "@/lib/events";
+import { flushTrackedEvents, trackEvent } from "@mobile/lib/events";
 
 export type AnnictFunnelInput = {
   step: AnnictFunnelStep;

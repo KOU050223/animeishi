@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { flushSentry } from "@/lib/observability";
-import { apiClient, apiFetch, clerkSessionToken } from "@/lib/api";
-import { ApiRequestError } from "@/lib/apiError";
+import { flushSentry } from "@mobile/lib/observability";
+import { apiClient, apiFetch, clerkSessionToken } from "@mobile/lib/api";
+import { ApiRequestError } from "@mobile/lib/apiError";
 import { useAuth } from "@clerk/expo";
 import {
   normalizeAnnictFunnelSurface,
@@ -15,15 +15,15 @@ import {
 } from "./oauth";
 import { ANNICT_CONNECTION_QUERY_KEY } from "./connectionKey";
 import { flushAnnictFunnel, trackAnnictFunnel } from "./funnel";
-import { WATCH_HISTORY_QUERY_KEY } from "@/features/watch-history/watchHistoryKey";
+import { WATCH_HISTORY_QUERY_KEY } from "@mobile/features/watch-history/watchHistoryKey";
 import type {
   AnnictConnectOptions,
   AnnictConnectResult,
   UseAnnictConnect,
 } from "./useAnnictConnect";
-import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
-import { workQueries } from "@/lib/queries/works";
-import { workRatingQueries } from "@/lib/queries/workRatings";
+import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/lib/queries/achievements";
+import { workQueries } from "@mobile/lib/queries/works";
+import { workRatingQueries } from "@mobile/lib/queries/workRatings";
 
 function getAnnictClientId(): string {
   return process.env.EXPO_PUBLIC_ANNICT_CLIENT_ID ?? "";

@@ -8,12 +8,12 @@ import {
   type ViewStyle,
 } from "react-native";
 import { TierBoard } from "./TierBoard";
-import { colors } from "@/lib/theme";
+import { colors } from "@mobile/lib/theme";
 import type {
   TierAssignment,
   TierRow,
   TierItem,
-} from "@/features/tier-lists/types";
+} from "@mobile/features/tier-lists/types";
 
 // @react-native/jest-preset が useColorScheme を jest.fn(() => "light")
 // でモック済みのため、mockReturnValue でスキームを切り替える。

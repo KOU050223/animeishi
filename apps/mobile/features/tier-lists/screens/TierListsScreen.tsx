@@ -6,22 +6,22 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { BackButton } from "@/components/ui";
-import { alert, confirm } from "@/lib/dialog";
-import { haptics } from "@/lib/haptics";
-import { useThemeColors } from "@/lib/theme";
-import { featureFlags } from "@/lib/featureFlags";
-import { useDeleteTierList } from "@/features/tier-lists/useTierList";
+import { BackButton } from "@mobile/components/ui";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { haptics } from "@mobile/lib/haptics";
+import { useThemeColors } from "@mobile/lib/theme";
+import { featureFlags } from "@mobile/lib/featureFlags";
+import { useDeleteTierList } from "@mobile/features/tier-lists/useTierList";
 import {
   useMergedTierLists,
   TIER_KIND_LABELS,
   type MergedTierListItem,
-} from "@/features/tier-lists/useMergedTierLists";
-import { CharacterTierWorkPicker } from "@/features/tier-lists/components/CharacterTierWorkPicker";
-import type { TierItem } from "@/features/tier-lists/types";
+} from "@mobile/features/tier-lists/useMergedTierLists";
+import { CharacterTierWorkPicker } from "@mobile/features/tier-lists/components/CharacterTierWorkPicker";
+import type { TierItem } from "@mobile/features/tier-lists/types";
 
 const KIND_BADGE_STYLES: Record<MergedTierListItem["kind"], string> = {
   season:

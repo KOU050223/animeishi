@@ -1,9 +1,9 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import PublicTierListScreen from "@/app/public-tier-list";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
+import PublicTierListScreen from "@mobile/app/public-tier-list";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
@@ -29,13 +29,16 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => mockParams,
 }));
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: jest.fn(),
+  confirm: jest.fn(),
+}));
 
-jest.mock("@/components/anime-list/WorkImage", () => ({
+jest.mock("@mobile/components/anime-list/WorkImage", () => ({
   WorkImage: () => null,
 }));
 
-jest.mock("@/components/ui/bottom-sheet", () => {
+jest.mock("@mobile/components/ui/bottom-sheet", () => {
   const React = require("react");
   const { View } = require("react-native");
   return {
@@ -128,7 +131,7 @@ let mockError = false;
 const mockToggleMutate = jest.fn();
 const mockReportSubmit = jest.fn();
 
-jest.mock("@/features/tier-lists/usePublicTierLists", () => ({
+jest.mock("@mobile/features/tier-lists/usePublicTierLists", () => ({
   usePublicTierList: () => ({
     data: mockData,
     isLoading: mockLoading,
@@ -140,7 +143,7 @@ jest.mock("@/features/tier-lists/usePublicTierLists", () => ({
   }),
 }));
 
-jest.mock("@/features/tier-lists/useReportTierListFlow", () => ({
+jest.mock("@mobile/features/tier-lists/useReportTierListFlow", () => ({
   useReportTierListFlow: () => ({
     submit: mockReportSubmit,
     isPending: false,

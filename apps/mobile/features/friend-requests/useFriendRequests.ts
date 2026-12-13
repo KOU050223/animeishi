@@ -1,16 +1,16 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
   readRetryAfterSeconds,
-} from "@/lib/apiError";
-import { apiErrorMessage } from "@/lib/apiErrorMessages";
-import { invalidateFriendRelatedQueries } from "@/features/friends/useFriends";
-import { friendQueries } from "@/lib/queries/friends";
+} from "@mobile/lib/apiError";
+import { apiErrorMessage } from "@mobile/lib/apiErrorMessages";
+import { invalidateFriendRelatedQueries } from "@mobile/features/friends/useFriends";
+import { friendQueries } from "@mobile/lib/queries/friends";
 
-export type { FriendRequestItem } from "@/lib/queries/friends";
+export type { FriendRequestItem } from "@mobile/lib/queries/friends";
 
 const FRIEND_REQUESTS_REFETCH_INTERVAL = 60_000;
 

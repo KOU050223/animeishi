@@ -1,12 +1,12 @@
 import { Platform, View } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { SegmentedControl } from "@/components/ui";
-import { QrSection } from "@/features/friends/components/QrSection";
-import { FriendsSection } from "@/features/friends/components/FriendsSection";
-import { ActivityFeedSection } from "@/features/feed/components/ActivityFeedSection";
-import { useReceivedFriendRequestCount } from "@/features/friend-requests/useFriendRequests";
+import { SegmentedControl } from "@mobile/components/ui";
+import { QrSection } from "@mobile/features/friends/components/QrSection";
+import { FriendsSection } from "@mobile/features/friends/components/FriendsSection";
+import { ActivityFeedSection } from "@mobile/features/feed/components/ActivityFeedSection";
+import { useReceivedFriendRequestCount } from "@mobile/features/friend-requests/useFriendRequests";
 import { useTranslation } from "react-i18next";
 
 const SECTIONS = ["qr", "activity", "friends"] as const;

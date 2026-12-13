@@ -1,20 +1,24 @@
 import { renderHook, waitFor } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import {
   enqueueExchange,
   readExchangeQueue,
-} from "@/features/friends/exchangeQueue";
-import { useExchangeQueueSync } from "@/features/friends/useExchangeQueueSync";
-import { confirm } from "@/lib/dialog";
-import { loggedInUser, resetAuth, signedOutUser } from "@/test-utils/auth";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
-import { ApiRequestError } from "@/lib/apiError";
+} from "@mobile/features/friends/exchangeQueue";
+import { useExchangeQueueSync } from "@mobile/features/friends/useExchangeQueueSync";
+import { confirm } from "@mobile/lib/dialog";
+import {
+  loggedInUser,
+  resetAuth,
+  signedOutUser,
+} from "@mobile/test-utils/auth";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const mockFriendsPost = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {
@@ -26,7 +30,7 @@ jest.mock("@/lib/api", () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: jest.fn(),
   confirm: jest.fn(),
 }));
@@ -37,7 +41,7 @@ jest.mock("expo-router", () => ({
 }));
 
 const mockInvalidate = jest.fn();
-jest.mock("@/features/friends/useFriends", () => ({
+jest.mock("@mobile/features/friends/useFriends", () => ({
   invalidateFriendRelatedQueries: (...args: unknown[]) =>
     mockInvalidate(...args),
 }));

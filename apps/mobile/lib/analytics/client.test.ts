@@ -8,7 +8,7 @@ import {
 } from "./client";
 import { loadPostHogSdk } from "./posthogLoader";
 
-jest.unmock("@/lib/analytics/client");
+jest.unmock("@mobile/lib/analytics/client");
 
 type FlagListener = () => void;
 

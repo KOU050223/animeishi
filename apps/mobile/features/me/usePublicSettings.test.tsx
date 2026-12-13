@@ -1,16 +1,16 @@
 import { act } from "react";
 import { renderHook } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
-import { usePublicSettings } from "@/features/me/usePublicSettings";
-import { PROFILE_QUERY_KEY } from "@/features/me/useProfile";
-import { ApiRequestError } from "@/lib/apiError";
-import { loggedInUser } from "@/test-utils/auth";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
+import { usePublicSettings } from "@mobile/features/me/usePublicSettings";
+import { PROFILE_QUERY_KEY } from "@mobile/features/me/useProfile";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { loggedInUser } from "@mobile/test-utils/auth";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 const mockVisibilityPut = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {
@@ -29,7 +29,7 @@ const mockUseProfile = jest.fn(
     data: { username: "testuser", isPublic: true },
   }),
 );
-jest.mock("@/features/me/useProfile", () => ({
+jest.mock("@mobile/features/me/useProfile", () => ({
   useProfile: () => mockUseProfile(),
   PROFILE_QUERY_KEY: ["profile"],
 }));

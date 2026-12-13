@@ -1,8 +1,8 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { AnimeListContent } from "./AnimeListContent";
-import { currentSeason } from "@/components/anime-list/animeListUtils";
-import { ApiRequestError } from "@/lib/apiError";
-import { featureFlags } from "@/lib/featureFlags";
+import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { featureFlags } from "@mobile/lib/featureFlags";
 
 const mockPush = jest.fn();
 const mockMutateAsync = jest.fn();
@@ -28,7 +28,7 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-jest.mock("@/features/works/useAnimeList", () => ({
+jest.mock("@mobile/features/works/useAnimeList", () => ({
   useAnimeList: (query: unknown, season: unknown, options: unknown) =>
     mockUseAnimeList(query, season, options),
   usePrefetchSeasonWorks: jest.fn(),
@@ -36,7 +36,7 @@ jest.mock("@/features/works/useAnimeList", () => ({
     mockUseSortedAnimeList(data, sortKey, sortOrder),
 }));
 
-jest.mock("@/features/works/useWorkDetail", () => ({
+jest.mock("@mobile/features/works/useWorkDetail", () => ({
   useWorkDetail: () => ({
     data: undefined,
     isLoading: false,
@@ -52,7 +52,7 @@ jest.mock("@/features/works/useWorkDetail", () => ({
   ],
 }));
 
-jest.mock("@/features/work-ratings/useWorkRating", () => ({
+jest.mock("@mobile/features/work-ratings/useWorkRating", () => ({
   useWorkRating: () => ({
     data: undefined,
     isLoading: false,
@@ -64,7 +64,7 @@ jest.mock("@/features/work-ratings/useWorkRating", () => ({
   WORK_RATING_LABELS: { bad: "イマイチ", good: "良い", great: "最高" },
 }));
 
-jest.mock("@/features/works/useWorkEpisodes", () => ({
+jest.mock("@mobile/features/works/useWorkEpisodes", () => ({
   useWorkEpisodes: () => ({
     data: undefined,
     isLoading: false,
@@ -77,7 +77,7 @@ jest.mock("@/features/works/useWorkEpisodes", () => ({
 
 let mockWatchHistory: { annictWorkId: number; state: string }[] | undefined;
 
-jest.mock("@/features/watch-history/useWatchHistory", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
   useWatchHistory: () => ({ data: mockWatchHistory }),
   useUpsertWatchHistory: () => ({
     mutateAsync: mockMutateAsync,
@@ -103,12 +103,12 @@ jest.mock("@tanstack/react-query", () => ({
   }),
 }));
 
-jest.mock("@/lib/events", () => ({
+jest.mock("@mobile/lib/events", () => ({
   trackEvent: jest.fn(),
 }));
 
 const mockPromptAnnictTokenError = jest.fn();
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   useAnnictConnection: () => ({ isConnected: true, isLoading: false }),
   useAnnictConnect: () => ({
     connect: jest.fn(),
@@ -117,12 +117,12 @@ jest.mock("@/features/annict", () => ({
   }),
   useAnnictFunnel: () => jest.fn(),
   useAnnictTokenErrorPrompt: () => mockPromptAnnictTokenError,
-  annictErrorKey: jest.requireActual("@/features/annict/errorMessages")
+  annictErrorKey: jest.requireActual("@mobile/features/annict/errorMessages")
     .annictErrorKey,
-  ...jest.requireActual("@/features/annict/apiErrorCodes"),
+  ...jest.requireActual("@mobile/features/annict/apiErrorCodes"),
 }));
 
-jest.mock("@/features/work-lists/useWorkLists", () => ({
+jest.mock("@mobile/features/work-lists/useWorkLists", () => ({
   useWorkListsContaining: () => ({
     data: [],
     isLoading: false,

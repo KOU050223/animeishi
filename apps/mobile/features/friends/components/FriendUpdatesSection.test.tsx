@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react-native";
-import { FriendUpdatesSection } from "@/features/friends/components/FriendUpdatesSection";
+import { FriendUpdatesSection } from "@mobile/features/friends/components/FriendUpdatesSection";
 
 let mockUpdates: {
   data?:
@@ -23,7 +23,7 @@ let mockUpdates: {
   refetch: jest.Mock;
 };
 
-jest.mock("@/features/friends/useFriendUpdates", () => ({
+jest.mock("@mobile/features/friends/useFriendUpdates", () => ({
   useFriendUpdates: () => mockUpdates,
 }));
 

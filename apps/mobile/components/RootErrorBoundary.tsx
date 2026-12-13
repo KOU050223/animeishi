@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
-import { captureException } from "@/lib/observability";
+import { captureException } from "@mobile/lib/observability";
 import type { ErrorBoundaryProps } from "expo-router";
 
 export function RootErrorBoundary({ error, retry }: ErrorBoundaryProps) {

@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import SupportScreen from "@/app/support";
+import SupportScreen from "@mobile/app/support";
 
 const mockBack = jest.fn();
 const mockReplace = jest.fn();

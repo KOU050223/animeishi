@@ -1,9 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
-import { exchangeRecordQueries } from "@/lib/queries/exchangeRecords";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
+import { exchangeRecordQueries } from "@mobile/lib/queries/exchangeRecords";
 
-export type { ExchangeRecordItem } from "@/lib/queries/exchangeRecords";
+export type { ExchangeRecordItem } from "@mobile/lib/queries/exchangeRecords";
 
 export type ExchangeRecordUpdate = {
   placeName: string | null;

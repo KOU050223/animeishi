@@ -1,7 +1,7 @@
 import { Switch, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Input } from "@/components/ui";
-import { useThemeColors } from "@/lib/theme";
+import { Input } from "@mobile/components/ui";
+import { useThemeColors } from "@mobile/lib/theme";
 
 const DESCRIPTION_MAX_LENGTH = 500;
 

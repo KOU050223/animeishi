@@ -1,12 +1,12 @@
 import React from "react";
 import { render } from "@testing-library/react-native";
-import { AnimeSection } from "@/features/works/components/AnimeSection";
-import { ApiRequestError } from "@/lib/apiError";
+import { AnimeSection } from "@mobile/features/works/components/AnimeSection";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const mockAlert = jest.fn();
 let capturedOnError: ((e: unknown) => void) | undefined;
 
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavoriteIds: () => new Set<number>(),
   useToggleFavorite: (
     _favoriteIds: Set<number>,
@@ -18,7 +18,7 @@ jest.mock("@/features/favorites/useFavorites", () => ({
 }));
 
 let mountCount = 0;
-jest.mock("@/features/works/components", () => ({
+jest.mock("@mobile/features/works/components", () => ({
   AnimeListContent: () => {
     const ActualReact = require("react");
     ActualReact.useEffect(() => {
@@ -28,7 +28,7 @@ jest.mock("@/features/works/components", () => ({
   },
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
 }));
 

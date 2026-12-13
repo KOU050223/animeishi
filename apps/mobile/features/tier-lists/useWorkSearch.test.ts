@@ -1,14 +1,18 @@
 import { createElement } from "react";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import { useWorkSearch } from "./useWorkSearch";
-import { loggedInUser, signedOutUser, resetAuth } from "@/test-utils/auth";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
+import {
+  loggedInUser,
+  signedOutUser,
+  resetAuth,
+} from "@mobile/test-utils/auth";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 const mockSearchGet = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     works: { search: { $get: (...args: unknown[]) => mockSearchGet(...args) } },
@@ -18,7 +22,7 @@ jest.mock("@/lib/api", () => ({
 
 const mockBuildAnnictAuthHeader = jest.fn();
 let mockCanBrowseWorks = true;
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   buildAnnictAuthHeader: () => mockBuildAnnictAuthHeader(),
   useWorkCatalogAccess: () => ({
     canBrowseWorks: mockCanBrowseWorks,

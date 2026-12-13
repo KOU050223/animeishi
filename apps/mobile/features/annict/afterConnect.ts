@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { workQueries } from "@/lib/queries/works";
+import { workQueries } from "@mobile/lib/queries/works";
 
 export async function refetchWorksAfterAnnictConnect(
   queryClient: QueryClient,

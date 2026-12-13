@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import * as v from "valibot";
-import { signInSchema, signUpSchema } from "@/features/auth/validators";
+import { signInSchema, signUpSchema } from "@mobile/features/auth/validators";
 
 describe("signInSchema", () => {
   it("有効なサインインデータを受け入れる", () => {

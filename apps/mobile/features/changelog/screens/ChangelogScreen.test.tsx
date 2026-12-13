@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Linking } from "react-native";
-import ChangelogScreen from "@/app/changelog";
+import ChangelogScreen from "@mobile/app/changelog";
 
 const mockBack = jest.fn();
 const mockReplace = jest.fn();

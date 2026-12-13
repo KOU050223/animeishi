@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen } from "@testing-library/react-native";
 import { StyleSheet } from "react-native";
 import * as Reanimated from "react-native-reanimated";
-import { colors } from "@/lib/theme/colors";
+import { colors } from "@mobile/lib/theme/colors";
 import { Skeleton, SkeletonGroup } from "./Skeleton";
 
 afterEach(() => {

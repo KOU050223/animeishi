@@ -10,29 +10,29 @@ import {
   ScrollView,
 } from "react-native";
 import { useState } from "react";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { useTranslation } from "react-i18next";
-import { Input } from "@/components/ui";
-import { DeviceTrustCodeForm } from "@/features/auth/components/DeviceTrustCodeForm";
-import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
-import { PasskeySignInButton } from "@/features/auth/components/PasskeySignInButton";
+import { Input } from "@mobile/components/ui";
+import { DeviceTrustCodeForm } from "@mobile/features/auth/components/DeviceTrustCodeForm";
+import { GoogleAuthButton } from "@mobile/features/auth/components/GoogleAuthButton";
+import { PasskeySignInButton } from "@mobile/features/auth/components/PasskeySignInButton";
 import * as v from "valibot";
-import { signInSchema } from "@/features/auth/validators";
+import { signInSchema } from "@mobile/features/auth/validators";
 import {
   getClerkErrorCode,
   throwIfAuthError,
   toAuthErrorMessage,
-} from "@/features/auth/authErrors";
-import { recoverExistingSession } from "@/features/auth/recoverExistingSession";
-import { useSignOut } from "@/features/auth/useSignOut";
-import { featureFlags } from "@/lib/featureFlags";
+} from "@mobile/features/auth/authErrors";
+import { recoverExistingSession } from "@mobile/features/auth/recoverExistingSession";
+import { useSignOut } from "@mobile/features/auth/useSignOut";
+import { featureFlags } from "@mobile/lib/featureFlags";
 import {
   isReviewAccountEmail,
   requestDemoSignInTicket,
-} from "@/features/auth/reviewAccount";
-import { getIncompleteSignInMessage } from "@/features/auth/signInStatus";
-import { useThemeColors } from "@/lib/theme";
-import type { TranslationKey } from "@/lib/i18n/keys";
+} from "@mobile/features/auth/reviewAccount";
+import { getIncompleteSignInMessage } from "@mobile/features/auth/signInStatus";
+import { useThemeColors } from "@mobile/lib/theme";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 const INPUT_CLASS =
   "border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground";

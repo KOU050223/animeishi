@@ -4,13 +4,13 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { AnimeWorkDetailSheet } from "./AnimeWorkDetailSheet";
 import type { WorkDetailSheetTarget } from "./AnimeWorkDetailSheet";
-import { WorkDetailContext } from "@/features/works/workDetailContext";
-import type { WorkDetailTarget } from "@/features/works/workDetailContext";
+import { WorkDetailContext } from "@mobile/features/works/workDetailContext";
+import type { WorkDetailTarget } from "@mobile/features/works/workDetailContext";
 import {
   useFavoriteIds,
   useToggleFavorite,
-} from "@/features/favorites/useFavorites";
-import { alert } from "@/lib/dialog";
+} from "@mobile/features/favorites/useFavorites";
+import { alert } from "@mobile/lib/dialog";
 
 export function WorkDetailProvider({ children }: { children: ReactNode }) {
   const [work, setWork] = useState<WorkDetailSheetTarget | null>(null);

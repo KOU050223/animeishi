@@ -5,7 +5,7 @@ import {
   calcResizedSize,
   compressAvatarImage,
   compressMeishiImage,
-} from "@/lib/imageCompression";
+} from "@mobile/lib/imageCompression";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 
 const saveAsync = jest.fn().mockResolvedValue({ uri: "file:///out.webp" });

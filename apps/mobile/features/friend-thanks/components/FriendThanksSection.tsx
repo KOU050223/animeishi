@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { alert, confirm } from "@/lib/dialog";
+import { alert, confirm } from "@mobile/lib/dialog";
 import {
   useDeleteFriendThanks,
   useFriendThanksFor,
@@ -11,7 +11,7 @@ import {
   type ReceivedThanksItem,
   type SentThanksItem,
   type ThanksPresetKey,
-} from "@/features/friend-thanks/useFriendThanks";
+} from "@mobile/features/friend-thanks/useFriendThanks";
 import { FriendThanksSheet } from "./FriendThanksSheet";
 
 function formatThanksDate(iso: string, language: string): string {

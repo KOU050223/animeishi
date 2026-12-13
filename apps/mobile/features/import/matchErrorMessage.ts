@@ -1,4 +1,4 @@
-import { ApiRequestError } from "@/lib/apiError";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const GENERIC_MESSAGE = "照合に失敗しました。時間をおいて再度お試しください。";
 

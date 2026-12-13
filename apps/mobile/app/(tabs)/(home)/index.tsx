@@ -1,4 +1,4 @@
-import { HomeScreen } from "@/features/home/screens/HomeScreen";
+import { HomeScreen } from "@mobile/features/home/screens/HomeScreen";
 
 export default function HomeRoute() {
   return <HomeScreen />;

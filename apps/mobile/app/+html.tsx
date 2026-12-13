@@ -3,7 +3,7 @@ import {
   useServerDocumentContext,
 } from "expo-router/html";
 import type { PropsWithChildren } from "react";
-import { smartAppBanner } from "@/lib/featureFlags/smartAppBanner";
+import { smartAppBanner } from "@mobile/lib/featureFlags/smartAppBanner";
 
 export default function Html({ children }: PropsWithChildren) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } =

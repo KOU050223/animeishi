@@ -5,9 +5,9 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import BlockedUsersScreen from "@/app/blocked-users";
-import { ApiRequestError } from "@/lib/apiError";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
+import BlockedUsersScreen from "@mobile/app/blocked-users";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 const mockUnblockMutateAsync = jest.fn();
 const mockUseBlockedUsers = jest.fn();
@@ -43,7 +43,7 @@ const mockConfirm = jest.fn(
   ) => onConfirm(),
 );
 
-jest.mock("@/features/users/useModeration", () => ({
+jest.mock("@mobile/features/users/useModeration", () => ({
   useBlockedUsers: () => mockUseBlockedUsers(),
   useUnblockUser: () => ({
     mutateAsync: (...args: unknown[]) => mockUnblockMutateAsync(...args),
@@ -51,7 +51,7 @@ jest.mock("@/features/users/useModeration", () => ({
   }),
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   confirm: (
     title: string,
     message: string,

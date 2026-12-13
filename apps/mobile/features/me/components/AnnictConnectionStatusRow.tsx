@@ -9,9 +9,9 @@ import {
   useAnnictConnection,
   useAnnictFunnel,
   type AnnictConnectResult,
-} from "@/features/annict";
-import type { TranslationKey } from "@/lib/i18n/keys";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/features/annict";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export function AnnictConnectionStatusRow({
   connectedLabel,

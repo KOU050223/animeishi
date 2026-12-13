@@ -8,14 +8,14 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Button, Input } from "@/components/ui";
-import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
+import { Button, Input } from "@mobile/components/ui";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
 import {
   useWorkCandidates,
   type WorkCandidate,
-} from "@/features/works/useWorkCandidates";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/features/works/useWorkCandidates";
+import { useThemeColors } from "@mobile/lib/theme";
 import { OnboardingScaffold } from "./OnboardingScaffold";
 
 export const ONBOARDING_FAVORITE_COUNT = 3;

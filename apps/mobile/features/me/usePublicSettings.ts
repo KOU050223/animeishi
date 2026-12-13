@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { apiClient, apiFetch } from "@/lib/api";
-import { PROFILE_QUERY_KEY, useProfile } from "@/features/me/useProfile";
-import type { PublicSettingVisibility } from "@/features/me/components/PublicSettingsSection";
+import { apiClient, apiFetch } from "@mobile/lib/api";
+import { PROFILE_QUERY_KEY, useProfile } from "@mobile/features/me/useProfile";
+import type { PublicSettingVisibility } from "@mobile/features/me/components/PublicSettingsSection";
 
 export function usePublicSettings() {
   const profile = useProfile();

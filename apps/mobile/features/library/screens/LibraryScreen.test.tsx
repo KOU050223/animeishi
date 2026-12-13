@@ -1,8 +1,8 @@
 import React from "react";
 import { Platform } from "react-native";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import LibraryScreen from "@/app/(tabs)/library/index";
-import { colors } from "@/lib/theme/colors";
+import LibraryScreen from "@mobile/app/(tabs)/library/index";
+import { colors } from "@mobile/lib/theme/colors";
 
 let mockParams: {
   section?: string;
@@ -26,7 +26,7 @@ const mockAnimeSectionCalls: {
   initialSeason?: string;
   navNonce?: string;
 }[] = [];
-jest.mock("@/features/works/components/AnimeSection", () => ({
+jest.mock("@mobile/features/works/components/AnimeSection", () => ({
   AnimeSection: (props: {
     initialQuery?: string;
     initialSeason?: string;
@@ -38,14 +38,17 @@ jest.mock("@/features/works/components/AnimeSection", () => ({
     return ActualReact.createElement(Text, { testID: "section-anime" });
   },
 }));
-jest.mock("@/features/watch-history/components/WatchHistorySection", () => ({
-  WatchHistorySection: () => {
-    const ActualReact = require("react");
-    const { Text } = require("react-native");
-    return ActualReact.createElement(Text, { testID: "section-history" });
-  },
-}));
-jest.mock("@/features/favorites/components/FavoritesSection", () => ({
+jest.mock(
+  "@mobile/features/watch-history/components/WatchHistorySection",
+  () => ({
+    WatchHistorySection: () => {
+      const ActualReact = require("react");
+      const { Text } = require("react-native");
+      return ActualReact.createElement(Text, { testID: "section-history" });
+    },
+  }),
+);
+jest.mock("@mobile/features/favorites/components/FavoritesSection", () => ({
   FavoritesSection: () => {
     const ActualReact = require("react");
     const { Text } = require("react-native");

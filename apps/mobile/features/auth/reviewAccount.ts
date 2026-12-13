@@ -1,4 +1,4 @@
-import { apiClient } from "@/lib/api";
+import { apiClient } from "@mobile/lib/api";
 
 export function isReviewAccountEmail(
   email: string,

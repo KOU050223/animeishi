@@ -9,14 +9,14 @@ import {
   Text,
   View,
 } from "react-native";
-import { Input } from "@/components/ui";
+import { Input } from "@mobile/components/ui";
 import { initialWindowMetrics } from "react-native-safe-area-context";
-import { confirm } from "@/lib/dialog";
-import { useThemeColors } from "@/lib/theme";
+import { confirm } from "@mobile/lib/dialog";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   TIER_LABEL_MAX_LENGTH,
   tierLabelError,
-} from "@/features/tier-lists/label";
+} from "@mobile/features/tier-lists/label";
 
 export function TierLabelEditSheet({
   visible,

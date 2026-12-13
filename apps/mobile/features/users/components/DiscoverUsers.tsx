@@ -12,26 +12,26 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAuth } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { SegmentedControl } from "@/components/ui";
+import { SegmentedControl } from "@mobile/components/ui";
 import {
   GRID_GAP,
   getRowListGridLayout,
-} from "@/components/anime-list/animeListUtils";
-import { MeishiCard } from "@/features/meishi/components/MeishiCard";
-import { MeishiSnapshotImage } from "@/features/meishi/components/MeishiSnapshotImage";
-import { buildProfileUrl } from "@/lib/profileUrl";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/components/anime-list/animeListUtils";
+import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
+import { MeishiSnapshotImage } from "@mobile/features/meishi/components/MeishiSnapshotImage";
+import { buildProfileUrl } from "@mobile/lib/profileUrl";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   usePublicUsers,
   useToggleUserLike,
   type PublicUserItem,
   type PublicUsersSort,
-} from "@/features/users/usePublicUsers";
-import { useReportUserFlow } from "@/features/users/useReportUserFlow";
-import type { ReportReason } from "@/features/users/useModeration";
-import { DiscoverReportSheet } from "@/components/hiroba/DiscoverReportSheet";
+} from "@mobile/features/users/usePublicUsers";
+import { useReportUserFlow } from "@mobile/features/users/useReportUserFlow";
+import type { ReportReason } from "@mobile/features/users/useModeration";
+import { DiscoverReportSheet } from "@mobile/components/hiroba/DiscoverReportSheet";
 
 export function DiscoverUsers() {
   const { t } = useTranslation();

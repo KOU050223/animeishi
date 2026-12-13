@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react-native";
 import { useColorScheme } from "react-native";
 import { Input } from "./Input";
-import { colors } from "@/lib/theme";
+import { colors } from "@mobile/lib/theme";
 
 // @react-native/jest-preset が useColorScheme を jest.fn(() => "light")
 // でモック済みのため、mockReturnValue でスキームを切り替える。

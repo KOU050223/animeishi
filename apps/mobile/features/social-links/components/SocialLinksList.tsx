@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import type {
   SocialLink,
   SocialLinkKind,
-} from "@/features/social-links/socialLinks";
-import { socialLinkLabel } from "@/features/social-links/socialLinks";
+} from "@mobile/features/social-links/socialLinks";
+import { socialLinkLabel } from "@mobile/features/social-links/socialLinks";
 
 const icons: Record<SocialLinkKind, keyof typeof Ionicons.glyphMap> = {
   x: "logo-twitter",

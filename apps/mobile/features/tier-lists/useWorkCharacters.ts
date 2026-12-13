@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { tierListQueries } from "@/lib/queries/tierLists";
-import { useWorkCatalogAccess } from "@/features/annict";
+import { tierListQueries } from "@mobile/lib/queries/tierLists";
+import { useWorkCatalogAccess } from "@mobile/features/annict";
 import type { TierItem } from "./types";
 
 export function useWorkCharacters(annictWorkId: number | null) {

@@ -2,7 +2,7 @@ import React from "react";
 import { render, screen } from "@testing-library/react-native";
 import { FavoriteWorksStep } from "./FavoriteWorksStep";
 
-jest.mock("@/features/works/useWorkCandidates", () => ({
+jest.mock("@mobile/features/works/useWorkCandidates", () => ({
   useWorkCandidates: () => ({
     isLoading: false,
     data: {

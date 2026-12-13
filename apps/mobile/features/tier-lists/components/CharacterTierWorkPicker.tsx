@@ -8,11 +8,11 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { initialWindowMetrics } from "react-native-safe-area-context";
-import { WorkAddSheet } from "@/features/tier-lists/components/WorkAddSheet";
-import { AnnictSoftGate } from "@/features/annict/components/AnnictSoftGate";
-import { useWorkCatalogAccess } from "@/features/annict";
-import { useThemeColors } from "@/lib/theme";
-import type { TierItem } from "@/features/tier-lists/types";
+import { WorkAddSheet } from "@mobile/features/tier-lists/components/WorkAddSheet";
+import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
+import { useWorkCatalogAccess } from "@mobile/features/annict";
+import { useThemeColors } from "@mobile/lib/theme";
+import type { TierItem } from "@mobile/features/tier-lists/types";
 
 const NO_EXISTING = new Set<number>();
 

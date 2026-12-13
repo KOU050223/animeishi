@@ -3,8 +3,8 @@ import {
   buildSentryOptions,
   initObservability,
   isSentryEnabled,
-} from "@/lib/observability";
-import { ApiRequestError } from "@/lib/apiError";
+} from "@mobile/lib/observability";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const VALID_DSN = "https://abc123@o123.ingest.sentry.io/456";
 
