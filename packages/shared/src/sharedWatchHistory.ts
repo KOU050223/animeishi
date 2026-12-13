@@ -1,0 +1,20 @@
+import type { WatchState } from "./watchState";
+
+/**
+ * GET /share/watch-history/:token を Accept: application/json で取ったときの本文。
+ * このルートは HTML・Markdown も返すため Hono RPC の型推論が本文を拾えず、
+ * API とアプリはこの型で形を揃える。
+ */
+export type SharedWatchHistoryJson = {
+  owner: { username: string };
+  items: {
+    annictWorkId: number;
+    title: string;
+    seasonName: string | null;
+    seasonYear: number | null;
+    state: WatchState;
+    /** ISO 8601 */
+    updatedAt: string;
+    hostedImageUrl: string | null;
+  }[];
+};

@@ -145,6 +145,7 @@ describe("AASA（apple-app-site-association）", () => {
       "/user/*",
       "/share/tier-lists/*",
       "/share/work-lists/*",
+      "/share/watch-history/*",
     ]);
   });
 });
