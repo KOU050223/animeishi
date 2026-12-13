@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { useAuth } from "@clerk/expo";
+import { useLatestOperation } from "@mobile/lib/useLatestOperation";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
@@ -263,7 +264,7 @@ function useWorkStatus({
       revision: statusSession.revision + 1,
     });
   }
-  const statusSaveSeq = useRef(0);
+  const beginStatusSave = useLatestOperation();
   const serverState = normalizeState(detail.data?.work?.state);
   const currentState =
     work && optimistic?.workId === work.annictWorkId
@@ -279,7 +280,7 @@ function useWorkStatus({
     if (!work) return;
     const workId = work.annictWorkId;
     const session = statusSession.revision;
-    const op = ++statusSaveSeq.current;
+    const isLatest = beginStatusSave();
     setStatusFeedback({ workId, session, state: "saving" });
     setOptimistic({ workId: work.annictWorkId, state: next });
     const request =
@@ -291,12 +292,12 @@ function useWorkStatus({
           });
     void request
       .then(() => {
-        if (statusSaveSeq.current === op) {
+        if (isLatest()) {
           setStatusFeedback({ workId, session, state: "saved" });
         }
       })
       .catch((e: unknown) => {
-        if (statusSaveSeq.current === op) {
+        if (isLatest()) {
           setStatusFeedback({ workId, session, state: "error" });
           setOptimistic(null);
         }
@@ -314,7 +315,7 @@ function useWorkStatus({
         void queryClient
           .invalidateQueries({ queryKey: detailQueryKey })
           .then(() => {
-            if (statusSaveSeq.current === op) setOptimistic(null);
+            if (isLatest()) setOptimistic(null);
           });
       });
   }
@@ -607,7 +608,7 @@ function RatingSection({
     workId: number;
     state: SaveFeedbackState;
   } | null>(null);
-  const ratingSaveSeq = useRef(0);
+  const beginRatingSave = useLatestOperation();
   if (feedback != null && feedback.workId !== work.annictWorkId) {
     setFeedback(null);
   }
@@ -646,7 +647,7 @@ function RatingSection({
     setOptimistic({ workId: work.annictWorkId, rating: next });
     if (next === null && storedRating == null) return;
     const workId = work.annictWorkId;
-    const op = ++ratingSaveSeq.current;
+    const isLatest = beginRatingSave();
     setFeedback({ workId, state: "saving" });
     const request =
       next === null
@@ -654,11 +655,10 @@ function RatingSection({
         : upsert.mutateAsync({ rating: next });
     void request
       .then(() => {
-        if (ratingSaveSeq.current === op)
-          setFeedback({ workId, state: "saved" });
+        if (isLatest()) setFeedback({ workId, state: "saved" });
       })
       .catch((e: unknown) => {
-        if (ratingSaveSeq.current === op) {
+        if (isLatest()) {
           setFeedback({ workId, state: "error" });
           setOptimistic(null);
         }
@@ -765,13 +765,13 @@ function useEpisodeRecording({
     workId: number;
     state: SaveFeedbackState;
   } | null>(null);
-  const saveSeq = useRef(0);
+  const beginSave = useLatestOperation();
   if (feedback != null && feedback.workId !== workId) {
     setFeedback(null);
   }
 
-  function notifyRecordError(op: number, e: unknown) {
-    if (saveSeq.current === op) {
+  function notifyRecordError(isLatest: () => boolean, e: unknown) {
+    if (isLatest()) {
       setFeedback({ workId, state: "error" });
     }
     if (onTokenError(e)) return;
@@ -785,7 +785,7 @@ function useEpisodeRecording({
     );
   }
 
-  async function recordThrough(op: number, episode: WorkEpisode) {
+  async function recordThrough(isLatest: () => boolean, episode: WorkEpisode) {
     const targets = episodes.filter(
       (e) => !e.watched && e.sortNumber <= episode.sortNumber,
     );
@@ -806,14 +806,14 @@ function useEpisodeRecording({
     const firstError = results.find(
       (r): r is PromiseRejectedResult => r.status === "rejected",
     )?.reason;
-    if (firstError) notifyRecordError(op, firstError);
-    else if (saveSeq.current === op) {
+    if (firstError) notifyRecordError(isLatest, firstError);
+    else if (isLatest()) {
       setFeedback({ workId, state: "saved" });
     }
   }
 
   function toggleEpisode(episode: WorkEpisode) {
-    const op = ++saveSeq.current;
+    const isLatest = beginSave();
     setFeedback({ workId, state: "saving" });
     trackEvent("episode_record", {
       [TRACK_EVENT_KEYS.action]: episode.watched ? "unrecord" : "record",
@@ -822,14 +822,14 @@ function useEpisodeRecording({
       void unrecord
         .mutateAsync(episode.annictEpisodeId)
         .then(() => {
-          if (saveSeq.current === op) {
+          if (isLatest()) {
             setFeedback({ workId, state: "saved" });
           }
         })
-        .catch((e: unknown) => notifyRecordError(op, e));
+        .catch((e: unknown) => notifyRecordError(isLatest, e));
       return;
     }
-    void recordThrough(op, episode);
+    void recordThrough(isLatest, episode);
   }
 
   return {

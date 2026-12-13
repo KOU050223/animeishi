@@ -401,8 +401,8 @@ function WorkDetailSection({
       </View>
       <CreditsSection
         key={work.annictWorkId}
-        staffs={work.staffs ?? []}
-        casts={work.casts ?? []}
+        staffs={work.staffs}
+        casts={work.casts}
         initiallyExpanded={creditsInitiallyExpanded}
       />
       {links.length > 0 ? (

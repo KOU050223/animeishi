@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
 import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 import {
   animeGenreJapaneseName,
   matchesAnimeGenreSearch,
@@ -33,11 +34,10 @@ export function AnimeListFilterSheet({
   onChange: (next: AnimeListFilters) => void;
   onClose: () => void;
 }) {
-  const { t: translate } = useTranslation();
-  const t = translate as unknown as (
-    key: string,
-    options?: Record<string, string | number>,
-  ) => string;
+  const { t } = useTranslation();
+  // ジャンル名と媒体名はデータ由来で、訳が無いものは原文のまま出す。
+  const translateLabel = (label: string) =>
+    t(label as TranslationKey, { defaultValue: label });
   const [genreQuery, setGenreQuery] = useState("");
   const selectedGenres = new Set(filters.genres);
   const toggleGenre = (genre: string) =>
@@ -54,7 +54,7 @@ export function AnimeListFilterSheet({
   const genreLabel = (key: string) => {
     if (key === UNKNOWN_GENRE_KEY) return t("不明");
     const name = animeGenreJapaneseName(key);
-    return name === key ? key : t(name, { defaultValue: name });
+    return name === key ? key : translateLabel(name);
   };
   const visibleGenres = genreOptions.filter(({ key }) =>
     matchesAnimeGenreSearch(key, genreLabel(key), genreQuery),
@@ -86,15 +86,11 @@ export function AnimeListFilterSheet({
           {ANIME_LIST_MEDIA_KEYS.map((key) => (
             <SelectChip
               key={key}
-              label={t(ANIME_LIST_MEDIA_LABELS[key], {
-                defaultValue: ANIME_LIST_MEDIA_LABELS[key],
-              })}
+              label={translateLabel(ANIME_LIST_MEDIA_LABELS[key])}
               selected={filters.media === key}
               onPress={() => selectMedia(key)}
               accessibilityLabel={t("{{name}}で絞り込む", {
-                name: t(ANIME_LIST_MEDIA_LABELS[key], {
-                  defaultValue: ANIME_LIST_MEDIA_LABELS[key],
-                }),
+                name: translateLabel(ANIME_LIST_MEDIA_LABELS[key]),
               })}
               testID={`anime-filter-media-${key}`}
             />

@@ -1,3 +1,4 @@
+import { AVATAR_PATH_PREFIX } from "@animeishi/shared";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import {
@@ -285,7 +286,7 @@ const me = app
     });
 
     const avatarUrl = new URL(c.req.url);
-    avatarUrl.pathname = `/me/profile/avatar/${key}`;
+    avatarUrl.pathname = `${AVATAR_PATH_PREFIX}${key}`;
     avatarUrl.search = "";
 
     const db = createDb(bindings.DB);

@@ -200,6 +200,15 @@ describe("mergeBoardItems", () => {
     expect(merged[1]?.title).toBe("アニメ2");
   });
 
+  it("1 つの供給元の中で同じ id が重なっても 1 件にする（issue #521）", () => {
+    const duplicated: TierItem[] = [
+      { id: 1, title: "作品A" },
+      { id: 2, title: "作品B" },
+      { id: 1, title: "作品A" },
+    ];
+    expect(mergeBoardItems(duplicated).map((item) => item.id)).toEqual([1, 2]);
+  });
+
   it("空・undefined の供給元を含めても動く", () => {
     expect(mergeBoardItems(ITEMS, undefined, [])).toEqual(ITEMS);
     expect(mergeBoardItems()).toEqual([]);

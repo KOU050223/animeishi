@@ -1,3 +1,8 @@
+import {
+  AVATAR_PATH_PREFIX,
+  MEISHI_ASSET_PATH_PREFIX,
+} from "@animeishi/shared";
+
 export const ALLOWED_AVATAR_TYPES: Record<string, string> = {
   "image/webp": "webp",
   "image/jpeg": "jpg",
@@ -6,10 +11,10 @@ export const ALLOWED_AVATAR_TYPES: Record<string, string> = {
 
 export const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
-const AVATAR_PATH_PREFIX = "/me/profile/avatar/";
-
-export { MEISHI_ASSET_MAX_BYTES } from "@animeishi/shared";
-export const MEISHI_ASSET_PATH_PREFIX = "/me/meishi-assets/";
+export {
+  MEISHI_ASSET_MAX_BYTES,
+  MEISHI_ASSET_PATH_PREFIX,
+} from "@animeishi/shared";
 const MEISHI_ASSET_KEY_PREFIX = "meishi-assets/";
 export const PUBLIC_MEISHI_SNAPSHOT_MAX_BYTES = 5 * 1024 * 1024;
 const PNG_SIGNATURE = new Uint8Array([

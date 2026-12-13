@@ -10,7 +10,7 @@ import { getAppInfo } from "@mobile/lib/appInfo";
 
 export const QUERY_CACHE_STORAGE_KEY = "animeishi-query-cache";
 
-const QUERY_CACHE_SCHEMA_VERSION = 1;
+const QUERY_CACHE_SCHEMA_VERSION = 2;
 
 export const queryCacheBuster = `${getAppInfo().appVersion}:${QUERY_CACHE_SCHEMA_VERSION}`;
 

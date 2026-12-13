@@ -1,10 +1,5 @@
 import type { CopyTierListUrl, ShareTierListUrl } from "./types";
 
-type WebNavigator = Navigator & {
-  share?: (data: { url: string }) => Promise<void>;
-  clipboard?: { writeText(text: string): Promise<void> };
-};
-
 /**
  * Web: Web Share API → クリップボードの順にフォールバックする。
  * どちらもブラウザの「ユーザー操作の有効期限」に縛られるため、ネットワーク
@@ -13,7 +8,8 @@ type WebNavigator = Navigator & {
  * 呼べる導線（コピーボタン付きダイアログ等）を出す。
  */
 export const shareTierListUrl: ShareTierListUrl = async (url) => {
-  const nav = navigator as WebNavigator;
+  // share・canShare・clipboard は非対応ブラウザや非セキュアコンテキストで存在しない。
+  const nav: Partial<Navigator> = navigator;
   if (typeof nav.share === "function") {
     try {
       await nav.share({ url });
@@ -33,7 +29,7 @@ export const shareTierListUrl: ShareTierListUrl = async (url) => {
 };
 
 export const copyTierListUrl: CopyTierListUrl = async (url) => {
-  const nav = navigator as WebNavigator;
+  const nav: Partial<Navigator> = navigator;
   if (!nav.clipboard) throw new Error("clipboard unavailable");
   await nav.clipboard.writeText(url);
 };

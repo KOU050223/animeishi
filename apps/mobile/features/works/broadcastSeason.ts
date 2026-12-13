@@ -15,10 +15,9 @@ function broadcastSeasonRank(
   seasonName: string | null | undefined,
 ): number | null {
   if (seasonName == null) return null;
-  const season = seasonName.includes("-")
-    ? seasonName.split("-")[1]
-    : seasonName;
-  return SEASON_RANK[season?.toLowerCase() ?? ""] ?? null;
+  // API は "<year>-<season>"（放送年が無い作品は "<season>"）の小文字に揃えて返す。
+  const season = seasonName.slice(seasonName.lastIndexOf("-") + 1);
+  return SEASON_RANK[season] ?? null;
 }
 
 export function compareBroadcastSeason(

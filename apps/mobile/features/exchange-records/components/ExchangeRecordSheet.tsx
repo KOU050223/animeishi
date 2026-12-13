@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 import { useTranslation } from "react-i18next";
-import { initialWindowMetrics } from "react-native-safe-area-context";
+import { modalSheetBottomPadding } from "@mobile/lib/modalSheetPadding";
 import { Input } from "@mobile/components/ui";
 import { alert } from "@mobile/lib/dialog";
 import { useThemeColors, type ThemeColors } from "@mobile/lib/theme";
@@ -250,7 +250,7 @@ export function ExchangeRecordSheet({
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               padding: 16,
-              paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
+              paddingBottom: modalSheetBottomPadding(32),
               width: "100%",
               maxWidth: 560,
             }}

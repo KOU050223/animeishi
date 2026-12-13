@@ -25,7 +25,7 @@ import { formatYearSeason } from "@mobile/components/anime-list/animeListUtils";
 import { Input } from "@mobile/components/ui";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
-import { initialWindowMetrics } from "react-native-safe-area-context";
+import { modalSheetBottomPadding } from "@mobile/lib/modalSheetPadding";
 import type { TFunction } from "i18next";
 import { useThemeColors } from "@mobile/lib/theme";
 
@@ -343,7 +343,7 @@ export function AnimeImagePicker({
             borderTopLeftRadius: 16,
             borderTopRightRadius: 16,
             padding: 16,
-            paddingBottom: 24 + (initialWindowMetrics?.insets.bottom ?? 0),
+            paddingBottom: modalSheetBottomPadding(24),
             height: Math.min(Math.round(height * 0.75), 640),
             width: "100%",
             maxWidth: 560,

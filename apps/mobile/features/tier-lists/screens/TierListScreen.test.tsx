@@ -160,6 +160,7 @@ jest.mock("@mobile/features/tier-lists/share", () => {
     "@mobile/features/tier-lists/share/options.web",
   );
   return {
+    ...jest.requireActual("@mobile/features/tier-lists/share/flow"),
     buildTierListShareUrl: () => "https://example.com/share/tier-lists/token",
     captureTierListImageFile: jest.fn(),
     presentTierShareOptions: (options: unknown) =>

@@ -7,7 +7,7 @@ import {
   View,
 } from "react-native";
 import { useTranslation } from "react-i18next";
-import { initialWindowMetrics } from "react-native-safe-area-context";
+import { modalSheetBottomPadding } from "@mobile/lib/modalSheetPadding";
 import { WorkAddSheet } from "@mobile/features/tier-lists/components/WorkAddSheet";
 import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
 import { useWorkCatalogAccess } from "@mobile/features/annict";
@@ -74,10 +74,7 @@ export function CharacterTierWorkPicker({
             borderTopLeftRadius: 16,
             borderTopRightRadius: 16,
             padding: 16,
-            // Modal は全画面を覆うため下端はホームインジケータまで届く。
-            // 固定 32 ではホームインジケータ領域に掛かるので inset を足す
-            // （issue #462。タブバーではなくウィンドウの inset を使う）。
-            paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
+            paddingBottom: modalSheetBottomPadding(32),
             width: "100%",
             maxWidth: 560,
           }}

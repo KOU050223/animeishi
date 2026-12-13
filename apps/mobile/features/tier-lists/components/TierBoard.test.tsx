@@ -393,54 +393,6 @@ describe("TierBoard の作品手動追加", () => {
   });
 });
 
-describe("同じ id の重複アイテム（issue #521）", () => {
-  it("同じ id が複数並んで入力されても未分類トレイに 1 件だけを描く", async () => {
-    const { getByTestId, queryAllByTestId, getByText } = await render(
-      boardElement({
-        items: [
-          { id: 1, title: "作品A" },
-          { id: 2, title: "作品B" },
-          { id: 1, title: "作品A" },
-          { id: 1, title: "作品A" },
-        ],
-      }),
-    );
-
-    expect(queryAllByTestId("tier-card-1")).toHaveLength(1);
-    expect(getByTestId("tier-card-2")).toBeTruthy();
-    expect(getByText("未分類（2）")).toBeTruthy();
-  });
-
-  it("重複レコードの id に配置があるときは、1 件に畳んで行内に描く", async () => {
-    const { queryAllByTestId } = await render(
-      boardElement({
-        items: [
-          { id: 1, title: "作品A" },
-          { id: 1, title: "作品A" },
-        ],
-        assignment: new Map([[1, "0"]]),
-      }),
-    );
-
-    expect(queryAllByTestId("tier-card-1")).toHaveLength(1);
-  });
-
-  it("id が違えば同じタイトルでも別作品として両方を描く", async () => {
-    const { getByTestId, getByText } = await render(
-      boardElement({
-        items: [
-          { id: 1, title: "作品A" },
-          { id: 2, title: "作品A" },
-        ],
-      }),
-    );
-
-    expect(getByTestId("tier-card-1")).toBeTruthy();
-    expect(getByTestId("tier-card-2")).toBeTruthy();
-    expect(getByText("未分類（2）")).toBeTruthy();
-  });
-});
-
 describe("行内の並べ替え（issue #218）", () => {
   const ROW_ASSIGNMENT: TierAssignment = new Map([
     [1, "0"],

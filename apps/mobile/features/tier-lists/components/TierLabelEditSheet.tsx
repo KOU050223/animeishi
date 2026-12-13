@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 import { Input } from "@mobile/components/ui";
-import { initialWindowMetrics } from "react-native-safe-area-context";
+import { modalSheetBottomPadding } from "@mobile/lib/modalSheetPadding";
 import { confirm } from "@mobile/lib/dialog";
 import { useThemeColors } from "@mobile/lib/theme";
 import {
@@ -102,10 +102,7 @@ export function TierLabelEditSheet({
               borderTopLeftRadius: 16,
               borderTopRightRadius: 16,
               padding: 16,
-              // Modal は全画面を覆うため下端はホームインジケータまで届く。
-              // 固定 32 ではホームインジケータ領域に掛かるので inset を足す
-              // （issue #462。タブバーではなくウィンドウの inset を使う）。
-              paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
+              paddingBottom: modalSheetBottomPadding(32),
               width: "100%",
               maxWidth: 560,
             }}
