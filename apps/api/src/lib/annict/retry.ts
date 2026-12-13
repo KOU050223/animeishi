@@ -1,6 +1,6 @@
 import { AnnictApiError } from "./client";
 
-const DEFAULT_MAX_ATTEMPTS = 3;
+export const ANNICT_DEFAULT_MAX_ATTEMPTS = 3;
 const DEFAULT_BASE_DELAY_MS = 300;
 
 export function isRetriableAnnictError(err: unknown): err is AnnictApiError {
@@ -29,7 +29,7 @@ export async function withAnnictRetry<T>(
   fn: () => Promise<T>,
   options: AnnictRetryOptions = {},
 ): Promise<T> {
-  const maxAttempts = options.maxAttempts ?? DEFAULT_MAX_ATTEMPTS;
+  const maxAttempts = options.maxAttempts ?? ANNICT_DEFAULT_MAX_ATTEMPTS;
   const sleep = options.sleep ?? defaultSleep;
   let attempt = 0;
   for (;;) {

@@ -4,6 +4,7 @@ import {
   errorResponseSchema,
   rateLimitedErrorResponse,
   successResponseSchema,
+  reportCreateSchema,
 } from "@api/lib/openapi";
 import { userRateLimit } from "@api/middleware/rateLimit";
 
@@ -57,14 +58,6 @@ const publicWorkListsQuerySchema = z.object({
     .string()
     .regex(/^[1-9]\d*$/, "limit must be a positive integer")
     .optional(),
-});
-
-const workListReportSchema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(1, "Report reason is required")
-    .max(500, "Report reason must be 500 characters or less"),
 });
 
 const jsonError = (description: string) => ({
@@ -420,7 +413,7 @@ export const reportWorkListRoute = createRoute({
   request: {
     params: workListIdParamSchema,
     body: {
-      content: { "application/json": { schema: workListReportSchema } },
+      content: { "application/json": { schema: reportCreateSchema } },
       required: true,
     },
   },

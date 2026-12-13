@@ -6,7 +6,7 @@ import {
   parseMalAnimeId,
   resolveWorkImageUrl,
 } from "./workNodes";
-import type { AnnictLibraryEntry } from "./workNodes";
+import type { AnnictWorkFields } from "./workNodes";
 
 const WORK_CASTS_QUERY = `
 query WorkCasts($annictIds: [Int!]) {
@@ -55,7 +55,7 @@ export type AnnictCharacterSummary = {
 };
 
 export type AnnictWorkCasts = {
-  work: AnnictLibraryEntry;
+  work: AnnictWorkFields;
   characters: AnnictCharacterSummary[];
 };
 

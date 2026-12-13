@@ -1,3 +1,4 @@
+import { WATCH_HISTORY_BULK_MAX_ENTRIES } from "@animeishi/shared";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
@@ -569,13 +570,18 @@ describe("POST /me/watch-histories/bulk", () => {
       expect(res.status).toBe(400);
     });
 
-    it("上限（サブリクエスト予算から算出した 3 件）を超える entries は 400", async () => {
+    it("上限（WATCH_HISTORY_BULK_MAX_ENTRIES）を超える entries は 400", async () => {
       const res = await buildApp().request(
         "/me/watch-histories/bulk",
         {
           method: "POST",
           headers: JSON_HEADERS,
-          body: JSON.stringify({ entries: [1, 2, 3, 4].map(entry) }),
+          body: JSON.stringify({
+            entries: Array.from(
+              { length: WATCH_HISTORY_BULK_MAX_ENTRIES + 1 },
+              (_, i) => entry(i + 1),
+            ),
+          }),
         },
         TEST_BINDINGS,
       );

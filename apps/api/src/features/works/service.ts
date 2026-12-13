@@ -1,7 +1,7 @@
 import type {
   AnnictCatalogEntry,
-  AnnictLibraryEntry,
   AnnictWorkDetail,
+  AnnictWorkFields,
 } from "@api/lib/annict/client";
 import type { AnnictWorkCatalog } from "@api/lib/annict/workCatalog";
 import {
@@ -100,19 +100,24 @@ export async function fetchWorkDetail(
   return detail;
 }
 
-export type SearchWorkWithResolved = AnnictLibraryEntry & {
+/** 検索結果（Annict から取得）と D1 キャッシュの行のどちらからも作る。キャッシュには media が無い。 */
+export type SearchWorkWithResolved = AnnictWorkFields & {
+  media?: string;
+  watchersCount: number | null;
   resolvedImageUrl: string | null;
   hostedImageUrl: string | null;
   genres: string[] | null;
 };
 
-export type WithResolvedImages<T extends AnnictLibraryEntry> = T & {
+type CacheableWork = AnnictWorkFields & { watchersCount: number | null };
+
+export type WithResolvedImages<T extends CacheableWork> = T & {
   resolvedImageUrl: string | null;
   hostedImageUrl: string | null;
   genres: string[] | null;
 };
 
-export async function attachResolvedImages<T extends AnnictLibraryEntry>(
+export async function attachResolvedImages<T extends CacheableWork>(
   repo: WorksRepository,
   works: T[],
   requestUrl: string,

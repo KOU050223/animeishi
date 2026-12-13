@@ -1,3 +1,4 @@
+import { JST_OFFSET_MS } from "@api/lib/jst";
 import {
   WATCH_COUNT_TIERS,
   RECORD_STREAK_TIERS,
@@ -21,11 +22,16 @@ export type Achievement = {
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+const DAYS_PER_WEEK = 7;
+// エポック日 0（1970-01-01）は木曜。3 日足すと月曜が週の境目になる。
+const EPOCH_THURSDAY_TO_MONDAY_SHIFT_DAYS = 3;
 
+/** JST の月曜始まりの週番号。 */
 export function jstWeekIndex(timestampMs: number): number {
   const dayIndex = Math.floor((timestampMs + JST_OFFSET_MS) / DAY_MS);
-  return Math.floor((dayIndex + 3) / 7);
+  return Math.floor(
+    (dayIndex + EPOCH_THURSDAY_TO_MONDAY_SHIFT_DAYS) / DAYS_PER_WEEK,
+  );
 }
 
 export type WeeklyStreakStats = {

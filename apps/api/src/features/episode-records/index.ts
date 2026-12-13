@@ -32,7 +32,7 @@ function getBindings(c: Context): Omit<AuthEnv["Bindings"], "DB"> & {
   };
 }
 
-export async function ensureAnnictWork(
+export async function fetchMissingAnnictWorkRow(
   worksRepo: ReturnType<typeof worksRepository>,
   token: string,
   annictWorkId: number,
@@ -90,7 +90,7 @@ const episodeRecords = episodeRecordsApp
       );
 
     if (!episode.viewerDidTrack) {
-      const pendingWork = await ensureAnnictWork(
+      const pendingWork = await fetchMissingAnnictWorkRow(
         worksRepo,
         token,
         episode.annictWorkId,
@@ -220,7 +220,7 @@ const workEpisodes = workEpisodesApp.openapi(
             }),
           );
         } else {
-          const pendingWork = await ensureAnnictWork(
+          const pendingWork = await fetchMissingAnnictWorkRow(
             worksRepo,
             token,
             annictWorkId,

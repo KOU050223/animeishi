@@ -80,29 +80,25 @@ const duplicateRefinement = (v: {
   new Set(v.items.map((i) => i.annictWorkId ?? i.annictCharacterId)).size ===
   v.items.length;
 
+// kind ごとに対象（season / annictWorkId）を 1 つだけ受け付ける。DB の CHECK 制約と同じ組み合わせ。
+// z.object は他の kind の対象を黙って捨てるため、strictObject で拒否する。
 export const tierListCreateSchema = z
-  .object({
-    ...tierListFields.shape,
-    kind: z.enum(TIER_LIST_KINDS),
-    season: seasonSchema.optional(),
-    annictWorkId: z.number().int().positive().optional(),
-  })
-  .refine(
-    (v) =>
-      (v.kind === "season" &&
-        v.season !== undefined &&
-        v.annictWorkId === undefined) ||
-      (v.kind === "character" &&
-        v.annictWorkId !== undefined &&
-        v.season === undefined) ||
-      (v.kind === "custom" &&
-        v.season === undefined &&
-        v.annictWorkId === undefined),
-    {
-      error:
-        "Specify only the target matching the kind (season / annictWorkId)",
-    },
-  )
+  .discriminatedUnion("kind", [
+    z.strictObject({
+      ...tierListFields.shape,
+      kind: z.literal("season"),
+      season: seasonSchema,
+    }),
+    z.strictObject({
+      ...tierListFields.shape,
+      kind: z.literal("character"),
+      annictWorkId: z.number().int().positive(),
+    }),
+    z.strictObject({
+      ...tierListFields.shape,
+      kind: z.literal("custom"),
+    }),
+  ])
   .refine(tierKeyRefinement, {
     error: "Unknown tier key",
     path: ["items"],

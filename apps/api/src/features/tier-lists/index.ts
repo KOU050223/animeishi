@@ -159,7 +159,7 @@ const tierListsRoute = app
     const itemError = await validateItems(
       db,
       input.kind,
-      input.kind === "character" ? (input.annictWorkId ?? null) : null,
+      input.kind === "character" ? input.annictWorkId : null,
       input.items,
     );
     if (itemError) {
@@ -177,11 +177,14 @@ const tierListsRoute = app
       );
     }
 
+    const target = {
+      season: input.kind === "season" ? input.season : undefined,
+      annictWorkId: input.kind === "character" ? input.annictWorkId : undefined,
+    };
     const repo = tierListsRepository(db, c.var.clerkUserId);
     const { tierList: saved, created } = await repo.saveMyTierList({
       kind: input.kind,
-      season: input.season,
-      annictWorkId: input.annictWorkId,
+      ...target,
       title: input.title,
       description:
         input.description === undefined ? undefined : input.description || null,
@@ -192,9 +195,9 @@ const tierListsRoute = app
     if (created) {
       const feedInput: RecordActivityInput = {
         type: "tier_list_created",
-        meta: feedMeta(input.kind, input, input.title),
+        meta: feedMeta(input.kind, target, input.title),
       };
-      if (input.kind === "character" && input.annictWorkId !== undefined) {
+      if (input.kind === "character") {
         feedInput.annictWorkId = input.annictWorkId;
       }
       await feedRepository(db, c.var.clerkUserId).recordActivity(feedInput);

@@ -4,17 +4,10 @@ import {
   errorResponseSchema,
   rateLimitedErrorResponse,
   successResponseSchema,
+  reportCreateSchema,
 } from "@api/lib/openapi";
 import { requireAuth } from "@api/middleware/auth";
 import { userRateLimit } from "@api/middleware/rateLimit";
-
-const reportCreateSchema = z.object({
-  reason: z
-    .string()
-    .trim()
-    .min(1, "Report reason is required")
-    .max(500, "Report reason must be 500 characters or less"),
-});
 
 const userIdParamSchema = z.object({
   id: z.string().min(1).openapi({ example: "user_xxxxxxxxxxxx" }),

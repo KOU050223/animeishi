@@ -37,7 +37,8 @@ export function normalizeAnnictSeasonName(
   return `${seasonYear}-${lower}`;
 }
 
-export type AnnictLibraryEntry = {
+/** どの取得経路でも返る作品の項目。 */
+export type AnnictWorkFields = {
   annictWorkId: number;
   nodeId: string;
   state: string | null;
@@ -48,12 +49,17 @@ export type AnnictLibraryEntry = {
   seasonYear: number | null;
   imageUrl: string | null;
   malAnimeId: number | null;
-  media?: string | null;
-  watchersCount?: number | null;
 };
 
+/** ライブラリ（利用者の視聴状態付き）の経路で取得した作品。 */
+export type AnnictLibraryEntry = AnnictWorkFields & { watchersCount: number };
+
 /** 検索など、利用者の視聴状態を含まない経路で取得した作品。 */
-export type AnnictCatalogEntry = AnnictLibraryEntry & { state: null };
+export type AnnictCatalogEntry = AnnictWorkFields & {
+  state: null;
+  media: string;
+  watchersCount: number;
+};
 
 export function parseMalAnimeId(raw: string | null | undefined): number | null {
   if (!raw) return null;
