@@ -58,6 +58,21 @@ describe("AddElementSheet (Web)", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("表示中から閉じたときに onClosed を呼ぶ", async () => {
+    const onClosed = jest.fn();
+    const props = { onClose: jest.fn(), onPick: jest.fn() };
+    const { rerender } = await render(
+      <AddElementSheet visible {...props} onClosed={onClosed} />,
+    );
+    expect(onClosed).not.toHaveBeenCalled();
+
+    await rerender(
+      <AddElementSheet visible={false} {...props} onClosed={onClosed} />,
+    );
+
+    expect(onClosed).toHaveBeenCalledTimes(1);
+  });
+
   it("Modal を使わず親内オーバーレイとして描画する（画面上部を覆わない）", async () => {
     const { toJSON } = await renderSheet();
     expect(JSON.stringify(toJSON())).not.toContain('"Modal"');

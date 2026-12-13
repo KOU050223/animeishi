@@ -124,6 +124,9 @@ export function MeishiEditScreen({
     pickUploadImage,
     pickAnimeImage,
   } = useMeishiImageElements({ addElement, updateElement, setSelectedId });
+  // 追加シートの退場中に AnimeImagePicker（Modal）を出すと iOS で表示が
+  // 競合して画面が操作不能になるため、シートが閉じ切ってから開く。
+  const animePickerPending = useRef(false);
   const [textSheet, setTextSheet] = useState(false);
   const [templatePicker, setTemplatePicker] = useState(false);
   const [initialTemplateShown, setInitialTemplateShown] = useState(false);
@@ -265,11 +268,16 @@ export function MeishiEditScreen({
         <AddElementSheet
           visible={addSheet}
           onClose={() => setAddSheet(false)}
+          onClosed={() => {
+            if (!animePickerPending.current) return;
+            animePickerPending.current = false;
+            setAnimePickerTarget("new");
+          }}
           onPick={handleAddElement}
           onPickAvatarImage={handleAddAvatar}
           onPickAnimeImage={() => {
+            animePickerPending.current = true;
             setAddSheet(false);
-            setAnimePickerTarget("new");
           }}
         />
       </View>

@@ -69,16 +69,30 @@ jest.mock("@/features/meishi/components/EditorCanvas", () => ({
   },
 }));
 
+// 退場完了（onClosed）のタイミングをテストから操作するため props を保持する。
+let mockAddSheetProps: {
+  onClosed?: () => void;
+  onPickAnimeImage?: () => void;
+} = {};
+
 jest.mock("@/features/meishi/components/AddElementSheet", () => ({
-  AddElementSheet: ({ visible }: { visible: boolean }) => {
-    if (!visible) return null;
+  AddElementSheet: (props: {
+    visible: boolean;
+    onClosed?: () => void;
+    onPickAnimeImage?: () => void;
+  }) => {
+    mockAddSheetProps = props;
+    if (!props.visible) return null;
     const { View } = require("react-native");
     return <View testID="add-element-sheet" />;
   },
 }));
 
 jest.mock("@/features/meishi/components/AnimeImagePicker", () => ({
-  AnimeImagePicker: () => null,
+  AnimeImagePicker: () => {
+    const { View } = require("react-native");
+    return <View testID="anime-image-picker" />;
+  },
 }));
 
 jest.mock("@/features/meishi/useMeishiAssetUpload", () => ({
@@ -343,6 +357,26 @@ describe("MeishiEditScreen の要素追加パネル（issue #528）", () => {
 
     await fireEvent.press(screen.getByLabelText("戻る"));
     expect(mockBack).toHaveBeenCalledTimes(1);
+  });
+
+  it("アニメ画像のピッカーは追加シートが閉じ切ってから開く（退場中に開くと iOS で画面が固まる）", async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByLabelText("要素を追加"));
+
+    await act(() => mockAddSheetProps.onPickAnimeImage?.());
+    expect(screen.queryByTestId("add-element-sheet")).toBeNull();
+    expect(screen.queryByTestId("anime-image-picker")).toBeNull();
+
+    await act(() => mockAddSheetProps.onClosed?.());
+    expect(screen.getByTestId("anime-image-picker")).toBeTruthy();
+  });
+
+  it("アニメ画像を選ばずに追加シートを閉じたときはピッカーを開かない", async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByLabelText("要素を追加"));
+
+    await act(() => mockAddSheetProps.onClosed?.());
+    expect(screen.queryByTestId("anime-image-picker")).toBeNull();
   });
 });
 
