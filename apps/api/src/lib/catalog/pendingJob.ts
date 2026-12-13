@@ -17,10 +17,14 @@ export type PendingCatalogJob<
     run: (annictWorkIds: number[]) => Promise<void>;
   };
   resolve: (targets: Target[]) => Promise<Iterable<readonly [number, Result]>>;
-  /** 書き戻す処理。解決できなかった（次回また試す）結果には null を返す。 */
+  /**
+   * 書き戻す処理。解決できなかった（次回また試す）結果には null を返す。
+   * resolvedAt はバッチの解決が終わった時刻で、全作品に同じ値を使う。
+   */
   persist: (
     annictWorkId: number,
     result: Result,
+    resolvedAt: Date,
   ) => (() => Promise<unknown>) | null;
 };
 
@@ -58,19 +62,20 @@ export async function runPendingCatalogJob<
     return 0;
   }
 
-  let results: Iterable<readonly [number, Result]>;
+  let results: (readonly [number, Result])[];
   try {
-    results = await job.resolve(targets);
+    results = [...(await job.resolve(targets))];
   } catch (err) {
     warn("resolve_failed", { count: targets.length }, err);
     return 0;
   }
 
+  const resolvedAt = new Date();
   let persisted = 0;
   for (const [annictWorkId, result] of results) {
-    const write = job.persist(annictWorkId, result);
-    if (!write) continue;
     try {
+      const write = job.persist(annictWorkId, result, resolvedAt);
+      if (!write) continue;
       await withD1InternalErrorRetry(write);
       persisted++;
     } catch (err) {

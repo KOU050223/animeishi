@@ -45,9 +45,8 @@ export async function resolvePendingImageFallbacks(
           malClientId: options.malClientId,
         })
       ).map((result) => [result.annictWorkId, result] as const),
-    persist: (annictWorkId, result) => {
+    persist: (annictWorkId, result, resolvedAt) => {
       if (result.kind === "unknown") return null;
-      const resolvedAt = new Date();
       const update =
         result.kind === "hit"
           ? {

@@ -65,10 +65,9 @@ export async function resolvePendingWorkGenres(
       resolveGenresForWorks(targets, options.fetchImpl, {
         malClientId: options.malClientId,
       }),
-    persist: (annictWorkId, result: WorkGenreResult) => {
+    persist: (annictWorkId, result: WorkGenreResult, resolvedAt) => {
       if (result.kind === "unknown") return null;
       const genres = result.kind === "hit" ? result.genres : [];
-      const resolvedAt = new Date();
       return () => repo.updateWorkGenres(annictWorkId, genres, resolvedAt);
     },
   });
