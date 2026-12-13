@@ -142,7 +142,7 @@ export function PublicProfileScreen({
     return (
       <PublicProfileUnavailable
         uid={uid}
-        notFound={error?.message === "not_found"}
+        notFound={error instanceof ApiRequestError && error.status === 404}
         friend={relation.friend}
         screenOptions={screenOptions}
       />

@@ -10,11 +10,11 @@ import { alert } from "@mobile/lib/dialog";
 export function AnimeSection({
   initialQuery,
   initialSeason,
-  navNonce,
+  listResetKey,
 }: {
   initialQuery?: string | undefined;
   initialSeason?: string | undefined;
-  navNonce?: string | undefined;
+  listResetKey: string;
 }) {
   const { t } = useTranslation();
   const favoriteIds = useFavoriteIds();
@@ -31,7 +31,7 @@ export function AnimeSection({
 
   return (
     <AnimeListContent
-      key={`${initialQuery ?? ""}|${initialSeason ?? ""}|${navNonce ?? ""}`}
+      key={listResetKey}
       initialQuery={initialQuery}
       initialSeason={initialSeason}
       favoriteIds={favoriteIds}

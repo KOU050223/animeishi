@@ -206,6 +206,7 @@ function mockProfileFetch(body: unknown = PROFILE, status = 200) {
   global.fetch = jest.fn(async () => ({
     status,
     ok: status >= 200 && status < 300,
+    headers: new Headers(),
     json: async () => body,
   })) as unknown as typeof fetch;
 }

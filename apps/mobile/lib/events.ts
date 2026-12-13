@@ -35,18 +35,38 @@ const pendingSends = new Set<Promise<void>>();
 
 const rateLimiter = new EventRateLimiter();
 
+/** Clerk の userId（undefined = 読み込み中、null = 未ログイン）を状態として持つ */
+type EventIdentity =
+  | { status: "loading" }
+  | { status: "signedOut" }
+  | { status: "signedIn"; userId: string };
+
+function identityFromClerkUserId(
+  userId: string | null | undefined,
+): EventIdentity {
+  if (userId === undefined) return { status: "loading" };
+  if (userId === null) return { status: "signedOut" };
+  return { status: "signedIn", userId };
+}
+
 const eventContext = {
-  userId: undefined as string | null | undefined,
+  identity: { status: "loading" } as EventIdentity,
   screen: undefined as string | undefined,
 };
+
+function contextUserId(): string | null {
+  return eventContext.identity.status === "signedIn"
+    ? eventContext.identity.userId
+    : null;
+}
 
 export function setEventContext(partial: {
   userId?: string | null | undefined;
   screen?: string | undefined;
 }): void {
   if ("userId" in partial) {
-    eventContext.userId = partial.userId;
-    syncAnalyticsIdentity(partial.userId);
+    eventContext.identity = identityFromClerkUserId(partial.userId);
+    syncAnalyticsIdentity(eventContext.identity);
   }
   if ("screen" in partial) {
     eventContext.screen = partial.screen;
@@ -69,16 +89,21 @@ export async function flushTrackedEvents(): Promise<void> {
   await flushAnalytics();
 }
 
-// undefined は Clerk の読み込み中なので何もしない。
-function syncAnalyticsIdentity(next: string | null | undefined): void {
-  if (next) {
-    void hashedUserKey(next).then((userKey) => {
-      if (userKey && eventContext.userId === next) {
-        return identifyAnalyticsUser(userKey);
-      }
-    });
-  } else if (next === null) {
-    void resetAnalyticsUser();
+function syncAnalyticsIdentity(identity: EventIdentity): void {
+  switch (identity.status) {
+    case "loading":
+      return;
+    case "signedOut":
+      void resetAnalyticsUser();
+      return;
+    case "signedIn": {
+      const { userId } = identity;
+      void hashedUserKey(userId).then((userKey) => {
+        if (userKey && contextUserId() === userId) {
+          return identifyAnalyticsUser(userKey);
+        }
+      });
+    }
   }
 }
 
@@ -100,7 +125,7 @@ async function send(
     }
     const rawUserId =
       options?.userId ??
-      (options?.fallbackToContextUser === false ? null : eventContext.userId);
+      (options?.fallbackToContextUser === false ? null : contextUserId());
     if (rawUserId) {
       const userKey = await hashedUserKey(rawUserId);
       if (userKey) {
@@ -116,15 +141,7 @@ const userKeyCache = new Map<string, Promise<string | undefined>>();
 function hashedUserKey(userId: string): Promise<string | undefined> {
   const cached = userKeyCache.get(userId);
   if (cached) return cached;
-  const promise = Promise.resolve()
-    .then(() =>
-      Crypto.digestStringAsync(
-        Crypto.CryptoDigestAlgorithm.SHA256,
-        userKeyDigestInput(userId),
-      ),
-    )
-    .then(userKeyFromDigest)
-    .catch(() => undefined);
+  const promise = computeUserKey(userId);
   userKeyCache.set(userId, promise);
   void promise.then((value) => {
     if (value === undefined && userKeyCache.get(userId) === promise) {
@@ -134,10 +151,22 @@ function hashedUserKey(userId: string): Promise<string | undefined> {
   return promise;
 }
 
+async function computeUserKey(userId: string): Promise<string | undefined> {
+  try {
+    const digest = await Crypto.digestStringAsync(
+      Crypto.CryptoDigestAlgorithm.SHA256,
+      userKeyDigestInput(userId),
+    );
+    return userKeyFromDigest(digest);
+  } catch {
+    return undefined;
+  }
+}
+
 export function resetEventTrackingForTest(): void {
   rateLimiter.reset();
   pendingSends.clear();
-  eventContext.userId = undefined;
+  eventContext.identity = { status: "loading" };
   eventContext.screen = undefined;
   userKeyCache.clear();
 }

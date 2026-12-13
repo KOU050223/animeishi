@@ -10,7 +10,7 @@ import {
   useWorkEpisodes,
 } from "@mobile/features/works/useWorkEpisodes";
 import { PROFILE_QUERY_KEY } from "@mobile/features/me/useProfile";
-import { publicProfileQueryKey } from "@mobile/features/user/publicProfile";
+import { publicProfileKeys } from "@mobile/features/user/publicProfile";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
@@ -150,7 +150,7 @@ describe("useRecordEpisode / useUnrecordEpisode の楽観的更新", () => {
   it("記録が settle すると本人のプロフィール系クエリも無効化する", async () => {
     client.setQueryData(queryKey, seedEpisodes());
     const profileKey = [...PROFILE_QUERY_KEY, USER_ID];
-    const publicProfileKey = publicProfileQueryKey(USER_ID, USER_ID);
+    const publicProfileKey = publicProfileKeys.detail(USER_ID, USER_ID);
     client.setQueryData(profileKey, {});
     client.setQueryData(publicProfileKey, {});
     mockPut.mockResolvedValue({
@@ -175,7 +175,7 @@ describe("useRecordEpisode / useUnrecordEpisode の楽観的更新", () => {
   it("解除が settle すると本人のプロフィール系クエリも無効化する", async () => {
     client.setQueryData(queryKey, seedEpisodes());
     const profileKey = [...PROFILE_QUERY_KEY, USER_ID];
-    const publicProfileKey = publicProfileQueryKey(USER_ID, USER_ID);
+    const publicProfileKey = publicProfileKeys.detail(USER_ID, USER_ID);
     client.setQueryData(profileKey, {});
     client.setQueryData(publicProfileKey, {});
     mockDelete.mockResolvedValue({

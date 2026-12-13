@@ -6,7 +6,7 @@ import { ACTIVITY_FEED_QUERY_KEY } from "@mobile/features/feed/useActivityFeed";
 import { FRIEND_WATCH_STORIES_QUERY_KEY } from "@mobile/features/feed/useFriendWatchStories";
 import { EXCHANGE_RECORDS_QUERY_KEY } from "@mobile/features/exchange-records/useExchangeRecords";
 import { FRIEND_THANKS_QUERY_KEY } from "@mobile/features/friend-thanks/useFriendThanks";
-import { PUBLIC_PROFILE_QUERY_KEY } from "@mobile/features/user/publicProfile";
+import { publicProfileKeys } from "@mobile/features/user/publicProfile";
 import { COMMON_POINTS_QUERY_KEY } from "@mobile/features/users/useCommonPoints";
 import { friendQueries } from "@mobile/lib/queries/friends";
 
@@ -39,7 +39,7 @@ export function invalidateFriendRelatedQueries(
   void queryClient.invalidateQueries({
     queryKey: FRIEND_WATCH_STORIES_QUERY_KEY,
   });
-  void queryClient.invalidateQueries({ queryKey: PUBLIC_PROFILE_QUERY_KEY });
+  void queryClient.invalidateQueries({ queryKey: publicProfileKeys.all });
 }
 
 export function useFriends() {

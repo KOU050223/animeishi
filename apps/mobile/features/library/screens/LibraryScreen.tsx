@@ -46,7 +46,12 @@ export function LibraryScreen({ params }: { params: LibraryScreenParams }) {
     typeof params.season === "string" && params.season
       ? params.season
       : undefined;
-  const navNonce = typeof params.nav === "string" ? params.nav : undefined;
+  // 同じ検索条件への遷移でも、遷移のたびに一覧を初期状態から作り直す。
+  const listResetKey = [
+    initialQuery ?? "",
+    initialSeason ?? "",
+    typeof params.nav === "string" ? params.nav : "",
+  ].join("|");
 
   return (
     <SafeAreaView
@@ -86,7 +91,7 @@ export function LibraryScreen({ params }: { params: LibraryScreenParams }) {
           <AnimeSection
             initialQuery={initialQuery}
             initialSeason={initialSeason}
-            navNonce={navNonce}
+            listResetKey={listResetKey}
           />
         ) : section === "history" ? (
           <WatchHistorySection />

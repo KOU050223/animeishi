@@ -151,37 +151,37 @@ describe("WorkThumbnail", () => {
       expect(firstImage().props.source).toEqual([{ uri: EXTERNAL }]);
     });
 
-    it("onLoadEnd はリトライをまたいでも 1 URI につき 1 回だけ呼ばれる", async () => {
-      const onLoadEnd = jest.fn();
+    it("onFirstLoadSettled はリトライをまたいでも 1 URI につき 1 回だけ呼ばれる", async () => {
+      const onSettled = jest.fn();
       const { rerender } = await render(
         <WorkImage
           uri={HOSTED}
           style={{ width: 48, height: 64 }}
           placeholder={null}
-          onLoadEnd={onLoadEnd}
+          onFirstLoadSettled={onSettled}
         />,
       );
       const first = firstImage();
       await fireEvent(first, "onLoadEnd", { nativeEvent: {} });
       await fireEvent(first, "onError", { nativeEvent: {} });
-      expect(onLoadEnd).toHaveBeenCalledTimes(1);
+      expect(onSettled).toHaveBeenCalledTimes(1);
 
       await act(async () => {
         jest.advanceTimersByTime(1500);
       });
       await fireEvent(firstImage(), "onLoadEnd", { nativeEvent: {} });
-      expect(onLoadEnd).toHaveBeenCalledTimes(1);
+      expect(onSettled).toHaveBeenCalledTimes(1);
 
       await rerender(
         <WorkImage
           uri={OTHER}
           style={{ width: 48, height: 64 }}
           placeholder={null}
-          onLoadEnd={onLoadEnd}
+          onFirstLoadSettled={onSettled}
         />,
       );
       await fireEvent(firstImage(), "onLoadEnd", { nativeEvent: {} });
-      expect(onLoadEnd).toHaveBeenCalledTimes(2);
+      expect(onSettled).toHaveBeenCalledTimes(2);
     });
   });
 });

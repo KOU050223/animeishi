@@ -84,7 +84,7 @@ export const TierBoardSnapshot = forwardRef<
                     style={styles.cardImage}
                     placeholder=<View style={styles.cardImageFallback} />
                     transition={0}
-                    onLoadEnd={markImageSettled}
+                    onFirstLoadSettled={markImageSettled}
                   />
                   <Text style={styles.cardTitle} numberOfLines={2}>
                     {item.title}

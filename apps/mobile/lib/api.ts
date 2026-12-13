@@ -23,6 +23,8 @@ export const apiClient = hc<AppType>(apiUrl);
 
 export type ApiFetchOptions = {
   annict?: boolean;
+  /** 未ログインでも Authorization を付けずに呼ぶ（公開エンドポイント用） */
+  allowGuest?: boolean;
 } & (
   | {
       errorMessage: TranslationKey;
@@ -65,12 +67,12 @@ export function readOkJson<R extends ClientResponse<unknown, number, "json">>(
 }
 
 export function apiFetch(options: ApiFetchOptions): typeof fetch {
-  const { annict = false } = options;
+  const { annict = false, allowGuest = false } = options;
   return async (input, init) => {
     const token = await clerkSessionToken();
     // サインアウト直後などの 401 相当。素の Error だと観測側の 4xx 除外を
     // すり抜けるため、HTTP エラーと同じ型で投げる。
-    if (!token) {
+    if (!token && !allowGuest) {
       throw new ApiRequestError(
         401,
         i18next.t("認証トークンが取得できませんでした"),
@@ -85,7 +87,7 @@ export function apiFetch(options: ApiFetchOptions): typeof fetch {
           ? input.headers
           : undefined),
     );
-    headers.set("Authorization", `Bearer ${token}`);
+    if (token) headers.set("Authorization", `Bearer ${token}`);
     if (annict) {
       const annictHeader = await buildAnnictAuthHeader();
       for (const [key, value] of Object.entries(annictHeader)) {

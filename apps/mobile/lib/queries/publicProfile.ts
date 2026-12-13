@@ -1,17 +1,46 @@
 import { queryOptions } from "@tanstack/react-query";
-import { clerkSessionToken } from "@mobile/lib/api";
+import { apiClient, apiFetch } from "@mobile/lib/api";
+import { ApiRequestError } from "@mobile/lib/apiError";
 import {
-  fetchPublicProfile,
-  publicProfileQueryKey,
+  publicProfileKeys,
+  type PublicProfile,
 } from "@mobile/features/user/publicProfile";
+
+const PUBLIC_PROFILE_TIMEOUT_MS = 10_000;
+
+async function fetchPublicProfile(uid: string): Promise<PublicProfile> {
+  const controller = new AbortController();
+  const timeout = setTimeout(
+    () => controller.abort(),
+    PUBLIC_PROFILE_TIMEOUT_MS,
+  );
+  try {
+    const res = await apiClient.user[":uid"].$get(
+      { param: { uid } },
+      {
+        fetch: apiFetch({
+          allowGuest: true,
+          errorMessage: "プロフィールの取得に失敗しました",
+        }),
+        init: { signal: controller.signal },
+      },
+    );
+    const body = await res.json();
+    if (typeof body !== "object" || !("id" in body)) {
+      throw new ApiRequestError(res.status, "unexpected_response");
+    }
+    return body;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
 
 export const publicProfileQueries = {
   detail: {
     query: (args: { uid: string; viewerId: string | null | undefined }) =>
       queryOptions({
-        queryKey: publicProfileQueryKey(args.uid, args.viewerId),
-        queryFn: async () =>
-          fetchPublicProfile(args.uid, await clerkSessionToken()),
+        queryKey: publicProfileKeys.detail(args.uid, args.viewerId),
+        queryFn: () => fetchPublicProfile(args.uid),
         retry: false,
       }),
   },

@@ -109,7 +109,7 @@ describe("LibraryScreen", () => {
     expect(screen.getByTestId("section-anime")).toBeTruthy();
   });
 
-  it("?season=&nav= で開くと AnimeSection にシーズンと再マウント用の nonce を渡す（issue #535）", async () => {
+  it("?season=&nav= で開くと AnimeSection にシーズンと遷移ごとに変わる再マウント用キーを渡す（issue #535）", async () => {
     mockParams = { section: "anime", season: "2025-winter", nav: "123" };
     await render(<LibraryScreen />);
 
@@ -117,7 +117,7 @@ describe("LibraryScreen", () => {
     expect(mockAnimeSectionCalls.at(-1)).toEqual({
       initialQuery: undefined,
       initialSeason: "2025-winter",
-      navNonce: "123",
+      listResetKey: "|2025-winter|123",
     });
   });
 

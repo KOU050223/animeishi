@@ -10,7 +10,7 @@ import {
   apiErrorMessage,
   apiErrorMessageKey,
 } from "@mobile/lib/apiErrorMessages";
-import { PUBLIC_PROFILE_QUERY_KEY } from "@mobile/features/user/publicProfile";
+import { publicProfileKeys } from "@mobile/features/user/publicProfile";
 import {
   FRIENDS_QUERY_KEY,
   FRIEND_REQUESTS_QUERY_KEY,
@@ -101,7 +101,7 @@ export function useBlockUser() {
         queryKey: FRIEND_REQUESTS_QUERY_KEY,
       });
       void queryClient.invalidateQueries({
-        queryKey: [...PUBLIC_PROFILE_QUERY_KEY, targetUserId],
+        queryKey: publicProfileKeys.user(targetUserId),
       });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_WORK_LISTS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_TIER_LISTS_KEY });
@@ -135,7 +135,7 @@ export function useUnblockUser() {
       });
       void queryClient.invalidateQueries({ queryKey: FRIENDS_QUERY_KEY });
       void queryClient.invalidateQueries({
-        queryKey: [...PUBLIC_PROFILE_QUERY_KEY, targetUserId],
+        queryKey: publicProfileKeys.user(targetUserId),
       });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_WORK_LISTS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_TIER_LISTS_KEY });

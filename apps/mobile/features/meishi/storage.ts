@@ -63,7 +63,8 @@ async function loadMeishiLibraryUnlocked(): Promise<MeishiLibrary | null> {
   const migrated = migrateLegacyDocument(legacy, {
     id: LEGACY_MIGRATED_CARD_ID,
   });
-  await saveMeishiLibraryUnlocked(migrated);
+  // 移行の書き込みに失敗しても旧形式が残るだけで、次回の読み込みでやり直せる。
+  await saveMeishiLibraryUnlocked(migrated).catch(() => {});
   return migrated;
 }
 
@@ -74,10 +75,8 @@ export function saveMeishiLibrary(library: MeishiLibrary): Promise<void> {
 async function saveMeishiLibraryUnlocked(
   library: MeishiLibrary,
 ): Promise<void> {
-  try {
-    await AsyncStorage.multiSet([[LIBRARY_KEY, JSON.stringify(library)]]);
-    await AsyncStorage.removeItem(LEGACY_KEY);
-  } catch {}
+  await AsyncStorage.multiSet([[LIBRARY_KEY, JSON.stringify(library)]]);
+  await AsyncStorage.removeItem(LEGACY_KEY);
 }
 
 export type MeishiLibraryUpdate<T> = {

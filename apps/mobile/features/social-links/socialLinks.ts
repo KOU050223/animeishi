@@ -1,6 +1,6 @@
 import { useAuth } from "@clerk/expo";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { PUBLIC_PROFILE_QUERY_KEY } from "@mobile/features/user/publicProfile";
+import { publicProfileKeys } from "@mobile/features/user/publicProfile";
 import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import { socialLinkQueries } from "@mobile/lib/queries/socialLinks";
 
@@ -77,7 +77,9 @@ export function useSaveSocialLinks() {
         queryKey: socialLinkQueries.key(userId),
       });
       await client.invalidateQueries({
-        queryKey: [...PUBLIC_PROFILE_QUERY_KEY, userId],
+        queryKey: userId
+          ? publicProfileKeys.user(userId)
+          : publicProfileKeys.all,
       });
     },
   });

@@ -32,8 +32,6 @@ export async function saveOnboardingStatus(
   userId: string,
   status: OnboardingStatus,
 ): Promise<void> {
-  try {
-    const record: OnboardingRecord = { status, finishedAt: Date.now() };
-    await AsyncStorage.setItem(storageKey(userId), JSON.stringify(record));
-  } catch {}
+  const record: OnboardingRecord = { status, finishedAt: Date.now() };
+  await AsyncStorage.setItem(storageKey(userId), JSON.stringify(record));
 }

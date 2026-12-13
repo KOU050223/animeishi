@@ -1,53 +1,20 @@
-import { apiUrl } from "@mobile/lib/apiUrl";
-import { ApiRequestError } from "@mobile/lib/apiError";
-import type { SocialLink } from "@mobile/features/social-links/socialLinks";
+import type { InferResponseType } from "hono/client";
+import type { apiClient } from "@mobile/lib/api";
 
-export type NowWatching = {
-  annictWorkId: number;
-  annictEpisodeId: number;
-  title: string;
-  titleEn: string | null;
-  seasonName: string | null;
-  seasonYear: number | null;
-  hostedImageUrl: string | null;
-  recordedAt: string;
+type PublicUserResponse = InferResponseType<
+  (typeof apiClient.user)[":uid"]["$get"],
+  200
+>;
+
+/** 同じパスはブラウザ向けに HTML も返すので、JSON の形だけを取り出す */
+export type PublicProfile = Extract<PublicUserResponse, { id: string }>;
+export type NowWatching = NonNullable<PublicProfile["nowWatching"]>;
+
+export const publicProfileKeys = {
+  all: ["public-profile"] as const,
+  /** 閲覧者を問わず、このユーザーの公開プロフィールすべて（無効化用） */
+  user: (uid: string) => [...publicProfileKeys.all, uid] as const,
+  /** 閲覧者ごとに内容（友達だけに見える項目）が変わるので閲覧者で分ける */
+  detail: (uid: string, viewerId: string | null | undefined) =>
+    [...publicProfileKeys.user(uid), viewerId ?? "guest"] as const,
 };
-
-export type PublicProfile = {
-  id: string;
-  username: string;
-  bio: string | null;
-  favoriteQuote: string | null;
-  profileImageUrl: string | null;
-  meishiSnapshotUrl: string | null;
-  genres: string[];
-  nowWatching: NowWatching | null;
-  socialLinks: SocialLink[];
-};
-
-export const PUBLIC_PROFILE_QUERY_KEY = ["public-profile"] as const;
-export const publicProfileQueryKey = (uid: string, viewerId?: string | null) =>
-  [...PUBLIC_PROFILE_QUERY_KEY, uid, viewerId ?? "guest"] as const;
-
-export async function fetchPublicProfile(
-  uid: string,
-  token: string | null,
-): Promise<PublicProfile> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 10000);
-  let res: Response;
-  try {
-    res = await fetch(`${apiUrl}/user/${uid}`, {
-      headers: {
-        Accept: "application/json",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      },
-      signal: controller.signal,
-    });
-  } finally {
-    clearTimeout(timeout);
-  }
-  if (res.status === 404) throw new ApiRequestError(404, "not_found");
-  if (!res.ok) throw new ApiRequestError(res.status, "fetch_error");
-  return res.json() as Promise<PublicProfile>;
-}
