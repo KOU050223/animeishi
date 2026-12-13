@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import {
   Pressable,
   ScrollView,
@@ -15,6 +16,7 @@ import {
 export function AddElementSheet({
   visible,
   onClose,
+  onClosed,
   onPick,
   onPickAvatarImage,
   onPickAnimeImage,
@@ -22,6 +24,11 @@ export function AddElementSheet({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { height: windowHeight } = useWindowDimensions();
+  const wasVisible = useRef(visible);
+  useEffect(() => {
+    if (wasVisible.current && !visible) onClosed?.();
+    wasVisible.current = visible;
+  }, [visible, onClosed]);
   if (!visible) return null;
   return (
     <View

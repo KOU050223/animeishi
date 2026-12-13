@@ -8,6 +8,7 @@ import {
 export function AddElementSheet({
   visible,
   onClose,
+  onClosed,
   onPick,
   onPickAvatarImage,
   onPickAnimeImage,
@@ -17,6 +18,7 @@ export function AddElementSheet({
     <BottomSheet
       visible={visible}
       onClose={onClose}
+      {...(onClosed !== undefined ? { onClosed } : {})}
       scrimAccessibilityLabel={t("要素の追加をやめる")}
     >
       <AddElementSheetContent

@@ -11,6 +11,8 @@ type IconName = ComponentProps<typeof Ionicons>["name"];
 export type AddElementSheetProps = {
   visible: boolean;
   onClose: () => void;
+  /** シートが閉じ切ってから呼ばれる。閉じたシートから次のモーダルを開くときに使う。 */
+  onClosed?: () => void;
   onPick: (type: MeishiElementType) => void;
   onPickAvatarImage?: (() => void) | undefined;
   onPickAnimeImage?: (() => void) | undefined;
