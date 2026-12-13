@@ -1,10 +1,5 @@
 import type { ShareAchievementMessage } from "./types";
 
-type WebNavigator = Navigator & {
-  share?: (data: { text: string }) => Promise<void>;
-  clipboard?: { writeText(text: string): Promise<void> };
-};
-
 /**
  * ユーザー操作の有効期限に縛られるため、呼び出しはボタン押下の中で行い、
  * どちらも失敗したときは "blocked" を返す。
@@ -12,7 +7,8 @@ type WebNavigator = Navigator & {
 export const shareAchievementMessage: ShareAchievementMessage = async (
   message,
 ) => {
-  const nav = navigator as WebNavigator;
+  // share・canShare・clipboard は非対応ブラウザや非セキュアコンテキストで存在しない。
+  const nav: Partial<Navigator> = navigator;
   if (typeof nav.share === "function") {
     try {
       await nav.share({ text: message });

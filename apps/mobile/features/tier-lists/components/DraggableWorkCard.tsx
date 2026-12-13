@@ -65,7 +65,6 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
   const translateX = useSharedValue(0);
   const translateY = useSharedValue(0);
   const isDragging = useSharedValue(false);
-  const compensationFolded = useSharedValue(false);
 
   const pan = useMemo(
     () =>
@@ -73,7 +72,6 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
         .withTestId(`tier-card-gesture-${item.id}`)
         .activateAfterLongPress(DRAG_ACTIVATE_MS)
         .onStart(() => {
-          compensationFolded.set(false);
           isDragging.set(true);
           scheduleOnRN(onDragStart, item.id);
         })
@@ -83,18 +81,8 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
           scheduleOnRN(onDragMove, item.id, e.absoluteX, e.absoluteY);
         })
         .onEnd((e) => {
-          scheduleOnRN(onDragEnd, item.id, e.absoluteX, e.absoluteY);
-          if (
-            scrollCompensation &&
-            (scrollCompensationOwner === undefined ||
-              scrollCompensationOwner.value === item.id)
-          ) {
-            translateY.set(translateY.value + scrollCompensation.value);
-            compensationFolded.set(true);
-          }
-          translateX.set(withSpring(0));
-          translateY.set(withSpring(0));
           isDragging.set(false);
+          scheduleOnRN(onDragEnd, item.id, e.absoluteX, e.absoluteY);
         })
         .onFinalize(() => {
           if (isDragging.value) {
@@ -103,18 +91,15 @@ export const DraggableWorkCard = memo(function DraggableWorkCard({
           }
           if (
             scrollCompensation &&
-            !compensationFolded.value &&
             (scrollCompensationOwner === undefined ||
               scrollCompensationOwner.value === item.id)
           ) {
             translateY.set(translateY.value + scrollCompensation.value);
-            compensationFolded.set(true);
           }
           translateX.set(withSpring(0));
           translateY.set(withSpring(0));
         }),
     [
-      compensationFolded,
       isDragging,
       onDragCancel,
       onDragEnd,

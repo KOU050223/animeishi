@@ -1,12 +1,11 @@
 import { Image } from "expo-image";
 import { StyleSheet } from "react-native";
-
-const STAMP_SOURCE = require("../../../assets/images/stamps/stamp-watched.png");
+import stampWatched from "@mobile/assets/images/stamps/stamp-watched.png";
 
 export function WatchedStamp({ testID }: { testID?: string }) {
   return (
     <Image
-      source={STAMP_SOURCE}
+      source={stampWatched}
       style={styles.stamp}
       contentFit="contain"
       accessible={false}

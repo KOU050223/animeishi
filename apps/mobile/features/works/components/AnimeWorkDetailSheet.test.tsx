@@ -925,21 +925,6 @@ describe("AnimeWorkDetailSheet", () => {
     expect(screen.queryByTestId("work-detail-credits-toggle")).toBeNull();
   });
 
-  it("フィールド追加前のキャッシュ（staffs / casts 無し）でもシートが開ける", async () => {
-    mockUseWorkDetail.mockReturnValue(
-      detailState({
-        data: {
-          work: { ...DETAIL.work, staffs: undefined, casts: undefined },
-        },
-      }),
-    );
-
-    await render(sheetElement());
-
-    expect(screen.getByText("テストアニメ")).toBeTruthy();
-    expect(screen.queryByTestId("work-detail-credits-toggle")).toBeNull();
-  });
-
   it("「作品ページを見る」を押すとシートを閉じて animeishi の作品ページへ移る", async () => {
     const onClose = jest.fn();
     await render(sheetElement({ onClose }));

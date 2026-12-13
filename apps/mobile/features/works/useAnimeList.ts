@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useDebouncedValue } from "@mobile/lib/useDebouncedValue";
 import {
   keepPreviousData,
   useInfiniteQuery,
@@ -29,15 +30,6 @@ export type {
 export { dedupeWorksById } from "@mobile/lib/queries/works";
 
 export const ANIME_LIST_QUERY_KEY = workQueries.search.all;
-
-function useDebouncedValue<T>(value: T, delayMs: number): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(id);
-  }, [value, delayMs]);
-  return debounced;
-}
 
 export function useAnimeList(
   query: string,

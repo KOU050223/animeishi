@@ -1,4 +1,11 @@
-import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import {
   Modal,
   Pressable,
@@ -23,6 +30,7 @@ import { TierLabelEditSheet } from "./TierLabelEditSheet";
 import { WorkAddSheet } from "./WorkAddSheet";
 import { useTierListStyles } from "./tierListStyles";
 import { useThemeColors } from "@mobile/lib/theme";
+import { useDeferredOnClosed } from "@mobile/components/ui/bottom-sheet/useDeferredOnClosed";
 import { trackEvent } from "@mobile/lib/events";
 import { haptics } from "@mobile/lib/haptics";
 import {
@@ -31,7 +39,6 @@ import {
   UNASSIGNED_LABEL,
 } from "@mobile/features/tier-lists/defaults";
 import {
-  mergeBoardItems,
   unassignedItems,
   itemsInTier,
   dropInsertAnchor,
@@ -137,6 +144,12 @@ function useTierBoardDrag({
   const [hoverKey, setHoverKey] = useState<DropHit>(undefined);
   const [draggingId, setDraggingId] = useState<number | null>(null);
   const draggingIdRef = useRef<number | null>(null);
+  // ドラッグ中にカードのジェスチャーを作り直すとドラッグが途切れる。落下先の判定に
+  // 使う値は ref で読み、handleDragEnd の参照を盤面の変化から切り離す。
+  const dropContext = useRef({ assignment, boardItems });
+  useEffect(() => {
+    dropContext.current = { assignment, boardItems };
+  });
 
   const scrollRef = useRef<ScrollViewInstance>(null);
   const viewportRef = useRef<ViewInstance>(null);
@@ -187,8 +200,7 @@ function useTierBoardDrag({
         x,
         hit,
         hitCard,
-        assignment,
-        boardItems,
+        ...dropContext.current,
       });
       if (drop.kind === "none") return;
       if (drop.haptic) haptics.impactLight();
@@ -198,7 +210,7 @@ function useTierBoardDrag({
         onAssign(itemId, drop.tierKey);
       }
     },
-    [assignment, boardItems, finishDrag, onAssign, registry],
+    [finishDrag, onAssign, registry],
   );
 
   const handleDragCancel = useCallback(
@@ -265,7 +277,7 @@ function useBoardSheets(labelsEditable: boolean) {
 export function TierBoard({
   header,
   tiers,
-  items,
+  items: boardItems,
   assignment,
   onAssign,
   onItemPress,
@@ -288,7 +300,6 @@ export function TierBoard({
     setMenuItemId,
   } = useBoardSheets(labelsEditable);
 
-  const boardItems = useMemo(() => mergeBoardItems(items), [items]);
   const {
     registry,
     autoScroll,
@@ -639,6 +650,14 @@ function TierCardMenu({
   const destinations = allDestinations.filter(
     (destination) => destination.tierKey !== currentTierKey,
   );
+  const [detailAfterClose, setDetailAfterClose] = useState<TierItem | null>(
+    null,
+  );
+  useDeferredOnClosed(!!item, () => {
+    if (!detailAfterClose) return;
+    setDetailAfterClose(null);
+    onItemPress?.(detailAfterClose);
+  });
   return (
     <Modal
       transparent
@@ -676,13 +695,8 @@ function TierCardMenu({
               <TouchableOpacity
                 style={styles.cardMenuItem}
                 onPress={() => {
+                  if (item) setDetailAfterClose(item);
                   onClose();
-                  // シートの退場中に次のシートを出すと iOS で表示が
-                  // 競合して開かないことがあるため、閉じ切る見込み時間だけ
-                  // 遅らせる（ui/bottom-sheet の useDeferredOnClosed と同じ考え方）。
-                  if (item) {
-                    setTimeout(() => onItemPress(item), 500);
-                  }
                 }}
                 accessibilityRole="button"
                 testID="tier-card-menu-detail"

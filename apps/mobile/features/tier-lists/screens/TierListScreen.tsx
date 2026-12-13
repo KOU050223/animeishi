@@ -63,12 +63,10 @@ import {
   captureTierListImageFile,
   presentTierShareOptions,
   shareTierListImage,
-  useTierUrlShare,
-} from "@mobile/features/tier-lists/share";
-import {
   shareTierListViaUrl,
+  useTierUrlShare,
   withRenderedTierSnapshot,
-} from "@mobile/features/tier-lists/share/flow";
+} from "@mobile/features/tier-lists/share";
 import type { TierItem } from "@mobile/features/tier-lists/types";
 import type { TranslationKey } from "@mobile/lib/i18n/keys";
 import type { TierListKind } from "@mobile/features/tier-lists/useMergedTierLists";
@@ -362,7 +360,7 @@ function useBoardItems(
   );
   const { characters, lookupWorks, seasonWorks } = candidates;
   return useMemo<TierItem[]>(() => {
-    if (kind === "character") return characters;
+    if (kind === "character") return mergeBoardItems(characters);
     if (kind === "custom")
       return mergeBoardItems(savedBoardItems, lookupWorks, addedItems);
     return mergeBoardItems(seasonWorks, savedBoardItems, addedItems);

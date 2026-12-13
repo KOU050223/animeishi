@@ -1,11 +1,7 @@
+import { API_HOSTED_IMAGE_PATH_PREFIXES } from "@animeishi/shared";
 import { toPng } from "html-to-image";
 import { apiUrl } from "@mobile/lib/apiUrl";
 import type { CaptureTierListImageFile, ShareTierListImage } from "./types";
-
-type WebNavigator = Navigator & {
-  share?: (data: { files?: File[]; title?: string }) => Promise<void>;
-  canShare?: (data: { files?: File[] }) => boolean;
-};
 
 const IMAGE_LOAD_TIMEOUT_MS = 5000;
 
@@ -18,14 +14,14 @@ function buildImageProxyUrl(imageUrl: string): string {
   return `${apiUrl.replace(/\/+$/, "")}/share/image-proxy?url=${encodeURIComponent(imageUrl)}`;
 }
 
-const API_HOSTED_IMAGE_PATHS = ["/me/profile/avatar/", "/me/meishi-assets/"];
-
 function isApiHostedImageUrl(src: string): boolean {
   try {
     const url = new URL(src);
     return (
       url.origin === new URL(apiUrl).origin &&
-      API_HOSTED_IMAGE_PATHS.some((path) => url.pathname.startsWith(path))
+      API_HOSTED_IMAGE_PATH_PREFIXES.some((path) =>
+        url.pathname.startsWith(path),
+      )
     );
   } catch {
     return false;
@@ -105,7 +101,8 @@ export const captureTierListImageFile: CaptureTierListImageFile = async (
 };
 
 export function canShareImageFile(file: File): boolean {
-  const nav = navigator as WebNavigator;
+  // share・canShare・clipboard は非対応ブラウザや非セキュアコンテキストで存在しない。
+  const nav: Partial<Navigator> = navigator;
   return (
     typeof nav.canShare === "function" &&
     typeof nav.share === "function" &&
@@ -120,7 +117,7 @@ export function canShareImageFile(file: File): boolean {
  * （生成処理の後に呼ぶと期限切れで NotAllowedError になる）。
  */
 export async function shareImageFile(file: File, title: string): Promise<void> {
-  const nav = navigator as WebNavigator;
+  const nav: Partial<Navigator> = navigator;
   if (typeof nav.share !== "function") {
     throw new Error("Web Share API を利用できません");
   }

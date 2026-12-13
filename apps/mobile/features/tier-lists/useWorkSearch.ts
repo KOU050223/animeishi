@@ -1,19 +1,10 @@
-import { useEffect, useState } from "react";
+import { useDebouncedValue } from "@mobile/lib/useDebouncedValue";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import { tierListQueries } from "@mobile/lib/queries/tierLists";
 import { useWorkCatalogAccess } from "@mobile/features/annict";
 
 const SEARCH_DEBOUNCE_MS = 300;
-
-function useDebouncedValue<T>(value: T, delayMs: number): T {
-  const [debounced, setDebounced] = useState(value);
-  useEffect(() => {
-    const id = setTimeout(() => setDebounced(value), delayMs);
-    return () => clearTimeout(id);
-  }, [value, delayMs]);
-  return debounced;
-}
 
 export function useWorkSearch(query: string, enabled = true) {
   const { isSignedIn } = useAuth();
