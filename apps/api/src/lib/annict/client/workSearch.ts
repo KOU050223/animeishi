@@ -7,7 +7,7 @@ import {
   parseMalAnimeId,
   resolveWorkImageUrl,
 } from "./workNodes";
-import type { AnnictLibraryEntry } from "./workNodes";
+import type { AnnictCatalogEntry } from "./workNodes";
 
 const SEARCH_WORK_BY_ANNICT_ID_QUERY = `
 query SearchWorkNodeId($annictIds: [Int!]) {
@@ -42,7 +42,7 @@ export async function fetchAnnictWorkByAnnictId(
   accessToken: string,
   annictWorkId: number,
   fetchImpl: typeof fetch = fetch,
-): Promise<AnnictLibraryEntry | null> {
+): Promise<AnnictCatalogEntry | null> {
   const data = await annictGraphQL<SearchWorksResponse>(
     accessToken,
     SEARCH_WORK_BY_ANNICT_ID_QUERY,
@@ -139,7 +139,7 @@ type SearchWorksByTitleRelevanceResponse = AnnictResult<
 function mapSearchWorksConnection(
   connection: SearchWorksByTitleResponse["searchWorks"] | null,
 ): {
-  works: AnnictLibraryEntry[];
+  works: AnnictCatalogEntry[];
   hasNextPage: boolean;
   endCursor: string | null;
 } {
@@ -147,7 +147,7 @@ function mapSearchWorksConnection(
     return { works: [], hasNextPage: false, endCursor: null };
   }
 
-  const works: AnnictLibraryEntry[] = requireAnnictNodes(
+  const works: AnnictCatalogEntry[] = requireAnnictNodes(
     connection.nodes,
     "searchWorks",
   ).map((work) => ({
@@ -179,7 +179,7 @@ export async function searchAnnictWorksByTitle(
   fetchImpl: typeof fetch = fetch,
   options: { orderByWatchersCount?: boolean } = {},
 ): Promise<{
-  works: AnnictLibraryEntry[];
+  works: AnnictCatalogEntry[];
   hasNextPage: boolean;
   endCursor: string | null;
 }> {
@@ -255,7 +255,7 @@ export async function searchAnnictWorksByTitles(
   accessToken: string,
   titles: string[],
   fetchImpl: typeof fetch = fetch,
-): Promise<AnnictLibraryEntry[]> {
+): Promise<AnnictCatalogEntry[]> {
   const sanitized = [...new Set(titles.map(sanitizeSearchTitle))].filter(
     (t) => t.length > 0,
   );
@@ -278,7 +278,7 @@ export async function searchAnnictWorksByTitles(
     logTitleSearchFailed("union", sanitized, err);
     if (sanitized.length === 1) throw err;
 
-    const works: AnnictLibraryEntry[] = [];
+    const works: AnnictCatalogEntry[] = [];
     let failed = 0;
     for (const title of sanitized) {
       try {
@@ -326,7 +326,7 @@ export async function searchAnnictWorksByIds(
   accessToken: string,
   annictWorkIds: number[],
   fetchImpl: typeof fetch = fetch,
-): Promise<AnnictLibraryEntry[]> {
+): Promise<AnnictCatalogEntry[]> {
   if (annictWorkIds.length === 0) return [];
   const data = await annictGraphQL<
     AnnictResult<typeof SEARCH_WORKS_BY_ANNICT_IDS_QUERY>
@@ -376,11 +376,11 @@ export async function searchAnnictWorksBySeason(
   after: string | null = null,
   fetchImpl: typeof fetch = fetch,
 ): Promise<{
-  works: AnnictLibraryEntry[];
+  works: AnnictCatalogEntry[];
   hasNextPage: boolean;
   endCursor: string | null;
 }> {
-  const worksById = new Map<number, AnnictLibraryEntry>();
+  const worksById = new Map<number, AnnictCatalogEntry>();
   const seenCursors = new Set<string>();
   let cursor = after;
   let lastEndCursor: string | null = null;

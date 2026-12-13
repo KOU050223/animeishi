@@ -1,4 +1,8 @@
-import type { AnnictLibraryEntry, AnnictWorkDetail } from "@/lib/annict/client";
+import type {
+  AnnictCatalogEntry,
+  AnnictLibraryEntry,
+  AnnictWorkDetail,
+} from "@/lib/annict/client";
 import type { AnnictWorkCatalog } from "@/lib/annict/workCatalog";
 import {
   readSeasonWorksCache,
@@ -17,7 +21,7 @@ import { workImageUrl } from "@/lib/catalog/workImage";
 import { isUnchangedCachedWork, type WorksRepository } from "./repository";
 
 type WorksPage = {
-  works: AnnictLibraryEntry[];
+  works: AnnictCatalogEntry[];
   hasNextPage: boolean;
   endCursor: string | null;
 };
@@ -87,7 +91,11 @@ export async function fetchWorkDetail(
   if (cached) return cached;
   const detail = await catalog.fetchWorkDetail(annictWorkId);
   if (detail) {
-    await writeWorkCache(url, detail, SHARED_WORK_DETAIL_CACHE_TTL_MS);
+    await writeWorkCache(
+      url,
+      { ...detail, state: null },
+      SHARED_WORK_DETAIL_CACHE_TTL_MS,
+    );
   }
   return detail;
 }

@@ -34,9 +34,25 @@ export async function readWorkCache<T>(
   }
 }
 
+// 視聴状態（state が null 以外を取りうるプロパティ）をどこかに含むなら true。
+type HasViewerState<T> = T extends readonly (infer U)[]
+  ? HasViewerState<U>
+  : T extends object
+    ? T extends { state: infer S }
+      ? [S] extends [null]
+        ? false
+        : true
+      : true extends { [K in keyof T]: HasViewerState<T[K]> }[keyof T]
+        ? true
+        : false
+    : false;
+
+// Cache API は全利用者で共有されるため、利用者ごとの値（視聴状態）を持つ値は型で拒む。
+type ViewerIndependent<T> = HasViewerState<T> extends true ? never : unknown;
+
 export async function writeWorkCache<T>(
   url: string,
-  value: T,
+  value: T & ViewerIndependent<T>,
   ttlMs: number,
 ): Promise<void> {
   try {

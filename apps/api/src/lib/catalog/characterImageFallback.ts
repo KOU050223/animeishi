@@ -1,6 +1,6 @@
 import type { AnnictCharacterSummary } from "@/lib/annict/client";
 import { fetchKitsuAnimeIds } from "./imageFallback";
-import { safeFetch } from "./externalFetch";
+import { budgetedFetch, safeFetch } from "./externalFetch";
 
 const KITSU_CHARACTERS_ENDPOINT_BASE = "https://kitsu.io/api/edge/anime";
 const REMOTE_FETCH_TIMEOUT_MS = 6000;
@@ -11,6 +11,11 @@ const KITSU_CHARACTERS_PAGE_LIMIT = 20;
 const KITSU_CHARACTERS_MAX_PAGES = 10;
 const KITSU_RELATED_ANIME_MAX = 2;
 const KITSU_RELATIONSHIP_MAX_HOPS = 2;
+// 作品詳細の 1 リクエストで Kitsu に送る上限。Workers Free のサブリクエスト上限
+// （50）から、同じリクエスト内の Annict・D1 の分を残す。上のページ数・作品数の
+// 上限から求まる最悪値より小さく、超えた分は取得を打ち切って、それまでに
+// 集めたキャラクターを返す。
+const KITSU_CHARACTERS_SUBREQUEST_BUDGET = 20;
 const KITSU_RELATED_ROLES = new Set([
   "prequel",
   "parent_story",
@@ -60,8 +65,12 @@ type KitsuMediaRelationshipsResponse = {
 
 export async function fetchKitsuCharacters(
   malAnimeId: number,
-  fetchImpl: typeof fetch = fetch,
+  unbudgetedFetch: typeof fetch = fetch,
 ): Promise<KitsuCharacter[]> {
+  const fetchImpl = budgetedFetch(
+    unbudgetedFetch,
+    KITSU_CHARACTERS_SUBREQUEST_BUDGET,
+  );
   const animeIds = await fetchKitsuAnimeIds([malAnimeId], fetchImpl);
   const kitsuAnimeId = animeIds.get(malAnimeId);
   if (!kitsuAnimeId) return [];
@@ -279,9 +288,9 @@ export function matchCharacterImages(
   >[],
   kitsuCharacters: KitsuCharacter[],
 ): Map<number, string> {
-  const toKeys = (names: (string | null | undefined)[]) =>
+  const toKeys = (names: (string | null)[]) =>
     nameCandidates(
-      names.filter((n): n is string => typeof n === "string"),
+      names.filter((n): n is string => n !== null),
       { includeOrderSwapped: true },
     );
   const byName = new Map<string, KitsuCharacter | "ambiguous">();

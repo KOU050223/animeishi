@@ -52,6 +52,9 @@ export type AnnictLibraryEntry = {
   watchersCount?: number | null;
 };
 
+/** 検索など、利用者の視聴状態を含まない経路で取得した作品。 */
+export type AnnictCatalogEntry = AnnictLibraryEntry & { state: null };
+
 export function parseMalAnimeId(raw: string | null | undefined): number | null {
   if (!raw) return null;
   const trimmed = raw.trim();

@@ -15,6 +15,24 @@ export async function safeFetch(
   }
 }
 
+/**
+ * 呼び出し回数が limit に達したら、それ以降は送らずに失敗させる fetch。
+ * safeFetch 経由なら null として扱われ、呼び出し側のページングがそこで止まる。
+ */
+export function budgetedFetch(
+  fetchImpl: typeof fetch,
+  limit: number,
+): typeof fetch {
+  let remaining = limit;
+  return (input, init) => {
+    if (remaining <= 0) {
+      return Promise.reject(new Error("external fetch budget exhausted"));
+    }
+    remaining--;
+    return fetchImpl(input, init);
+  };
+}
+
 export function pickRandomBatch<T>(
   items: readonly T[],
   limit: number,
