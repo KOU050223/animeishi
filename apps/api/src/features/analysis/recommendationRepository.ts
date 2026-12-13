@@ -3,6 +3,7 @@ import { z } from "zod";
 import type { DrizzleDb } from "@/db/client";
 import { recommendations } from "@/db/schema";
 import type { Recommendation } from "@/db/schema";
+import { createGenerationSlot } from "./generationSlot";
 
 const RECOMMENDATION_CACHE_TTL_SEC = 24 * 60 * 60;
 const RECOMMENDATION_RATE_LIMIT_WINDOW_SEC = 24 * 60 * 60;
@@ -60,6 +61,15 @@ function toSavedRecommendation(
 }
 
 export function recommendationRepository(db: DrizzleDb, currentUserId: string) {
+  const slot = createGenerationSlot(db, currentUserId, {
+    table: recommendations,
+    clearPayloadColumns: sql`works_json = NULL, generated_at = NULL`,
+    rateLimitWindowSec: RECOMMENDATION_RATE_LIMIT_WINDOW_SEC,
+    maxGenerationsPerWindow: RECOMMENDATION_MAX_GENERATIONS_PER_WINDOW,
+    createRateLimitError: (waitSec) =>
+      new RecommendationRateLimitError(waitSec),
+  });
+
   return {
     async getMyRecommendations(): Promise<SavedRecommendation | undefined> {
       const row = await db.query.recommendations.findFirst({
@@ -83,79 +93,19 @@ export function recommendationRepository(db: DrizzleDb, currentUserId: string) {
       return toSavedRecommendation(row);
     },
 
-    async claimGeneration(nowSec: number, inputHash: string): Promise<number> {
-      const windowStartThresholdSec =
-        nowSec - RECOMMENDATION_RATE_LIMIT_WINDOW_SEC;
-
-      const claimed = await db.run(sql`
-        INSERT INTO ${recommendations} (user_id, window_started_at, generation_count, input_hash)
-        SELECT ${currentUserId}, ${nowSec}, 1, ${inputHash}
-        WHERE NOT EXISTS (
-          SELECT 1 FROM ${recommendations}
-          WHERE user_id = ${currentUserId}
-            AND window_started_at > ${windowStartThresholdSec}
-        )
-        ON CONFLICT(user_id) DO UPDATE SET
-          window_started_at = ${nowSec},
-          generation_count = 1,
-          input_hash = ${inputHash},
-          works_json = NULL,
-          generated_at = NULL
-        WHERE ${recommendations.windowStartedAt} <= ${windowStartThresholdSec}
-      `);
-      if (claimed.meta.changes > 0) return nowSec;
-
-      const incremented = await db.get<{ window_started_at: number }>(sql`
-        UPDATE ${recommendations}
-        SET generation_count = generation_count + 1,
-          input_hash = ${inputHash},
-          works_json = NULL,
-          generated_at = NULL
-        WHERE user_id = ${currentUserId}
-          AND window_started_at > ${windowStartThresholdSec}
-          AND generation_count < ${RECOMMENDATION_MAX_GENERATIONS_PER_WINDOW}
-        RETURNING window_started_at
-      `);
-      if (incremented) return incremented.window_started_at;
-
-      const row = await db.query.recommendations.findFirst({
-        where: eq(recommendations.userId, currentUserId),
-        columns: { windowStartedAt: true },
-      });
-      const waitSec = row
-        ? Math.max(
-            1,
-            Math.floor(row.windowStartedAt.getTime() / 1000) +
-              RECOMMENDATION_RATE_LIMIT_WINDOW_SEC -
-              nowSec,
-          )
-        : RECOMMENDATION_RATE_LIMIT_WINDOW_SEC;
-      throw new RecommendationRateLimitError(waitSec);
-    },
-
-    async releaseGeneration(windowStartedAtSec: number): Promise<void> {
-      await db.run(sql`
-        UPDATE ${recommendations}
-        SET generation_count = generation_count - 1
-        WHERE user_id = ${currentUserId}
-          AND window_started_at = ${windowStartedAtSec}
-          AND generation_count > 0
-      `);
-    },
+    claimGeneration: slot.claimGeneration,
+    releaseGeneration: slot.releaseGeneration,
 
     async saveMyRecommendations(data: {
       works: RecommendedWork[];
       inputHash: string;
       generatedAt: Date;
     }): Promise<boolean> {
-      const result = await db.run(sql`
-        UPDATE ${recommendations}
-        SET works_json = ${JSON.stringify(data.works)},
-          generated_at = ${Math.floor(data.generatedAt.getTime() / 1000)}
-        WHERE user_id = ${currentUserId}
-          AND input_hash = ${data.inputHash}
-      `);
-      return result.meta.changes > 0;
+      return slot.saveWithCas(
+        data.inputHash,
+        sql`works_json = ${JSON.stringify(data.works)},
+          generated_at = ${Math.floor(data.generatedAt.getTime() / 1000)}`,
+      );
     },
   };
 }

@@ -130,6 +130,8 @@ export default defineConfig({
               pattern: "packages/observability/package.json",
               base: "workspace",
             },
+            { pattern: "packages/shared/src/**", base: "workspace" },
+            { pattern: "packages/shared/package.json", base: "workspace" },
           ],
           output: [],
         },

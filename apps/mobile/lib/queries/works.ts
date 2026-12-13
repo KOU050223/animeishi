@@ -1,5 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
+import { WORKS_LOOKUP_MAX_IDS } from "@animeishi/shared";
 import { apiClient, apiFetch } from "@/lib/api";
 import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
 import {
@@ -17,8 +18,6 @@ export function dedupeWorksById<T extends { annictWorkId: number }>(
     return true;
   });
 }
-
-const LOOKUP_ID_CHUNK = 50;
 
 export type WorksSearchResponse = InferResponseType<
   typeof apiClient.works.search.$get,
@@ -237,10 +236,12 @@ export const workQueries = {
             return ((await res.json()) as WorksLookupResponse).works;
           };
           const works: WorksLookupResponse["works"] = [];
-          for (let i = 0; i < args.ids.length; i += LOOKUP_ID_CHUNK) {
+          for (let i = 0; i < args.ids.length; i += WORKS_LOOKUP_MAX_IDS) {
             works.push(
               // react-doctor-disable-next-line react-doctor/async-await-in-loop -- 上記のとおり意図して直列にしている
-              ...(await fetchBatch(args.ids.slice(i, i + LOOKUP_ID_CHUNK))),
+              ...(await fetchBatch(
+                args.ids.slice(i, i + WORKS_LOOKUP_MAX_IDS),
+              )),
             );
           }
           return { works: dedupeWorksById(works) };

@@ -5,6 +5,7 @@ import {
   signatureSimilarity,
 } from "@animeishi/danime-core";
 import type { TitleSignature } from "@animeishi/danime-core";
+import { WATCH_STATE_LABELS } from "@animeishi/shared";
 import { WATCH_STATES } from "@/db/schema";
 import {
   searchAnnictWorksByTitle,
@@ -15,9 +16,9 @@ import { withAnnictRetry } from "@/lib/annict/retry";
 import {
   ANALYSIS_MODEL,
   RATING_LABELS,
-  STATE_LABELS,
   extractFinishReason,
   extractMessageContent,
+  parseAiJsonOutput,
   sha256Hex,
 } from "./service";
 import type { AnalysisInput } from "./service";
@@ -80,13 +81,14 @@ function buildUserPrompt(
 ): string {
   const stateCounts = Object.fromEntries(
     WATCH_STATES.map((state) => [
-      STATE_LABELS[state],
+      WATCH_STATE_LABELS[state],
       input.stateCounts[state] ?? 0,
     ]),
   );
   const works = input.works.map((w) => ({
     title: w.title,
-    state: STATE_LABELS[w.state as keyof typeof STATE_LABELS] ?? w.state,
+    state:
+      WATCH_STATE_LABELS[w.state as keyof typeof WATCH_STATE_LABELS] ?? w.state,
     ...(w.rating ? { rating: RATING_LABELS[w.rating] } : {}),
   }));
   const genreLine =
@@ -167,24 +169,14 @@ const aiOutputSchema = z.object({
 });
 
 function parseAiOutput(content: string): RecommendationCandidate[] {
-  const trimmed = content
-    .replace(/^\s*<think>[\s\S]*?<\/think>\s*/, "")
-    .trim()
-    .replace(/^```(?:json)?\s*/i, "")
-    .replace(/\s*```$/, "");
-  let raw: unknown;
-  try {
-    raw = JSON.parse(trimmed);
-  } catch {
-    throw new RecommendationGenerationError("AI 応答が JSON ではありません");
-  }
-  const parsed = aiOutputSchema.safeParse(raw);
-  if (!parsed.success) {
-    throw new RecommendationGenerationError("AI 応答のスキーマが不正です");
-  }
+  const data = parseAiJsonOutput(
+    content,
+    aiOutputSchema,
+    (message) => new RecommendationGenerationError(message),
+  );
   const seen = new Set<string>();
   const candidates: RecommendationCandidate[] = [];
-  for (const item of parsed.data.recommendations) {
+  for (const item of data.recommendations) {
     const key = item.title.normalize("NFKC");
     if (seen.has(key)) continue;
     seen.add(key);

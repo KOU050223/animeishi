@@ -1,11 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
-import {
-  DEFAULT_POSTHOG_HOST,
-  captureServerEvent,
-  hashedUserKey,
-  sendServerEvent,
-} from "./posthog";
+import { DEFAULT_POSTHOG_HOST } from "@animeishi/observability";
+import { captureServerEvent, hashedUserKey, sendServerEvent } from "./posthog";
 
 function okFetch() {
   return vi.fn<typeof fetch>(async () => new Response("{}", { status: 200 }));

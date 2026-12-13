@@ -1,12 +1,11 @@
 import type { Context } from "hono";
 import {
+  DEFAULT_POSTHOG_HOST,
   resolveEnvironment,
   userKeyDigestInput,
   userKeyFromDigest,
   type ServerTrackedEventName,
 } from "@animeishi/observability";
-
-export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
 
 export type PostHogBindings = {
   POSTHOG_KEY?: string;

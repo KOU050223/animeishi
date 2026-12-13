@@ -1,8 +1,9 @@
 import type { PostHog } from "posthog-react-native";
-import { resolveEnvironment } from "@animeishi/observability";
+import {
+  DEFAULT_POSTHOG_HOST,
+  resolveEnvironment,
+} from "@animeishi/observability";
 import { loadPostHogSdk } from "./posthogLoader";
-
-const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";
 
 type FeatureFlagValue = boolean | string | undefined;
 

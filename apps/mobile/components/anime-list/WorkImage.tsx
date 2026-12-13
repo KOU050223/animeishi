@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Image, type ImageLoadEventData } from "expo-image";
+import { WORK_IMAGE_RETRY_DELAYS_MS } from "@animeishi/shared";
 import { apiUrl } from "@/lib/apiUrl";
 
 const DEFAULT_TRANSITION_MS = 200;
-
-const RETRY_DELAYS_MS = [1500, 4000];
 
 /**
  * 失敗レスポンスが HTTP キャッシュ（ブラウザ / expo-image / CF edge）に
@@ -72,7 +71,7 @@ export function WorkImage({
   if (!uri || current.failed) return <>{placeholder}</>;
 
   const onError = () => {
-    if (current.attempt >= RETRY_DELAYS_MS.length) {
+    if (current.attempt >= WORK_IMAGE_RETRY_DELAYS_MS.length) {
       setState({
         uri,
         attempt: current.attempt,
@@ -98,7 +97,7 @@ export function WorkImage({
             }
           : s,
       );
-    }, RETRY_DELAYS_MS[current.attempt]);
+    }, WORK_IMAGE_RETRY_DELAYS_MS[current.attempt]);
     setState({
       uri: failingUri,
       attempt: current.attempt,

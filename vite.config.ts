@@ -17,6 +17,7 @@ const PACKAGES = [
   "apps/api",
   "packages/danime-core",
   "packages/observability",
+  "packages/shared",
   "packages/api-contract",
 ];
 

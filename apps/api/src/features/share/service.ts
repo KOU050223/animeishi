@@ -8,6 +8,11 @@ import {
 } from "@/lib/http";
 import { serveWorkImage, workImageUrl } from "@/lib/catalog/workImage";
 import type { GuestCtaSource } from "@animeishi/observability";
+import {
+  WATCH_STATE_LABELS,
+  tierLabelTextColor,
+  type WatchState,
+} from "@animeishi/shared";
 import { renderSharePage, statsHtml } from "./layout";
 import { isKnownImageUrl } from "./repository";
 import type { SharedWatchHistory, SharedWorkList } from "./repository";
@@ -50,6 +55,159 @@ export function buildCanonicalShareUrl(
   return new URL(request.pathname + request.search, base).toString();
 }
 
+type ProxyTarget =
+  | { kind: "internal_work_image"; url: URL }
+  | { kind: "external"; url: URL };
+
+type VerifiedProxyTarget =
+  | { kind: "internal_work_image"; url: string }
+  | { kind: "known_external"; url: string };
+
+async function resolveProxyTarget(
+  c: Context,
+  db: DrizzleDb,
+  url: string,
+  options: {
+    bucket?: R2Bucket | undefined;
+    malClientId?: string | undefined;
+  },
+): Promise<
+  | { kind: "response"; response: Response }
+  | { kind: "target"; target: ProxyTarget }
+> {
+  let target: URL;
+  try {
+    target = new URL(url);
+  } catch {
+    return {
+      kind: "response",
+      response: c.json({ error: "Invalid URL", code: "invalid_url" }, 400),
+    };
+  }
+
+  const workImageMatch = /^\/images\/works\/(\d+)$/.exec(target.pathname);
+  if (
+    options.bucket == null ||
+    workImageMatch == null ||
+    target.origin !== new URL(c.req.url).origin
+  ) {
+    return { kind: "target", target: { kind: "external", url: target } };
+  }
+
+  const served = await serveWorkImage(
+    db,
+    options.bucket,
+    Number(workImageMatch[1]),
+    { malClientId: options.malClientId },
+  );
+  if (served.status === 200) {
+    return { kind: "response", response: served };
+  }
+  if (served.status !== 302) {
+    return {
+      kind: "response",
+      response: c.json(
+        {
+          error: "Upstream image not available",
+          code: "upstream_image_not_available",
+        },
+        502,
+      ),
+    };
+  }
+  try {
+    return {
+      kind: "target",
+      target: {
+        kind: "internal_work_image",
+        url: new URL(served.headers.get("location") ?? ""),
+      },
+    };
+  } catch {
+    return {
+      kind: "response",
+      response: c.json(
+        {
+          error: "Upstream image not available",
+          code: "upstream_image_not_available",
+        },
+        502,
+      ),
+    };
+  }
+}
+
+async function verifyProxyTarget(
+  c: Context,
+  db: DrizzleDb,
+  target: ProxyTarget,
+): Promise<
+  | { kind: "response"; response: Response }
+  | { kind: "verified"; target: VerifiedProxyTarget }
+> {
+  if (target.url.protocol !== "https:") {
+    return {
+      kind: "response",
+      response: c.json(
+        { error: "Only https URLs are allowed", code: "https_url_required" },
+        400,
+      ),
+    };
+  }
+  const urlString = target.url.toString();
+  if (!isPublicImageUrl(urlString)) {
+    return {
+      kind: "response",
+      response: c.json(
+        {
+          error: "Only public https URLs are allowed",
+          code: "public_https_url_required",
+        },
+        400,
+      ),
+    };
+  }
+  switch (target.kind) {
+    case "internal_work_image":
+      return {
+        kind: "verified",
+        target: { kind: "internal_work_image", url: urlString },
+      };
+    case "external":
+      if (!(await isKnownImageUrl(db, urlString))) {
+        return {
+          kind: "response",
+          response: c.json(
+            {
+              error: "Image URL is not a known image",
+              code: "unknown_image_url",
+            },
+            403,
+          ),
+        };
+      }
+      return {
+        kind: "verified",
+        target: { kind: "known_external", url: urlString },
+      };
+  }
+}
+
+function isAllowedRedirect(
+  db: DrizzleDb,
+  verified: VerifiedProxyTarget,
+): (location: string) => Promise<boolean> {
+  return async (location) => {
+    if (!isPublicImageUrl(location)) return false;
+    switch (verified.kind) {
+      case "internal_work_image":
+        return true;
+      case "known_external":
+        return isKnownImageUrl(db, location);
+    }
+  };
+}
+
 export async function proxyImage(
   c: Context,
   db: DrizzleDb,
@@ -59,78 +217,16 @@ export async function proxyImage(
     malClientId?: string | undefined;
   } = {},
 ) {
-  let target: URL;
-  try {
-    target = new URL(url);
-  } catch {
-    return c.json({ error: "Invalid URL", code: "invalid_url" }, 400);
-  }
+  const resolved = await resolveProxyTarget(c, db, url, options);
+  if (resolved.kind === "response") return resolved.response;
 
-  let resolvedInternally = false;
-  const workImageMatch = /^\/images\/works\/(\d+)$/.exec(target.pathname);
-  if (
-    options.bucket != null &&
-    workImageMatch != null &&
-    target.origin === new URL(c.req.url).origin
-  ) {
-    const served = await serveWorkImage(
-      db,
-      options.bucket,
-      Number(workImageMatch[1]),
-      { malClientId: options.malClientId },
-    );
-    if (served.status === 200) return served;
-    if (served.status !== 302) {
-      return c.json(
-        {
-          error: "Upstream image not available",
-          code: "upstream_image_not_available",
-        },
-        502,
-      );
-    }
-    try {
-      target = new URL(served.headers.get("location") ?? "");
-    } catch {
-      return c.json(
-        {
-          error: "Upstream image not available",
-          code: "upstream_image_not_available",
-        },
-        502,
-      );
-    }
-    resolvedInternally = true;
-  }
+  const verification = await verifyProxyTarget(c, db, resolved.target);
+  if (verification.kind === "response") return verification.response;
 
-  if (target.protocol !== "https:") {
-    return c.json(
-      { error: "Only https URLs are allowed", code: "https_url_required" },
-      400,
-    );
-  }
-  if (!isPublicImageUrl(target.toString())) {
-    return c.json(
-      {
-        error: "Only public https URLs are allowed",
-        code: "public_https_url_required",
-      },
-      400,
-    );
-  }
-  if (!resolvedInternally && !(await isKnownImageUrl(db, target.toString()))) {
-    return c.json(
-      { error: "Image URL is not a known image", code: "unknown_image_url" },
-      403,
-    );
-  }
-
-  const followed = await fetchFollowingRedirects(target.toString(), {
+  const followed = await fetchFollowingRedirects(verification.target.url, {
     timeoutMs: IMAGE_PROXY_TIMEOUT_MS,
     maxRedirects: IMAGE_PROXY_MAX_REDIRECTS,
-    isAllowed: async (location) =>
-      isPublicImageUrl(location) &&
-      (resolvedInternally || (await isKnownImageUrl(db, location))),
+    isAllowed: isAllowedRedirect(db, verification.target),
   });
   if (followed.kind === "failed") {
     const message = {
@@ -197,40 +293,6 @@ export async function proxyImage(
 
 function isSafeImageUrl(url: string): boolean {
   return /^https?:\/\//i.test(url.trim());
-}
-
-const TIER_LABEL_TEXT_DARK = "#1f2937";
-const TIER_LABEL_TEXT_LIGHT = "#ffffff";
-
-// WCAG 2.x の相対輝度（#RRGGBB 以外はパース不能として null）。
-// https://www.w3.org/TR/WCAG/#dfn-relative-luminance
-function relativeLuminance(color: string): number | null {
-  const match = /^#([0-9a-fA-F]{6})$/.exec(color.trim());
-  if (!match || !match[1]) return null;
-  const n = parseInt(match[1], 16);
-  const channel = (v: number) => {
-    const s = v / 255;
-    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
-  };
-  return (
-    0.2126 * channel((n >> 16) & 0xff) +
-    0.7152 * channel((n >> 8) & 0xff) +
-    0.0722 * channel(n & 0xff)
-  );
-}
-
-function contrastRatio(l1: number, l2: number): number {
-  const [hi, lo] = l1 > l2 ? [l1, l2] : [l2, l1];
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-function tierLabelTextColor(backgroundColor: string): string {
-  const bg = relativeLuminance(backgroundColor);
-  if (bg === null) return TIER_LABEL_TEXT_DARK;
-  const dark = relativeLuminance(TIER_LABEL_TEXT_DARK) ?? 0;
-  return contrastRatio(bg, dark) >= contrastRatio(bg, 1)
-    ? TIER_LABEL_TEXT_DARK
-    : TIER_LABEL_TEXT_LIGHT;
 }
 
 export const WORK_IMAGE_ONERROR =
@@ -536,13 +598,9 @@ function notFoundPage(kind: string): string {
   });
 }
 
-const WATCH_STATE_LABELS: Record<string, string> = {
-  WATCHING: "視聴中",
-  WATCHED: "視聴済",
-  ON_HOLD: "一時停止",
-  STOP_WATCHING: "断念",
-  WANNA_WATCH: "視聴予定",
-};
+function watchStateLabel(state: string): string {
+  return WATCH_STATE_LABELS[state as WatchState] ?? state;
+}
 
 const SEASON_JA: Record<string, string> = {
   winter: "冬",
@@ -582,7 +640,7 @@ export function buildSharedWatchHistoryMarkdown(
     "",
     ...(view.state
       ? [
-          `視聴状態「${WATCH_STATE_LABELS[view.state] ?? view.state}」で絞り込み（全 ${fullHistory.items.length} 件中 ${history.items.length} 件）`,
+          `視聴状態「${watchStateLabel(view.state)}」で絞り込み（全 ${fullHistory.items.length} 件中 ${history.items.length} 件）`,
           "",
         ]
       : []),
@@ -590,7 +648,7 @@ export function buildSharedWatchHistoryMarkdown(
     "| --- | --- | --- | --- |",
     ...history.items.map(
       (item) =>
-        `| ${escapeMarkdownCell(item.title)} | ${escapeMarkdownCell(sharedWatchSeasonLabel(item))} | ${WATCH_STATE_LABELS[item.state] ?? item.state} | ${sharedWatchDateLabel(item.updatedAt)} |`,
+        `| ${escapeMarkdownCell(item.title)} | ${escapeMarkdownCell(sharedWatchSeasonLabel(item))} | ${watchStateLabel(item.state)} | ${sharedWatchDateLabel(item.updatedAt)} |`,
     ),
   ];
   if (history.items.length === 0) {
@@ -742,7 +800,7 @@ export function buildSharedWatchHistoryHtml(
     ),
     ...WATCH_STATE_ORDER.map((state) =>
       chipHtml(
-        WATCH_STATE_LABELS[state] ?? state,
+        watchStateLabel(state),
         watchHistoryViewHref({ ...view, state }),
         view.state === state,
         counts.get(state) ?? 0,
@@ -764,7 +822,7 @@ export function buildSharedWatchHistoryHtml(
       (item) => html`<tr>
       <td class="cell-work">${posterHtml(item, requestUrl)}<span class="work-title">${item.title}</span></td>
       <td class="cell-meta">${sharedWatchSeasonLabel(item)}</td>
-      <td><span class="state ${STATE_CLASS[item.state] ?? ""}">${WATCH_STATE_LABELS[item.state] ?? item.state}</span></td>
+      <td><span class="state ${STATE_CLASS[item.state] ?? ""}">${watchStateLabel(item.state)}</span></td>
       <td class="cell-meta">${sharedWatchDateLabel(item.updatedAt)}</td>
     </tr>`,
     ),

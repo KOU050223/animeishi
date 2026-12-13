@@ -24,6 +24,7 @@
     "@animeishi/api-contract": "workspace:*",
     "@animeishi/danime-core": "workspace:*",
     "@animeishi/observability": "workspace:*",
+    "@animeishi/shared": "workspace:*",
     "@clerk/expo": "^4.18.1",
     "@expo/metro-runtime": "~58.0.18",
     "@expo/ui": "~58.1.0",

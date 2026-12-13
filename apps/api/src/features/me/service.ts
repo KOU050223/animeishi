@@ -8,7 +8,7 @@ export const MAX_AVATAR_BYTES = 5 * 1024 * 1024;
 
 const AVATAR_PATH_PREFIX = "/me/profile/avatar/";
 
-export const MEISHI_ASSET_MAX_BYTES = 500 * 1024;
+export { MEISHI_ASSET_MAX_BYTES } from "@animeishi/shared";
 export const MEISHI_ASSET_PATH_PREFIX = "/me/meishi-assets/";
 const MEISHI_ASSET_KEY_PREFIX = "meishi-assets/";
 export const PUBLIC_MEISHI_SNAPSHOT_MAX_BYTES = 5 * 1024 * 1024;

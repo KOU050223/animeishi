@@ -1,8 +1,7 @@
 import { Hono } from "hono";
+import { WORK_IMAGE_MAX_RETRY_ATTEMPT } from "@animeishi/shared";
 import { createDb } from "@/db/client";
 import { serveWorkImage } from "@/lib/catalog/workImage";
-
-const MAX_RETRY_ATTEMPT = 2;
 
 export const images = new Hono<{
   Bindings: {
@@ -78,7 +77,7 @@ export const images = new Hono<{
 function isRetryAttempt(r: string | undefined): boolean {
   if (r === undefined || !/^[0-9]+$/.test(r)) return false;
   const attempt = Number(r);
-  return attempt >= 1 && attempt <= MAX_RETRY_ATTEMPT;
+  return attempt >= 1 && attempt <= WORK_IMAGE_MAX_RETRY_ATTEMPT;
 }
 
 type RetryGate = "bypass" | "deny" | "degraded";

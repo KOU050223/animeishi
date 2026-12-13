@@ -70,7 +70,6 @@ Object.defineProperty(navigator, "languages", {
 });
 
 jest.mock("@/lib/analytics/client", () => ({
-  DEFAULT_POSTHOG_HOST: "https://us.i.posthog.com",
   isAnalyticsEnabled: jest.fn(() => false),
   captureAnalyticsEvent: jest.fn(async () => {}),
   identifyAnalyticsUser: jest.fn(async () => {}),

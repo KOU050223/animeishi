@@ -20,6 +20,7 @@
   "dependencies": {
     "@animeishi/danime-core": "workspace:*",
     "@animeishi/observability": "workspace:*",
+    "@animeishi/shared": "workspace:*",
     "@clerk/backend": "^3.36.2",
     "@clerk/hono": "^1.0.2",
     "@hono/swagger-ui": "^0.6.2",

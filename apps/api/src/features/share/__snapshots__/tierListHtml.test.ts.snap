@@ -28,17 +28,17 @@ exports[`tier 表共有ページ HTML の固定 > キャラクター tier 表の
       --bg: #f8fafc; --surface: #ffffff; --surface-muted: #f1f5f9;
       --border: #e2e8f0; --text: #0f172a; --text-secondary: #475569;
       --text-muted: #64748b; --primary: #4f46e5; --primary-text: #4f46e5;
-      --primary-soft: #eef2ff; --primary-border: #a5b4fc;
+      --primary-soft: #eef2ff; --primary-border: #6366f1;
       --poster-fallback: #e2e8f0;
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #020617; --surface: #0f172a; --surface-muted: #1e293b;
-        --border: #1e293b; --text: #f1f5f9; --text-secondary: #cbd5e1;
+        --bg: #020617; --surface: #1e293b; --surface-muted: #334155;
+        --border: #334155; --text: #f1f5f9; --text-secondary: #cbd5e1;
         --text-muted: #94a3b8; --primary: #4f46e5; --primary-text: #818cf8;
-        --primary-soft: #312e81; --primary-border: #4338ca;
-        --poster-fallback: #334155;
+        --primary-soft: #1e1b4b; --primary-border: #a5b4fc;
+        --poster-fallback: #475569;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
       }
     }
@@ -155,17 +155,17 @@ exports[`tier 表共有ページ HTML の固定 > シーズン tier 表の共有
       --bg: #f8fafc; --surface: #ffffff; --surface-muted: #f1f5f9;
       --border: #e2e8f0; --text: #0f172a; --text-secondary: #475569;
       --text-muted: #64748b; --primary: #4f46e5; --primary-text: #4f46e5;
-      --primary-soft: #eef2ff; --primary-border: #a5b4fc;
+      --primary-soft: #eef2ff; --primary-border: #6366f1;
       --poster-fallback: #e2e8f0;
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #020617; --surface: #0f172a; --surface-muted: #1e293b;
-        --border: #1e293b; --text: #f1f5f9; --text-secondary: #cbd5e1;
+        --bg: #020617; --surface: #1e293b; --surface-muted: #334155;
+        --border: #334155; --text: #f1f5f9; --text-secondary: #cbd5e1;
         --text-muted: #94a3b8; --primary: #4f46e5; --primary-text: #818cf8;
-        --primary-soft: #312e81; --primary-border: #4338ca;
-        --poster-fallback: #334155;
+        --primary-soft: #1e1b4b; --primary-border: #a5b4fc;
+        --poster-fallback: #475569;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
       }
     }
@@ -282,17 +282,17 @@ exports[`tier 表共有ページ HTML の固定 > 自由作成 tier 表の共有
       --bg: #f8fafc; --surface: #ffffff; --surface-muted: #f1f5f9;
       --border: #e2e8f0; --text: #0f172a; --text-secondary: #475569;
       --text-muted: #64748b; --primary: #4f46e5; --primary-text: #4f46e5;
-      --primary-soft: #eef2ff; --primary-border: #a5b4fc;
+      --primary-soft: #eef2ff; --primary-border: #6366f1;
       --poster-fallback: #e2e8f0;
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #020617; --surface: #0f172a; --surface-muted: #1e293b;
-        --border: #1e293b; --text: #f1f5f9; --text-secondary: #cbd5e1;
+        --bg: #020617; --surface: #1e293b; --surface-muted: #334155;
+        --border: #334155; --text: #f1f5f9; --text-secondary: #cbd5e1;
         --text-muted: #94a3b8; --primary: #4f46e5; --primary-text: #818cf8;
-        --primary-soft: #312e81; --primary-border: #4338ca;
-        --poster-fallback: #334155;
+        --primary-soft: #1e1b4b; --primary-border: #a5b4fc;
+        --poster-fallback: #475569;
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
       }
     }
