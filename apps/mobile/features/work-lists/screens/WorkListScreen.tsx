@@ -175,6 +175,13 @@ function WorkListScreenOptions({
   );
 }
 
+function canOverwriteExistingList(
+  listId: number | null,
+  saved: SavedWorkList,
+): boolean {
+  return listId === null || saved != null;
+}
+
 function workListActionState({
   listId,
   saved,
@@ -192,9 +199,10 @@ function workListActionState({
   isSaving: boolean;
   isSharing: boolean;
 }) {
-  const savedMissing = listId !== null && !isSavedLoading && !saved;
   const inputDisabled =
-    isSavedLoading || savedMissing || title.trim().length === 0;
+    isSavedLoading ||
+    !canOverwriteExistingList(listId, saved) ||
+    title.trim().length === 0;
   return {
     saveDisabled: !isDirty || isSaving || inputDisabled,
     shareDisabled: isSharing || isSaving || inputDisabled,

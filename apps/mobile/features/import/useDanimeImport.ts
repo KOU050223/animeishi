@@ -92,16 +92,28 @@ function demoteAmbiguousExactAcrossChunks(
   });
 }
 
-export function useDanimeMatch() {
-  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- 照合結果を返すだけでサーバーの状態を変えない
-  return useMutation({
-    mutationFn: async ({
-      lists,
-      registeredWorkIds = [],
-    }: {
-      lists: DanimeExtractedLists;
-      registeredWorkIds?: number[];
-    }) => {
+export function useDanimeMatch({
+  lists,
+  registeredWorkIds = [],
+  enabled = true,
+}: {
+  lists: DanimeExtractedLists | null;
+  registeredWorkIds?: number[];
+  enabled?: boolean;
+}) {
+  return useQuery({
+    queryKey: ["danime", "match", lists],
+    enabled: enabled && lists !== null,
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
+    queryFn: async () => {
+      if (!lists) {
+        throw new Error("照合対象の作品がありません");
+      }
       const works = toMatchWorks(lists);
       if (works.length === 0) {
         throw new Error("照合対象の作品がありません");

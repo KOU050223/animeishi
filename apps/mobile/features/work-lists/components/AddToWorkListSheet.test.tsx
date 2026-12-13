@@ -80,7 +80,7 @@ describe("AddToWorkListSheet", () => {
 
   it("work=null（閉じた状態）では一覧を取らない", async () => {
     await render(sheetElement({ work: null }));
-    expect(mockUseWorkListsContaining).toHaveBeenCalledWith(null);
+    expect(mockUseWorkListsContaining).not.toHaveBeenCalled();
   });
 
   it("未追加のリストをタップすると add.mutate に作品を渡す", async () => {

@@ -32,7 +32,10 @@ describe("useGuestCtaReturn", () => {
     const { rerender } = await renderHook(() => useGuestCtaReturn());
 
     await waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith("/user/user_target"),
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: "/user/[uid]",
+        params: { uid: "user_target" },
+      }),
     );
     expect(trackEvent).toHaveBeenCalledWith("guest_cta_return", {
       source: "profile",
@@ -63,7 +66,10 @@ describe("useGuestCtaReturn", () => {
     mockSegments.mockReturnValue(["(tabs)", "(home)"]);
     await rerender({});
     await waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith("/user/user_target"),
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: "/user/[uid]",
+        params: { uid: "user_target" },
+      }),
     );
   });
 
@@ -82,7 +88,10 @@ describe("useGuestCtaReturn", () => {
     mockSegments.mockReturnValue(["(tabs)", "library"]);
     await rerender({});
     await waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith("/user/user_target"),
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: "/user/[uid]",
+        params: { uid: "user_target" },
+      }),
     );
     expect(mockPush).toHaveBeenCalledTimes(1);
   });
@@ -113,7 +122,10 @@ describe("useGuestCtaReturn", () => {
     mockSegments.mockReturnValue(["(tabs)", "library"]);
     await rerender({});
     await waitFor(() =>
-      expect(mockPush).toHaveBeenCalledWith("/user/user_target"),
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: "/user/[uid]",
+        params: { uid: "user_target" },
+      }),
     );
   });
 

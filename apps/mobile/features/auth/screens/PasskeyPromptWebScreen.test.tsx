@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react-native";
 import PasskeyPromptScreen from "@/app/passkey-prompt.web";
 import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { passkeyPromptPending } from "@/features/auth/passkeyPromptPending";
+import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
 
 const mockReplace = jest.fn();
 const mockRedirect = jest.fn();
@@ -33,7 +33,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   resetAuth();
   mockPasskey = false;
-  passkeyPromptPending.current = false;
+  usePostAuthFlowStore.getState().reset();
 });
 
 describe("PasskeyPromptScreen（Web、issue #332）", () => {

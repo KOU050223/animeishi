@@ -11,7 +11,7 @@ import {
 } from "@/features/auth/authErrors";
 import { recoverExistingSession } from "@/features/auth/recoverExistingSession";
 import { useSignOut } from "@/features/auth/useSignOut";
-import { onboardingPending } from "@/features/onboarding";
+import { activateSessionWithPostAuthFlow } from "@/features/auth/postAuthFlow";
 import { useThemeColors } from "@/lib/theme";
 
 type Props = {
@@ -68,20 +68,10 @@ export function GoogleAuthButton({ onError }: Props) {
         const result = await startGoogleAuth();
 
         if (result.status === "session-created") {
-          if (result.isNewUser) onboardingPending.current = true;
-          let activationError: unknown;
-          let activationFailed = false;
-          try {
-            await setActive({ session: result.sessionId });
-          } catch (err) {
-            activationFailed = true;
-            activationError = err;
-          }
-          if (activationFailed) {
-            onboardingPending.current = false;
-            await reportFailure(activationError);
-            return;
-          }
+          const activate = () => setActive({ session: result.sessionId });
+          await (result.isNewUser
+            ? activateSessionWithPostAuthFlow("onboarding", activate)
+            : activate());
           router.replace(result.isNewUser ? "/onboarding" : "/");
         } else if (result.status === "incomplete") {
           onError(

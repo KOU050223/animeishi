@@ -1,9 +1,20 @@
 export const PENDING_RETURN_TTL_MS = 60 * 60 * 1000;
 
-const RETURNABLE_PATH = /^\/user\/[A-Za-z0-9_-]+$/;
+const RETURNABLE_PATH = /^\/user\/([A-Za-z0-9_-]+)$/;
+
+export type GuestCtaReturnHref = {
+  pathname: "/user/[uid]";
+  params: { uid: string };
+};
 
 export function isReturnablePath(path: string): boolean {
   return RETURNABLE_PATH.test(path);
+}
+
+export function toReturnHref(path: string): GuestCtaReturnHref | null {
+  const uid = RETURNABLE_PATH.exec(path)?.[1];
+  if (!uid) return null;
+  return { pathname: "/user/[uid]", params: { uid } };
 }
 
 export function profileReturnPath(uid: string): string | null {

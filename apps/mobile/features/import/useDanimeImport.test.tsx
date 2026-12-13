@@ -127,9 +127,9 @@ describe("useDanimeMatch", () => {
     mockMatchPost.mockImplementation(async ({ json }) =>
       okResponse(json.works),
     );
-    const { result } = await renderHook(() => useDanimeMatch(), { wrapper });
-    await act(async () => {
-      result.current.mutate({ lists: listsOf(250) });
+    const lists = listsOf(250);
+    const { result } = await renderHook(() => useDanimeMatch({ lists }), {
+      wrapper,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -159,9 +159,8 @@ describe("useDanimeMatch", () => {
             : annictWork(Number(id.slice(1))),
       ),
     );
-    const { result } = await renderHook(() => useDanimeMatch(), { wrapper });
-    await act(async () => {
-      result.current.mutate({ lists });
+    const { result } = await renderHook(() => useDanimeMatch({ lists }), {
+      wrapper,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -182,9 +181,9 @@ describe("useDanimeMatch", () => {
     mockMatchPost.mockImplementation(async ({ json }) =>
       okResponse(json.works),
     );
-    const { result } = await renderHook(() => useDanimeMatch(), { wrapper });
-    await act(async () => {
-      result.current.mutate({ lists: listsOf(1) });
+    const lists = listsOf(1);
+    const { result } = await renderHook(() => useDanimeMatch({ lists }), {
+      wrapper,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -214,9 +213,9 @@ describe("useDanimeMatch", () => {
     mockMatchPost.mockImplementation(async ({ json }) =>
       okResponse(json.works),
     );
-    const { result } = await renderHook(() => useDanimeMatch(), { wrapper });
-    await act(async () => {
-      result.current.mutate({ lists: listsOf(1) });
+    const lists = listsOf(1);
+    const { result } = await renderHook(() => useDanimeMatch({ lists }), {
+      wrapper,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(mockApiFetch).toHaveBeenCalledWith(
@@ -251,9 +250,8 @@ describe("useDanimeMatch", () => {
     mockMatchPost.mockImplementation(async ({ json }) =>
       exactResponse(json.works, () => annictWork(999)),
     );
-    const { result } = await renderHook(() => useDanimeMatch(), { wrapper });
-    await act(async () => {
-      result.current.mutate({ lists });
+    const { result } = await renderHook(() => useDanimeMatch({ lists }), {
+      wrapper,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -300,9 +298,9 @@ describe("useDanimeMatch", () => {
         }),
       };
     });
-    const { result } = await renderHook(() => useDanimeMatch(), { wrapper });
-    await act(async () => {
-      result.current.mutate({ lists: listsOf(2) });
+    const lists = listsOf(2);
+    const { result } = await renderHook(() => useDanimeMatch({ lists }), {
+      wrapper,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
@@ -333,9 +331,9 @@ describe("useDanimeMatch", () => {
         ),
       }),
     }));
-    const { result } = await renderHook(() => useDanimeMatch(), { wrapper });
-    await act(async () => {
-      result.current.mutate({ lists: listsOf(3) });
+    const lists = listsOf(3);
+    const { result } = await renderHook(() => useDanimeMatch({ lists }), {
+      wrapper,
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 

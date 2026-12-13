@@ -8,8 +8,7 @@ import {
 import { Platform } from "react-native";
 import SignUpScreen from "@/app/(auth)/sign-up";
 import { resetAuth, getAuthMock, loggedInUser } from "@/test-utils/auth";
-import { passkeyPromptPending } from "@/features/auth/passkeyPromptPending";
-import { onboardingPending } from "@/features/onboarding";
+import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
 import { trackEvent } from "@/lib/events";
 
 const mockReplace = jest.fn();
@@ -37,8 +36,7 @@ beforeEach(async () => {
   mockSearchParams = {};
   resetAuth();
   mockPasskey = false;
-  passkeyPromptPending.current = false;
-  onboardingPending.current = false;
+  usePostAuthFlowStore.getState().reset();
   Object.defineProperty(Platform, "OS", { value: "ios" });
 });
 
@@ -392,16 +390,14 @@ describe("SignUpScreen", () => {
         });
         expect(screen.getByTestId("register-passkey-button")).toBeTruthy();
       });
-      expect(passkeyPromptPending.current).toBe(true);
+      expect(usePostAuthFlowStore.getState().state).toBe("passkey-prompt");
       expect(mockReplace).not.toHaveBeenCalled();
 
       await fireEvent.press(screen.getByTestId("skip-passkey-button"));
       await waitFor(() => {
         expect(mockReplace).toHaveBeenCalledWith("/onboarding");
       });
-      expect(passkeyPromptPending.current).toBe(false);
-      expect(onboardingPending.current).toBe(true);
-      onboardingPending.current = false;
+      expect(usePostAuthFlowStore.getState().state).toBe("onboarding");
     });
 
     it("フラグ有効では登録成功でもオンボーディングへ進む", async () => {
@@ -424,8 +420,7 @@ describe("SignUpScreen", () => {
         expect(auth.user?.createPasskey).toHaveBeenCalledTimes(1);
         expect(mockReplace).toHaveBeenCalledWith("/onboarding");
       });
-      expect(passkeyPromptPending.current).toBe(false);
-      onboardingPending.current = false;
+      expect(usePostAuthFlowStore.getState().state).toBe("onboarding");
     });
 
     it("フラグ有効ではメール認証の完了後にも促進ステップを表示する", async () => {
@@ -458,7 +453,7 @@ describe("SignUpScreen", () => {
       await waitFor(() => {
         expect(screen.getByTestId("register-passkey-button")).toBeTruthy();
       });
-      expect(passkeyPromptPending.current).toBe(true);
+      expect(usePostAuthFlowStore.getState().state).toBe("passkey-prompt");
       expect(mockReplace).not.toHaveBeenCalled();
     });
 
@@ -475,10 +470,8 @@ describe("SignUpScreen", () => {
       await waitFor(() => {
         expect(mockReplace).toHaveBeenCalledWith("/onboarding");
       });
-      expect(passkeyPromptPending.current).toBe(false);
-      expect(onboardingPending.current).toBe(true);
+      expect(usePostAuthFlowStore.getState().state).toBe("onboarding");
       expect(screen.queryByTestId("register-passkey-button")).toBeNull();
-      onboardingPending.current = false;
     });
 
     it("finalize が { error } ではなく例外で失敗しても促進フラグは解除される", async () => {
@@ -496,7 +489,7 @@ describe("SignUpScreen", () => {
       await waitFor(() => {
         expect(screen.getByTestId("error-message")).toBeTruthy();
       });
-      expect(passkeyPromptPending.current).toBe(false);
+      expect(usePostAuthFlowStore.getState().state).toBe("idle");
       expect(screen.queryByTestId("register-passkey-button")).toBeNull();
       expect(mockReplace).not.toHaveBeenCalled();
     });
@@ -541,8 +534,7 @@ describe("SignUpScreen", () => {
         });
         expect(mockReplace).toHaveBeenCalledWith("/onboarding");
       });
-      expect(onboardingPending.current).toBe(true);
-      onboardingPending.current = false;
+      expect(usePostAuthFlowStore.getState().state).toBe("onboarding");
     });
   });
 });

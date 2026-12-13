@@ -3,11 +3,16 @@ import { parsePendingReturn, serializePendingReturn } from "./pendingReturn";
 
 const STORAGE_KEY = "guestCta:pendingReturn:v1";
 
-let mayHavePending = true;
-let consuming: Promise<string | null> | null = null;
+type PendingReturnState =
+  | { status: "unchecked" }
+  | { status: "consuming"; token: number }
+  | { status: "empty" };
+
+let state: PendingReturnState = { status: "unchecked" };
+let nextToken = 0;
 
 export async function savePendingReturn(path: string): Promise<void> {
-  mayHavePending = true;
+  state = { status: "unchecked" };
   try {
     await AsyncStorage.setItem(
       STORAGE_KEY,
@@ -16,24 +21,25 @@ export async function savePendingReturn(path: string): Promise<void> {
   } catch {}
 }
 
-export function consumePendingReturn(): Promise<string | null> {
-  if (!mayHavePending || consuming) return Promise.resolve(null);
-  consuming = (async () => {
-    try {
-      const raw = await AsyncStorage.getItem(STORAGE_KEY);
-      if (raw !== null) await AsyncStorage.removeItem(STORAGE_KEY);
-      mayHavePending = false;
-      return parsePendingReturn(raw, Date.now());
-    } catch {
-      return null;
-    } finally {
-      consuming = null;
+export async function consumePendingReturn(): Promise<string | null> {
+  if (state.status !== "unchecked") return null;
+  const token = ++nextToken;
+  state = { status: "consuming", token };
+  try {
+    const raw = await AsyncStorage.getItem(STORAGE_KEY);
+    if (raw !== null) await AsyncStorage.removeItem(STORAGE_KEY);
+    if (state.status === "consuming" && state.token === token) {
+      state = { status: "empty" };
     }
-  })();
-  return consuming;
+    return parsePendingReturn(raw, Date.now());
+  } catch {
+    if (state.status === "consuming" && state.token === token) {
+      state = { status: "unchecked" };
+    }
+    return null;
+  }
 }
 
 export function resetPendingReturnForTest(): void {
-  mayHavePending = true;
-  consuming = null;
+  state = { status: "unchecked" };
 }

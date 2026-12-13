@@ -28,8 +28,7 @@ import {
   queryCacheBuster,
 } from "@/lib/queryClient";
 import { useClearQueryCacheOnSignOut } from "@/features/auth/useSignOut";
-import { passkeyPromptPending } from "@/features/auth/passkeyPromptPending";
-import { onboardingPending } from "@/features/onboarding";
+import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
 import { useThemeColors } from "@/lib/theme";
 import { useStackHeaderOptions } from "@/lib/theme/stackHeaderOptions";
 import { useEventTrackingContext } from "@/lib/useEventTrackingContext";
@@ -60,6 +59,7 @@ function AuthGuard() {
   const router = useRouter();
   const colors = useThemeColors();
   const headerOptions = useStackHeaderOptions();
+  const postAuthFlow = usePostAuthFlowStore((s) => s.state);
   useEventTrackingContext();
   useAppOpenTracking();
   useGuestCtaReturn();
@@ -85,15 +85,10 @@ function AuthGuard() {
       router.replace(guestLanding);
     } else if (!isSignedIn && !inAuthGroup && !inPublicGroup) {
       router.replace("/(auth)/sign-in");
-    } else if (
-      isSignedIn &&
-      inAuthGroup &&
-      !passkeyPromptPending.current &&
-      !onboardingPending.current
-    ) {
+    } else if (isSignedIn && inAuthGroup && postAuthFlow === "idle") {
       router.replace("/");
     }
-  }, [isLoaded, isSignedIn, segments, router]);
+  }, [isLoaded, isSignedIn, segments, router, postAuthFlow]);
 
   if (shouldDeferRouteRender(segments[0], isLoaded)) return null;
 

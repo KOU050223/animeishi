@@ -7,7 +7,7 @@ import {
 } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import OnboardingScreen from "@/app/onboarding";
-import { onboardingPending } from "@/features/onboarding";
+import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
 import { loggedInUser, resetAuth } from "@/test-utils/auth";
 import { captureAnalyticsEvent } from "@/lib/analytics/client";
 
@@ -141,7 +141,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   resetAuth();
   mockParams = {};
-  onboardingPending.current = false;
+  usePostAuthFlowStore.getState().reset();
   await AsyncStorage.clear();
   loggedInUser();
 });
@@ -152,8 +152,8 @@ describe("OnboardingScreen エントリ判定", () => {
     expect(mockRedirect).toHaveBeenCalledWith("/");
   });
 
-  it("onboardingPending が立っていれば 1 問目を表示する", async () => {
-    onboardingPending.current = true;
+  it("postAuthFlow が onboarding なら 1 問目を表示する", async () => {
+    usePostAuthFlowStore.getState().enter("onboarding");
     await render(<OnboardingScreen />);
     expect(screen.getByTestId("step-favorites")).toBeTruthy();
   });
@@ -165,7 +165,7 @@ describe("OnboardingScreen エントリ判定", () => {
   });
 
   it("完了/スキップ記録済みのユーザーはホームへ戻す", async () => {
-    onboardingPending.current = true;
+    usePostAuthFlowStore.getState().enter("onboarding");
     await AsyncStorage.setItem(
       STATUS_KEY,
       JSON.stringify({ status: "completed", finishedAt: 1 }),
@@ -181,7 +181,7 @@ describe("OnboardingScreen エントリ判定", () => {
 
 describe("OnboardingScreen フロー", () => {
   beforeEach(() => {
-    onboardingPending.current = true;
+    usePostAuthFlowStore.getState().enter("onboarding");
   });
 
   it("3 作選択 → テンプレート → 完成 → Annict で completed を記録する", async () => {

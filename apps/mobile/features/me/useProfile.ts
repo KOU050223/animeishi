@@ -32,20 +32,42 @@ export function useDeletionSummary() {
   });
 }
 
-export async function submitDeletionFeedback(input: {
+const FEEDBACK_TIMEOUT_MS = 3000;
+
+export type DeletionFeedbackInput = {
   reasons: string[];
   freeText?: string;
-}): Promise<void> {
-  await apiClient.me["deletion-feedback"].$post(
-    { json: input },
-    { fetch: apiFetch({ errorMessage: "回答の送信に失敗しました" }) },
-  );
+};
+
+async function submitDeletionFeedbackWithTimeout(
+  feedback: DeletionFeedbackInput,
+): Promise<void> {
+  const sent = apiClient.me["deletion-feedback"]
+    .$post(
+      { json: feedback },
+      { fetch: apiFetch({ errorMessage: "回答の送信に失敗しました" }) },
+    )
+    .catch(() => {});
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    sent,
+    new Promise<void>((resolve) => {
+      timer = setTimeout(resolve, FEEDBACK_TIMEOUT_MS);
+    }),
+  ]);
+  if (timer !== undefined) clearTimeout(timer);
 }
 
 export function useDeleteAccount() {
   // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- 成功後に呼び出し側が queryClient.clear() する
   return useMutation({
-    mutationFn: async () => {
+    mutationFn: async (feedback?: DeletionFeedbackInput) => {
+      if (
+        feedback &&
+        (feedback.reasons.length > 0 || (feedback.freeText?.length ?? 0) > 0)
+      ) {
+        await submitDeletionFeedbackWithTimeout(feedback);
+      }
       await apiClient.me.$delete(
         {},
         {

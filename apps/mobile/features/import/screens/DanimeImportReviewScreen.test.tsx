@@ -55,7 +55,7 @@ const mockUseDanimeMatch = jest.fn();
 const mockBulkMutate = jest.fn();
 const mockCreateEpisodeJobMutateAsync = jest.fn();
 jest.mock("@/features/import/useDanimeImport", () => ({
-  useDanimeMatch: () => mockUseDanimeMatch(),
+  useDanimeMatch: (...args: unknown[]) => mockUseDanimeMatch(...args),
   useBulkRegisterWatchHistory: () => ({
     isPending: false,
     isError: false,
@@ -105,10 +105,10 @@ beforeEach(async () => {
   mockFeatureFlags.danimeImport = false;
   mockEpisodeJobSupported.value = true;
   mockUseDanimeMatch.mockReturnValue({
-    isPending: false,
+    data: undefined,
+    isFetching: false,
     error: null,
-    mutate: jest.fn(),
-    reset: jest.fn(),
+    refetch: jest.fn(),
   });
   mockHistories.data = [];
   mockHistories.isLoading = false;
@@ -130,14 +130,14 @@ describe("DanimeImportReviewScreen（照合失敗）", () => {
   it("API のエラー JSON ではなく code 別のユーザー文言を出し、戻るボタンを表示する", async () => {
     mockFeatureFlags.danimeImport = true;
     mockUseDanimeMatch.mockReturnValue({
-      isPending: false,
+      data: undefined,
+      isFetching: false,
       error: new ApiRequestError(
         502,
         "Annict とのマッチングに失敗しました（HTTP 502）",
         "annict_upstream",
       ),
-      mutate: jest.fn(),
-      reset: jest.fn(),
+      refetch: jest.fn(),
     });
     setStoreLists();
 
@@ -187,11 +187,10 @@ describe("DanimeImportReviewScreen（既存ステータスの保護）", () => {
 
   function stubMatchSuccess(items: DanimeMatchItem[]) {
     mockUseDanimeMatch.mockReturnValue({
-      isPending: false,
+      data: { items, elapsedMs: 0 },
+      isFetching: false,
       error: null,
-      mutate: (_args: unknown, opts?: { onSuccess?: (out: unknown) => void }) =>
-        opts?.onSuccess?.({ items, elapsedMs: 0 }),
-      reset: jest.fn(),
+      refetch: jest.fn(),
     });
   }
 
