@@ -47,12 +47,29 @@ type LibraryEntriesResponse = AnnictResult<typeof LIBRARY_ENTRIES_QUERY>;
 
 const MAX_LIBRARY_PAGES = 40;
 
+/**
+ * 全ページを辿れたかどうか（coverage）とは別に、ページングそのものが終わらなかった。
+ * 部分結果では「Annict に無い作品を消す」同期ができないため、結果を返さずに投げる。
+ */
+export class AnnictLibraryPaginationError extends AnnictApiError {
+  constructor(detail?: { maxPages: number; endCursor: string }) {
+    super("Annict libraryEntries pagination did not complete", 502, detail);
+    this.name = "AnnictLibraryPaginationError";
+  }
+}
+
+/**
+ * - full: ライブラリの全作品を取得できた
+ * - partial: ページは辿り切ったが、Annict が一部のノードを null で返した
+ */
+export type AnnictLibraryCoverage = "full" | "partial";
+
 export async function fetchAnnictLibraryEntries(
   accessToken: string,
   fetchImpl: typeof fetch = fetch,
-): Promise<{ entries: AnnictLibraryEntry[]; complete: boolean }> {
+): Promise<{ entries: AnnictLibraryEntry[]; coverage: AnnictLibraryCoverage }> {
   const entries: AnnictLibraryEntry[] = [];
-  let complete = true;
+  let coverage: AnnictLibraryCoverage = "full";
   let after: string | null = null;
   const seenCursors = new Set<string>();
 
@@ -70,11 +87,11 @@ export async function fetchAnnictLibraryEntries(
       throw new AnnictApiError("Annict libraryEntries missing", 502);
     }
 
-    if (connection.nodes == null) complete = false;
+    if (connection.nodes == null) coverage = "partial";
     for (const node of connection.nodes ?? []) {
       const work = node?.work;
       if (!work) {
-        complete = false;
+        coverage = "partial";
         continue;
       }
       entries.push({
@@ -94,24 +111,18 @@ export async function fetchAnnictLibraryEntries(
 
     const { hasNextPage, endCursor } = connection.pageInfo;
     if (!hasNextPage) break;
-    if (!endCursor) {
-      throw new AnnictApiError(
-        "Annict libraryEntries pagination did not complete",
-        502,
-      );
-    }
+    if (!endCursor) throw new AnnictLibraryPaginationError();
     if (page === MAX_LIBRARY_PAGES - 1 || seenCursors.has(endCursor)) {
-      throw new AnnictApiError(
-        "Annict libraryEntries pagination did not complete",
-        502,
-        { maxPages: MAX_LIBRARY_PAGES, endCursor },
-      );
+      throw new AnnictLibraryPaginationError({
+        maxPages: MAX_LIBRARY_PAGES,
+        endCursor,
+      });
     }
     seenCursors.add(endCursor);
     after = endCursor;
   }
 
-  return { entries, complete };
+  return { entries, coverage };
 }
 
 const UPDATE_STATUS_MUTATION = `

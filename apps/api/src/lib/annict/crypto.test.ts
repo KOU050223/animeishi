@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { encryptToken, decryptToken } from "./crypto";
+import { AnnictTokenDecryptError, encryptToken, decryptToken } from "./crypto";
 
 function generateKey(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
@@ -31,15 +31,33 @@ describe("encryptToken / decryptToken", () => {
     expect(await decryptToken(b, TEST_KEY)).toBe(plain);
   });
 
-  it("異なる鍵では復号できない（改ざん/鍵不一致で例外）", async () => {
+  it("異なる鍵では認証タグの検証に失敗する", async () => {
     const otherKey = generateKey();
     const encrypted = await encryptToken("token", TEST_KEY);
-    await expect(decryptToken(encrypted, otherKey)).rejects.toThrow();
+    await expect(decryptToken(encrypted, otherKey)).rejects.toMatchObject({
+      name: "AnnictTokenDecryptError",
+      reason: "auth_failed",
+    });
   });
 
-  it("壊れた暗号文は復号に失敗する", async () => {
+  it("base64 として読めない暗号文は malformed になる", async () => {
     await expect(
       decryptToken("not-a-valid-ciphertext", TEST_KEY),
-    ).rejects.toThrow();
+    ).rejects.toMatchObject({ reason: "malformed" });
+  });
+
+  it("IV 長に満たない暗号文は malformed になる", async () => {
+    await expect(decryptToken(btoa("short"), TEST_KEY)).rejects.toMatchObject({
+      reason: "malformed",
+    });
+  });
+
+  it("鍵の形式の誤りは復号失敗と区別して投げる", async () => {
+    const encrypted = await encryptToken("token", TEST_KEY);
+    const err = await decryptToken(encrypted, btoa("too-short-key")).catch(
+      (e: unknown) => e,
+    );
+    expect(err).toBeInstanceOf(Error);
+    expect(err).not.toBeInstanceOf(AnnictTokenDecryptError);
   });
 });

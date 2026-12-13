@@ -80,7 +80,7 @@ const watchHistory = app
     const db = createDb(getBindings(c).DB);
     const repo = watchHistoryRepository(db, c.var.clerkUserId);
 
-    const { entries, complete } = await fetchAnnictLibraryEntries(
+    const { entries, coverage } = await fetchAnnictLibraryEntries(
       c.var.annictToken,
     );
 
@@ -114,7 +114,7 @@ const watchHistory = app
     const data = await repo.syncMyLibraryFromAnnict(
       [...works.values()],
       historyEntries,
-      complete,
+      coverage === "full",
       clearedWorkIds,
     );
 

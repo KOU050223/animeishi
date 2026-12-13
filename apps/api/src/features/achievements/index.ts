@@ -18,6 +18,7 @@ import { createOpenApiApp } from "@/lib/openapi";
 import {
   currentAnnictSeason,
   fetchAnnictWorkEpisodes,
+  ANNICT_SEARCH_WORKS_MAX_IDS,
   fetchAnnictWorksEpisodeIds,
 } from "@/lib/annict/client";
 import { resolveAnnictToken } from "@/lib/annict/middleware";
@@ -30,8 +31,8 @@ function getBindings(c: Context): Omit<AuthEnv["Bindings"], "DB"> & {
   };
 }
 
-// fetchAnnictWorksEpisodeIds（searchWorks(annictIds:)）の 1 リクエスト上限。
-const SEASON_CANDIDATE_CHUNK = 50;
+// 1 リクエスト分ずつ取得して判定し、達成が決まった時点で残りを取りに行かない。
+const SEASON_CANDIDATE_CHUNK = ANNICT_SEARCH_WORKS_MAX_IDS;
 
 function unavailableSeasonCompletion(): Achievement {
   return {

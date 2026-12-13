@@ -105,6 +105,22 @@ export async function fetchAnnictWorkEpisodes(
   return episodes;
 }
 
+/** searchWorks(annictIds:) の 1 リクエストで返る作品数の上限（クエリの first と同じ値）。 */
+export const ANNICT_SEARCH_WORKS_MAX_IDS = 50;
+
+async function inChunks<T>(
+  ids: number[],
+  fetchChunk: (chunk: number[]) => Promise<T[]>,
+): Promise<T[]> {
+  const results: T[] = [];
+  for (let i = 0; i < ids.length; i += ANNICT_SEARCH_WORKS_MAX_IDS) {
+    results.push(
+      ...(await fetchChunk(ids.slice(i, i + ANNICT_SEARCH_WORKS_MAX_IDS))),
+    );
+  }
+  return results;
+}
+
 const WORKS_EPISODE_IDS_QUERY = `
 query WorksEpisodeIds($annictIds: [Int!]) {
   searchWorks(annictIds: $annictIds, first: 50) {
@@ -161,7 +177,16 @@ export async function fetchAnnictWorksEpisodesBatch(
   annictWorkIds: number[],
   fetchImpl: typeof fetch = fetch,
 ): Promise<AnnictWorkEpisodesBatch[]> {
-  if (annictWorkIds.length === 0) return [];
+  return inChunks(annictWorkIds, (chunk) =>
+    fetchWorksEpisodesChunk(accessToken, chunk, fetchImpl),
+  );
+}
+
+async function fetchWorksEpisodesChunk(
+  accessToken: string,
+  annictWorkIds: number[],
+  fetchImpl: typeof fetch,
+): Promise<AnnictWorkEpisodesBatch[]> {
   const data = await withAnnictRetry(() =>
     annictGraphQL<WorksEpisodesResponse>(
       accessToken,
@@ -199,7 +224,16 @@ export async function fetchAnnictWorksEpisodeIds(
   annictWorkIds: number[],
   fetchImpl: typeof fetch = fetch,
 ): Promise<AnnictWorkEpisodeIds[]> {
-  if (annictWorkIds.length === 0) return [];
+  return inChunks(annictWorkIds, (chunk) =>
+    fetchWorksEpisodeIdsChunk(accessToken, chunk, fetchImpl),
+  );
+}
+
+async function fetchWorksEpisodeIdsChunk(
+  accessToken: string,
+  annictWorkIds: number[],
+  fetchImpl: typeof fetch,
+): Promise<AnnictWorkEpisodeIds[]> {
   const data = await withAnnictRetry(() =>
     annictGraphQL<WorksEpisodeIdsResponse>(
       accessToken,
