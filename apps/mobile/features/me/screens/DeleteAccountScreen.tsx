@@ -15,7 +15,7 @@ import { SafeAreaView } from "@/components/ui/SafeAreaView";
 import { BackButton, Button, Input } from "@/components/ui";
 import { alert } from "@/lib/dialog";
 import { haptics } from "@/lib/haptics";
-import { annictTokenStorage } from "@/features/annict/storage";
+import { annictTokenStorage } from "@/lib/annictToken/storage";
 import {
   clearMeishiDocument,
   loadMeishiLibrary,

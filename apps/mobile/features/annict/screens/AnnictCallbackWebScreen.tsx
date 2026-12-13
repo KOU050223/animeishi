@@ -12,6 +12,8 @@ import {
 import { exchangeAnnictWebCallback } from "@/features/annict/useAnnictConnect.web";
 import { refetchWorksAfterAnnictConnect } from "@/features/annict/afterConnect";
 import { clerkSessionToken } from "@/lib/api";
+import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
+import { workRatingQueries } from "@/lib/queries/workRatings";
 
 const RETURN_PATH = "/(tabs)/library?section=anime";
 
@@ -115,8 +117,8 @@ async function completeAnnictWebCallback(
     queryClient.invalidateQueries({
       queryKey: ANNICT_CONNECTION_QUERY_KEY,
     }),
-    queryClient.invalidateQueries({ queryKey: ["work-ratings"] }),
-    queryClient.invalidateQueries({ queryKey: ["achievements"] }),
+    queryClient.invalidateQueries({ queryKey: workRatingQueries.all }),
+    queryClient.invalidateQueries({ queryKey: ACHIEVEMENTS_QUERY_KEY }),
     refetchWorksAfterAnnictConnect(queryClient),
   ]);
   return { kind: "success" };

@@ -34,7 +34,8 @@ export function trackAnnictFunnel(input: AnnictFunnelInput): void {
     attributes[ANNICT_FUNNEL_ATTRS.reason] = input.reason;
   }
   trackEvent(ANNICT_FUNNEL_EVENT, attributes, {
-    userId: input.userId ?? null,
+    userId: input.userId,
+    fallbackToContextUser: false,
     userKeyAttr: ANNICT_FUNNEL_ATTRS.userKey,
     autoAttributes: false,
     rateLimitKey: `${ANNICT_FUNNEL_EVENT}:${input.step}`,
