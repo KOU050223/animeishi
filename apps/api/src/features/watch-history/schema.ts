@@ -8,6 +8,7 @@ import {
   errorResponseSchema,
   successResponseSchema,
 } from "@api/lib/openapi";
+import { WATCH_HISTORY_BULK_MAX_ENTRIES } from "@animeishi/shared";
 import { WATCH_STATES } from "./schema.db";
 import { ANNICT_STATUS_STATES } from "@api/lib/annict/statusState";
 
@@ -16,8 +17,6 @@ export const watchHistoryUpsertSchema = z.object({
     error: () => "Invalid status",
   }),
 });
-
-const WATCH_HISTORY_BULK_MAX_ENTRIES = 3;
 
 const watchHistoryBulkSchema = z.object({
   entries: z

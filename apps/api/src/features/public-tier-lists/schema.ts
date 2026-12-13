@@ -4,6 +4,7 @@ import {
   errorResponseSchema,
   rateLimitedErrorResponse,
   successResponseSchema,
+  reportCreateSchema,
 } from "@api/lib/openapi";
 import { userRateLimit } from "@api/middleware/rateLimit";
 import { TIER_LIST_KINDS } from "@api/db/schema";
@@ -27,10 +28,6 @@ const publicTierListIdParamSchema = z.object({
     .int()
     .positive()
     .openapi({ param: { name: "id", in: "path" }, example: 1 }),
-});
-
-const tierListReportSchema = z.object({
-  reason: z.string().trim().min(1).max(500),
 });
 
 const jsonError = (description: string) => ({
@@ -184,7 +181,7 @@ export const reportTierListRoute = createRoute({
   request: {
     params: publicTierListIdParamSchema,
     body: {
-      content: { "application/json": { schema: tierListReportSchema } },
+      content: { "application/json": { schema: reportCreateSchema } },
       required: true,
     },
   },

@@ -191,6 +191,9 @@ function signatureEditionDiff(a: TitleSignature, b: TitleSignature): number {
   return diff;
 }
 
+/** 包含関係にあるタイトル同士の類似度の下限。これ未満は包含もしない弱い一致。 */
+export const CONTAINMENT_SIMILARITY_FLOOR = 0.6;
+
 /**
  * 前計算済みシグネチャ同士の類似度（0〜1）。titleSimilarity と同じ規則。
  * matchDanimeWorks のように同一タイトルを多数の相手と比較するときは
@@ -208,7 +211,7 @@ export function signatureSimilarity(
   let base: number;
   if (a.includes(b) || b.includes(a)) {
     const [short, long] = a.length <= b.length ? [a, b] : [b, a];
-    base = 0.6 + 0.3 * (short.length / long.length);
+    base = CONTAINMENT_SIMILARITY_FLOOR + 0.3 * (short.length / long.length);
   } else {
     base = signatureBigramDice(input, candidate) * 0.5;
   }

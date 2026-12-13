@@ -23,7 +23,7 @@ import type {
 } from "@api/lib/annict/client";
 import { worksRepository } from "@api/features/works/repository";
 import { episodeRecordsRepository } from "@api/features/episode-records/repository";
-import { ensureAnnictWork } from "@api/features/episode-records";
+import { fetchMissingAnnictWorkRow } from "@api/features/episode-records";
 import {
   matchDanimeWorkEpisodes,
   type DanimeExtractedEpisode,
@@ -660,7 +660,7 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
         }
         await sleep(this.writeIntervalMs());
         if (!ensured.has(item.annictWorkId)) {
-          const row = await ensureAnnictWork(
+          const row = await fetchMissingAnnictWorkRow(
             worksRepo,
             token,
             item.annictWorkId,

@@ -26,6 +26,7 @@ import { isPersistableState } from "@api/lib/annict/statusState";
 import { workImageUrl } from "@api/lib/catalog/workImage";
 import { withAnnictRetry } from "@api/lib/annict/retry";
 import { decideDanimeImport, mapWithConcurrency } from "@animeishi/danime-core";
+import { BULK_ENTRY_CONCURRENCY } from "./bulkSubrequestBudget";
 import { reportApiFailure } from "../../observability";
 import type {
   AnnictWork,
@@ -74,8 +75,6 @@ async function resolveWorkNodeId(
     },
   };
 }
-
-const BULK_ENTRY_CONCURRENCY = 2;
 
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);

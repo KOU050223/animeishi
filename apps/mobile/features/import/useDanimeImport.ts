@@ -1,6 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { DANIME_MATCH_MAX_WORKS_PER_REQUEST } from "@animeishi/shared";
+import {
+  DANIME_MATCH_MAX_WORKS_PER_REQUEST,
+  WATCH_HISTORY_BULK_MAX_ENTRIES,
+} from "@animeishi/shared";
 import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import { NOT_PERSISTED_QUERY_META } from "@mobile/lib/queryClient";
 import { ApiRequestError } from "@mobile/lib/apiError";
@@ -48,13 +51,6 @@ type DanimeMatchOutput = {
   elapsedMs: number;
   stats?: DanimeMatchStats | undefined;
 };
-
-// 1 リクエストあたりの上限（API 側スキーマ WATCH_HISTORY_BULK_MAX_ENTRIES と
-// 揃える）。Workers のサブリクエスト上限 50/req に対し、bulk 1 件あたり
-// 最悪 11 サブリクエスト（Annict 2 呼び出し × 最大 3 試行 + D1 5）と
-// ステータス一括取得 3 を数えると 3 件までしか収まらない。計算の内訳は
-// apps/api/src/features/watch-history/schema.ts のコメント参照。
-const BULK_CHUNK_SIZE = 3;
 
 const MATCH_CHUNK_SIZE = DANIME_MATCH_MAX_WORKS_PER_REQUEST;
 
@@ -244,8 +240,8 @@ export function useBulkRegisterWatchHistory() {
       let requestError: TranslationKey | null = null;
       let requestErrorStatus: number | null = null;
 
-      for (let i = 0; i < entries.length; i += BULK_CHUNK_SIZE) {
-        const chunk = entries.slice(i, i + BULK_CHUNK_SIZE);
+      for (let i = 0; i < entries.length; i += WATCH_HISTORY_BULK_MAX_ENTRIES) {
+        const chunk = entries.slice(i, i + WATCH_HISTORY_BULK_MAX_ENTRIES);
         let body;
         try {
           const res = await apiClient.me["watch-histories"].bulk.$post(
@@ -287,7 +283,9 @@ export function useBulkRegisterWatchHistory() {
         onProgress?.(results.length, entries.length);
         if (body.aborted) {
           aborted = true;
-          for (const rest of entries.slice(i + BULK_CHUNK_SIZE)) {
+          for (const rest of entries.slice(
+            i + WATCH_HISTORY_BULK_MAX_ENTRIES,
+          )) {
             results.push({
               annictWorkId: rest.annictWorkId,
               ok: false,

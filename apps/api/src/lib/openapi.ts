@@ -43,6 +43,14 @@ export const annictSharedTokenUnavailableResponse = {
   description: "Annict の共用トークンが使えない（本人の Annict 連携が必要）",
 };
 
+export const reportCreateSchema = z.object({
+  reason: z
+    .string()
+    .trim()
+    .min(1, "Report reason is required")
+    .max(500, "Report reason must be 500 characters or less"),
+});
+
 export const successResponseSchema = z.object({ success: z.boolean() });
 
 export const bearerAuth = [{ bearerAuth: [] }];

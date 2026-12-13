@@ -7,7 +7,7 @@ import {
   parseMalAnimeId,
   resolveWorkImageUrl,
 } from "./workNodes";
-import type { AnnictLibraryEntry } from "./workNodes";
+import type { AnnictWorkFields } from "./workNodes";
 
 const WORK_DETAIL_QUERY = `
 query WorkDetail($annictIds: [Int!]) {
@@ -104,7 +104,7 @@ type AnnictWorkCast = {
   sortNumber: number;
 };
 
-export type AnnictWorkDetail = AnnictLibraryEntry & {
+export type AnnictWorkDetail = AnnictWorkFields & {
   titleRo: string | null;
   media: string;
   episodesCount: number;

@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   mapWithConcurrency,
   prepareTitle,
+  CONTAINMENT_SIMILARITY_FLOOR,
   signatureSimilarity,
 } from "@animeishi/danime-core";
 import type { TitleSignature } from "@animeishi/danime-core";
@@ -32,7 +33,8 @@ const RECOMMENDATION_MAX_TOKENS = 2048;
 
 const MAX_REASON_CHARS = 120;
 
-const MATCH_THRESHOLD = 0.6;
+// 包含未満の弱い一致は別作品への誤マッチになりやすく、おすすめの信頼を損なうので採らない。
+const MATCH_THRESHOLD = CONTAINMENT_SIMILARITY_FLOOR;
 
 const MAX_SECOND_PASS_SEARCHES = 15;
 const SECOND_PASS_CONCURRENCY = 4;

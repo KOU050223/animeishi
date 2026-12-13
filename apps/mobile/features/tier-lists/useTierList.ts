@@ -43,6 +43,26 @@ export type SaveTierListInput = {
   )[];
 };
 
+function tierListTarget(
+  input: SaveTierListInput,
+):
+  | { kind: "season"; season: string }
+  | { kind: "character"; annictWorkId: number }
+  | { kind: "custom" } {
+  switch (input.kind) {
+    case "season":
+      if (input.season === undefined) throw new Error("season is required");
+      return { kind: "season", season: input.season };
+    case "character":
+      if (input.annictWorkId === undefined) {
+        throw new Error("annictWorkId is required");
+      }
+      return { kind: "character", annictWorkId: input.annictWorkId };
+    case "custom":
+      return { kind: "custom" };
+  }
+}
+
 export function useSaveTierList(_scope: TierListScope | null) {
   const queryClient = useQueryClient();
 
@@ -68,9 +88,7 @@ export function useSaveTierList(_scope: TierListScope | null) {
         : await apiClient.me["tier-lists"].$post(
             {
               json: {
-                kind: input.kind,
-                season: input.season,
-                annictWorkId: input.annictWorkId,
+                ...tierListTarget(input),
                 title: input.title,
                 description: input.description,
                 isPublic: input.isPublic,

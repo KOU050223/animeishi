@@ -64,18 +64,16 @@ describe("tierListCreateSchema", () => {
     expect(tierListCreateSchema.safeParse(noSeason).success).toBe(false);
     expect(
       tierListCreateSchema.safeParse({
-        ...baseInput,
+        ...noSeason,
         kind: "character",
-        season: undefined,
         annictWorkId: 1,
         items: [{ annictCharacterId: 1, tierKey: "0" }],
       }).success,
     ).toBe(true);
     expect(
       tierListCreateSchema.safeParse({
-        ...baseInput,
+        ...noSeason,
         kind: "character",
-        season: undefined,
         items: [{ annictCharacterId: 1, tierKey: "0" }],
       }).success,
     ).toBe(false);
