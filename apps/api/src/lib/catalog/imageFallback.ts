@@ -1,4 +1,5 @@
 import type { ImageSource } from "@/db/schema";
+import { fetchKitsuInChunks, KITSU_BATCH_SIZE } from "./kitsuChunks";
 import { pickRandomBatch, safeFetch } from "./externalFetch";
 const KITSU_MAPPINGS_ENDPOINT = "https://kitsu.io/api/edge/mappings";
 const KITSU_ANIME_ENDPOINT = "https://kitsu.io/api/edge/anime";
@@ -78,9 +79,6 @@ export type KitsuImageResult =
       malAnimeId: number | null;
     };
 
-// Kitsu の mappings で、1 リクエストに詰め込む最大件数。
-// JSON:API の page[limit] の上限が 20 なので、それに合わせる。
-const KITSU_BATCH_SIZE = 20;
 const KITSU_MAX_PAGES = 3;
 
 // MAL API に 1 回の解決で問い合わせる最大件数。MAL API は作品 1 件ずつの
@@ -220,27 +218,9 @@ async function fetchKitsuHits(
   malIds: number[],
   fetchImpl: typeof fetch,
 ): Promise<{ hits: Map<number, string>; unresolved: Set<number> }> {
-  const chunks: number[][] = [];
-  for (let i = 0; i < malIds.length; i += KITSU_BATCH_SIZE) {
-    chunks.push(malIds.slice(i, i + KITSU_BATCH_SIZE));
-  }
-  const results = await Promise.all(
-    chunks.map((chunk) => fetchKitsuBatch(chunk, fetchImpl)),
+  return fetchKitsuInChunks(malIds, (chunk) =>
+    fetchKitsuBatch(chunk, fetchImpl),
   );
-
-  const hits = new Map<number, string>();
-  const unresolved = new Set<number>();
-  for (const [index, chunkResult] of results.entries()) {
-    for (const [malId, url] of chunkResult.hits) {
-      hits.set(malId, url);
-    }
-    if (!chunkResult.complete) {
-      for (const malId of chunks[index] ?? []) {
-        if (!hits.has(malId)) unresolved.add(malId);
-      }
-    }
-  }
-  return { hits, unresolved };
 }
 
 async function fetchMalPictureHits(
@@ -306,27 +286,9 @@ async function fetchKitsuPosterHits(
   kitsuIds: number[],
   fetchImpl: typeof fetch,
 ): Promise<{ hits: Map<number, string>; unresolved: Set<number> }> {
-  const chunks: number[][] = [];
-  for (let i = 0; i < kitsuIds.length; i += KITSU_BATCH_SIZE) {
-    chunks.push(kitsuIds.slice(i, i + KITSU_BATCH_SIZE));
-  }
-  const results = await Promise.all(
-    chunks.map((chunk) => fetchKitsuAnimePosters(chunk, fetchImpl)),
+  return fetchKitsuInChunks(kitsuIds, (chunk) =>
+    fetchKitsuAnimePosters(chunk, fetchImpl),
   );
-
-  const hits = new Map<number, string>();
-  const unresolved = new Set<number>();
-  for (const [index, chunkResult] of results.entries()) {
-    for (const [kitsuId, url] of chunkResult.hits) {
-      hits.set(kitsuId, url);
-    }
-    if (!chunkResult.complete) {
-      for (const kitsuId of chunks[index] ?? []) {
-        if (!hits.has(kitsuId)) unresolved.add(kitsuId);
-      }
-    }
-  }
-  return { hits, unresolved };
 }
 
 async function fetchKitsuAnimePosters(
