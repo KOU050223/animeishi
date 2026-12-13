@@ -136,7 +136,7 @@ Issue 固有の注意（関連する docs のパス、触ってはいけない�
 - マイグレーション（`apps/api/migrations/`）を含まない。含む PR はマージせず
   ユーザーの確認待ちにする（main へのマージで本番 D1 に自動適用されるため）
 
-マージは `gh pr merge <番号> --merge` で行い、リモートブランチは
+マージは AGENTS.md の「PR のマージ」に従って `gh pr merge <番号> --squash`（コミットを分けて残す意味があるときだけ `--merge`）で行い、リモートブランチは
 `gh api -X DELETE repos/KOU050223/animeishi/git/refs/heads/<branch>` で消す。
 マージしたら、同じグループの次の Issue のセッションを起動し、
 終わったセッションは `devin_session_interact` の `sleep` で止める（terminate しない）。
