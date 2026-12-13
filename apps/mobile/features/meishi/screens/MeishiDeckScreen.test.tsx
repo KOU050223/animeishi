@@ -16,6 +16,7 @@ let mockCanGoBack = true;
 const mockDuplicateCard = jest.fn();
 const mockRemoveCard = jest.fn();
 const mockSetDefault = jest.fn();
+const mockAlert = jest.fn();
 const mockPublishSnapshot = jest.fn();
 const mockLoadMeishiLibrary = jest.mocked(loadMeishiLibrary);
 const mockConfirm = jest.fn(
@@ -63,6 +64,7 @@ jest.mock("@mobile/components/ui/bottom-sheet", () => ({
 }));
 
 jest.mock("@mobile/lib/dialog", () => ({
+  alert: (...args: unknown[]) => mockAlert(...args),
   confirm: (
     title: string,
     message: string,
@@ -145,6 +147,7 @@ beforeEach(() => {
   mockLoadMeishiLibrary.mockResolvedValue(null);
   mockSetDefault.mockResolvedValue(undefined);
   mockRemoveCard.mockResolvedValue(undefined);
+  mockDuplicateCard.mockResolvedValue(null);
   mockCards = cards;
   mockDefaultCard = cards[0] ?? null;
   mockLoaded = true;
@@ -194,6 +197,22 @@ describe("名刺一覧画面", () => {
     await fireEvent.press(screen.getByText("複製する"));
 
     expect(mockDuplicateCard).toHaveBeenCalledWith("card_a");
+  });
+
+  it("複製の保存に失敗したらダイアログで知らせる", async () => {
+    mockDuplicateCard.mockRejectedValue(new Error("storage full"));
+    await render(<MeishiDeckScreen />);
+
+    await fireEvent.press(screen.getByLabelText("名刺Aのメニュー"));
+    await fireEvent.press(screen.getByText("複製する"));
+
+    await waitFor(() =>
+      expect(mockAlert).toHaveBeenCalledWith(
+        "名刺を保存できませんでした",
+        expect.any(String),
+        expect.anything(),
+      ),
+    );
   });
 
   it("メニューから既定カードを切り替えられる", async () => {

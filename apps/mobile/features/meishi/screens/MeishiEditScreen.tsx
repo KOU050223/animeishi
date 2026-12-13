@@ -200,7 +200,20 @@ export function MeishiEditScreen({
 
   const onSave = async () => {
     trackEvent("meishi_save");
-    const savedId = await editor.saveDocument();
+    let savedId: string | null;
+    try {
+      savedId = await editor.saveDocument();
+    } catch {
+      haptics.warning();
+      alert(
+        t("名刺を保存できませんでした"),
+        t("処理に失敗しました。もう一度お試しください"),
+        {
+          okLabel: "OK",
+        },
+      );
+      return;
+    }
     void loadMeishiLibrary()
       .then((library) => {
         if (savedId && savedId === library?.defaultCardId)
