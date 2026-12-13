@@ -231,37 +231,32 @@ function WorkItemRow({
 /** id は公開リスト、token は共有リンク（/share/work-lists/:token）から開くとき。 */
 export type PublicWorkListScreenParams = { id?: string; token?: string };
 
-export function PublicWorkListScreen({
-  params,
-}: {
-  params: PublicWorkListScreenParams;
-}) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const colors = useThemeColors();
-  const { userId } = useAuth();
+/** 公開リスト（id）か共有リンク（token）のどちらかを取得する。 */
+function useWorkListSource(params: PublicWorkListScreenParams) {
   const idParam = params.id !== undefined ? Number(params.id) : NaN;
   const listId = Number.isFinite(idParam) && idParam > 0 ? idParam : null;
   const token = params.token ? params.token : null;
-
   const detail = usePublicWorkList(token === null ? listId : null);
   const shared = useSharedWorkList(token);
   const query = token === null ? detail : shared;
+  const data: WorkListView | undefined = query.data;
+  return {
+    data,
+    publicData: token === null ? detail.data : undefined,
+    isHidden: (token === null && listId === null) || query.isError,
+    isLoading: query.isLoading,
+  };
+}
+
+/** 公開リストのいいね・通報・所有者プロフィールへの遷移。 */
+function useSocialActions(publicData: PublicWorkListDetail | undefined) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { userId } = useAuth();
   const toggleLike = useToggleWorkListLike();
   const reportFlow = useReportWorkListFlow();
   const [reportSheetOpen, setReportSheetOpen] = useState(false);
-
-  const publicData = token === null ? detail.data : undefined;
-  const data: WorkListView | undefined = query.data;
   const isOwn = !!publicData && publicData.owner.userId === userId;
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-    router.replace("/(tabs)/hiroba");
-  };
 
   const onPressLike = () => {
     if (!publicData || isOwn) return;
@@ -293,6 +288,90 @@ export function PublicWorkListScreen({
     });
   };
 
+  const social: SocialActions | null = publicData
+    ? {
+        data: publicData,
+        isOwn,
+        likePending: toggleLike.isPending,
+        onPressOwner: () =>
+          router.push({
+            pathname: "/user/[uid]",
+            params: { uid: publicData.owner.userId },
+          }),
+        onPressLike,
+        onPressReport: () => setReportSheetOpen(true),
+      }
+    : null;
+
+  return {
+    social,
+    report: {
+      visible: reportSheetOpen,
+      pending: reportFlow.isPending,
+      onSelect: onSelectReason,
+      onClose: () => setReportSheetOpen(false),
+    },
+  };
+}
+
+function ListBody({
+  data,
+  isHidden,
+  isLoading,
+  social,
+  colors,
+}: {
+  data: WorkListView | undefined;
+  isHidden: boolean;
+  isLoading: boolean;
+  social: SocialActions | null;
+  colors: ThemeColors;
+}) {
+  const { t } = useTranslation();
+  if (isHidden) return <NotFound />;
+  if (isLoading || !data) return <Loading colors={colors} />;
+  return (
+    <FlatList
+      className="w-full max-w-2xl self-center px-6"
+      data={data.items}
+      keyExtractor={(item) => String(item.annictWorkId)}
+      testID="public-work-list-items"
+      ListHeaderComponent=<DetailHeader
+        data={data}
+        social={social}
+        colors={colors}
+      />
+      renderItem={({ item, index }) => (
+        <WorkItemRow item={item} index={index} />
+      )}
+      ListEmptyComponent={
+        <Text className="py-8 text-center text-sm text-muted">
+          {t("作品が登録されていません")}
+        </Text>
+      }
+    />
+  );
+}
+
+export function PublicWorkListScreen({
+  params,
+}: {
+  params: PublicWorkListScreenParams;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useThemeColors();
+  const { data, publicData, isHidden, isLoading } = useWorkListSource(params);
+  const { social, report } = useSocialActions(publicData);
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/(tabs)/hiroba");
+  };
+
   return (
     <SafeAreaView
       className="flex-1 bg-white dark:bg-slate-900"
@@ -311,52 +390,19 @@ export function PublicWorkListScreen({
           ),
         }}
       />
-      {(token === null && listId === null) || query.isError ? (
-        <NotFound />
-      ) : query.isLoading || !data ? (
-        <Loading colors={colors} />
-      ) : (
-        <FlatList
-          className="w-full max-w-2xl self-center px-6"
-          data={data.items}
-          keyExtractor={(item) => String(item.annictWorkId)}
-          testID="public-work-list-items"
-          ListHeaderComponent=<DetailHeader
-            data={data}
-            social={
-              publicData
-                ? {
-                    data: publicData,
-                    isOwn,
-                    likePending: toggleLike.isPending,
-                    onPressOwner: () =>
-                      router.push({
-                        pathname: "/user/[uid]",
-                        params: { uid: publicData.owner.userId },
-                      }),
-                    onPressLike,
-                    onPressReport: () => setReportSheetOpen(true),
-                  }
-                : null
-            }
-            colors={colors}
-          />
-          renderItem={({ item, index }) => (
-            <WorkItemRow item={item} index={index} />
-          )}
-          ListEmptyComponent={
-            <Text className="py-8 text-center text-sm text-muted">
-              {t("作品が登録されていません")}
-            </Text>
-          }
-        />
-      )}
+      <ListBody
+        data={data}
+        isHidden={isHidden}
+        isLoading={isLoading}
+        social={social}
+        colors={colors}
+      />
 
       <WorkListReportSheet
-        visible={reportSheetOpen}
-        pending={reportFlow.isPending}
-        onSelect={onSelectReason}
-        onClose={() => setReportSheetOpen(false)}
+        visible={report.visible}
+        pending={report.pending}
+        onSelect={report.onSelect}
+        onClose={report.onClose}
       />
     </SafeAreaView>
   );

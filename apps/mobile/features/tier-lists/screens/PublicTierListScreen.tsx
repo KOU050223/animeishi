@@ -338,46 +338,43 @@ function ScreenContent({
 /** id は公開 Tier 表、token は共有リンク（/share/tier-lists/:token）から開くとき。 */
 export type PublicTierListScreenParams = { id?: string; token?: string };
 
-export function PublicTierListScreen({
-  params,
-}: {
-  params: PublicTierListScreenParams;
-}) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const colors = useThemeColors();
-  const { userId } = useAuth();
+/**
+ * 公開 Tier 表（id）か共有リンク（token）のどちらかを取得する。
+ * TanStack Query はバックグラウンド再取得の失敗でも data を保持したまま
+ * isError を立てる。一時的な再取得エラーで表示中の内容を消さないよう、
+ * データがない・または 404 のときだけ隠す。
+ */
+function useTierListSource(params: PublicTierListScreenParams) {
   const idParam = params.id !== undefined ? Number(params.id) : NaN;
   const listId = Number.isFinite(idParam) && idParam > 0 ? idParam : null;
   const token = params.token ? params.token : null;
-
   const detail = usePublicTierList(token === null ? listId : null);
   const shared = useSharedTierList(token);
   const query = token === null ? detail : shared;
-  const toggleLike = useToggleTierListLike();
-  const reportFlow = useReportTierListFlow();
-  const [reportSheetOpen, setReportSheetOpen] = useState(false);
-
-  const publicData = token === null ? detail.data : undefined;
   const data: TierListView | undefined = query.data;
-  const isOwn = !!publicData && publicData.owner.userId === userId;
-  // TanStack Query はバックグラウンド再取得の失敗でも data を保持したまま
-  // isError を立てる。一時的な再取得エラーで表示中の内容を消さないよう、
-  // データがない・または 404 のときだけ NotFound にする。
   const isHidden =
     (token === null && listId === null) ||
     (query.isError &&
       (!data ||
         (query.error instanceof ApiRequestError &&
           query.error.status === 404)));
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-    router.replace("/(tabs)/hiroba");
+  return {
+    data,
+    publicData: token === null ? detail.data : undefined,
+    isHidden,
+    isLoading: query.isLoading,
   };
+}
+
+/** 公開 Tier 表のいいね・通報・所有者プロフィールへの遷移。 */
+function useSocialActions(publicData: PublicTierListDetail | undefined) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { userId } = useAuth();
+  const toggleLike = useToggleTierListLike();
+  const reportFlow = useReportTierListFlow();
+  const [reportSheetOpen, setReportSheetOpen] = useState(false);
+  const isOwn = !!publicData && publicData.owner.userId === userId;
 
   const onPressLike = () => {
     if (!publicData || isOwn) return;
@@ -409,6 +406,52 @@ export function PublicTierListScreen({
     });
   };
 
+  const social: SocialActions | null = publicData
+    ? {
+        likedByMe: publicData.likedByMe,
+        likeCount: publicData.likeCount,
+        isOwn,
+        likePending: toggleLike.isPending,
+        onPressOwner: () =>
+          router.push({
+            pathname: "/user/[uid]",
+            params: { uid: publicData.owner.userId },
+          }),
+        onPressLike,
+        onPressReport: () => setReportSheetOpen(true),
+      }
+    : null;
+
+  return {
+    social,
+    report: {
+      visible: reportSheetOpen,
+      pending: reportFlow.isPending,
+      onSelect: onSelectReason,
+      onClose: () => setReportSheetOpen(false),
+    },
+  };
+}
+
+export function PublicTierListScreen({
+  params,
+}: {
+  params: PublicTierListScreenParams;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useThemeColors();
+  const { data, publicData, isHidden, isLoading } = useTierListSource(params);
+  const { social, report } = useSocialActions(publicData);
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/(tabs)/hiroba");
+  };
+
   return (
     <SafeAreaView
       className="flex-1 bg-white dark:bg-slate-900"
@@ -429,35 +472,19 @@ export function PublicTierListScreen({
       />
       <ScreenContent
         isHidden={isHidden}
-        isLoading={query.isLoading}
+        isLoading={isLoading}
         data={data}
-        social={
-          publicData
-            ? {
-                likedByMe: publicData.likedByMe,
-                likeCount: publicData.likeCount,
-                isOwn,
-                likePending: toggleLike.isPending,
-                onPressOwner: () =>
-                  router.push({
-                    pathname: "/user/[uid]",
-                    params: { uid: publicData.owner.userId },
-                  }),
-                onPressLike,
-                onPressReport: () => setReportSheetOpen(true),
-              }
-            : null
-        }
+        social={social}
         colors={colors}
       />
 
       <DiscoverReportSheet
-        visible={reportSheetOpen}
-        pending={reportFlow.isPending}
+        visible={report.visible}
+        pending={report.pending}
         title={t("この Tier 表を通報")}
         testIdPrefix="tier-list-report"
-        onSelect={onSelectReason}
-        onClose={() => setReportSheetOpen(false)}
+        onSelect={report.onSelect}
+        onClose={report.onClose}
       />
     </SafeAreaView>
   );
