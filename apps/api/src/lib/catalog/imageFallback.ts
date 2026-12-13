@@ -79,8 +79,6 @@ export type KitsuImageResult =
       malAnimeId: number | null;
     };
 
-const KITSU_MAX_PAGES = 3;
-
 // MAL API に 1 回の解決で問い合わせる最大件数。MAL API は作品 1 件ずつの
 // エンドポイントしかなく、cron 1 回のサブリクエスト予算（Free プラン 50）と
 // MAL サーバーへの負荷（規約 6 条）の両方を考えて小さく保つ。
@@ -405,48 +403,42 @@ async function fetchKitsuMappingEntries(
 
   const requested = new Set(malIds);
 
-  let next: string | null = first.toString();
-  for (let page = 0; next && page < KITSU_MAX_PAGES; page++) {
-    const res = await safeFetch(
-      fetchImpl,
-      next,
-      { headers: { Accept: "application/vnd.api+json" } },
-      REMOTE_FETCH_TIMEOUT_MS,
-    );
-    if (!res || !res.ok) return { entries: out, complete: false };
+  // 1 つの MAL ID に付く mappings は 1 行（2026-12-08 に約 2,000 件で重複 0 件）。
+  // 要求件数 = page[limit] なので 1 ページで揃い、次のページは取らない。
+  const res = await safeFetch(
+    fetchImpl,
+    first.toString(),
+    { headers: { Accept: "application/vnd.api+json" } },
+    REMOTE_FETCH_TIMEOUT_MS,
+  );
+  if (!res || !res.ok) return { entries: out, complete: false };
 
-    let json: KitsuMappingsResponse;
-    try {
-      json = await res.json<KitsuMappingsResponse>();
-    } catch {
-      return { entries: out, complete: false };
-    }
-
-    const posterByAnimeId = new Map<string, string>();
-    for (const item of json.included ?? []) {
-      if (item?.type !== "anime" || !item.id) continue;
-      const img = item.attributes?.posterImage;
-      const poster = img?.large ?? img?.original ?? img?.medium ?? null;
-      if (poster) posterByAnimeId.set(item.id, unescapeImageUrl(poster));
-    }
-    for (const mapping of json.data ?? []) {
-      const malId = Number(mapping?.attributes?.externalId);
-      if (!requested.has(malId) || out.has(malId)) continue;
-      const item = mapping?.relationships?.item?.data;
-      if (item?.type !== "anime" || !item.id) continue;
-      const entry: KitsuMappingEntry = {
-        animeId: item.id,
-        posterUrl: posterByAnimeId.get(item.id) ?? null,
-      };
-      if (accept(entry)) out.set(malId, entry);
-    }
-
-    next =
-      out.size < requested.size && isKitsuMappingsPageUrl(json.links?.next)
-        ? (json.links?.next ?? null)
-        : null;
+  let json: KitsuMappingsResponse;
+  try {
+    json = await res.json<KitsuMappingsResponse>();
+  } catch {
+    return { entries: out, complete: false };
   }
-  return { entries: out, complete: next === null };
+
+  const posterByAnimeId = new Map<string, string>();
+  for (const item of json.included ?? []) {
+    if (item?.type !== "anime" || !item.id) continue;
+    const img = item.attributes?.posterImage;
+    const poster = img?.large ?? img?.original ?? img?.medium ?? null;
+    if (poster) posterByAnimeId.set(item.id, unescapeImageUrl(poster));
+  }
+  for (const mapping of json.data ?? []) {
+    const malId = Number(mapping?.attributes?.externalId);
+    if (!requested.has(malId) || out.has(malId)) continue;
+    const item = mapping?.relationships?.item?.data;
+    if (item?.type !== "anime" || !item.id) continue;
+    const entry: KitsuMappingEntry = {
+      animeId: item.id,
+      posterUrl: posterByAnimeId.get(item.id) ?? null,
+    };
+    if (accept(entry)) out.set(malId, entry);
+  }
+  return { entries: out, complete: true };
 }
 
 function unescapeImageUrl(url: string): string {
@@ -471,20 +463,4 @@ type KitsuMappingsResponse = {
       } | null;
     } | null;
   } | null)[];
-  links?: { next?: string | null } | null;
 };
-
-function isKitsuMappingsPageUrl(url: string | null | undefined): boolean {
-  if (!url) return false;
-  try {
-    const parsed = new URL(url);
-    const base = new URL(KITSU_MAPPINGS_ENDPOINT);
-    return (
-      parsed.protocol === "https:" &&
-      parsed.host === base.host &&
-      parsed.pathname === base.pathname
-    );
-  } catch {
-    return false;
-  }
-}
