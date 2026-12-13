@@ -2,6 +2,13 @@ import { withAnnictRetry } from "../retry";
 import type { AnnictRetryOptions } from "../retry";
 import { isPersistableState } from "../statusState";
 import type { AnnictStatusState } from "../statusState";
+
+// NO_STATE は「視聴状態なし」と同じ扱いにする（呼び出し側は null だけを見る）。
+function persistableStateOrNull(
+  state: string | null | undefined,
+): AnnictStatusState | null {
+  return isPersistableState(state) ? state : null;
+}
 import { AnnictApiError, annictGraphQL, requireAnnictNodes } from "./graphql";
 import type { AnnictResult } from "./tada";
 import {
@@ -97,7 +104,7 @@ export async function fetchAnnictLibraryEntries(
       entries.push({
         annictWorkId: work.annictId,
         nodeId: work.id,
-        state: node?.status?.state ?? null,
+        state: persistableStateOrNull(node?.status?.state),
         title: work.title,
         titleKana: work.titleKana,
         titleEn: work.titleEn,

@@ -1,3 +1,4 @@
+import type { AnnictStatusState } from "../statusState";
 import type { AnnictResult } from "./tada";
 
 const WORK_IMAGE_FRAGMENT = `fragment AnnictWorkImageFields on WorkImage {
@@ -41,7 +42,7 @@ export function normalizeAnnictSeasonName(
 export type AnnictWorkFields = {
   annictWorkId: number;
   nodeId: string;
-  state: string | null;
+  state: AnnictStatusState | null;
   title: string;
   titleKana: string | null;
   titleEn: string | null;

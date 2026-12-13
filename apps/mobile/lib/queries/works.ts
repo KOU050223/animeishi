@@ -7,6 +7,7 @@ import {
   WATCH_HISTORY_QUERY_KEY,
   WATCH_HISTORY_WRITE_SCOPE,
 } from "@mobile/features/watch-history/watchHistoryKey";
+import type { WatchHistoryItem } from "@mobile/lib/queries/watchHistories";
 
 export function dedupeWorksById<T extends { annictWorkId: number }>(
   works: readonly T[],
@@ -42,8 +43,6 @@ type WorksLookupResponse = InferResponseType<
   typeof apiClient.works.lookup.$get,
   200
 >;
-
-type WatchHistoryCacheItem = { annictWorkId: number; state: string };
 
 async function fetchWorksSearchPage(params: {
   query: string;
@@ -137,7 +136,7 @@ export const workQueries = {
               args.userId,
             ] as const;
             const updatedAt = client.getQueryState(historyKey)?.dataUpdatedAt;
-            client.setQueryData<WatchHistoryCacheItem[]>(
+            client.setQueryData<WatchHistoryItem[]>(
               historyKey,
               (old) => {
                 if (!old) return undefined;

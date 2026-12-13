@@ -60,7 +60,7 @@ import {
 import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
 import { trackEvent } from "@mobile/lib/events";
 import { featureFlags } from "@mobile/lib/featureFlags";
-import { TRACK_EVENT_KEYS } from "@animeishi/observability";
+import { trackEventAttributes } from "@animeishi/observability";
 import { Skeleton, SkeletonGroup } from "@mobile/components/ui/Skeleton";
 import { AddToWorkListSheet } from "@mobile/features/work-lists/components";
 import { buildDanimeWorkSearchUrl } from "@mobile/features/import/workSearchUrl";
@@ -322,10 +322,13 @@ function useWorkStatus({
 
   function selectStatus(state: WatchState) {
     const next: WatchState | null = state === currentState ? null : state;
-    trackEvent("watch_status_change", {
-      [TRACK_EVENT_KEYS.from]: currentState ?? "NO_STATE",
-      [TRACK_EVENT_KEYS.to]: next ?? "NO_STATE",
-    });
+    trackEvent(
+      "watch_status_change",
+      trackEventAttributes({
+        from: currentState ?? "NO_STATE",
+        to: next ?? "NO_STATE",
+      }),
+    );
     applyStatus(next);
   }
 
@@ -640,10 +643,13 @@ function RatingSection({
 
   function selectRating(rating: WorkRating) {
     const next: WorkRating | null = rating === displayedRating ? null : rating;
-    trackEvent("work_rating_change", {
-      [TRACK_EVENT_KEYS.from]: displayedRating ?? "none",
-      [TRACK_EVENT_KEYS.to]: next ?? "none",
-    });
+    trackEvent(
+      "work_rating_change",
+      trackEventAttributes({
+        from: displayedRating ?? "none",
+        to: next ?? "none",
+      }),
+    );
     setOptimistic({ workId: work.annictWorkId, rating: next });
     if (next === null && storedRating == null) return;
     const workId = work.annictWorkId;
@@ -815,9 +821,12 @@ function useEpisodeRecording({
   function toggleEpisode(episode: WorkEpisode) {
     const isLatest = beginSave();
     setFeedback({ workId, state: "saving" });
-    trackEvent("episode_record", {
-      [TRACK_EVENT_KEYS.action]: episode.watched ? "unrecord" : "record",
-    });
+    trackEvent(
+      "episode_record",
+      trackEventAttributes({
+        action: episode.watched ? "unrecord" : "record",
+      }),
+    );
     if (episode.watched) {
       void unrecord
         .mutateAsync(episode.annictEpisodeId)

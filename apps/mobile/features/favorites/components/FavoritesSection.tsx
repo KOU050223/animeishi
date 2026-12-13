@@ -16,7 +16,7 @@ import {
 import type { FavoriteItem } from "@mobile/features/favorites/useFavorites";
 import { alert, confirm } from "@mobile/lib/dialog";
 import { trackEvent } from "@mobile/lib/events";
-import { TRACK_EVENT_KEYS } from "@animeishi/observability";
+import { trackEventAttributes } from "@animeishi/observability";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Input } from "@mobile/components/ui";
@@ -61,9 +61,12 @@ export function FavoritesSection() {
       t("推し登録を解除"),
       t("このアニメを推しから外しますか？"),
       () => {
-        trackEvent("favorite_toggle", {
-          [TRACK_EVENT_KEYS.action]: "remove",
-        });
+        trackEvent(
+          "favorite_toggle",
+          trackEventAttributes({
+            action: "remove",
+          }),
+        );
         // 呼び出し別コールバックは連続 mutate で前の呼び出し分が発火しない
         // ため、mutateAsync の promise で失敗を個別に拾う。
         void remove

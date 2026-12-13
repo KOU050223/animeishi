@@ -7,7 +7,7 @@ import {
   type AnnictFunnelResult,
   type AnnictFunnelStep,
   type AnnictFunnelSurface,
-  TRACK_EVENT_KEYS,
+  trackEventAttributes,
 } from "@animeishi/observability";
 import { flushTrackedEvents, trackEvent } from "@mobile/lib/events";
 
@@ -43,7 +43,9 @@ export function trackAnnictFunnel(input: AnnictFunnelInput): void {
   if (input.step === "oauth_result" && input.result === "success") {
     trackEvent(
       "annict_connect_complete",
-      input.surface ? { [TRACK_EVENT_KEYS.surface]: input.surface } : undefined,
+      input.surface
+        ? trackEventAttributes({ surface: input.surface })
+        : undefined,
       { userId: input.userId ?? undefined },
     );
   }

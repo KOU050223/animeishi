@@ -19,8 +19,14 @@ export {
   TRACKED_EVENTS,
   TRACK_EVENT_ATTRS,
   TRACK_EVENT_KEYS,
+  trackEventAttributes,
 } from "./events";
-export type { ServerTrackedEventName, TrackedEventName } from "./events";
+export type {
+  ServerTrackedEventName,
+  TrackedEventName,
+  TrackEventKeyValues,
+  TrackEventValues,
+} from "./events";
 export { USER_KEY_LENGTH, USER_KEY_SALT, userKeyDigestInput, userKeyFromDigest } from "./userKey";
 export { EVENT_RATE_LIMIT, EventRateLimiter } from "./rateLimit";
 export { GUEST_CTA_SOURCE_PARAM, GUEST_CTA_SOURCES, normalizeGuestCtaSource } from "./guestCta";

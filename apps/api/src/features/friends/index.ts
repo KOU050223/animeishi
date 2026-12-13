@@ -33,7 +33,7 @@ import { createDb } from "@api/db/client";
 import { workImageUrl } from "@api/lib/catalog/workImage";
 import { createOpenApiApp } from "@api/lib/openapi";
 import { captureServerEvent } from "@api/lib/posthog";
-import { TRACK_EVENT_KEYS } from "@animeishi/observability";
+import { trackEventAttributes } from "@animeishi/observability";
 
 function getBindings(c: Context): Omit<AuthEnv["Bindings"], "DB"> & {
   DB: D1Database;
@@ -145,9 +145,14 @@ const friends = app
     try {
       const result = await repo.addFriend(friendId, metAt);
       for (const userId of [c.var.clerkUserId, friendId]) {
-        captureServerEvent(c, "exchange_complete", userId, {
-          [TRACK_EVENT_KEYS.token]: exchangeToken,
-        });
+        captureServerEvent(
+          c,
+          "exchange_complete",
+          userId,
+          trackEventAttributes({
+            token: exchangeToken,
+          }),
+        );
       }
       return c.json(result, 201);
     } catch (e) {
