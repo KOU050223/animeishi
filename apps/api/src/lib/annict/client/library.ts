@@ -51,7 +51,7 @@ const MAX_LIBRARY_PAGES = 40;
  * 全ページを辿れたかどうか（coverage）とは別に、ページングそのものが終わらなかった。
  * 部分結果では「Annict に無い作品を消す」同期ができないため、結果を返さずに投げる。
  */
-export class AnnictLibraryPaginationError extends AnnictApiError {
+class AnnictLibraryPaginationError extends AnnictApiError {
   constructor(detail?: { maxPages: number; endCursor: string }) {
     super("Annict libraryEntries pagination did not complete", 502, detail);
     this.name = "AnnictLibraryPaginationError";
