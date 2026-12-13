@@ -2,7 +2,11 @@ import { createMiddleware } from "hono/factory";
 import type { Context } from "hono";
 import { createDb } from "@/db/client";
 import { annictRepository } from "@/features/annict/repository";
-import { decryptToken, assertEncryptionKey } from "./crypto";
+import {
+  AnnictTokenDecryptError,
+  assertEncryptionKey,
+  decryptToken,
+} from "./crypto";
 import { createAnnictWorkCatalog, type AnnictWorkCatalog } from "./workCatalog";
 
 export const ANNICT_TOKEN_HEADER = "X-Annict-Token";
@@ -84,7 +88,8 @@ export async function resolveAnnictToken(c: Context): Promise<string | null> {
 
   try {
     return await decryptToken(row.encryptedToken, ANNICT_ENCRYPTION_KEY);
-  } catch {
-    return null;
+  } catch (err) {
+    if (err instanceof AnnictTokenDecryptError) return null;
+    throw err;
   }
 }

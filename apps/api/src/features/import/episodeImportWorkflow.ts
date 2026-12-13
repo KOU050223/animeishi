@@ -8,7 +8,7 @@ import { NonRetryableError } from "cloudflare:workflows";
 import { createDb } from "@/db/client";
 import type { DrizzleDb } from "@/db/client";
 import { annictRepository } from "@/features/annict/repository";
-import { decryptToken } from "@/lib/annict/crypto";
+import { AnnictTokenDecryptError, decryptToken } from "@/lib/annict/crypto";
 import {
   AnnictApiError,
   AnnictBudgetExhaustedError,
@@ -397,8 +397,9 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
     }
     try {
       return await decryptToken(row.encryptedToken, key);
-    } catch {
-      throw new NonRetryableError("annict token decrypt failed");
+    } catch (err) {
+      if (!(err instanceof AnnictTokenDecryptError)) throw err;
+      throw new NonRetryableError(err.message);
     }
   }
 

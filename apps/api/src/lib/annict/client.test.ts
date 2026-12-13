@@ -24,6 +24,7 @@ import {
   fetchAnnictViewerRecords,
   fetchAnnictWorkDetail,
   fetchAnnictWorkEpisodes,
+  fetchAnnictWorksEpisodeIds,
   normalizeAnnictSeasonName,
   searchAnnictWorksByTitles,
 } from "@/lib/annict/client";
@@ -219,12 +220,12 @@ describe("fetchAnnictLibraryEntries", () => {
         }),
       );
 
-    const { entries, complete } = await fetchAnnictLibraryEntries(
+    const { entries, coverage } = await fetchAnnictLibraryEntries(
       "tok",
       fetchMock,
     );
 
-    expect(complete).toBe(true);
+    expect(coverage).toBe("full");
     expect(entries.map((e) => e.annictWorkId)).toEqual([1, 2]);
     expect(entries[0]?.state).toBe("WATCHING");
     expect(entries[0]?.imageUrl).toBe("https://img/1.jpg");
@@ -245,12 +246,12 @@ describe("fetchAnnictLibraryEntries", () => {
       ),
     );
 
-    const { entries, complete } = await fetchAnnictLibraryEntries(
+    const { entries, coverage } = await fetchAnnictLibraryEntries(
       "tok",
       fetchMock,
     );
 
-    expect(complete).toBe(false);
+    expect(coverage).toBe("partial");
     expect(entries.map((e) => e.annictWorkId)).toEqual([1]);
   });
 
@@ -329,13 +330,13 @@ describe("fetchAnnictLibraryEntries", () => {
     await expect(
       fetchAnnictLibraryEntries("tok", fetchMock),
     ).rejects.toMatchObject({
-      name: "AnnictApiError",
+      name: "AnnictLibraryPaginationError",
       status: 502,
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("同一 endCursor が再出現したら AnnictApiError(502) で失敗（部分同期を成功扱いにしない）", async () => {
+  it("同一 endCursor が再出現したら AnnictLibraryPaginationError(502) で失敗（部分同期を成功扱いにしない）", async () => {
     // Response の body は一度しか読めないため、呼び出しごとに新しい Response を返す。
     const fetchMock = vi.fn().mockImplementation(() =>
       libraryPage([node(1, "WATCHING")], {
@@ -347,7 +348,7 @@ describe("fetchAnnictLibraryEntries", () => {
     await expect(
       fetchAnnictLibraryEntries("tok", fetchMock),
     ).rejects.toMatchObject({
-      name: "AnnictApiError",
+      name: "AnnictLibraryPaginationError",
       status: 502,
     });
   });
@@ -1062,6 +1063,50 @@ describe("fetchAnnictWorkEpisodes", () => {
     await expect(
       fetchAnnictWorkEpisodes("tok", 100, fetchMock),
     ).rejects.toMatchObject({ name: "AnnictApiError", status: 502 });
+  });
+});
+
+describe("fetchAnnictWorksEpisodeIds", () => {
+  it("50 件を超える作品 ID はリクエストを分けて取得する", async () => {
+    const requested: number[][] = [];
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, init?: RequestInit) => {
+        const ids = (
+          JSON.parse(init?.body as string) as {
+            variables: { annictIds: number[] };
+          }
+        ).variables.annictIds;
+        requested.push(ids);
+        return jsonResponse({
+          data: {
+            searchWorks: {
+              nodes: ids.map((annictId) => ({
+                annictId,
+                episodes: { pageInfo: { hasNextPage: false }, nodes: [] },
+              })),
+            },
+          },
+        });
+      },
+    );
+    const ids = Array.from({ length: 101 }, (_, i) => i + 1);
+
+    const res = await fetchAnnictWorksEpisodeIds("token", ids, fetchMock);
+
+    expect(requested.map((chunk) => chunk.length)).toEqual([50, 50, 1]);
+    expect(res.map((w) => w.annictWorkId)).toEqual(ids);
+  });
+
+  it("作品 ID が空ならリクエストしない", async () => {
+    const fetchMock = vi.fn();
+    expect(
+      await fetchAnnictWorksEpisodeIds(
+        "token",
+        [],
+        fetchMock as unknown as typeof fetch,
+      ),
+    ).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

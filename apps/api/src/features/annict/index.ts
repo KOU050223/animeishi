@@ -14,6 +14,7 @@ import {
   exchangeAnnictCode,
   fetchAnnictTokenInfo,
   encryptToken,
+  AnnictTokenDecryptError,
   decryptToken,
   assertEncryptionKey,
   ANNICT_TOKEN_HEADER,
@@ -143,7 +144,8 @@ const annict = app
               ANNICT_ENCRYPTION_KEY,
             );
             tokenFromDb = true;
-          } catch {
+          } catch (err) {
+            if (!(err instanceof AnnictTokenDecryptError)) throw err;
             token = null;
           }
         }

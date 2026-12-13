@@ -12,4 +12,9 @@ export {
   searchAnnictWorksByTitle,
 } from "./client";
 export { ANNICT_TOKEN_HEADER } from "./middleware";
-export { encryptToken, decryptToken, assertEncryptionKey } from "./crypto";
+export {
+  AnnictTokenDecryptError,
+  encryptToken,
+  decryptToken,
+  assertEncryptionKey,
+} from "./crypto";
