@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import type { InferResponseType } from "hono/client";
+import { DANIME_MATCH_MAX_WORKS_PER_REQUEST } from "@animeishi/shared";
 import { apiClient, apiFetch } from "@/lib/api";
 import { NOT_PERSISTED_QUERY_META } from "@/lib/queryClient";
 import { ApiRequestError } from "@/lib/apiError";
@@ -53,10 +54,7 @@ type DanimeMatchOutput = {
 // apps/api/src/features/watch-history/schema.ts のコメント参照。
 const BULK_CHUNK_SIZE = 3;
 
-// 1 リクエストあたりの照合件数。API 側は 500 件まで受け付けるが、
-// Workers のサブリクエスト上限（issue #219）に収まるよう
-// 小さく分割して逐次送信する。pending の再送もこの単位で行う。
-const MATCH_CHUNK_SIZE = 100;
+const MATCH_CHUNK_SIZE = DANIME_MATCH_MAX_WORKS_PER_REQUEST;
 
 function demoteAmbiguousExactAcrossChunks(
   items: DanimeMatchItem[],

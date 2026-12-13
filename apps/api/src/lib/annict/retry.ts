@@ -1,14 +1,18 @@
-import { AnnictApiError, AnnictBudgetExhaustedError } from "./client";
+import { AnnictApiError } from "./client";
 
 const DEFAULT_MAX_ATTEMPTS = 3;
 const DEFAULT_BASE_DELAY_MS = 300;
 
-function isRetriable(err: unknown): err is AnnictApiError {
-  return (
-    err instanceof AnnictApiError &&
-    !(err instanceof AnnictBudgetExhaustedError) &&
-    (err.status === 0 || err.status === 429 || err.status >= 500)
-  );
+export function isRetriableAnnictError(err: unknown): err is AnnictApiError {
+  if (!(err instanceof AnnictApiError)) return false;
+  switch (err.kind) {
+    case "network":
+      return true;
+    case "budget_exhausted":
+      return false;
+    case "upstream":
+      return err.status === 429 || err.status >= 500;
+  }
 }
 
 function defaultSleep(ms: number): Promise<void> {
@@ -32,7 +36,7 @@ export async function withAnnictRetry<T>(
     try {
       return await fn();
     } catch (err) {
-      if (!isRetriable(err)) throw err;
+      if (!isRetriableAnnictError(err)) throw err;
       attempt++;
       if (attempt >= maxAttempts) throw err;
       options.onRetry?.(err, attempt);

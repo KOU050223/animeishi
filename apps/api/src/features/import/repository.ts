@@ -67,20 +67,17 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       });
     },
 
-    async setJobInstanceId(
+    async compareAndSetJobInstanceId(
       jobId: string,
-      instanceId: string,
-      expectedCurrentId?: string,
+      instance: { expected: string; next: string },
     ): Promise<void> {
       await db
         .update(danimeEpisodeImportJobs)
-        .set({ workflowInstanceId: instanceId, updatedAt: new Date() })
+        .set({ workflowInstanceId: instance.next, updatedAt: new Date() })
         .where(
           and(
             eq(danimeEpisodeImportJobs.id, jobId),
-            expectedCurrentId === undefined
-              ? undefined
-              : sql`COALESCE(${danimeEpisodeImportJobs.workflowInstanceId}, ${danimeEpisodeImportJobs.id}) = ${expectedCurrentId}`,
+            eq(danimeEpisodeImportJobs.workflowInstanceId, instance.expected),
           ),
         );
     },
@@ -181,16 +178,6 @@ export function episodeImportJobRepository(db: DrizzleDb) {
       return new Set(rows.map((r) => r.annictEpisodeId));
     },
 
-    async latestItemActivityAt(jobId: string): Promise<Date | null> {
-      const [row] = await db
-        .select({ updatedAt: danimeEpisodeImportItems.updatedAt })
-        .from(danimeEpisodeImportItems)
-        .where(eq(danimeEpisodeImportItems.jobId, jobId))
-        .orderBy(desc(danimeEpisodeImportItems.updatedAt))
-        .limit(1);
-      return row?.updatedAt ?? null;
-    },
-
     async listPendingItems(
       jobId: string,
       limit: number,
@@ -272,7 +259,7 @@ export function episodeImportJobRepository(db: DrizzleDb) {
           and(
             eq(danimeEpisodeImportJobs.id, jobId),
             inArray(danimeEpisodeImportJobs.status, [...RUNNING_JOB_STATUSES]),
-            sql`COALESCE(${danimeEpisodeImportJobs.workflowInstanceId}, ${danimeEpisodeImportJobs.id}) = ${expectedInstanceId}`,
+            eq(danimeEpisodeImportJobs.workflowInstanceId, expectedInstanceId),
           ),
         );
       return res.meta.changes > 0;

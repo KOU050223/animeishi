@@ -16,7 +16,6 @@ type EpisodeJobBindings = {
 };
 
 const MISSING_INSTANCE_GRACE_MS = 60_000;
-const UNTRACKED_STALLED_GRACE_MS = 15 * 60_000;
 
 function toJobDto(job: DanimeEpisodeImportJob) {
   return {
@@ -39,7 +38,6 @@ async function reconcileJobWithWorkflow(
   job: DanimeEpisodeImportJob,
 ): Promise<"running" | "settled"> {
   const instanceId = job.workflowInstanceId ?? job.id;
-  const tracked = job.workflowInstanceId != null;
   const settle = async (
     status: "completed" | "failed",
     error?: string,
@@ -47,21 +45,9 @@ async function reconcileJobWithWorkflow(
     (await repo.settleJobStatus(job.id, status, error, instanceId))
       ? "settled"
       : "running";
-  const untrackedActivityIsStale = async (): Promise<boolean> => {
-    const itemAt = await repo.latestItemActivityAt(job.id);
-    const lastActivityMs = Math.max(
-      job.updatedAt.getTime(),
-      itemAt?.getTime() ?? 0,
-    );
-    return Date.now() - lastActivityMs > UNTRACKED_STALLED_GRACE_MS;
-  };
   const failIfMissing = async (): Promise<"running" | "settled"> => {
-    if (tracked) {
-      const ageMs = Date.now() - job.updatedAt.getTime();
-      if (ageMs < MISSING_INSTANCE_GRACE_MS) return "running";
-    } else if (!(await untrackedActivityIsStale())) {
-      return "running";
-    }
+    const ageMs = Date.now() - job.updatedAt.getTime();
+    if (ageMs < MISSING_INSTANCE_GRACE_MS) return "running";
     return settle("failed", `workflow instance was lost: ${instanceId}`);
   };
 
@@ -76,7 +62,6 @@ async function reconcileJobWithWorkflow(
 
   if (st.status === "unknown") return failIfMissing();
   if (st.status === "errored" || st.status === "terminated") {
-    if (!tracked && !(await untrackedActivityIsStale())) return "running";
     return settle("failed", st.error?.message ?? `workflow ${st.status}`);
   }
   if (st.status === "complete") {
@@ -84,18 +69,10 @@ async function reconcileJobWithWorkflow(
     if (job.status === "writing" && !pending) {
       return settle("completed");
     }
-    if (tracked) {
-      return settle(
-        "failed",
-        `workflow instance completed while the job is still ${job.status}`,
-      );
-    }
-    if (await untrackedActivityIsStale()) {
-      return settle(
-        "failed",
-        `untracked workflow successor appears stalled (instance ${instanceId} completed)`,
-      );
-    }
+    return settle(
+      "failed",
+      `workflow instance completed while the job is still ${job.status}`,
+    );
   }
   return "running";
 }

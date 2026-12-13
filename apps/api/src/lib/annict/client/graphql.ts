@@ -1,6 +1,10 @@
 export const ANNICT_GRAPHQL_ENDPOINT = "https://api.annict.com/graphql";
 
+export type AnnictErrorKind = "upstream" | "network" | "budget_exhausted";
+
 export class AnnictApiError extends Error {
+  readonly kind: AnnictErrorKind = "upstream";
+
   constructor(
     message: string,
     readonly status: number,
@@ -12,11 +16,33 @@ export class AnnictApiError extends Error {
   }
 }
 
+export class AnnictNetworkError extends AnnictApiError {
+  override readonly kind = "network";
+
+  constructor(context: string, cause: unknown) {
+    super(`Annict ${context} request failed`, 0, cause);
+    this.name = "AnnictNetworkError";
+  }
+}
+
+export type AnnictBudgetExhaustedReason = "own_budget" | "platform_limit";
+
 export class AnnictBudgetExhaustedError extends AnnictApiError {
-  constructor() {
-    super("Subrequest budget exhausted", 0);
+  override readonly kind = "budget_exhausted";
+
+  constructor(
+    readonly reason: AnnictBudgetExhaustedReason = "own_budget",
+    cause?: unknown,
+  ) {
+    super("Subrequest budget exhausted", 0, cause);
     this.name = "AnnictBudgetExhaustedError";
   }
+}
+
+const PLATFORM_SUBREQUEST_LIMIT_MESSAGE = /too many subrequests/i;
+
+export function isPlatformSubrequestLimitMessage(message: string): boolean {
+  return PLATFORM_SUBREQUEST_LIMIT_MESSAGE.test(message);
 }
 
 type GraphQLResponse<T> = {
@@ -47,7 +73,10 @@ export async function annictFetch(
     return await fetchImpl(input, init);
   } catch (err) {
     if (err instanceof AnnictApiError) throw err;
-    throw new AnnictApiError(`Annict ${context} request failed`, 0, err);
+    if (err instanceof Error && isPlatformSubrequestLimitMessage(err.message)) {
+      throw new AnnictBudgetExhaustedError("platform_limit", err);
+    }
+    throw new AnnictNetworkError(context, err);
   }
 }
 
