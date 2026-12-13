@@ -36,8 +36,8 @@ function cardFixture(partial: Partial<MeishiCardData> = {}): MeishiCardData {
     id: "card-a",
     name: "名刺 1",
     document: sampleDoc,
-    createdAt: 1,
-    updatedAt: 1,
+    createdAtMs: 1,
+    updatedAtMs: 1,
     ...partial,
   };
 }

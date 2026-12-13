@@ -168,8 +168,8 @@ export type MeishiCardData = {
   id: string;
   name: string;
   document: MeishiDocument;
-  createdAt: number;
-  updatedAt: number;
+  createdAtMs: number;
+  updatedAtMs: number;
 };
 
 export type MeishiLibrary = {

@@ -190,8 +190,8 @@ describe("DeleteAccountScreen", () => {
         {
           id: "card_1",
           name: "名刺",
-          createdAt: 1,
-          updatedAt: 1,
+          createdAtMs: 1,
+          updatedAtMs: 1,
           document: {
             version: 1,
             canvas: {

@@ -105,8 +105,8 @@ jest.mock("@/features/meishi/storage", () => ({
 const makeCard = (id: string, name: string): MeishiCardData => ({
   id,
   name,
-  createdAt: 1,
-  updatedAt: 1,
+  createdAtMs: 1,
+  updatedAtMs: 1,
   document: {
     version: 1,
     canvas: {
