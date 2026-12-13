@@ -1,18 +1,18 @@
 import { StyleSheet, TouchableOpacity, View } from "react-native";
 import type { CardPressableProps } from "./types";
 
-// react-native-web は accessibilityRole="button" を実際の <button> 要素に
-// 変換する。<button> は他のボタンを子に持てないため、Web では
-// 「カード全体に重なる透明な <button>」を最下層に敷き、コンテンツを
-// pointer-events:none のラッパーで上に重ねる構造にする。
-// ポスター・タイトル等のクリックは透過して下の <button> に届く。
-// 子の中の押せるボタン（お気に入り等）は、呼び出し側が
-// pointerEvents="auto" の View で包んでイベントを復活させる。
+// react-native-web は accessibilityRole="button" を <button> 要素にし、
+// <button> は他のボタンを子に持てない。そのため Web では、カード全体に
+// 重なる透明な <button> を最下層に敷き、コンテンツを pointer-events:none で
+// 上に重ねる。カード内の押せる要素は CardPressableAction で包んで戻す。
+// コンテンツのラッパーは display:contents にして、style の並べ方
+// （flexDirection・gap など）がそのまま子に効くようにする。ラッパーの箱が
+// 消えても子が <button> より上に描かれるのは、RNW の View / Text が既定で
+// position:relative を持つため。
 export function CardPressable({
   children,
   onPress,
   style,
-  contentStyle,
   accessibilityLabel,
   accessibilityRole = "button",
   testID,
@@ -26,9 +26,13 @@ export function CardPressable({
         accessibilityLabel={accessibilityLabel}
         testID={testID}
       />
-      <View pointerEvents="none" style={contentStyle}>
+      <View pointerEvents="none" style={styles.contents}>
         {children}
       </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  contents: { display: "contents" },
+});

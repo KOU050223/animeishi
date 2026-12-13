@@ -307,11 +307,6 @@ function createStyles(p: AnimeListPalette) {
       padding: 10,
       boxShadow: p.cardShadow,
     },
-    cardInner: {
-      flex: 1,
-      flexDirection: "row",
-      gap: 13,
-    },
     poster: {
       width: 68,
       height: 92,
