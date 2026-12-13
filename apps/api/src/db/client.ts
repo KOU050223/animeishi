@@ -2,7 +2,7 @@ import { drizzle } from "drizzle-orm/d1";
 import * as schema from "@/db/schema";
 
 export type Env = {
-  DB: unknown;
+  DB: D1Database;
 };
 
 export function createDb(d1: D1Database) {

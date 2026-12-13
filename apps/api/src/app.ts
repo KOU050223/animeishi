@@ -54,10 +54,10 @@ app.use("*", requestId());
 app.use("*", securityHeaders());
 
 app.use("*", (c, next) => {
-  const allowlist = parseAllowedOrigins(c.env.ALLOWED_ORIGINS);
+  const allowedOrigins = parseAllowedOrigins(c.env.ALLOWED_ORIGINS);
 
   return cors({
-    origin: (origin) => resolveAllowedOrigin(origin, allowlist),
+    origin: (origin) => resolveAllowedOrigin(origin, allowedOrigins),
     allowMethods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowHeaders: [
       "Authorization",
@@ -73,13 +73,16 @@ app.notFound((c) => c.json({ error: "Not found", code: "not_found" }, 404));
 
 app.onError(handleError);
 
-const routes = app
+const publicRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/health", health)
   .route("/share", share)
   .route("/images", images)
   .route("/auth", demoSignIn)
   .route("/me", avatar)
   .route("/me", meishiAssets)
+  .route("/user", user);
+
+const authenticatedRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/me", me)
   .route("/me/annict", annict)
   .route("/me/import", importRoute)
@@ -101,11 +104,12 @@ const routes = app
   .route("/me/work-lists", workListsRoute)
   .route("/work-lists", publicWorkListsRoute)
   .route("/tier-lists", publicTierListsRoute)
-  .route("/user", user)
   .route("/users", usersRoute)
   .route("/users", common)
   .route("/users", publicUsersRoute)
   .route("/feedback", feedbackRoute);
+
+const routes = app.route("/", publicRoutes).route("/", authenticatedRoutes);
 
 registerOpenApiDocs(app);
 

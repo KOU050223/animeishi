@@ -1,5 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { requireAnnictWorkCatalog } from "@/lib/annict/middleware";
+import { requireAuth } from "@/middleware/auth";
 import {
   annictRateLimitedResponse,
   annictSharedTokenUnavailableResponse,
@@ -127,6 +128,7 @@ export const catalogStatusRoute = createRoute({
   tags: ["works"],
   summary: "運営者の共用トークンで作品を閲覧できるかを返す",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   responses: {
     200: {
       content: {
@@ -147,7 +149,7 @@ export const searchWorksRoute = createRoute({
   summary: "作品を検索する（title 指定で人気順、無指定でシーズン一覧）",
   description: catalogDescription,
   security: bearerAuthWithAnnict,
-  middleware: [requireAnnictWorkCatalog] as const,
+  middleware: [requireAuth, requireAnnictWorkCatalog] as const,
   request: { query: worksSearchQuerySchema },
   responses: {
     200: {
@@ -177,7 +179,7 @@ export const lookupWorksRoute = createRoute({
   summary: "annictWorkId の一覧から作品メタを引く（D1 キャッシュ優先）",
   description: catalogDescription,
   security: bearerAuthWithAnnict,
-  middleware: [requireAnnictWorkCatalog] as const,
+  middleware: [requireAuth, requireAnnictWorkCatalog] as const,
   request: { query: worksLookupQuerySchema },
   responses: {
     200: {
@@ -202,6 +204,7 @@ export const workCandidatesRoute = createRoute({
   tags: ["works"],
   summary: "D1 キャッシュ済みの作品から候補を引く（Annict トークン不要）",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: { query: worksCandidatesQuerySchema },
   responses: {
     200: {
@@ -226,7 +229,7 @@ export const workDetailRoute = createRoute({
   summary: "作品の詳細を取得する",
   description: catalogDescription,
   security: bearerAuthWithAnnict,
-  middleware: [requireAnnictWorkCatalog] as const,
+  middleware: [requireAuth, requireAnnictWorkCatalog] as const,
   request: annictWorkIdPath,
   responses: {
     200: {
@@ -253,7 +256,7 @@ export const workCharactersRoute = createRoute({
   summary: "作品のキャラクター一覧を取得する",
   description: catalogDescription,
   security: bearerAuthWithAnnict,
-  middleware: [requireAnnictWorkCatalog] as const,
+  middleware: [requireAuth, requireAnnictWorkCatalog] as const,
   request: annictWorkIdPath,
   responses: {
     200: {

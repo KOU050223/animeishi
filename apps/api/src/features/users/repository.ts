@@ -243,6 +243,20 @@ export async function findUserGenres(
   return rows.map((r) => r.genre);
 }
 
+export async function recordAnonymousDeletionFeedback(
+  db: DrizzleDb,
+  input: {
+    reasons: string[];
+    freeText?: string | undefined;
+  },
+): Promise<void> {
+  await db.insert(deletionFeedbacks).values({
+    reasons: JSON.stringify(input.reasons),
+    freeText: input.freeText ?? null,
+    createdAt: new Date(),
+  });
+}
+
 export function usersRepository(db: DrizzleDb, currentUserId: string) {
   async function readMyProfileOrThrow(): Promise<User> {
     const updated = await db.query.users.findFirst({
@@ -929,17 +943,6 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
         tierLists: tl[0]?.c ?? 0,
         workLists: wl[0]?.c ?? 0,
       };
-    },
-
-    async recordDeletionFeedback(input: {
-      reasons: string[];
-      freeText?: string | undefined;
-    }): Promise<void> {
-      await db.insert(deletionFeedbacks).values({
-        reasons: JSON.stringify(input.reasons),
-        freeText: input.freeText ?? null,
-        createdAt: new Date(),
-      });
     },
   };
 }

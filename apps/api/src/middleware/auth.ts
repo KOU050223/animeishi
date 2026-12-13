@@ -10,7 +10,6 @@ import { captureServerEvent } from "@/lib/posthog";
 export type AuthVariables = {
   Variables: {
     clerkUserId: string;
-    requireAuthDone?: true;
   };
 };
 
@@ -36,6 +35,17 @@ export type OptionalAuthEnv = OptionalAuthVariables & {
   };
 };
 
+type ClerkBindings = {
+  CLERK_SECRET_KEY?: string;
+  CLERK_PUBLISHABLE_KEY?: string;
+  CLERK_AUTHORIZED_PARTIES?: string;
+};
+
+type VerifiedClerkSession = {
+  userId: string;
+  tokenIat: number | undefined;
+};
+
 function resolveAuthorizedParties(
   raw: string | undefined,
 ): string[] | undefined {
@@ -53,67 +63,108 @@ function isAuthorizedParty(
   return !azp || !authorizedParties || authorizedParties.includes(azp);
 }
 
-const SELF_HEAL_TOKEN_GRACE_MS = 5_000;
+function unauthorizedResponse(c: Context): Response {
+  return c.json({ error: "Unauthorized", code: "unauthorized" }, 401);
+}
 
-export const requireAuth = createMiddleware<AuthEnv>(async (c, next) => {
-  if (c.get("requireAuthDone")) {
-    await next();
-    return;
-  }
+async function verifyClerkSession<E extends { Bindings: ClerkBindings }>(
+  c: Context<E>,
+): Promise<VerifiedClerkSession | null> {
   const authorizedParties = resolveAuthorizedParties(
     c.env.CLERK_AUTHORIZED_PARTIES,
   );
   const middleware = clerkMiddleware({
-    secretKey: c.env.CLERK_SECRET_KEY,
-    publishableKey: c.env.CLERK_PUBLISHABLE_KEY,
+    ...(c.env.CLERK_SECRET_KEY !== undefined
+      ? { secretKey: c.env.CLERK_SECRET_KEY }
+      : {}),
+    ...(c.env.CLERK_PUBLISHABLE_KEY !== undefined
+      ? { publishableKey: c.env.CLERK_PUBLISHABLE_KEY }
+      : {}),
     // Clerk 3.33 以降は authorizedParties を渡すと azp の無いトークンも
     // 拒否するため、azp の有無で分岐できるよう middleware には渡さない。
   });
 
-  let userId: string;
-  let tokenIat: number | undefined;
   try {
     // handshake が必要なリクエスト（Accept: text/html のドキュメント取得など）
     // では clerkMiddleware が next を呼ばずリダイレクト応答を返す。
     // その場合 auth が未設定で getAuth が throw するため、API としては
-    // handshake 応答をそのまま返さず 401 にする（issue #154）。
+    // handshake 応答をそのまま返さず未認証扱いにする（issue #154）。
     if (await middleware(c, async () => {})) {
-      return c.json({ error: "Unauthorized", code: "unauthorized" }, 401);
+      return null;
     }
     const auth = getAuth(c as unknown as Context);
     if (!auth?.userId) {
-      return c.json({ error: "Unauthorized", code: "unauthorized" }, 401);
+      return null;
     }
     if (!isAuthorizedParty(auth.sessionClaims?.azp, authorizedParties)) {
-      return c.json({ error: "Unauthorized", code: "unauthorized" }, 401);
+      return null;
     }
-    userId = auth.userId;
-    tokenIat = auth.sessionClaims?.iat;
+    return {
+      userId: auth.userId,
+      tokenIat: auth.sessionClaims?.iat,
+    };
   } catch {
-    return c.json({ error: "Unauthorized", code: "unauthorized" }, 401);
+    return null;
   }
+}
+
+const SELF_HEAL_TOKEN_GRACE_MS = 5_000;
+
+async function trySelfHealDeletedUser(
+  c: Context<AuthEnv>,
+  repo: ReturnType<typeof usersRepository>,
+  userId: string,
+  deletedAt: Date,
+  tokenIat: number | undefined,
+): Promise<boolean> {
+  const issuedAtMs = typeof tokenIat === "number" ? tokenIat * 1000 : 0;
+  if (issuedAtMs <= deletedAt.getTime() + SELF_HEAL_TOKEN_GRACE_MS) {
+    return false;
+  }
+  try {
+    await c.get("clerk").users.getUser(userId);
+  } catch {
+    return false;
+  }
+  await repo.clearMyDeletedAt();
+  return true;
+}
+
+export const requireAuthAllowDeleted = createMiddleware<AuthEnv>(
+  async (c, next) => {
+    const session = await verifyClerkSession(c);
+    if (!session) {
+      return unauthorizedResponse(c);
+    }
+    c.set("clerkUserId", session.userId);
+    await next();
+  },
+);
+
+export const requireAuth = createMiddleware<AuthEnv>(async (c, next) => {
+  const session = await verifyClerkSession(c);
+  if (!session) {
+    return unauthorizedResponse(c);
+  }
+  const { userId, tokenIat } = session;
 
   c.set("clerkUserId", userId);
 
-  const db = createDb((c.env as { DB: D1Database }).DB);
+  const db = createDb(c.env.DB);
   const repo = usersRepository(db, userId);
 
   const { deletedAt, userExists } = await repo.getMyAuthState();
   if (deletedAt !== undefined) {
-    if (c.req.method === "DELETE" && c.req.path === "/me") {
-      await next();
-      return;
+    const healed = await trySelfHealDeletedUser(
+      c,
+      repo,
+      userId,
+      deletedAt,
+      tokenIat,
+    );
+    if (!healed) {
+      return unauthorizedResponse(c);
     }
-    const issuedAtMs = typeof tokenIat === "number" ? tokenIat * 1000 : 0;
-    if (issuedAtMs <= deletedAt.getTime() + SELF_HEAL_TOKEN_GRACE_MS) {
-      return c.json({ error: "Unauthorized", code: "unauthorized" }, 401);
-    }
-    try {
-      await c.get("clerk").users.getUser(userId);
-    } catch {
-      return c.json({ error: "Unauthorized", code: "unauthorized" }, 401);
-    }
-    await repo.clearMyDeletedAt();
   }
 
   if (!userExists) {
@@ -137,13 +188,12 @@ export const requireAuth = createMiddleware<AuthEnv>(async (c, next) => {
       if (created) captureServerEvent(c, "sign_up_complete", userId);
     } catch (err) {
       if (err instanceof DeletedUserError) {
-        return c.json({ error: "Unauthorized", code: "unauthorized" }, 401);
+        return unauthorizedResponse(c);
       }
       throw err;
     }
   }
 
-  c.set("requireAuthDone", true);
   await next();
 });
 
@@ -159,32 +209,14 @@ export const optionalAuth = createMiddleware<OptionalAuthEnv>(
     // auth 未設定のまま getAuth が throw して 500 になる（issue #154）。
     const authorization = c.req.header("Authorization") ?? "";
     const hasBearerToken = /^bearer\s+\S/i.test(authorization);
-    if (
-      !hasBearerToken ||
-      !c.env.CLERK_SECRET_KEY ||
-      !c.env.CLERK_PUBLISHABLE_KEY
-    ) {
+    if (!hasBearerToken) {
       await next();
       return;
     }
-    const authorizedParties = resolveAuthorizedParties(
-      c.env.CLERK_AUTHORIZED_PARTIES,
-    );
-    const middleware = clerkMiddleware({
-      secretKey: c.env.CLERK_SECRET_KEY,
-      publishableKey: c.env.CLERK_PUBLISHABLE_KEY,
-    });
-    try {
-      if (!(await middleware(c, async () => {}))) {
-        const auth = getAuth(c as unknown as Context);
-        if (
-          auth?.userId &&
-          isAuthorizedParty(auth.sessionClaims?.azp, authorizedParties)
-        ) {
-          c.set("clerkUserId", auth.userId);
-        }
-      }
-    } catch {}
+    const session = await verifyClerkSession(c);
+    if (session) {
+      c.set("clerkUserId", session.userId);
+    }
     await next();
   },
 );

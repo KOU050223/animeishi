@@ -131,14 +131,18 @@ function addOpenApi30BinarySchemas(document: unknown): void {
   }
 }
 
+type ValidationIssue = {
+  message: string;
+  params?: { code?: unknown } | undefined;
+};
+
 function openapiValidationHook(
-  result: { success: boolean; error?: { issues: { message: string }[] } },
+  result: { success: boolean; error?: { issues: ValidationIssue[] } },
   c: Context,
 ) {
   if (!result.success) {
     const issue = result.error?.issues[0];
-    const paramsCode = (issue as { params?: { code?: unknown } } | undefined)
-      ?.params?.code;
+    const paramsCode = issue?.params?.code;
     return c.json(
       {
         error: issue?.message ?? "Invalid request",
@@ -175,6 +179,9 @@ export const openApiDocumentConfig = {
   },
 };
 
+export const OPENAPI_DOC_PATH = "/doc";
+export const OPENAPI_UI_PATH = "/ui";
+
 export function registerOpenApiDocs<E extends Env>(app: OpenAPIHono<E>): void {
   app.openAPIRegistry.registerComponent("securitySchemes", "bearerAuth", {
     type: "http",
@@ -188,13 +195,13 @@ export function registerOpenApiDocs<E extends Env>(app: OpenAPIHono<E>): void {
     description:
       "Annict のアクセストークン（ネイティブのみ。Web は連携時に保存したトークンをサーバーが使う）",
   });
-  app.get("/doc", (c) => {
+  app.get(OPENAPI_DOC_PATH, (c) => {
     const document = app.getOpenAPIDocument(openApiDocumentConfig);
     addOpenApi30BinarySchemas(document);
     return c.json(document);
   });
-  const ui = swaggerUI<E>({ url: "/doc" });
-  app.get("/ui", async (c) => {
+  const ui = swaggerUI<E>({ url: OPENAPI_DOC_PATH });
+  app.get(OPENAPI_UI_PATH, async (c) => {
     const res = await ui(c, async () => {});
     return res ?? c.notFound();
   });
