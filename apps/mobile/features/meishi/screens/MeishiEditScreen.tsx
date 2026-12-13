@@ -255,7 +255,10 @@ export function MeishiEditScreen({
           height={inspectorHeight}
           onSelect={setSelectedId}
           onOpenTextEdit={() => setTextSheet(true)}
-          onOpenAddSheet={() => setAddSheet(true)}
+          onOpenAddSheet={() => {
+            animePickerPending.current = false;
+            setAddSheet(true);
+          }}
           onReplaceImage={(id, kind) => {
             if (kind === "anime") {
               setAnimePickerTarget(id);

@@ -371,6 +371,17 @@ describe("MeishiEditScreen の要素追加パネル（issue #528）", () => {
     expect(screen.getByTestId("anime-image-picker")).toBeTruthy();
   });
 
+  it("アニメ画像を選んだ直後に追加シートを開き直したら、次に閉じてもピッカーを開かない", async () => {
+    await renderScreen();
+    await fireEvent.press(screen.getByLabelText("要素を追加"));
+    await act(() => mockAddSheetProps.onPickAnimeImage?.());
+
+    await fireEvent.press(screen.getByLabelText("要素を追加"));
+    await act(() => mockAddSheetProps.onClosed?.());
+
+    expect(screen.queryByTestId("anime-image-picker")).toBeNull();
+  });
+
   it("アニメ画像を選ばずに追加シートを閉じたときはピッカーを開かない", async () => {
     await renderScreen();
     await fireEvent.press(screen.getByLabelText("要素を追加"));
