@@ -24,6 +24,14 @@ export type UseMeishiDocumentOptions = {
   fresh?: boolean;
 };
 
+function pickCard(
+  library: Awaited<ReturnType<typeof loadMeishiLibrary>>,
+  { cardId, fresh }: { cardId: string | undefined; fresh: boolean },
+) {
+  if (fresh || !library) return null;
+  return cardId ? findCard(library, cardId) : defaultCard(library);
+}
+
 export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
   const { cardId, fresh = false } = options;
   const [doc, setDoc] = useState<MeishiDocument | null>(null);
@@ -47,60 +55,44 @@ export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
     [],
   );
 
+  // 描画用の state と、コールバックが同期的に読む ref を必ず一緒に更新する。
+  const replaceDoc = useCallback((next: MeishiDocument | null) => {
+    docRef.current = next;
+    setDoc(next);
+  }, []);
+
+  const applyLoadedCard = useCallback(
+    (card: ReturnType<typeof pickCard>) => {
+      replaceDoc(card?.document ?? null);
+      setBoundCardId(card?.id ?? null);
+      setLoaded(true);
+      historyRef.current = emptyHistory();
+      pendingHistorySnapshotRef.current = null;
+      bumpHistoryVersion();
+    },
+    [replaceDoc, bumpHistoryVersion],
+  );
+
   const reloadDocument = async () => {
-    const library = await loadMeishiLibrary();
-    const card = fresh
-      ? null
-      : cardId
-        ? library
-          ? findCard(library, cardId)
-          : null
-        : library
-          ? defaultCard(library)
-          : null;
-    const nextDoc = card?.document ?? null;
-    docRef.current = nextDoc;
-    setDoc(nextDoc);
-    setBoundCardId(card?.id ?? null);
-    setLoaded(true);
-    historyRef.current = emptyHistory();
-    pendingHistorySnapshotRef.current = null;
-    bumpHistoryVersion();
+    applyLoadedCard(pickCard(await loadMeishiLibrary(), { cardId, fresh }));
   };
 
   useEffect(() => {
     let cancelled = false;
     void loadMeishiLibrary().then((library) => {
-      if (cancelled) return;
-      const card = fresh
-        ? null
-        : cardId
-          ? library
-            ? findCard(library, cardId)
-            : null
-          : library
-            ? defaultCard(library)
-            : null;
-      const nextDoc = card?.document ?? null;
-      docRef.current = nextDoc;
-      setDoc(nextDoc);
-      setBoundCardId(card?.id ?? null);
-      setLoaded(true);
+      if (!cancelled) applyLoadedCard(pickCard(library, { cardId, fresh }));
     });
     return () => {
       cancelled = true;
     };
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- #928
-  }, []);
+  }, [cardId, fresh, applyLoadedCard]);
 
   const commit = (updater: (prev: MeishiDocument) => MeishiDocument) => {
     const prev = docRef.current;
     if (!prev) return;
     historyRef.current = commitHistory(historyRef.current, prev);
     bumpHistoryVersion();
-    const next = updater(prev);
-    docRef.current = next;
-    setDoc(next);
+    replaceDoc(updater(prev));
   };
 
   const setDocLive = useCallback(
@@ -115,11 +107,9 @@ export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
         pendingHistorySnapshotRef.current = null;
         bumpHistoryVersion();
       }
-      const next = updater(prev);
-      docRef.current = next;
-      setDoc(next);
+      replaceDoc(updater(prev));
     },
-    [bumpHistoryVersion],
+    [bumpHistoryVersion, replaceDoc],
   );
 
   const beginGesture = useCallback(() => {
@@ -129,8 +119,7 @@ export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
   const replaceWithoutHistory = (next: MeishiDocument) => {
     historyRef.current = emptyHistory();
     bumpHistoryVersion();
-    docRef.current = next;
-    setDoc(next);
+    replaceDoc(next);
   };
 
   const undo = () => {
@@ -140,8 +129,7 @@ export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
     if (!result) return;
     historyRef.current = result.history;
     bumpHistoryVersion();
-    docRef.current = result.doc;
-    setDoc(result.doc);
+    replaceDoc(result.doc);
   };
 
   const redo = () => {
@@ -151,8 +139,7 @@ export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
     if (!result) return;
     historyRef.current = result.history;
     bumpHistoryVersion();
-    docRef.current = result.doc;
-    setDoc(result.doc);
+    replaceDoc(result.doc);
   };
 
   const saveDocument = async () => {

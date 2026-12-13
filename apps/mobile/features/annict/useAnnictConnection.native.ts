@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { annictTokenStorage } from "./storage";
+import { annictTokenStorage } from "@/lib/annictToken/storage";
 import { ANNICT_CONNECTION_QUERY_KEY } from "./connectionKey";
 import { type UseAnnictConnection } from "./useAnnictConnection";
 

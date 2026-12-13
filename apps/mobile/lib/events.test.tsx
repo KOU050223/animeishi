@@ -68,7 +68,7 @@ describe("trackEvent", () => {
     expect(attributes.user_key).toBeUndefined();
   });
 
-  it("options の userId を優先し、null はコンテキストへのフォールバックを止める", async () => {
+  it("options の userId を優先し、fallbackToContextUser: false ならコンテキストのユーザーで補わない", async () => {
     setEventContext({ userId: "user_ctx_raw" });
 
     trackEvent(
@@ -76,7 +76,11 @@ describe("trackEvent", () => {
       { action: "add" },
       { userId: "user_opt_raw" },
     );
-    trackEvent("favorite_toggle", { action: "remove" }, { userId: null });
+    trackEvent(
+      "favorite_toggle",
+      { action: "remove" },
+      { fallbackToContextUser: false },
+    );
 
     await waitFor(() => expect(infoMock()).toHaveBeenCalledTimes(2));
     const crypto = jest.requireMock("expo-crypto");

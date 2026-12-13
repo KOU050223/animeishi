@@ -7,6 +7,7 @@ import { isAnnictTokenError } from "./apiErrorCodes";
 import { annictErrorKey } from "./errorMessages";
 import { useAnnictFunnel } from "./funnel";
 import { useAnnictConnect } from "./useAnnictConnect";
+import { workQueries } from "@/lib/queries/works";
 
 export function useAnnictTokenErrorPrompt(surface: AnnictFunnelSurface) {
   const { t } = useTranslation();
@@ -33,7 +34,7 @@ export function useAnnictTokenErrorPrompt(surface: AnnictFunnelSurface) {
           }
           if (result.status === "success") {
             void queryClient.invalidateQueries({
-              queryKey: ["works", "detail"],
+              queryKey: workQueries.detail.all,
             });
             void queryClient.invalidateQueries({
               queryKey: WATCH_HISTORY_QUERY_KEY,

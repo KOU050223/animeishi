@@ -20,6 +20,11 @@ type TrackableEventName = TrackedEventName | typeof ANNICT_FUNNEL_EVENT;
 
 export type TrackEventOptions = {
   userId?: string | null | undefined;
+  /**
+   * userId を渡さなかったとき、setEventContext のログイン中ユーザーで補うか（既定 true）。
+   * false なら userId が無いイベントは user_key を付けずに送る。
+   */
+  fallbackToContextUser?: boolean;
   userKeyAttr?: string;
   autoAttributes?: boolean;
   rateLimitKey?: string;
@@ -94,7 +99,8 @@ async function send(
       }
     }
     const rawUserId =
-      options?.userId === undefined ? eventContext.userId : options.userId;
+      options?.userId ??
+      (options?.fallbackToContextUser === false ? null : eventContext.userId);
     if (rawUserId) {
       const userKey = await hashedUserKey(rawUserId);
       if (userKey) {
