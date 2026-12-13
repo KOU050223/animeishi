@@ -20,6 +20,7 @@ import { useThemeColors } from "@mobile/lib/theme";
 import type { ThemeColors } from "@mobile/lib/theme";
 import {
   usePublicTierList,
+  useSharedTierList,
   useToggleTierListLike,
 } from "@mobile/features/tier-lists/usePublicTierLists";
 import { useReportTierListFlow } from "@mobile/features/tier-lists/useReportTierListFlow";
@@ -29,12 +30,28 @@ import {
   tierLabelTextColor,
 } from "@mobile/features/tier-lists/label";
 import { DiscoverReportSheet } from "@mobile/components/hiroba/DiscoverReportSheet";
+import type { SharedTierListResponse } from "@mobile/lib/queries/tierLists";
 import type { ReportReason } from "@mobile/features/users/useModeration";
 
 type PublicTierListDetail = NonNullable<
   ReturnType<typeof usePublicTierList>["data"]
 >;
 type PublicTierListItem = PublicTierListDetail["items"][number];
+type TierListView = SharedTierListResponse;
+
+/**
+ * いいね・通報・所有者プロフィールへの遷移。共有リンク経由では出さない
+ * （公開されていない Tier 表も共有でき、共有 API は id・userId を返さないため）。
+ */
+type SocialActions = {
+  likedByMe: boolean;
+  likeCount: number;
+  isOwn: boolean;
+  likePending: boolean;
+  onPressOwner: () => void;
+  onPressLike: () => void;
+  onPressReport: () => void;
+};
 
 function NotFound() {
   const { t } = useTranslation();
@@ -58,25 +75,68 @@ function Loading({ colors }: { colors: ThemeColors }) {
   );
 }
 
-function DetailHeader({
-  data,
-  isOwn,
-  likePending,
+function SocialRow({
+  social,
   colors,
-  onPressOwner,
-  onPressLike,
-  onPressReport,
 }: {
-  data: PublicTierListDetail;
-  isOwn: boolean;
-  likePending: boolean;
+  social: SocialActions;
   colors: ThemeColors;
-  onPressOwner: () => void;
-  onPressLike: () => void;
-  onPressReport: () => void;
 }) {
   const { t } = useTranslation();
-  const likeDisabled = isOwn || likePending;
+  const { likedByMe, likeCount, isOwn, onPressLike, onPressReport } = social;
+  const likeDisabled = isOwn || social.likePending;
+  return (
+    <View className="mt-3 flex-row items-center justify-between">
+      <TouchableOpacity
+        className="flex-row items-center gap-1.5 rounded-md px-1.5 py-1"
+        onPress={onPressLike}
+        disabled={likeDisabled}
+        accessibilityRole="button"
+        accessibilityLabel={likedByMe ? t("いいねを取り消す") : t("いいねする")}
+        accessibilityState={{ disabled: likeDisabled }}
+        testID="public-tier-list-like"
+      >
+        <Ionicons
+          name={likedByMe ? "heart" : "heart-outline"}
+          size={22}
+          color={
+            isOwn ? colors.border : likedByMe ? colors.danger : colors.textMuted
+          }
+        />
+        <Text
+          className={`text-base font-medium ${
+            likedByMe ? "text-danger" : "text-secondary"
+          }`}
+        >
+          {likeCount}
+        </Text>
+      </TouchableOpacity>
+      {isOwn ? null : (
+        <TouchableOpacity
+          className="flex-row items-center gap-1 rounded-md px-2 py-1.5"
+          onPress={onPressReport}
+          accessibilityRole="button"
+          accessibilityLabel={t("この Tier 表を通報")}
+          testID="public-tier-list-report"
+        >
+          <Ionicons name="flag-outline" size={14} color={colors.textMuted} />
+          <Text className="text-xs text-muted">{t("通報")}</Text>
+        </TouchableOpacity>
+      )}
+    </View>
+  );
+}
+
+function DetailHeader({
+  data,
+  social,
+  colors,
+}: {
+  data: TierListView;
+  social: SocialActions | null;
+  colors: ThemeColors;
+}) {
+  const { t } = useTranslation();
   return (
     <View className="pb-4 pt-4">
       <Text className="text-xs text-muted">
@@ -93,61 +153,29 @@ function DetailHeader({
           {data.description}
         </Text>
       ) : null}
-      <TouchableOpacity
-        className="mt-2 flex-row items-center"
-        onPress={onPressOwner}
-        accessibilityRole="button"
-        accessibilityLabel={t("{{username}}のプロフィールを見る", {
-          username: data.owner.username,
-        })}
-        testID="public-tier-list-owner"
-      >
-        <Text className="text-sm text-primary-text">{data.owner.username}</Text>
-      </TouchableOpacity>
-      <View className="mt-3 flex-row items-center justify-between">
+      {social ? (
         <TouchableOpacity
-          className="flex-row items-center gap-1.5 rounded-md px-1.5 py-1"
-          onPress={onPressLike}
-          disabled={likeDisabled}
+          className="mt-2 flex-row items-center"
+          onPress={social.onPressOwner}
           accessibilityRole="button"
-          accessibilityLabel={
-            data.likedByMe ? t("いいねを取り消す") : t("いいねする")
-          }
-          accessibilityState={{ disabled: likeDisabled }}
-          testID="public-tier-list-like"
+          accessibilityLabel={t("{{username}}のプロフィールを見る", {
+            username: data.owner.username,
+          })}
+          testID="public-tier-list-owner"
         >
-          <Ionicons
-            name={data.likedByMe ? "heart" : "heart-outline"}
-            size={22}
-            color={
-              isOwn
-                ? colors.border
-                : data.likedByMe
-                  ? colors.danger
-                  : colors.textMuted
-            }
-          />
-          <Text
-            className={`text-base font-medium ${
-              data.likedByMe ? "text-danger" : "text-secondary"
-            }`}
-          >
-            {data.likeCount}
+          <Text className="text-sm text-primary-text">
+            {data.owner.username}
           </Text>
         </TouchableOpacity>
-        {isOwn ? null : (
-          <TouchableOpacity
-            className="flex-row items-center gap-1 rounded-md px-2 py-1.5"
-            onPress={onPressReport}
-            accessibilityRole="button"
-            accessibilityLabel={t("この Tier 表を通報")}
-            testID="public-tier-list-report"
-          >
-            <Ionicons name="flag-outline" size={14} color={colors.textMuted} />
-            <Text className="text-xs text-muted">{t("通報")}</Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      ) : (
+        <Text
+          className="mt-2 text-sm text-secondary"
+          testID="public-tier-list-owner"
+        >
+          {data.owner.username}
+        </Text>
+      )}
+      {social ? <SocialRow social={social} colors={colors} /> : null}
     </View>
   );
 }
@@ -256,30 +284,20 @@ function TierRowView({
 }
 
 function ScreenContent({
-  listId,
   isHidden,
   isLoading,
   data,
-  isOwn,
-  likePending,
+  social,
   colors,
-  onPressOwner,
-  onPressLike,
-  onPressReport,
 }: {
-  listId: number | null;
   isHidden: boolean;
   isLoading: boolean;
-  data: PublicTierListDetail | undefined;
-  isOwn: boolean;
-  likePending: boolean;
+  data: TierListView | undefined;
+  social: SocialActions | null;
   colors: ThemeColors;
-  onPressOwner: () => void;
-  onPressLike: () => void;
-  onPressReport: () => void;
 }) {
   const { t } = useTranslation();
-  if (listId === null || isHidden) {
+  if (isHidden) {
     return <NotFound />;
   }
   if (isLoading || !data) {
@@ -297,15 +315,7 @@ function ScreenContent({
       className="w-full max-w-2xl self-center px-6"
       testID="public-tier-list-items"
     >
-      <DetailHeader
-        data={data}
-        isOwn={isOwn}
-        likePending={likePending}
-        colors={colors}
-        onPressOwner={onPressOwner}
-        onPressLike={onPressLike}
-        onPressReport={onPressReport}
-      />
+      <DetailHeader data={data} social={social} colors={colors} />
       <View className="pb-8">
         {data.tiers.map((tier) => (
           <TierRowView
@@ -325,7 +335,8 @@ function ScreenContent({
   );
 }
 
-export type PublicTierListScreenParams = { id?: string };
+/** id は公開 Tier 表、token は共有リンク（/share/tier-lists/:token）から開くとき。 */
+export type PublicTierListScreenParams = { id?: string; token?: string };
 
 export function PublicTierListScreen({
   params,
@@ -338,21 +349,27 @@ export function PublicTierListScreen({
   const { userId } = useAuth();
   const idParam = params.id !== undefined ? Number(params.id) : NaN;
   const listId = Number.isFinite(idParam) && idParam > 0 ? idParam : null;
+  const token = params.token ? params.token : null;
 
-  const detail = usePublicTierList(listId);
+  const detail = usePublicTierList(token === null ? listId : null);
+  const shared = useSharedTierList(token);
+  const query = token === null ? detail : shared;
   const toggleLike = useToggleTierListLike();
   const reportFlow = useReportTierListFlow();
   const [reportSheetOpen, setReportSheetOpen] = useState(false);
 
-  const data = detail.data;
-  const isOwn = !!data && data.owner.userId === userId;
+  const publicData = token === null ? detail.data : undefined;
+  const data: TierListView | undefined = query.data;
+  const isOwn = !!publicData && publicData.owner.userId === userId;
   // TanStack Query はバックグラウンド再取得の失敗でも data を保持したまま
   // isError を立てる。一時的な再取得エラーで表示中の内容を消さないよう、
   // データがない・または 404 のときだけ NotFound にする。
   const isHidden =
-    detail.isError &&
-    (!data ||
-      (detail.error instanceof ApiRequestError && detail.error.status === 404));
+    (token === null && listId === null) ||
+    (query.isError &&
+      (!data ||
+        (query.error instanceof ApiRequestError &&
+          query.error.status === 404)));
 
   const handleBack = () => {
     if (router.canGoBack()) {
@@ -363,9 +380,9 @@ export function PublicTierListScreen({
   };
 
   const onPressLike = () => {
-    if (!data || isOwn) return;
+    if (!publicData || isOwn) return;
     toggleLike.mutate(
-      { id: data.id, like: !data.likedByMe },
+      { id: publicData.id, like: !publicData.likedByMe },
       {
         onError: (e) =>
           alert(
@@ -383,11 +400,11 @@ export function PublicTierListScreen({
 
   const onSelectReason = (reason: ReportReason) => {
     setReportSheetOpen(false);
-    if (!data) return;
+    if (!publicData) return;
     reportFlow.submit({
-      id: data.id,
-      ownerUserId: data.owner.userId,
-      ownerUsername: data.owner.username,
+      id: publicData.id,
+      ownerUserId: publicData.owner.userId,
+      ownerUsername: publicData.owner.username,
       reason,
     });
   };
@@ -411,22 +428,27 @@ export function PublicTierListScreen({
         }}
       />
       <ScreenContent
-        listId={listId}
         isHidden={isHidden}
-        isLoading={detail.isLoading}
+        isLoading={query.isLoading}
         data={data}
-        isOwn={isOwn}
-        likePending={toggleLike.isPending}
+        social={
+          publicData
+            ? {
+                likedByMe: publicData.likedByMe,
+                likeCount: publicData.likeCount,
+                isOwn,
+                likePending: toggleLike.isPending,
+                onPressOwner: () =>
+                  router.push({
+                    pathname: "/user/[uid]",
+                    params: { uid: publicData.owner.userId },
+                  }),
+                onPressLike,
+                onPressReport: () => setReportSheetOpen(true),
+              }
+            : null
+        }
         colors={colors}
-        onPressOwner={() => {
-          if (!data) return;
-          router.push({
-            pathname: "/user/[uid]",
-            params: { uid: data.owner.userId },
-          });
-        }}
-        onPressLike={onPressLike}
-        onPressReport={() => setReportSheetOpen(true)}
       />
 
       <DiscoverReportSheet

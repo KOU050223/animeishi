@@ -1512,5 +1512,7 @@
   "アップロードできる画像数の上限に達しました": "You have reached the maximum number of images you can upload",
   "ジャンルが重複しています": "Genres must not contain duplicates",
   "分析するには視聴履歴が必要です。まず Annict と連携して作品を記録してください": "Watch history is required for analysis. Connect with Annict and record your works first",
-  "おすすめには視聴履歴が必要です。まず Annict と連携して作品を記録してください": "Watch history is required for recommendations. Connect with Annict and record your works first"
+  "おすすめには視聴履歴が必要です。まず Annict と連携して作品を記録してください": "Watch history is required for recommendations. Connect with Annict and record your works first",
+  "共有された tier 表の取得に失敗しました": "Failed to fetch shared tier list",
+  "共有された作品リストの取得に失敗しました": "Failed to fetch shared work list"
 }

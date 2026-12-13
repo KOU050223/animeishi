@@ -29,6 +29,8 @@ export const appleAppSiteAssociation = {
           { "/": "/work-lists", comment: "作品リスト一覧" },
           { "/": "/work/*", comment: "作品ページ" },
           { "/": "/user/*", comment: "公開プロフィール（名刺 URL）" },
+          { "/": "/share/tier-lists/*", comment: "共有された Tier 表" },
+          { "/": "/share/work-lists/*", comment: "共有された作品リスト" },
         ],
       },
     ],

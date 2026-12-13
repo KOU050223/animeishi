@@ -46,6 +46,14 @@ export function usePublicTierList(id: number | null) {
   });
 }
 
+/** 共有リンク（/share/tier-lists/:token）の Tier 表。サインインしていなくても取れる。 */
+export function useSharedTierList(token: string | null) {
+  return useQuery({
+    ...tierListQueries.shared.query({ token: token ?? "" }),
+    enabled: token !== null,
+  });
+}
+
 export function useToggleTierListLike() {
   const queryClient = useQueryClient();
 

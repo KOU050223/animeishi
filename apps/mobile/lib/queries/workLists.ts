@@ -10,6 +10,19 @@ export type PublicWorkListsResponse = InferResponseType<
 export type PublicWorkListItem = PublicWorkListsResponse["items"][number];
 export type PublicWorkListSort = "likes" | "new";
 
+export type PublicWorkListDetailResponse = InferResponseType<
+  (typeof apiClient)["work-lists"][":id"]["$get"],
+  200
+>;
+/**
+ * /share/work-lists/:token は同じルートで HTML も返すので、RPC の型推論が JSON の
+ * 本文を拾えない。公開リストの詳細と同じ形を返すことに頼り、そこから型を取る。
+ */
+export type SharedWorkListResponse = Pick<
+  PublicWorkListDetailResponse,
+  "title" | "description" | "items"
+> & { owner: { username: string } };
+
 const PUBLIC_LIST_PAGE_LIMIT = "20";
 
 export const workListQueries = {
@@ -124,5 +137,28 @@ export const workListQueries = {
           getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
         }),
     },
+  },
+  shared: {
+    key: (token: string) => [...workListQueries.all, "shared", token] as const,
+    query: (args: { token: string }) =>
+      queryOptions({
+        queryKey: workListQueries.shared.key(args.token),
+        queryFn: async () => {
+          const res = await apiClient.share["work-lists"][":token"].$get(
+            { param: { token: args.token } },
+            {
+              fetch: apiFetch({
+                allowGuest: true,
+                errorMessage: "共有された作品リストの取得に失敗しました",
+              }),
+            },
+          );
+          const body = await res.json();
+          if (typeof body !== "object" || body === null || !("items" in body)) {
+            throw new ApiRequestError(res.status, "unexpected_response");
+          }
+          return body as SharedWorkListResponse;
+        },
+      }),
   },
 } as const;
