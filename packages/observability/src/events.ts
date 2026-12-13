@@ -70,7 +70,7 @@ export type TrackEventKeyValues = {
 };
 
 export type TrackEventValues = {
-  [K in keyof typeof TRACK_EVENT_KEYS]?: TrackEventKeyValues[K];
+  [K in keyof typeof TRACK_EVENT_KEYS]?: TrackEventKeyValues[K] | undefined;
 };
 
 /** 属性名（snake_case）への変換と、数値の文字列化をまとめて行う。 */
