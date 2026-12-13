@@ -442,6 +442,15 @@ export function AddToWorkListSheet({
   work: AddToWorkListTarget | null;
   onClose: () => void;
 }) {
+  // 閉じるアニメーションの間も中身を描くため、最後に開いた作品を残す。
+  // 開くたびに番号を進めて key にし、前回の入力状態を持ち越さない。
+  const [prevWork, setPrevWork] = useState(work);
+  const [opened, setOpened] = useState({ work, count: 0 });
+  if (work !== prevWork) {
+    setPrevWork(work);
+    if (work) setOpened((prev) => ({ work, count: prev.count + 1 }));
+  }
+  const shownWork = opened.work;
   return (
     <Modal
       transparent
@@ -449,10 +458,10 @@ export function AddToWorkListSheet({
       animationType="slide"
       onRequestClose={onClose}
     >
-      {work ? (
+      {shownWork ? (
         <AddToWorkListSheetContent
-          key={work.annictWorkId}
-          work={work}
+          key={opened.count}
+          work={shownWork}
           onClose={onClose}
         />
       ) : null}

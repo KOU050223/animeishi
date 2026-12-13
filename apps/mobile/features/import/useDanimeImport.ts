@@ -92,6 +92,21 @@ function demoteAmbiguousExactAcrossChunks(
   });
 }
 
+// クエリキーは描画のたびに文字列化されるため、数百作品の抽出結果そのものではなく
+// 抽出結果ごとに振った ID をキーにする。
+const extractedListsIds = new WeakMap<DanimeExtractedLists, number>();
+let nextExtractedListsId = 0;
+
+function extractedListsId(lists: DanimeExtractedLists | null): number | null {
+  if (!lists) return null;
+  let id = extractedListsIds.get(lists);
+  if (id === undefined) {
+    id = ++nextExtractedListsId;
+    extractedListsIds.set(lists, id);
+  }
+  return id;
+}
+
 export function useDanimeMatch({
   lists,
   registeredWorkIds = [],
@@ -102,7 +117,7 @@ export function useDanimeMatch({
   enabled?: boolean;
 }) {
   return useQuery({
-    queryKey: ["danime", "match", lists],
+    queryKey: ["danime", "match", extractedListsId(lists)],
     enabled: enabled && lists !== null,
     staleTime: Infinity,
     gcTime: 0,
