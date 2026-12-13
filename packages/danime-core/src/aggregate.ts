@@ -1,4 +1,5 @@
 import type { DanimeExtractedLists } from "./types";
+import { normalizeTitle } from "./titleNormalize";
 
 export type DanimeMatchWorkInput = {
   danimeWorkId: string;
@@ -6,19 +7,12 @@ export type DanimeMatchWorkInput = {
   targetState: "WATCHED" | "WATCHING";
 };
 
-function normalize(title: string): string {
-  return title
-    .normalize("NFKC")
-    .toLowerCase()
-    .replace(/[・･\s　]/g, "");
-}
-
 export function toMatchWorks(
   lists: DanimeExtractedLists,
 ): DanimeMatchWorkInput[] {
   const byKey = new Map<string, DanimeMatchWorkInput>();
   const completedTitles = new Set(
-    lists.completed.map((w) => normalize(w.title)).filter(Boolean),
+    lists.completed.map((w) => normalizeTitle(w.title)).filter(Boolean),
   );
 
   for (const w of lists.completed) {
@@ -32,7 +26,7 @@ export function toMatchWorks(
   for (const w of lists.history) {
     if (!w.title.trim()) continue;
     if (byKey.has(w.workId)) continue;
-    if (completedTitles.has(normalize(w.title))) continue;
+    if (completedTitles.has(normalizeTitle(w.title))) continue;
     byKey.set(w.workId, {
       danimeWorkId: w.workId,
       title: w.title,

@@ -14,6 +14,10 @@ export type DanimeImportAction =
   /** 現在のステータスが不明（履歴未取得）。降格し得るため保留する。 */
   | "current_state_unknown";
 
+function couldDemoteProtectedState(targetState: string): boolean {
+  return targetState === "WATCHING";
+}
+
 /**
  * @param targetState 取り込みで登録しようとしているステータス
  * @param currentState 現在の Annict ステータス。未登録は null、
@@ -24,7 +28,9 @@ export function decideDanimeImport(
   currentState: string | null | undefined,
 ): DanimeImportAction {
   if (currentState === undefined) {
-    return targetState === "WATCHING" ? "current_state_unknown" : "apply";
+    return couldDemoteProtectedState(targetState)
+      ? "current_state_unknown"
+      : "apply";
   }
   if (currentState === targetState) return "same_state";
   if (currentState !== null && isDanimeImportProtectedState(currentState)) {

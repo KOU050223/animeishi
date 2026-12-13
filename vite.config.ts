@@ -188,6 +188,23 @@ export default defineConfig({
           "no-restricted-properties": "off",
         },
       },
+      {
+        files: ["packages/danime-core/src/extractRunner.ts"],
+        rules: {
+          "no-restricted-imports": [
+            "error",
+            {
+              patterns: [
+                {
+                  group: ["*", "./*", "../*"],
+                  message:
+                    "extractRunner.ts runs standalone inside WebView / bookmarklet and cannot import modules.",
+                },
+              ],
+            },
+          ],
+        },
+      },
     ],
   },
   run: {

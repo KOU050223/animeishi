@@ -16,7 +16,7 @@ import type { WebViewMessageEvent, WebViewProps } from "react-native-webview";
 import {
   DANIME_EXTRACT_ERR,
   DANIME_EXTRACT_OK,
-  DANIME_EXTRACT_SCRIPT,
+  DANIME_NATIVE_EXTRACT_SCRIPT,
   DANIME_HISTORY_URL,
   parseDanimeExtractedLists,
   type DanimeExtractMessage,
@@ -125,7 +125,7 @@ export function DanimeImportNativeScreen() {
   function startExtract() {
     setError(null);
     setExtracting(true);
-    webViewRef.current?.injectJavaScript(DANIME_EXTRACT_SCRIPT);
+    webViewRef.current?.injectJavaScript(DANIME_NATIVE_EXTRACT_SCRIPT);
   }
 
   function onMessage(event: WebViewMessageEvent) {
