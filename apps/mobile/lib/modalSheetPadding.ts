@@ -8,3 +8,11 @@ import { initialWindowMetrics } from "react-native-safe-area-context";
 export function modalSheetBottomPadding(base: number): number {
   return base + (initialWindowMetrics?.insets.bottom ?? 0);
 }
+
+/**
+ * 同じ理由で、Modal の中からステータスバーの高さを取る。キーボードで押し上げられた
+ * シートの上端をここで止める（#939）。
+ */
+export function modalSheetTopInset(): number {
+  return initialWindowMetrics?.insets.top ?? 0;
+}
