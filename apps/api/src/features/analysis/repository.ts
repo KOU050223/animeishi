@@ -31,8 +31,7 @@ export type SavedAnalysis = {
 
 const ANALYSIS_PAYLOAD_VERSION = 2;
 
-// genres_json の中身（列名は v1 のジャンル配列だった頃のまま）。自分で書き込んだ
-// JSON なので、形が合わなければ壊れた行として扱う。
+// payload_json は自分で書き込んだ JSON なので、形が合わなければ壊れた行として扱う。
 const storedPayloadSchema = z.object({
   v: z.literal(ANALYSIS_PAYLOAD_VERSION),
   genres: z.array(z.string()),
@@ -63,9 +62,9 @@ function parseStoredPayload(json: string) {
 }
 
 function toSavedAnalysis(row: Analysis): SavedAnalysis | undefined {
-  if (row.summary === null || row.genresJson === null) return undefined;
+  if (row.summary === null || row.payloadJson === null) return undefined;
   if (row.generatedAt === null || row.workCount === null) return undefined;
-  const payload = parseStoredPayload(row.genresJson);
+  const payload = parseStoredPayload(row.payloadJson);
   return {
     summary: row.summary,
     recommendedGenres: (payload?.genres ?? []).filter((g) =>
@@ -81,7 +80,7 @@ function toSavedAnalysis(row: Analysis): SavedAnalysis | undefined {
 export function analysisRepository(db: DrizzleDb, currentUserId: string) {
   const slot = createGenerationSlot(db, currentUserId, {
     table: analyses,
-    clearPayloadColumns: sql`summary = NULL, genres_json = NULL, work_count = NULL, generated_at = NULL`,
+    clearPayloadColumns: sql`summary = NULL, payload_json = NULL, work_count = NULL, generated_at = NULL`,
     rateLimitWindowSec: ANALYSIS_RATE_LIMIT_WINDOW_SEC,
     maxGenerationsPerWindow: ANALYSIS_MAX_GENERATIONS_PER_WINDOW,
     createRateLimitError: (waitSec) => new AnalysisRateLimitError(waitSec),
@@ -123,7 +122,7 @@ export function analysisRepository(db: DrizzleDb, currentUserId: string) {
       return slot.saveWithCas(
         data.inputHash,
         sql`summary = ${data.summary},
-          genres_json = ${JSON.stringify({
+          payload_json = ${JSON.stringify({
             v: ANALYSIS_PAYLOAD_VERSION,
             genres: data.recommendedGenres,
             sections: data.sections,

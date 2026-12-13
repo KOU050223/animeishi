@@ -1,0 +1,1 @@
+ALTER TABLE `analyses` RENAME COLUMN "genres_json" TO "payload_json";
