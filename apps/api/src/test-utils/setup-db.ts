@@ -1,467 +1,56 @@
+import { env } from "cloudflare:workers";
 import { drizzle } from "drizzle-orm/d1";
 import * as schema from "@/db/schema";
 
-const DDL_STATEMENTS = [
-  `CREATE TABLE IF NOT EXISTS social_links (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    kind TEXT NOT NULL,
-    value TEXT NOT NULL,
-    visibility TEXT DEFAULT 'friends' NOT NULL,
-    position INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT social_links_visibility_check CHECK (visibility IN ('public', 'friends', 'private'))
-  )`,
-  `CREATE INDEX IF NOT EXISTS social_links_user_position_idx ON social_links (user_id, position)`,
-  `CREATE TABLE IF NOT EXISTS users (
-    id TEXT PRIMARY KEY NOT NULL,
-    username TEXT NOT NULL,
-    bio TEXT,
-    favorite_quote TEXT,
-    is_public INTEGER DEFAULT 1 NOT NULL,
-    public_list_exclusion TEXT,
-    profile_image_url TEXT,
-    watch_history_share_token TEXT,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS users_watch_history_share_token_unique ON users (watch_history_share_token)`,
-  `CREATE TABLE IF NOT EXISTS annict_works (
-    annict_work_id INTEGER PRIMARY KEY NOT NULL,
-    node_id TEXT,
-    title TEXT NOT NULL,
-    title_kana TEXT,
-    title_en TEXT,
-    season_name TEXT,
-    season_year INTEGER,
-    image_url TEXT,
-    mal_anime_id INTEGER,
-    resolved_image_url TEXT,
-    image_source TEXT,
-    resolved_at INTEGER,
-    image_fallback_attempted_at INTEGER,
-    image_r2_key TEXT,
-    image_r2_attempted_at INTEGER,
-    mal_search_attempted_at INTEGER,
-    kitsu_anime_id INTEGER,
-    watchers_count INTEGER,
-    genres TEXT,
-    genres_fetched_at INTEGER,
-    genres_attempted_at INTEGER,
-    updated_at INTEGER NOT NULL
-  )`,
-  `CREATE TABLE IF NOT EXISTS watch_history (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    annict_work_id INTEGER NOT NULL,
-    state TEXT NOT NULL,
-    updated_at INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (annict_work_id) REFERENCES annict_works(annict_work_id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS watch_history_user_work_unique ON watch_history (user_id, annict_work_id)`,
-  `CREATE INDEX IF NOT EXISTS watch_history_user_idx ON watch_history (user_id)`,
-  `CREATE TABLE IF NOT EXISTS episode_records (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    annict_work_id INTEGER NOT NULL,
-    annict_episode_id INTEGER NOT NULL,
-    episode_node_id TEXT,
-    annict_record_id INTEGER,
-    record_node_id TEXT,
-    source TEXT NOT NULL,
-    recorded_at INTEGER NOT NULL,
-    created_at INTEGER NOT NULL,
-    CONSTRAINT episode_records_source_check CHECK (source IN ('animeishi', 'annict')),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (annict_work_id) REFERENCES annict_works(annict_work_id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS episode_records_annict_record_unique ON episode_records (annict_record_id)`,
-  `CREATE INDEX IF NOT EXISTS episode_records_user_idx ON episode_records (user_id)`,
-  `CREATE INDEX IF NOT EXISTS episode_records_user_work_idx ON episode_records (user_id, annict_work_id)`,
-  `CREATE INDEX IF NOT EXISTS episode_records_user_episode_idx ON episode_records (user_id, annict_episode_id)`,
-  `CREATE TABLE IF NOT EXISTS favorites (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    annict_work_id INTEGER NOT NULL,
-    created_at INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (annict_work_id) REFERENCES annict_works(annict_work_id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS favorites_user_work_unique ON favorites (user_id, annict_work_id)`,
-  `CREATE INDEX IF NOT EXISTS favorites_user_idx ON favorites (user_id)`,
-  `CREATE TABLE IF NOT EXISTS friends (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    friend_id TEXT NOT NULL,
-    source TEXT,
-    created_at INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (friend_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS friends_user_friend_unique ON friends (user_id, friend_id)`,
-  `CREATE INDEX IF NOT EXISTS friends_user_idx ON friends (user_id)`,
-  `CREATE TABLE IF NOT EXISTS friend_requests (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    requester_id TEXT NOT NULL,
-    addressee_id TEXT NOT NULL,
-    created_at INTEGER NOT NULL,
-    FOREIGN KEY (requester_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (addressee_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS friend_requests_pair_unique ON friend_requests (requester_id, addressee_id)`,
-  `CREATE INDEX IF NOT EXISTS friend_requests_addressee_idx ON friend_requests (addressee_id)`,
-  `CREATE INDEX IF NOT EXISTS friend_requests_requester_idx ON friend_requests (requester_id)`,
-  `CREATE TABLE IF NOT EXISTS friend_notes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    owner_id TEXT NOT NULL,
-    friend_id TEXT NOT NULL,
-    body TEXT NOT NULL,
-    updated_at INTEGER NOT NULL,
-    FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (friend_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS friend_notes_owner_friend_unique ON friend_notes (owner_id, friend_id)`,
-  `CREATE INDEX IF NOT EXISTS friend_notes_owner_idx ON friend_notes (owner_id)`,
-  `CREATE TABLE IF NOT EXISTS exchange_records (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    owner_id TEXT NOT NULL,
-    friend_id TEXT NOT NULL,
-    source TEXT,
-    met_at INTEGER NOT NULL,
-    place_name TEXT,
-    event_name TEXT,
-    card_snapshot_key TEXT,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    FOREIGN KEY (owner_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (friend_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE INDEX IF NOT EXISTS exchange_records_owner_friend_idx ON exchange_records (owner_id, friend_id)`,
-  `CREATE INDEX IF NOT EXISTS exchange_records_owner_idx ON exchange_records (owner_id)`,
-  `CREATE TABLE IF NOT EXISTS friend_thanks (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    sender_id TEXT NOT NULL,
-    recipient_id TEXT NOT NULL,
-    preset_key TEXT NOT NULL,
-    body TEXT,
-    created_at INTEGER NOT NULL,
-    read_at INTEGER,
-    deleted_at INTEGER,
-    FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE INDEX IF NOT EXISTS friend_thanks_recipient_idx ON friend_thanks (recipient_id)`,
-  `CREATE INDEX IF NOT EXISTS friend_thanks_sender_recipient_idx ON friend_thanks (sender_id, recipient_id)`,
-  `CREATE TABLE IF NOT EXISTS work_ratings (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    annict_work_id INTEGER NOT NULL,
-    rating TEXT NOT NULL,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    CONSTRAINT work_ratings_rating_check CHECK (rating IN ('bad', 'good', 'great')),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (annict_work_id) REFERENCES annict_works(annict_work_id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS work_ratings_user_work_unique ON work_ratings (user_id, annict_work_id)`,
-  `CREATE INDEX IF NOT EXISTS work_ratings_user_idx ON work_ratings (user_id)`,
-  `CREATE TABLE IF NOT EXISTS user_genres (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    genre TEXT NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS user_genres_user_genre_unique ON user_genres (user_id, genre)`,
-  `CREATE INDEX IF NOT EXISTS user_genres_user_idx ON user_genres (user_id)`,
-  `CREATE TABLE IF NOT EXISTS tier_lists (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    kind TEXT NOT NULL,
-    season TEXT,
-    annict_work_id INTEGER,
-    title TEXT NOT NULL,
-    description TEXT,
-    tiers_json TEXT NOT NULL,
-    share_token TEXT,
-    is_public INTEGER DEFAULT 0 NOT NULL,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    CONSTRAINT tier_lists_kind_check CHECK (kind IN ('season', 'character', 'custom')),
-    CONSTRAINT tier_lists_kind_columns_check CHECK ((kind = 'season' AND season IS NOT NULL AND annict_work_id IS NULL) OR (kind = 'character' AND annict_work_id IS NOT NULL AND season IS NULL) OR (kind = 'custom' AND season IS NULL AND annict_work_id IS NULL)),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (annict_work_id) REFERENCES annict_works(annict_work_id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS tier_lists_user_season_unique ON tier_lists (user_id, season) WHERE kind = 'season'`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS tier_lists_user_work_unique ON tier_lists (user_id, annict_work_id) WHERE kind = 'character'`,
-  `CREATE INDEX IF NOT EXISTS tier_lists_user_idx ON tier_lists (user_id)`,
-  `CREATE INDEX IF NOT EXISTS tier_lists_public_idx ON tier_lists (is_public)`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS tier_lists_share_token_unique ON tier_lists (share_token)`,
-  `CREATE TABLE IF NOT EXISTS tier_list_items (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    tier_list_id INTEGER NOT NULL,
-    annict_work_id INTEGER,
-    annict_character_id INTEGER,
-    tier_key TEXT NOT NULL,
-    position INTEGER NOT NULL,
-    CONSTRAINT tier_list_items_target_check CHECK ((annict_work_id IS NOT NULL) <> (annict_character_id IS NOT NULL)),
-    FOREIGN KEY (tier_list_id) REFERENCES tier_lists(id) ON DELETE CASCADE,
-    FOREIGN KEY (annict_work_id) REFERENCES annict_works(annict_work_id) ON DELETE CASCADE,
-    FOREIGN KEY (annict_character_id) REFERENCES annict_characters(annict_character_id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS tier_list_items_list_work_unique ON tier_list_items (tier_list_id, annict_work_id)`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS tier_list_items_list_character_unique ON tier_list_items (tier_list_id, annict_character_id)`,
-  `CREATE INDEX IF NOT EXISTS tier_list_items_list_idx ON tier_list_items (tier_list_id)`,
-  `CREATE TABLE IF NOT EXISTS annict_characters (
-    annict_character_id INTEGER PRIMARY KEY NOT NULL,
-    name TEXT NOT NULL,
-    name_kana TEXT,
-    name_en TEXT,
-    image_url TEXT,
-    updated_at INTEGER NOT NULL
-  )`,
-  `CREATE TABLE IF NOT EXISTS annict_work_casts (
-    annict_work_id INTEGER NOT NULL,
-    annict_character_id INTEGER NOT NULL,
-    sort_number INTEGER NOT NULL,
-    PRIMARY KEY (annict_work_id, annict_character_id),
-    FOREIGN KEY (annict_work_id) REFERENCES annict_works(annict_work_id) ON DELETE CASCADE,
-    FOREIGN KEY (annict_character_id) REFERENCES annict_characters(annict_character_id) ON DELETE CASCADE
-  )`,
-  `CREATE INDEX IF NOT EXISTS annict_work_casts_work_idx ON annict_work_casts (annict_work_id)`,
-  `CREATE TABLE IF NOT EXISTS work_lists (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    title TEXT NOT NULL,
-    description TEXT,
-    share_token TEXT,
-    is_public INTEGER DEFAULT 0 NOT NULL,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE INDEX IF NOT EXISTS work_lists_user_idx ON work_lists (user_id)`,
-  `CREATE INDEX IF NOT EXISTS work_lists_public_idx ON work_lists (is_public)`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS work_lists_share_token_unique ON work_lists (share_token)`,
-  `CREATE TABLE IF NOT EXISTS work_list_items (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    work_list_id INTEGER NOT NULL,
-    annict_work_id INTEGER NOT NULL,
-    position INTEGER NOT NULL,
-    FOREIGN KEY (work_list_id) REFERENCES work_lists(id) ON DELETE CASCADE,
-    FOREIGN KEY (annict_work_id) REFERENCES annict_works(annict_work_id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS work_list_items_list_work_unique ON work_list_items (work_list_id, annict_work_id)`,
-  `CREATE INDEX IF NOT EXISTS work_list_items_list_idx ON work_list_items (work_list_id)`,
-  `CREATE TABLE IF NOT EXISTS work_list_likes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    work_list_id INTEGER NOT NULL,
-    created_at INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (work_list_id) REFERENCES work_lists(id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS work_list_likes_user_list_unique ON work_list_likes (user_id, work_list_id)`,
-  `CREATE INDEX IF NOT EXISTS work_list_likes_list_idx ON work_list_likes (work_list_id)`,
-  `CREATE TABLE IF NOT EXISTS tier_list_likes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    tier_list_id INTEGER NOT NULL,
-    created_at INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (tier_list_id) REFERENCES tier_lists(id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS tier_list_likes_user_list_unique ON tier_list_likes (user_id, tier_list_id)`,
-  `CREATE INDEX IF NOT EXISTS tier_list_likes_list_idx ON tier_list_likes (tier_list_id)`,
-  `CREATE TABLE IF NOT EXISTS user_likes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    liked_user_id TEXT NOT NULL,
-    created_at INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (liked_user_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS user_likes_user_target_unique ON user_likes (user_id, liked_user_id)`,
-  `CREATE INDEX IF NOT EXISTS user_likes_target_idx ON user_likes (liked_user_id)`,
-  `CREATE TABLE IF NOT EXISTS annict_tokens (
-    user_id TEXT PRIMARY KEY NOT NULL,
-    encrypted_token TEXT NOT NULL,
-    annict_user_id INTEGER,
-    scope TEXT,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE TABLE IF NOT EXISTS danime_episode_import_jobs (
-    id TEXT PRIMARY KEY NOT NULL,
-    user_id TEXT NOT NULL,
-    status TEXT NOT NULL,
-    total INTEGER DEFAULT 0 NOT NULL,
-    done INTEGER DEFAULT 0 NOT NULL,
-    failed INTEGER DEFAULT 0 NOT NULL,
-    skipped INTEGER DEFAULT 0 NOT NULL,
-    unmatched INTEGER DEFAULT 0 NOT NULL,
-    error TEXT,
-    workflow_instance_id TEXT,
-    created_at INTEGER NOT NULL,
-    updated_at INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    CONSTRAINT danime_episode_import_jobs_status_check CHECK (status IN ('matching', 'writing', 'completed', 'failed'))
-  )`,
-  `CREATE INDEX IF NOT EXISTS danime_episode_import_jobs_user_idx ON danime_episode_import_jobs (user_id)`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS danime_episode_import_jobs_running_idx ON danime_episode_import_jobs (user_id) WHERE status IN ('matching', 'writing')`,
-  `CREATE TABLE IF NOT EXISTS danime_episode_import_works (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    job_id TEXT NOT NULL,
-    danime_work_id TEXT NOT NULL,
-    annict_work_id INTEGER NOT NULL,
-    episodes_json TEXT NOT NULL,
-    FOREIGN KEY (job_id) REFERENCES danime_episode_import_jobs(id) ON DELETE CASCADE
-  )`,
-  `CREATE INDEX IF NOT EXISTS danime_episode_import_works_job_idx ON danime_episode_import_works (job_id)`,
-  `CREATE TABLE IF NOT EXISTS danime_episode_import_items (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    job_id TEXT NOT NULL,
-    annict_work_id INTEGER NOT NULL,
-    annict_episode_id INTEGER NOT NULL,
-    episode_node_id TEXT NOT NULL,
-    status TEXT NOT NULL,
-    error TEXT,
-    updated_at INTEGER NOT NULL,
-    FOREIGN KEY (job_id) REFERENCES danime_episode_import_jobs(id) ON DELETE CASCADE,
-    CONSTRAINT danime_episode_import_items_status_check CHECK (status IN ('pending', 'done', 'failed', 'skipped'))
-  )`,
-  `CREATE INDEX IF NOT EXISTS danime_episode_import_items_job_status_idx ON danime_episode_import_items (job_id, status)`,
-  `CREATE TABLE IF NOT EXISTS reports (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    reporter_id TEXT NOT NULL,
-    reported_user_id TEXT NOT NULL,
-    reason TEXT NOT NULL,
-    reported_work_list_id INTEGER,
-    reported_tier_list_id INTEGER,
-    reported_tier_list_kind TEXT,
-    status TEXT DEFAULT 'open' NOT NULL,
-    resolution_note TEXT,
-    resolved_at INTEGER,
-    created_at INTEGER NOT NULL,
-    CONSTRAINT reports_status_check CHECK (status IN ('open', 'resolved', 'dismissed')),
-    FOREIGN KEY (reporter_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (reported_user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (reported_work_list_id) REFERENCES work_lists(id) ON DELETE SET NULL,
-    FOREIGN KEY (reported_tier_list_id) REFERENCES tier_lists(id) ON DELETE SET NULL
-  )`,
-  `CREATE INDEX IF NOT EXISTS reports_reporter_idx ON reports (reporter_id)`,
-  `CREATE INDEX IF NOT EXISTS reports_reported_user_idx ON reports (reported_user_id)`,
-  `CREATE INDEX IF NOT EXISTS reports_reported_work_list_idx ON reports (reported_work_list_id)`,
-  `CREATE INDEX IF NOT EXISTS reports_reported_tier_list_idx ON reports (reported_tier_list_id)`,
-  `CREATE INDEX IF NOT EXISTS reports_status_idx ON reports (status)`,
-  `CREATE TABLE IF NOT EXISTS blocks (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    blocker_id TEXT NOT NULL,
-    blocked_id TEXT NOT NULL,
-    created_at INTEGER NOT NULL,
-    FOREIGN KEY (blocker_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (blocked_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE UNIQUE INDEX IF NOT EXISTS blocks_blocker_blocked_unique ON blocks (blocker_id, blocked_id)`,
-  `CREATE INDEX IF NOT EXISTS blocks_blocker_idx ON blocks (blocker_id)`,
-  `CREATE INDEX IF NOT EXISTS blocks_blocked_idx ON blocks (blocked_id)`,
-  `CREATE TABLE IF NOT EXISTS analyses (
-    user_id TEXT PRIMARY KEY NOT NULL,
-    summary TEXT,
-    genres_json TEXT,
-    input_hash TEXT,
-    work_count INTEGER,
-    generated_at INTEGER,
-    window_started_at INTEGER NOT NULL,
-    generation_count INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE TABLE IF NOT EXISTS recommendations (
-    user_id TEXT PRIMARY KEY NOT NULL,
-    works_json TEXT,
-    input_hash TEXT,
-    generated_at INTEGER,
-    window_started_at INTEGER NOT NULL,
-    generation_count INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE TABLE IF NOT EXISTS deleted_users (
-    user_id TEXT PRIMARY KEY NOT NULL,
-    deleted_at INTEGER NOT NULL
-  )`,
-  `CREATE TABLE IF NOT EXISTS activities (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    type TEXT NOT NULL,
-    annict_work_id INTEGER,
-    meta TEXT,
-    created_at INTEGER NOT NULL,
-    CONSTRAINT activities_type_check CHECK (type IN ('watch_status', 'favorite_added', 'tier_list_created', 'tier_list_shared')),
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-    FOREIGN KEY (annict_work_id) REFERENCES annict_works(annict_work_id) ON DELETE CASCADE
-  )`,
-  `CREATE INDEX IF NOT EXISTS activities_user_idx ON activities (user_id)`,
-  `CREATE TABLE IF NOT EXISTS deletion_feedbacks (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    reasons TEXT NOT NULL,
-    free_text TEXT,
-    created_at INTEGER NOT NULL
-  )`,
-  `CREATE TABLE IF NOT EXISTS feedbacks (
-    id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
-    user_id TEXT NOT NULL,
-    category TEXT NOT NULL,
-    body TEXT NOT NULL,
-    app_version TEXT,
-    platform TEXT,
-    created_at INTEGER NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-  )`,
-  `CREATE INDEX IF NOT EXISTS feedbacks_user_created_idx ON feedbacks (user_id, created_at)`,
-];
+const MIGRATIONS_TABLE = "d1_migrations";
 
-const RESET_STATEMENTS = [
-  "DELETE FROM deleted_users",
-  "DELETE FROM social_links",
-  "DELETE FROM analyses",
-  "DELETE FROM recommendations",
-  "DELETE FROM reports",
-  "DELETE FROM blocks",
-  "DELETE FROM annict_tokens",
-  "DELETE FROM danime_episode_import_items",
-  "DELETE FROM danime_episode_import_works",
-  "DELETE FROM danime_episode_import_jobs",
-  "DELETE FROM tier_list_likes",
-  "DELETE FROM user_likes",
-  "DELETE FROM work_list_items",
-  "DELETE FROM work_list_likes",
-  "DELETE FROM work_lists",
-  "DELETE FROM tier_list_items",
-  "DELETE FROM tier_lists",
-  "DELETE FROM activities",
-  "DELETE FROM user_genres",
-  "DELETE FROM friend_requests",
-  "DELETE FROM friend_notes",
-  "DELETE FROM exchange_records",
-  "DELETE FROM friend_thanks",
-  "DELETE FROM friends",
-  "DELETE FROM favorites",
-  "DELETE FROM work_ratings",
-  "DELETE FROM watch_history",
-  "DELETE FROM episode_records",
-  "DELETE FROM deletion_feedbacks",
-  "DELETE FROM feedbacks",
-  "DELETE FROM users",
-  "DELETE FROM annict_work_casts",
-  "DELETE FROM annict_characters",
-  "DELETE FROM annict_works",
-  "DELETE FROM sqlite_sequence WHERE name IN ('watch_history', 'episode_records', 'favorites', 'work_ratings', 'friends', 'friend_requests', 'friend_notes', 'exchange_records', 'friend_thanks', 'user_genres', 'tier_lists', 'tier_list_items', 'work_lists', 'work_list_items', 'work_list_likes', 'reports', 'blocks', 'activities', 'deletion_feedbacks', 'feedbacks', 'danime_episode_import_works', 'danime_episode_import_items')",
-];
+// cloudflare:test の applyD1Migrations は使わない。cloudflare:test を import すると
+// main の Worker（src/index.ts）が読み込まれ、@sentry/cloudflare などを vi.mock する
+// テストでモックに無い export を参照して失敗する。
+async function applyMigrations(d1: D1Database) {
+  await d1
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS ${MIGRATIONS_TABLE} (name TEXT PRIMARY KEY NOT NULL)`,
+    )
+    .run();
+  const { results } = await d1
+    .prepare(`SELECT name FROM ${MIGRATIONS_TABLE}`)
+    .all<{ name: string }>();
+  const applied = new Set(results.map((row) => row.name));
+  for (const migration of env.TEST_MIGRATIONS) {
+    if (applied.has(migration.name)) continue;
+    await d1.batch([
+      ...migration.queries.map((sql) => d1.prepare(sql)),
+      d1
+        .prepare(`INSERT OR IGNORE INTO ${MIGRATIONS_TABLE} (name) VALUES (?)`)
+        .bind(migration.name),
+    ]);
+  }
+}
+
+async function listUserTables(d1: D1Database): Promise<string[]> {
+  const { results } = await d1
+    .prepare(
+      `SELECT name FROM sqlite_master
+       WHERE type = 'table'
+         AND name NOT LIKE 'sqlite_%'
+         AND name NOT LIKE '_cf_%'
+         AND name != ?`,
+    )
+    .bind(MIGRATIONS_TABLE)
+    .all<{ name: string }>();
+  return results.map((row) => row.name);
+}
 
 export async function setupTestDb(d1: D1Database) {
-  await d1.batch(
-    [...DDL_STATEMENTS, ...RESET_STATEMENTS].map((sql) => d1.prepare(sql)),
-  );
+  await applyMigrations(d1);
+  const tables = await listUserTables(d1);
+  // 外部キーの親子の順に DELETE を並べずに済むよう、検査をコミット時まで遅らせる
+  // （batch は 1 トランザクションで、コミット時には全テーブルが空になっている）。
+  await d1.batch([
+    d1.prepare("PRAGMA defer_foreign_keys = ON"),
+    ...tables.map((name) => d1.prepare(`DELETE FROM "${name}"`)),
+    d1.prepare("DELETE FROM sqlite_sequence"),
+  ]);
   return drizzle(d1, { schema });
 }

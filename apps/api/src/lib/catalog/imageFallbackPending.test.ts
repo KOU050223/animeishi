@@ -53,7 +53,7 @@ describe("resolvePendingImageFallbacks", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(async () =>
         makeKitsuResponse({
-          m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
+          21: "https://media.kitsu.app/21.jpg",
         }),
       );
 
@@ -105,7 +105,7 @@ describe("resolvePendingImageFallbacks", () => {
     });
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
-      .mockImplementation(async () => makeKitsuResponse({ m9999: null }));
+      .mockImplementation(async () => makeKitsuResponse({}));
 
     const persisted = await resolvePendingImageFallbacks(db);
 
@@ -159,7 +159,7 @@ describe("resolvePendingImageFallbacks", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(async () =>
         makeKitsuResponse({
-          m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
+          21: "https://media.kitsu.app/21.jpg",
         }),
       );
 
@@ -200,7 +200,7 @@ describe("resolvePendingImageFallbacks", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(async () =>
         makeKitsuResponse({
-          m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
+          21: "https://media.kitsu.app/21.jpg",
         }),
       );
     expect(await resolvePendingImageFallbacks(db)).toBe(1);
@@ -259,7 +259,7 @@ describe("resolvePendingImageFallbacks", () => {
     });
     vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       makeKitsuResponse({
-        m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
+        21: "https://media.kitsu.app/21.jpg",
       }),
     );
 
@@ -286,7 +286,7 @@ describe("resolvePendingImageFallbacks", () => {
     });
     const fetchMock = vi
       .spyOn(globalThis, "fetch")
-      .mockImplementation(async () => makeKitsuResponse({ m9999: null }));
+      .mockImplementation(async () => makeKitsuResponse({}));
 
     const persisted = await resolvePendingImageFallbacks(db);
 
@@ -349,7 +349,7 @@ describe("resolvePendingImageFallbacks の D1 internal error 耐性（issue #833
     });
     vi.spyOn(globalThis, "fetch").mockImplementation(async () =>
       makeKitsuResponse({
-        m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
+        21: "https://media.kitsu.app/21.jpg",
       }),
     );
     const flaky = flakyD1Db(db, new Error(D1_INTERNAL_ERROR), { select: 1 });

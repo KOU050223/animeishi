@@ -20,28 +20,14 @@ export function kitsuRequestedMalIds(url: string): number[] {
   return raw.split(",").filter(Boolean).map(Number);
 }
 
-type KitsuEntry = {
-  coverImage?: {
-    extraLarge?: string | null;
-    large?: string | null;
-    medium?: string | null;
-  } | null;
-} | null;
+/** MAL ID → Kitsu のポスター URL。null は対応付けはあるがポスターが無い作品。 */
+export type KitsuPosters = Record<number, string | null>;
 
-export function makeKitsuResponse(
-  entries: Record<string, KitsuEntry>,
-): Response {
+export function makeKitsuResponse(posters: KitsuPosters): Response {
   const data: unknown[] = [];
   const included: unknown[] = [];
-  for (const [key, node] of Object.entries(entries)) {
-    if (!node) continue;
-    const malId = key.slice(1);
+  for (const [malId, poster] of Object.entries(posters)) {
     const kitsuId = `k${malId}`;
-    const poster =
-      node.coverImage?.extraLarge ??
-      node.coverImage?.large ??
-      node.coverImage?.medium ??
-      null;
     data.push({
       id: `map-${malId}`,
       type: "mappings",

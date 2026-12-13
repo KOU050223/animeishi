@@ -9,6 +9,7 @@ import {
   kitsuRequestedMalIds,
   makeKitsuCharactersResponse,
   makeKitsuResponse,
+  type KitsuPosters,
 } from "@/test-utils/kitsu";
 import { createDb } from "@/db/client";
 import { annictCharacters, annictWorks } from "@/db/schema";
@@ -39,16 +40,7 @@ function mockSearchWorks(
     hasNextPage: false,
     endCursor: null,
   },
-  kitsuData: Record<
-    string,
-    {
-      coverImage?: {
-        extraLarge?: string | null;
-        large?: string | null;
-        medium?: string | null;
-      } | null;
-    } | null
-  > = {},
+  kitsuPosters: KitsuPosters = {},
 ): ReturnType<typeof vi.spyOn> {
   const jsonResponse = (data: unknown) =>
     new Response(JSON.stringify(data), {
@@ -63,7 +55,7 @@ function mockSearchWorks(
           ? input.href
           : input.url;
     if (isKitsuMappingsUrl(url)) {
-      return makeKitsuResponse(kitsuData);
+      return makeKitsuResponse(kitsuPosters);
     }
     return jsonResponse({
       data: {
@@ -484,9 +476,7 @@ describe("作品検索 API", () => {
         ],
         { hasNextPage: false, endCursor: null },
         {
-          m1234: {
-            coverImage: { extraLarge: "https://s4.anilist.co/1234.jpg" },
-          },
+          1234: "https://s4.anilist.co/1234.jpg",
         },
       );
       const app = buildApp();
@@ -529,10 +519,7 @@ describe("作品検索 API", () => {
         ],
         { hasNextPage: false, endCursor: null },
         {
-          m1234: {
-            coverImage: { extraLarge: "https://s4.anilist.co/1234.jpg" },
-          },
-          m9999: null,
+          1234: "https://s4.anilist.co/1234.jpg",
         },
       );
       const app = buildApp();
@@ -755,9 +742,7 @@ describe("作品検索 API", () => {
         ],
         { hasNextPage: false, endCursor: null },
         {
-          m1235: {
-            coverImage: { extraLarge: "https://s4.anilist.co/1235.jpg" },
-          },
+          1235: "https://s4.anilist.co/1235.jpg",
         },
       );
       const error = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -854,9 +839,7 @@ function mockWorkCasts(
           : input.url;
     if (isKitsuMappingsUrl(url)) {
       return makeKitsuResponse(
-        Object.fromEntries(
-          kitsuRequestedMalIds(url).map((id) => [`m${id}`, {}]),
-        ),
+        Object.fromEntries(kitsuRequestedMalIds(url).map((id) => [id, null])),
       );
     }
     if (isKitsuCharactersUrl(url)) {

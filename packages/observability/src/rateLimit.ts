@@ -11,7 +11,7 @@ export class EventRateLimiter {
     private readonly windowMs: number = EVENT_RATE_LIMIT.windowMs,
   ) {}
 
-  shouldAllow(name: string, now: number = Date.now()): boolean {
+  tryConsume(name: string, now: number = Date.now()): boolean {
     const cutoff = now - this.windowMs;
     const recent = (this.timestamps.get(name) ?? []).filter((t) => t > cutoff);
     if (recent.length >= this.maxPerWindow) {

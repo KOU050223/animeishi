@@ -21,29 +21,29 @@ describe("EventRateLimiter", () => {
   it("上限までは許可し、超過分を拒否する", () => {
     const limiter = new EventRateLimiter(3, 60_000);
     for (let i = 0; i < 3; i++) {
-      expect(limiter.shouldAllow("event_a", 1_000)).toBe(true);
+      expect(limiter.tryConsume("event_a", 1_000)).toBe(true);
     }
-    expect(limiter.shouldAllow("event_a", 1_000)).toBe(false);
+    expect(limiter.tryConsume("event_a", 1_000)).toBe(false);
   });
 
   it("イベント名ごとに独立してカウントする", () => {
     const limiter = new EventRateLimiter(1, 60_000);
-    expect(limiter.shouldAllow("event_a", 1_000)).toBe(true);
-    expect(limiter.shouldAllow("event_a", 1_000)).toBe(false);
-    expect(limiter.shouldAllow("event_b", 1_000)).toBe(true);
+    expect(limiter.tryConsume("event_a", 1_000)).toBe(true);
+    expect(limiter.tryConsume("event_a", 1_000)).toBe(false);
+    expect(limiter.tryConsume("event_b", 1_000)).toBe(true);
   });
 
   it("ウィンドウを過ぎた記録は数えない", () => {
     const limiter = new EventRateLimiter(1, 60_000);
-    expect(limiter.shouldAllow("event_a", 1_000)).toBe(true);
-    expect(limiter.shouldAllow("event_a", 30_000)).toBe(false);
-    expect(limiter.shouldAllow("event_a", 62_000)).toBe(true);
+    expect(limiter.tryConsume("event_a", 1_000)).toBe(true);
+    expect(limiter.tryConsume("event_a", 30_000)).toBe(false);
+    expect(limiter.tryConsume("event_a", 62_000)).toBe(true);
   });
 
   it("reset でカウントを初期化する", () => {
     const limiter = new EventRateLimiter(1, 60_000);
-    expect(limiter.shouldAllow("event_a", 1_000)).toBe(true);
+    expect(limiter.tryConsume("event_a", 1_000)).toBe(true);
     limiter.reset();
-    expect(limiter.shouldAllow("event_a", 1_000)).toBe(true);
+    expect(limiter.tryConsume("event_a", 1_000)).toBe(true);
   });
 });

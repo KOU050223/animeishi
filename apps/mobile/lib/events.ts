@@ -53,7 +53,7 @@ export function trackEvent(
   attributes?: Record<string, string>,
   options?: TrackEventOptions,
 ): void {
-  if (!rateLimiter.shouldAllow(options?.rateLimitKey ?? name)) return;
+  if (!rateLimiter.tryConsume(options?.rateLimitKey ?? name)) return;
   const promise = send(name, attributes, options);
   pendingSends.add(promise);
   void promise.finally(() => pendingSends.delete(promise));
