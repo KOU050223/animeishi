@@ -23,15 +23,9 @@ import {
 import { queryClient } from "@/lib/queryClient";
 import { useSignOut } from "@/features/auth/useSignOut";
 import { useThemeColors } from "@/lib/theme";
-import {
-  submitDeletionFeedback,
-  useDeleteAccount,
-  useDeletionSummary,
-} from "@/features/me/useProfile";
+import { useDeleteAccount, useDeletionSummary } from "@/features/me/useProfile";
 
 type Step = "reason" | "summary" | "confirm";
-
-const FEEDBACK_TIMEOUT_MS = 3000;
 
 const REASON_KEYS = [
   "missing_features",
@@ -286,22 +280,6 @@ export function DeleteAccountScreen() {
     });
   }
 
-  async function submitFeedbackWithTimeout() {
-    const reasons = [...selectedReasons];
-    const text = freeText.trim();
-    if (reasons.length === 0 && text.length === 0) {
-      return;
-    }
-    const sent = submitDeletionFeedback({
-      reasons,
-      ...(text.length > 0 ? { freeText: text } : {}),
-    }).catch(() => {});
-    await Promise.race([
-      sent,
-      new Promise((resolve) => setTimeout(resolve, FEEDBACK_TIMEOUT_MS)),
-    ]);
-  }
-
   function handleBack() {
     if (step === "confirm") {
       setStep("summary");
@@ -320,9 +298,14 @@ export function DeleteAccountScreen() {
 
   async function runDelete() {
     haptics.warning();
-    await submitFeedbackWithTimeout();
+    const reasons = [...selectedReasons];
+    const text = freeText.trim();
+    const feedback =
+      reasons.length > 0 || text.length > 0
+        ? { reasons, ...(text.length > 0 ? { freeText: text } : {}) }
+        : undefined;
     try {
-      await deleteAccount.mutateAsync();
+      await deleteAccount.mutateAsync(feedback);
     } catch {
       alert(t("削除に失敗しました"), t("アカウントの削除に失敗しました"), {
         okLabel: t("OK"),

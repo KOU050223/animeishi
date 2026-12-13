@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { PasskeyRegisterPrompt } from "@/features/auth/components/PasskeyRegisterPrompt";
-import { passkeyPromptPending } from "@/features/auth/passkeyPromptPending";
+import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
 import { loggedInUser, resetAuth } from "@/test-utils/auth";
 
 const onDone = jest.fn();
@@ -14,7 +14,7 @@ const onDone = jest.fn();
 beforeEach(async () => {
   jest.clearAllMocks();
   resetAuth();
-  passkeyPromptPending.current = true;
+  usePostAuthFlowStore.getState().enter("passkey-prompt");
 });
 
 describe("PasskeyRegisterPrompt", () => {
@@ -98,14 +98,14 @@ describe("PasskeyRegisterPrompt", () => {
     expect(screen.queryByTestId("register-passkey-button")).toBeNull();
   });
 
-  it("アンマウントで AuthGuard 抑止フラグを false に戻す", async () => {
+  it("アンマウントで AuthGuard 抑止状態を idle に戻す", async () => {
     loggedInUser();
 
     const { unmount } = await render(<PasskeyRegisterPrompt onDone={onDone} />);
     await unmount();
 
     await waitFor(() => {
-      expect(passkeyPromptPending.current).toBe(false);
+      expect(usePostAuthFlowStore.getState().state).toBe("idle");
     });
   });
 });

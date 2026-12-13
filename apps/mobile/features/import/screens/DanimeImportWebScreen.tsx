@@ -45,29 +45,31 @@ export function DanimeImportWebScreen({
   const isReceiver = recv === "1";
   useEffect(() => {
     if (!isReceiver) return;
-    let handled = false;
-    function onMessage(e: MessageEvent) {
-      if (handled) return;
-      if (e.origin !== DANIME_ORIGIN) return;
-      const data = e.data as { type?: string; payload?: unknown } | null;
-      if (!data || data.type !== DANIME_POSTBACK_DATA) return;
-      handled = true;
-      const lists = parseDanimeExtractedLists(data.payload);
-      if (!lists) {
-        setError(t("抽出結果の形式が正しくありませんでした。"));
-        return;
-      }
-      try {
-        (e.source as Window | null)?.postMessage(
-          { type: DANIME_POSTBACK_ACK },
-          e.origin,
-        );
-      } catch {}
-      setLists(lists);
-      router.push("/danime-import-review");
-    }
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
+    const controller = new AbortController();
+    window.addEventListener(
+      "message",
+      (e: MessageEvent) => {
+        if (e.origin !== DANIME_ORIGIN) return;
+        const data = e.data as { type?: string; payload?: unknown } | null;
+        if (!data || data.type !== DANIME_POSTBACK_DATA) return;
+        controller.abort();
+        const lists = parseDanimeExtractedLists(data.payload);
+        if (!lists) {
+          setError(t("抽出結果の形式が正しくありませんでした。"));
+          return;
+        }
+        try {
+          (e.source as Window | null)?.postMessage(
+            { type: DANIME_POSTBACK_ACK },
+            e.origin,
+          );
+        } catch {}
+        setLists(lists);
+        router.push("/danime-import-review");
+      },
+      { signal: controller.signal },
+    );
+    return () => controller.abort();
   }, [isReceiver, setLists, router, t]);
 
   function proceed() {

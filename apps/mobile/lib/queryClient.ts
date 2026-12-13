@@ -1,4 +1,8 @@
-import { QueryClient } from "@tanstack/react-query";
+import {
+  defaultShouldDehydrateQuery,
+  QueryClient,
+} from "@tanstack/react-query";
+import type { Query } from "@tanstack/react-query";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import type { PersistedClient } from "@tanstack/react-query-persist-client";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -18,6 +22,13 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+export const NOT_PERSISTED_QUERY_META = { persist: false } as const;
+
+export const persistDehydrateOptions = {
+  shouldDehydrateQuery: (query: Query) =>
+    defaultShouldDehydrateQuery(query) && query.meta?.persist !== false,
+};
 
 const EMPTY_CLIENT = "";
 

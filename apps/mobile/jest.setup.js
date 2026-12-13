@@ -64,6 +64,10 @@ jest.mock("expo-localization", () => ({
   getLocales: () => [{ languageCode: "ja" }],
 }));
 
+jest.mock("expo-auth-session", () => ({
+  makeRedirectUri: jest.fn(({ path } = {}) => `animeishi://${path ?? ""}`),
+}));
+
 Object.defineProperty(navigator, "languages", {
   get: () => ["ja"],
   configurable: true,

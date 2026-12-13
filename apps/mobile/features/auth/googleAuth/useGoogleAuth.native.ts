@@ -20,14 +20,6 @@ function useWarmUpBrowser() {
   }, []);
 }
 
-function googleRedirectUrl(): string {
-  try {
-    return AuthSession.makeRedirectUri({ path: "sso-callback" });
-  } catch {
-    return "animeishi://sso-callback";
-  }
-}
-
 export const useGoogleAuth: UseGoogleAuth = () => {
   useWarmUpBrowser();
   const { startSSOFlow } = useSSO();
@@ -35,7 +27,7 @@ export const useGoogleAuth: UseGoogleAuth = () => {
   const startGoogleAuth = async (): Promise<GoogleAuthResult> => {
     const { createdSessionId, authSessionResult, signUp } = await startSSOFlow({
       strategy: "oauth_google",
-      redirectUrl: googleRedirectUrl(),
+      redirectUrl: AuthSession.makeRedirectUri({ path: "sso-callback" }),
     });
 
     if (createdSessionId) {

@@ -12,7 +12,6 @@ import { loggedInUser, resetAuth } from "@/test-utils/auth";
 
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
-const mockSubmitFeedback = jest.fn(async (_input: unknown) => {});
 const mockDeleteAccount = jest.fn();
 const mockAlert = jest.fn();
 const mockAnnictTokenRemove = jest.fn(async () => {});
@@ -50,7 +49,6 @@ jest.mock("expo-router", () => ({
 
 jest.mock("@/features/me/useProfile", () => ({
   useDeletionSummary: () => mockSummary,
-  submitDeletionFeedback: (input: unknown) => mockSubmitFeedback(input),
   useDeleteAccount: () => ({
     mutateAsync: mockDeleteAccount,
     isPending: false,
@@ -120,9 +118,8 @@ describe("DeleteAccountScreen", () => {
     await fireEvent.press(screen.getByLabelText("削除する"));
 
     await waitFor(() => {
-      expect(mockDeleteAccount).toHaveBeenCalledTimes(1);
+      expect(mockDeleteAccount).toHaveBeenCalledWith(undefined);
     });
-    expect(mockSubmitFeedback).not.toHaveBeenCalled();
     await waitFor(() => {
       expect(mockAnnictTokenRemove).toHaveBeenCalledTimes(1);
       expect(mockClearMeishiDocument).toHaveBeenCalledTimes(1);
@@ -132,7 +129,7 @@ describe("DeleteAccountScreen", () => {
     await act(async () => {});
   });
 
-  it("理由は削除直前に送られ、DELETE より先に完了を待つ", async () => {
+  it("選択した理由と自由記述を useDeleteAccount に渡して削除する", async () => {
     await render(<DeleteAccountScreen />);
 
     await fireEvent.press(screen.getByLabelText("使い方が分からない"));
@@ -145,57 +142,33 @@ describe("DeleteAccountScreen", () => {
     await screen.findByText("削除されるデータ");
     await fireEvent.press(screen.getByLabelText("次へ"));
     await screen.findByText("最終確認");
-    expect(mockSubmitFeedback).not.toHaveBeenCalled();
+    expect(mockDeleteAccount).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByLabelText("削除する"));
 
     await waitFor(() => {
-      expect(mockDeleteAccount).toHaveBeenCalledTimes(1);
+      expect(mockDeleteAccount).toHaveBeenCalledWith({
+        reasons: expect.arrayContaining([
+          "hard_to_use",
+          "too_many_notifications",
+        ]),
+        freeText: "UI が分かりづらかった",
+      });
     });
-    expect(mockSubmitFeedback).toHaveBeenCalledWith({
-      reasons: expect.arrayContaining([
-        "hard_to_use",
-        "too_many_notifications",
-      ]),
-      freeText: "UI が分かりづらかった",
-    });
-    expect(mockSubmitFeedback.mock.invocationCallOrder[0]!).toBeLessThan(
-      mockDeleteAccount.mock.invocationCallOrder[0]!,
-    );
     await act(async () => {});
   });
 
-  it("理由なしの削除ではフィードバックを送らずそのまま削除する", async () => {
+  it("理由なしの削除ではフィードバックなしで削除する", async () => {
     await render(<DeleteAccountScreen />);
     await advanceToConfirm();
 
     await fireEvent.press(screen.getByLabelText("削除する"));
 
     await waitFor(() => {
-      expect(mockDeleteAccount).toHaveBeenCalledTimes(1);
+      expect(mockDeleteAccount).toHaveBeenCalledWith(undefined);
     });
-    expect(mockSubmitFeedback).not.toHaveBeenCalled();
     await act(async () => {});
   });
-
-  it("理由の POST が応答しなくてもタイムアウトで削除は続行する", async () => {
-    mockSubmitFeedback.mockReturnValueOnce(new Promise(() => {}));
-    await render(<DeleteAccountScreen />);
-
-    await fireEvent.press(screen.getByLabelText("その他"));
-    await fireEvent.press(screen.getByLabelText("次へ"));
-    await fireEvent.press(screen.getByLabelText("次へ"));
-    await screen.findByText("最終確認");
-    await fireEvent.press(screen.getByLabelText("削除する"));
-
-    await waitFor(
-      () => {
-        expect(mockDeleteAccount).toHaveBeenCalledTimes(1);
-      },
-      { timeout: 6000 },
-    );
-    await act(async () => {});
-  }, 15000);
 
   it("名刺ドキュメントがあると件数表示に名刺が含まれる", async () => {
     mockSummary = {

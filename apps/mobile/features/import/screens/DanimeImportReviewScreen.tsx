@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -372,14 +372,9 @@ function useImportRegistration(episodeWorks: DanimeEpisodeJobWorkInput[]) {
 }
 
 function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
-  const match = useDanimeMatch();
   // isLoading はクエリ無効化（Annict 未連携）時も false になるため、
   // 「ロード完了 or 無効 or 失敗」= !isLoading を待機条件に使う。
   const { data: histories, isLoading: isHistoriesLoading } = useWatchHistory();
-  const [rows, setRows] = useState<Row[] | null>(null);
-  const [matchTiming, setMatchTiming] = useState<MatchTiming | null>(null);
-  const startedRef = useRef(false);
-
   const historyUnknown = histories === undefined;
 
   const currentStates = useMemo(() => {
@@ -393,28 +388,31 @@ function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
     [histories],
   );
 
-  function runMatch(target: DanimeExtractedLists) {
-    match.mutate(
-      { lists: target, registeredWorkIds },
-      {
-        onSuccess: (out) => {
-          setMatchTiming({ elapsedMs: out.elapsedMs, stats: out.stats });
-          setRows(buildRows(out.items, currentStates, historyUnknown));
-        },
-      },
+  const match = useDanimeMatch({
+    lists,
+    registeredWorkIds,
+    enabled: !isHistoriesLoading,
+  });
+
+  const [rows, setRows] = useState<Row[] | null>(null);
+  const [syncedMatchData, setSyncedMatchData] =
+    useState<typeof match.data>(undefined);
+  if (match.data !== syncedMatchData) {
+    setSyncedMatchData(match.data);
+    setRows(
+      match.data
+        ? buildRows(match.data.items, currentStates, historyUnknown)
+        : null,
     );
   }
 
-  useEffect(() => {
-    if (!lists || startedRef.current || isHistoriesLoading) return;
-    startedRef.current = true;
-    runMatch(lists);
-  }, [lists, isHistoriesLoading, runMatch]);
+  const matchTiming: MatchTiming | null = match.data
+    ? { elapsedMs: match.data.elapsedMs, stats: match.data.stats }
+    : null;
 
   function retryMatch() {
     if (!lists) return;
-    match.reset();
-    runMatch(lists);
+    void match.refetch();
   }
 
   const toggleRow = useCallback((index: number) => {
@@ -449,8 +447,8 @@ function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
   return {
     rows,
     matchTiming,
-    matching: rows === null && (match.isPending || isHistoriesLoading),
-    matchError: match.error,
+    matching: rows === null && (match.isFetching || isHistoriesLoading),
+    matchError: match.isFetching ? null : match.error,
     currentStates,
     retryMatch,
     toggleRow,

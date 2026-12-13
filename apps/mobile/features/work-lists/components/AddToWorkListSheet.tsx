@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -245,55 +245,35 @@ function SheetStatus({
   );
 }
 
-export function AddToWorkListSheet({
+function AddToWorkListSheetContent({
   work,
   onClose,
 }: {
-  work: AddToWorkListTarget | null;
+  work: AddToWorkListTarget;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const visible = work != null;
 
-  const [prevVisible, setPrevVisible] = useState(visible);
   const [addedIds, setAddedIds] = useState<ReadonlySet<number>>(new Set());
   const [pendingListId, setPendingListId] = useState<number | null>(null);
   const [creating, setCreating] = useState(false);
   const [newTitle, setNewTitle] = useState("");
-  if (prevVisible !== visible) {
-    setPrevVisible(visible);
-    if (visible) {
-      setAddedIds(new Set());
-      setPendingListId(null);
-      setCreating(false);
-      setNewTitle("");
-    }
-  }
 
-  const lists = useWorkListsContaining(work?.annictWorkId ?? null);
+  const lists = useWorkListsContaining(work.annictWorkId);
   const add = useAddWorkToWorkList();
   const create = useSaveWorkList();
 
-  const activeWorkIdRef = useRef<number | null>(null);
-  useEffect(() => {
-    activeWorkIdRef.current = work?.annictWorkId ?? null;
-  }, [work?.annictWorkId]);
-
   function handleAdd(listId: number) {
-    if (!work || pendingListId !== null || addedIds.has(listId)) return;
-    const requestWorkId = work.annictWorkId;
-    const isCurrent = () => activeWorkIdRef.current === requestWorkId;
+    if (pendingListId !== null || addedIds.has(listId)) return;
     setPendingListId(listId);
     add.mutate(
-      { listId, annictWorkId: requestWorkId },
+      { listId, annictWorkId: work.annictWorkId },
       {
         onSuccess: () => {
-          if (!isCurrent()) return;
           setAddedIds((prev) => new Set(prev).add(listId));
         },
         onError: () => {
-          if (!isCurrent()) return;
           alert(
             t("追加に失敗しました"),
             t("時間をおいて再度お試しください。"),
@@ -301,7 +281,6 @@ export function AddToWorkListSheet({
           );
         },
         onSettled: () => {
-          if (!isCurrent()) return;
           setPendingListId(null);
         },
       },
@@ -310,20 +289,16 @@ export function AddToWorkListSheet({
 
   function handleCreate() {
     const title = newTitle.trim();
-    if (!work || title.length === 0 || create.isPending) return;
-    const requestWorkId = work.annictWorkId;
-    const isCurrent = () => activeWorkIdRef.current === requestWorkId;
+    if (title.length === 0 || create.isPending) return;
     create.mutate(
-      { title, items: [{ annictWorkId: requestWorkId }] },
+      { title, items: [{ annictWorkId: work.annictWorkId }] },
       {
         onSuccess: (data) => {
-          if (!isCurrent()) return;
           setAddedIds((prev) => new Set(prev).add(data.id));
           setCreating(false);
           setNewTitle("");
         },
         onError: () => {
-          if (!isCurrent()) return;
           alert(
             t("作成に失敗しました"),
             t("時間をおいて再度お試しください。"),
@@ -335,136 +310,161 @@ export function AddToWorkListSheet({
   }
 
   return (
-    <Modal
-      transparent
-      visible={visible}
-      animationType="slide"
-      onRequestClose={onClose}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <KeyboardAvoidingView
-        style={{ flex: 1 }}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      <View
+        style={{
+          flex: 1,
+          justifyContent: "flex-end",
+          alignItems: "center",
+        }}
       >
-        <View
+        <Pressable
+          onPress={onClose}
+          accessibilityRole="button"
+          style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
+          accessibilityLabel={t("リストに追加を閉じる")}
+          testID="add-to-work-list-scrim"
+        />
+        <Pressable
+          onPress={() => {}}
+          accessibilityRole="none"
           style={{
-            flex: 1,
-            justifyContent: "flex-end",
-            alignItems: "center",
+            backgroundColor: colors.surface,
+            borderTopLeftRadius: 16,
+            borderTopRightRadius: 16,
+            padding: 16,
+            paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
+            width: "100%",
+            maxWidth: 560,
+            height: "60%",
           }}
         >
+          <Text
+            style={{
+              fontSize: 16,
+              fontWeight: "bold",
+              marginBottom: 4,
+              color: colors.text,
+            }}
+          >
+            {t("リストに追加")}
+          </Text>
+          <Text
+            style={{
+              fontSize: 12,
+              color: colors.textMuted,
+              marginBottom: 12,
+            }}
+            numberOfLines={2}
+          >
+            {work.title}
+          </Text>
+
+          <View style={{ flex: 1 }}>
+            {lists.isLoading ? (
+              <SheetStatus kind="loading" />
+            ) : lists.isError && lists.data === undefined ? (
+              <SheetStatus kind="error" onRetry={() => lists.refetch()} />
+            ) : (
+              <FlatList
+                data={lists.data ?? []}
+                keyExtractor={(item) => String(item.id)}
+                keyboardShouldPersistTaps="handled"
+                ListEmptyComponent={
+                  <Text
+                    style={{
+                      color: colors.textMuted,
+                      fontSize: 13,
+                      textAlign: "center",
+                      marginTop: 24,
+                    }}
+                  >
+                    {t(
+                      "まだリストがありません。「新しいリストを作る」から追加先を作れます",
+                    )}
+                  </Text>
+                }
+                renderItem={({ item }) => {
+                  const added = item.containsWork || addedIds.has(item.id);
+                  return (
+                    <WorkListRow
+                      item={item}
+                      added={added}
+                      pending={pendingListId === item.id}
+                      disabled={added || pendingListId !== null}
+                      onAdd={() => handleAdd(item.id)}
+                    />
+                  );
+                }}
+              />
+            )}
+          </View>
+
+          <CreateListFooter
+            creating={creating}
+            newTitle={newTitle}
+            onChangeTitle={setNewTitle}
+            submitting={create.isPending}
+            onStart={() => setCreating(true)}
+            onSubmit={handleCreate}
+          />
+
           <Pressable
             onPress={onClose}
             accessibilityRole="button"
-            style={[StyleSheet.absoluteFill, { backgroundColor: colors.scrim }]}
-            accessibilityLabel={t("リストに追加を閉じる")}
-            testID="add-to-work-list-scrim"
-          />
-          <Pressable
-            onPress={() => {}}
-            accessibilityRole="none"
+            accessibilityLabel={t("閉じる")}
+            testID="add-to-work-list-close"
             style={{
-              backgroundColor: colors.surface,
-              borderTopLeftRadius: 16,
-              borderTopRightRadius: 16,
-              padding: 16,
-              paddingBottom: 32 + (initialWindowMetrics?.insets.bottom ?? 0),
-              width: "100%",
-              maxWidth: 560,
-              height: "60%",
+              marginTop: 10,
+              paddingVertical: 12,
+              borderRadius: 8,
+              backgroundColor: colors.surfaceMuted,
+              alignItems: "center",
             }}
           >
-            <Text
-              style={{
-                fontSize: 16,
-                fontWeight: "bold",
-                marginBottom: 4,
-                color: colors.text,
-              }}
-            >
-              {t("リストに追加")}
+            <Text style={{ fontWeight: "600", color: colors.text }}>
+              {t("閉じる")}
             </Text>
-            {work ? (
-              <Text
-                style={{
-                  fontSize: 12,
-                  color: colors.textMuted,
-                  marginBottom: 12,
-                }}
-                numberOfLines={2}
-              >
-                {work.title}
-              </Text>
-            ) : null}
-
-            <View style={{ flex: 1 }}>
-              {lists.isLoading ? (
-                <SheetStatus kind="loading" />
-              ) : lists.isError && lists.data === undefined ? (
-                <SheetStatus kind="error" onRetry={() => lists.refetch()} />
-              ) : (
-                <FlatList
-                  data={lists.data ?? []}
-                  keyExtractor={(item) => String(item.id)}
-                  keyboardShouldPersistTaps="handled"
-                  ListEmptyComponent={
-                    <Text
-                      style={{
-                        color: colors.textMuted,
-                        fontSize: 13,
-                        textAlign: "center",
-                        marginTop: 24,
-                      }}
-                    >
-                      {t(
-                        "まだリストがありません。「新しいリストを作る」から追加先を作れます",
-                      )}
-                    </Text>
-                  }
-                  renderItem={({ item }) => {
-                    const added = item.containsWork || addedIds.has(item.id);
-                    return (
-                      <WorkListRow
-                        item={item}
-                        added={added}
-                        pending={pendingListId === item.id}
-                        disabled={added || pendingListId !== null}
-                        onAdd={() => handleAdd(item.id)}
-                      />
-                    );
-                  }}
-                />
-              )}
-            </View>
-
-            <CreateListFooter
-              creating={creating}
-              newTitle={newTitle}
-              onChangeTitle={setNewTitle}
-              submitting={create.isPending}
-              onStart={() => setCreating(true)}
-              onSubmit={handleCreate}
-            />
-
-            <Pressable
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel={t("閉じる")}
-              testID="add-to-work-list-close"
-              style={{
-                marginTop: 10,
-                paddingVertical: 12,
-                borderRadius: 8,
-                backgroundColor: colors.surfaceMuted,
-                alignItems: "center",
-              }}
-            >
-              <Text style={{ fontWeight: "600", color: colors.text }}>
-                {t("閉じる")}
-              </Text>
-            </Pressable>
           </Pressable>
-        </View>
-      </KeyboardAvoidingView>
+        </Pressable>
+      </View>
+    </KeyboardAvoidingView>
+  );
+}
+
+export function AddToWorkListSheet({
+  work,
+  onClose,
+}: {
+  work: AddToWorkListTarget | null;
+  onClose: () => void;
+}) {
+  // 閉じるアニメーションの間も中身を描くため、最後に開いた作品を残す。
+  // 開くたびに番号を進めて key にし、前回の入力状態を持ち越さない。
+  const [prevWork, setPrevWork] = useState(work);
+  const [opened, setOpened] = useState({ work, count: 0 });
+  if (work !== prevWork) {
+    setPrevWork(work);
+    if (work) setOpened((prev) => ({ work, count: prev.count + 1 }));
+  }
+  const shownWork = opened.work;
+  return (
+    <Modal
+      transparent
+      visible={work != null}
+      animationType="slide"
+      onRequestClose={onClose}
+    >
+      {shownWork ? (
+        <AddToWorkListSheetContent
+          key={opened.count}
+          work={shownWork}
+          onClose={onClose}
+        />
+      ) : null}
     </Modal>
   );
 }

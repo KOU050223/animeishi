@@ -28,8 +28,11 @@ import {
 import { recoverExistingSession } from "@/features/auth/recoverExistingSession";
 import { useSignOut } from "@/features/auth/useSignOut";
 import { featureFlags } from "@/lib/featureFlags";
-import { passkeyPromptPending } from "@/features/auth/passkeyPromptPending";
-import { onboardingPending } from "@/features/onboarding";
+import {
+  activateSessionWithPostAuthFlow,
+  usePostAuthFlowStore,
+  type PostAuthStep,
+} from "@/features/auth/postAuthFlow";
 import { PasskeyRegisterPrompt } from "@/features/auth/components/PasskeyRegisterPrompt";
 import { useThemeColors } from "@/lib/theme";
 import { trackEvent } from "@/lib/events";
@@ -58,27 +61,27 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
 
   async function activateSessionAndContinue(): Promise<unknown> {
     if (!signUp) return null;
-    const showPasskeyPrompt = featureFlags.passkey;
-    if (showPasskeyPrompt) passkeyPromptPending.current = true;
-    const { error: finalizeError } = await signUp
-      .finalize()
-      .catch((err: unknown) => ({ error: err }));
+    const nextStep: PostAuthStep = featureFlags.passkey
+      ? "passkey-prompt"
+      : "onboarding";
+    const { error: finalizeError } = await activateSessionWithPostAuthFlow(
+      nextStep,
+      () => signUp.finalize().catch((err: unknown) => ({ error: err })),
+      (res) => Boolean(res.error),
+    );
     if (finalizeError) {
-      passkeyPromptPending.current = false;
       return finalizeError;
     }
-    if (showPasskeyPrompt) {
+    if (nextStep === "passkey-prompt") {
       setPendingPasskeyPrompt(true);
       return null;
     }
-    onboardingPending.current = true;
     router.replace("/onboarding");
     return null;
   }
 
   function handlePasskeyPromptDone() {
-    passkeyPromptPending.current = false;
-    onboardingPending.current = true;
+    usePostAuthFlowStore.getState().enter("onboarding");
     router.replace("/onboarding");
   }
 

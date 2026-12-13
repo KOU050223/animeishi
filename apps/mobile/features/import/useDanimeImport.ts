@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import type { InferResponseType } from "hono/client";
 import { apiClient, apiFetch } from "@/lib/api";
+import { NOT_PERSISTED_QUERY_META } from "@/lib/queryClient";
 import { ApiRequestError } from "@/lib/apiError";
 import {
   normalizeTitle,
@@ -92,16 +93,46 @@ function demoteAmbiguousExactAcrossChunks(
   });
 }
 
-export function useDanimeMatch() {
-  // react-doctor-disable-next-line react-doctor/query-mutation-missing-invalidation -- 照合結果を返すだけでサーバーの状態を変えない
-  return useMutation({
-    mutationFn: async ({
-      lists,
-      registeredWorkIds = [],
-    }: {
-      lists: DanimeExtractedLists;
-      registeredWorkIds?: number[];
-    }) => {
+// クエリキーは描画のたびに文字列化されるため、数百作品の抽出結果そのものではなく
+// 抽出結果ごとに振った ID をキーにする。
+const extractedListsIds = new WeakMap<DanimeExtractedLists, number>();
+let nextExtractedListsId = 0;
+
+function extractedListsId(lists: DanimeExtractedLists | null): number | null {
+  if (!lists) return null;
+  let id = extractedListsIds.get(lists);
+  if (id === undefined) {
+    id = ++nextExtractedListsId;
+    extractedListsIds.set(lists, id);
+  }
+  return id;
+}
+
+export function useDanimeMatch({
+  lists,
+  registeredWorkIds = [],
+  enabled = true,
+}: {
+  lists: DanimeExtractedLists | null;
+  registeredWorkIds?: number[];
+  enabled?: boolean;
+}) {
+  return useQuery({
+    queryKey: ["danime", "match", extractedListsId(lists)],
+    // 照合結果は抽出結果ごとの使い捨て。永続化すると、再起動後に採番し直した
+    // 同じ ID の前回結果を拾い、取り込み直しても未照合の作品が照合されない。
+    meta: NOT_PERSISTED_QUERY_META,
+    enabled: enabled && lists !== null,
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    refetchOnMount: false,
+    queryFn: async () => {
+      if (!lists) {
+        throw new Error("照合対象の作品がありません");
+      }
       const works = toMatchWorks(lists);
       if (works.length === 0) {
         throw new Error("照合対象の作品がありません");

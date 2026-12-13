@@ -9,6 +9,12 @@ import { handleOAuthRedirect } from "@/features/auth/googleAuth";
 import { featureFlags } from "@/lib/featureFlags";
 import { useThemeColors } from "@/lib/theme";
 
+const INTERNAL_CALLBACK_ROUTES = new Map<string, Href>([
+  ["/", "/"],
+  ["/passkey-prompt", "/passkey-prompt"],
+  ["/onboarding?fresh=1", "/onboarding?fresh=1"],
+]);
+
 export function SsoCallbackWebScreen() {
   const clerk = useClerk();
   const router = useRouter();
@@ -28,9 +34,13 @@ export function SsoCallbackWebScreen() {
       try {
         const url = new URL(to, window.location.origin);
         if (url.origin === window.location.origin) {
-          const href: unknown = url.pathname + url.search + url.hash;
-          router.replace(href as Href);
-          return;
+          const knownRoute = INTERNAL_CALLBACK_ROUTES.get(
+            url.pathname + url.search + url.hash,
+          );
+          if (knownRoute) {
+            router.replace(knownRoute);
+            return;
+          }
         }
       } catch {}
       window.location.href = to;

@@ -5,6 +5,7 @@ import {
   parsePendingReturn,
   profileReturnPath,
   serializePendingReturn,
+  toReturnHref,
 } from "./pendingReturn";
 
 const NOW = 1_800_000_000_000;
@@ -18,6 +19,17 @@ describe("isReturnablePath", () => {
     expect(isReturnablePath("https://evil.example.com/user/a")).toBe(false);
     expect(isReturnablePath("//evil.example.com/user/a")).toBe(false);
     expect(isReturnablePath("/delete-account")).toBe(false);
+  });
+});
+
+describe("toReturnHref", () => {
+  it("公開プロフィールのパスを型付き Href に変換し、不正なパスは null を返す", () => {
+    expect(toReturnHref("/user/user_2abcXYZ-9")).toEqual({
+      pathname: "/user/[uid]",
+      params: { uid: "user_2abcXYZ-9" },
+    });
+    expect(toReturnHref("/delete-account")).toBeNull();
+    expect(toReturnHref("/user/")).toBeNull();
   });
 });
 

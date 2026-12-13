@@ -80,7 +80,7 @@ describe("AddToWorkListSheet", () => {
 
   it("work=null（閉じた状態）では一覧を取らない", async () => {
     await render(sheetElement({ work: null }));
-    expect(mockUseWorkListsContaining).toHaveBeenCalledWith(null);
+    expect(mockUseWorkListsContaining).not.toHaveBeenCalled();
   });
 
   it("未追加のリストをタップすると add.mutate に作品を渡す", async () => {
@@ -117,6 +117,27 @@ describe("AddToWorkListSheet", () => {
     await fireEvent.press(getByTestId("add-to-work-list-row-1"));
 
     expect(getAllByText("追加済み")).toHaveLength(2);
+  });
+
+  it("同じ作品で開き直すと前回の「追加済み」表示を持ち越さない", async () => {
+    mockAddMutate.mockImplementation(
+      (
+        _input: unknown,
+        options: { onSuccess: () => void; onSettled: () => void },
+      ) => {
+        options.onSuccess();
+        options.onSettled();
+      },
+    );
+    const { getByTestId, getAllByText, rerender } =
+      await render(sheetElement());
+    await fireEvent.press(getByTestId("add-to-work-list-row-1"));
+    expect(getAllByText("追加済み")).toHaveLength(2);
+
+    await rerender(sheetElement({ work: null }));
+    await rerender(sheetElement({ work: WORK }));
+
+    expect(getAllByText("追加済み")).toHaveLength(1);
   });
 
   it("追加に失敗したらエラーダイアログを出す", async () => {

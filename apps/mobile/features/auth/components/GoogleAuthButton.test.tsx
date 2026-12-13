@@ -6,7 +6,7 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
-import { onboardingPending } from "@/features/onboarding";
+import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
 import { resetAuth, getAuthMock } from "@/test-utils/auth";
 import type { GoogleAuthResult } from "@/features/auth/googleAuth";
 
@@ -25,7 +25,7 @@ const onError = jest.fn();
 beforeEach(() => {
   jest.clearAllMocks();
   resetAuth();
-  onboardingPending.current = false;
+  usePostAuthFlowStore.getState().reset();
 });
 
 describe("GoogleAuthButton", () => {
@@ -37,9 +37,9 @@ describe("GoogleAuthButton", () => {
       isNewUser: true,
     });
 
-    let pendingAtSetActive: boolean | null = null;
+    let stateAtSetActive: string | null = null;
     auth.setActive.mockImplementation(async () => {
-      pendingAtSetActive = onboardingPending.current;
+      stateAtSetActive = usePostAuthFlowStore.getState().state;
     });
 
     await render(<GoogleAuthButton onError={onError} />);
@@ -51,8 +51,8 @@ describe("GoogleAuthButton", () => {
       });
       expect(mockReplace).toHaveBeenCalledWith("/onboarding");
     });
-    expect(pendingAtSetActive).toBe(true);
-    expect(onboardingPending.current).toBe(true);
+    expect(stateAtSetActive).toBe("onboarding");
+    expect(usePostAuthFlowStore.getState().state).toBe("onboarding");
   });
 
   it("setActive が失敗した新規登録は pending を戻してエラーを表示する", async () => {
@@ -72,7 +72,7 @@ describe("GoogleAuthButton", () => {
         "Google でのサインインに失敗しました",
       );
     });
-    expect(onboardingPending.current).toBe(false);
+    expect(usePostAuthFlowStore.getState().state).toBe("idle");
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
@@ -93,6 +93,6 @@ describe("GoogleAuthButton", () => {
     expect(auth.setActive).toHaveBeenCalledWith({
       session: "session_google_existing",
     });
-    expect(onboardingPending.current).toBe(false);
+    expect(usePostAuthFlowStore.getState().state).toBe("idle");
   });
 });

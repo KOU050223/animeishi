@@ -5,10 +5,10 @@ import { useTranslation } from "react-i18next";
 import {
   buildOnboardingDocument,
   loadOnboardingStatus,
-  onboardingPending,
   saveOnboardingStatus,
   type OnboardingStatus,
 } from "@/features/onboarding";
+import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
 import { getTemplate } from "@/features/meishi/templates";
 import { addCard, findCard } from "@/features/meishi/library";
 import {
@@ -42,7 +42,10 @@ export function OnboardingScreen({
   const { userId } = useAuth();
   const { fresh } = params;
 
-  const [allowed] = useState(() => onboardingPending.current || fresh === "1");
+  const [allowed] = useState(
+    () =>
+      usePostAuthFlowStore.getState().state === "onboarding" || fresh === "1",
+  );
   const [stepIndex, setStepIndex] = useState(0);
   const [selectedWorks, setSelectedWorks] = useState<WorkCandidate[]>([]);
   const [templateId, setTemplateId] = useState<string | null>(null);
@@ -53,7 +56,7 @@ export function OnboardingScreen({
   const addFavorite = useAddFavorite();
 
   useEffect(() => {
-    onboardingPending.current = false;
+    usePostAuthFlowStore.getState().leave("onboarding");
   }, []);
 
   useEffect(() => {
