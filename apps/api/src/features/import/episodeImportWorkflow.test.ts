@@ -11,9 +11,9 @@ import {
   danimeEpisodeImportWorks,
   episodeRecords,
   users,
-} from "@/db/schema";
-import { encryptToken } from "@/lib/annict/crypto";
-import type { DanimeEpisodeJobStatus } from "@/db/schema";
+} from "@api/db/schema";
+import { encryptToken } from "@api/lib/annict/crypto";
+import type { DanimeEpisodeJobStatus } from "@api/db/schema";
 import { isSubrequestLimitError } from "./episodeImportWorkflow";
 
 const USER_ID = "user_epwf01";

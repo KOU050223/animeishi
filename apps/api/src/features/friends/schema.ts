@@ -3,7 +3,7 @@ import {
   bearerAuth,
   errorResponseSchema,
   successResponseSchema,
-} from "@/lib/openapi";
+} from "@api/lib/openapi";
 
 const friendCreateSchema = z.object({
   friendId: z.string().min(1, "friendId is required"),

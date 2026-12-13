@@ -3,8 +3,8 @@ import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { workListsRoute } from "@/features/work-lists";
-import { users, annictWorks } from "@/db/schema";
+import { workListsRoute } from "@api/features/work-lists";
+import { users, annictWorks } from "@api/db/schema";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

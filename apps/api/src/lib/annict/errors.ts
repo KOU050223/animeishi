@@ -1,6 +1,6 @@
 import type { Context } from "hono";
-import { AnnictApiError } from "@/lib/annict/client";
-import { AnnictSharedTokenRejectedError } from "@/lib/annict/workCatalog";
+import { AnnictApiError } from "@api/lib/annict/client";
+import { AnnictSharedTokenRejectedError } from "@api/lib/annict/workCatalog";
 
 export function annictErrorResponse(c: Context, err: unknown) {
   if (err instanceof AnnictSharedTokenRejectedError) {

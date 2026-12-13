@@ -1,6 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { bearerAuth, errorResponseSchema } from "@/lib/openapi";
-import { requireAuth, requireAuthAllowDeleted } from "@/middleware/auth";
+import { bearerAuth, errorResponseSchema } from "@api/lib/openapi";
+import { requireAuth, requireAuthAllowDeleted } from "@api/middleware/auth";
 
 const INAPPROPRIATE_PATTERNS = [/死ね|殺す|バカ|アホ/, /https?:\/\/[^\s]+/];
 

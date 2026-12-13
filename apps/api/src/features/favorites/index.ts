@@ -1,6 +1,6 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import { favoritesRepository } from "./repository";
 import { feedRepository } from "../feed/repository";
 import { worksRepository } from "../works/repository";
@@ -9,10 +9,10 @@ import {
   getFavoritesRoute,
   removeFavoriteRoute,
 } from "./schema";
-import { createDb } from "@/db/client";
-import { workImageUrl } from "@/lib/catalog/workImage";
-import { resolveAnnictWorkCatalog } from "@/lib/annict/middleware";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createDb } from "@api/db/client";
+import { workImageUrl } from "@api/lib/catalog/workImage";
+import { resolveAnnictWorkCatalog } from "@api/lib/annict/middleware";
+import { createOpenApiApp } from "@api/lib/openapi";
 
 function getBindings(
   c: Context,

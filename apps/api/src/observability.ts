@@ -9,10 +9,10 @@ import {
 import type { Context } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { routePath } from "hono/route";
-import { AnnictApiError } from "@/lib/annict/client";
-import { annictErrorResponse } from "@/lib/annict/errors";
-import { AnnictSharedTokenRejectedError } from "@/lib/annict/workCatalog";
-import { DeletedUserError } from "@/features/users/repository";
+import { AnnictApiError } from "@api/lib/annict/client";
+import { annictErrorResponse } from "@api/lib/annict/errors";
+import { AnnictSharedTokenRejectedError } from "@api/lib/annict/workCatalog";
+import { DeletedUserError } from "@api/features/users/repository";
 import {
   clearCronFailures,
   notifyApiFailures,
@@ -20,7 +20,7 @@ import {
   notifyFeedback as sendFeedbackAlert,
   notifyUserReport as sendUserReportAlert,
   type AlertBindings,
-} from "@/lib/discordAlert";
+} from "@api/lib/discordAlert";
 
 export type ObservabilityBindings = AlertBindings & {
   SENTRY_DSN?: string;

@@ -1,7 +1,7 @@
 import { and, desc, eq } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { favorites, annictWorks } from "@/db/schema";
-import type { Favorite } from "@/db/schema";
+import type { DrizzleDb } from "@api/db/client";
+import { favorites, annictWorks } from "@api/db/schema";
+import type { Favorite } from "@api/db/schema";
 import type { AnnictWorkMeta } from "../works/repository";
 
 export type FavoriteWithWork = Favorite & AnnictWorkMeta;

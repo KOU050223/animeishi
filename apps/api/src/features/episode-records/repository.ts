@@ -1,7 +1,7 @@
 import { and, eq, inArray } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { episodeRecords } from "@/db/schema";
-import type { EpisodeRecord, NewEpisodeRecord } from "@/db/schema";
+import type { DrizzleDb } from "@api/db/client";
+import { episodeRecords } from "@api/db/schema";
+import type { EpisodeRecord, NewEpisodeRecord } from "@api/db/schema";
 
 export type AnnictRecordLogEntry = {
   annictRecordId: number;

@@ -7,7 +7,7 @@ import {
   uniqueIndex,
   check,
 } from "drizzle-orm/sqlite-core";
-import { users } from "@/features/users/schema.db";
+import { users } from "@api/features/users/schema.db";
 
 export const DANIME_EPISODE_JOB_STATUSES = [
   "matching",

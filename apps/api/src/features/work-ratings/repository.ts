@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { workRatings } from "@/db/schema";
-import type { WorkRating, WorkRatingValue } from "@/db/schema";
+import type { DrizzleDb } from "@api/db/client";
+import { workRatings } from "@api/db/schema";
+import type { WorkRating, WorkRatingValue } from "@api/db/schema";
 
 export type MyWorkRating = {
   annictWorkId: number;

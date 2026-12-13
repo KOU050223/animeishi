@@ -4,8 +4,8 @@ import {
   errorResponseSchema,
   rateLimitedErrorResponse,
   successResponseSchema,
-} from "@/lib/openapi";
-import { userRateLimit } from "@/middleware/rateLimit";
+} from "@api/lib/openapi";
+import { userRateLimit } from "@api/middleware/rateLimit";
 
 const friendRequestCreateSchema = z.object({
   userId: z.string().min(1, "userId is required"),

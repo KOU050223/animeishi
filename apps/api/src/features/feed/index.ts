@@ -1,11 +1,11 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import { feedRepository } from "./repository";
 import { getFeedRoute, getWatchStoriesRoute } from "./schema";
-import { createDb } from "@/db/client";
-import { workImageUrl } from "@/lib/catalog/workImage";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createDb } from "@api/db/client";
+import { workImageUrl } from "@api/lib/catalog/workImage";
+import { createOpenApiApp } from "@api/lib/openapi";
 
 function getBindings(
   c: Context,

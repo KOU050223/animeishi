@@ -1,16 +1,16 @@
 import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
-import type { DrizzleDb } from "@/db/client";
-import { annictWorks, annictCharacters, annictWorkCasts } from "@/db/schema";
-import { normalizeAnnictSeasonName } from "@/lib/annict/client";
-import { IMAGE_SOURCE_BLOCKED } from "@/lib/catalog/imageFallback";
+import type { DrizzleDb } from "@api/db/client";
+import { annictWorks, annictCharacters, annictWorkCasts } from "@api/db/schema";
+import { normalizeAnnictSeasonName } from "@api/lib/annict/client";
+import { IMAGE_SOURCE_BLOCKED } from "@api/lib/catalog/imageFallback";
 import type {
   AnnictWork,
   NewAnnictWork,
   AnnictCharacter,
   NewAnnictCharacter,
   ImageSource,
-} from "@/db/schema";
+} from "@api/db/schema";
 
 export type AnnictWorkMeta = {
   title: string;

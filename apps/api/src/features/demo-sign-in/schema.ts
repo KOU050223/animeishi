@@ -1,5 +1,8 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { errorResponseSchema, rateLimitedErrorResponse } from "@/lib/openapi";
+import {
+  errorResponseSchema,
+  rateLimitedErrorResponse,
+} from "@api/lib/openapi";
 
 const demoSignInSchema = z.object({
   email: z.email("Invalid email format").max(320),

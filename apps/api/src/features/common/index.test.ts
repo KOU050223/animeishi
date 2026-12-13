@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
-import { setupTestDb } from "@/test-utils/setup-db";
-import { applyApiErrorHandling } from "@/test-utils/apiApp";
+import { setupTestDb } from "@api/test-utils/setup-db";
+import { applyApiErrorHandling } from "@api/test-utils/apiApp";
 import {
   annictWorks,
   blocks,
@@ -10,8 +10,8 @@ import {
   friends,
   users,
   watchHistory,
-} from "@/db/schema";
-import { currentAnnictSeason } from "@/lib/annict/client";
+} from "@api/db/schema";
+import { currentAnnictSeason } from "@api/lib/annict/client";
 import { common } from "./index";
 
 vi.mock("@clerk/hono", () => ({

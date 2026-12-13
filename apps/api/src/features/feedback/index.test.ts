@@ -4,10 +4,10 @@ import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { feedbackRoute } from "@/features/feedback";
-import { FEEDBACK_HOURLY_LIMIT } from "@/features/feedback/repository";
-import { feedbacks, users } from "@/db/schema";
-import { resetLocalSuppression } from "@/lib/discordAlert";
+import { feedbackRoute } from "@api/features/feedback";
+import { FEEDBACK_HOURLY_LIMIT } from "@api/features/feedback/repository";
+import { feedbacks, users } from "@api/db/schema";
+import { resetLocalSuppression } from "@api/lib/discordAlert";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

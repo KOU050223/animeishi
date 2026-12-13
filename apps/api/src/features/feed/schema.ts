@@ -1,6 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { bearerAuth, errorResponseSchema } from "@/lib/openapi";
-import { ACTIVITY_TYPES } from "@/db/schema";
+import { bearerAuth, errorResponseSchema } from "@api/lib/openapi";
+import { ACTIVITY_TYPES } from "@api/db/schema";
 
 const feedQuerySchema = z.object({
   cursor: z.string().regex(/^\d+$/, "Invalid cursor format").optional(),

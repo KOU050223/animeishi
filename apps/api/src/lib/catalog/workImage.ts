@@ -2,13 +2,13 @@
 // R2 には保存せず（issue #559 案 B / #636）、実体が画像として取得できたときだけ
 // 302 で元 URL へ誘導する。
 
-import type { DrizzleDb } from "@/db/client";
-import { worksRepository } from "@/features/works/repository";
+import type { DrizzleDb } from "@api/db/client";
+import { worksRepository } from "@api/features/works/repository";
 import {
   fetchFollowingRedirects,
   isPublicImageUrl,
   readBodyWithLimit,
-} from "@/lib/http";
+} from "@api/lib/http";
 import {
   IMAGE_FALLBACK_NONE_RESOLVE_AFTER_MS,
   IMAGE_SOURCE_BLOCKED,

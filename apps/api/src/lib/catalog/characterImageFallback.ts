@@ -1,4 +1,4 @@
-import type { AnnictCharacterSummary } from "@/lib/annict/client";
+import type { AnnictCharacterSummary } from "@api/lib/annict/client";
 import { fetchKitsuAnimeIds } from "./imageFallback";
 import { budgetedFetch, safeFetch } from "./externalFetch";
 

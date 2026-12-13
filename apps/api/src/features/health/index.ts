@@ -1,4 +1,4 @@
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import { getHealthRoute } from "./schema";
 
 export type HealthBindings = {

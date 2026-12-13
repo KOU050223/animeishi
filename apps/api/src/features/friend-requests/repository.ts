@@ -1,14 +1,14 @@
 import { and, desc, eq, or } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { users, friends, friendRequests } from "@/db/schema";
-import type { FriendRequest } from "@/db/schema";
+import type { DrizzleDb } from "@api/db/client";
+import { users, friends, friendRequests } from "@api/db/schema";
+import type { FriendRequest } from "@api/db/schema";
 import {
   UserBlockedError,
   UserNotFoundError,
   usersRepository,
 } from "../users/repository";
 import { createInitialExchangeRecords } from "../exchange-records/repository";
-import { notBlockedBetween } from "@/features/users/blockConditions";
+import { notBlockedBetween } from "@api/features/users/blockConditions";
 
 export class AlreadyFriendsError extends Error {
   constructor(userId: string) {

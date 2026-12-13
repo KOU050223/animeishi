@@ -1,9 +1,9 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthVariables } from "@/middleware/auth";
-import { createDb } from "@/db/client";
-import { createOpenApiApp } from "@/lib/openapi";
-import { reportApiFailure } from "@/observability";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthVariables } from "@api/middleware/auth";
+import { createDb } from "@api/db/client";
+import { createOpenApiApp } from "@api/lib/openapi";
+import { reportApiFailure } from "@api/observability";
 import { watchHistoryRepository } from "../watch-history/repository";
 import { workRatingsRepository } from "../work-ratings/repository";
 import { usersRepository } from "../users/repository";
@@ -33,9 +33,9 @@ import {
   getAnalysisRoute,
   getRecommendationsRoute,
 } from "./schema";
-import { resolveAnnictToken } from "@/lib/annict/middleware";
-import { currentAnnictSeason } from "@/lib/annict/client";
-import { workImageUrl } from "@/lib/catalog/workImage";
+import { resolveAnnictToken } from "@api/lib/annict/middleware";
+import { currentAnnictSeason } from "@api/lib/annict/client";
+import { workImageUrl } from "@api/lib/catalog/workImage";
 import { worksRepository } from "../works/repository";
 import { attachResolvedImages } from "../works/service";
 

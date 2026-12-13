@@ -3,13 +3,13 @@ import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { episodeRecords, workEpisodes } from "@/features/episode-records";
+import { episodeRecords, workEpisodes } from "@api/features/episode-records";
 import {
   users,
   annictWorks,
   annictTokens,
   episodeRecords as episodeRecordsTable,
-} from "@/db/schema";
+} from "@api/db/schema";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

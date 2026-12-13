@@ -1,4 +1,4 @@
-import { createDb } from "@/db/client";
+import { createDb } from "@api/db/client";
 import {
   findUserById,
   findUserGenres,
@@ -11,10 +11,10 @@ import {
   notFoundHtml,
   nowWatchingResponse,
 } from "./service";
-import { optionalAuth } from "@/middleware/auth";
+import { optionalAuth } from "@api/middleware/auth";
 import { socialLinksRepository } from "../social-links/repository";
-import type { Env } from "@/db/client";
-import { createOpenApiApp } from "@/lib/openapi";
+import type { Env } from "@api/db/client";
+import { createOpenApiApp } from "@api/lib/openapi";
 import { getPublicUserRoute } from "./schema";
 import {
   publicMeishiSnapshotKey,

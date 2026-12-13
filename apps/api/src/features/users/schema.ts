@@ -4,9 +4,9 @@ import {
   errorResponseSchema,
   rateLimitedErrorResponse,
   successResponseSchema,
-} from "@/lib/openapi";
-import { requireAuth } from "@/middleware/auth";
-import { userRateLimit } from "@/middleware/rateLimit";
+} from "@api/lib/openapi";
+import { requireAuth } from "@api/middleware/auth";
+import { userRateLimit } from "@api/middleware/rateLimit";
 
 const reportCreateSchema = z.object({
   reason: z

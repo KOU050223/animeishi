@@ -1,5 +1,5 @@
 import { desc, eq, or } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
+import type { DrizzleDb } from "@api/db/client";
 import {
   users,
   annictWorks,
@@ -7,8 +7,8 @@ import {
   tierLists,
   watchHistory,
   workLists,
-} from "@/db/schema";
-import type { TierListKind } from "@/db/schema";
+} from "@api/db/schema";
+import type { TierListKind } from "@api/db/schema";
 import {
   fetchTierListItems,
   type TierListItem,

@@ -1,5 +1,5 @@
-import { escapeHtml } from "@/lib/html";
-import { workImageUrl } from "@/lib/catalog/workImage";
+import { escapeHtml } from "@api/lib/html";
+import { workImageUrl } from "@api/lib/catalog/workImage";
 import type { NowWatching, UserWatchSummary } from "./repository";
 
 export function nowWatchingResponse(

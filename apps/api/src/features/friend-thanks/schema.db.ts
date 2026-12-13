@@ -1,5 +1,5 @@
 import { integer, sqliteTable, text, index } from "drizzle-orm/sqlite-core";
-import { users } from "@/features/users/schema.db";
+import { users } from "@api/features/users/schema.db";
 
 export const FRIEND_THANKS_PRESET_KEYS = [
   "thanks_for_card",

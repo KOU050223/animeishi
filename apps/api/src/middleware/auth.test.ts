@@ -9,8 +9,8 @@ import {
   requireAuth,
   requireAuthAllowDeleted,
   optionalAuth,
-} from "@/middleware/auth";
-import { deletedUsers, users } from "@/db/schema";
+} from "@api/middleware/auth";
+import { deletedUsers, users } from "@api/db/schema";
 
 const clerkMiddlewareArgs = vi.hoisted(() => ({
   calls: [] as Record<string, unknown>[],

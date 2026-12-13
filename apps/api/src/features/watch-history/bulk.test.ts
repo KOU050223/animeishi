@@ -3,8 +3,8 @@ import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { watchHistory } from "@/features/watch-history";
-import { users, annictWorks } from "@/db/schema";
+import { watchHistory } from "@api/features/watch-history";
+import { users, annictWorks } from "@api/db/schema";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {
@@ -14,10 +14,10 @@ vi.mock("@clerk/hono", () => ({
 }));
 
 const failUpsertIds = new Set<number>();
-vi.mock("@/features/watch-history/repository", async (importOriginal) => {
+vi.mock("@api/features/watch-history/repository", async (importOriginal) => {
   const mod =
     await importOriginal<
-      typeof import("@/features/watch-history/repository")
+      typeof import("@api/features/watch-history/repository")
     >();
   return {
     ...mod,

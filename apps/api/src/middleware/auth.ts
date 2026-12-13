@@ -2,10 +2,13 @@ import { clerkMiddleware, getAuth } from "@clerk/hono";
 import { isClerkAPIResponseError } from "@clerk/backend/errors";
 import { createMiddleware } from "hono/factory";
 import type { Context } from "hono";
-import type { Env } from "@/db/client";
-import { createDb } from "@/db/client";
-import { usersRepository, DeletedUserError } from "@/features/users/repository";
-import { captureServerEvent } from "@/lib/posthog";
+import type { Env } from "@api/db/client";
+import { createDb } from "@api/db/client";
+import {
+  usersRepository,
+  DeletedUserError,
+} from "@api/features/users/repository";
+import { captureServerEvent } from "@api/lib/posthog";
 
 export type AuthVariables = {
   Variables: {

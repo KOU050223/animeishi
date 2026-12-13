@@ -3,14 +3,14 @@ import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../test-utils/setup-db";
 import { applyApiErrorHandling } from "../test-utils/apiApp";
-import { usersRoute } from "@/features/users";
-import { publicUsersRoute } from "@/features/users/public";
-import { publicWorkListsRoute } from "@/features/work-lists/public";
-import { publicTierListsRoute } from "@/features/public-tier-lists";
-import { friendRequests } from "@/features/friend-requests";
-import { feedbackRoute } from "@/features/feedback";
-import { reports, users } from "@/db/schema";
-import type { UserRateLimitBindings } from "@/middleware/rateLimit";
+import { usersRoute } from "@api/features/users";
+import { publicUsersRoute } from "@api/features/users/public";
+import { publicWorkListsRoute } from "@api/features/work-lists/public";
+import { publicTierListsRoute } from "@api/features/public-tier-lists";
+import { friendRequests } from "@api/features/friend-requests";
+import { feedbackRoute } from "@api/features/feedback";
+import { reports, users } from "@api/db/schema";
+import type { UserRateLimitBindings } from "@api/middleware/rateLimit";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

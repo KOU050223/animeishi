@@ -1,16 +1,16 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import { episodeRecordsRepository } from "./repository";
 import type { AnnictRecordLogEntry } from "./repository";
 import { worksRepository } from "../works/repository";
-import { createDb } from "@/db/client";
+import { createDb } from "@api/db/client";
 import {
   getWorkEpisodesRoute,
   recordEpisodeRoute,
   unrecordEpisodeRoute,
 } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import {
   AnnictApiError,
   createAnnictRecord,
@@ -19,10 +19,10 @@ import {
   fetchAnnictViewerRecords,
   fetchAnnictWorkByAnnictId,
   fetchAnnictWorkEpisodes,
-} from "@/lib/annict/client";
+} from "@api/lib/annict/client";
 import { annictRepository } from "../annict/repository";
-import { withAnnictRetry } from "@/lib/annict/retry";
-import type { NewAnnictWork } from "@/db/schema";
+import { withAnnictRetry } from "@api/lib/annict/retry";
+import type { NewAnnictWork } from "@api/db/schema";
 
 function getBindings(c: Context): Omit<AuthEnv["Bindings"], "DB"> & {
   DB: D1Database;

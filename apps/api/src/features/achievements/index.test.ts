@@ -3,9 +3,14 @@ import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { achievements } from "@/features/achievements";
-import { users, annictWorks, watchHistory, episodeRecords } from "@/db/schema";
-import { currentAnnictSeason } from "@/lib/annict/client";
+import { achievements } from "@api/features/achievements";
+import {
+  users,
+  annictWorks,
+  watchHistory,
+  episodeRecords,
+} from "@api/db/schema";
+import { currentAnnictSeason } from "@api/lib/annict/client";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

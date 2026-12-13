@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { feedbacks } from "@/db/schema";
+import type { DrizzleDb } from "@api/db/client";
+import { feedbacks } from "@api/db/schema";
 import type { FeedbackCreateInput } from "./schema";
 
 export const FEEDBACK_HOURLY_LIMIT = 5;

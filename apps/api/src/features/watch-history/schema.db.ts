@@ -7,8 +7,8 @@ import {
   unique,
   check,
 } from "drizzle-orm/sqlite-core";
-import { users } from "@/features/users/schema.db";
-import { annictWorks } from "@/features/works/schema.db";
+import { users } from "@api/features/users/schema.db";
+import { annictWorks } from "@api/features/works/schema.db";
 
 export const WATCH_STATES = [
   "WATCHING",

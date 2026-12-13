@@ -3,12 +3,12 @@ import { Hono } from "hono";
 import { requestId } from "hono/request-id";
 import { HTTPException } from "hono/http-exception";
 import * as Sentry from "@sentry/cloudflare";
-import { AnnictApiError } from "@/lib/annict/client";
-import { AnnictSharedTokenRejectedError } from "@/lib/annict/workCatalog";
-import { DeletedUserError } from "@/features/users/repository";
-import { buildSentryOptions, handleError } from "@/observability";
-import { resetLocalSuppression } from "@/lib/discordAlert";
-import { createOpenApiApp } from "@/lib/openapi";
+import { AnnictApiError } from "@api/lib/annict/client";
+import { AnnictSharedTokenRejectedError } from "@api/lib/annict/workCatalog";
+import { DeletedUserError } from "@api/features/users/repository";
+import { buildSentryOptions, handleError } from "@api/observability";
+import { resetLocalSuppression } from "@api/lib/discordAlert";
+import { createOpenApiApp } from "@api/lib/openapi";
 
 vi.mock("@sentry/cloudflare", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@sentry/cloudflare")>();

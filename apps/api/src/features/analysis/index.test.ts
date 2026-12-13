@@ -4,22 +4,22 @@ import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { analysis } from "@/features/analysis";
+import { analysis } from "@api/features/analysis";
 import {
   analyses,
   annictWorks,
   users,
   watchHistory,
   workRatings,
-} from "@/db/schema";
+} from "@api/db/schema";
 import {
   ANALYSIS_MODEL,
   buildAnalysisInput,
   computeInputHash,
   runAnalysis,
-} from "@/features/analysis/service";
-import { ANALYSIS_MAX_GENERATIONS_PER_WINDOW } from "@/features/analysis/repository";
-import type { WatchHistoryWithWork } from "@/features/watch-history/repository";
+} from "@api/features/analysis/service";
+import { ANALYSIS_MAX_GENERATIONS_PER_WINDOW } from "@api/features/analysis/repository";
+import type { WatchHistoryWithWork } from "@api/features/watch-history/repository";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

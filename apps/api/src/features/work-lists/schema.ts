@@ -4,8 +4,8 @@ import {
   errorResponseSchema,
   rateLimitedErrorResponse,
   successResponseSchema,
-} from "@/lib/openapi";
-import { userRateLimit } from "@/middleware/rateLimit";
+} from "@api/lib/openapi";
+import { userRateLimit } from "@api/middleware/rateLimit";
 
 const workListItemSchema = z.object({
   annictWorkId: z.number().int().positive(),

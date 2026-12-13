@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as Sentry from "@sentry/cloudflare";
-import { resetLocalSuppression } from "@/lib/discordAlert";
+import { resetLocalSuppression } from "@api/lib/discordAlert";
 
 const jobs = vi.hoisted(() => ({
   resolveMissingMalIds: vi.fn<(db: unknown) => Promise<number>>(),
@@ -18,26 +18,26 @@ vi.mock("@sentry/cloudflare", async (importOriginal) => {
   };
 });
 
-vi.mock("@/lib/providers/kitsu/titleSearch", async (importOriginal) => ({
+vi.mock("@api/lib/providers/kitsu/titleSearch", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("@/lib/providers/kitsu/titleSearch")
+    typeof import("@api/lib/providers/kitsu/titleSearch")
   >()),
   resolveMissingMalIds: jobs.resolveMissingMalIds,
 }));
 
-vi.mock("@/lib/catalog/imageFallbackPending", async (importOriginal) => ({
+vi.mock("@api/lib/catalog/imageFallbackPending", async (importOriginal) => ({
   ...(await importOriginal<
-    typeof import("@/lib/catalog/imageFallbackPending")
+    typeof import("@api/lib/catalog/imageFallbackPending")
   >()),
   resolvePendingImageFallbacks: jobs.resolvePendingImageFallbacks,
 }));
 
-vi.mock("@/lib/catalog/workGenres", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/catalog/workGenres")>()),
+vi.mock("@api/lib/catalog/workGenres", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@api/lib/catalog/workGenres")>()),
   resolvePendingWorkGenres: jobs.resolvePendingWorkGenres,
 }));
 
-import handler from "@/index";
+import handler from "@api/index";
 
 const WEBHOOK = "https://discord.com/api/webhooks/1/secret-token";
 const captureException = vi.mocked(Sentry.captureException);
