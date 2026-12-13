@@ -39,7 +39,6 @@ async function putImportedImage999() {
   });
   await env.AVATARS.put("works/999/deadbeef.png", PNG_BYTES, {
     httpMetadata: { contentType: "image/png" },
-    customMetadata: { source: "kitsu" },
   });
 }
 
@@ -75,7 +74,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
   it("取り込み済みの画像を配信する", async () => {
     await env.AVATARS.put("works/42/deadbeef.png", PNG_BYTES, {
       httpMetadata: { contentType: "image/png" },
-      customMetadata: { source: "kitsu" },
     });
     const res = await buildApp().request(
       "/images/works/42",
@@ -92,7 +90,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
   it("2 回目はエッジキャッシュから返し、R2 を読まない", async () => {
     await env.AVATARS.put("works/42/deadbeef.png", PNG_BYTES, {
       httpMetadata: { contentType: "image/png" },
-      customMetadata: { source: "kitsu" },
     });
     const app = buildApp();
     const first = await app.request(
@@ -132,7 +129,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
     });
     await env.AVATARS.put("works/999/deadbeef.png", PNG_BYTES, {
       httpMetadata: { contentType: "image/png" },
-      customMetadata: { source: "kitsu" },
     });
 
     const stillCached = await app.request(
@@ -164,7 +160,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
   it("キャッシュに保存したレスポンスにだけ Cache-Tag が付く", async () => {
     await env.AVATARS.put("works/42/deadbeef.png", PNG_BYTES, {
       httpMetadata: { contentType: "image/png" },
-      customMetadata: { source: "kitsu" },
     });
     const app = buildApp();
     const res = await app.request(
@@ -256,7 +251,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
     it("制限を超えた ?r= はキャッシュが無ければ 429 を返し、オリジンを引かない", async () => {
       await env.AVATARS.put("works/42/deadbeef.png", PNG_BYTES, {
         httpMetadata: { contentType: "image/png" },
-        customMetadata: { source: "kitsu" },
       });
 
       const limited = await requestWithLimiter(
@@ -277,7 +271,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
       const rateLimiter = limiter(false);
       await env.AVATARS.put("works/42/deadbeef.png", PNG_BYTES, {
         httpMetadata: { contentType: "image/png" },
-        customMetadata: { source: "kitsu" },
       });
 
       const res = await requestWithLimiter("/images/works/42", rateLimiter);
@@ -345,7 +338,6 @@ describe("GET /images/works/:annictWorkId（作品画像プロキシ）", () => 
       };
       await env.AVATARS.put("works/42/deadbeef.png", PNG_BYTES, {
         httpMetadata: { contentType: "image/png" },
-        customMetadata: { source: "kitsu" },
       });
 
       const retried = await requestWithLimiter("/images/works/42?r=1", failing);

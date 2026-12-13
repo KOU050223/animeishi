@@ -258,24 +258,20 @@ Kitsu / MAL の補完まで止めてしまうため。対象を特定したう�
 だけを削除し、該当する `image_r2_key` を NULL にする。必要に応じて後述の
 `scripts/purge-image-cache.mjs` で作品 ID のキャッシュを Purge する。
 
-旧 R2 オブジェクトには取得元を示す `customMetadata` が無い。キーは
+R2 オブジェクトには取得元の記録が無い。キーは
 `works/<作品 ID>/<元 URL の FNV-1a ハッシュ>.<拡張子>` なので、現行の
 `image_url` から計算したキーと一致する場合は Annict 由来と判別できる。
 URL が後で変わったものや、DB から参照が外れた孤立オブジェクトはキーだけでは
 断定できない。R2 の一覧と Annict URL の履歴を照合し、判別不能なものは保留する。
-新規の Kitsu / MAL オブジェクトには `customMetadata.source` が付く。
-
-デプロイ後の行は、検証済み Annict URL の記録として R2 オブジェクトを伴わない
-`image_r2_key` を持ちうる。これらは削除対象のオブジェクトが無いため、
-一覧と照合した時点で「R2 に無いキー」として分かる。誤って `image_r2_key` を
-NULL にしても、次回の配信時に再検証されて同じ記録が戻るだけなので害はない。
+2026-12-14 時点で D1 の `image_r2_key` が指すキーはすべて `resolved_image_url`
+（Kitsu / MAL / Jikan）から計算したものだった。残っているとすれば孤立オブジェクト。
 
 1. 本番 D1 の `annict_works` で `annict_work_id`, `image_url`,
    `resolved_image_url`, `image_r2_key` を確認し、`image_url` のハッシュから
    計算したキーに一致する R2 オブジェクトを控える。再検証に失敗した作品は
    `image_r2_key` が NULL でもオブジェクトが残りうるため、キーの一致だけで
-   判断しない。`customMetadata.source` が `kitsu` / `mal` のオブジェクトは
-   削除対象から外す。
+   判断しない。`resolved_image_url` から計算したキーに一致するオブジェクト
+   （Kitsu / MAL / Jikan 由来）は削除対象から外す。
 2. 対象 ID・キーを記録してから `wrangler r2 object delete` で該当キーのみ削除する。
    `images:takedown` の R2 バケット指定・キー形式の検証を参照する。
 3. 削除に成功したキーだけ、`WHERE annict_work_id = <ID> AND image_r2_key =

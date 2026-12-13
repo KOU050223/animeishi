@@ -14,8 +14,6 @@ import { sharedAnnictReadToken } from "@api/lib/annict/middleware";
 import { workImageUrl } from "@api/lib/catalog/workImage";
 import {
   fetchKitsuCharacters,
-  isAnilistImageUrl,
-  isKitsuDerivativeImageUrl,
   matchCharacterImages,
 } from "@api/lib/catalog/characterImageFallback";
 import { worksRepository } from "./repository";
@@ -33,8 +31,6 @@ function getBindings(c: Context): AuthEnv["Bindings"] {
 }
 
 const WORKS_CANDIDATES_DEFAULT_LIMIT = 30;
-
-const KITSU_DERIVATIVE_RERESOLVE_DEADLINE_MS = Date.UTC(2026, 10, 15);
 
 const app = createOpenApiApp<AuthVariables>();
 const works = app
@@ -203,15 +199,9 @@ const works = app
     );
 
     const resolvedImages = new Map<number, string>();
-    const hasUnresolved = characters.some((ch) => {
-      const cached = cachedById.get(ch.annictCharacterId);
-      if (cached?.imageUrl == null) return true;
-      return (
-        isAnilistImageUrl(cached.imageUrl) ||
-        (isKitsuDerivativeImageUrl(cached.imageUrl) &&
-          cached.updatedAt.getTime() < KITSU_DERIVATIVE_RERESOLVE_DEADLINE_MS)
-      );
-    });
+    const hasUnresolved = characters.some(
+      (ch) => cachedById.get(ch.annictCharacterId)?.imageUrl == null,
+    );
     if (work.malAnimeId != null && hasUnresolved) {
       try {
         const kitsuCharacters = await fetchKitsuCharacters(work.malAnimeId);

@@ -217,32 +217,6 @@ function isKitsuCharactersPageUrl(
   }
 }
 
-const ANILIST_IMAGE_HOST_PATTERN = /(^|\.)(anilist\.co|anili\.st)$/i;
-
-export function isAnilistImageUrl(url: string): boolean {
-  try {
-    return ANILIST_IMAGE_HOST_PATTERN.test(new URL(url).hostname);
-  } catch {
-    return false;
-  }
-}
-
-const KITSU_DERIVATIVE_IMAGE_HOST_PATTERN = /(^|\.)kitsu\.(app|io)$/i;
-const KITSU_DERIVATIVE_IMAGE_PATH_PATTERN =
-  /^\/character\/\d+\/image\/(?:tiny|small|medium|large)-/i;
-
-export function isKitsuDerivativeImageUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    return (
-      KITSU_DERIVATIVE_IMAGE_HOST_PATTERN.test(parsed.hostname) &&
-      KITSU_DERIVATIVE_IMAGE_PATH_PATTERN.test(parsed.pathname)
-    );
-  } catch {
-    return false;
-  }
-}
-
 export function normalizeCharacterName(name: string): string {
   return name
     .normalize("NFKC")
