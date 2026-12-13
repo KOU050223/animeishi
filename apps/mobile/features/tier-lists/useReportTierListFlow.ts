@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@clerk/expo";
-import { alert, confirm } from "@/lib/dialog";
-import { useBlockUser } from "@/features/users/useModeration";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { useBlockUser } from "@mobile/features/users/useModeration";
 import { useReportTierList } from "./usePublicTierLists";
 
 export function useReportTierListFlow() {

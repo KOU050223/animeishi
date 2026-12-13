@@ -1,12 +1,15 @@
 import { useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
-import { trackEvent } from "@/lib/events";
+import { apiClient, apiFetch } from "@mobile/lib/api";
+import { trackEvent } from "@mobile/lib/events";
 import { TRACK_EVENT_KEYS } from "@animeishi/observability";
-import { hiraganaToKana } from "@/lib/textNormalize";
-import { invalidateCommonPoints } from "@/features/users/useCommonPoints";
-import { favoriteQueries, type FavoriteItem } from "@/lib/queries/favorites";
+import { hiraganaToKana } from "@mobile/lib/textNormalize";
+import { invalidateCommonPoints } from "@mobile/features/users/useCommonPoints";
+import {
+  favoriteQueries,
+  type FavoriteItem,
+} from "@mobile/lib/queries/favorites";
 
 export type { FavoriteItem };
 

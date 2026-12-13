@@ -6,9 +6,9 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import DeleteAccountScreen from "@/app/delete-account";
-import type { MeishiLibrary } from "@/features/meishi/types";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
+import DeleteAccountScreen from "@mobile/app/delete-account";
+import type { MeishiLibrary } from "@mobile/features/meishi/types";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
@@ -47,7 +47,7 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
-jest.mock("@/features/me/useProfile", () => ({
+jest.mock("@mobile/features/me/useProfile", () => ({
   useDeletionSummary: () => mockSummary,
   useDeleteAccount: () => ({
     mutateAsync: mockDeleteAccount,
@@ -55,11 +55,11 @@ jest.mock("@/features/me/useProfile", () => ({
   }),
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
 }));
 
-jest.mock("@/lib/annictToken/storage", () => ({
+jest.mock("@mobile/lib/annictToken/storage", () => ({
   annictTokenStorage: {
     get: jest.fn(async () => null),
     set: jest.fn(async () => {}),
@@ -67,7 +67,7 @@ jest.mock("@/lib/annictToken/storage", () => ({
   },
 }));
 
-jest.mock("@/features/meishi/storage", () => ({
+jest.mock("@mobile/features/meishi/storage", () => ({
   loadMeishiLibrary: () => mockLoadMeishiLibrary(),
   clearMeishiDocument: () => mockClearMeishiDocument(),
 }));

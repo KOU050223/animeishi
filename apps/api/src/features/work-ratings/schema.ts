@@ -6,8 +6,8 @@ import {
   bearerAuthWithAnnict,
   errorResponseSchema,
   successResponseSchema,
-} from "@/lib/openapi";
-import { WORK_RATINGS } from "@/db/schema";
+} from "@api/lib/openapi";
+import { WORK_RATINGS } from "@api/db/schema";
 import { annictWorkIdParamSchema } from "../works/schema";
 
 const workRatingUpsertSchema = z.object({

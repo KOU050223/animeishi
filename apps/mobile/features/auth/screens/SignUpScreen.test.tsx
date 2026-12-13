@@ -6,10 +6,10 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { Platform } from "react-native";
-import SignUpScreen from "@/app/(auth)/sign-up";
-import { resetAuth, getAuthMock, loggedInUser } from "@/test-utils/auth";
-import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
-import { trackEvent } from "@/lib/events";
+import SignUpScreen from "@mobile/app/(auth)/sign-up";
+import { resetAuth, getAuthMock, loggedInUser } from "@mobile/test-utils/auth";
+import { usePostAuthFlowStore } from "@mobile/features/auth/postAuthFlow";
+import { trackEvent } from "@mobile/lib/events";
 
 const mockReplace = jest.fn();
 let mockSearchParams: Record<string, string> = {};
@@ -20,7 +20,7 @@ jest.mock("expo-router", () => ({
 }));
 
 let mockPasskey = false;
-jest.mock("@/lib/featureFlags", () => ({
+jest.mock("@mobile/lib/featureFlags", () => ({
   get featureFlags() {
     return {
       googleSignIn: true,
@@ -29,7 +29,7 @@ jest.mock("@/lib/featureFlags", () => ({
   },
 }));
 
-jest.mock("@/lib/events", () => ({ trackEvent: jest.fn() }));
+jest.mock("@mobile/lib/events", () => ({ trackEvent: jest.fn() }));
 
 beforeEach(async () => {
   jest.clearAllMocks();

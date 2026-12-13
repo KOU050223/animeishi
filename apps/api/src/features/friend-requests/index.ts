@@ -1,6 +1,6 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import {
   friendRequestsRepository,
   AlreadyFriendsError,
@@ -13,8 +13,8 @@ import {
   acceptFriendRequestRoute,
   deleteFriendRequestRoute,
 } from "./schema";
-import { createDb } from "@/db/client";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createDb } from "@api/db/client";
+import { createOpenApiApp } from "@api/lib/openapi";
 
 function getBindings(
   c: Context,

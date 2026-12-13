@@ -7,17 +7,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
-import { BackButton } from "@/components/ui";
+import { BackButton } from "@mobile/components/ui";
 import { useTranslation } from "react-i18next";
-import { useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   useFriendThanks,
   useMarkFriendThanksRead,
   THANKS_PRESET_TEXT,
   type ReceivedThanksItem,
-} from "@/features/friend-thanks/useFriendThanks";
+} from "@mobile/features/friend-thanks/useFriendThanks";
 
 function formatThanksDate(iso: string, language: string): string {
   const date = new Date(iso);

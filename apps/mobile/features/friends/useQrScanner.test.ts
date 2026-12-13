@@ -1,7 +1,7 @@
 import { renderHook, act } from "@testing-library/react-native";
 import type { BarcodeScanningResult } from "expo-camera";
-import { useQrScanner } from "@/features/friends/useQrScanner";
-import { encodeMiniMeishi } from "@/features/friends/qrParser";
+import { useQrScanner } from "@mobile/features/friends/useQrScanner";
+import { encodeMiniMeishi } from "@mobile/features/friends/qrParser";
 
 jest.mock("expo-camera", () => ({
   useCameraPermissions: () => [

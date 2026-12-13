@@ -6,13 +6,13 @@ import {
 } from "@animeishi/danime-core";
 import type { TitleSignature } from "@animeishi/danime-core";
 import { WATCH_STATE_LABELS } from "@animeishi/shared";
-import { WATCH_STATES } from "@/db/schema";
+import { WATCH_STATES } from "@api/db/schema";
 import {
   searchAnnictWorksByTitle,
   searchAnnictWorksByTitles,
-} from "@/lib/annict/client";
-import type { AnnictLibraryEntry } from "@/lib/annict/client";
-import { withAnnictRetry } from "@/lib/annict/retry";
+} from "@api/lib/annict/client";
+import type { AnnictLibraryEntry } from "@api/lib/annict/client";
+import { withAnnictRetry } from "@api/lib/annict/retry";
 import {
   ANALYSIS_MODEL,
   RATING_LABELS,

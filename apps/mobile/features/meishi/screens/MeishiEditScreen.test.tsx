@@ -13,7 +13,7 @@ import {
   fireGestureHandler,
   getByGestureTestId,
 } from "react-native-gesture-handler/jest-utils";
-import MeishiEditScreen from "@/app/meishi/edit";
+import MeishiEditScreen from "@mobile/app/meishi/edit";
 
 const mockBack = jest.fn();
 const mockReplace = jest.fn();
@@ -55,7 +55,7 @@ jest.mock(
   () => require("react-native-gesture-handler/lib/module/mocks/module"),
 );
 
-jest.mock("@/features/meishi/components/EditorCanvas", () => ({
+jest.mock("@mobile/features/meishi/components/EditorCanvas", () => ({
   EditorCanvas: ({ onSelect }: { onSelect: (id: string | null) => void }) => {
     const { Pressable, Text } = require("react-native");
     return (
@@ -75,7 +75,7 @@ let mockAddSheetProps: {
   onPickAnimeImage?: () => void;
 } = {};
 
-jest.mock("@/features/meishi/components/AddElementSheet", () => ({
+jest.mock("@mobile/features/meishi/components/AddElementSheet", () => ({
   AddElementSheet: (props: {
     visible: boolean;
     onClosed?: () => void;
@@ -88,23 +88,23 @@ jest.mock("@/features/meishi/components/AddElementSheet", () => ({
   },
 }));
 
-jest.mock("@/features/meishi/components/AnimeImagePicker", () => ({
+jest.mock("@mobile/features/meishi/components/AnimeImagePicker", () => ({
   AnimeImagePicker: () => {
     const { View } = require("react-native");
     return <View testID="anime-image-picker" />;
   },
 }));
 
-jest.mock("@/features/meishi/useMeishiAssetUpload", () => ({
+jest.mock("@mobile/features/meishi/useMeishiAssetUpload", () => ({
   useMeishiAssetUpload: () => ({ mutateAsync: jest.fn() }),
   pickMeishiImage: jest.fn(),
 }));
 
-jest.mock("@/features/meishi/components/PropertyPanel", () => ({
+jest.mock("@mobile/features/meishi/components/PropertyPanel", () => ({
   PropertyPanel: () => null,
 }));
 
-jest.mock("@/features/meishi/components/TemplatePicker", () => ({
+jest.mock("@mobile/features/meishi/components/TemplatePicker", () => ({
   TemplatePicker: ({ visible }: { visible: boolean }) => {
     if (!visible) return null;
     const { Text } = require("react-native");
@@ -112,11 +112,11 @@ jest.mock("@/features/meishi/components/TemplatePicker", () => ({
   },
 }));
 
-jest.mock("@/features/meishi/components/TextEditSheet", () => ({
+jest.mock("@mobile/features/meishi/components/TextEditSheet", () => ({
   TextEditSheet: () => null,
 }));
 
-jest.mock("@/features/me/useProfile", () => ({
+jest.mock("@mobile/features/me/useProfile", () => ({
   useProfile: () => ({
     data: {
       id: "user_1",
@@ -128,45 +128,48 @@ jest.mock("@/features/me/useProfile", () => ({
   }),
 }));
 
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavorites: () => ({ data: [] }),
 }));
 
-jest.mock("@/features/watch-history/useWatchHistory", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
   useWatchHistory: () => ({ data: [] }),
 }));
 
-jest.mock("@/features/achievements/useAchievements", () => ({
+jest.mock("@mobile/features/achievements/useAchievements", () => ({
   useAchievements: () => ({ data: undefined }),
 }));
 
-jest.mock("@/lib/profileUrl", () => ({
+jest.mock("@mobile/lib/profileUrl", () => ({
   buildProfileUrl: (userId: string | null | undefined) =>
     userId ? `http://localhost:8081/user/${userId}` : null,
 }));
 
-jest.mock("@/features/meishi/imageShare", () => ({
+jest.mock("@mobile/features/meishi/imageShare", () => ({
   useMeishiImageShare: () => ({
     shareImage: mockShareMeishiImage,
     isSharing: false,
     snapshotElement: null,
   }),
 }));
-jest.mock("@/features/meishi/publicSnapshot/usePublicMeishiSnapshot", () => ({
-  usePublicMeishiSnapshot: () => ({
-    publish: jest.fn(),
-    clear: jest.fn(),
-    snapshotElement: null,
+jest.mock(
+  "@mobile/features/meishi/publicSnapshot/usePublicMeishiSnapshot",
+  () => ({
+    usePublicMeishiSnapshot: () => ({
+      publish: jest.fn(),
+      clear: jest.fn(),
+      snapshotElement: null,
+    }),
   }),
-}));
-jest.mock("@/features/meishi/printExport", () => ({
+);
+jest.mock("@mobile/features/meishi/printExport", () => ({
   useMeishiPrintExport: () => ({
     exportPrintImages: jest.fn(),
     isExporting: false,
     snapshotElement: null,
   }),
 }));
-jest.mock("@/features/meishi/storage", () => ({
+jest.mock("@mobile/features/meishi/storage", () => ({
   loadMeishiLibrary: jest.fn().mockResolvedValue(null),
 }));
 
@@ -202,7 +205,7 @@ let mockDoc: Record<string, unknown> | null = defaultDoc;
 let mockDocLoaded = true;
 
 const mockUseMeishiDocument = jest.fn();
-jest.mock("@/features/meishi/useMeishiDocument", () => ({
+jest.mock("@mobile/features/meishi/useMeishiDocument", () => ({
   useMeishiDocument: (options?: unknown) => {
     mockUseMeishiDocument(options);
     return {

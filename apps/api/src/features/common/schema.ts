@@ -1,6 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { bearerAuth, errorResponseSchema } from "@/lib/openapi";
-import { requireAuth } from "@/middleware/auth";
+import { bearerAuth, errorResponseSchema } from "@api/lib/openapi";
+import { requireAuth } from "@api/middleware/auth";
 
 const workSchema = z.object({
   annictWorkId: z.number().int(),

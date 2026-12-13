@@ -6,16 +6,16 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
-import { BackButton } from "@/components/ui";
+import { BackButton } from "@mobile/components/ui";
 import {
   useBlockedUsers,
   useUnblockUser,
-} from "@/features/users/useModeration";
-import type { BlockedUserItem } from "@/features/users/useModeration";
-import { alert, confirm } from "@/lib/dialog";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/features/users/useModeration";
+import type { BlockedUserItem } from "@mobile/features/users/useModeration";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { useThemeColors } from "@mobile/lib/theme";
 import { useTranslation } from "react-i18next";
 
 export function BlockedUsersScreen() {

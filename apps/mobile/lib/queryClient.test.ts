@@ -1,4 +1,4 @@
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import {
   NOT_PERSISTED_QUERY_META,
   persistDehydrateOptions,

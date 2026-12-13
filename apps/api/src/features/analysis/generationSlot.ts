@@ -1,6 +1,6 @@
 import { sql, type SQL } from "drizzle-orm";
 import type { SQLiteColumn, SQLiteTable } from "drizzle-orm/sqlite-core";
-import type { DrizzleDb } from "@/db/client";
+import type { DrizzleDb } from "@api/db/client";
 
 type GenerationSlotTable = SQLiteTable & {
   userId: SQLiteColumn;

@@ -6,8 +6,8 @@ import {
   waitFor,
   within,
 } from "@testing-library/react-native";
-import { WatchHistorySection } from "@/features/watch-history/components/WatchHistorySection";
-import { ApiRequestError } from "@/lib/apiError";
+import { WatchHistorySection } from "@mobile/features/watch-history/components/WatchHistorySection";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -15,7 +15,7 @@ jest.mock("expo-router", () => ({
 }));
 
 let mockDanimeImport = false;
-jest.mock("@/lib/featureFlags", () => ({
+jest.mock("@mobile/lib/featureFlags", () => ({
   get featureFlags() {
     return {
       debugPanel: false,
@@ -33,7 +33,7 @@ let mockHistories: unknown[] = [
 ];
 let mockHistoryLoading = false;
 let mockHistoryError = false;
-jest.mock("@/features/watch-history/useWatchHistory", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
   useWatchHistory: () => ({
     data: mockHistories,
     isLoading: mockHistoryLoading,
@@ -57,7 +57,7 @@ jest.mock("@/features/watch-history/useWatchHistory", () => ({
 
 let mockFavoriteIds = new Set<number>();
 const mockToggleFavorite = jest.fn();
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavoriteIds: () => mockFavoriteIds,
   useToggleFavorite: () => ({
     toggle: (annictWorkId: number) => mockToggleFavorite(annictWorkId),
@@ -65,7 +65,7 @@ jest.mock("@/features/favorites/useFavorites", () => ({
   }),
 }));
 
-jest.mock("@/features/work-lists/components", () => {
+jest.mock("@mobile/features/work-lists/components", () => {
   const ActualReact = jest.requireActual<typeof import("react")>("react");
   const { Pressable, Text } =
     jest.requireActual<typeof import("react-native")>("react-native");
@@ -96,7 +96,7 @@ jest.mock("@/features/work-lists/components", () => {
   };
 });
 
-jest.mock("@/features/works/components/AnimeWorkDetailSheet", () => {
+jest.mock("@mobile/features/works/components/AnimeWorkDetailSheet", () => {
   const ActualReact = jest.requireActual<typeof import("react")>("react");
   const { Pressable, Text } =
     jest.requireActual<typeof import("react-native")>("react-native");
@@ -129,11 +129,11 @@ jest.mock("@/features/works/components/AnimeWorkDetailSheet", () => {
   };
 });
 
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   useAnnictConnection: () => ({ isConnected: true, isLoading: false }),
 }));
 
-jest.mock("@/features/watch-history/useWatchHistoryShare", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistoryShare", () => ({
   useWatchHistoryShareStatus: () => ({
     data: { shareToken: null },
     isLoading: false,
@@ -153,7 +153,7 @@ const mockConfirm = jest.fn(
     _options?: unknown,
   ) => onConfirm(),
 );
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   confirm: (
     title: string,
     message: string,
@@ -162,10 +162,10 @@ jest.mock("@/lib/dialog", () => ({
   ) => mockConfirm(title, message, onConfirm, options),
   alert: (...args: unknown[]) => mockAlert(...args),
 }));
-jest.mock("@/features/annict/components/AnnictSoftGate", () => ({
+jest.mock("@mobile/features/annict/components/AnnictSoftGate", () => ({
   AnnictSoftGate: () => null,
 }));
-jest.mock("@/components/anime-list/WorkThumbnail", () => ({
+jest.mock("@mobile/components/anime-list/WorkThumbnail", () => ({
   WorkThumbnail: () => null,
 }));
 

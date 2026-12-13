@@ -1,4 +1,4 @@
-import { ProfileScreen } from "@/features/me/screens/ProfileScreen";
+import { ProfileScreen } from "@mobile/features/me/screens/ProfileScreen";
 
 export default function ProfileRoute() {
   return <ProfileScreen />;

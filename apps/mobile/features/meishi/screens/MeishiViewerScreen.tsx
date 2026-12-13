@@ -9,19 +9,19 @@ import {
   View,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
-import { MeishiCard } from "@/features/meishi/components/MeishiCard";
-import { BackButton } from "@/components/ui";
-import { buildProfileUrl } from "@/lib/profileUrl";
-import { useMeishiLibrary } from "@/features/meishi/useMeishiLibrary";
-import { useMeishiPrintExport } from "@/features/meishi/printExport";
-import { useMeishiRenderContext } from "@/features/meishi/useMeishiRenderContext";
-import { useProfile } from "@/features/me/useProfile";
-import { useThemeColors } from "@/lib/theme";
-import { useSocialLinks } from "@/features/social-links/socialLinks";
-import { SocialLinksList } from "@/features/social-links/components/SocialLinksList";
-import type { ThemeColors } from "@/lib/theme";
+import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
+import { BackButton } from "@mobile/components/ui";
+import { buildProfileUrl } from "@mobile/lib/profileUrl";
+import { useMeishiLibrary } from "@mobile/features/meishi/useMeishiLibrary";
+import { useMeishiPrintExport } from "@mobile/features/meishi/printExport";
+import { useMeishiRenderContext } from "@mobile/features/meishi/useMeishiRenderContext";
+import { useProfile } from "@mobile/features/me/useProfile";
+import { useThemeColors } from "@mobile/lib/theme";
+import { useSocialLinks } from "@mobile/features/social-links/socialLinks";
+import { SocialLinksList } from "@mobile/features/social-links/components/SocialLinksList";
+import type { ThemeColors } from "@mobile/lib/theme";
 
 export type MeishiViewerScreenParams = { id: string };
 

@@ -5,8 +5,8 @@ import {
   text,
   unique,
 } from "drizzle-orm/sqlite-core";
-import { tierLists } from "@/features/tier-lists/schema.db";
-import { users } from "@/features/users/schema.db";
+import { tierLists } from "@api/features/tier-lists/schema.db";
+import { users } from "@api/features/users/schema.db";
 
 export const tierListLikes = sqliteTable(
   "tier_list_likes",

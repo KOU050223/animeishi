@@ -3,8 +3,8 @@ import {
   activityText,
   activityGroupText,
   formatRelativeTime,
-} from "@/features/feed/activityText";
-import type { ActivityFeedItem } from "@/features/feed/useActivityFeed";
+} from "@mobile/features/feed/activityText";
+import type { ActivityFeedItem } from "@mobile/features/feed/useActivityFeed";
 import type { TFunction } from "i18next";
 
 const translations: Record<string, string> = {

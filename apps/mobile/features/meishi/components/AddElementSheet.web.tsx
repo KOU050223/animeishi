@@ -7,7 +7,7 @@ import {
   useWindowDimensions,
 } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   AddElementSheetContent,
   type AddElementSheetProps,

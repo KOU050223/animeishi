@@ -3,7 +3,7 @@
  */
 import { createElement } from "react";
 import { render } from "@testing-library/react-native";
-import WelcomeScreen from "@/app/welcome.web";
+import WelcomeScreen from "@mobile/app/welcome.web";
 
 jest.mock("@clerk/expo", () => ({
   useAuth: () => ({ isLoaded: true, isSignedIn: true }),

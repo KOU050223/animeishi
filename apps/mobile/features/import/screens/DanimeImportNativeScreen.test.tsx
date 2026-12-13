@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Linking } from "react-native";
-import DanimeImportScreen from "@/app/danime-import";
+import DanimeImportScreen from "@mobile/app/danime-import";
 
 const mockBack = jest.fn();
 const mockPush = jest.fn();
@@ -10,7 +10,7 @@ jest.mock("expo-router", () => ({
 }));
 
 const mockFeatureFlags = { danimeImport: true };
-jest.mock("@/lib/featureFlags", () => ({
+jest.mock("@mobile/lib/featureFlags", () => ({
   featureFlags: {
     get danimeImport() {
       return mockFeatureFlags.danimeImport;
@@ -19,7 +19,7 @@ jest.mock("@/lib/featureFlags", () => ({
 }));
 
 const mockEpisodeJobStatus = jest.fn((_props?: unknown) => null);
-jest.mock("@/features/import/components/EpisodeJobStatus", () => ({
+jest.mock("@mobile/features/import/components/EpisodeJobStatus", () => ({
   DanimeEpisodeJobStatus: (props: unknown) => mockEpisodeJobStatus(props),
 }));
 

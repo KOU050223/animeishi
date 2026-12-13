@@ -1,7 +1,7 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import FeedbackScreen from "@/app/feedback";
-import { ApiRequestError } from "@/lib/apiError";
+import FeedbackScreen from "@mobile/app/feedback";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const mockMutate = jest.fn();
 const mockAlert = jest.fn();
@@ -29,7 +29,7 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
-jest.mock("@/features/feedback/useSendFeedback", () => ({
+jest.mock("@mobile/features/feedback/useSendFeedback", () => ({
   FEEDBACK_BODY_MAX_LENGTH: 2000,
   useSendFeedback: () => ({
     mutate: (...args: unknown[]) => mockMutate(...args),
@@ -37,7 +37,7 @@ jest.mock("@/features/feedback/useSendFeedback", () => ({
   }),
 }));
 
-jest.mock("@/lib/appInfo", () => ({
+jest.mock("@mobile/lib/appInfo", () => ({
   getAppInfo: () => ({
     appVersion: "1.2.0",
     buildVersion: "34",
@@ -46,7 +46,7 @@ jest.mock("@/lib/appInfo", () => ({
   }),
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
 }));
 

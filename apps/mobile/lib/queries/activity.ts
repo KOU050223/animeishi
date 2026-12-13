@@ -1,6 +1,6 @@
 import { infiniteQueryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 
 type FeedResponse = InferResponseType<(typeof apiClient.me.feed)["$get"], 200>;
 export type ActivityFeedItem = FeedResponse["items"][number];

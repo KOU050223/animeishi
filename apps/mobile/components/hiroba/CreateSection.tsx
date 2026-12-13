@@ -11,15 +11,15 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useThemeColors } from "@/lib/theme";
-import { featureFlags } from "@/lib/featureFlags";
+import { useThemeColors } from "@mobile/lib/theme";
+import { featureFlags } from "@mobile/lib/featureFlags";
 import {
   useMergedTierLists,
   type MergedTierListItem,
-} from "@/features/tier-lists/useMergedTierLists";
-import { useWorkLists } from "@/features/work-lists/useWorkLists";
-import { CharacterTierWorkPicker } from "@/features/tier-lists/components/CharacterTierWorkPicker";
-import type { TierItem } from "@/features/tier-lists/types";
+} from "@mobile/features/tier-lists/useMergedTierLists";
+import { useWorkLists } from "@mobile/features/work-lists/useWorkLists";
+import { CharacterTierWorkPicker } from "@mobile/features/tier-lists/components/CharacterTierWorkPicker";
+import type { TierItem } from "@mobile/features/tier-lists/types";
 
 const RAIL_MAX_ITEMS = 10;
 

@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { annictTokens } from "@/db/schema";
-import type { AnnictToken } from "@/db/schema";
+import type { DrizzleDb } from "@api/db/client";
+import { annictTokens } from "@api/db/schema";
+import type { AnnictToken } from "@api/db/schema";
 
 export function annictRepository(db: DrizzleDb, currentUserId: string) {
   return {

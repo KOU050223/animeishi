@@ -2,12 +2,12 @@ import { forwardRef, useEffect, useRef } from "react";
 import { StyleSheet, Text, View, type ViewInstance } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { MeishiRenderer } from "./MeishiRenderer";
-import { countRenderableImages } from "@/features/meishi/renderableImages";
-import { useThemeColors, type ThemeColors } from "@/lib/theme";
+import { countRenderableImages } from "@mobile/features/meishi/renderableImages";
+import { useThemeColors, type ThemeColors } from "@mobile/lib/theme";
 import type {
   MeishiDocument,
   MeishiRenderContext,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 const SNAPSHOT_WIDTH = 640;
 

@@ -5,10 +5,10 @@ import {
   fireEvent,
   waitFor,
 } from "@testing-library/react-native";
-import { GoogleAuthButton } from "@/features/auth/components/GoogleAuthButton";
-import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
-import { resetAuth, getAuthMock } from "@/test-utils/auth";
-import type { GoogleAuthResult } from "@/features/auth/googleAuth";
+import { GoogleAuthButton } from "@mobile/features/auth/components/GoogleAuthButton";
+import { usePostAuthFlowStore } from "@mobile/features/auth/postAuthFlow";
+import { resetAuth, getAuthMock } from "@mobile/test-utils/auth";
+import type { GoogleAuthResult } from "@mobile/features/auth/googleAuth";
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
@@ -16,7 +16,7 @@ jest.mock("expo-router", () => ({
 }));
 
 const mockStartGoogleAuth = jest.fn<Promise<GoogleAuthResult>, []>();
-jest.mock("@/features/auth/googleAuth", () => ({
+jest.mock("@mobile/features/auth/googleAuth", () => ({
   useGoogleAuth: () => ({ startGoogleAuth: mockStartGoogleAuth }),
 }));
 

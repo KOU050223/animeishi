@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { useUser } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { toAuthErrorMessage } from "@/features/auth/authErrors";
-import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
-import { useThemeColors } from "@/lib/theme";
+import { toAuthErrorMessage } from "@mobile/features/auth/authErrors";
+import { usePostAuthFlowStore } from "@mobile/features/auth/postAuthFlow";
+import { useThemeColors } from "@mobile/lib/theme";
 
 type Props = {
   onDone: () => void;

@@ -12,19 +12,22 @@ import {
   useWindowDimensions,
 } from "react-native";
 import type { ListRenderItem } from "react-native";
-import { isAnnictTokenError, useAnnictConnection } from "@/features/annict";
-import type { CollageStateFilter } from "@/features/meishi/types";
-import { useAnimeList } from "@/features/works/useAnimeList";
-import { WATCH_STATUS_LABELS } from "@/features/watch-history/useWatchHistory";
-import { AnnictSoftGate } from "@/features/annict/components/AnnictSoftGate";
-import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
-import { formatYearSeason } from "@/components/anime-list/animeListUtils";
-import { Input } from "@/components/ui";
+import {
+  isAnnictTokenError,
+  useAnnictConnection,
+} from "@mobile/features/annict";
+import type { CollageStateFilter } from "@mobile/features/meishi/types";
+import { useAnimeList } from "@mobile/features/works/useAnimeList";
+import { WATCH_STATUS_LABELS } from "@mobile/features/watch-history/useWatchHistory";
+import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { formatYearSeason } from "@mobile/components/anime-list/animeListUtils";
+import { Input } from "@mobile/components/ui";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { initialWindowMetrics } from "react-native-safe-area-context";
 import type { TFunction } from "i18next";
-import { useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export type AnimePickItem = {
   annictWorkId: number;

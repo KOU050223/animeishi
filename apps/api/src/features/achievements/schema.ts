@@ -1,5 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { bearerAuthWithAnnict, errorResponseSchema } from "@/lib/openapi";
+import { bearerAuthWithAnnict, errorResponseSchema } from "@api/lib/openapi";
 import { ACHIEVEMENT_KINDS } from "./definitions";
 
 const achievementSchema = z.object({

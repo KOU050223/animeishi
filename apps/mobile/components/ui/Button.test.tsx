@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Button } from "./Button";
-import { colors } from "@/lib/theme";
+import { colors } from "@mobile/lib/theme";
 
 // RNTL 14 では UNSAFE_getByType が無いため queryAll でホスト要素を探す
 const findIndicators = () =>

@@ -9,7 +9,7 @@ import {
   users,
   friends,
   exchangeRecords as exchangeRecordsTable,
-} from "@/db/schema";
+} from "@api/db/schema";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

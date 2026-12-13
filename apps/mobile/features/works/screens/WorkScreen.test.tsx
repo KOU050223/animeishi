@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { Linking } from "react-native";
-import WorkScreen from "@/app/work/[id]";
+import WorkScreen from "@mobile/app/work/[id]";
 
 const mockUseWorkDetail = jest.fn();
 const mockUseWorkCatalogAccess = jest.fn();
@@ -30,15 +30,15 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => mockParams,
 }));
 
-jest.mock("@/features/works/useWorkDetail", () => ({
+jest.mock("@mobile/features/works/useWorkDetail", () => ({
   useWorkDetail: (...args: unknown[]) => mockUseWorkDetail(...args),
 }));
 
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   useWorkCatalogAccess: () => mockUseWorkCatalogAccess(),
 }));
 
-jest.mock("@/features/annict/components/AnnictSoftGate", () => ({
+jest.mock("@mobile/features/annict/components/AnnictSoftGate", () => ({
   AnnictSoftGate: ({ testID }: { testID?: string }) => {
     const { View } = require("react-native");
     return <View testID={testID} />;

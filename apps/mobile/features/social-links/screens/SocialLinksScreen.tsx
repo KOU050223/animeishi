@@ -8,19 +8,19 @@ import {
 } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { Button, Input } from "@/components/ui";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { Button, Input } from "@mobile/components/ui";
 import {
   useSocialLinks,
   useSaveSocialLinks,
   SOCIAL_LINK_KINDS,
   socialLinkLabel,
-} from "@/features/social-links/socialLinks";
+} from "@mobile/features/social-links/socialLinks";
 import type {
   SocialLinkInput,
   SocialLinkKind,
   SocialLinkVisibility,
-} from "@/features/social-links/socialLinks";
+} from "@mobile/features/social-links/socialLinks";
 
 const VISIBILITIES: SocialLinkVisibility[] = ["public", "friends", "private"];
 

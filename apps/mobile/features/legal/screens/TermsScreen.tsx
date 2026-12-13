@@ -1,8 +1,8 @@
 import {
   LegalDocument,
   type LegalSection,
-} from "@/features/legal/components/LegalDocument";
-import { OPERATOR_NAME } from "@/features/legal/operator";
+} from "@mobile/features/legal/components/LegalDocument";
+import { OPERATOR_NAME } from "@mobile/features/legal/operator";
 
 const SECTIONS: LegalSection[] = [
   {

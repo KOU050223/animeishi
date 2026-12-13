@@ -1,9 +1,9 @@
 import { AppState, type AppStateStatus } from "react-native";
 import { renderHook } from "@testing-library/react-native";
-import { useAppOpenTracking } from "@/lib/useAppOpenTracking";
-import { trackEvent } from "@/lib/events";
+import { useAppOpenTracking } from "@mobile/lib/useAppOpenTracking";
+import { trackEvent } from "@mobile/lib/events";
 
-jest.mock("@/lib/events", () => ({ trackEvent: jest.fn() }));
+jest.mock("@mobile/lib/events", () => ({ trackEvent: jest.fn() }));
 
 const trackEventMock = jest.mocked(trackEvent);
 

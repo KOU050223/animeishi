@@ -5,8 +5,8 @@ import {
   fireEvent,
   waitFor,
 } from "@testing-library/react-native";
-import { PasskeySignInButton } from "@/features/auth/components/PasskeySignInButton";
-import { resetAuth, getAuthMock, loggedInUser } from "@/test-utils/auth";
+import { PasskeySignInButton } from "@mobile/features/auth/components/PasskeySignInButton";
+import { resetAuth, getAuthMock, loggedInUser } from "@mobile/test-utils/auth";
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({

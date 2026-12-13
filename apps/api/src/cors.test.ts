@@ -3,7 +3,7 @@ import {
   parseAllowedOrigins,
   resolveAllowedOrigin,
   type AllowedOriginsPolicy,
-} from "@/cors";
+} from "@api/cors";
 
 describe("parseAllowedOrigins", () => {
   it("カンマ区切りを分割し、空白と空要素を除去して allowlist を返す", () => {

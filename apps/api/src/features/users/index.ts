@@ -1,14 +1,14 @@
 import type { Context } from "hono";
 import { blockUserRoute, reportUserRoute, unblockUserRoute } from "./schema";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import {
   usersRepository,
   ReportRateLimitError,
   UserNotFoundError,
 } from "./repository";
-import { createDb } from "@/db/client";
-import { notifyUserReport } from "@/observability";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createDb } from "@api/db/client";
+import { notifyUserReport } from "@api/observability";
+import { createOpenApiApp } from "@api/lib/openapi";
 import { listCardSnapshotKeysBetween } from "../exchange-records/repository";
 
 function getBindings(c: Context): AuthEnv["Bindings"] & { AVATARS: R2Bucket } {

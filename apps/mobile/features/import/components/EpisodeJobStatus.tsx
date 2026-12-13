@@ -1,8 +1,8 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useDanimeEpisodeJob } from "@/features/import/useDanimeImport";
-import { episodeJobStatusText } from "@/features/import/episodeJobStatus";
+import { useDanimeEpisodeJob } from "@mobile/features/import/useDanimeImport";
+import { episodeJobStatusText } from "@mobile/features/import/episodeJobStatus";
 
 export function DanimeEpisodeJobStatus({
   enabled = true,

@@ -1,6 +1,6 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import {
   createTierListRoute,
   deleteTierListRoute,
@@ -10,18 +10,18 @@ import {
   unshareTierListRoute,
   updateTierListRoute,
 } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import {
   tierListsRepository,
   type TierListItem,
   type TierListWithItems,
 } from "./repository";
-import type { TierListKind } from "@/db/schema";
+import type { TierListKind } from "@api/db/schema";
 import { feedRepository, type RecordActivityInput } from "../feed/repository";
 import { worksRepository } from "../works/repository";
 import { unknownWorkIds } from "../works/unknownWorkIds";
-import { createDb } from "@/db/client";
-import { workImageUrl } from "@/lib/catalog/workImage";
+import { createDb } from "@api/db/client";
+import { workImageUrl } from "@api/lib/catalog/workImage";
 
 function getBindings(
   c: Context,

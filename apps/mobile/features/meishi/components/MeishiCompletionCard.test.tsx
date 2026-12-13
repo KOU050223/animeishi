@@ -1,13 +1,13 @@
 import React from "react";
 import { render, screen, fireEvent } from "@testing-library/react-native";
-import { MeishiCompletionCard } from "@/features/meishi/components/MeishiCompletionCard";
-import type { MeishiCompletion } from "@/features/meishi/useMeishiCompletion";
+import { MeishiCompletionCard } from "@mobile/features/meishi/components/MeishiCompletionCard";
+import type { MeishiCompletion } from "@mobile/features/meishi/useMeishiCompletion";
 
 let mockCompletion: MeishiCompletion;
 const mockReload = jest.fn();
 const mockPush = jest.fn();
 
-jest.mock("@/features/meishi/useMeishiCompletion", () => ({
+jest.mock("@mobile/features/meishi/useMeishiCompletion", () => ({
   useMeishiCompletion: () => mockCompletion,
 }));
 

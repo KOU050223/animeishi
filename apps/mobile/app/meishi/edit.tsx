@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import {
   MeishiEditScreen,
   type MeishiEditScreenParams,
-} from "@/features/meishi/screens/MeishiEditScreen";
+} from "@mobile/features/meishi/screens/MeishiEditScreen";
 
 export default function MeishiEditRoute() {
   const params = useLocalSearchParams<MeishiEditScreenParams>();

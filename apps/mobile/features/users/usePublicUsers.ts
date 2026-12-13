@@ -4,24 +4,27 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
   readRetryAfterSeconds,
-} from "@/lib/apiError";
-import { apiErrorMessage } from "@/lib/apiErrorMessages";
+} from "@mobile/lib/apiError";
+import { apiErrorMessage } from "@mobile/lib/apiErrorMessages";
 import {
   publicUserQueries,
   type PublicUsersResponse,
   type PublicUsersSort,
-} from "@/lib/queries/users";
+} from "@mobile/lib/queries/users";
 
 export const PUBLIC_USERS_KEY = publicUserQueries.all;
 const publicUsersQueryKey = (sort: PublicUsersSort) =>
   publicUserQueries.key(sort);
 
-export type { PublicUsersSort, PublicUserItem } from "@/lib/queries/users";
+export type {
+  PublicUsersSort,
+  PublicUserItem,
+} from "@mobile/lib/queries/users";
 
 export function usePublicUsers(sort: PublicUsersSort) {
   const { isSignedIn } = useAuth();

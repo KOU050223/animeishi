@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { episodeRecords, watchHistory, annictWorks } from "@/db/schema";
+import type { DrizzleDb } from "@api/db/client";
+import { episodeRecords, watchHistory, annictWorks } from "@api/db/schema";
 import type { SeasonCandidate } from "./service";
 
 export function achievementsRepository(db: DrizzleDb, currentUserId: string) {

@@ -1,6 +1,6 @@
 import { View, Text, TouchableOpacity } from "react-native";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
-import { haptics } from "@/lib/haptics";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import { haptics } from "@mobile/lib/haptics";
 
 export type SegmentItem = {
   label: string;

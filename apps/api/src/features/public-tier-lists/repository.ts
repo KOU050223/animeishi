@@ -1,5 +1,5 @@
 import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
+import type { DrizzleDb } from "@api/db/client";
 import {
   users,
   tierLists,
@@ -7,13 +7,13 @@ import {
   tierListLikes,
   annictWorks,
   annictCharacters,
-} from "@/db/schema";
-import type { TierListKind } from "@/db/schema";
+} from "@api/db/schema";
+import type { TierListKind } from "@api/db/schema";
 import type { TierRow } from "../share/service";
 import { parseTiersJson } from "../share/service";
 import { fetchTierListItems } from "../tier-lists/repository";
 import { isForeignKeyViolation } from "../users/repository";
-import { notBlockedBetween } from "@/features/users/blockConditions";
+import { notBlockedBetween } from "@api/features/users/blockConditions";
 
 export type PublicTierListsSort = "likes" | "new";
 

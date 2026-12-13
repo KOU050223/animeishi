@@ -6,12 +6,16 @@ import {
   QUERY_CACHE_STORAGE_KEY,
   queryCacheBuster,
   queryClient,
-} from "@/lib/queryClient";
+} from "@mobile/lib/queryClient";
 import {
   useClearQueryCacheOnSignOut,
   useSignOut,
-} from "@/features/auth/useSignOut";
-import { loggedInUser, resetAuth, signedOutUser } from "@/test-utils/auth";
+} from "@mobile/features/auth/useSignOut";
+import {
+  loggedInUser,
+  resetAuth,
+  signedOutUser,
+} from "@mobile/test-utils/auth";
 
 const PERSISTED = JSON.stringify({
   buster: queryCacheBuster,

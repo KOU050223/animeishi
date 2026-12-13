@@ -17,30 +17,30 @@ import QRCode from "react-native-qrcode-svg";
 import * as Clipboard from "expo-clipboard";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
-import { useQrScanner } from "@/features/friends/useQrScanner";
-import { useAddFriend } from "@/features/friends/useFriends";
-import { useExchangeQrValue } from "@/features/friends/useExchangeQrValue";
-import { nearbyExchange } from "@/features/friends/nearbyExchange";
-import { NearbyExchangeView } from "@/features/friends/components/nearby/NearbyExchangeView";
-import { ApiRequestError } from "@/lib/apiError";
-import { enqueueExchange } from "@/features/friends/exchangeQueue";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import { useQrScanner } from "@mobile/features/friends/useQrScanner";
+import { useAddFriend } from "@mobile/features/friends/useFriends";
+import { useExchangeQrValue } from "@mobile/features/friends/useExchangeQrValue";
+import { nearbyExchange } from "@mobile/features/friends/nearbyExchange";
+import { NearbyExchangeView } from "@mobile/features/friends/components/nearby/NearbyExchangeView";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { enqueueExchange } from "@mobile/features/friends/exchangeQueue";
 import {
   ExchangeResultLayer,
   type ExchangeResult,
-} from "@/features/friends/components/ExchangeResultLayer";
-import { ScanFallback } from "@/features/friends/components/ScanFallback";
-import { MeishiCard } from "@/features/meishi/components/MeishiCard";
-import { MeishiSnapshotImage } from "@/features/meishi/components/MeishiSnapshotImage";
-import { buildProfileUrl } from "@/lib/profileUrl";
-import { publicProfileQueries } from "@/lib/queries/publicProfile";
-import { shareTierListUrl } from "@/features/tier-lists/share";
-import { saveQrImage } from "@/features/friends/qrImage";
-import { alert } from "@/lib/dialog";
-import { trackEvent } from "@/lib/events";
-import { useProfile } from "@/features/me/useProfile";
-import { useMeishiLibrary } from "@/features/meishi/useMeishiLibrary";
-import { SegmentedControl } from "@/components/ui";
+} from "@mobile/features/friends/components/ExchangeResultLayer";
+import { ScanFallback } from "@mobile/features/friends/components/ScanFallback";
+import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
+import { MeishiSnapshotImage } from "@mobile/features/meishi/components/MeishiSnapshotImage";
+import { buildProfileUrl } from "@mobile/lib/profileUrl";
+import { publicProfileQueries } from "@mobile/lib/queries/publicProfile";
+import { shareTierListUrl } from "@mobile/features/tier-lists/share";
+import { saveQrImage } from "@mobile/features/friends/qrImage";
+import { alert } from "@mobile/lib/dialog";
+import { trackEvent } from "@mobile/lib/events";
+import { useProfile } from "@mobile/features/me/useProfile";
+import { useMeishiLibrary } from "@mobile/features/meishi/useMeishiLibrary";
+import { SegmentedControl } from "@mobile/components/ui";
 
 const COPIED_LABEL_MS = 2000;
 

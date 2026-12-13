@@ -1,8 +1,8 @@
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@clerk/expo";
-import { alert, confirm } from "@/lib/dialog";
-import { useBlockUser } from "@/features/users/useModeration";
-import { useReportWorkList } from "@/features/work-lists/useWorkLists";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { useBlockUser } from "@mobile/features/users/useModeration";
+import { useReportWorkList } from "@mobile/features/work-lists/useWorkLists";
 
 export function useReportWorkListFlow() {
   const { t } = useTranslation();

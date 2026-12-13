@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 async function importWebUrl() {
   vi.resetModules();
-  return (await import("@/lib/webUrl/webUrl.web")).webUrl;
+  return (await import("@mobile/lib/webUrl/webUrl.web")).webUrl;
 }
 
 describe("webUrl (web)", () => {

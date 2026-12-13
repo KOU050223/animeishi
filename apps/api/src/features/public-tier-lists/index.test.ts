@@ -4,8 +4,8 @@ import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { publicTierListsRoute } from "@/features/public-tier-lists";
-import { usersRoute } from "@/features/users";
+import { publicTierListsRoute } from "@api/features/public-tier-lists";
+import { usersRoute } from "@api/features/users";
 import {
   users,
   annictWorks,
@@ -14,8 +14,8 @@ import {
   tierListItems,
   tierListLikes,
   blocks,
-} from "@/db/schema";
-import type { TierListKind } from "@/db/schema";
+} from "@api/db/schema";
+import type { TierListKind } from "@api/db/schema";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

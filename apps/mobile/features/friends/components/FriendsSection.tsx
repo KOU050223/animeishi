@@ -10,21 +10,24 @@ import {
 import { useFocusEffect, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
-import { useFriends, useRemoveFriend } from "@/features/friends/useFriends";
-import type { FriendItem } from "@/features/friends/useFriends";
-import { useExchangeRecords } from "@/features/exchange-records/useExchangeRecords";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import {
+  useFriends,
+  useRemoveFriend,
+} from "@mobile/features/friends/useFriends";
+import type { FriendItem } from "@mobile/features/friends/useFriends";
+import { useExchangeRecords } from "@mobile/features/exchange-records/useExchangeRecords";
 import {
   useFriendThanks,
   useUnreadThanksCount,
-} from "@/features/friend-thanks/useFriendThanks";
-import { useFriendRequests } from "@/features/friend-requests/useFriendRequests";
-import type { FriendRequestItem } from "@/features/friend-requests/useFriendRequests";
-import { alert, confirm } from "@/lib/dialog";
-import { ListLoadingSkeleton } from "@/components/ui/ListLoadingSkeleton";
-import { MeishiCard } from "@/features/meishi/components/MeishiCard";
-import { MeishiSnapshotImage } from "@/features/meishi/components/MeishiSnapshotImage";
-import { buildProfileUrl } from "@/lib/profileUrl";
+} from "@mobile/features/friend-thanks/useFriendThanks";
+import { useFriendRequests } from "@mobile/features/friend-requests/useFriendRequests";
+import type { FriendRequestItem } from "@mobile/features/friend-requests/useFriendRequests";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
+import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
+import { MeishiSnapshotImage } from "@mobile/features/meishi/components/MeishiSnapshotImage";
+import { buildProfileUrl } from "@mobile/lib/profileUrl";
 
 function formatExchangedAt(iso: string, language: string): string {
   const date = new Date(iso);

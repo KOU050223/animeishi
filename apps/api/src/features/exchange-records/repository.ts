@@ -1,10 +1,10 @@
 import { and, desc, eq, gte, isNull, lt, or, sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { exchangeRecords } from "@/db/schema";
-import type { ExchangeRecord, ExchangeRecordSource } from "@/db/schema";
-import { jstDayRange } from "@/lib/jst";
+import type { DrizzleDb } from "@api/db/client";
+import { exchangeRecords } from "@api/db/schema";
+import type { ExchangeRecord, ExchangeRecordSource } from "@api/db/schema";
+import { jstDayRange } from "@api/lib/jst";
 import { copyPublicCardSnapshot } from "./cardSnapshot";
-import { toUnixSeconds } from "@/db/unixSeconds";
+import { toUnixSeconds } from "@api/db/unixSeconds";
 
 export class ExchangeRecordNotFoundError extends Error {
   constructor(recordId: number) {

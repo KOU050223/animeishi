@@ -1,11 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch } from "@mobile/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
   readRetryAfterSeconds,
-} from "@/lib/apiError";
-import { apiErrorMessage } from "@/lib/apiErrorMessages";
+} from "@mobile/lib/apiError";
+import { apiErrorMessage } from "@mobile/lib/apiErrorMessages";
 
 export type FeedbackCategory = "bug" | "request" | "other";
 

@@ -12,27 +12,30 @@ import { useIsFocused } from "expo-router";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { MeishiCard } from "@/features/meishi/components/MeishiCard";
+import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
 import {
   ExchangeResultLayer,
   type ExchangeResult,
-} from "@/features/friends/components/ExchangeResultLayer";
-import { ApiRequestError } from "@/lib/apiError";
-import { alert } from "@/lib/dialog";
-import { enqueueExchange } from "@/features/friends/exchangeQueue";
-import { haptics } from "@/lib/haptics";
-import { useMeishiLibrary } from "@/features/meishi/useMeishiLibrary";
+} from "@mobile/features/friends/components/ExchangeResultLayer";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { alert } from "@mobile/lib/dialog";
+import { enqueueExchange } from "@mobile/features/friends/exchangeQueue";
+import { haptics } from "@mobile/lib/haptics";
+import { useMeishiLibrary } from "@mobile/features/meishi/useMeishiLibrary";
 import {
   approachProgress,
   selectTapPeers,
   selectTargetPeer,
   useNearbyExchangeSession,
-} from "@/features/friends/nearbyExchange";
-import type { NearbySessionState } from "@/features/friends/nearbyExchange/exchangeSession";
-import { parseQrPayload, type QrPayload } from "@/features/friends/qrParser";
-import { useExchangeQrValue } from "@/features/friends/useExchangeQrValue";
-import { useAddFriend } from "@/features/friends/useFriends";
-import { useProfile } from "@/features/me/useProfile";
+} from "@mobile/features/friends/nearbyExchange";
+import type { NearbySessionState } from "@mobile/features/friends/nearbyExchange/exchangeSession";
+import {
+  parseQrPayload,
+  type QrPayload,
+} from "@mobile/features/friends/qrParser";
+import { useExchangeQrValue } from "@mobile/features/friends/useExchangeQrValue";
+import { useAddFriend } from "@mobile/features/friends/useFriends";
+import { useProfile } from "@mobile/features/me/useProfile";
 import { NearbyExchangeStage, type StagePhase } from "./NearbyExchangeStage";
 import { NearbyFallback } from "./NearbyFallback";
 import { nearbyHint } from "./nearbyHint";

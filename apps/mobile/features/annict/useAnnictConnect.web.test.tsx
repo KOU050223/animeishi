@@ -4,20 +4,20 @@
 import { createElement } from "react";
 import { renderHook, act, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import * as Sentry from "@sentry/react-native";
-import { captureAnalyticsEvent } from "@/lib/analytics/client";
+import { captureAnalyticsEvent } from "@mobile/lib/analytics/client";
 import { ANNICT_FUNNEL_EVENT } from "@animeishi/observability";
 
 import {
   useAnnictConnect,
   ANNICT_STATE_STORAGE_KEY,
   ANNICT_FUNNEL_SURFACE_STORAGE_KEY,
-} from "@/features/annict/useAnnictConnect.web";
+} from "@mobile/features/annict/useAnnictConnect.web";
 
 const mockDisconnectPost = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {

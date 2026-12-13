@@ -12,57 +12,57 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
-import { useThemeColors } from "@/lib/theme";
+import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   useWorkDetail,
   WORK_DETAIL_QUERY_KEY,
   workDetailQueryKey,
-} from "@/features/works/useWorkDetail";
+} from "@mobile/features/works/useWorkDetail";
 import {
   useDeleteWatchHistory,
   useUpsertWatchHistory,
   WATCH_STATUS_LABELS,
-} from "@/features/watch-history/useWatchHistory";
-import type { UpsertWatchHistoryError } from "@/features/watch-history/useWatchHistory";
+} from "@mobile/features/watch-history/useWatchHistory";
+import type { UpsertWatchHistoryError } from "@mobile/features/watch-history/useWatchHistory";
 import {
   useRecordEpisode,
   useUnrecordEpisode,
   useWorkEpisodes,
-} from "@/features/works/useWorkEpisodes";
+} from "@mobile/features/works/useWorkEpisodes";
 import type {
   EpisodeRecordError,
   WorkEpisode,
-} from "@/features/works/useWorkEpisodes";
-import { episodeLabel } from "@/features/works/episodeLabel";
+} from "@mobile/features/works/useWorkEpisodes";
+import { episodeLabel } from "@mobile/features/works/episodeLabel";
 import {
   useDeleteWorkRating,
   useUpsertWorkRating,
   useWorkRating,
   WORK_RATING_LABELS,
-} from "@/features/work-ratings/useWorkRating";
+} from "@mobile/features/work-ratings/useWorkRating";
 import type {
   WorkRating,
   WorkRatingError,
-} from "@/features/work-ratings/useWorkRating";
+} from "@mobile/features/work-ratings/useWorkRating";
 import {
   loadWorkRatingHintSeen,
   markWorkRatingHintSeen,
-} from "@/features/work-ratings/workRatingHint";
-import type { WatchState } from "@/features/watch-history/watchStatusLabels";
-import { alert } from "@/lib/dialog";
+} from "@mobile/features/work-ratings/workRatingHint";
+import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
+import { alert } from "@mobile/lib/dialog";
 import {
   useAnnictConnection,
   useAnnictTokenErrorPrompt,
-} from "@/features/annict";
-import { AnnictSoftGate } from "@/features/annict/components/AnnictSoftGate";
-import { trackEvent } from "@/lib/events";
-import { featureFlags } from "@/lib/featureFlags";
+} from "@mobile/features/annict";
+import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
+import { trackEvent } from "@mobile/lib/events";
+import { featureFlags } from "@mobile/lib/featureFlags";
 import { TRACK_EVENT_KEYS } from "@animeishi/observability";
-import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
-import { AddToWorkListSheet } from "@/features/work-lists/components";
-import { buildDanimeWorkSearchUrl } from "@/features/import/workSearchUrl";
+import { Skeleton, SkeletonGroup } from "@mobile/components/ui/Skeleton";
+import { AddToWorkListSheet } from "@mobile/features/work-lists/components";
+import { buildDanimeWorkSearchUrl } from "@mobile/features/import/workSearchUrl";
 import {
   DetailLink,
   SectionTitle,

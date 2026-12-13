@@ -1,6 +1,6 @@
 import { Stack } from "expo-router";
-import { useStackHeaderOptions } from "@/lib/theme/stackHeaderOptions";
-import { useThemeColors } from "@/lib/theme";
+import { useStackHeaderOptions } from "@mobile/lib/theme/stackHeaderOptions";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export default function HomeLayout() {
   const colors = useThemeColors();

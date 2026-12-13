@@ -2,8 +2,8 @@ import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
 import { useTranslation } from "react-i18next";
-import { alert, confirm } from "@/lib/dialog";
-import { useAuthenticatedImageSource } from "@/lib/authenticatedImage";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { useAuthenticatedImageSource } from "@mobile/lib/authenticatedImage";
 import {
   useCreateExchangeRecord,
   useExchangeRecordsForFriend,
@@ -11,7 +11,7 @@ import {
   useDeleteExchangeRecord,
   type ExchangeRecordItem,
   type ExchangeRecordUpdate,
-} from "@/features/exchange-records/useExchangeRecords";
+} from "@mobile/features/exchange-records/useExchangeRecords";
 import { ExchangeRecordSheet } from "./ExchangeRecordSheet";
 
 function formatMetAt(iso: string, language: string): string {

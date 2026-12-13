@@ -1,4 +1,4 @@
-import { SignInScreen } from "@/features/auth/screens/SignInScreen";
+import { SignInScreen } from "@mobile/features/auth/screens/SignInScreen";
 
 export default function SignInRoute() {
   return <SignInScreen />;

@@ -7,7 +7,7 @@ import {
   bearerAuthWithAnnict,
   errorResponseSchema,
   successResponseSchema,
-} from "@/lib/openapi";
+} from "@api/lib/openapi";
 
 const favoriteSchema = z.object({
   id: z.number().int(),

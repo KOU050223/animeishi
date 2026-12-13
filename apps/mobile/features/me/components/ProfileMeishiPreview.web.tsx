@@ -10,8 +10,8 @@ import { useTranslation } from "react-i18next";
 import {
   MeishiCard,
   type MeishiCardProps,
-} from "@/features/meishi/components/MeishiCard";
-import { resolveMeishiDocument } from "@/features/meishi/templates";
+} from "@mobile/features/meishi/components/MeishiCard";
+import { resolveMeishiDocument } from "@mobile/features/meishi/templates";
 
 export function ProfileMeishiPreview(props: MeishiCardProps) {
   const { t } = useTranslation();

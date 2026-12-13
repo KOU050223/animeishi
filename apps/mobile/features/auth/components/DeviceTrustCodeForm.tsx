@@ -3,13 +3,13 @@ import type { TFunction } from "i18next";
 import { useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Input } from "@/components/ui";
+import { Input } from "@mobile/components/ui";
 import {
   throwIfAuthError,
   toAuthErrorMessage,
-} from "@/features/auth/authErrors";
-import { getIncompleteSignInMessage } from "@/features/auth/signInStatus";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/features/auth/authErrors";
+import { getIncompleteSignInMessage } from "@mobile/features/auth/signInStatus";
+import { useThemeColors } from "@mobile/lib/theme";
 
 type Props = {
   email: string;

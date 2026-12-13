@@ -1,5 +1,5 @@
 import i18next from "i18next";
-import type { TranslationKey } from "@/lib/i18n/keys";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 const API_ERROR_MESSAGE_KEYS = {
   rate_limited: "リクエストが多すぎます。しばらくしてからお試しください",

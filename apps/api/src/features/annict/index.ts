@@ -1,13 +1,13 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import {
   annictDisconnectRoute,
   annictExchangeRoute,
   getAnnictConnectionRoute,
 } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
-import { createDb } from "@/db/client";
+import { createOpenApiApp } from "@api/lib/openapi";
+import { createDb } from "@api/db/client";
 import { annictRepository } from "./repository";
 import {
   AnnictApiError,

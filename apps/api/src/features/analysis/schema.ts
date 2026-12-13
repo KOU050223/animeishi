@@ -3,8 +3,8 @@ import {
   bearerAuth,
   bearerAuthWithAnnict,
   errorResponseSchema,
-} from "@/lib/openapi";
-import { WATCH_STATES } from "@/db/schema";
+} from "@api/lib/openapi";
+import { WATCH_STATES } from "@api/db/schema";
 
 const analysisSectionSchema = z.object({
   key: z.string(),

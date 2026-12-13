@@ -64,16 +64,19 @@ Sentry・Workflows 経由で `cloudflare:*` モジュールを import する Wor
 エントリであり、Node 上では評価できないため。API のルート組み立てを変えたら
 この分離が追従するか確認する。
 
-## API 内部の `@/` の解決
+## API 内部の `@api/` の解決
 
-API のソースは内部 import に `@/`（apps/api/tsconfig.json の `paths`）を
+API のソースは内部 import に `@api/`（apps/api/tsconfig.json の `paths`）を
 使う。OpenAPI 生成スクリプトは tsx で動き、tsx はこのパッケージの tsconfig で
 specifier を解決するため、packages/api-contract/tsconfig.json にも
-`"@/*": ["../../apps/api/src/*"]` を持たせて API の import 表記は
+`"@api/*": ["../../apps/api/src/*"]` を持たせて API の import 表記は
 変えずに解決している。同じ paths がこのパッケージの typecheck タスク（tsc）
 にも効く。
 
-mobile 側の `@/*` は apps/mobile 内だけを指す。mobile が Hono RPC の型を通じて
+エイリアスはアプリごとに名前を分けている（API は `@api/`、mobile は `@mobile/`）。
+以前は両方とも `@/` で、同じ specifier が設定によって別のディレクトリを指していた。
+
+mobile 側の `@mobile/*` は apps/mobile 内だけを指す。mobile が Hono RPC の型を通じて
 読むのは生成済みの `rpcSchema.d.ts` だけであり、apps/api/src への paths は
 持たない。`apps/mobile/worker/` は Workers 固有の型を使うため、
 `worker/tsconfig.json` にだけ `@cloudflare/workers-types` を持たせて別に

@@ -1,5 +1,5 @@
 import { integer, sqliteTable, text, index } from "drizzle-orm/sqlite-core";
-import { users } from "@/features/users/schema.db";
+import { users } from "@api/features/users/schema.db";
 
 export const FEEDBACK_CATEGORIES = ["bug", "request", "other"] as const;
 

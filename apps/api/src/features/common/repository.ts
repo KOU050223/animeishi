@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { currentAnnictSeason } from "@/lib/annict/client";
+import type { DrizzleDb } from "@api/db/client";
+import { currentAnnictSeason } from "@api/lib/annict/client";
 
 type WorkRow = { annictWorkId: number; title: string };
 

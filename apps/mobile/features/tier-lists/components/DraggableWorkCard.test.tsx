@@ -2,7 +2,7 @@ import { render } from "@testing-library/react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { getByGestureTestId } from "react-native-gesture-handler/jest-utils";
 import { DraggableWorkCard } from "./DraggableWorkCard";
-import type { TierItem } from "@/features/tier-lists/types";
+import type { TierItem } from "@mobile/features/tier-lists/types";
 
 jest.mock("react-native-gesture-handler/src/RNGestureHandlerModule", () =>
   require("react-native-gesture-handler/src/mocks/module"),

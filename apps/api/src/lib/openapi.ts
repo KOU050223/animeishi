@@ -2,7 +2,7 @@ import { swaggerUI } from "@hono/swagger-ui";
 import { z, OpenAPIHono } from "@hono/zod-openapi";
 import { HTTPException } from "hono/http-exception";
 import type { Context, Env } from "hono";
-import { handleError, reportApiFailure } from "@/observability";
+import { handleError, reportApiFailure } from "@api/observability";
 
 /**
  * API エラー応答の共通形。ルート・ミドルウェアとも `{error, code}` を返す。

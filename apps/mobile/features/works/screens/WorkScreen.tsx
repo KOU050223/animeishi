@@ -1,20 +1,20 @@
 import { ScrollView, Text, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { BackButton } from "@/components/ui";
-import { AnnictSoftGate } from "@/features/annict/components/AnnictSoftGate";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { BackButton } from "@mobile/components/ui";
+import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
 import {
   WorkDetailHeader,
   WorkDetailInfo,
-} from "@/features/works/components/WorkDetailInfo";
-import { WorkDetailSkeleton } from "@/features/works/components/WorkDetailSkeleton";
+} from "@mobile/features/works/components/WorkDetailInfo";
+import { WorkDetailSkeleton } from "@mobile/features/works/components/WorkDetailSkeleton";
 import {
   seasonListHref,
   workMediaLabel,
-} from "@/features/works/components/workDetailFormat";
-import { useWorkCatalogAccess } from "@/features/annict";
-import { useWorkDetail } from "@/features/works/useWorkDetail";
+} from "@mobile/features/works/components/workDetailFormat";
+import { useWorkCatalogAccess } from "@mobile/features/annict";
+import { useWorkDetail } from "@mobile/features/works/useWorkDetail";
 
 function parseWorkId(raw: string | string[] | undefined): number | null {
   if (typeof raw !== "string" || !/^\d+$/.test(raw)) return null;

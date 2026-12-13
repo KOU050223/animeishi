@@ -1,4 +1,4 @@
-import type { SavedTierListResponse } from "@/lib/queries/tierLists";
+import type { SavedTierListResponse } from "@mobile/lib/queries/tierLists";
 import {
   assignItem,
   parseTiersJson,

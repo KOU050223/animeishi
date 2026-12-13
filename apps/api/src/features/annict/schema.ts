@@ -3,7 +3,7 @@ import {
   bearerAuth,
   bearerAuthWithAnnict,
   errorResponseSchema,
-} from "@/lib/openapi";
+} from "@api/lib/openapi";
 
 // redirect_uri はトークン交換時の検証に使われるため、モバイルが実際に使った値を
 // そのまま送る（Annict アプリ設定に登録済みの deep link）。

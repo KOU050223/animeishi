@@ -1,5 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { requireAnnictToken } from "@/lib/annict/middleware";
+import { requireAnnictToken } from "@api/lib/annict/middleware";
 import {
   annictRateLimitedResponse,
   annictUpstreamErrorResponse,
@@ -7,9 +7,9 @@ import {
   bearerAuthWithAnnict,
   errorResponseSchema,
   successResponseSchema,
-} from "@/lib/openapi";
+} from "@api/lib/openapi";
 import { WATCH_STATES } from "./schema.db";
-import { ANNICT_STATUS_STATES } from "@/lib/annict/statusState";
+import { ANNICT_STATUS_STATES } from "@api/lib/annict/statusState";
 
 export const watchHistoryUpsertSchema = z.object({
   state: z.enum(ANNICT_STATUS_STATES, {

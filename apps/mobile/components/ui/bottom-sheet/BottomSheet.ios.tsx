@@ -1,6 +1,6 @@
 import { BottomSheet as ExpoUIBottomSheet, RNHostView } from "@expo/ui";
 import { View } from "react-native";
-import { useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@mobile/lib/theme";
 import { useDeferredOnClosed } from "./useDeferredOnClosed";
 import type { BottomSheetProps } from "./types";
 

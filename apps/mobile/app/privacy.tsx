@@ -1,5 +1,5 @@
-import { PrivacyScreen } from "@/features/legal/screens/PrivacyScreen";
-import { publicMetadata } from "@/lib/web/publicMetadata";
+import { PrivacyScreen } from "@mobile/features/legal/screens/PrivacyScreen";
+import { publicMetadata } from "@mobile/lib/web/publicMetadata";
 
 export function generateMetadata() {
   return publicMetadata(

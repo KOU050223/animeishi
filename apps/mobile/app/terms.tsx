@@ -1,5 +1,5 @@
-import { TermsScreen } from "@/features/legal/screens/TermsScreen";
-import { publicMetadata } from "@/lib/web/publicMetadata";
+import { TermsScreen } from "@mobile/features/legal/screens/TermsScreen";
+import { publicMetadata } from "@mobile/lib/web/publicMetadata";
 
 export function generateMetadata() {
   return publicMetadata(

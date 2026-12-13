@@ -1,15 +1,15 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
-import { ApiRequestError, readApiErrorCode } from "@/lib/apiError";
-import { friendThanksQueries } from "@/lib/queries/friendThanks";
-import type { ThanksPresetKey } from "@/lib/queries/friendThanks";
+import { apiClient, apiFetch } from "@mobile/lib/api";
+import { ApiRequestError, readApiErrorCode } from "@mobile/lib/apiError";
+import { friendThanksQueries } from "@mobile/lib/queries/friendThanks";
+import type { ThanksPresetKey } from "@mobile/lib/queries/friendThanks";
 
 export type {
   ReceivedThanksItem,
   SentThanksItem,
   ThanksPresetKey,
-} from "@/lib/queries/friendThanks";
+} from "@mobile/lib/queries/friendThanks";
 
 export const THANKS_PRESET_TEXT = {
   thanks_for_card: "名刺ありがとうございました！",

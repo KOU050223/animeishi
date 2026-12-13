@@ -1,19 +1,19 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
   readRetryAfterSeconds,
-} from "@/lib/apiError";
-import { apiErrorMessage } from "@/lib/apiErrorMessages";
-import { useAnnictConnection } from "@/features/annict";
-import { WATCH_HISTORY_QUERY_KEY } from "@/features/watch-history/watchHistoryKey";
+} from "@mobile/lib/apiError";
+import { apiErrorMessage } from "@mobile/lib/apiErrorMessages";
+import { useAnnictConnection } from "@mobile/features/annict";
+import { WATCH_HISTORY_QUERY_KEY } from "@mobile/features/watch-history/watchHistoryKey";
 import {
   analysisQueries,
   type GetAnalysisResponse,
   type GenerateAnalysisResponse,
-} from "@/lib/queries/analysis";
+} from "@mobile/lib/queries/analysis";
 
 export type AnalysisResult = NonNullable<GetAnalysisResponse["analysis"]>;
 

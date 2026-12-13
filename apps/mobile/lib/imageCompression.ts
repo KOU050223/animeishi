@@ -3,7 +3,7 @@ import { MEISHI_ASSET_MAX_BYTES } from "@animeishi/shared";
 import {
   resolveImageOutputFormat,
   type ImageOutputFormat,
-} from "@/lib/imageOutputFormat";
+} from "@mobile/lib/imageOutputFormat";
 import { readLocalFileBlob } from "./readLocalFileBlob";
 
 export const AVATAR_MAX_DIMENSION = 512;

@@ -4,23 +4,23 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import {
   useBulkRegisterWatchHistory,
   useDanimeMatch,
-} from "@/features/import/useDanimeImport";
-import { COMMON_POINTS_QUERY_KEY } from "@/features/users/useCommonPoints";
-import { ApiRequestError } from "@/lib/apiError";
+} from "@mobile/features/import/useDanimeImport";
+import { COMMON_POINTS_QUERY_KEY } from "@mobile/features/users/useCommonPoints";
+import { ApiRequestError } from "@mobile/lib/apiError";
 import { DANIME_EXTRACT_SCHEMA_VERSION } from "@animeishi/danime-core";
 import type {
   DanimeAnnictWork,
   DanimeExtractedLists,
   DanimeMatchItem,
 } from "@animeishi/danime-core";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { createTestQueryClient } from "@/test-utils/queryClient";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 const mockMatchPost = jest.fn();
 const mockBulkPost = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {
@@ -37,7 +37,7 @@ jest.mock("@/lib/api", () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   buildAnnictAuthHeader: async () => ({ "X-Annict-Token": "annict_tok" }),
 }));
 

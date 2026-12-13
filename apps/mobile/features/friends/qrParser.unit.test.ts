@@ -4,7 +4,7 @@ import {
   encodeMiniMeishi,
   parseQrPayload,
   parseUserIdFromQr,
-} from "@/features/friends/qrParser";
+} from "@mobile/features/friends/qrParser";
 
 const CLERK_ID = "user_2abcDEF1234567890ghijKLMN";
 const LEGACY_UID = "AbCdEf0123456789GhIjKlMnOpQr";

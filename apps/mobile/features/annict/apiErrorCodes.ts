@@ -1,4 +1,4 @@
-import { ApiRequestError } from "@/lib/apiError";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const ANNICT_TOKEN_ERROR_CODES: ReadonlySet<string> = new Set([
   "annict_token_required",

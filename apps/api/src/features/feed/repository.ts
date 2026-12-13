@@ -1,8 +1,8 @@
 import { and, desc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { activities, annictWorks, friends, users } from "@/db/schema";
-import type { ActivityType } from "@/db/schema";
-import { notBlockedBetween } from "@/features/users/blockConditions";
+import type { DrizzleDb } from "@api/db/client";
+import { activities, annictWorks, friends, users } from "@api/db/schema";
+import type { ActivityType } from "@api/db/schema";
+import { notBlockedBetween } from "@api/features/users/blockConditions";
 
 export type RecordActivityInput = {
   type: ActivityType;

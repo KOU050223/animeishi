@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import type {
   NearbyPeer,
   NearbyTapRequest,
-} from "@/features/friends/nearbyExchange";
+} from "@mobile/features/friends/nearbyExchange";
 
 export function NearbyTapList({
   peers,

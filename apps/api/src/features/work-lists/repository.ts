@@ -10,17 +10,17 @@ import {
   sql,
 } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
-import type { DrizzleDb } from "@/db/client";
+import type { DrizzleDb } from "@api/db/client";
 import {
   annictWorks,
   users,
   workLists,
   workListItems,
   workListLikes,
-} from "@/db/schema";
-import type { WorkList } from "@/db/schema";
+} from "@api/db/schema";
+import type { WorkList } from "@api/db/schema";
 import type { AnnictWorkMeta } from "../works/repository";
-import { notBlockedBetween } from "@/features/users/blockConditions";
+import { notBlockedBetween } from "@api/features/users/blockConditions";
 
 export type WorkListItemWithWork = {
   annictWorkId: number;

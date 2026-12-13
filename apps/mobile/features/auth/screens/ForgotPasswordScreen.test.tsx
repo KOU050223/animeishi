@@ -5,8 +5,8 @@ import {
   fireEvent,
   waitFor,
 } from "@testing-library/react-native";
-import ForgotPasswordScreen from "@/app/(auth)/forgot-password";
-import { resetAuth, getAuthMock } from "@/test-utils/auth";
+import ForgotPasswordScreen from "@mobile/app/(auth)/forgot-password";
+import { resetAuth, getAuthMock } from "@mobile/test-utils/auth";
 
 const mockReplace = jest.fn();
 let mockParams: { email?: string } = {};

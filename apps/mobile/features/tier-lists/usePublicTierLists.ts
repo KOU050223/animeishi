@@ -5,18 +5,18 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
   readRetryAfterSeconds,
-} from "@/lib/apiError";
-import { apiErrorMessage } from "@/lib/apiErrorMessages";
-import { tierListQueries } from "@/lib/queries/tierLists";
+} from "@mobile/lib/apiError";
+import { apiErrorMessage } from "@mobile/lib/apiErrorMessages";
+import { tierListQueries } from "@mobile/lib/queries/tierLists";
 import type {
   PublicTierListsResponse,
   PublicTierListsSort,
-} from "@/lib/queries/tierLists";
+} from "@mobile/lib/queries/tierLists";
 
 export const PUBLIC_TIER_LISTS_KEY = tierListQueries.public.all;
 const publicTierListsQueryKey = tierListQueries.public.key;
@@ -26,7 +26,7 @@ export type {
   PublicTierListItem,
   PublicTierListsResponse,
   PublicTierListsSort,
-} from "@/lib/queries/tierLists";
+} from "@mobile/lib/queries/tierLists";
 
 export function usePublicTierLists(sort: PublicTierListsSort) {
   const { isSignedIn } = useAuth();

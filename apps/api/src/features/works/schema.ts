@@ -1,7 +1,7 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { WORKS_LOOKUP_MAX_IDS } from "@animeishi/shared";
-import { requireAnnictWorkCatalog } from "@/lib/annict/middleware";
-import { requireAuth } from "@/middleware/auth";
+import { requireAnnictWorkCatalog } from "@api/lib/annict/middleware";
+import { requireAuth } from "@api/middleware/auth";
 import {
   annictRateLimitedResponse,
   annictSharedTokenUnavailableResponse,
@@ -9,7 +9,7 @@ import {
   bearerAuth,
   bearerAuthWithAnnict,
   errorResponseSchema,
-} from "@/lib/openapi";
+} from "@api/lib/openapi";
 
 const worksSearchQuerySchema = z.object({
   title: z.string().trim().optional(),

@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { and, eq } from "drizzle-orm";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import {
   ExchangeRecordNotFoundError,
   NotFriendError,
@@ -15,10 +15,10 @@ import {
   listExchangeRecordsRoute,
   updateExchangeRecordRoute,
 } from "./schema";
-import { createDb } from "@/db/client";
-import { exchangeRecords as exchangeRecordsTable } from "@/db/schema";
-import { createOpenApiApp } from "@/lib/openapi";
-import type { ExchangeRecord } from "@/db/schema";
+import { createDb } from "@api/db/client";
+import { exchangeRecords as exchangeRecordsTable } from "@api/db/schema";
+import { createOpenApiApp } from "@api/lib/openapi";
+import type { ExchangeRecord } from "@api/db/schema";
 
 function getBindings(
   c: Context,

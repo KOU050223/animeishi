@@ -5,7 +5,7 @@ import { ClerkAPIResponseError } from "@clerk/backend/errors";
 import { eq, inArray, or } from "drizzle-orm";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { avatar, me, meishiAssets } from "@/features/me";
+import { avatar, me, meishiAssets } from "@api/features/me";
 import {
   annictTokens,
   annictWorks,
@@ -26,7 +26,7 @@ import {
   users,
   watchHistory,
   workLists,
-} from "@/db/schema";
+} from "@api/db/schema";
 
 const clerkUsers = vi.hoisted(() => ({
   getUser: vi.fn(),

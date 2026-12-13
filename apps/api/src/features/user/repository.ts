@@ -1,12 +1,12 @@
 import { and, desc, eq, gt, sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
+import type { DrizzleDb } from "@api/db/client";
 import {
   annictWorks,
   episodeRecords,
   favorites,
   watchHistory,
-} from "@/db/schema";
-import type { WatchHistory } from "@/db/schema";
+} from "@api/db/schema";
+import type { WatchHistory } from "@api/db/schema";
 
 export type UserWatchSummary = {
   watchedCount: number;

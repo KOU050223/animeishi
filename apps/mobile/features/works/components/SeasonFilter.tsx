@@ -1,9 +1,9 @@
 import { useTranslation } from "react-i18next";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { MenuPicker } from "@/components/ui/menu-picker";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
-import type { TranslationKey } from "@/lib/i18n/keys";
-import { haptics } from "@/lib/haptics";
+import { MenuPicker } from "@mobile/components/ui/menu-picker";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
+import { haptics } from "@mobile/lib/haptics";
 import { useAnimeListStyles } from "./animeListStyles";
 import {
   SEASON_FILTER_ALL,
@@ -13,7 +13,7 @@ import {
   selectableSeasonKeys,
   type SeasonFilterKey,
   type SeasonKey,
-} from "@/components/anime-list/animeListUtils";
+} from "@mobile/components/anime-list/animeListUtils";
 
 const SEASON_CHIP_KEYS = [SEASON_FILTER_ALL, ...SEASON_KEYS] as const;
 

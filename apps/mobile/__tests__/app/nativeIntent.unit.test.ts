@@ -1,8 +1,8 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { redirectSystemPath } from "@/app/+native-intent";
-import { appleAppSiteAssociation } from "@/worker/appleAppSiteAssociation";
+import { redirectSystemPath } from "@mobile/app/+native-intent";
+import { appleAppSiteAssociation } from "@mobile/worker/appleAppSiteAssociation";
 
 const appDir = join(__dirname, "../../app");
 

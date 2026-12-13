@@ -1,6 +1,6 @@
 import { desc, or, sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { annictWorks } from "@/db/schema";
+import type { DrizzleDb } from "@api/db/client";
+import { annictWorks } from "@api/db/schema";
 import type { AnnictSearcher, DanimeAnnictWork } from "@animeishi/danime-core";
 
 const LOCAL_SEARCH_MAX_ROWS = 200;

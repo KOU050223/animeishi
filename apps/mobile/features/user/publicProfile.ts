@@ -1,6 +1,6 @@
-import { apiUrl } from "@/lib/apiUrl";
-import { ApiRequestError } from "@/lib/apiError";
-import type { SocialLink } from "@/features/social-links/socialLinks";
+import { apiUrl } from "@mobile/lib/apiUrl";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import type { SocialLink } from "@mobile/features/social-links/socialLinks";
 
 export type NowWatching = {
   annictWorkId: number;

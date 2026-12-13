@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import {
   LibraryScreen,
   type LibraryScreenParams,
-} from "@/features/library/screens/LibraryScreen";
+} from "@mobile/features/library/screens/LibraryScreen";
 
 export default function LibraryRoute() {
   const params = useLocalSearchParams<LibraryScreenParams>();

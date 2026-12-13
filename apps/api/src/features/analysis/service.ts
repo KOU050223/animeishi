@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { WATCH_STATE_LABELS } from "@animeishi/shared";
-import { WATCH_STATES } from "@/db/schema";
-import type { WorkRatingValue } from "@/db/schema";
+import { WATCH_STATES } from "@api/db/schema";
+import type { WorkRatingValue } from "@api/db/schema";
 import { VALID_GENRES } from "../me/schema";
 import type { Genre } from "../me/schema";
 import type { WatchHistoryWithWork } from "../watch-history/repository";

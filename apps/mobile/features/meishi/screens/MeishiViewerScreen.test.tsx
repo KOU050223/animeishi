@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import MeishiViewerScreen from "@/app/meishi/[id]";
-import type { MeishiCardData } from "@/features/meishi/types";
+import MeishiViewerScreen from "@mobile/app/meishi/[id]";
+import type { MeishiCardData } from "@mobile/features/meishi/types";
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
@@ -34,14 +34,14 @@ jest.mock("expo-router", () => ({
   },
 }));
 
-jest.mock("@/features/meishi/components/MeishiCard", () => ({
+jest.mock("@mobile/features/meishi/components/MeishiCard", () => ({
   MeishiCard: () => {
     const { Text } = require("react-native");
     return <Text>名刺本体</Text>;
   },
 }));
 
-jest.mock("@/features/me/useProfile", () => ({
+jest.mock("@mobile/features/me/useProfile", () => ({
   useProfile: () => ({
     data: {
       id: "user_1",
@@ -53,24 +53,24 @@ jest.mock("@/features/me/useProfile", () => ({
   }),
 }));
 
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavorites: () => ({ data: [] }),
 }));
 
-jest.mock("@/features/social-links/socialLinks", () => ({
+jest.mock("@mobile/features/social-links/socialLinks", () => ({
   useSocialLinks: () => ({ data: { items: [] } }),
 }));
 
-jest.mock("@/features/watch-history/useWatchHistory", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
   useWatchHistory: () => ({ data: [] }),
 }));
 
-jest.mock("@/features/achievements/useAchievements", () => ({
+jest.mock("@mobile/features/achievements/useAchievements", () => ({
   useAchievements: () => ({ data: undefined }),
 }));
 
 const mockExportPrintImages = jest.fn();
-jest.mock("@/features/meishi/printExport", () => ({
+jest.mock("@mobile/features/meishi/printExport", () => ({
   useMeishiPrintExport: () => ({
     exportPrintImages: mockExportPrintImages,
     isExporting: false,
@@ -78,7 +78,7 @@ jest.mock("@/features/meishi/printExport", () => ({
   }),
 }));
 
-jest.mock("@/lib/profileUrl", () => ({
+jest.mock("@mobile/lib/profileUrl", () => ({
   buildProfileUrl: (userId: string | null | undefined) =>
     userId ? `http://localhost:8081/user/${userId}` : null,
 }));
@@ -104,7 +104,7 @@ let mockCards: MeishiCardData[] = [
 ];
 let mockLoaded = true;
 
-jest.mock("@/features/meishi/useMeishiLibrary", () => ({
+jest.mock("@mobile/features/meishi/useMeishiLibrary", () => ({
   useMeishiLibrary: () => ({
     cards: mockCards,
     defaultCard: mockCards[0] ?? null,

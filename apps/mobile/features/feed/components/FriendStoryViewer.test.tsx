@@ -1,8 +1,8 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { FriendStoryViewer } from "@/features/feed/components/FriendStoryViewer";
-import type { FriendWatchStory } from "@/features/feed/useFriendWatchStories";
-import { WorkDetailContext } from "@/features/works/workDetailContext";
+import { FriendStoryViewer } from "@mobile/features/feed/components/FriendStoryViewer";
+import type { FriendWatchStory } from "@mobile/features/feed/useFriendWatchStories";
+import { WorkDetailContext } from "@mobile/features/works/workDetailContext";
 
 function friend(items: FriendWatchStory["items"]): FriendWatchStory {
   return {

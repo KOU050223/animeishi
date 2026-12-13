@@ -6,15 +6,15 @@ import type { BlankEnv } from "hono/types";
 import type { rpcSchema } from "@animeishi/api-contract/rpc";
 import { getClerkInstance } from "@clerk/expo";
 import i18next from "i18next";
-import { apiUrl } from "@/lib/apiUrl";
+import { apiUrl } from "@mobile/lib/apiUrl";
 import {
   ApiRequestError,
   readApiErrorCode,
   readRetryAfterSeconds,
-} from "@/lib/apiError";
-import { apiErrorMessage } from "@/lib/apiErrorMessages";
-import { buildAnnictAuthHeader } from "@/lib/annictToken/buildAnnictAuthHeader";
-import type { TranslationKey } from "@/lib/i18n/keys";
+} from "@mobile/lib/apiError";
+import { apiErrorMessage } from "@mobile/lib/apiErrorMessages";
+import { buildAnnictAuthHeader } from "@mobile/lib/annictToken/buildAnnictAuthHeader";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 type RpcSchema = typeof rpcSchema;
 type AppType = Hono<BlankEnv, RpcSchema>;

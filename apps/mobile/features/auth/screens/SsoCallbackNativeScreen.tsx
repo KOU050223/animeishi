@@ -1,8 +1,8 @@
 import { Link } from "expo-router";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { useThemeColors } from "@/lib/theme";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export function SsoCallbackNativeScreen() {
   const { t } = useTranslation();

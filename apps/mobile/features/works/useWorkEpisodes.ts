@@ -1,14 +1,14 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
-import { workQueries } from "@/lib/queries/works";
-import type { WorkEpisodesResponse } from "@/lib/queries/works";
-import { ACHIEVEMENTS_QUERY_KEY } from "@/features/achievements/useAchievements";
-import { useAnnictConnection } from "@/features/annict";
-import { PROFILE_QUERY_KEY } from "@/features/me/useProfile";
-import { PUBLIC_PROFILE_QUERY_KEY } from "@/features/user/publicProfile";
+import { apiClient, apiFetch } from "@mobile/lib/api";
+import { workQueries } from "@mobile/lib/queries/works";
+import type { WorkEpisodesResponse } from "@mobile/lib/queries/works";
+import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/features/achievements/useAchievements";
+import { useAnnictConnection } from "@mobile/features/annict";
+import { PROFILE_QUERY_KEY } from "@mobile/features/me/useProfile";
+import { PUBLIC_PROFILE_QUERY_KEY } from "@mobile/features/user/publicProfile";
 
-export type { WorkEpisode } from "@/lib/queries/works";
+export type { WorkEpisode } from "@mobile/lib/queries/works";
 
 export const WORK_EPISODES_QUERY_KEY = workQueries.episodes.all;
 

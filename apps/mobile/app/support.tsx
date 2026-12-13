@@ -1,5 +1,5 @@
-import { SupportScreen } from "@/features/legal/screens/SupportScreen";
-import { publicMetadata } from "@/lib/web/publicMetadata";
+import { SupportScreen } from "@mobile/features/legal/screens/SupportScreen";
+import { publicMetadata } from "@mobile/lib/web/publicMetadata";
 
 export function generateMetadata() {
   return publicMetadata(

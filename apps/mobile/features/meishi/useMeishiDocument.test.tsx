@@ -1,16 +1,16 @@
 import React from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { useMeishiDocument } from "@/features/meishi/useMeishiDocument";
-import * as historyModule from "@/features/meishi/history";
-import { loadMeishiLibrary } from "@/features/meishi/storage";
-import { captureAnalyticsEvent } from "@/lib/analytics/client";
-import { resetEventTrackingForTest } from "@/lib/events";
+import { useMeishiDocument } from "@mobile/features/meishi/useMeishiDocument";
+import * as historyModule from "@mobile/features/meishi/history";
+import { loadMeishiLibrary } from "@mobile/features/meishi/storage";
+import { captureAnalyticsEvent } from "@mobile/lib/analytics/client";
+import { resetEventTrackingForTest } from "@mobile/lib/events";
 import type {
   MeishiCardData,
   MeishiDocument,
   MeishiLibrary,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 const LIBRARY_KEY = "meishi-library:v1";
 

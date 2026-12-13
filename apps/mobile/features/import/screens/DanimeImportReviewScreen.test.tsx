@@ -10,10 +10,10 @@ import {
 import {
   DanimeImportReviewScreen,
   useElapsedSeconds,
-} from "@/features/import/screens/DanimeImportReviewScreen";
-import { ApiRequestError } from "@/lib/apiError";
-import { captureAnalyticsEvent } from "@/lib/analytics/client";
-import { useDanimeImportStore } from "@/store/danimeImportStore";
+} from "@mobile/features/import/screens/DanimeImportReviewScreen";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { captureAnalyticsEvent } from "@mobile/lib/analytics/client";
+import { useDanimeImportStore } from "@mobile/store/danimeImportStore";
 import {
   DANIME_EXTRACT_SCHEMA_VERSION,
   type DanimeAnnictWork,
@@ -36,7 +36,7 @@ jest.mock("expo-router", () => ({
 }));
 
 const mockFeatureFlags = { danimeImport: false };
-jest.mock("@/lib/featureFlags", () => ({
+jest.mock("@mobile/lib/featureFlags", () => ({
   featureFlags: {
     get danimeImport() {
       return mockFeatureFlags.danimeImport;
@@ -45,7 +45,7 @@ jest.mock("@/lib/featureFlags", () => ({
 }));
 
 const mockEpisodeJobSupported = { value: true };
-jest.mock("@/features/import/episodeJobSupported", () => ({
+jest.mock("@mobile/features/import/episodeJobSupported", () => ({
   get episodeJobSupported() {
     return mockEpisodeJobSupported.value;
   },
@@ -54,7 +54,7 @@ jest.mock("@/features/import/episodeJobSupported", () => ({
 const mockUseDanimeMatch = jest.fn();
 const mockBulkMutate = jest.fn();
 const mockCreateEpisodeJobMutateAsync = jest.fn();
-jest.mock("@/features/import/useDanimeImport", () => ({
+jest.mock("@mobile/features/import/useDanimeImport", () => ({
   useDanimeMatch: (...args: unknown[]) => mockUseDanimeMatch(...args),
   useBulkRegisterWatchHistory: () => ({
     isPending: false,
@@ -72,17 +72,17 @@ const mockHistories: {
   data: { annictWorkId: number; state: string }[] | undefined;
   isLoading: boolean;
 } = { data: [], isLoading: false };
-jest.mock("@/features/watch-history/useWatchHistory", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
   useWatchHistory: () => ({
     data: mockHistories.data,
     isLoading: mockHistories.isLoading,
   }),
   WATCH_STATUS_LABELS: jest.requireActual(
-    "@/features/watch-history/watchStatusLabels",
+    "@mobile/features/watch-history/watchStatusLabels",
   ).WATCH_STATUS_LABELS,
 }));
 
-jest.mock("@/components/anime-list/WorkThumbnail", () => ({
+jest.mock("@mobile/components/anime-list/WorkThumbnail", () => ({
   WorkThumbnail: () => null,
 }));
 

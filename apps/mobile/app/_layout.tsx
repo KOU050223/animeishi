@@ -1,11 +1,11 @@
 import "../global.css";
-import "@/lib/i18n";
-import { initObservability, wrapWithSentry } from "@/lib/observability";
-import { configureObserve, wrapWithObserveRoot } from "@/lib/observe";
+import "@mobile/lib/i18n";
+import { initObservability, wrapWithSentry } from "@mobile/lib/observability";
+import { configureObserve, wrapWithObserveRoot } from "@mobile/lib/observe";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { ClerkProvider, useAuth } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { tokenCache } from "@/features/auth/tokenCache";
+import { tokenCache } from "@mobile/features/auth/tokenCache";
 import {
   DarkTheme,
   DefaultTheme,
@@ -19,26 +19,26 @@ import { useEffect } from "react";
 import { useColorScheme } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
-import { RootErrorBoundary } from "@/components/RootErrorBoundary";
-import { AchievementCelebrationHost } from "@/features/achievements/components/AchievementCelebrationHost";
+import { RootErrorBoundary } from "@mobile/components/RootErrorBoundary";
+import { AchievementCelebrationHost } from "@mobile/features/achievements/components/AchievementCelebrationHost";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import {
   queryClient,
   asyncStoragePersister,
   queryCacheBuster,
   persistDehydrateOptions,
-} from "@/lib/queryClient";
-import { useClearQueryCacheOnSignOut } from "@/features/auth/useSignOut";
-import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
-import { useThemeColors } from "@/lib/theme";
-import { useStackHeaderOptions } from "@/lib/theme/stackHeaderOptions";
-import { useEventTrackingContext } from "@/lib/useEventTrackingContext";
-import { useAppOpenTracking } from "@/lib/useAppOpenTracking";
-import { useGuestCtaReturn } from "@/features/auth/guestCta";
-import { useExchangeQueueSync } from "@/features/friends/useExchangeQueueSync";
-import { guestLandingPath } from "@/features/auth/guestLandingRoute";
-import { WorkDetailProvider } from "@/features/works/components/WorkDetailProvider";
-import { shouldDeferRouteRender } from "@/lib/staticRendering/shouldDeferRouteRender";
+} from "@mobile/lib/queryClient";
+import { useClearQueryCacheOnSignOut } from "@mobile/features/auth/useSignOut";
+import { usePostAuthFlowStore } from "@mobile/features/auth/postAuthFlow";
+import { useThemeColors } from "@mobile/lib/theme";
+import { useStackHeaderOptions } from "@mobile/lib/theme/stackHeaderOptions";
+import { useEventTrackingContext } from "@mobile/lib/useEventTrackingContext";
+import { useAppOpenTracking } from "@mobile/lib/useAppOpenTracking";
+import { useGuestCtaReturn } from "@mobile/features/auth/guestCta";
+import { useExchangeQueueSync } from "@mobile/features/friends/useExchangeQueueSync";
+import { guestLandingPath } from "@mobile/features/auth/guestLandingRoute";
+import { WorkDetailProvider } from "@mobile/features/works/components/WorkDetailProvider";
+import { shouldDeferRouteRender } from "@mobile/lib/staticRendering/shouldDeferRouteRender";
 
 initObservability();
 // EAS Observe の設定も画面マウント前に済ませる（integrations の変更は

@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import { FriendNoteSection } from "@/features/friends/components/FriendNoteSection";
+import { FriendNoteSection } from "@mobile/features/friends/components/FriendNoteSection";
 
 let mockNoteData:
   | { body: string | null; updatedAt: string | null }
@@ -13,7 +13,7 @@ let mockNoteData:
 const mockMutate = jest.fn();
 const mockAlert = jest.fn();
 
-jest.mock("@/features/friends/useFriendNote", () => ({
+jest.mock("@mobile/features/friends/useFriendNote", () => ({
   useFriendNote: () => ({ data: mockNoteData }),
   useSaveFriendNote: () => ({
     mutate: (input: unknown, options?: unknown) => mockMutate(input, options),
@@ -21,7 +21,7 @@ jest.mock("@/features/friends/useFriendNote", () => ({
   }),
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
 }));
 

@@ -3,9 +3,9 @@ import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { importRoute } from "@/features/import";
+import { importRoute } from "@api/features/import";
 import { eq } from "drizzle-orm";
-import { users, annictTokens, danimeEpisodeImportJobs } from "@/db/schema";
+import { users, annictTokens, danimeEpisodeImportJobs } from "@api/db/schema";
 import { episodeImportJobRepository } from "./repository";
 
 vi.mock("@clerk/hono", () => ({

@@ -3,14 +3,14 @@ import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { tierListsRoute } from "@/features/tier-lists";
+import { tierListsRoute } from "@api/features/tier-lists";
 import {
   users,
   annictWorks,
   annictCharacters,
   annictWorkCasts,
   tierListLikes,
-} from "@/db/schema";
+} from "@api/db/schema";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

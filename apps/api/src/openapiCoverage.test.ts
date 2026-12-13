@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routes } from "@/index";
+import { routes } from "@api/index";
 
 const NON_JSON_ROUTES = [
   /^GET \/share\//,

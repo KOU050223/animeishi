@@ -1,7 +1,7 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
-import { createDb } from "@/db/client";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
+import { createDb } from "@api/db/client";
 import { achievementsRepository } from "./repository";
 import {
   computeWeeklyStreak,
@@ -14,14 +14,14 @@ import {
 } from "./service";
 import { achievementId } from "./definitions";
 import { getAchievementsRoute } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import {
   currentAnnictSeason,
   fetchAnnictWorkEpisodes,
   ANNICT_SEARCH_WORKS_MAX_IDS,
   fetchAnnictWorksEpisodeIds,
-} from "@/lib/annict/client";
-import { resolveAnnictToken } from "@/lib/annict/middleware";
+} from "@api/lib/annict/client";
+import { resolveAnnictToken } from "@api/lib/annict/middleware";
 
 function getBindings(c: Context): Omit<AuthEnv["Bindings"], "DB"> & {
   DB: D1Database;

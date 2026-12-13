@@ -1,6 +1,6 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import {
   friendsRepository,
   FriendNotFoundError,
@@ -29,10 +29,10 @@ import {
   removeFriendRoute,
 } from "./schema";
 import type { FriendUpdateType } from "./schema";
-import { createDb } from "@/db/client";
-import { workImageUrl } from "@/lib/catalog/workImage";
-import { createOpenApiApp } from "@/lib/openapi";
-import { captureServerEvent } from "@/lib/posthog";
+import { createDb } from "@api/db/client";
+import { workImageUrl } from "@api/lib/catalog/workImage";
+import { createOpenApiApp } from "@api/lib/openapi";
+import { captureServerEvent } from "@api/lib/posthog";
 import { TRACK_EVENT_KEYS } from "@animeishi/observability";
 
 function getBindings(c: Context): Omit<AuthEnv["Bindings"], "DB"> & {

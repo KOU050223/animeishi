@@ -3,8 +3,11 @@ import { Text, TouchableOpacity, View } from "react-native";
 import { useAuth } from "@clerk/expo";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { trackEvent } from "@/lib/events";
-import { profileReturnPath, savePendingReturn } from "@/features/auth/guestCta";
+import { trackEvent } from "@mobile/lib/events";
+import {
+  profileReturnPath,
+  savePendingReturn,
+} from "@mobile/features/auth/guestCta";
 
 export function GuestSignUpCta({
   uid,

@@ -8,12 +8,12 @@ import {
   annictErrorKey,
   ANNICT_CONNECTION_QUERY_KEY,
   resolveAnnictRelayTarget,
-} from "@/features/annict";
-import { exchangeAnnictWebCallback } from "@/features/annict/useAnnictConnect.web";
-import { refetchWorksAfterAnnictConnect } from "@/features/annict/afterConnect";
-import { clerkSessionToken } from "@/lib/api";
-import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
-import { workRatingQueries } from "@/lib/queries/workRatings";
+} from "@mobile/features/annict";
+import { exchangeAnnictWebCallback } from "@mobile/features/annict/useAnnictConnect.web";
+import { refetchWorksAfterAnnictConnect } from "@mobile/features/annict/afterConnect";
+import { clerkSessionToken } from "@mobile/lib/api";
+import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/lib/queries/achievements";
+import { workRatingQueries } from "@mobile/lib/queries/workRatings";
 
 const RETURN_PATH = "/(tabs)/library?section=anime";
 

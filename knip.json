@@ -7,6 +7,10 @@
   // wrangler は apps/api の依存。タスクランナーの dir 指定は knip から見えない。
   "ignoreBinaries": ["wrangler"],
   "workspaces": {
+    ".": {
+      // 一度きりの書き換えに使い、再実行できるように残すスクリプト（手で実行する）。
+      "entry": ["scripts/codemods/*.mjs"]
+    },
     "apps/mobile": {
       // metro プラグインは metro.config.ts を評価するが、その過程で nativewind が
       // リポジトリルートの tsconfig.json を書き換えてしまう（cwd がルートのため）。

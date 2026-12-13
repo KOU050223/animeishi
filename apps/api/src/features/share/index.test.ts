@@ -6,17 +6,17 @@ import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
 import { requestUrl } from "../../test-utils/fetch";
-import { tierListsRoute } from "@/features/tier-lists";
-import { watchHistory } from "@/features/watch-history";
-import { workListsRoute } from "@/features/work-lists";
-import { share } from "@/features/share";
-import { workImageKey } from "@/lib/catalog/workImage";
+import { tierListsRoute } from "@api/features/tier-lists";
+import { watchHistory } from "@api/features/watch-history";
+import { workListsRoute } from "@api/features/work-lists";
+import { share } from "@api/features/share";
+import { workImageKey } from "@api/lib/catalog/workImage";
 import {
   users,
   annictWorks,
   watchHistory as watchHistoryTable,
-} from "@/db/schema";
-import * as schema from "@/db/schema";
+} from "@api/db/schema";
+import * as schema from "@api/db/schema";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

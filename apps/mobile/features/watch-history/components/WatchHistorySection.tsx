@@ -11,44 +11,44 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
 import {
   useWatchHistory,
   useUpsertWatchHistory,
   useDeleteWatchHistory,
   WATCH_STATUS_LABELS,
-} from "@/features/watch-history/useWatchHistory";
+} from "@mobile/features/watch-history/useWatchHistory";
 import type {
   WatchHistoryItem,
   UpsertWatchHistoryError,
-} from "@/features/watch-history/useWatchHistory";
+} from "@mobile/features/watch-history/useWatchHistory";
 import {
   useFavoriteIds,
   useToggleFavorite,
-} from "@/features/favorites/useFavorites";
-import { ApiRequestError } from "@/lib/apiError";
-import { alert, confirm } from "@/lib/dialog";
-import { trackEvent } from "@/lib/events";
+} from "@mobile/features/favorites/useFavorites";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { trackEvent } from "@mobile/lib/events";
 import { TRACK_EVENT_KEYS } from "@animeishi/observability";
-import { useDanimeImportEnabled } from "@/lib/featureFlags/useDanimeImportEnabled";
-import { useAnnictConnection } from "@/features/annict";
-import { AnnictSoftGate } from "@/features/annict/components/AnnictSoftGate";
-import { WatchHistoryShareSection } from "@/features/watch-history/components/WatchHistoryShareSection";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { MenuPicker } from "@/components/ui/menu-picker";
-import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
-import { FavoriteButton } from "@/features/favorites/components/FavoriteButton";
-import { AnimeWorkDetailSheet } from "@/features/works/components/AnimeWorkDetailSheet";
-import type { WorkDetailSheetTarget } from "@/features/works/components/AnimeWorkDetailSheet";
+import { useDanimeImportEnabled } from "@mobile/lib/featureFlags/useDanimeImportEnabled";
+import { useAnnictConnection } from "@mobile/features/annict";
+import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
+import { WatchHistoryShareSection } from "@mobile/features/watch-history/components/WatchHistoryShareSection";
+import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
+import { MenuPicker } from "@mobile/components/ui/menu-picker";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { FavoriteButton } from "@mobile/features/favorites/components/FavoriteButton";
+import { AnimeWorkDetailSheet } from "@mobile/features/works/components/AnimeWorkDetailSheet";
+import type { WorkDetailSheetTarget } from "@mobile/features/works/components/AnimeWorkDetailSheet";
 import {
   AddToWorkListButton,
   AddToWorkListSheet,
-} from "@/features/work-lists/components";
-import { ListLoadingSkeleton } from "@/components/ui/ListLoadingSkeleton";
+} from "@mobile/features/work-lists/components";
+import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
 import {
   GRID_GAP,
   getRowListGridLayout,
-} from "@/components/anime-list/animeListUtils";
+} from "@mobile/components/anime-list/animeListUtils";
 import {
   NO_WATCH_HISTORY_FILTERS,
   WATCH_HISTORY_SORT_KEYS,
@@ -57,12 +57,12 @@ import {
   filterWatchHistory,
   isWatchHistoryFilterActive,
   sortWatchHistory,
-} from "@/features/watch-history/watchHistorySortFilter";
+} from "@mobile/features/watch-history/watchHistorySortFilter";
 import type {
   WatchHistoryDecade,
   WatchHistoryFilters,
   WatchHistorySortKey,
-} from "@/features/watch-history/watchHistorySortFilter";
+} from "@mobile/features/watch-history/watchHistorySortFilter";
 
 const WATCH_STATUSES = [
   "WATCHING",

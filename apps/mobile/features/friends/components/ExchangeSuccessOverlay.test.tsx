@@ -6,13 +6,13 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { ExchangeSuccessOverlay } from "@/features/friends/components/ExchangeSuccessOverlay";
-import { haptics } from "@/lib/haptics";
-import { useFavorites } from "@/features/favorites/useFavorites";
-import { useCommonPoints } from "@/features/users/useCommonPoints";
-import { useFriends } from "@/features/friends/useFriends";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { ExchangeSuccessOverlay } from "@mobile/features/friends/components/ExchangeSuccessOverlay";
+import { haptics } from "@mobile/lib/haptics";
+import { useFavorites } from "@mobile/features/favorites/useFavorites";
+import { useCommonPoints } from "@mobile/features/users/useCommonPoints";
+import { useFriends } from "@mobile/features/friends/useFriends";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 
 const PROFILE = {
   id: "user_partner",
@@ -30,7 +30,7 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-jest.mock("@/lib/haptics", () => ({
+jest.mock("@mobile/lib/haptics", () => ({
   haptics: {
     success: jest.fn(),
     warning: jest.fn(),
@@ -39,13 +39,15 @@ jest.mock("@/lib/haptics", () => ({
   },
 }));
 
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavorites: jest.fn(() => ({ data: undefined })),
 }));
-jest.mock("@/features/users/useCommonPoints", () => ({
+jest.mock("@mobile/features/users/useCommonPoints", () => ({
   useCommonPoints: jest.fn(),
 }));
-jest.mock("@/features/friends/useFriends", () => ({ useFriends: jest.fn() }));
+jest.mock("@mobile/features/friends/useFriends", () => ({
+  useFriends: jest.fn(),
+}));
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = createTestQueryClient({

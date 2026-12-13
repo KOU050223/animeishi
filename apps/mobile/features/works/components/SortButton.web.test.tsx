@@ -3,8 +3,8 @@
  */
 
 jest.doMock("react-native", () => jest.requireActual("react-native-web"));
-jest.doMock("@/lib/accessibility", () =>
-  jest.requireActual("@/lib/accessibility/selection.web"),
+jest.doMock("@mobile/lib/accessibility", () =>
+  jest.requireActual("@mobile/lib/accessibility/selection.web"),
 );
 jest.doMock("@expo/vector-icons/Ionicons", () => ({
   __esModule: true,

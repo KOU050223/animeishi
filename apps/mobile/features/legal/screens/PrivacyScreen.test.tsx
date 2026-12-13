@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import PrivacyScreen from "@/app/privacy";
+import PrivacyScreen from "@mobile/app/privacy";
 
 const mockBack = jest.fn();
 const mockReplace = jest.fn();

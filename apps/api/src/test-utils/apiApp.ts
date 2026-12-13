@@ -1,5 +1,5 @@
 import type { Env, Hono } from "hono";
-import { handleError } from "@/observability";
+import { handleError } from "@api/observability";
 
 export function applyApiErrorHandling<E extends Env>(app: Hono<E>): Hono<E> {
   app.onError(handleError);

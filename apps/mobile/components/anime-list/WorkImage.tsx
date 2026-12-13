@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { Image, type ImageLoadEventData } from "expo-image";
 import { WORK_IMAGE_RETRY_DELAYS_MS } from "@animeishi/shared";
-import { apiUrl } from "@/lib/apiUrl";
+import { apiUrl } from "@mobile/lib/apiUrl";
 
 const DEFAULT_TRANSITION_MS = 200;
 

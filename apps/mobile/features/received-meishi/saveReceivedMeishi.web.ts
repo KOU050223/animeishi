@@ -1,4 +1,4 @@
-import { downloadImageFile } from "@/features/tier-lists/share/image";
+import { downloadImageFile } from "@mobile/features/tier-lists/share/image";
 import type { SaveReceivedMeishi } from "./types";
 
 export const saveReceivedMeishi: SaveReceivedMeishi = async ({

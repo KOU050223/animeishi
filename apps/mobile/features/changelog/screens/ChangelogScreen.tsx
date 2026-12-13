@@ -1,14 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
-import { BackButton } from "@/components/ui";
+import { BackButton } from "@mobile/components/ui";
 import {
   FEATURES,
   PLANNED_FEATURES,
   UPDATES,
   type PlannedFeature,
-} from "@/features/changelog/changelog";
+} from "@mobile/features/changelog/changelog";
 
 const ISSUES_URL = "https://github.com/KOU050223/animeishi/issues";
 

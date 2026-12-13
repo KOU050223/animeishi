@@ -1,5 +1,5 @@
 import { and, desc, eq, exists, inArray, or, sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
+import type { DrizzleDb } from "@api/db/client";
 import {
   users,
   friends,
@@ -7,9 +7,9 @@ import {
   friendNotes,
   activities,
   annictWorks,
-} from "@/db/schema";
-import type { Friend } from "@/db/schema";
-import { currentAnnictSeason } from "@/lib/annict/client";
+} from "@api/db/schema";
+import type { Friend } from "@api/db/schema";
+import { currentAnnictSeason } from "@api/lib/annict/client";
 import { UserBlockedError, usersRepository } from "../users/repository";
 import {
   countMeetingRecords,
@@ -18,7 +18,7 @@ import {
   deleteExchangeRecordsBetween,
 } from "../exchange-records/repository";
 import { deleteFriendThanksBetween } from "../friend-thanks/repository";
-import { notBlockedBetween } from "@/features/users/blockConditions";
+import { notBlockedBetween } from "@api/features/users/blockConditions";
 
 export class FriendNotFoundError extends Error {
   constructor(friendId: string) {

@@ -4,8 +4,8 @@ import {
   AnnictBudgetExhaustedError,
   AnnictNetworkError,
   annictFetch,
-} from "@/lib/annict/client";
-import { withAnnictRetry } from "@/lib/annict/retry";
+} from "@api/lib/annict/client";
+import { withAnnictRetry } from "@api/lib/annict/retry";
 
 const noSleep = () => Promise.resolve();
 

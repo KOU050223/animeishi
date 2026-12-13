@@ -13,7 +13,7 @@ import type {
   MeishiElement,
   MeishiElementPatch,
 } from "./types";
-import { trackEvent } from "@/lib/events";
+import { trackEvent } from "@mobile/lib/events";
 
 const INITIAL_HISTORY = emptyHistory();
 

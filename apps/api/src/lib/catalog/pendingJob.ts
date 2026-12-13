@@ -1,4 +1,4 @@
-import { isD1InternalError, withD1InternalErrorRetry } from "@/lib/d1/retry";
+import { isD1InternalError, withD1InternalErrorRetry } from "@api/lib/d1/retry";
 
 /**
  * cron で未解決の作品をまとめて外部 API から解決し、D1 に書き戻す処理の骨格。

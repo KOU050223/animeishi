@@ -26,7 +26,7 @@ module.exports = {
   // モジュールを単一インスタンスにする。
   resolver: require.resolve("./jest.resolver.cjs"),
   moduleNameMapper: {
-    "^@/(.*)$": "<rootDir>/$1",
+    "^@mobile/(.*)$": "<rootDir>/$1",
     "^@animeishi/danime-core$":
       "<rootDir>/../../packages/danime-core/src/index.ts",
     "^@animeishi/observability$":

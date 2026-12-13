@@ -6,12 +6,12 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   MEISHI_COMPLETION_STEPS,
   MEISHI_COMPLETION_STEP_LABELS,
-} from "@/features/meishi/completion";
-import type { MeishiCompletionStep } from "@/features/meishi/completion";
-import { useMeishiCompletion } from "@/features/meishi/useMeishiCompletion";
-import type { TranslationKey } from "@/lib/i18n/keys";
-import { useThemeColors } from "@/lib/theme";
-import { useRefetchOnRefocus } from "@/lib/useRefetchOnRefocus";
+} from "@mobile/features/meishi/completion";
+import type { MeishiCompletionStep } from "@mobile/features/meishi/completion";
+import { useMeishiCompletion } from "@mobile/features/meishi/useMeishiCompletion";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
+import { useThemeColors } from "@mobile/lib/theme";
+import { useRefetchOnRefocus } from "@mobile/lib/useRefetchOnRefocus";
 
 const STEP_DESTINATIONS: Record<MeishiCompletionStep, Href> = {
   avatar: "/(tabs)/profile",

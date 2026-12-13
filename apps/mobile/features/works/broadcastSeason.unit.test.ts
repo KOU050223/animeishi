@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compareBroadcastSeason } from "@/features/works/broadcastSeason";
+import { compareBroadcastSeason } from "@mobile/features/works/broadcastSeason";
 
 function entry(
   id: number,

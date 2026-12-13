@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import WorkListsScreen from "@/app/work-lists";
-import { confirm } from "@/lib/dialog";
+import WorkListsScreen from "@mobile/app/work-lists";
+import { confirm } from "@mobile/lib/dialog";
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
@@ -25,7 +25,10 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: jest.fn(),
+  confirm: jest.fn(),
+}));
 
 let mockLists:
   | {
@@ -37,7 +40,7 @@ let mockLists:
   | undefined;
 let mockListsLoading = false;
 const mockRemoveMutateAsync = jest.fn();
-jest.mock("@/features/work-lists/useWorkLists", () => ({
+jest.mock("@mobile/features/work-lists/useWorkLists", () => ({
   useWorkLists: () => ({
     data: mockLists,
     isLoading: mockListsLoading,

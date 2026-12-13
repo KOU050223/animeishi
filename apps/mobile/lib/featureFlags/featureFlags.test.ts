@@ -1,6 +1,6 @@
 // jest-expo は iOS プラットフォームで解決するため、@/lib/featureFlags 経由の
 // 値は danimeImport.native.ts のものになる。
-import { featureFlags } from "@/lib/featureFlags";
+import { featureFlags } from "@mobile/lib/featureFlags";
 import { danimeImport as danimeImportWeb } from "./danimeImport.web";
 
 describe("featureFlags.danimeImport", () => {

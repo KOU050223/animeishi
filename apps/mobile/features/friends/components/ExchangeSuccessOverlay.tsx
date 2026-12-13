@@ -14,12 +14,12 @@ import { useRouter } from "expo-router";
 import { useAuth } from "@clerk/expo";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import { haptics } from "@/lib/haptics";
-import type { PublicProfile } from "@/features/user/publicProfile";
-import { publicProfileQueries } from "@/lib/queries/publicProfile";
-import { useThemeColors } from "@/lib/theme";
-import { useFriends } from "@/features/friends/useFriends";
-import { CommonPoints } from "@/features/users/components/CommonPoints";
+import { haptics } from "@mobile/lib/haptics";
+import type { PublicProfile } from "@mobile/features/user/publicProfile";
+import { publicProfileQueries } from "@mobile/lib/queries/publicProfile";
+import { useThemeColors } from "@mobile/lib/theme";
+import { useFriends } from "@mobile/features/friends/useFriends";
+import { CommonPoints } from "@mobile/features/users/components/CommonPoints";
 
 export type ExchangeSuccessOverlayProps = {
   uid: string;

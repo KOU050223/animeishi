@@ -1,21 +1,21 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
-import { createDb } from "@/db/client";
-import type { WorkRatingValue } from "@/db/schema";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
+import { createDb } from "@api/db/client";
+import type { WorkRatingValue } from "@api/db/schema";
 import { workRatingsRepository } from "./repository";
 import {
   deleteWorkRatingRoute,
   getWorkRatingRoute,
   putWorkRatingRoute,
 } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import { worksRepository } from "../works/repository";
 import {
   fetchAnnictViewerWorkRating,
   fetchAnnictWorkByAnnictId,
-} from "@/lib/annict/client";
-import { resolveAnnictToken } from "@/lib/annict/middleware";
+} from "@api/lib/annict/client";
+import { resolveAnnictToken } from "@api/lib/annict/middleware";
 
 function getBindings(
   c: Context,

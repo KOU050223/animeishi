@@ -1,16 +1,16 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
-import { ApiRequestError, readApiErrorCode } from "@/lib/apiError";
-import { ACTIVITY_FEED_QUERY_KEY } from "@/features/feed/useActivityFeed";
-import { FRIEND_WATCH_STORIES_QUERY_KEY } from "@/features/feed/useFriendWatchStories";
-import { EXCHANGE_RECORDS_QUERY_KEY } from "@/features/exchange-records/useExchangeRecords";
-import { FRIEND_THANKS_QUERY_KEY } from "@/features/friend-thanks/useFriendThanks";
-import { PUBLIC_PROFILE_QUERY_KEY } from "@/features/user/publicProfile";
-import { COMMON_POINTS_QUERY_KEY } from "@/features/users/useCommonPoints";
-import { friendQueries } from "@/lib/queries/friends";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
+import { ApiRequestError, readApiErrorCode } from "@mobile/lib/apiError";
+import { ACTIVITY_FEED_QUERY_KEY } from "@mobile/features/feed/useActivityFeed";
+import { FRIEND_WATCH_STORIES_QUERY_KEY } from "@mobile/features/feed/useFriendWatchStories";
+import { EXCHANGE_RECORDS_QUERY_KEY } from "@mobile/features/exchange-records/useExchangeRecords";
+import { FRIEND_THANKS_QUERY_KEY } from "@mobile/features/friend-thanks/useFriendThanks";
+import { PUBLIC_PROFILE_QUERY_KEY } from "@mobile/features/user/publicProfile";
+import { COMMON_POINTS_QUERY_KEY } from "@mobile/features/users/useCommonPoints";
+import { friendQueries } from "@mobile/lib/queries/friends";
 
-export type { FriendItem } from "@/lib/queries/friends";
+export type { FriendItem } from "@mobile/lib/queries/friends";
 
 export const FRIENDS_QUERY_KEY = friendQueries.all;
 export const FRIEND_REQUESTS_QUERY_KEY = friendQueries.requests.all;

@@ -1,26 +1,29 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch } from "@mobile/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
   readRetryAfterSeconds,
-} from "@/lib/apiError";
-import { apiErrorMessage, apiErrorMessageKey } from "@/lib/apiErrorMessages";
-import { PUBLIC_PROFILE_QUERY_KEY } from "@/features/user/publicProfile";
+} from "@mobile/lib/apiError";
+import {
+  apiErrorMessage,
+  apiErrorMessageKey,
+} from "@mobile/lib/apiErrorMessages";
+import { PUBLIC_PROFILE_QUERY_KEY } from "@mobile/features/user/publicProfile";
 import {
   FRIENDS_QUERY_KEY,
   FRIEND_REQUESTS_QUERY_KEY,
-} from "@/features/friends/useFriends";
-import { COMMON_POINTS_QUERY_KEY } from "@/features/users/useCommonPoints";
-import { PUBLIC_WORK_LISTS_KEY } from "@/features/work-lists/useWorkLists";
-import { PUBLIC_TIER_LISTS_KEY } from "@/features/tier-lists/usePublicTierLists";
-import { PUBLIC_USERS_KEY } from "@/features/users/usePublicUsers";
-import { FRIEND_THANKS_QUERY_KEY } from "@/features/friend-thanks/useFriendThanks";
+} from "@mobile/features/friends/useFriends";
+import { COMMON_POINTS_QUERY_KEY } from "@mobile/features/users/useCommonPoints";
+import { PUBLIC_WORK_LISTS_KEY } from "@mobile/features/work-lists/useWorkLists";
+import { PUBLIC_TIER_LISTS_KEY } from "@mobile/features/tier-lists/usePublicTierLists";
+import { PUBLIC_USERS_KEY } from "@mobile/features/users/usePublicUsers";
+import { FRIEND_THANKS_QUERY_KEY } from "@mobile/features/friend-thanks/useFriendThanks";
 
-import { blockQueries } from "@/lib/queries/moderation";
+import { blockQueries } from "@mobile/lib/queries/moderation";
 
-export type { BlockedUserItem } from "@/lib/queries/moderation";
+export type { BlockedUserItem } from "@mobile/lib/queries/moderation";
 
 const BLOCKS_QUERY_KEY = blockQueries.all;
 

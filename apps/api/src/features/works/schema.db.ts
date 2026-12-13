@@ -40,7 +40,13 @@ export const annictWorks = sqliteTable(
     imageFallbackAttemptedAt: integer("image_fallback_attempted_at", {
       mode: "timestamp",
     }),
+    /** R2 に取り込んだフォールバック画像のキー。 */
     imageR2Key: text("image_r2_key"),
+    /**
+     * 到達を確認した Annict の画像 URL。Annict の画像は規約上 R2 に保存せず
+     * （#559 / #636）、この URL へリダイレクトする。
+     */
+    verifiedAnnictImageUrl: text("verified_annict_image_url"),
     imageR2AttemptedAt: integer("image_r2_attempted_at", {
       mode: "timestamp",
     }),

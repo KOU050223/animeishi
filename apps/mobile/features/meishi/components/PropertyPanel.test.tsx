@@ -1,12 +1,12 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { PropertyPanel } from "@/features/meishi/components/PropertyPanel";
-import i18n from "@/lib/i18n";
+import { PropertyPanel } from "@mobile/features/meishi/components/PropertyPanel";
+import i18n from "@mobile/lib/i18n";
 import type {
   ImageElement,
   MeishiRenderContext,
   TextElement,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 jest.mock("react-native-gesture-handler", () => {
   let end:

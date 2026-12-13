@@ -4,9 +4,9 @@
 import { createElement } from "react";
 import { render } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
-import AnnictCallbackScreen from "@/app/annict.web";
-import { ANNICT_CONNECTION_QUERY_KEY } from "@/features/annict";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
+import AnnictCallbackScreen from "@mobile/app/annict.web";
+import { ANNICT_CONNECTION_QUERY_KEY } from "@mobile/features/annict";
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
@@ -22,11 +22,11 @@ jest.mock("@clerk/expo", () => ({
 }));
 
 const mockExchange = jest.fn();
-jest.mock("@/features/annict/useAnnictConnect.web", () => ({
+jest.mock("@mobile/features/annict/useAnnictConnect.web", () => ({
   exchangeAnnictWebCallback: (...args: unknown[]) => mockExchange(...args),
 }));
 
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   annictErrorKey: (reason: string) => `annict.error.${reason}`,
   ANNICT_CONNECTION_QUERY_KEY: ["annict", "connection"],
   resolveAnnictRelayTarget: () => null,

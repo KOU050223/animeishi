@@ -4,13 +4,13 @@
 import { createElement } from "react";
 import { renderHook, waitFor } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 
-import { useAnnictConnection } from "@/features/annict/useAnnictConnection.web";
+import { useAnnictConnection } from "@mobile/features/annict/useAnnictConnection.web";
 
 const mockAnnictGet = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {

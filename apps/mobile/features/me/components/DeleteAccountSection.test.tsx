@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { DeleteAccountSection } from "@/features/me/components/DeleteAccountSection";
+import { DeleteAccountSection } from "@mobile/features/me/components/DeleteAccountSection";
 
 const mockPush = jest.fn();
 

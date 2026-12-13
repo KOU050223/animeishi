@@ -11,19 +11,19 @@ import {
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useActivityFeed } from "@/features/feed/useActivityFeed";
-import { useFriends } from "@/features/friends/useFriends";
+import { useActivityFeed } from "@mobile/features/feed/useActivityFeed";
+import { useFriends } from "@mobile/features/friends/useFriends";
 import { useTranslation } from "react-i18next";
-import type { ActivityFeedItem } from "@/features/feed/useActivityFeed";
+import type { ActivityFeedItem } from "@mobile/features/feed/useActivityFeed";
 import {
   activityText,
   activityGroupText,
   formatRelativeTime,
-} from "@/features/feed/activityText";
-import { groupActivityItems } from "@/features/feed/groupActivityItems";
-import { useThemeColors } from "@/lib/theme";
-import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable";
-import { ListLoadingSkeleton } from "@/components/ui/ListLoadingSkeleton";
+} from "@mobile/features/feed/activityText";
+import { groupActivityItems } from "@mobile/features/feed/groupActivityItems";
+import { useThemeColors } from "@mobile/lib/theme";
+import { WorkDetailPressable } from "@mobile/components/anime-list/WorkDetailPressable";
+import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
 
 export type ActivityFeedListProps = {
   ListHeaderComponent?: ComponentType | ReactElement;

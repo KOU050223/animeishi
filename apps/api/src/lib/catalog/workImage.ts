@@ -2,13 +2,13 @@
 // R2 には保存せず（issue #559 案 B / #636）、実体が画像として取得できたときだけ
 // 302 で元 URL へ誘導する。
 
-import type { DrizzleDb } from "@/db/client";
-import { worksRepository } from "@/features/works/repository";
+import type { DrizzleDb } from "@api/db/client";
+import { worksRepository } from "@api/features/works/repository";
 import {
   fetchFollowingRedirects,
   isPublicImageUrl,
   readBodyWithLimit,
-} from "@/lib/http";
+} from "@api/lib/http";
 import {
   IMAGE_FALLBACK_NONE_RESOLVE_AFTER_MS,
   IMAGE_SOURCE_BLOCKED,
@@ -211,11 +211,7 @@ type FetchedCandidate = { url: string; image: FetchedImage };
 
 type WorkImageSource = WorkImageRow["imageSource"];
 
-/**
- * 1 作品の画像まわりの状態。image_r2_key は「R2 に取り込んだ画像のキー」と
- * 「到達確認済みの Annict 画像 URL の記録」（Annict 画像は R2 に保存しない。
- * #559 / #636）の 2 通りに使われ、stored / verifiedAnnictUrl で見分ける。
- */
+/** 1 作品の画像まわりの状態。 */
 type WorkImageState = {
   annictWorkId: number;
   row: WorkImageRow;
@@ -230,6 +226,9 @@ type WorkImageState = {
   stored: R2ObjectBody | null;
   storedServable: boolean;
   keyMatchesCandidate: boolean;
+  /** R2 のキーが Annict 画像のもの（規約変更前に取り込んだ、配信してはいけないコピー）。 */
+  ownKeyIsAnnictCopy: boolean;
+  /** 到達を確認済みで、いまも Annict の候補にある URL。 */
   verifiedAnnictUrl: string | undefined;
   annictVerifyStale: boolean;
   resolvedUpdatedAfterVerify: boolean;
@@ -333,7 +332,12 @@ async function readWorkImageState(
     stored,
     storedServable: !blocked && storedFromFallback,
     keyMatchesCandidate: candidates.some(keyIsFor),
-    verifiedAnnictUrl: annictCandidates.find(keyIsFor),
+    ownKeyIsAnnictCopy: annictCandidates.some(keyIsFor),
+    verifiedAnnictUrl:
+      row.verifiedAnnictImageUrl != null &&
+      annictCandidates.includes(row.verifiedAnnictImageUrl)
+        ? row.verifiedAnnictImageUrl
+        : undefined,
     annictVerifyStale:
       row.imageR2AttemptedAt == null ||
       now.getTime() - row.imageR2AttemptedAt.getTime() >=
@@ -371,7 +375,8 @@ function serveWithoutRefetch(
   }
   if (
     state.inCooldown &&
-    ((!stored && !ownKey) || (stored != null && !storedServable))
+    ((!stored && !ownKey && !state.row.verifiedAnnictImageUrl) ||
+      (stored != null && !storedServable))
   ) {
     return notFound();
   }
@@ -469,16 +474,16 @@ async function serveKnownGoodAfterMiss(
   return null;
 }
 
-/** Annict の画像は R2 に保存せず、届いた URL だけを image_r2_key に記録してリダイレクトする。 */
+/** Annict の画像は R2 に保存せず、届いた URL を記録してリダイレクトする。 */
 async function recordVerifiedAnnictUrl(
   repo: ReturnType<typeof worksRepository>,
   state: WorkImageState,
   hit: FetchedCandidate,
   resolvedSource: WorkImageSource,
 ): Promise<Response> {
-  await repo.linkImageR2Key(
+  await repo.linkVerifiedAnnictImageUrl(
     state.annictWorkId,
-    workImageKey(state.annictWorkId, hit.url, hit.image.ext),
+    hit.url,
     state.now,
     resolvedSource,
   );
@@ -491,15 +496,15 @@ async function recordMiss(
 ): Promise<Response> {
   const { annictWorkId, now } = state;
   if (state.stored && !state.storedServable) {
-    if (state.verifiedAnnictUrl != null) {
-      await repo.updateImageR2Key(annictWorkId, null, now);
+    if (state.ownKeyIsAnnictCopy) {
+      await repo.clearImageRecords(annictWorkId, now);
     } else {
       await repo.markImageR2Attempted(annictWorkId, now);
     }
     return notFound();
   }
-  if (state.row.imageR2Key) {
-    await repo.updateImageR2Key(annictWorkId, null, now);
+  if (state.row.imageR2Key || state.row.verifiedAnnictImageUrl) {
+    await repo.clearImageRecords(annictWorkId, now);
   } else {
     await repo.markImageR2Attempted(annictWorkId, now);
   }

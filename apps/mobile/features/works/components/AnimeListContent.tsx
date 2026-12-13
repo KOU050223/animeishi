@@ -15,22 +15,22 @@ import {
   useAnimeList,
   usePrefetchSeasonWorks,
   useSortedAnimeList,
-} from "@/features/works/useAnimeList";
+} from "@mobile/features/works/useAnimeList";
 import type {
   AnimeTitle,
   SortKey,
   SortOrder,
-} from "@/features/works/useAnimeList";
-import { AnnictSoftGate } from "@/features/annict/components/AnnictSoftGate";
+} from "@mobile/features/works/useAnimeList";
+import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
 import {
   isAnnictRateLimitedError,
   isAnnictTokenError,
-} from "@/features/annict";
-import { Input } from "@/components/ui";
+} from "@mobile/features/annict";
+import { Input } from "@mobile/components/ui";
 import {
   CardPressable,
   CardPressableAction,
-} from "@/components/ui/card-pressable";
+} from "@mobile/components/ui/card-pressable";
 import { AnimeListSkeleton } from "./AnimeListSkeleton";
 import { AnimeListFilterSheet } from "./AnimeListFilterSheet";
 import { AnimePoster } from "./AnimePoster";
@@ -39,17 +39,17 @@ import type { WorkDetailSheetTarget } from "./AnimeWorkDetailSheet";
 import {
   AddToWorkListButton,
   AddToWorkListSheet,
-} from "@/features/work-lists/components";
-import { FavoriteButton } from "@/features/favorites/components/FavoriteButton";
+} from "@mobile/features/work-lists/components";
+import { FavoriteButton } from "@mobile/features/favorites/components/FavoriteButton";
 import { WatchedStamp } from "./WatchedStamp";
 import { SeasonFilter } from "./SeasonFilter";
 import { SortButton } from "./SortButton";
-import { trackEvent } from "@/lib/events";
-import { useWatchHistory } from "@/features/watch-history/useWatchHistory";
+import { trackEvent } from "@mobile/lib/events";
+import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
 import {
   WATCH_STATUS_LABELS,
   type WatchState,
-} from "@/features/watch-history/watchStatusLabels";
+} from "@mobile/features/watch-history/watchStatusLabels";
 import { useAnimeListPalette, useAnimeListStyles } from "./animeListStyles";
 import {
   adjacentSeasonParams,
@@ -59,7 +59,7 @@ import {
   parseSeasonFilterParam,
   toSeasonParam,
   type SeasonFilterKey,
-} from "@/components/anime-list/animeListUtils";
+} from "@mobile/components/anime-list/animeListUtils";
 import {
   ANIME_LIST_DEFAULT_SORT_KEY,
   ANIME_LIST_DEFAULT_SORT_ORDER,
@@ -70,7 +70,7 @@ import {
   filterAnimeList,
   isAnimeListFilterActive,
   type AnimeListFilters,
-} from "@/features/works/animeListSortFilter";
+} from "@mobile/features/works/animeListSortFilter";
 
 function useAnimeListSort() {
   const [sortKey, setSortKey] = useState<SortKey>(ANIME_LIST_DEFAULT_SORT_KEY);

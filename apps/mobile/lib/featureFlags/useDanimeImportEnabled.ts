@@ -1,5 +1,5 @@
-import { useRemoteFeatureFlag } from "@/lib/analytics";
-import { featureFlags } from "@/lib/featureFlags";
+import { useRemoteFeatureFlag } from "@mobile/lib/analytics";
+import { featureFlags } from "@mobile/lib/featureFlags";
 
 export const DANIME_IMPORT_KILL_SWITCH = "danime_import_kill_switch";
 

@@ -2,14 +2,14 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
-import { share } from "@/features/share";
+import { share } from "@api/features/share";
 import {
   annictCharacters,
   annictWorks,
   tierListItems,
   tierLists,
   users,
-} from "@/db/schema";
+} from "@api/db/schema";
 
 const OWNER_ID = "user_share_html_owner";
 const WORK_A = 1001;

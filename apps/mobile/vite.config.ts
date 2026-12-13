@@ -4,7 +4,7 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   resolve: {
     alias: [
-      { find: /^@\/(.*)$/, replacement: resolve(__dirname, "$1") },
+      { find: /^@mobile\/(.*)$/, replacement: resolve(__dirname, "$1") },
       {
         find: /^@animeishi\/danime-core$/,
         replacement: resolve(

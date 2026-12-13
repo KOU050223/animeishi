@@ -7,14 +7,18 @@ import {
   useAnimeList,
   usePrefetchSeasonWorks,
   useSortedAnimeList,
-} from "@/features/works/useAnimeList";
-import { loggedInUser, signedOutUser, resetAuth } from "@/test-utils/auth";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+} from "@mobile/features/works/useAnimeList";
+import {
+  loggedInUser,
+  signedOutUser,
+  resetAuth,
+} from "@mobile/test-utils/auth";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 
 const mockSearchGet = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     works: { search: { $get: (...args: unknown[]) => mockSearchGet(...args) } },
@@ -24,7 +28,7 @@ jest.mock("@/lib/api", () => ({
 
 let mockCanBrowseWorks = true;
 let mockIsAccessLoading = false;
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   useWorkCatalogAccess: () => ({
     canBrowseWorks: mockIsAccessLoading ? false : mockCanBrowseWorks,
     isConnected: false,

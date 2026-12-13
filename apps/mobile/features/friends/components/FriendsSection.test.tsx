@@ -6,8 +6,8 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import { FriendsSection } from "@/features/friends/components/FriendsSection";
-import { ApiRequestError } from "@/lib/apiError";
+import { FriendsSection } from "@mobile/features/friends/components/FriendsSection";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const mockRemoveMutateAsync = jest.fn();
 const mockPush = jest.fn();
@@ -95,7 +95,7 @@ const mockFriend = {
 
 let mockFriendsData: (typeof mockFriend)[] = [mockFriend];
 
-jest.mock("@/features/friends/useFriends", () => ({
+jest.mock("@mobile/features/friends/useFriends", () => ({
   useFriends: () => ({
     data: mockFriendsData,
     isLoading: mockFriendsLoading,
@@ -107,7 +107,7 @@ jest.mock("@/features/friends/useFriends", () => ({
   }),
 }));
 
-jest.mock("@/features/friend-requests/useFriendRequests", () => ({
+jest.mock("@mobile/features/friend-requests/useFriendRequests", () => ({
   useFriendRequests: () => ({
     data: mockRequestsData,
     refetch: jest.fn(),
@@ -116,7 +116,7 @@ jest.mock("@/features/friend-requests/useFriendRequests", () => ({
 
 let mockExchangeRecordsData: { friendId: string; eventName: string | null }[] =
   [];
-jest.mock("@/features/exchange-records/useExchangeRecords", () => ({
+jest.mock("@mobile/features/exchange-records/useExchangeRecords", () => ({
   useExchangeRecords: () => ({
     data: mockExchangeRecordsData,
     refetch: jest.fn(),
@@ -125,12 +125,12 @@ jest.mock("@/features/exchange-records/useExchangeRecords", () => ({
 
 let mockUnreadThanksCount = 0;
 const mockThanksRefetch = jest.fn();
-jest.mock("@/features/friend-thanks/useFriendThanks", () => ({
+jest.mock("@mobile/features/friend-thanks/useFriendThanks", () => ({
   useUnreadThanksCount: () => mockUnreadThanksCount,
   useFriendThanks: () => ({ refetch: mockThanksRefetch }),
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   confirm: (
     title: string,
     message: string,

@@ -1,8 +1,8 @@
 import { ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
-import { Button } from "@/components/ui";
-import { AnnictConnectionCard } from "@/features/annict/components/AnnictConnectionCard";
-import { useAnnictConnection } from "@/features/annict";
+import { Button } from "@mobile/components/ui";
+import { AnnictConnectionCard } from "@mobile/features/annict/components/AnnictConnectionCard";
+import { useAnnictConnection } from "@mobile/features/annict";
 import { OnboardingScaffold } from "./OnboardingScaffold";
 
 export function AnnictStep({

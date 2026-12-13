@@ -1,12 +1,12 @@
 import { forwardRef, useEffect, useRef } from "react";
 import { StyleSheet, Text, View, type ViewInstance } from "react-native";
-import { WorkImage } from "@/components/anime-list/WorkImage";
-import { useThemeColors, type ThemeColors } from "@/lib/theme";
+import { WorkImage } from "@mobile/components/anime-list/WorkImage";
+import { useThemeColors, type ThemeColors } from "@mobile/lib/theme";
 import {
   tierLabelFontSize,
   tierLabelTextColor,
-} from "@/features/tier-lists/label";
-import type { TierRow } from "@/features/tier-lists/types";
+} from "@mobile/features/tier-lists/label";
+import type { TierRow } from "@mobile/features/tier-lists/types";
 
 export type SnapshotItem = {
   id: number;

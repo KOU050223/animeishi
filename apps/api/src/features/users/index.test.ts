@@ -4,19 +4,19 @@ import { Hono } from "hono";
 import { and, eq } from "drizzle-orm";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { friends } from "@/features/friends";
-import { issueQrExchangeToken } from "@/features/friends/qrExchangeToken";
-import { avatar, me } from "@/features/me";
-import { user } from "@/features/user";
-import { usersRoute } from "@/features/users";
+import { friends } from "@api/features/friends";
+import { issueQrExchangeToken } from "@api/features/friends/qrExchangeToken";
+import { avatar, me } from "@api/features/me";
+import { user } from "@api/features/user";
+import { usersRoute } from "@api/features/users";
 import {
   friends as friendsTable,
   friendNotes,
   exchangeRecords,
   reports,
   users,
-} from "@/db/schema";
-import { resetLocalSuppression } from "@/lib/discordAlert";
+} from "@api/db/schema";
+import { resetLocalSuppression } from "@api/lib/discordAlert";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

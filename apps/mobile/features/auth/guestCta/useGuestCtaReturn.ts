@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@clerk/expo";
 import { useRouter, useSegments } from "expo-router";
-import { trackEvent } from "@/lib/events";
+import { trackEvent } from "@mobile/lib/events";
 import { toReturnHref } from "./pendingReturn";
 import { consumePendingReturn } from "./storage";
 

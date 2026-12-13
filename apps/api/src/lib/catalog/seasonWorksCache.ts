@@ -1,4 +1,4 @@
-import type { AnnictCatalogEntry } from "@/lib/annict/client";
+import type { AnnictCatalogEntry } from "@api/lib/annict/client";
 import { readWorkCache, workCacheUrl, writeWorkCache } from "./workSearchCache";
 
 const SEASON_WORKS_CACHE_TTL_MS = 30 * 60 * 1000;

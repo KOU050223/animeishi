@@ -1,5 +1,5 @@
 import { integer, sqliteTable, text, index } from "drizzle-orm/sqlite-core";
-import { users } from "@/features/users/schema.db";
+import { users } from "@api/features/users/schema.db";
 
 export const EXCHANGE_RECORD_SOURCES = ["qr", "request", "manual"] as const;
 export type ExchangeRecordSource = (typeof EXCHANGE_RECORD_SOURCES)[number];

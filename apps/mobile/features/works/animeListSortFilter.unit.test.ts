@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   animeGenreJapaneseName,
   matchesAnimeGenreSearch,
-} from "@/features/works/animeGenreTags";
+} from "@mobile/features/works/animeGenreTags";
 import {
   ANIME_LIST_DEFAULT_SORT_KEY,
   ANIME_LIST_DEFAULT_SORT_ORDER,
@@ -14,7 +14,7 @@ import {
   filterAnimeList,
   isAnimeListFilterActive,
   sortAnimeList,
-} from "@/features/works/animeListSortFilter";
+} from "@mobile/features/works/animeListSortFilter";
 
 function entry(
   annictWorkId: number,

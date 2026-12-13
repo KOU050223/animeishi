@@ -7,7 +7,7 @@
 // accessibilityState を DOM に出さないため、選択状態は aria-pressed で
 // 出している（issue #809）。RNTL のレンダーでは DOM 属性まで確認できない。
 jest.doMock("react-native", () => jest.requireActual("react-native-web"));
-jest.doMock("@/lib/theme", () => ({
+jest.doMock("@mobile/lib/theme", () => ({
   useThemeColors: () => ({
     primaryBorder: "#00f",
     border: "#ccc",
@@ -18,8 +18,8 @@ jest.doMock("react-i18next", () => ({
 }));
 // jest の resolver は iOS 固定で .native 実装を選ぶため、Web DOM のテストでは
 // ブラウザのバンドルで選ばれる .web 実装を明示的に使う。
-jest.doMock("@/lib/accessibility", () =>
-  jest.requireActual("@/lib/accessibility/selection.web"),
+jest.doMock("@mobile/lib/accessibility", () =>
+  jest.requireActual("@mobile/lib/accessibility/selection.web"),
 );
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;

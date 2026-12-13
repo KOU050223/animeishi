@@ -15,7 +15,7 @@ mobile のテストは jest と vitest に分かれている（issue #249）。
   `jest.mock` でモジュールを差し替えるテスト、jest.setup.js の初期化に依存するテスト）。
   `*.unit.test.ts` は `testPathIgnorePatterns` で対象から外している
 
-`@/` と `@animeishi/*` の解決は両設定で揃えている。
+`@mobile/` と `@animeishi/*` の解決は両設定で揃えている。
 
 ## api（Workers プール）
 

@@ -5,7 +5,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import { FriendThanksSection } from "@/features/friend-thanks/components/FriendThanksSection";
+import { FriendThanksSection } from "@mobile/features/friend-thanks/components/FriendThanksSection";
 
 const mockSendMutate = jest.fn();
 const mockDeleteMutateAsync = jest.fn();
@@ -35,7 +35,7 @@ let mockReceived: ThanksItem[] = [];
 let mockSent: ThanksItem[] = [];
 let mockIsError = false;
 
-jest.mock("@/features/friend-thanks/useFriendThanks", () => ({
+jest.mock("@mobile/features/friend-thanks/useFriendThanks", () => ({
   useFriendThanksFor: () => ({
     received: mockReceived,
     sent: mockSent,
@@ -66,7 +66,7 @@ jest.mock("@/features/friend-thanks/useFriendThanks", () => ({
   FRIEND_THANKS_BODY_MAX_LENGTH: 60,
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
   confirm: (
     title: string,

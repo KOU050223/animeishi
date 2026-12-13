@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { useMeishiCompletion } from "@/features/meishi/useMeishiCompletion";
+import { useMeishiCompletion } from "@mobile/features/meishi/useMeishiCompletion";
 import type { MeishiCardData, MeishiDocument, MeishiLibrary } from "./types";
 
 const LIBRARY_KEY = "meishi-library:v1";
@@ -33,11 +33,11 @@ let mockFavorites: {
   isError: boolean;
 };
 
-jest.mock("@/features/me/useProfile", () => ({
+jest.mock("@mobile/features/me/useProfile", () => ({
   useProfile: () => mockProfile,
 }));
 
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavorites: () => mockFavorites,
 }));
 

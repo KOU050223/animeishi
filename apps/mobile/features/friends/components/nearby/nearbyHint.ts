@@ -1,5 +1,5 @@
 import type { TFunction } from "i18next";
-import { proximityLevel } from "@/features/friends/nearbyExchange";
+import { proximityLevel } from "@mobile/features/friends/nearbyExchange";
 import type { StagePhase } from "./NearbyExchangeStage";
 
 export function nearbyHint(

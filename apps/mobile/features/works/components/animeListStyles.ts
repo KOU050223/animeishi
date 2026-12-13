@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { StyleSheet, useColorScheme } from "react-native";
-import { GRID_GAP } from "@/components/anime-list/animeListUtils";
+import { GRID_GAP } from "@mobile/components/anime-list/animeListUtils";
 
 export type AnimeListPalette = {
   accent: string;

@@ -6,7 +6,7 @@ import {
   makeKitsuAnimeListResponse,
   makeKitsuResponse,
   type KitsuPosters,
-} from "@/test-utils/kitsu";
+} from "@api/test-utils/kitsu";
 import {
   IMAGE_FALLBACK_MAX_TARGETS_PER_INVOCATION,
   MAL_MAX_LOOKUPS_PER_CALL,
@@ -14,6 +14,7 @@ import {
   limitImageFallbackTargets,
   resolveImagesForWorks,
   resolveImagesViaKitsu,
+  resolveKitsuAnimeIds,
 } from "./imageFallback";
 
 describe("isPlaceholderImageUrl", () => {
@@ -645,112 +646,70 @@ describe("resolveImagesViaKitsu", () => {
     ]);
   });
 
-  describe("Kitsu mappings のページング", () => {
-    function page(
-      rows: [number, string, string | null][],
-      next: string | null,
-    ): Response {
-      return new Response(
-        JSON.stringify({
-          data: rows.map(([malId, kitsuId]) => ({
-            attributes: { externalId: String(malId) },
-            relationships: { item: { data: { id: kitsuId, type: "anime" } } },
-          })),
-          included: rows.map(([, kitsuId, poster]) => ({
-            id: kitsuId,
-            type: "anime",
-            attributes: { posterImage: poster ? { large: poster } : null },
-          })),
-          links: next ? { next } : {},
-        }),
-        {
-          status: 200,
-          headers: { "Content-Type": "application/vnd.api+json" },
-        },
-      );
-    }
-    const NEXT =
-      "https://kitsu.io/api/edge/mappings?filter%5BexternalId%5D=1%2C2&page%5Boffset%5D=20";
-
-    it("1 つの MAL ID に複数行あって後続 ID が次ページに回っても、links.next を追って回収する", async () => {
-      const fetchImpl = vi.fn(async (input: string) =>
-        input === NEXT
-          ? page([[2, "k2", "https://media.kitsu.app/2.jpg"]], null)
-          : page(
-              [
-                [1, "k1a", "https://media.kitsu.app/1a.jpg"],
-                [1, "k1b", "https://media.kitsu.app/1b.jpg"],
-              ],
-              NEXT,
-            ),
-      );
-
-      const res = await resolveImagesViaKitsu(
-        [
-          { annictWorkId: 100, malAnimeId: 1 },
-          { annictWorkId: 200, malAnimeId: 2 },
-        ],
-        fetchImpl as unknown as typeof fetch,
-      );
-
-      expect(fetchImpl).toHaveBeenCalledTimes(2);
-      expect(
-        res.map((r) => [
-          r.annictWorkId,
-          r.kind === "hit" ? r.resolvedImageUrl : null,
-        ]),
-      ).toEqual([
-        [100, "https://media.kitsu.app/1a.jpg"],
-        [200, "https://media.kitsu.app/2.jpg"],
-      ]);
-    });
-
-    it("全 ID が解決済みなら次ページは取りに行かない", async () => {
-      const fetchImpl = vi.fn(async () =>
-        page([[1, "k1", "https://media.kitsu.app/1.jpg"]], NEXT),
-      );
-
-      await resolveImagesViaKitsu(
-        [{ annictWorkId: 100, malAnimeId: 1 }],
-        fetchImpl,
-      );
-
-      expect(fetchImpl).toHaveBeenCalledTimes(1);
-    });
-
-    it("Kitsu の mappings 以外を指す links.next は追わない", async () => {
-      const fetchImpl = vi.fn(async () =>
-        page(
-          [[1, "k1", "https://media.kitsu.app/1.jpg"]],
-          "https://evil.example.com/api/edge/mappings?page%5Boffset%5D=20",
+  it("20 件を超える MAL ID は 20 件ずつのリクエストに分けて mappings を引く", async () => {
+    const requested: number[] = [];
+    const fetchImpl = vi.fn(async (input: string) => {
+      const ids = kitsuRequestedMalIds(input);
+      requested.push(ids.length);
+      return makeKitsuResponse(
+        Object.fromEntries(
+          ids.map((id) => [id, `https://media.kitsu.app/${id}.jpg`]),
         ),
       );
-
-      await resolveImagesViaKitsu(
-        [
-          { annictWorkId: 100, malAnimeId: 1 },
-          { annictWorkId: 200, malAnimeId: 2 },
-        ],
-        fetchImpl,
-      );
-
-      expect(fetchImpl).toHaveBeenCalledTimes(1);
     });
 
-    it("ページ数には上限がある（未解決の ID が残っても 3 ページで打ち切る）", async () => {
-      const fetchImpl = vi.fn(async () =>
-        page([[1, "k1", "https://media.kitsu.app/1.jpg"]], NEXT),
-      );
+    const { ids } = await resolveKitsuAnimeIds(
+      Array.from({ length: 41 }, (_, i) => i + 1),
+      fetchImpl as unknown as typeof fetch,
+    );
 
-      await resolveImagesViaKitsu(
-        [
-          { annictWorkId: 100, malAnimeId: 1 },
-          { annictWorkId: 200, malAnimeId: 2 },
-        ],
-        fetchImpl,
-      );
+    expect(requested.toSorted((a, b) => b - a)).toEqual([20, 20, 1]);
+    expect(ids.size).toBe(41);
+  });
 
-      expect(fetchImpl).toHaveBeenCalledTimes(3);
-    });
+  it("mappings は 1 リクエストで取り、links.next は追わない（返らなかった ID は Kitsu では解決できなかった作品として残す）", async () => {
+    const fetchImpl = vi.fn(
+      async () =>
+        new Response(
+          JSON.stringify({
+            data: [
+              {
+                attributes: { externalId: "1" },
+                relationships: { item: { data: { id: "k1", type: "anime" } } },
+              },
+            ],
+            included: [
+              {
+                id: "k1",
+                type: "anime",
+                attributes: {
+                  posterImage: { large: "https://media.kitsu.app/1.jpg" },
+                },
+              },
+            ],
+            links: {
+              next: "https://kitsu.io/api/edge/mappings?page%5Boffset%5D=20",
+            },
+          }),
+          {
+            status: 200,
+            headers: { "Content-Type": "application/vnd.api+json" },
+          },
+        ),
+    );
+
+    const res = await resolveImagesViaKitsu(
+      [
+        { annictWorkId: 100, malAnimeId: 1 },
+        { annictWorkId: 200, malAnimeId: 2 },
+      ],
+      fetchImpl,
+    );
+
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    expect(res.map((r) => [r.annictWorkId, r.kind])).toEqual([
+      [100, "hit"],
+      [200, "unknown"],
+    ]);
   });
 });

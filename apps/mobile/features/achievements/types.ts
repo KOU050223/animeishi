@@ -1,5 +1,5 @@
 import type { InferResponseType } from "hono/client";
-import { apiClient } from "@/lib/api";
+import { apiClient } from "@mobile/lib/api";
 
 export type AchievementsResponse = InferResponseType<
   (typeof apiClient.me)["achievements"]["$get"],

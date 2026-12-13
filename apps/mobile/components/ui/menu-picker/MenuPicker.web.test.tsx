@@ -17,14 +17,14 @@
 jest.doMock("react-native", () => jest.requireActual("react-native-web"));
 // jest の resolver は iOS 固定で .native 実装を選ぶため、Web DOM のテストでは
 // ブラウザのバンドルで選ばれる .web 実装を明示的に使う。
-jest.doMock("@/lib/accessibility", () =>
-  jest.requireActual("@/lib/accessibility/selection.web"),
+jest.doMock("@mobile/lib/accessibility", () =>
+  jest.requireActual("@mobile/lib/accessibility/selection.web"),
 );
 jest.doMock("@expo/vector-icons/Ionicons", () => ({
   __esModule: true,
   default: () => null,
 }));
-jest.doMock("@/lib/theme", () => ({
+jest.doMock("@mobile/lib/theme", () => ({
   useThemeColors: () => ({
     border: "#ccc",
     scrim: "rgba(0, 0, 0, 0.5)",

@@ -13,7 +13,7 @@ import {
   uploadMeishiAssetRoute,
   uploadMeishiSnapshotRoute,
 } from "./schema";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import {
   usersRepository,
   findUserById,
@@ -24,11 +24,11 @@ import { listCardSnapshotKeysForUserDeletion } from "../exchange-records/reposit
 import { EXCHANGE_CARD_SNAPSHOT_KEY_PREFIX } from "../exchange-records/cardSnapshot";
 import { findNowWatching } from "../user/repository";
 import { nowWatchingResponse } from "../user/service";
-import { createDb, type DrizzleDb } from "@/db/client";
+import { createDb, type DrizzleDb } from "@api/db/client";
 import { isClerkAPIResponseError } from "@clerk/backend/errors";
-import { captureApiError } from "@/observability";
-import { createOpenApiApp } from "@/lib/openapi";
-import { readBodyWithLimit } from "@/lib/http";
+import { captureApiError } from "@api/observability";
+import { createOpenApiApp } from "@api/lib/openapi";
+import { readBodyWithLimit } from "@api/lib/http";
 import {
   ALLOWED_AVATAR_TYPES,
   avatarKeyFromUrl,

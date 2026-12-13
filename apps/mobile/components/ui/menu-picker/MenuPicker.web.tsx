@@ -9,8 +9,8 @@ import {
   View,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
-import { useThemeColors } from "@/lib/theme";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import { useThemeColors } from "@mobile/lib/theme";
 import type { MenuPickerProps } from "./types";
 
 const ITEM_HEIGHT = 44;

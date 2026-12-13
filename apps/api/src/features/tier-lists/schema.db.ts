@@ -8,8 +8,8 @@ import {
   unique,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { users } from "@/features/users/schema.db";
-import { annictCharacters, annictWorks } from "@/features/works/schema.db";
+import { users } from "@api/features/users/schema.db";
+import { annictCharacters, annictWorks } from "@api/features/works/schema.db";
 
 export const TIER_LIST_KINDS = ["season", "character", "custom"] as const;
 export type TierListKind = (typeof TIER_LIST_KINDS)[number];

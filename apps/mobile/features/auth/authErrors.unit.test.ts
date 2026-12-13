@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { TranslationKey } from "@/lib/i18n/keys";
-import { toAuthErrorMessage } from "@/features/auth/authErrors";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
+import { toAuthErrorMessage } from "@mobile/features/auth/authErrors";
 
 const t = (key: TranslationKey) => key;
 

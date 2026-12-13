@@ -4,16 +4,16 @@ import {
   flushAnalytics,
   identifyAnalyticsUser,
   resetAnalyticsUser,
-} from "@/lib/analytics/client";
+} from "@mobile/lib/analytics/client";
 import { EVENT_RATE_LIMIT } from "@animeishi/observability";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 import {
   flushTrackedEvents,
   resetEventTrackingForTest,
   setEventContext,
   trackEvent,
-} from "@/lib/events";
-import { useEventTrackingContext } from "@/lib/useEventTrackingContext";
+} from "@mobile/lib/events";
+import { useEventTrackingContext } from "@mobile/lib/useEventTrackingContext";
 
 jest.mock("expo-crypto", () => ({
   CryptoDigestAlgorithm: { SHA256: "SHA-256" },

@@ -1,8 +1,8 @@
-import { featureFlags } from "@/lib/featureFlags";
+import { featureFlags } from "@mobile/lib/featureFlags";
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import WorkListScreen from "@/app/work-list";
-import { confirm } from "@/lib/dialog";
+import WorkListScreen from "@mobile/app/work-list";
+import { confirm } from "@mobile/lib/dialog";
 
 const mockPush = jest.fn();
 let mockParams: { id?: string } = {};
@@ -28,22 +28,25 @@ jest.mock("expo-router", () => ({
   useLocalSearchParams: () => mockParams,
 }));
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: jest.fn(),
+  confirm: jest.fn(),
+}));
 
 jest.mock("expo-clipboard", () => ({
   setStringAsync: jest.fn(async () => undefined),
 }));
 
-jest.mock("@/lib/apiUrl", () => ({
+jest.mock("@mobile/lib/apiUrl", () => ({
   apiUrl: "https://api.test",
   resolveApiUrl: jest.fn(),
 }));
 
-jest.mock("@/lib/webUrl", () => ({
+jest.mock("@mobile/lib/webUrl", () => ({
   webUrl: "https://web.test",
 }));
 
-jest.mock("@/features/annict/components/AnnictSoftGate", () => {
+jest.mock("@mobile/features/annict/components/AnnictSoftGate", () => {
   const ActualReact = require("react");
   const { View } = require("react-native");
   return {
@@ -54,7 +57,7 @@ jest.mock("@/features/annict/components/AnnictSoftGate", () => {
 
 let mockConnected = true;
 let mockCanBrowseWorks = true;
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   useWorkCatalogAccess: () => ({
     canBrowseWorks: mockCanBrowseWorks,
     isConnected: mockConnected,
@@ -63,7 +66,7 @@ jest.mock("@/features/annict", () => ({
   buildAnnictAuthHeader: async () => ({}),
 }));
 
-jest.mock("@/components/anime-list/WorkThumbnail", () => ({
+jest.mock("@mobile/components/anime-list/WorkThumbnail", () => ({
   WorkThumbnail: () => null,
 }));
 
@@ -74,7 +77,7 @@ let mockSheetProps: {
   heading?: string;
   description?: string;
 } | null = null;
-jest.mock("@/features/tier-lists/components/WorkAddSheet", () => ({
+jest.mock("@mobile/features/tier-lists/components/WorkAddSheet", () => ({
   WorkAddSheet: (props: NonNullable<typeof mockSheetProps>) => {
     mockSheetProps = props;
     return null;
@@ -87,7 +90,7 @@ const mockSaveMutate = jest.fn();
 const mockSaveMutateAsync = jest.fn();
 const mockShareMutateAsync = jest.fn();
 const mockUnshareMutateAsync = jest.fn();
-jest.mock("@/features/work-lists/useWorkLists", () => ({
+jest.mock("@mobile/features/work-lists/useWorkLists", () => ({
   useSavedWorkList: () => ({
     data: mockSaved,
     isLoading: mockSavedLoading,

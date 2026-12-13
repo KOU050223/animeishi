@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 
 export function OnboardingScaffold({
   stepIndex,

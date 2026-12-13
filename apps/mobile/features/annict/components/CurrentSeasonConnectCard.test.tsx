@@ -5,15 +5,15 @@ import {
   fireEvent,
   waitFor,
 } from "@testing-library/react-native";
-import { captureAnalyticsEvent } from "@/lib/analytics/client";
+import { captureAnalyticsEvent } from "@mobile/lib/analytics/client";
 import { ANNICT_FUNNEL_EVENT } from "@animeishi/observability";
-import { CurrentSeasonConnectCard } from "@/features/annict/components/CurrentSeasonConnectCard";
-import type { AnnictConnectResult } from "@/features/annict";
+import { CurrentSeasonConnectCard } from "@mobile/features/annict/components/CurrentSeasonConnectCard";
+import type { AnnictConnectResult } from "@mobile/features/annict";
 
 const mockConnect = jest.fn<Promise<AnnictConnectResult>, []>();
 const mockUseAnnictConnect = jest.fn();
 
-jest.mock("@/features/annict/useAnnictConnect", () => ({
+jest.mock("@mobile/features/annict/useAnnictConnect", () => ({
   useAnnictConnect: () => mockUseAnnictConnect(),
 }));
 

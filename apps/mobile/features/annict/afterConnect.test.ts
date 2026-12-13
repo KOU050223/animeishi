@@ -1,5 +1,5 @@
 import { QueryObserver } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import { refetchWorksAfterAnnictConnect } from "./afterConnect";
 
 function makeClient() {

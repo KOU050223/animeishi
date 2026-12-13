@@ -1,9 +1,9 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { CommonPoints } from "./CommonPoints";
-import { useCommonPoints } from "@/features/users/useCommonPoints";
+import { useCommonPoints } from "@mobile/features/users/useCommonPoints";
 
-jest.mock("@/features/users/useCommonPoints", () => ({
+jest.mock("@mobile/features/users/useCommonPoints", () => ({
   useCommonPoints: jest.fn(),
 }));
 

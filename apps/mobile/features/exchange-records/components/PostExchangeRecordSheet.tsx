@@ -1,10 +1,10 @@
-import { alert } from "@/lib/dialog";
+import { alert } from "@mobile/lib/dialog";
 import { useTranslation } from "react-i18next";
 import {
   useExchangeRecordsForFriend,
   useUpdateExchangeRecord,
   type ExchangeRecordUpdate,
-} from "@/features/exchange-records/useExchangeRecords";
+} from "@mobile/features/exchange-records/useExchangeRecords";
 import { ExchangeRecordSheet } from "./ExchangeRecordSheet";
 
 export function PostExchangeRecordSheet({
