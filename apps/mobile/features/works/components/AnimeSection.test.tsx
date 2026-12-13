@@ -40,7 +40,7 @@ beforeEach(async () => {
 
 describe("AnimeSection", () => {
   it("推しトグルの失敗をダイアログで通知する", async () => {
-    await render(<AnimeSection />);
+    await render(<AnimeSection listResetKey="" />);
 
     capturedOnError?.(new ApiRequestError(500, "推しの登録に失敗しました"));
 
@@ -52,7 +52,7 @@ describe("AnimeSection", () => {
   });
 
   it("API エラー以外の失敗では技術メッセージを出さず固定文言に寄せる", async () => {
-    await render(<AnimeSection />);
+    await render(<AnimeSection listResetKey="" />);
 
     capturedOnError?.(new Error("Network request failed"));
 
@@ -63,16 +63,20 @@ describe("AnimeSection", () => {
     );
   });
 
-  it("navNonce が変わると AnimeListContent をリマウントする（issue #535）", async () => {
+  it("listResetKey が変わると AnimeListContent をリマウントする（issue #535）", async () => {
     const { rerender } = await render(
-      <AnimeSection initialSeason="2025-winter" navNonce="1" />,
+      <AnimeSection initialSeason="2025-winter" listResetKey="a" />,
     );
     expect(mountCount).toBe(1);
 
-    await rerender(<AnimeSection initialSeason="2025-winter" navNonce="2" />);
+    await rerender(
+      <AnimeSection initialSeason="2025-winter" listResetKey="b" />,
+    );
     expect(mountCount).toBe(2);
 
-    await rerender(<AnimeSection initialSeason="2025-winter" navNonce="2" />);
+    await rerender(
+      <AnimeSection initialSeason="2025-winter" listResetKey="b" />,
+    );
     expect(mountCount).toBe(2);
   });
 });

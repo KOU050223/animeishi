@@ -10,11 +10,8 @@ import {
 } from "@mobile/features/onboarding";
 import { usePostAuthFlowStore } from "@mobile/features/auth/postAuthFlow";
 import { getTemplate } from "@mobile/features/meishi/templates";
-import { addCard, findCard } from "@mobile/features/meishi/library";
-import {
-  loadMeishiLibrary,
-  updateMeishiLibrary,
-} from "@mobile/features/meishi/storage";
+import { addCard } from "@mobile/features/meishi/library";
+import { updateMeishiLibrary } from "@mobile/features/meishi/storage";
 import type { MeishiDocument } from "@mobile/features/meishi/types";
 import { useAddFavorite } from "@mobile/features/favorites/useFavorites";
 import type { WorkCandidate } from "@mobile/features/works/useWorkCandidates";
@@ -42,7 +39,7 @@ export function OnboardingScreen({
   const { userId } = useAuth();
   const { fresh } = params;
 
-  const [allowed] = useState(
+  const [allowedOnMount] = useState(
     () =>
       usePostAuthFlowStore.getState().state === "onboarding" || fresh === "1",
   );
@@ -60,14 +57,15 @@ export function OnboardingScreen({
   }, []);
 
   useEffect(() => {
-    if (!allowed || !userId) return;
+    if (!allowedOnMount || !userId) return;
     void loadOnboardingStatus(userId).then((record) => {
       if (record) router.replace("/");
     });
-  }, [allowed, userId, router]);
+  }, [allowedOnMount, userId, router]);
 
   const finish = async (status: OnboardingStatus) => {
-    if (userId) await saveOnboardingStatus(userId, status);
+    // 記録に失敗しても先へ進める。次回の起動でオンボーディングがもう一度出るだけ。
+    if (userId) await saveOnboardingStatus(userId, status).catch(() => {});
     router.replace("/");
   };
 
@@ -119,12 +117,10 @@ export function OnboardingScreen({
         const added = addCard(library, doc);
         return {
           library: added.library,
-          result: { card: added.card, isFirst: library.cards.length === 0 },
+          result: { isFirst: library.cards.length === 0 },
         };
       });
-      const persisted = await loadMeishiLibrary();
-      saved =
-        persisted !== null && findCard(persisted, result.card.id) !== null;
+      saved = true;
       isFirst = result.isFirst;
     } catch {
       saved = false;
@@ -139,7 +135,7 @@ export function OnboardingScreen({
     setSaving(false);
   };
 
-  if (!allowed) {
+  if (!allowedOnMount) {
     return <Redirect href="/" />;
   }
 

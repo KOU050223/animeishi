@@ -6,7 +6,7 @@ import type { WorkEpisodesResponse } from "@mobile/lib/queries/works";
 import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/features/achievements/useAchievements";
 import { useAnnictConnection } from "@mobile/features/annict";
 import { PROFILE_QUERY_KEY } from "@mobile/features/me/useProfile";
-import { PUBLIC_PROFILE_QUERY_KEY } from "@mobile/features/user/publicProfile";
+import { publicProfileKeys } from "@mobile/features/user/publicProfile";
 
 export type { WorkEpisode } from "@mobile/lib/queries/works";
 
@@ -104,7 +104,7 @@ function optimisticWatchedHandlers(
         void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
         if (userId) {
           void queryClient.invalidateQueries({
-            queryKey: [...PUBLIC_PROFILE_QUERY_KEY, userId],
+            queryKey: publicProfileKeys.user(userId),
           });
         }
       }

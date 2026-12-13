@@ -23,6 +23,9 @@ export function PostExchangeRecordSheet({
     recordId != null
       ? records.data.find((r) => r.id === recordId)
       : records.data[0];
+  // recordId が無いときは「いちばん新しい記録」を書き換える。取得中は一覧が
+  // 交換前のままで、ひとつ前の記録を上書きしてしまうので保存させない。
+  const latestRecordUnsettled = recordId == null && records.isFetching;
 
   function onSubmit(input: ExchangeRecordUpdate) {
     if (!target) return;
@@ -47,7 +50,7 @@ export function PostExchangeRecordSheet({
       visible
       initialPlaceName={target.placeName}
       initialEventName={target.eventName}
-      saving={update.isPending || records.isFetching}
+      saving={update.isPending || latestRecordUnsettled}
       onClose={onClose}
       onSubmit={onSubmit}
     />

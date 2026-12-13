@@ -9,8 +9,8 @@ import type {
 declare class NearbyExchangeModule extends NativeModule<NearbyExchangeModuleEvents> {
   start(options: NearbyExchangeStartOptions): void;
   stop(): void;
-  sendPayload?(options: NearbyExchangeSendOptions): void;
-  isSupported?(): boolean;
+  sendPayload(options: NearbyExchangeSendOptions): void;
+  isSupported(): boolean;
 }
 
 // 「QR・フレンド」タブから常に読み込まれるため、モジュールを含まない

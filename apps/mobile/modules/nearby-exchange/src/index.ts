@@ -17,7 +17,7 @@ export function isModuleAvailable(): boolean {
 }
 
 export function isSupported(): boolean {
-  return NearbyExchangeModule?.isSupported?.() ?? false;
+  return NearbyExchangeModule?.isSupported() ?? false;
 }
 
 export function start(options: NearbyExchangeStartOptions): void {
@@ -29,7 +29,7 @@ export function stop(): void {
 }
 
 export function sendPayload(peerId: string, payload: string): void {
-  NearbyExchangeModule?.sendPayload?.({ peerId, payload });
+  NearbyExchangeModule?.sendPayload({ peerId, payload });
 }
 
 export function addListener<E extends keyof NearbyExchangeModuleEvents>(

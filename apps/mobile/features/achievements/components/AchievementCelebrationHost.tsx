@@ -35,12 +35,15 @@ export function AchievementCelebrationHost() {
     void (async () => {
       const seen = await loadSeenAchievementKeys(userId);
       if (cancelled) return;
-      if (seen === null) {
+      // 読み出せないときは、既存の記録を上書きせずお祝いも出さない。
+      if (seen.status === "unreadable") return;
+      // 初めての端末では、獲得済みの実績をまとめてお祝いせず既読にする。
+      if (seen.status === "none") {
         await saveSeenAchievementKeys(userId, keys);
         return;
       }
-      const fresh = diffNewlyEarned(data, seen);
-      await saveSeenAchievementKeys(userId, mergeSeenKeys(seen, keys));
+      const fresh = diffNewlyEarned(data, seen.keys);
+      await saveSeenAchievementKeys(userId, mergeSeenKeys(seen.keys, keys));
       if (cancelled) return;
       if (fresh.length > 0) setQueue(fresh);
     })();

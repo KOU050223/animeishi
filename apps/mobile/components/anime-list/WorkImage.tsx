@@ -26,7 +26,7 @@ export function WorkImage({
   loadingPlaceholder,
   accessibilityLabel,
   transition = DEFAULT_TRANSITION_MS,
-  onLoadEnd,
+  onFirstLoadSettled,
   onLoad,
 }: {
   uri: string | null | undefined;
@@ -35,7 +35,11 @@ export function WorkImage({
   loadingPlaceholder?: ReactNode;
   accessibilityLabel?: string;
   transition?: number;
-  onLoadEnd?: () => void;
+  /**
+   * uri ごとに、最初の読み込みが成功か失敗で終わった時点で 1 回だけ呼ぶ。
+   * 再試行の分は呼ばない（撮影用の画面が、画像が出揃ったかを数えるのに使う）。
+   */
+  onFirstLoadSettled?: () => void;
   onLoad?: (event: ImageLoadEventData) => void;
 }) {
   const [state, setState] = useState({
@@ -61,11 +65,11 @@ export function WorkImage({
     [],
   );
 
-  const notifiedFor = useRef<string | null | undefined>(undefined);
+  const settledUri = useRef<string | null | undefined>(undefined);
   const onImageLoadEnd = () => {
-    if (notifiedFor.current === uri) return;
-    notifiedFor.current = uri;
-    onLoadEnd?.();
+    if (settledUri.current === uri) return;
+    settledUri.current = uri;
+    onFirstLoadSettled?.();
   };
 
   if (!uri || current.failed) return <>{placeholder}</>;
