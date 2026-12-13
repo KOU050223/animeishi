@@ -26,6 +26,7 @@ import {
   queryClient,
   asyncStoragePersister,
   queryCacheBuster,
+  persistDehydrateOptions,
 } from "@/lib/queryClient";
 import { useClearQueryCacheOnSignOut } from "@/features/auth/useSignOut";
 import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
@@ -163,6 +164,7 @@ export default wrapWithObserveRoot(
               persistOptions={{
                 persister: asyncStoragePersister,
                 buster: queryCacheBuster,
+                dehydrateOptions: persistDehydrateOptions,
               }}
             >
               <ThemeProvider

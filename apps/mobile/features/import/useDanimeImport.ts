@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import type { InferResponseType } from "hono/client";
 import { apiClient, apiFetch } from "@/lib/api";
+import { NOT_PERSISTED_QUERY_META } from "@/lib/queryClient";
 import { ApiRequestError } from "@/lib/apiError";
 import {
   normalizeTitle,
@@ -118,6 +119,9 @@ export function useDanimeMatch({
 }) {
   return useQuery({
     queryKey: ["danime", "match", extractedListsId(lists)],
+    // 照合結果は抽出結果ごとの使い捨て。永続化すると、再起動後に採番し直した
+    // 同じ ID の前回結果を拾い、取り込み直しても未照合の作品が照合されない。
+    meta: NOT_PERSISTED_QUERY_META,
     enabled: enabled && lists !== null,
     staleTime: Infinity,
     gcTime: 0,
