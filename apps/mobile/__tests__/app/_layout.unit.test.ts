@@ -59,6 +59,15 @@ describe("root router layout", () => {
     expect(source).toContain('segments[0] === "incoming-share"');
   });
 
+  test("shows shared links without sign-in", () => {
+    const source = fs.readFileSync(
+      path.join(rootDir, "app/_layout.tsx"),
+      "utf8",
+    );
+
+    expect(source).toContain('segments[0] === "share"');
+  });
+
   test("declares the changelog route", () => {
     const source = fs.readFileSync(
       path.join(rootDir, "app/_layout.tsx"),

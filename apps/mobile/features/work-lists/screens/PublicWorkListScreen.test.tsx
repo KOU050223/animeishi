@@ -1,13 +1,14 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import PublicWorkListScreen from "@mobile/app/public-work-list";
+import SharedPublicWorkListScreen from "@mobile/app/share/work-lists/[token]";
 import { alert } from "@mobile/lib/dialog";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
-let mockParams: { id?: string } = {};
+let mockParams: { id?: string; token?: string } = {};
 
 jest.mock("expo-router", () => ({
   Stack: {
@@ -89,6 +90,8 @@ function detail(over: Partial<Detail> = {}): Detail {
 let mockData: Detail | undefined;
 let mockLoading = false;
 let mockError = false;
+let mockSharedData: Omit<Detail, "id" | "likeCount" | "likedByMe"> | undefined;
+let mockSharedError = false;
 const mockToggleMutate = jest.fn();
 const mockReportSubmit = jest.fn();
 
@@ -97,6 +100,12 @@ jest.mock("@mobile/features/work-lists/useWorkLists", () => ({
     data: mockData,
     isLoading: mockLoading,
     isError: mockError,
+  }),
+  useSharedWorkList: () => ({
+    data: mockSharedData,
+    isLoading: false,
+    isError: mockSharedError,
+    error: null,
   }),
   useToggleWorkListLike: () => ({
     mutate: mockToggleMutate,
@@ -119,6 +128,8 @@ beforeEach(() => {
   mockData = detail();
   mockLoading = false;
   mockError = false;
+  mockSharedData = undefined;
+  mockSharedError = false;
 });
 
 describe("PublicWorkListScreen", () => {
@@ -204,6 +215,44 @@ describe("PublicWorkListScreen", () => {
     mockParams = { id: "abc" };
     mockData = undefined;
     await render(<PublicWorkListScreen />);
+    expect(screen.getByTestId("public-work-list-not-found")).toBeTruthy();
+  });
+});
+
+describe("共有リンク（/share/work-lists/:token）から開く", () => {
+  beforeEach(() => {
+    mockParams = { token: "tok-1" };
+    mockData = undefined;
+    const {
+      id: _id,
+      likeCount: _likeCount,
+      likedByMe: _likedByMe,
+      ...rest
+    } = detail();
+    mockSharedData = { ...rest, owner: { ...rest.owner, username: "other" } };
+  });
+
+  it("共有された内容を出し、いいね・通報・プロフィールへの遷移は出さない", async () => {
+    await render(<SharedPublicWorkListScreen />);
+
+    expect(screen.getByText("作品甲")).toBeTruthy();
+    expect(screen.getByText("other")).toBeTruthy();
+    expect(screen.queryByTestId("public-work-list-like")).toBeNull();
+    expect(screen.queryByTestId("public-work-list-report")).toBeNull();
+    await fireEvent.press(screen.getByTestId("public-work-list-owner"));
+    expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("サインインしていなくても表示する", async () => {
+    resetAuth();
+    await render(<SharedPublicWorkListScreen />);
+    expect(screen.getByText("作品甲")).toBeTruthy();
+  });
+
+  it("無効なトークンは「表示できません」を出す", async () => {
+    mockSharedData = undefined;
+    mockSharedError = true;
+    await render(<SharedPublicWorkListScreen />);
     expect(screen.getByTestId("public-work-list-not-found")).toBeTruthy();
   });
 });

@@ -143,6 +143,8 @@ describe("AASA（apple-app-site-association）", () => {
       "/work-lists",
       "/work/*",
       "/user/*",
+      "/share/tier-lists/*",
+      "/share/work-lists/*",
     ]);
   });
 });

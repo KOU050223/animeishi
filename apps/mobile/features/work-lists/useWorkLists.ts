@@ -188,6 +188,14 @@ export function usePublicWorkList(id: number | null) {
   });
 }
 
+/** 共有リンク（/share/work-lists/:token）の作品リスト。サインインしていなくても取れる。 */
+export function useSharedWorkList(token: string | null) {
+  return useQuery({
+    ...workListQueries.shared.query({ token: token ?? "" }),
+    enabled: token !== null,
+  });
+}
+
 export function useToggleWorkListLike() {
   const queryClient = useQueryClient();
 

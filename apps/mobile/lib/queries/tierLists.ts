@@ -13,6 +13,19 @@ export type SavedTierListResponse = InferResponseType<
   (typeof apiClient.me)["tier-lists"][":id"]["$get"],
   200
 >;
+type PublicTierListDetailResponse = InferResponseType<
+  (typeof apiClient)["tier-lists"][":id"]["$get"],
+  200
+>;
+/**
+ * /share/tier-lists/:token は同じルートで HTML も返すので、RPC の型推論が JSON の
+ * 本文を拾えない。公開リストの詳細と同じ形を返すことに頼り、そこから型を取る。
+ */
+export type SharedTierListResponse = Pick<
+  PublicTierListDetailResponse,
+  "kind" | "title" | "description" | "workTitle" | "tiers" | "items"
+> & { owner: { username: string } };
+
 const PUBLIC_LIST_PAGE_LIMIT = "20";
 
 export type TierListScope =
@@ -197,5 +210,28 @@ export const tierListQueries = {
           getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
         }),
     },
+  },
+  shared: {
+    key: (token: string) => [...tierListQueries.all, "shared", token] as const,
+    query: (args: { token: string }) =>
+      queryOptions({
+        queryKey: tierListQueries.shared.key(args.token),
+        queryFn: async () => {
+          const res = await apiClient.share["tier-lists"][":token"].$get(
+            { param: { token: args.token } },
+            {
+              fetch: apiFetch({
+                allowGuest: true,
+                errorMessage: "共有された tier 表の取得に失敗しました",
+              }),
+            },
+          );
+          const body = await res.json();
+          if (typeof body !== "object" || body === null || !("tiers" in body)) {
+            throw new ApiRequestError(res.status, "unexpected_response");
+          }
+          return body as SharedTierListResponse;
+        },
+      }),
   },
 } as const;

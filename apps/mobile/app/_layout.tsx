@@ -78,7 +78,8 @@ function AuthGuard() {
       segments[0] === "privacy" ||
       segments[0] === "terms" ||
       segments[0] === "support" ||
-      segments[0] === "incoming-share";
+      segments[0] === "incoming-share" ||
+      segments[0] === "share";
 
     const guestLanding = guestLandingPath(segments);
 

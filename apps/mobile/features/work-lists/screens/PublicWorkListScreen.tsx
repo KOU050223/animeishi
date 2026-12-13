@@ -21,15 +21,31 @@ import { useThemeColors } from "@mobile/lib/theme";
 import type { ThemeColors } from "@mobile/lib/theme";
 import {
   usePublicWorkList,
+  useSharedWorkList,
   useToggleWorkListLike,
 } from "@mobile/features/work-lists/useWorkLists";
 import { useReportWorkListFlow } from "@mobile/features/work-lists/useReportWorkListFlow";
+import type { SharedWorkListResponse } from "@mobile/lib/queries/workLists";
 import type { ReportReason } from "@mobile/features/users/useModeration";
 
 type PublicWorkListDetail = NonNullable<
   ReturnType<typeof usePublicWorkList>["data"]
 >;
 type PublicWorkListItem = PublicWorkListDetail["items"][number];
+type WorkListView = SharedWorkListResponse;
+
+/**
+ * いいね・通報・所有者プロフィールへの遷移。共有リンク経由では出さない
+ * （公開されていないリストも共有でき、共有 API は id・userId を返さないため）。
+ */
+type SocialActions = {
+  data: PublicWorkListDetail;
+  isOwn: boolean;
+  likePending: boolean;
+  onPressOwner: () => void;
+  onPressLike: () => void;
+  onPressReport: () => void;
+};
 
 function NotFound() {
   const { t } = useTranslation();
@@ -126,20 +142,12 @@ function ReportButton({
 
 function DetailHeader({
   data,
-  isOwn,
-  likePending,
+  social,
   colors,
-  onPressOwner,
-  onPressLike,
-  onPressReport,
 }: {
-  data: PublicWorkListDetail;
-  isOwn: boolean;
-  likePending: boolean;
+  data: WorkListView;
+  social: SocialActions | null;
   colors: ThemeColors;
-  onPressOwner: () => void;
-  onPressLike: () => void;
-  onPressReport: () => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -150,29 +158,42 @@ function DetailHeader({
           {data.description}
         </Text>
       ) : null}
-      <TouchableOpacity
-        className="mt-2 flex-row items-center"
-        onPress={onPressOwner}
-        accessibilityRole="button"
-        accessibilityLabel={t("{{username}}のプロフィールを見る", {
-          username: data.owner.username,
-        })}
-        testID="public-work-list-owner"
-      >
-        <Text className="text-sm text-primary-text">{data.owner.username}</Text>
-      </TouchableOpacity>
-      <View className="mt-3 flex-row items-center justify-between">
-        <LikeButton
-          data={data}
-          isOwn={isOwn}
-          pending={likePending}
-          colors={colors}
-          onPress={onPressLike}
-        />
-        {isOwn ? null : (
-          <ReportButton colors={colors} onPress={onPressReport} />
-        )}
-      </View>
+      {social ? (
+        <>
+          <TouchableOpacity
+            className="mt-2 flex-row items-center"
+            onPress={social.onPressOwner}
+            accessibilityRole="button"
+            accessibilityLabel={t("{{username}}のプロフィールを見る", {
+              username: data.owner.username,
+            })}
+            testID="public-work-list-owner"
+          >
+            <Text className="text-sm text-primary-text">
+              {data.owner.username}
+            </Text>
+          </TouchableOpacity>
+          <View className="mt-3 flex-row items-center justify-between">
+            <LikeButton
+              data={social.data}
+              isOwn={social.isOwn}
+              pending={social.likePending}
+              colors={colors}
+              onPress={social.onPressLike}
+            />
+            {social.isOwn ? null : (
+              <ReportButton colors={colors} onPress={social.onPressReport} />
+            )}
+          </View>
+        </>
+      ) : (
+        <Text
+          className="mt-2 text-sm text-secondary"
+          testID="public-work-list-owner"
+        >
+          {data.owner.username}
+        </Text>
+      )}
     </View>
   );
 }
@@ -207,40 +228,40 @@ function WorkItemRow({
   );
 }
 
-export type PublicWorkListScreenParams = { id?: string };
+/** id は公開リスト、token は共有リンク（/share/work-lists/:token）から開くとき。 */
+export type PublicWorkListScreenParams = { id?: string; token?: string };
 
-export function PublicWorkListScreen({
-  params,
-}: {
-  params: PublicWorkListScreenParams;
-}) {
-  const { t } = useTranslation();
-  const router = useRouter();
-  const colors = useThemeColors();
-  const { userId } = useAuth();
+/** 公開リスト（id）か共有リンク（token）のどちらかを取得する。 */
+function useWorkListSource(params: PublicWorkListScreenParams) {
   const idParam = params.id !== undefined ? Number(params.id) : NaN;
   const listId = Number.isFinite(idParam) && idParam > 0 ? idParam : null;
+  const token = params.token ? params.token : null;
+  const detail = usePublicWorkList(token === null ? listId : null);
+  const shared = useSharedWorkList(token);
+  const query = token === null ? detail : shared;
+  const data: WorkListView | undefined = query.data;
+  return {
+    data,
+    publicData: token === null ? detail.data : undefined,
+    isHidden: (token === null && listId === null) || query.isError,
+    isLoading: query.isLoading,
+  };
+}
 
-  const detail = usePublicWorkList(listId);
+/** 公開リストのいいね・通報・所有者プロフィールへの遷移。 */
+function useSocialActions(publicData: PublicWorkListDetail | undefined) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { userId } = useAuth();
   const toggleLike = useToggleWorkListLike();
   const reportFlow = useReportWorkListFlow();
   const [reportSheetOpen, setReportSheetOpen] = useState(false);
-
-  const data = detail.data;
-  const isOwn = !!data && data.owner.userId === userId;
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-    router.replace("/(tabs)/hiroba");
-  };
+  const isOwn = !!publicData && publicData.owner.userId === userId;
 
   const onPressLike = () => {
-    if (!data || isOwn) return;
+    if (!publicData || isOwn) return;
     toggleLike.mutate(
-      { id: data.id, like: !data.likedByMe },
+      { id: publicData.id, like: !publicData.likedByMe },
       {
         onError: (e) =>
           alert(
@@ -258,13 +279,97 @@ export function PublicWorkListScreen({
 
   const onSelectReason = (reason: ReportReason) => {
     setReportSheetOpen(false);
-    if (!data) return;
+    if (!publicData) return;
     reportFlow.submit({
-      id: data.id,
-      ownerUserId: data.owner.userId,
-      ownerUsername: data.owner.username,
+      id: publicData.id,
+      ownerUserId: publicData.owner.userId,
+      ownerUsername: publicData.owner.username,
       reason,
     });
+  };
+
+  const social: SocialActions | null = publicData
+    ? {
+        data: publicData,
+        isOwn,
+        likePending: toggleLike.isPending,
+        onPressOwner: () =>
+          router.push({
+            pathname: "/user/[uid]",
+            params: { uid: publicData.owner.userId },
+          }),
+        onPressLike,
+        onPressReport: () => setReportSheetOpen(true),
+      }
+    : null;
+
+  return {
+    social,
+    report: {
+      visible: reportSheetOpen,
+      pending: reportFlow.isPending,
+      onSelect: onSelectReason,
+      onClose: () => setReportSheetOpen(false),
+    },
+  };
+}
+
+function ListBody({
+  data,
+  isHidden,
+  isLoading,
+  social,
+  colors,
+}: {
+  data: WorkListView | undefined;
+  isHidden: boolean;
+  isLoading: boolean;
+  social: SocialActions | null;
+  colors: ThemeColors;
+}) {
+  const { t } = useTranslation();
+  if (isHidden) return <NotFound />;
+  if (isLoading || !data) return <Loading colors={colors} />;
+  return (
+    <FlatList
+      className="w-full max-w-2xl self-center px-6"
+      data={data.items}
+      keyExtractor={(item) => String(item.annictWorkId)}
+      testID="public-work-list-items"
+      ListHeaderComponent=<DetailHeader
+        data={data}
+        social={social}
+        colors={colors}
+      />
+      renderItem={({ item, index }) => (
+        <WorkItemRow item={item} index={index} />
+      )}
+      ListEmptyComponent={
+        <Text className="py-8 text-center text-sm text-muted">
+          {t("作品が登録されていません")}
+        </Text>
+      }
+    />
+  );
+}
+
+export function PublicWorkListScreen({
+  params,
+}: {
+  params: PublicWorkListScreenParams;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useThemeColors();
+  const { data, publicData, isHidden, isLoading } = useWorkListSource(params);
+  const { social, report } = useSocialActions(publicData);
+
+  const handleBack = () => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace("/(tabs)/hiroba");
   };
 
   return (
@@ -285,46 +390,19 @@ export function PublicWorkListScreen({
           ),
         }}
       />
-      {listId === null || detail.isError ? (
-        <NotFound />
-      ) : detail.isLoading || !data ? (
-        <Loading colors={colors} />
-      ) : (
-        <FlatList
-          className="w-full max-w-2xl self-center px-6"
-          data={data.items}
-          keyExtractor={(item) => String(item.annictWorkId)}
-          testID="public-work-list-items"
-          ListHeaderComponent=<DetailHeader
-            data={data}
-            isOwn={isOwn}
-            likePending={toggleLike.isPending}
-            colors={colors}
-            onPressOwner={() =>
-              router.push({
-                pathname: "/user/[uid]",
-                params: { uid: data.owner.userId },
-              })
-            }
-            onPressLike={onPressLike}
-            onPressReport={() => setReportSheetOpen(true)}
-          />
-          renderItem={({ item, index }) => (
-            <WorkItemRow item={item} index={index} />
-          )}
-          ListEmptyComponent={
-            <Text className="py-8 text-center text-sm text-muted">
-              {t("作品が登録されていません")}
-            </Text>
-          }
-        />
-      )}
+      <ListBody
+        data={data}
+        isHidden={isHidden}
+        isLoading={isLoading}
+        social={social}
+        colors={colors}
+      />
 
       <WorkListReportSheet
-        visible={reportSheetOpen}
-        pending={reportFlow.isPending}
-        onSelect={onSelectReason}
-        onClose={() => setReportSheetOpen(false)}
+        visible={report.visible}
+        pending={report.pending}
+        onSelect={report.onSelect}
+        onClose={report.onClose}
       />
     </SafeAreaView>
   );
