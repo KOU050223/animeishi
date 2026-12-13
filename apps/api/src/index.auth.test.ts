@@ -98,6 +98,7 @@ describe("重ねてマウントしたサブアプリの requireAuth（issue #710
     "/me/friends",
     "/works/1",
     "/works/1/episodes",
+    "/me/import/danime/episode-jobs/current",
   ])("%s では Clerk 検証と D1 照会が 1 回だけ走る", async (path) => {
     await request(path);
 
