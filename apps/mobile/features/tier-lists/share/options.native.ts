@@ -1,5 +1,5 @@
 import { Alert } from "react-native";
-import { TRACK_EVENT_KEYS } from "@animeishi/observability";
+import { trackEventAttributes } from "@animeishi/observability";
 import { trackEvent } from "@mobile/lib/events";
 import type { PresentTierShareOptions } from "./types";
 
@@ -15,14 +15,14 @@ export const presentTierShareOptions: PresentTierShareOptions = ({
     {
       text: urlLabel,
       onPress: () => {
-        trackEvent("tier_share", { [TRACK_EVENT_KEYS.method]: "url" });
+        trackEvent("tier_share", trackEventAttributes({ method: "url" }));
         onShareUrl();
       },
     },
     {
       text: imageLabel,
       onPress: () => {
-        trackEvent("tier_share", { [TRACK_EVENT_KEYS.method]: "image" });
+        trackEvent("tier_share", trackEventAttributes({ method: "image" }));
         onShareImage();
       },
     },

@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { SERVER_TRACKED_EVENTS, TRACKED_EVENTS, TRACK_EVENT_ATTRS } from "./events";
+import {
+  SERVER_TRACKED_EVENTS,
+  TRACKED_EVENTS,
+  TRACK_EVENT_ATTRS,
+  trackEventAttributes,
+} from "./events";
 import { EventRateLimiter } from "./rateLimit";
 
 describe("TRACKED_EVENTS", () => {
@@ -45,5 +50,13 @@ describe("EventRateLimiter", () => {
     expect(limiter.tryConsume("event_a", 1_000)).toBe(true);
     limiter.reset();
     expect(limiter.tryConsume("event_a", 1_000)).toBe(true);
+  });
+});
+
+describe("trackEventAttributes", () => {
+  it("キーを snake_case の属性名にし、数値は文字列にして、undefined は落とす", () => {
+    expect(
+      trackEventAttributes({ runType: "initial", succeeded: 3, failed: 0, surface: undefined }),
+    ).toEqual({ run_type: "initial", succeeded: "3", failed: "0" });
   });
 });

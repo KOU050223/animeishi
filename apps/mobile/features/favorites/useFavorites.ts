@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import { apiClient, apiFetch } from "@mobile/lib/api";
 import { trackEvent } from "@mobile/lib/events";
-import { TRACK_EVENT_KEYS } from "@animeishi/observability";
+import { trackEventAttributes } from "@animeishi/observability";
 import { hiraganaToKana } from "@mobile/lib/textNormalize";
 import { invalidateCommonPoints } from "@mobile/features/users/useCommonPoints";
 import {
@@ -113,7 +113,7 @@ export function useToggleFavorite(
   return {
     toggle: (annictWorkId: number) => {
       const action = nextFavoriteAction(favoriteIds, annictWorkId);
-      trackEvent("favorite_toggle", { [TRACK_EVENT_KEYS.action]: action });
+      trackEvent("favorite_toggle", trackEventAttributes({ action }));
       const mutation = action === "remove" ? remove : add;
       // 呼び出し別コールバック（mutate の第2引数）は連続 mutate で
       // 前の呼び出し分が発火しないため、mutateAsync の promise で

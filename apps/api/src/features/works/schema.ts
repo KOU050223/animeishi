@@ -1,3 +1,4 @@
+import { ANNICT_STATUS_STATES } from "@api/lib/annict/statusState";
 import { createRoute, z } from "@hono/zod-openapi";
 import { WORKS_LOOKUP_MAX_IDS } from "@animeishi/shared";
 import { requireAnnictWorkCatalog } from "@api/lib/annict/middleware";
@@ -58,7 +59,7 @@ const catalogDescription =
 const annictWorkEntrySchema = z.object({
   annictWorkId: z.number(),
   nodeId: z.string(),
-  state: z.string().nullable(),
+  state: z.enum(ANNICT_STATUS_STATES).nullable(),
   title: z.string(),
   titleKana: z.string().nullable(),
   titleEn: z.string().nullable(),
@@ -80,7 +81,6 @@ const searchWorkSchema = annictWorkEntrySchema.extend(resolvedImageFields);
 
 const cachedWorkSchema = searchWorkSchema.extend({
   nodeId: z.string().nullable(),
-  state: z.string().nullable(),
 });
 
 const workDetailSchema = searchWorkSchema.extend({

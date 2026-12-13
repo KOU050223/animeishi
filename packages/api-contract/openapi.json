@@ -5562,6 +5562,14 @@
                             "type": [
                               "string",
                               "null"
+                            ],
+                            "enum": [
+                              "WATCHING",
+                              "WATCHED",
+                              "ON_HOLD",
+                              "STOP_WATCHING",
+                              "WANNA_WATCH",
+                              null
                             ]
                           },
                           "title": {
@@ -5850,6 +5858,14 @@
                             "type": [
                               "string",
                               "null"
+                            ],
+                            "enum": [
+                              "WATCHING",
+                              "WATCHED",
+                              "ON_HOLD",
+                              "STOP_WATCHING",
+                              "WANNA_WATCH",
+                              null
                             ]
                           },
                           "title": {
@@ -6322,6 +6338,14 @@
                           "type": [
                             "string",
                             "null"
+                          ],
+                          "enum": [
+                            "WATCHING",
+                            "WATCHED",
+                            "ON_HOLD",
+                            "STOP_WATCHING",
+                            "WANNA_WATCH",
+                            null
                           ]
                         },
                         "title": {
@@ -6754,6 +6778,14 @@
                           "type": [
                             "string",
                             "null"
+                          ],
+                          "enum": [
+                            "WATCHING",
+                            "WATCHED",
+                            "ON_HOLD",
+                            "STOP_WATCHING",
+                            "WANNA_WATCH",
+                            null
                           ]
                         },
                         "title": {

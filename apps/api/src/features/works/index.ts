@@ -74,9 +74,8 @@ const works = app
       : [];
     const fetchedById = new Map(fetched.map((w) => [w.annictWorkId, w]));
 
-    type LookupWork = Omit<SearchWorkWithResolved, "nodeId" | "state"> & {
+    type LookupWork = Omit<SearchWorkWithResolved, "nodeId"> & {
       nodeId: string | null;
-      state: string | null;
     };
     const result = ids.flatMap((id): LookupWork[] => {
       const fetchedWork = fetchedById.get(id);

@@ -29,7 +29,7 @@ import {
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { alert, confirm } from "@mobile/lib/dialog";
 import { trackEvent } from "@mobile/lib/events";
-import { TRACK_EVENT_KEYS } from "@animeishi/observability";
+import { trackEventAttributes } from "@animeishi/observability";
 import { useDanimeImportEnabled } from "@mobile/lib/featureFlags/useDanimeImportEnabled";
 import { useAnnictConnection } from "@mobile/features/annict";
 import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
@@ -224,10 +224,13 @@ function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
   function changeStatus(item: WatchHistoryItem, next: WatchStatus) {
     if (next === item.state) return;
     const previous = item.state;
-    trackEvent("watch_status_change", {
-      [TRACK_EVENT_KEYS.from]: previous,
-      [TRACK_EVENT_KEYS.to]: next,
-    });
+    trackEvent(
+      "watch_status_change",
+      trackEventAttributes({
+        from: previous,
+        to: next,
+      }),
+    );
     void upsert
       .mutateAsync({ annictWorkId: item.annictWorkId, data: { state: next } })
       .catch((e) => {
@@ -254,10 +257,13 @@ function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
       (h) => h.annictWorkId === toast.annictWorkId,
     )?.state;
     if (current == null || current === toast.previousState) return;
-    trackEvent("watch_status_change", {
-      [TRACK_EVENT_KEYS.from]: current,
-      [TRACK_EVENT_KEYS.to]: toast.previousState,
-    });
+    trackEvent(
+      "watch_status_change",
+      trackEventAttributes({
+        from: current,
+        to: toast.previousState,
+      }),
+    );
     void upsert
       .mutateAsync({
         annictWorkId: toast.annictWorkId,

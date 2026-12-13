@@ -5,7 +5,7 @@ import type { ShareTierListUrl, UseTierUrlShare } from "./types";
 import { copyTierListUrl } from "./sheet";
 import { canShareImageFile, downloadImageFile, shareImageFile } from "./image";
 import { trackEvent } from "@mobile/lib/events";
-import { TRACK_EVENT_KEYS } from "@animeishi/observability";
+import { trackEventAttributes } from "@animeishi/observability";
 
 function buildXIntentUrl(url: string, text?: string): string {
   const params = new URLSearchParams({ url });
@@ -43,7 +43,7 @@ function TierUrlShareModal({
   const [imageError, setImageError] = useState<string | null>(null);
 
   const handleShareX = () => {
-    trackEvent("tier_share", { [TRACK_EVENT_KEYS.method]: "x" });
+    trackEvent("tier_share", trackEventAttributes({ method: "x" }));
     window.open(
       buildXIntentUrl(url, tweetText),
       "_blank",
@@ -52,7 +52,7 @@ function TierUrlShareModal({
   };
 
   const handleCopy = async () => {
-    trackEvent("tier_share", { [TRACK_EVENT_KEYS.method]: "copy" });
+    trackEvent("tier_share", trackEventAttributes({ method: "copy" }));
     try {
       await copyTierListUrl(url);
       setCopied(true);
@@ -76,7 +76,7 @@ function TierUrlShareModal({
 
   const handleShareImage = async () => {
     if (!imageFile) return;
-    trackEvent("tier_share", { [TRACK_EVENT_KEYS.method]: "image" });
+    trackEvent("tier_share", trackEventAttributes({ method: "image" }));
     try {
       await shareImageFile(imageFile, tweetText ?? imageFile.name);
       onClose();

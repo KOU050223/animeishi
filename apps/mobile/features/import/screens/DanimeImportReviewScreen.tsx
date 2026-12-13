@@ -12,7 +12,7 @@ import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { useDanimeImportStore } from "@mobile/store/danimeImportStore";
 import { useDanimeImportEnabled } from "@mobile/lib/featureFlags/useDanimeImportEnabled";
 import { trackEvent } from "@mobile/lib/events";
-import { TRACK_EVENT_KEYS } from "@animeishi/observability";
+import { trackEventAttributes } from "@animeishi/observability";
 import {
   useBulkRegisterWatchHistory,
   useCreateDanimeEpisodeJob,
@@ -317,10 +317,13 @@ function useImportRegistration(episodeWorks: DanimeEpisodeJobWorkInput[]) {
     const episodeJobCreated = await createEpisodeJob(eligibleWorks);
     const succeeded = res.results.filter((r) => r.ok).length;
     const failed = res.results.filter((r) => !r.ok).length;
-    trackEvent("danime_import_complete", {
-      [TRACK_EVENT_KEYS.succeeded]: String(succeeded),
-      [TRACK_EVENT_KEYS.failed]: String(failed),
-    });
+    trackEvent(
+      "danime_import_complete",
+      trackEventAttributes({
+        succeeded,
+        failed,
+      }),
+    );
     setDoneResult({
       succeeded,
       failed,

@@ -31,7 +31,7 @@ import {
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { useAnnictTokenErrorPrompt } from "@mobile/features/annict";
 import { trackEvent } from "@mobile/lib/events";
-import { TRACK_EVENT_KEYS } from "@animeishi/observability";
+import { trackEventAttributes } from "@animeishi/observability";
 import { useThemeColors } from "@mobile/lib/theme";
 import { BackButton } from "@mobile/components/ui";
 import {
@@ -86,7 +86,7 @@ export function AnalysisScreen() {
   );
 
   const onGenerate = (runType: "initial" | "regenerate") => {
-    trackEvent("analysis_generate", { [TRACK_EVENT_KEYS.runType]: runType });
+    trackEvent("analysis_generate", trackEventAttributes({ runType }));
     generate.mutate();
   };
 
@@ -345,9 +345,12 @@ function RecommendationsSection() {
     registeredIds.has(annictWorkId) || historyIds.has(annictWorkId);
 
   const onGenerate = (runType: "initial" | "regenerate") => {
-    trackEvent("recommendation_generate", {
-      [TRACK_EVENT_KEYS.runType]: runType,
-    });
+    trackEvent(
+      "recommendation_generate",
+      trackEventAttributes({
+        runType,
+      }),
+    );
     generate.mutate();
   };
 
