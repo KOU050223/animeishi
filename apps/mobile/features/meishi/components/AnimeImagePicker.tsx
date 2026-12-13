@@ -25,7 +25,10 @@ import { formatYearSeason } from "@mobile/components/anime-list/animeListUtils";
 import { Input } from "@mobile/components/ui";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
-import { modalSheetBottomPadding } from "@mobile/lib/modalSheetPadding";
+import {
+  modalSheetBottomPadding,
+  modalSheetTopInset,
+} from "@mobile/lib/modalSheetPadding";
 import type { TFunction } from "i18next";
 import { useThemeColors } from "@mobile/lib/theme";
 
@@ -328,7 +331,7 @@ export function AnimeImagePicker({
       onRequestClose={onClose}
     >
       <KeyboardAvoidingView
-        style={{ flex: 1 }}
+        style={{ flex: 1, paddingTop: modalSheetTopInset() }}
         behavior={Platform.OS === "ios" ? "padding" : undefined}
       >
         <Pressable
@@ -345,6 +348,8 @@ export function AnimeImagePicker({
             padding: 16,
             paddingBottom: modalSheetBottomPadding(24),
             height: Math.min(Math.round(height * 0.75), 640),
+            // キーボードで押し上げられてもステータスバーの下で止め、中身を縮める（#939）
+            flexShrink: 1,
             width: "100%",
             maxWidth: 560,
             alignSelf: "center",
