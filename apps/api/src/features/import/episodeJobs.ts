@@ -1,5 +1,4 @@
 import { createDb } from "@/db/client";
-import { requireAuth } from "@/middleware/auth";
 import type { AuthVariables } from "@/middleware/auth";
 import { annictRepository } from "../annict/repository";
 import type { DanimeEpisodeImportJob } from "@/db/schema";
@@ -102,7 +101,6 @@ async function reconcileJobWithWorkflow(
 }
 
 const app = createOpenApiApp<AuthVariables>();
-app.use("*", requireAuth);
 export const danimeEpisodeJobs = app
   .openapi(createDanimeEpisodeJobRoute, async (c) => {
     const userId = c.get("clerkUserId");

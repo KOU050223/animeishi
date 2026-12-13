@@ -102,6 +102,14 @@ export function captureApiError(err: unknown, c: Context): void {
   });
 }
 
+function scheduleBackgroundTask(c: Context, task: Promise<unknown>): void {
+  try {
+    c.executionCtx.waitUntil(task);
+  } catch {
+    // Hono の executionCtx getter はテスト環境（app.request）で throw する。
+  }
+}
+
 export function notifyUserReport(
   c: Context,
   input: {
@@ -136,17 +144,11 @@ export function notifyUserReport(
     scope.setContext("user_report", input);
     Sentry.captureMessage("user_report_received", "warning");
   });
-  const task = sendUserReportAlert(c.env ?? {});
-  try {
-    c.executionCtx.waitUntil(task);
-  } catch {}
+  scheduleBackgroundTask(c, sendUserReportAlert(c.env ?? {}));
 }
 
 export function notifyFeedback(c: Context): void {
-  const task = sendFeedbackAlert(c.env ?? {});
-  try {
-    c.executionCtx.waitUntil(task);
-  } catch {}
+  scheduleBackgroundTask(c, sendFeedbackAlert(c.env ?? {}));
 }
 
 export function reportApiFailure(
@@ -159,17 +161,17 @@ export function reportApiFailure(
 }
 
 function alertApiFailure(err: unknown, c: Context, status: number): void {
-  const task = notifyApiFailures(c.env ?? {}, [
-    {
-      kind: classifyError(err),
-      status,
-      route: routePath(c),
-      method: c.req.method,
-    },
-  ]);
-  try {
-    c.executionCtx.waitUntil(task);
-  } catch {}
+  scheduleBackgroundTask(
+    c,
+    notifyApiFailures(c.env ?? {}, [
+      {
+        kind: classifyError(err),
+        status,
+        route: routePath(c),
+        method: c.req.method,
+      },
+    ]),
+  );
 }
 
 export async function runCronJob(
@@ -197,6 +199,10 @@ export async function runCronJob(
   }
 }
 
+function isUserRecoverableAnnictAuthError(err: AnnictApiError): boolean {
+  return err.status === 401 && !(err instanceof AnnictSharedTokenRejectedError);
+}
+
 export function handleError(err: Error, c: Context): Response {
   if (err instanceof HTTPException) {
     if (err.status >= 500) {
@@ -207,7 +213,7 @@ export function handleError(err: Error, c: Context): Response {
   }
   if (err instanceof AnnictApiError) {
     const res = annictErrorResponse(c, err) ?? internalError(c);
-    if (err.status !== 401 || err instanceof AnnictSharedTokenRejectedError) {
+    if (!isUserRecoverableAnnictAuthError(err)) {
       captureApiError(err, c);
       alertApiFailure(err, c, res.status);
     }

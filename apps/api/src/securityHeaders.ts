@@ -1,16 +1,17 @@
 import type { MiddlewareHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { buildCspReportUri } from "@animeishi/observability";
+import { OPENAPI_UI_PATH } from "@/lib/openapi";
 
 type SecurityHeadersBindings = {
   SENTRY_DSN?: string;
   ENVIRONMENT?: string;
 };
 
-export const SHARE_INLINE_HANDLER_HASHES = [
-  "'sha256-yKVBJZecSZPqtfo+6R2DcjV4/M+l5Z0Zc56oRgERL2k='",
-  "'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c='",
-];
+export const SHARE_INLINE_HANDLER_HASHES = {
+  WORK_IMAGE_ONERROR: "'sha256-yKVBJZecSZPqtfo+6R2DcjV4/M+l5Z0Zc56oRgERL2k='",
+  REMOVE_IMAGE_ONERROR: "'sha256-9f8ZK5epjuMsYtXFjPqrgJI0L4QOAUYmJdHtT+RSH/c='",
+} as const;
 
 export function securityHeaders(): MiddlewareHandler<{
   Bindings: SecurityHeadersBindings;
@@ -18,7 +19,7 @@ export function securityHeaders(): MiddlewareHandler<{
   return (c, next) => {
     const reportUri = buildCspReportUri(c.env.SENTRY_DSN, c.env.ENVIRONMENT);
     const csp =
-      c.req.path === "/ui"
+      c.req.path === OPENAPI_UI_PATH
         ? {}
         : {
             contentSecurityPolicyReportOnly: {
@@ -27,7 +28,7 @@ export function securityHeaders(): MiddlewareHandler<{
               styleSrc: ["'unsafe-inline'"],
               scriptSrcAttr: [
                 "'unsafe-hashes'",
-                ...SHARE_INLINE_HANDLER_HASHES,
+                ...Object.values(SHARE_INLINE_HANDLER_HASHES),
               ],
               baseUri: ["'none'"],
               formAction: ["'none'"],

@@ -1,5 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { bearerAuth, errorResponseSchema } from "@/lib/openapi";
+import { requireAuth } from "@/middleware/auth";
 
 const workSchema = z.object({
   annictWorkId: z.number().int(),
@@ -13,6 +14,7 @@ export const getCommonRoute = createRoute({
   tags: ["common"],
   summary: "フレンドと共有する視聴記録と推しを取得する",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: { params: z.object({ id: z.string().min(1) }) },
   responses: {
     200: {

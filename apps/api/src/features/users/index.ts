@@ -1,6 +1,5 @@
 import type { Context } from "hono";
 import { blockUserRoute, reportUserRoute, unblockUserRoute } from "./schema";
-import { requireAuth } from "@/middleware/auth";
 import type { AuthEnv, AuthVariables } from "@/middleware/auth";
 import {
   usersRepository,
@@ -12,17 +11,11 @@ import { notifyUserReport } from "@/observability";
 import { createOpenApiApp } from "@/lib/openapi";
 import { listCardSnapshotKeysBetween } from "../exchange-records/repository";
 
-function getBindings(
-  c: Context,
-): Omit<AuthEnv["Bindings"], "DB"> & { DB: D1Database; AVATARS: R2Bucket } {
-  return c.env as Omit<AuthEnv["Bindings"], "DB"> & {
-    DB: D1Database;
-    AVATARS: R2Bucket;
-  };
+function getBindings(c: Context): AuthEnv["Bindings"] & { AVATARS: R2Bucket } {
+  return c.env as AuthEnv["Bindings"] & { AVATARS: R2Bucket };
 }
 
 const app = createOpenApiApp<AuthVariables>();
-app.use("*", requireAuth);
 const usersRoute = app
   .openapi(reportUserRoute, async (c) => {
     const { id: targetId } = c.req.valid("param");

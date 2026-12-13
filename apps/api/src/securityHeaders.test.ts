@@ -67,9 +67,9 @@ describe("securityHeaders", () => {
   });
 
   it("共有ページの onerror ハンドラはハッシュで許可されている", () => {
-    expect(SHARE_INLINE_HANDLER_HASHES).toEqual([
-      cspHash(WORK_IMAGE_ONERROR),
-      cspHash(REMOVE_IMAGE_ONERROR),
-    ]);
+    expect(SHARE_INLINE_HANDLER_HASHES).toEqual({
+      WORK_IMAGE_ONERROR: cspHash(WORK_IMAGE_ONERROR),
+      REMOVE_IMAGE_ONERROR: cspHash(REMOVE_IMAGE_ONERROR),
+    });
   });
 });

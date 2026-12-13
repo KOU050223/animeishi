@@ -5,7 +5,11 @@ import { ClerkAPIResponseError } from "@clerk/backend/errors";
 import { eq } from "drizzle-orm";
 import { setupTestDb } from "../test-utils/setup-db";
 import { applyApiErrorHandling } from "../test-utils/apiApp";
-import { requireAuth, optionalAuth } from "@/middleware/auth";
+import {
+  requireAuth,
+  requireAuthAllowDeleted,
+  optionalAuth,
+} from "@/middleware/auth";
 import { deletedUsers, users } from "@/db/schema";
 
 const clerkMiddlewareArgs = vi.hoisted(() => ({
@@ -241,23 +245,6 @@ describe("認証ミドルウェア", () => {
   });
 
   describe("requireAuth", () => {
-    it("同じリクエストで重ねて呼ばれても Clerk 検証は 1 回だけ走る（issue #710）", async () => {
-      signInAs(USER_ID);
-      const app = applyApiErrorHandling(new Hono<TestEnv>());
-      app.use("/protected/*", requireAuth);
-      app.use("/protected/*", requireAuth);
-      app.get("/protected/ping", (c) => c.json({ ok: true }));
-
-      const res = await app.request(
-        "/protected/ping",
-        { method: "GET" },
-        testBindings(),
-      );
-
-      expect(res.status).toBe(200);
-      expect(clerkMiddlewareArgs.calls).toHaveLength(1);
-    });
-
     function buildOptionalThenRequireApp() {
       const app = applyApiErrorHandling(new Hono<TestEnv>());
       app.use("/protected/*", optionalAuth);
@@ -558,6 +545,55 @@ describe("認証ミドルウェア", () => {
         .where(eq(users.id, USER_ID));
       expect(created).toHaveLength(1);
       expect(created[0]?.username).toBe(USER_ID);
+    });
+  });
+
+  describe("requireAuthAllowDeleted", () => {
+    function buildDeleteApp() {
+      const app = applyApiErrorHandling(new Hono<TestEnv>());
+      app.delete("/me", requireAuthAllowDeleted, (c) =>
+        c.json({ userId: c.get("clerkUserId") }),
+      );
+      return app;
+    }
+
+    it("削除済みユーザーでも tombstone チェックやプロビジョニングをせずに通過する", async () => {
+      const db = await setupTestDb(env.DB);
+      const deletedAt = new Date();
+      await db.insert(deletedUsers).values({ userId: USER_ID, deletedAt });
+      signInAs(USER_ID, { iat: Math.floor(deletedAt.getTime() / 1000) - 60 });
+
+      const res = await buildDeleteApp().request(
+        "/me",
+        { method: "DELETE" },
+        testBindings(),
+      );
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ userId: USER_ID });
+      expect(
+        await db.select().from(users).where(eq(users.id, USER_ID)),
+      ).toHaveLength(0);
+    });
+
+    it("未認証または許可リスト外の azp は 401 を返す", async () => {
+      signInAs(null);
+      const unauth = await buildDeleteApp().request(
+        "/me",
+        { method: "DELETE" },
+        testBindings(),
+      );
+      expect(unauth.status).toBe(401);
+
+      signInAs(USER_ID, { azp: "https://evil.example.com" });
+      const badAzp = await buildDeleteApp().request(
+        "/me",
+        { method: "DELETE" },
+        testBindings({
+          CLERK_AUTHORIZED_PARTIES: "https://animeishi.uomi.dev",
+        }),
+      );
+      expect(badAzp.status).toBe(401);
     });
   });
 

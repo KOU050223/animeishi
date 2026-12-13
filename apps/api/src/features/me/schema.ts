@@ -1,5 +1,6 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { bearerAuth, errorResponseSchema } from "@/lib/openapi";
+import { requireAuth, requireAuthAllowDeleted } from "@/middleware/auth";
 
 const INAPPROPRIATE_PATTERNS = [/死ね|殺す|バカ|アホ/, /https?:\/\/[^\s]+/];
 
@@ -140,6 +141,7 @@ export const getProfileRoute = createRoute({
   tags: ["me"],
   summary: "自分のプロフィールを取得する",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   responses: {
     200: {
       content: {
@@ -162,6 +164,7 @@ export const updateProfileRoute = createRoute({
   tags: ["me"],
   summary: "プロフィールを作成・更新する",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: {
     body: {
       content: { "application/json": { schema: profileUpdateSchema } },
@@ -188,6 +191,7 @@ export const updateVisibilityRoute = createRoute({
   tags: ["me"],
   summary: "プロフィールの公開設定を更新する",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: {
     body: {
       content: { "application/json": { schema: profileVisibilitySchema } },
@@ -210,6 +214,7 @@ export const getBlocksRoute = createRoute({
   tags: ["me"],
   summary: "自分がブロックしているユーザー一覧を取得する",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   responses: {
     200: {
       content: { "application/json": { schema: z.array(blockedUserSchema) } },
@@ -227,6 +232,7 @@ export const uploadAvatarRoute = createRoute({
   description:
     "圧縮済み画像バイナリ（webp / jpeg / png、5MB まで）をそのまま body に載せる。",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: { body: imageBinaryBody },
   responses: {
     200: {
@@ -246,6 +252,7 @@ export const uploadMeishiAssetRoute = createRoute({
   description:
     "圧縮済み画像バイナリ（webp / jpeg / png、500KB・ユーザーあたり 200 件まで）をそのまま body に載せる。",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: { body: imageBinaryBody },
   responses: {
     201: {
@@ -268,6 +275,7 @@ export const uploadMeishiSnapshotRoute = createRoute({
   summary: "公開名刺スナップショットをアップロードする（上書き）",
   description: "PNG 画像バイナリ（5MB まで）をそのまま body に載せる。",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: {
     body: {
       content: {
@@ -294,6 +302,7 @@ export const deleteMeishiSnapshotRoute = createRoute({
   tags: ["me"],
   summary: "公開名刺スナップショットを削除する",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   responses: {
     204: { description: "削除した（無くても 204）" },
     401: jsonError("未認証"),
@@ -323,6 +332,7 @@ export const getDeletionSummaryRoute = createRoute({
   tags: ["me"],
   summary: "アカウント削除で消えるデータの件数を取得する",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   responses: {
     200: {
       content: { "application/json": { schema: deletionSummarySchema } },
@@ -340,6 +350,7 @@ export const postDeletionFeedbackRoute = createRoute({
   description:
     "退会フローで任意入力された理由を user_id と紐付けずに保存する（集計専用）。",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: {
     body: {
       content: { "application/json": { schema: deletionFeedbackSchema } },
@@ -361,6 +372,7 @@ export const deleteMeRoute = createRoute({
   description:
     "D1 のユーザーデータ・R2 の画像・Clerk ユーザー本体を削除する（審査要件の削除導線）。",
   security: bearerAuth,
+  middleware: [requireAuthAllowDeleted] as const,
   responses: {
     204: { description: "削除した" },
     401: jsonError("未認証"),

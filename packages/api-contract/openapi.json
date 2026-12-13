@@ -208,6 +208,260 @@
         }
       }
     },
+    "/user/{uid}": {
+      "get": {
+        "tags": [
+          "user"
+        ],
+        "summary": "公開名刺を取得する（Accept で JSON / OGP HTML を出し分け）",
+        "description": "認証は任意。サインイン済みならブロック関係にある相手を 404 にする。",
+        "security": [
+          {
+            "bearerAuth": []
+          },
+          {}
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "example": "user_xxxxxxxxxxxx"
+            },
+            "required": true,
+            "name": "uid",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "公開名刺",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "username": {
+                      "type": "string"
+                    },
+                    "bio": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "favoriteQuote": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "profileImageUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "meishiSnapshotUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "genres": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "socialLinks": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "x",
+                              "pixiv",
+                              "fanbox",
+                              "dlsite",
+                              "dmm",
+                              "youtube",
+                              "other"
+                            ]
+                          },
+                          "value": {
+                            "type": "string"
+                          },
+                          "visibility": {
+                            "type": "string",
+                            "enum": [
+                              "public",
+                              "friends",
+                              "private"
+                            ]
+                          },
+                          "url": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "value",
+                          "visibility",
+                          "url"
+                        ]
+                      }
+                    },
+                    "watchSummary": {
+                      "type": "object",
+                      "properties": {
+                        "watchedCount": {
+                          "type": "number"
+                        },
+                        "watchingCount": {
+                          "type": "number"
+                        },
+                        "wannaWatchCount": {
+                          "type": "number"
+                        },
+                        "favoriteCount": {
+                          "type": "number"
+                        },
+                        "favoriteTitles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "syncedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "watchedCount",
+                        "watchingCount",
+                        "wannaWatchCount",
+                        "favoriteCount",
+                        "favoriteTitles",
+                        "syncedAt"
+                      ]
+                    },
+                    "nowWatching": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "annictWorkId": {
+                          "type": "number"
+                        },
+                        "annictEpisodeId": {
+                          "type": "number"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "titleEn": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "seasonName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "seasonYear": {
+                          "type": [
+                            "number",
+                            "null"
+                          ]
+                        },
+                        "hostedImageUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "recordedAt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "annictWorkId",
+                        "annictEpisodeId",
+                        "title",
+                        "titleEn",
+                        "seasonName",
+                        "seasonYear",
+                        "hostedImageUrl",
+                        "recordedAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "username",
+                    "bio",
+                    "favoriteQuote",
+                    "profileImageUrl",
+                    "meishiSnapshotUrl",
+                    "genres",
+                    "socialLinks",
+                    "watchSummary",
+                    "nowWatching"
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "format": "html"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "存在しない・非公開・ブロック関係にある",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              },
+              "text/html": {
+                "schema": {
+                  "type": "string",
+                  "format": "html"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/meishi-snapshot": {
       "delete": {
         "tags": [
@@ -15629,260 +15883,6 @@
                     "error",
                     "code"
                   ]
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/user/{uid}": {
-      "get": {
-        "tags": [
-          "user"
-        ],
-        "summary": "公開名刺を取得する（Accept で JSON / OGP HTML を出し分け）",
-        "description": "認証は任意。サインイン済みならブロック関係にある相手を 404 にする。",
-        "security": [
-          {
-            "bearerAuth": []
-          },
-          {}
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "example": "user_xxxxxxxxxxxx"
-            },
-            "required": true,
-            "name": "uid",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "公開名刺",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string"
-                    },
-                    "username": {
-                      "type": "string"
-                    },
-                    "bio": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "favoriteQuote": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "profileImageUrl": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "meishiSnapshotUrl": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "genres": {
-                      "type": "array",
-                      "items": {
-                        "type": "string"
-                      }
-                    },
-                    "socialLinks": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "kind": {
-                            "type": "string",
-                            "enum": [
-                              "x",
-                              "pixiv",
-                              "fanbox",
-                              "dlsite",
-                              "dmm",
-                              "youtube",
-                              "other"
-                            ]
-                          },
-                          "value": {
-                            "type": "string"
-                          },
-                          "visibility": {
-                            "type": "string",
-                            "enum": [
-                              "public",
-                              "friends",
-                              "private"
-                            ]
-                          },
-                          "url": {
-                            "type": "string"
-                          }
-                        },
-                        "required": [
-                          "kind",
-                          "value",
-                          "visibility",
-                          "url"
-                        ]
-                      }
-                    },
-                    "watchSummary": {
-                      "type": "object",
-                      "properties": {
-                        "watchedCount": {
-                          "type": "number"
-                        },
-                        "watchingCount": {
-                          "type": "number"
-                        },
-                        "wannaWatchCount": {
-                          "type": "number"
-                        },
-                        "favoriteCount": {
-                          "type": "number"
-                        },
-                        "favoriteTitles": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "syncedAt": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        }
-                      },
-                      "required": [
-                        "watchedCount",
-                        "watchingCount",
-                        "wannaWatchCount",
-                        "favoriteCount",
-                        "favoriteTitles",
-                        "syncedAt"
-                      ]
-                    },
-                    "nowWatching": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "annictWorkId": {
-                          "type": "number"
-                        },
-                        "annictEpisodeId": {
-                          "type": "number"
-                        },
-                        "title": {
-                          "type": "string"
-                        },
-                        "titleEn": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "seasonName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "seasonYear": {
-                          "type": [
-                            "number",
-                            "null"
-                          ]
-                        },
-                        "hostedImageUrl": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "recordedAt": {
-                          "type": "string"
-                        }
-                      },
-                      "required": [
-                        "annictWorkId",
-                        "annictEpisodeId",
-                        "title",
-                        "titleEn",
-                        "seasonName",
-                        "seasonYear",
-                        "hostedImageUrl",
-                        "recordedAt"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "username",
-                    "bio",
-                    "favoriteQuote",
-                    "profileImageUrl",
-                    "meishiSnapshotUrl",
-                    "genres",
-                    "socialLinks",
-                    "watchSummary",
-                    "nowWatching"
-                  ]
-                }
-              },
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "format": "html"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "存在しない・非公開・ブロック関係にある",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "error": {
-                      "type": "string"
-                    },
-                    "code": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "error",
-                    "code"
-                  ]
-                }
-              },
-              "text/html": {
-                "schema": {
-                  "type": "string",
-                  "format": "html"
                 }
               }
             }

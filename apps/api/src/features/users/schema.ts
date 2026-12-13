@@ -5,6 +5,7 @@ import {
   rateLimitedErrorResponse,
   successResponseSchema,
 } from "@/lib/openapi";
+import { requireAuth } from "@/middleware/auth";
 import { userRateLimit } from "@/middleware/rateLimit";
 
 const reportCreateSchema = z.object({
@@ -35,7 +36,7 @@ export const reportUserRoute = createRoute({
   tags: ["users"],
   summary: "ユーザーを通報する",
   security: bearerAuth,
-  middleware: userRateLimit("REPORT_RATE_LIMITER"),
+  middleware: [requireAuth, userRateLimit("REPORT_RATE_LIMITER")] as const,
   request: {
     params: userIdParamSchema,
     body: {
@@ -65,6 +66,7 @@ export const blockUserRoute = createRoute({
   tags: ["users"],
   summary: "ユーザーをブロックする（冪等）",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: { params: userIdParamSchema },
   responses: {
     200: {
@@ -83,6 +85,7 @@ export const unblockUserRoute = createRoute({
   tags: ["users"],
   summary: "ユーザーのブロックを解除する（冪等）",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: { params: userIdParamSchema },
   responses: {
     200: {
@@ -135,6 +138,7 @@ export const listPublicUsersRoute = createRoute({
   tags: ["users"],
   summary: "公開名刺の一覧を取得する",
   security: bearerAuth,
+  middleware: [requireAuth] as const,
   request: { query: publicUsersQuerySchema },
   responses: {
     200: {
@@ -172,7 +176,7 @@ export const likeUserRoute = createRoute({
   tags: ["users"],
   summary: "公開名刺にいいねする",
   security: bearerAuth,
-  middleware: userRateLimit("LIKE_RATE_LIMITER"),
+  middleware: [requireAuth, userRateLimit("LIKE_RATE_LIMITER")] as const,
   request: { params: publicUserIdParamSchema },
   responses: {
     200: userLikeResponse,
@@ -189,7 +193,7 @@ export const unlikeUserRoute = createRoute({
   tags: ["users"],
   summary: "公開名刺へのいいねを取り消す",
   security: bearerAuth,
-  middleware: userRateLimit("LIKE_RATE_LIMITER"),
+  middleware: [requireAuth, userRateLimit("LIKE_RATE_LIMITER")] as const,
   request: { params: publicUserIdParamSchema },
   responses: {
     200: userLikeResponse,

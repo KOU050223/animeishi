@@ -9,6 +9,14 @@ export type UserRateLimitBindings = {
 
 export type UserRateLimiterName = keyof UserRateLimitBindings;
 
+// wrangler.toml の [[ratelimits]] simple.period と一致させる。
+const USER_RATE_LIMIT_PERIOD_SECONDS: Record<UserRateLimiterName, number> = {
+  REPORT_RATE_LIMITER: 60,
+  FEEDBACK_RATE_LIMITER: 60,
+  FRIEND_REQUEST_RATE_LIMITER: 60,
+  LIKE_RATE_LIMITER: 60,
+};
+
 export const userRateLimit = (name: UserRateLimiterName) =>
   createMiddleware<{
     Bindings: UserRateLimitBindings;
@@ -34,7 +42,7 @@ export const userRateLimit = (name: UserRateLimiterName) =>
       return;
     }
     if (!result.success) {
-      c.header("Retry-After", "60");
+      c.header("Retry-After", String(USER_RATE_LIMIT_PERIOD_SECONDS[name]));
       return c.json(
         {
           error: "Too many requests",
