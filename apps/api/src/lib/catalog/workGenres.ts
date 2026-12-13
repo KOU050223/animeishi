@@ -1,11 +1,12 @@
 import type { DrizzleDb } from "@/db/client";
 import { worksRepository } from "@/features/works/repository";
-import { isD1InternalError, withD1InternalErrorRetry } from "@/lib/d1/retry";
 import {
   MAL_MAX_LOOKUPS_PER_CALL,
   resolveKitsuAnimeIds,
 } from "./imageFallback";
 import { pickRandomBatch, safeFetch } from "./externalFetch";
+import { fetchKitsuInChunks, KITSU_BATCH_SIZE } from "./kitsuChunks";
+import { runPendingCatalogJob } from "./pendingJob";
 
 const KITSU_ANIME_ENDPOINT = "https://kitsu.io/api/edge/anime";
 const MAL_ANIME_ENDPOINT = "https://api.myanimelist.net/v2/anime";
@@ -13,7 +14,6 @@ const REMOTE_FETCH_TIMEOUT_MS = 6000;
 
 // Kitsu の作品リソースで、1 リクエストに詰め込む最大件数
 // （JSON:API の page[limit] 上限 20 に合わせる）。
-const KITSU_BATCH_SIZE = 20;
 
 export const GENRE_FETCH_ATTEMPT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 
@@ -39,17 +39,6 @@ function toWorkGenreResult(names: string[]): WorkGenreResult {
     : { kind: "none" };
 }
 
-function warnGenreFetchDeferred(stage: string, err: unknown): void {
-  console.error(
-    JSON.stringify({
-      level: "warn",
-      event: "work_genres_deferred",
-      stage,
-      error: err instanceof Error ? err.message : String(err),
-    }),
-  );
-}
-
 export async function resolvePendingWorkGenres(
   db: DrizzleDb,
   limit = PENDING_GENRE_RESOLVE_LIMIT,
@@ -57,74 +46,31 @@ export async function resolvePendingWorkGenres(
 ): Promise<number> {
   const repo = worksRepository(db);
   const now = new Date();
-  let targets: Awaited<ReturnType<typeof repo.getPendingGenreWorks>>;
-  try {
-    targets = await withD1InternalErrorRetry(() =>
-      repo.getPendingGenreWorks(
-        limit,
-        new Date(now.getTime() - GENRE_FETCH_ATTEMPT_COOLDOWN_MS),
-        new Date(now.getTime() - GENRE_EMPTY_REFETCH_AFTER_MS),
-      ),
-    );
-  } catch (err) {
-    if (!isD1InternalError(err)) throw err;
-    warnGenreFetchDeferred("get_pending_genre_works", err);
-    return 0;
-  }
-  if (targets.length === 0) return 0;
-
-  try {
-    await withD1InternalErrorRetry(() =>
-      repo.markGenreFetchAttempted(
-        targets.map((t) => t.annictWorkId),
-        now,
-      ),
-    );
-  } catch (err) {
-    if (!isD1InternalError(err)) throw err;
-    warnGenreFetchDeferred("mark_genre_fetch_attempted", err);
-    return 0;
-  }
-
-  let results: Map<number, WorkGenreResult>;
-  try {
-    results = await resolveGenresForWorks(targets, options.fetchImpl, {
-      malClientId: options.malClientId,
-    });
-  } catch (err) {
-    console.error(
-      JSON.stringify({
-        level: "warn",
-        event: "work_genres_resolve_failed",
-        count: targets.length,
-        error: err instanceof Error ? err.message : String(err),
+  return runPendingCatalogJob({
+    eventPrefix: "work_genres",
+    loadTargets: {
+      stage: "get_pending_genre_works",
+      run: () =>
+        repo.getPendingGenreWorks(
+          limit,
+          new Date(now.getTime() - GENRE_FETCH_ATTEMPT_COOLDOWN_MS),
+          new Date(now.getTime() - GENRE_EMPTY_REFETCH_AFTER_MS),
+        ),
+    },
+    markAttempted: {
+      stage: "mark_genre_fetch_attempted",
+      run: (ids) => repo.markGenreFetchAttempted(ids, now),
+    },
+    resolve: (targets) =>
+      resolveGenresForWorks(targets, options.fetchImpl, {
+        malClientId: options.malClientId,
       }),
-    );
-    return 0;
-  }
-
-  const resolvedAt = new Date();
-  let persisted = 0;
-  for (const [annictWorkId, result] of results) {
-    if (result.kind === "unknown") continue;
-    const genres = result.kind === "hit" ? result.genres : [];
-    try {
-      await withD1InternalErrorRetry(() =>
-        repo.updateWorkGenres(annictWorkId, genres, resolvedAt),
-      );
-      persisted++;
-    } catch (err) {
-      console.error(
-        JSON.stringify({
-          level: "warn",
-          event: "work_genres_persist_failed",
-          annictWorkId,
-          error: err instanceof Error ? err.message : String(err),
-        }),
-      );
-    }
-  }
-  return persisted;
+    persist: (annictWorkId, result: WorkGenreResult, resolvedAt) => {
+      if (result.kind === "unknown") return null;
+      const genres = result.kind === "hit" ? result.genres : [];
+      return () => repo.updateWorkGenres(annictWorkId, genres, resolvedAt);
+    },
+  });
 }
 
 export async function resolveGenresForWorks(
@@ -218,27 +164,9 @@ async function fetchKitsuCategoryMap(
   kitsuIds: number[],
   fetchImpl: typeof fetch,
 ): Promise<{ hits: Map<number, string[]>; unresolved: Set<number> }> {
-  const chunks: number[][] = [];
-  for (let i = 0; i < kitsuIds.length; i += KITSU_BATCH_SIZE) {
-    chunks.push(kitsuIds.slice(i, i + KITSU_BATCH_SIZE));
-  }
-  const results = await Promise.all(
-    chunks.map((chunk) => fetchKitsuAnimeCategories(chunk, fetchImpl)),
+  return fetchKitsuInChunks(kitsuIds, (chunk) =>
+    fetchKitsuAnimeCategories(chunk, fetchImpl),
   );
-
-  const hits = new Map<number, string[]>();
-  const unresolved = new Set<number>();
-  for (const [index, chunkResult] of results.entries()) {
-    for (const [kitsuId, categories] of chunkResult.hits) {
-      hits.set(kitsuId, categories);
-    }
-    if (!chunkResult.complete) {
-      for (const kitsuId of chunks[index] ?? []) {
-        if (!hits.has(kitsuId)) unresolved.add(kitsuId);
-      }
-    }
-  }
-  return { hits, unresolved };
 }
 
 async function fetchKitsuAnimeCategories(

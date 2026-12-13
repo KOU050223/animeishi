@@ -195,6 +195,33 @@ describe("fetchKitsuCharacters", () => {
       }),
     );
 
+  it("Kitsu へのリクエストは 1 回の取得で 20 回までに抑える", async () => {
+    let page = 0;
+    const fetchMock = vi.fn(async (input: string | URL | Request) => {
+      const url = requestUrl(input);
+      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ 1234: null });
+      if (url.includes("/anime/k1234/characters"))
+        return makeKitsuCharactersResponse([]);
+      if (url.includes("/media-relationships"))
+        return relationships([
+          { id: "a", role: "sequel" },
+          { id: "b", role: "prequel" },
+        ]);
+      // 関連作品のキャラクター一覧は常に次のページがある
+      const animeId = url.includes("/anime/a/") ? "a" : "b";
+      page++;
+      return makeKitsuCharactersResponse(
+        [{ id: `c${page}`, canonicalName: `キャラ${page}` }],
+        `https://kitsu.io/api/edge/anime/${animeId}/characters?page%5Boffset%5D=${page * 20}`,
+      );
+    });
+
+    const result = await fetchKitsuCharacters(1234, fetchMock);
+
+    expect(fetchMock).toHaveBeenCalledTimes(20);
+    expect(result.length).toBeGreaterThan(0);
+  });
+
   it("一覧が空なら関連作品のキャラを取得し、既存の完全一致で画像を付ける", async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = requestUrl(input);

@@ -1,4 +1,4 @@
-import type { AnnictLibraryEntry } from "@/lib/annict/client";
+import type { AnnictCatalogEntry } from "@/lib/annict/client";
 import { readWorkCache, workCacheUrl, writeWorkCache } from "./workSearchCache";
 
 const SEASON_WORKS_CACHE_TTL_MS = 30 * 60 * 1000;
@@ -9,8 +9,8 @@ export function seasonWorksCacheUrl(season: string): string {
 
 export function readSeasonWorksCache(
   season: string,
-): Promise<AnnictLibraryEntry[] | null> {
-  return readWorkCache<AnnictLibraryEntry[]>(
+): Promise<AnnictCatalogEntry[] | null> {
+  return readWorkCache<AnnictCatalogEntry[]>(
     seasonWorksCacheUrl(season),
     SEASON_WORKS_CACHE_TTL_MS,
   );
@@ -18,7 +18,7 @@ export function readSeasonWorksCache(
 
 export function writeSeasonWorksCache(
   season: string,
-  works: AnnictLibraryEntry[],
+  works: AnnictCatalogEntry[],
 ): Promise<void> {
   return writeWorkCache(
     seasonWorksCacheUrl(season),
