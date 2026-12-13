@@ -179,7 +179,7 @@ export const openApiDocumentConfig = {
   },
 };
 
-export const OPENAPI_DOC_PATH = "/doc";
+const OPENAPI_DOC_PATH = "/doc";
 export const OPENAPI_UI_PATH = "/ui";
 
 export function registerOpenApiDocs<E extends Env>(app: OpenAPIHono<E>): void {
