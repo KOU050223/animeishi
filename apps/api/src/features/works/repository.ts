@@ -455,15 +455,43 @@ export function worksRepository(db: DrizzleDb) {
       return new Set(rows.map((r) => r.id));
     },
 
-    async updateImageR2Key(
+    /** 取り込んだ画像も確認済みの Annict URL も無かったことにする（次回は取り直す）。 */
+    async clearImageRecords(
       annictWorkId: number,
-      key: string | null,
       attemptedAt: Date,
     ): Promise<void> {
       await db
         .update(annictWorks)
-        .set({ imageR2Key: key, imageR2AttemptedAt: attemptedAt })
+        .set({
+          imageR2Key: null,
+          verifiedAnnictImageUrl: null,
+          imageR2AttemptedAt: attemptedAt,
+        })
         .where(eq(annictWorks.annictWorkId, annictWorkId));
+    },
+
+    /** 到達を確認した Annict の画像 URL を記録する。解決元が変わっていたら書かない。 */
+    async linkVerifiedAnnictImageUrl(
+      annictWorkId: number,
+      url: string,
+      attemptedAt: Date,
+      expectedImageSource: ImageSource | null,
+    ): Promise<boolean> {
+      const updated = await db
+        .update(annictWorks)
+        .set({
+          imageR2Key: null,
+          verifiedAnnictImageUrl: url,
+          imageR2AttemptedAt: attemptedAt,
+        })
+        .where(
+          and(
+            eq(annictWorks.annictWorkId, annictWorkId),
+            sql`${annictWorks.imageSource} is ${expectedImageSource}`,
+          ),
+        )
+        .returning({ annictWorkId: annictWorks.annictWorkId });
+      return updated.length > 0;
     },
 
     async linkImageR2Key(
@@ -474,7 +502,11 @@ export function worksRepository(db: DrizzleDb) {
     ): Promise<boolean> {
       const updated = await db
         .update(annictWorks)
-        .set({ imageR2Key: key, imageR2AttemptedAt: attemptedAt })
+        .set({
+          imageR2Key: key,
+          verifiedAnnictImageUrl: null,
+          imageR2AttemptedAt: attemptedAt,
+        })
         .where(
           and(
             eq(annictWorks.annictWorkId, annictWorkId),

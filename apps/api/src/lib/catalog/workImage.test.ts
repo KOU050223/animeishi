@@ -181,15 +181,37 @@ describe("serveWorkImage", () => {
     });
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe(source);
-    expect((await getWork(db)).imageR2Key).toBe(workImageKey(1, source, "png"));
+    expect(await getWork(db)).toMatchObject({
+      imageR2Key: null,
+      verifiedAnnictImageUrl: source,
+    });
     expect((await env.AVATARS.list()).objects).toHaveLength(0);
+  });
+
+  it("image_r2_key に Annict URL の確認記録だけが残る旧形式の行は、取り直して新しい列へ移す", async () => {
+    const source = "https://img.example.com/annict.png";
+    await insertWork(db, {
+      imageUrl: source,
+      imageR2Key: workImageKey(1, source, "png"),
+      imageR2AttemptedAt: new Date(),
+    });
+    const fetchImpl = routeFetch({ [source]: () => makeImageResponse() });
+    const res = await serveWorkImage(db, env.AVATARS, 1, {
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe(source);
+    expect(await getWork(db)).toMatchObject({
+      imageR2Key: null,
+      verifiedAnnictImageUrl: source,
+    });
   });
 
   it("検証済みの Annict URL は再検証せずリダイレクトする", async () => {
     const source = "https://img.example.com/annict.png";
     await insertWork(db, {
       imageUrl: source,
-      imageR2Key: workImageKey(1, source, "png"),
+      verifiedAnnictImageUrl: source,
       imageR2AttemptedAt: new Date(),
     });
     const fetchImpl = vi.fn();
@@ -206,7 +228,7 @@ describe("serveWorkImage", () => {
     const stale = new Date(Date.now() - 48 * 60 * 60 * 1000);
     await insertWork(db, {
       imageUrl: source,
-      imageR2Key: workImageKey(1, source, "png"),
+      verifiedAnnictImageUrl: source,
       imageR2AttemptedAt: stale,
     });
     const fetchImpl = routeFetch({ [source]: () => makeImageResponse() });
@@ -224,7 +246,7 @@ describe("serveWorkImage", () => {
     const source = "https://img.example.com/annict.png";
     await insertWork(db, {
       imageUrl: source,
-      imageR2Key: workImageKey(1, source, "png"),
+      verifiedAnnictImageUrl: source,
       imageR2AttemptedAt: new Date(Date.now() - 48 * 60 * 60 * 1000),
     });
     const fetchImpl = routeFetch({});
@@ -232,7 +254,10 @@ describe("serveWorkImage", () => {
       fetchImpl: fetchImpl as unknown as typeof fetch,
     });
     expect(res.status).toBe(404);
-    expect((await getWork(db)).imageR2Key).toBeNull();
+    expect(await getWork(db)).toMatchObject({
+      imageR2Key: null,
+      verifiedAnnictImageUrl: null,
+    });
   });
 
   it("旧オブジェクトが残る行で再検証に失敗したら記録を外し、以後は誘導しない", async () => {
@@ -288,7 +313,7 @@ describe("serveWorkImage", () => {
       resolvedImageUrl: cover,
       imageSource: "kitsu",
       resolvedAt: new Date(Date.now() - 30 * 60 * 1000),
-      imageR2Key: workImageKey(1, source, "png"),
+      verifiedAnnictImageUrl: source,
       imageR2AttemptedAt: new Date(Date.now() - 60 * 60 * 1000),
     });
     const fetchImpl = routeFetch({ [cover]: () => makeImageResponse() });
@@ -307,7 +332,7 @@ describe("serveWorkImage", () => {
       resolvedImageUrl: "https://media.kitsu.app/cover.png",
       imageSource: "kitsu",
       resolvedAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
-      imageR2Key: workImageKey(1, source, "png"),
+      verifiedAnnictImageUrl: source,
       imageR2AttemptedAt: new Date(Date.now() - 60 * 60 * 1000),
     });
     const fetchImpl = vi.fn();
@@ -328,6 +353,7 @@ describe("serveWorkImage", () => {
     await insertWork(db, {
       imageUrl: source,
       imageR2Key: key,
+      verifiedAnnictImageUrl: source,
       imageR2AttemptedAt: new Date(),
     });
     const fetchImpl = vi.fn();
@@ -692,9 +718,7 @@ describe("serveWorkImage", () => {
       expect(res.status).toBe(302);
       expect(res.headers.get("location")).toBe(annict);
       expect(fetchImpl).not.toHaveBeenCalledWith(mal, expect.anything());
-      expect((await getWork(db)).imageR2Key).toBe(
-        workImageKey(1, annict, "png"),
-      );
+      expect((await getWork(db)).verifiedAnnictImageUrl).toBe(annict);
     });
 
     it("削除スクリプトが R2 を消す前の MAL 画像は配信せず、キーも残す", async () => {

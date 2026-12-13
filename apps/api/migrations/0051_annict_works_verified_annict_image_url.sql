@@ -1,0 +1,1 @@
+ALTER TABLE `annict_works` ADD `verified_annict_image_url` text;
