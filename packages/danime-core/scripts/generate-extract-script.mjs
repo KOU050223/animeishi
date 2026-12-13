@@ -8,7 +8,11 @@ const pkgRoot = resolve(here, "..");
 const srcPath = resolve(pkgRoot, "src/extractRunner.ts");
 const outPath = resolve(pkgRoot, "src/extractRunner.generated.ts");
 
-function compileExtractRunner(source) {
+/**
+ * @param {string} source
+ * @returns {string}
+ */
+export function compileExtractRunner(source) {
   const transpiled = ts.transpileModule(source, {
     fileName: "extractRunner.ts",
     reportDiagnostics: true,

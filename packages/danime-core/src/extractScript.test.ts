@@ -3,8 +3,8 @@
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { compileExtractRunner } from "../scripts/generate-extract-script.mjs";
 import { runDanimeExtract } from "./extractRunner";
 import { DANIME_EXTRACT_RUNNER_JS } from "./extractRunner.generated";
 import {
@@ -585,20 +585,15 @@ describe("ブックマークレット経路（ReactNativeWebView なし）", () 
 });
 
 describe("extractRunner.generated.ts の整合", () => {
-  it("extractRunner.ts を ES2017 でトランスパイルした結果と一致し import を含まない", () => {
+  it("extractRunner.ts をコンパイルした結果が DANIME_EXTRACT_RUNNER_JS と一致し import を含まない", () => {
     expect(typeof runDanimeExtract).toBe("function");
     const here = dirname(fileURLToPath(import.meta.url));
     const source = readFileSync(resolve(here, "extractRunner.ts"), "utf8");
-    const transpiled = ts.transpileModule(source, {
-      fileName: "extractRunner.ts",
-      compilerOptions: {
-        target: ts.ScriptTarget.ES2017,
-        module: ts.ModuleKind.ESNext,
-        removeComments: true,
-      },
-    });
-    const expected = transpiled.outputText.replace(/^export\s+/, "").trim();
-    expect(DANIME_EXTRACT_RUNNER_JS).toBe(expected);
+    const expected = compileExtractRunner(source);
+    expect(
+      DANIME_EXTRACT_RUNNER_JS,
+      "extractRunner.generated.ts が extractRunner.ts と一致しません。`vp run @animeishi/danime-core#generate:extract` を実行して再生成してください。",
+    ).toBe(expected);
     expect(DANIME_EXTRACT_RUNNER_JS).not.toMatch(/\bimport\s/);
   });
 });
