@@ -90,12 +90,14 @@ describe("resolveImagesForWorks", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(res).toEqual([
       {
+        kind: "hit",
         annictWorkId: 100,
         malAnimeId: 21,
         resolvedImageUrl: "https://media.kitsu.app/21.jpg",
         imageSource: "kitsu",
       },
       {
+        kind: "hit",
         annictWorkId: 200,
         malAnimeId: 1735,
         resolvedImageUrl: "https://media.kitsu.app/1735.jpg",
@@ -104,7 +106,7 @@ describe("resolveImagesForWorks", () => {
     ]);
   });
 
-  it("Kitsu で取れなかった MAL ID は 'none' でネガキャッシュを返す", async () => {
+  it("Kitsu で取れなかった MAL ID は kind='none' でネガキャッシュを返す", async () => {
     const fetchImpl = vi.fn(async (url: string) => {
       expect(isKitsuMappingsUrl(url)).toBe(true);
       return makeKitsuResponse({
@@ -124,21 +126,21 @@ describe("resolveImagesForWorks", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(res).toEqual([
       {
+        kind: "hit",
         annictWorkId: 100,
         malAnimeId: 21,
         resolvedImageUrl: "https://media.kitsu.app/21.jpg",
         imageSource: "kitsu",
       },
       {
+        kind: "none",
         annictWorkId: 200,
         malAnimeId: 9999,
-        resolvedImageUrl: null,
-        imageSource: "none",
       },
     ]);
   });
 
-  it("Kitsu のリクエスト自体が失敗した作品は結果を返さない（'none' にしない）", async () => {
+  it("Kitsu のリクエスト自体が失敗した作品は kind='unknown' を返す（'none' にしない）", async () => {
     const fetchImpl = vi.fn(async () => {
       throw new Error("network down");
     });
@@ -148,7 +150,9 @@ describe("resolveImagesForWorks", () => {
       fetchImpl,
     );
 
-    expect(res).toEqual([]);
+    expect(res).toEqual([
+      { kind: "unknown", annictWorkId: 700, malAnimeId: 7 },
+    ]);
   });
 
   describe("MAL API での補完（issue #238）", () => {
@@ -190,12 +194,14 @@ describe("resolveImagesForWorks", () => {
       expect(headers).toEqual(["client-id"]);
       expect(res).toEqual([
         {
+          kind: "hit",
           annictWorkId: 100,
           malAnimeId: 21,
           resolvedImageUrl: "https://media.kitsu.app/21.jpg",
           imageSource: "kitsu",
         },
         {
+          kind: "hit",
           annictWorkId: 200,
           malAnimeId: 9999,
           resolvedImageUrl:
@@ -205,7 +211,7 @@ describe("resolveImagesForWorks", () => {
       ]);
     });
 
-    it("MAL でも 404・画像なしなら 'none' で返す", async () => {
+    it("MAL でも 404・画像なしなら kind='none' で返す", async () => {
       const fetchImpl = vi.fn(async (url: string) => {
         if (!url.startsWith(MAL_PREFIX)) return makeKitsuResponse({});
         return malIdOf(url) === 1
@@ -222,13 +228,13 @@ describe("resolveImagesForWorks", () => {
         { malClientId: "client-id" },
       );
 
-      expect(res.map((r) => [r.annictWorkId, r.imageSource])).toEqual([
+      expect(res.map((r) => [r.annictWorkId, r.kind])).toEqual([
         [100, "none"],
         [200, "none"],
       ]);
     });
 
-    it("MAL のリクエスト失敗（5xx・403）は結果を返さない（'none' にしない）", async () => {
+    it("MAL のリクエスト失敗（5xx・403）は kind='unknown' を返す（'none' にしない）", async () => {
       const fetchImpl = vi.fn(async (url: string) => {
         if (!url.startsWith(MAL_PREFIX)) return makeKitsuResponse({});
         return malIdOf(url) === 1
@@ -245,10 +251,13 @@ describe("resolveImagesForWorks", () => {
         { malClientId: "client-id" },
       );
 
-      expect(res).toEqual([]);
+      expect(res).toEqual([
+        { kind: "unknown", annictWorkId: 100, malAnimeId: 1 },
+        { kind: "unknown", annictWorkId: 200, malAnimeId: 2 },
+      ]);
     });
 
-    it("Kitsu 自体が失敗した MAL ID は MAL にも問い合わせない", async () => {
+    it("Kitsu 自体が失敗した MAL ID は MAL にも問い合わせず kind='unknown' を返す", async () => {
       const fetchImpl = vi.fn(
         async () => new Response("boom", { status: 503 }),
       );
@@ -260,10 +269,12 @@ describe("resolveImagesForWorks", () => {
       );
 
       expect(fetchImpl).toHaveBeenCalledTimes(1);
-      expect(res).toEqual([]);
+      expect(res).toEqual([
+        { kind: "unknown", annictWorkId: 100, malAnimeId: 1 },
+      ]);
     });
 
-    it("Client ID が無ければ MAL は使わず、Kitsu に無いものは 'none'", async () => {
+    it("Client ID が無ければ MAL は使わず、Kitsu に無いものは kind='none'", async () => {
       const fetchImpl = vi.fn(async () => makeKitsuResponse({}));
 
       const res = await resolveImagesForWorks(
@@ -272,10 +283,10 @@ describe("resolveImagesForWorks", () => {
       );
 
       expect(fetchImpl).toHaveBeenCalledTimes(1);
-      expect(res.map((r) => r.imageSource)).toEqual(["none"]);
+      expect(res.map((r) => r.kind)).toEqual(["none"]);
     });
 
-    it("MAL の本文が返ってこなければタイムアウトして結果を返さない", async () => {
+    it("MAL の本文が返ってこなければタイムアウトして kind='unknown' を返す", async () => {
       vi.useFakeTimers();
       try {
         const fetchImpl = vi.fn(async (url: string, init?: RequestInit) => {
@@ -299,7 +310,9 @@ describe("resolveImagesForWorks", () => {
         );
         await vi.advanceTimersByTimeAsync(10_000);
 
-        expect(await pending).toEqual([]);
+        expect(await pending).toEqual([
+          { kind: "unknown", annictWorkId: 100, malAnimeId: 1 },
+        ]);
       } finally {
         vi.useRealTimers();
       }
@@ -328,7 +341,7 @@ describe("resolveImagesForWorks", () => {
       expect(asked.size).toBeGreaterThan(MAL_MAX_LOOKUPS_PER_CALL);
     });
 
-    it("MAL への問い合わせは上限件数までで、残りは結果を返さず次回に回す", async () => {
+    it("MAL への問い合わせは上限件数までで、残りは kind='unknown' で次回に回す", async () => {
       const fetchImpl = vi.fn(async (url: string) =>
         url.startsWith(MAL_PREFIX)
           ? malPicture(malIdOf(url))
@@ -350,12 +363,15 @@ describe("resolveImagesForWorks", () => {
         url.startsWith(MAL_PREFIX),
       );
       expect(malCalls).toHaveLength(MAL_MAX_LOOKUPS_PER_CALL);
-      expect(res).toHaveLength(MAL_MAX_LOOKUPS_PER_CALL);
-      expect(res.every((r) => r.imageSource === "mal")).toBe(true);
+      const hits = res.filter((r) => r.kind === "hit");
+      const unknowns = res.filter((r) => r.kind === "unknown");
+      expect(hits).toHaveLength(MAL_MAX_LOOKUPS_PER_CALL);
+      expect(unknowns).toHaveLength(3);
+      expect(hits.every((r) => r.imageSource === "mal")).toBe(true);
     });
   });
 
-  it("Kitsu が 5xx の作品もネガキャッシュ対象にしない", async () => {
+  it("Kitsu が 5xx の作品も kind='unknown' でネガキャッシュ対象にしない", async () => {
     const fetchImpl = vi.fn(async () => new Response("boom", { status: 503 }));
 
     const res = await resolveImagesForWorks(
@@ -363,7 +379,9 @@ describe("resolveImagesForWorks", () => {
       fetchImpl,
     );
 
-    expect(res).toEqual([]);
+    expect(res).toEqual([
+      { kind: "unknown", annictWorkId: 900, malAnimeId: 1 },
+    ]);
   });
 
   it("MAL ID の重複は Kitsu 呼び出しを 1 回に dedupe する", async () => {
@@ -382,7 +400,9 @@ describe("resolveImagesForWorks", () => {
     );
 
     expect(fetchImpl).toHaveBeenCalledTimes(1);
-    expect(res.map((r) => r.resolvedImageUrl)).toEqual([
+    expect(
+      res.map((r) => (r.kind === "hit" ? r.resolvedImageUrl : null)),
+    ).toEqual([
       "https://media.kitsu.app/42.jpg",
       "https://media.kitsu.app/42.jpg",
     ]);
@@ -405,6 +425,7 @@ describe("resolveImagesForWorks", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(res).toEqual([
       {
+        kind: "hit",
         annictWorkId: 100,
         malAnimeId: null,
         resolvedImageUrl: "https://media.kitsu.app/50743.jpg",
@@ -437,12 +458,14 @@ describe("resolveImagesForWorks", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     expect(res).toEqual([
       {
+        kind: "hit",
         annictWorkId: 100,
         malAnimeId: 21,
         resolvedImageUrl: "https://media.kitsu.app/21.jpg",
         imageSource: "kitsu",
       },
       {
+        kind: "hit",
         annictWorkId: 200,
         malAnimeId: null,
         resolvedImageUrl: "https://media.kitsu.app/50743.jpg",
@@ -451,7 +474,7 @@ describe("resolveImagesForWorks", () => {
     ]);
   });
 
-  it("Kitsu の作品リソースにポスターが無い kitsu id は 'none' でネガキャッシュを返す", async () => {
+  it("Kitsu の作品リソースにポスターが無い kitsu id は kind='none' でネガキャッシュを返す", async () => {
     const fetchImpl = vi.fn(async () =>
       makeKitsuAnimeListResponse({ "50743": null }),
     );
@@ -463,15 +486,14 @@ describe("resolveImagesForWorks", () => {
 
     expect(res).toEqual([
       {
+        kind: "none",
         annictWorkId: 200,
         malAnimeId: null,
-        resolvedImageUrl: null,
-        imageSource: "none",
       },
     ]);
   });
 
-  it("filter[id] リクエスト自体が失敗した kitsu id は結果を返さない（'none' にしない）", async () => {
+  it("filter[id] リクエスト自体が失敗した kitsu id は kind='unknown' を返す（'none' にしない）", async () => {
     const fetchImpl = vi.fn(async () => new Response("boom", { status: 503 }));
 
     const res = await resolveImagesForWorks(
@@ -479,7 +501,9 @@ describe("resolveImagesForWorks", () => {
       fetchImpl,
     );
 
-    expect(res).toEqual([]);
+    expect(res).toEqual([
+      { kind: "unknown", annictWorkId: 300, malAnimeId: null },
+    ]);
   });
 });
 
@@ -491,7 +515,7 @@ describe("resolveImagesViaKitsu", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
-  it("Kitsu のヒットだけを返す", async () => {
+  it("Kitsu のヒットは kind='hit'、ミスは kind='unknown' で返す（'none' にしない）", async () => {
     const fetchImpl = vi.fn(async (url: string) => {
       expect(isKitsuMappingsUrl(url)).toBe(true);
       return makeKitsuResponse({
@@ -511,15 +535,21 @@ describe("resolveImagesViaKitsu", () => {
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(res).toEqual([
       {
+        kind: "hit",
         annictWorkId: 100,
         malAnimeId: 21,
         resolvedImageUrl: "https://media.kitsu.app/21.jpg",
         imageSource: "kitsu",
       },
+      {
+        kind: "unknown",
+        annictWorkId: 200,
+        malAnimeId: 9999,
+      },
     ]);
   });
 
-  it("Kitsu が失敗しても例外を投げず空配列を返す", async () => {
+  it("Kitsu が失敗しても例外を投げず kind='unknown' を返す", async () => {
     const fetchImpl = vi.fn(async () => {
       throw new Error("network down");
     });
@@ -529,7 +559,9 @@ describe("resolveImagesViaKitsu", () => {
       fetchImpl,
     );
 
-    expect(res).toEqual([]);
+    expect(res).toEqual([
+      { kind: "unknown", annictWorkId: 700, malAnimeId: 7 },
+    ]);
   });
 
   it("20 件を超える入力は複数バッチに分けて解決する", async () => {
@@ -554,9 +586,10 @@ describe("resolveImagesViaKitsu", () => {
 
     expect(fetchImpl).toHaveBeenCalledTimes(2);
     expect(res).toHaveLength(21);
+    expect(res.every((r) => r.kind === "hit")).toBe(true);
   });
 
-  it("MAL ID をカンマ区切りで 1 リクエストにまとめ、未登録の ID は結果から落ちるだけ", async () => {
+  it("MAL ID をカンマ区切りで 1 リクエストにまとめ、未登録の ID は kind='unknown' になる", async () => {
     const fetchImpl = vi.fn(async (input: string) => {
       const url = new URL(input);
       expect(url.searchParams.get("filter[externalSite]")).toBe(
@@ -577,7 +610,10 @@ describe("resolveImagesViaKitsu", () => {
       fetchImpl as unknown as typeof fetch,
     );
 
-    expect(res.map((r) => r.annictWorkId)).toEqual([100]);
+    expect(res.map((r) => [r.annictWorkId, r.kind])).toEqual([
+      [100, "hit"],
+      [200, "unknown"],
+    ]);
   });
 
   it("問い合わせていない MAL ID の対応が返っても採用しない", async () => {
@@ -595,6 +631,7 @@ describe("resolveImagesViaKitsu", () => {
 
     expect(res).toEqual([
       {
+        kind: "hit",
         annictWorkId: 100,
         malAnimeId: 21,
         resolvedImageUrl: "https://media.kitsu.app/21.jpg",
@@ -603,7 +640,7 @@ describe("resolveImagesViaKitsu", () => {
     ]);
   });
 
-  it("ポスター画像の無い作品は解決できなかった扱い", async () => {
+  it("ポスター画像の無い作品は kind='unknown' 扱い", async () => {
     const fetchImpl = vi.fn(async () =>
       makeKitsuResponse({ m21: { coverImage: null } }),
     );
@@ -613,7 +650,9 @@ describe("resolveImagesViaKitsu", () => {
       fetchImpl,
     );
 
-    expect(res).toEqual([]);
+    expect(res).toEqual([
+      { kind: "unknown", annictWorkId: 100, malAnimeId: 21 },
+    ]);
   });
 
   describe("Kitsu mappings のページング", () => {
@@ -665,7 +704,12 @@ describe("resolveImagesViaKitsu", () => {
       );
 
       expect(fetchImpl).toHaveBeenCalledTimes(2);
-      expect(res.map((r) => [r.annictWorkId, r.resolvedImageUrl])).toEqual([
+      expect(
+        res.map((r) => [
+          r.annictWorkId,
+          r.kind === "hit" ? r.resolvedImageUrl : null,
+        ]),
+      ).toEqual([
         [100, "https://media.kitsu.app/1a.jpg"],
         [200, "https://media.kitsu.app/2.jpg"],
       ]);

@@ -1,3 +1,4 @@
+import type { ImageSource } from "@/db/schema";
 import { pickRandomBatch, safeFetch } from "./externalFetch";
 const KITSU_MAPPINGS_ENDPOINT = "https://kitsu.io/api/edge/mappings";
 const KITSU_ANIME_ENDPOINT = "https://kitsu.io/api/edge/anime";
@@ -28,7 +29,7 @@ export function isSnsImageUrl(url: string): boolean {
 
 export const IMAGE_FALLBACK_NONE_RESOLVE_AFTER_MS = 14 * 24 * 60 * 60 * 1000;
 
-type ImageSource = "kitsu" | "mal" | "none";
+type ImageFallbackSource = Extract<ImageSource, "kitsu" | "mal">;
 
 /**
  * 削除依頼（MAL API 規約 3(e)）で画像を消した作品の image_source（issue #241）。
@@ -36,7 +37,7 @@ type ImageSource = "kitsu" | "mal" | "none";
  * だけが立てる。この行は cron・画像プロキシ・検索のどの経路でも補完 URL を
  * 取り直さない（Annict の元の image_url は MAL 由来ではないので配信してよい）。
  */
-export const IMAGE_SOURCE_BLOCKED = "blocked";
+export const IMAGE_SOURCE_BLOCKED = "blocked" satisfies ImageSource;
 
 export type ImageFallbackInput = {
   annictWorkId: number;
@@ -44,12 +45,38 @@ export type ImageFallbackInput = {
   kitsuAnimeId?: number | null;
 };
 
-export type ImageFallbackResult = {
-  annictWorkId: number;
-  malAnimeId: number | null;
-  resolvedImageUrl: string | null;
-  imageSource: ImageSource;
-};
+export type ImageFallbackResult =
+  | {
+      kind: "hit";
+      annictWorkId: number;
+      malAnimeId: number | null;
+      resolvedImageUrl: string;
+      imageSource: ImageFallbackSource;
+    }
+  | {
+      kind: "none";
+      annictWorkId: number;
+      malAnimeId: number | null;
+    }
+  | {
+      kind: "unknown";
+      annictWorkId: number;
+      malAnimeId: number | null;
+    };
+
+export type KitsuImageResult =
+  | {
+      kind: "hit";
+      annictWorkId: number;
+      malAnimeId: number | null;
+      resolvedImageUrl: string;
+      imageSource: "kitsu";
+    }
+  | {
+      kind: "unknown";
+      annictWorkId: number;
+      malAnimeId: number | null;
+    };
 
 // Kitsu の mappings で、1 リクエストに詰め込む最大件数。
 // JSON:API の page[limit] の上限が 20 なので、それに合わせる。
@@ -91,18 +118,17 @@ export async function resolveImagesForWorks(
     ? await fetchMalPictureHits(kitsuMisses, options.malClientId, fetchImpl)
     : { hits: new Map<number, string>(), unresolved: new Set<number>() };
 
-  return inputs.flatMap((input): ImageFallbackResult[] => {
+  return inputs.map((input): ImageFallbackResult => {
     const malPicture =
       input.malAnimeId != null ? mal.hits.get(input.malAnimeId) : undefined;
     if (malPicture) {
-      return [
-        {
-          annictWorkId: input.annictWorkId,
-          malAnimeId: input.malAnimeId,
-          resolvedImageUrl: malPicture,
-          imageSource: "mal" as const,
-        },
-      ];
+      return {
+        kind: "hit",
+        annictWorkId: input.annictWorkId,
+        malAnimeId: input.malAnimeId,
+        resolvedImageUrl: malPicture,
+        imageSource: "mal",
+      };
     }
     const [resolvedImageUrl, failed] =
       input.malAnimeId != null
@@ -118,38 +144,40 @@ export async function resolveImagesForWorks(
             ] as const)
           : ([undefined, false] as const);
     if (resolvedImageUrl) {
-      return [
-        {
-          annictWorkId: input.annictWorkId,
-          malAnimeId: input.malAnimeId,
-          resolvedImageUrl,
-          imageSource: "kitsu" as const,
-        },
-      ];
-    }
-    if (failed) return [];
-    return [
-      {
+      return {
+        kind: "hit",
         annictWorkId: input.annictWorkId,
         malAnimeId: input.malAnimeId,
-        resolvedImageUrl: null,
-        imageSource: "none" as const,
-      },
-    ];
+        resolvedImageUrl,
+        imageSource: "kitsu",
+      };
+    }
+    if (failed) {
+      return {
+        kind: "unknown",
+        annictWorkId: input.annictWorkId,
+        malAnimeId: input.malAnimeId,
+      };
+    }
+    return {
+      kind: "none",
+      annictWorkId: input.annictWorkId,
+      malAnimeId: input.malAnimeId,
+    };
   });
 }
 
 export async function resolveImagesViaKitsu(
   inputs: ImageFallbackInput[],
   fetchImpl: typeof fetch = fetch,
-): Promise<ImageFallbackResult[]> {
+): Promise<KitsuImageResult[]> {
   if (inputs.length === 0) return [];
 
   const [{ hits }, posters] = await Promise.all([
     fetchKitsuHits(uniqueMalAnimeIds(inputs), fetchImpl),
     fetchKitsuPosterHits(uniqueKitsuAnimeIds(inputs), fetchImpl),
   ]);
-  return inputs.flatMap((input) => {
+  return inputs.map((input): KitsuImageResult => {
     const resolvedImageUrl =
       input.malAnimeId != null
         ? hits.get(input.malAnimeId)
@@ -157,15 +185,18 @@ export async function resolveImagesViaKitsu(
           ? posters.hits.get(input.kitsuAnimeId)
           : undefined;
     return resolvedImageUrl
-      ? [
-          {
-            annictWorkId: input.annictWorkId,
-            malAnimeId: input.malAnimeId,
-            resolvedImageUrl,
-            imageSource: "kitsu" as const,
-          },
-        ]
-      : [];
+      ? {
+          kind: "hit",
+          annictWorkId: input.annictWorkId,
+          malAnimeId: input.malAnimeId,
+          resolvedImageUrl,
+          imageSource: "kitsu",
+        }
+      : {
+          kind: "unknown",
+          annictWorkId: input.annictWorkId,
+          malAnimeId: input.malAnimeId,
+        };
   });
 }
 
@@ -229,17 +260,22 @@ async function fetchMalPictureHits(
   for (const [index, result] of results.entries()) {
     const malId = lookups[index];
     if (malId === undefined) continue;
-    if (result.failed) unresolved.add(malId);
-    else if (result.url) hits.set(malId, result.url);
+    if (result.kind === "unknown") unresolved.add(malId);
+    else if (result.kind === "hit") hits.set(malId, result.url);
   }
   return { hits, unresolved };
 }
+
+type MalPictureFetchResult =
+  | { kind: "hit"; url: string }
+  | { kind: "none" }
+  | { kind: "unknown" };
 
 async function fetchMalPicture(
   malId: number,
   clientId: string,
   fetchImpl: typeof fetch,
-): Promise<{ url: string | null; failed: boolean }> {
+): Promise<MalPictureFetchResult> {
   const url = new URL(`${MAL_ANIME_ENDPOINT}/${malId}`);
   url.searchParams.set("fields", "main_picture");
   const controller = new AbortController();
@@ -250,16 +286,16 @@ async function fetchMalPicture(
       headers: { "X-MAL-CLIENT-ID": clientId },
       signal: controller.signal,
     });
-    if (res.status === 404) return { url: null, failed: false };
-    if (!res.ok) return { url: null, failed: true };
+    if (res.status === 404) return { kind: "none" };
+    if (!res.ok) return { kind: "unknown" };
     json = await res.json<MalAnimeResponse>();
   } catch {
-    return { url: null, failed: true };
+    return { kind: "unknown" };
   } finally {
     clearTimeout(timer);
   }
   const picture = json?.main_picture?.large ?? json?.main_picture?.medium;
-  return { url: picture || null, failed: false };
+  return picture ? { kind: "hit", url: picture } : { kind: "none" };
 }
 
 type MalAnimeResponse = {

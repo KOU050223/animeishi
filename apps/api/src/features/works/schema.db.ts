@@ -7,6 +7,17 @@ import {
   primaryKey,
 } from "drizzle-orm/sqlite-core";
 
+const IMAGE_SOURCES = [
+  "kitsu",
+  "mal",
+  "none",
+  "anilist",
+  "jikan",
+  "blocked",
+] as const;
+
+export type ImageSource = (typeof IMAGE_SOURCES)[number];
+
 export const annictWorks = sqliteTable(
   "annict_works",
   {
@@ -24,7 +35,7 @@ export const annictWorks = sqliteTable(
     imageUrl: text("image_url"),
     malAnimeId: integer("mal_anime_id"),
     resolvedImageUrl: text("resolved_image_url"),
-    imageSource: text("image_source"),
+    imageSource: text("image_source", { enum: IMAGE_SOURCES }),
     resolvedAt: integer("resolved_at", { mode: "timestamp" }),
     imageFallbackAttemptedAt: integer("image_fallback_attempted_at", {
       mode: "timestamp",

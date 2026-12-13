@@ -209,9 +209,10 @@ export async function attachResolvedImages<T extends AnnictLibraryEntry>(
   if (fallbackTargets.length > 0) {
     try {
       const resolved = await resolveImagesViaKitsu(fallbackTargets);
-      const resolvedById = new Map(resolved.map((r) => [r.annictWorkId, r]));
+      const hits = resolved.filter((r) => r.kind === "hit");
+      const hitById = new Map(hits.map((r) => [r.annictWorkId, r]));
       const resolvedAt = new Date();
-      const persistable = resolved.filter(
+      const persistable = hits.filter(
         (r) => !upsertFailedIds.has(r.annictWorkId),
       );
       try {
@@ -234,8 +235,8 @@ export async function attachResolvedImages<T extends AnnictLibraryEntry>(
         );
       }
       for (const w of enriched) {
-        const r = resolvedById.get(w.annictWorkId);
-        if (r?.resolvedImageUrl) w.resolvedImageUrl = r.resolvedImageUrl;
+        const r = hitById.get(w.annictWorkId);
+        if (r) w.resolvedImageUrl = r.resolvedImageUrl;
       }
     } catch (err) {
       console.error(

@@ -344,14 +344,18 @@ export async function serveWorkImage(
       fetchImpl,
       { malClientId: options.malClientId },
     );
-    if (resolved) {
+    if (resolved && resolved.kind !== "unknown") {
+      const resolvedImageUrl =
+        resolved.kind === "hit" ? resolved.resolvedImageUrl : null;
+      const imageSource =
+        resolved.kind === "hit" ? resolved.imageSource : ("none" as const);
       await repo.updateResolvedImage(annictWorkId, {
-        resolvedImageUrl: resolved.resolvedImageUrl,
-        imageSource: resolved.imageSource,
+        resolvedImageUrl,
+        imageSource,
         resolvedAt: now,
       });
-      resolvedSource = resolved.imageSource;
-      if (resolved.resolvedImageUrl) {
+      resolvedSource = imageSource;
+      if (resolved.kind === "hit") {
         hit = await tryCandidates(
           workImageSourceCandidates({
             imageUrl: null,
