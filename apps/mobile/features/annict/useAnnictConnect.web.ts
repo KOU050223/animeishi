@@ -83,12 +83,11 @@ export async function exchangeAnnictWebCallback(
   }
 
   try {
-    await apiClient.me.annict.exchange.$post(
+    await apiClient.me.annict.exchange.web.$post(
       {
         json: {
           code: parsed.code,
           redirectUri: getWebRedirectUri(),
-          mode: "web",
         },
       },
       {

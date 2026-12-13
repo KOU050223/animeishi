@@ -29,14 +29,14 @@ const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
-    me: { annict: { exchange: { $post: jest.fn() } } },
+    me: { annict: { exchange: { native: { $post: jest.fn() } } } },
   },
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
   clerkSessionToken: async () => "clerk_jwt",
 }));
 
 const { apiClient } = jest.requireMock<{
-  apiClient: { me: { annict: { exchange: { $post: jest.Mock } } } };
+  apiClient: { me: { annict: { exchange: { native: { $post: jest.Mock } } } } };
 }>("@mobile/lib/api");
 
 const funnelCalls = () =>
@@ -141,7 +141,7 @@ describe("ファネル計測（oauth_result）", () => {
       type: "success",
       url: "animeishi://annict?code=abc&state=test-state",
     });
-    apiClient.me.annict.exchange.$post.mockRejectedValueOnce(
+    apiClient.me.annict.exchange.native.$post.mockRejectedValueOnce(
       new ApiRequestError(500, "boom"),
     );
     const { result } = await renderHook(() => useAnnictConnect(), { wrapper });
@@ -164,7 +164,7 @@ describe("ファネル計測（oauth_result）", () => {
       type: "success",
       url: "animeishi://annict?code=abc&state=test-state",
     });
-    apiClient.me.annict.exchange.$post.mockResolvedValueOnce({
+    apiClient.me.annict.exchange.native.$post.mockResolvedValueOnce({
       ok: true,
       json: async () => ({ accessToken: "annict_token" }),
     });
@@ -220,7 +220,7 @@ describe("評価クエリのキャッシュ扱い（issue #416 レビュー）",
       type: "success",
       url: "animeishi://annict?code=abc&state=test-state",
     });
-    apiClient.me.annict.exchange.$post.mockResolvedValueOnce({
+    apiClient.me.annict.exchange.native.$post.mockResolvedValueOnce({
       ok: true,
       json: async () => ({ accessToken: "annict_token" }),
     });

@@ -1529,12 +1529,12 @@
         }
       }
     },
-    "/me/annict/exchange": {
+    "/me/annict/exchange/web": {
       "post": {
         "tags": [
           "annict"
         ],
-        "summary": "Annict の認可コードをアクセストークンに交換する",
+        "summary": "Annict の認可コードを交換し、トークンを暗号化して保存する（Web）",
         "security": [
           {
             "bearerAuth": []
@@ -1555,19 +1555,11 @@
                     "type": "string",
                     "minLength": 1,
                     "format": "uri"
-                  },
-                  "mode": {
-                    "type": "string",
-                    "enum": [
-                      "native",
-                      "web"
-                    ]
                   }
                 },
                 "required": [
                   "code",
-                  "redirectUri",
-                  "mode"
+                  "redirectUri"
                 ]
               }
             }
@@ -1575,49 +1567,180 @@
         },
         "responses": {
           "200": {
-            "description": "交換結果（mode:web は連携済みフラグ、mode:native はアクセストークン）",
+            "description": "連携済み",
             "content": {
               "application/json": {
                 "schema": {
-                  "anyOf": [
-                    {
-                      "type": "object",
-                      "properties": {
-                        "connected": {
-                          "type": "boolean"
-                        },
-                        "scope": {
-                          "type": "string"
-                        },
-                        "annictUserId": {
-                          "type": "number"
-                        }
-                      },
-                      "required": [
-                        "connected",
-                        "scope",
-                        "annictUserId"
-                      ]
+                  "type": "object",
+                  "properties": {
+                    "connected": {
+                      "type": "boolean"
                     },
-                    {
-                      "type": "object",
-                      "properties": {
-                        "accessToken": {
-                          "type": "string"
-                        },
-                        "scope": {
-                          "type": "string"
-                        },
-                        "annictUserId": {
-                          "type": "number"
-                        }
-                      },
-                      "required": [
-                        "accessToken",
-                        "scope",
-                        "annictUserId"
-                      ]
+                    "scope": {
+                      "type": "string"
+                    },
+                    "annictUserId": {
+                      "type": "number"
                     }
+                  },
+                  "required": [
+                    "connected",
+                    "scope",
+                    "annictUserId"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "入力エラー・認可コードが不正または期限切れ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Annict 連携が構成されていない",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Annict の障害",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/annict/exchange/native": {
+      "post": {
+        "tags": [
+          "annict"
+        ],
+        "summary": "Annict の認可コードをアクセストークンに交換して返す（ネイティブ）",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "redirectUri": {
+                    "type": "string",
+                    "minLength": 1,
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "code",
+                  "redirectUri"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "アクセストークン",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string"
+                    },
+                    "scope": {
+                      "type": "string"
+                    },
+                    "annictUserId": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "accessToken",
+                    "scope",
+                    "annictUserId"
                   ]
                 }
               }
