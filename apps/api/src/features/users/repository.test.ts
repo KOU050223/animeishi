@@ -120,6 +120,29 @@ describe("usersRepository", () => {
     });
   });
 
+  it("users を参照する外部キーはすべて ON DELETE CASCADE（deleteMyAccount の前提）", async () => {
+    const { results: tables } = await env.DB.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%'",
+    ).all<{ name: string }>();
+    const notCascading: string[] = [];
+    let referencesToUsers = 0;
+    for (const { name } of tables) {
+      const { results: fks } = await env.DB.prepare(
+        'SELECT "table" AS target, "from" AS col, on_delete FROM pragma_foreign_key_list(?)',
+      )
+        .bind(name)
+        .all<{ target: string; col: string; on_delete: string }>();
+      for (const fk of fks) {
+        if (fk.target === "users") referencesToUsers++;
+        if (fk.target === "users" && fk.on_delete !== "CASCADE") {
+          notCascading.push(`${name}.${fk.col}`);
+        }
+      }
+    }
+    expect(referencesToUsers).toBeGreaterThan(20);
+    expect(notCascading).toEqual([]);
+  });
+
   describe("削除済みユーザーの tombstone（issue #144）", () => {
     const DELETED_ID = "user_deleted001";
 

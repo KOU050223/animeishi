@@ -6,41 +6,32 @@ import {
   gt,
   inArray,
   isNull,
-  notExists,
   or,
   sql,
 } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
-import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleDb } from "@/db/client";
 import {
   users,
   deletedUsers,
   deletionFeedbacks,
-  activities,
   watchHistory,
-  workRatings,
   favorites,
   friends,
   friendRequests,
   friendNotes,
-  exchangeRecords,
-  friendThanks,
   userGenres,
-  annictTokens,
   tierLists,
-  tierListItems,
   workLists,
   reports,
   blocks,
-  feedbacks,
-  analyses,
-  tierListLikes,
   userLikes,
 } from "@/db/schema";
 import type { User, NewUser, Report, TierListKind } from "@/db/schema";
 import { deleteExchangeRecordsBetween } from "../exchange-records/repository";
 import { deleteFriendThanksBetween } from "../friend-thanks/repository";
+import { notBlockedBetween } from "./blockConditions";
+import { toUnixSeconds } from "@/db/unixSeconds";
 
 export class UserNotFoundError extends Error {
   constructor(userId: string) {
@@ -283,7 +274,7 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
     async upsertMyProfile(
       data: Omit<NewUser, "id" | "createdAt" | "updatedAt">,
     ): Promise<User> {
-      const now = Math.floor(Date.now() / 1000);
+      const now = toUnixSeconds();
       const updateFragments = [sql`updated_at = excluded.updated_at`];
       if (data.username !== undefined) {
         updateFragments.push(sql`username = excluded.username`);
@@ -322,7 +313,7 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
     },
 
     async setMyProfileVisibility(isPublic: boolean): Promise<User> {
-      const now = Math.floor(Date.now() / 1000);
+      const now = toUnixSeconds();
       await db.run(sql`
         INSERT INTO ${users} (id, username, is_public, created_at, updated_at)
         SELECT
@@ -390,7 +381,7 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
         displayName = undefined;
       }
 
-      const now = Math.floor(Date.now() / 1000);
+      const now = toUnixSeconds();
       const inserted = await db.run(sql`
         INSERT INTO ${users} (id, username, is_public, created_at, updated_at)
         SELECT
@@ -616,22 +607,10 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
         WHERE ${userLikes.userId} = ${currentUserId}
           AND ${userLikes.likedUserId} = ${users.id}
       )`;
-      const notBlockedCondition = notExists(
-        db
-          .select({ one: sql`1` })
-          .from(blocks)
-          .where(
-            or(
-              and(
-                eq(blocks.blockerId, currentUserId),
-                eq(blocks.blockedId, users.id),
-              ),
-              and(
-                eq(blocks.blockerId, users.id),
-                eq(blocks.blockedId, currentUserId),
-              ),
-            ),
-          ),
+      const notBlockedCondition = notBlockedBetween(
+        db,
+        currentUserId,
+        users.id,
       );
 
       let cursorCondition: SQL | undefined;
@@ -691,23 +670,7 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
         where: and(
           eq(users.id, userId),
           eq(users.isPublic, true),
-          notExists(
-            db
-              .select({ one: sql`1` })
-              .from(blocks)
-              .where(
-                or(
-                  and(
-                    eq(blocks.blockerId, currentUserId),
-                    eq(blocks.blockedId, users.id),
-                  ),
-                  and(
-                    eq(blocks.blockerId, users.id),
-                    eq(blocks.blockedId, currentUserId),
-                  ),
-                ),
-              ),
-          ),
+          notBlockedBetween(db, currentUserId, users.id),
         ),
         columns: { id: true, username: true },
       });
@@ -788,111 +751,10 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
 
     async deleteMyAccount(): Promise<void> {
       const now = new Date();
-      const queries: BatchItem<"sqlite">[] = [
-        db
-          .delete(userLikes)
-          .where(
-            or(
-              eq(userLikes.userId, currentUserId),
-              eq(userLikes.likedUserId, currentUserId),
-            ),
-          ),
-        // id を先に取得して inArray に渡すと、Tier 表を多く持つユーザーで
-        // D1 のバインド変数上限を超えるため、サブクエリで直接参照する。
-        db
-          .delete(tierListLikes)
-          .where(
-            or(
-              eq(tierListLikes.userId, currentUserId),
-              inArray(
-                tierListLikes.tierListId,
-                db
-                  .select({ id: tierLists.id })
-                  .from(tierLists)
-                  .where(eq(tierLists.userId, currentUserId)),
-              ),
-            ),
-          ),
-        db.delete(analyses).where(eq(analyses.userId, currentUserId)),
-        db.delete(activities).where(eq(activities.userId, currentUserId)),
-        db.delete(annictTokens).where(eq(annictTokens.userId, currentUserId)),
-        db.delete(watchHistory).where(eq(watchHistory.userId, currentUserId)),
-        db.delete(workRatings).where(eq(workRatings.userId, currentUserId)),
-        db.delete(favorites).where(eq(favorites.userId, currentUserId)),
-        db
-          .delete(friends)
-          .where(
-            or(
-              eq(friends.userId, currentUserId),
-              eq(friends.friendId, currentUserId),
-            ),
-          ),
-        db.delete(userGenres).where(eq(userGenres.userId, currentUserId)),
-        db
-          .delete(friendNotes)
-          .where(
-            or(
-              eq(friendNotes.ownerId, currentUserId),
-              eq(friendNotes.friendId, currentUserId),
-            ),
-          ),
-        db
-          .delete(exchangeRecords)
-          .where(
-            or(
-              eq(exchangeRecords.ownerId, currentUserId),
-              eq(exchangeRecords.friendId, currentUserId),
-            ),
-          ),
-        db
-          .delete(friendThanks)
-          .where(
-            or(
-              eq(friendThanks.senderId, currentUserId),
-              eq(friendThanks.recipientId, currentUserId),
-            ),
-          ),
-        db
-          .delete(friendRequests)
-          .where(
-            or(
-              eq(friendRequests.requesterId, currentUserId),
-              eq(friendRequests.addresseeId, currentUserId),
-            ),
-          ),
-        db
-          .delete(reports)
-          .where(
-            or(
-              eq(reports.reporterId, currentUserId),
-              eq(reports.reportedUserId, currentUserId),
-            ),
-          ),
-        db
-          .delete(blocks)
-          .where(
-            or(
-              eq(blocks.blockerId, currentUserId),
-              eq(blocks.blockedId, currentUserId),
-            ),
-          ),
-        db.delete(feedbacks).where(eq(feedbacks.userId, currentUserId)),
-      ];
-      queries.push(
-        db
-          .delete(tierListItems)
-          .where(
-            inArray(
-              tierListItems.tierListId,
-              db
-                .select({ id: tierLists.id })
-                .from(tierLists)
-                .where(eq(tierLists.userId, currentUserId)),
-            ),
-          ),
-      );
-      queries.push(
-        db.delete(tierLists).where(eq(tierLists.userId, currentUserId)),
+      // 利用者のデータを持つテーブルはすべて users を ON DELETE CASCADE で
+      // 参照している（相手側の列も含む。いいね・フレンド・通報・ブロックなど）。
+      // D1 は外部キーを常に強制するので、users の行を消せば子孫も消える。
+      await db.batch([
         db.delete(users).where(eq(users.id, currentUserId)),
         db
           .insert(deletedUsers)
@@ -901,10 +763,7 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
             target: deletedUsers.userId,
             set: { deletedAt: now },
           }),
-      );
-      await db.batch(
-        queries as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]],
-      );
+      ]);
     },
 
     async getMyDeletionSummary(): Promise<{

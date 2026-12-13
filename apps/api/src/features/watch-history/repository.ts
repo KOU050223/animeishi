@@ -23,9 +23,14 @@ const WATCH_INSERT_CHUNK = 20; // 20 * 4 = 80 変数 < 100
 const ID_CHUNK = 90;
 const WRITE_BATCH = 50;
 
+function isNonEmpty<T>(items: T[]): items is [T, ...T[]] {
+  return items.length > 0;
+}
+
 export function watchHistoryRepository(db: DrizzleDb, currentUserId: string) {
-  const runBatch = (queries: BatchItem<"sqlite">[]) =>
-    db.batch(queries as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]]);
+  const runBatch = async (queries: BatchItem<"sqlite">[]) => {
+    if (isNonEmpty(queries)) await db.batch(queries);
+  };
 
   const listMyWatchHistory = (): Promise<WatchHistoryWithWork[]> =>
     db

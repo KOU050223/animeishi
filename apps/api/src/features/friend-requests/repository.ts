@@ -1,7 +1,6 @@
-import { and, desc, eq, notExists, or, sql } from "drizzle-orm";
-import type { SQLWrapper } from "drizzle-orm";
+import { and, desc, eq, or } from "drizzle-orm";
 import type { DrizzleDb } from "@/db/client";
-import { users, friends, friendRequests, blocks } from "@/db/schema";
+import { users, friends, friendRequests } from "@/db/schema";
 import type { FriendRequest } from "@/db/schema";
 import {
   UserBlockedError,
@@ -9,6 +8,7 @@ import {
   usersRepository,
 } from "../users/repository";
 import { createInitialExchangeRecords } from "../exchange-records/repository";
+import { notBlockedBetween } from "@/features/users/blockConditions";
 
 export class AlreadyFriendsError extends Error {
   constructor(userId: string) {
@@ -43,26 +43,6 @@ export function friendRequestsRepository(
   currentUserId: string,
   avatars?: R2Bucket,
 ) {
-  function notBlockedWith(counterparty: SQLWrapper) {
-    return notExists(
-      db
-        .select({ one: sql`1` })
-        .from(blocks)
-        .where(
-          or(
-            and(
-              eq(blocks.blockerId, currentUserId),
-              eq(blocks.blockedId, counterparty),
-            ),
-            and(
-              eq(blocks.blockerId, counterparty),
-              eq(blocks.blockedId, currentUserId),
-            ),
-          ),
-        ),
-    );
-  }
-
   function deleteRequestsBetween(userA: string, userB: string) {
     return db
       .delete(friendRequests)
@@ -133,7 +113,7 @@ export function friendRequestsRepository(
         .where(
           and(
             eq(friendRequests.addresseeId, currentUserId),
-            notBlockedWith(friendRequests.requesterId),
+            notBlockedBetween(db, currentUserId, friendRequests.requesterId),
           ),
         )
         .orderBy(desc(friendRequests.createdAt));
@@ -155,7 +135,7 @@ export function friendRequestsRepository(
         .where(
           and(
             eq(friendRequests.requesterId, currentUserId),
-            notBlockedWith(friendRequests.addresseeId),
+            notBlockedBetween(db, currentUserId, friendRequests.addresseeId),
           ),
         )
         .orderBy(desc(friendRequests.createdAt));
