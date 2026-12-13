@@ -39,6 +39,7 @@ type TestEnv = {
     AVATARS: R2Bucket;
     CLERK_SECRET_KEY: string;
     CLERK_PUBLISHABLE_KEY: string;
+    QR_TOKEN_SECRET: string;
   };
   Variables: {
     clerkUserId: string;
@@ -48,8 +49,9 @@ type TestEnv = {
 const TEST_BINDINGS = {
   DB: env.DB,
   AVATARS: env.AVATARS,
-  CLERK_SECRET_KEY: "test_secret",
+  CLERK_SECRET_KEY: "test_clerk_secret",
   CLERK_PUBLISHABLE_KEY: "test_pub",
+  QR_TOKEN_SECRET: "test_qr_secret",
 };
 
 function buildApp() {
@@ -66,7 +68,7 @@ function signInAs(userId: string) {
 
 async function qrTokenFor(userId: string, skewSec = 0): Promise<string> {
   const { token } = await issueQrExchangeToken(
-    "test_secret",
+    TEST_BINDINGS.QR_TOKEN_SECRET,
     userId,
     Math.floor(Date.now() / 1000) + skewSec,
   );
@@ -75,7 +77,7 @@ async function qrTokenFor(userId: string, skewSec = 0): Promise<string> {
 
 async function offlineTokenFor(userId: string, skewSec = 0): Promise<string> {
   const { token } = await issueOfflineExchangeToken(
-    "test_secret",
+    TEST_BINDINGS.QR_TOKEN_SECRET,
     userId,
     Math.floor(Date.now() / 1000) + skewSec,
   );
@@ -1068,6 +1070,16 @@ describe("フレンド API", () => {
       expect(res.status).toBe(403);
       const body = await res.json<{ code?: string }>();
       expect(body.code).toBe("qr_exchange_required");
+    });
+
+    it("POST /me/friends: Clerk の鍵で署名したトークンは受け付けない（QR_TOKEN_SECRET で検証する）", async () => {
+      const app = buildApp();
+      const { token } = await issueQrExchangeToken(
+        TEST_BINDINGS.CLERK_SECRET_KEY,
+        USER_B,
+      );
+      const res = await postFriend(app, USER_B, { qrToken: token });
+      expect(res.status).toBe(403);
     });
 
     it("POST /me/friends: 改ざん・他人宛のトークンは 403", async () => {

@@ -18,7 +18,7 @@ Issue: https://github.com/KOU050223/animeishi/issues/664
   `https://animeishi.uomi.dev/user/<uid>`。対面交換用の表示では
   `?qt=<exp>.<base64url(sig)>` を付ける（issue #417）
 - `qt` は `GET /me/friends/qr-token` で発行する本人紐づきの短期トークン
-  （TTL 300 秒、`CLERK_SECRET_KEY` で HMAC-SHA256 署名。
+  （TTL 300 秒、`QR_TOKEN_SECRET` で HMAC-SHA256 署名。
   `apps/api/src/features/friends/qrExchangeToken.ts`）
 - 「リンクを共有」「リンクをコピー」は `qt` 無しの `shareUrl` を使う。
   一方、画面に表示する QR は `qt` 付きの `qrValue` を描画しており、

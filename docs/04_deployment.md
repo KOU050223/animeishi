@@ -54,6 +54,7 @@ dev）や、`SHARE_FORWARD_VIA_FETCH` var が立つ環境（PR プレビュー�
 | `CLOUDFLARE_API_TOKEN` | デプロイ時（wrangler 認証） | GitHub Actions **Secrets** | 秘密 |
 | `CLERK_SECRET_KEY` | API の**ランタイム**（JWT 検証） | Cloudflare Workers **secret** | 秘密 |
 | `CLERK_PUBLISHABLE_KEY` | API の**ランタイム** | Cloudflare Workers **secret**（または vars） | 公開値 |
+| `QR_TOKEN_SECRET` | API の**ランタイム**（QR 交換トークンの HMAC 署名・検証）。`openssl rand -base64 32` で生成する。本番と preview は別の値でよい | Cloudflare Workers **secret** | 秘密 |
 | `ALLOWED_ORIGINS` | API の**ランタイム**（CORS 判定） | `wrangler.toml` の `vars`（本番） / `.dev.vars`（ローカル） | 公開値 |
 | `CLERK_AUTHORIZED_PARTIES` | API の**ランタイム**（Clerk azp 検証）。azp クレーム付きトークンが許可オリジン発行か照合する。azp なし（ネイティブアプリ）は常に通過 | `wrangler.toml` の `vars`（本番） / `.dev.vars`（ローカル） | 公開値 |
 | `PUBLIC_WEB_URL` | API の**ランタイム**（`GET /user/:uid` の OGP HTML「Web で見る」導線、`/share/*` の OGP HTML の `og:url` / `canonical`） | `wrangler.toml` の `vars`（本番） / `.dev.vars`（ローカル） | 公開値 |
@@ -185,6 +186,7 @@ pnpm exec wrangler secret put CLERK_SECRET_KEY --env preview
 pnpm exec wrangler secret put CLERK_PUBLISHABLE_KEY --env preview
 pnpm exec wrangler secret put ANNICT_CLIENT_SECRET --env preview
 pnpm exec wrangler secret put ANNICT_ENCRYPTION_KEY --env preview
+pnpm exec wrangler secret put QR_TOKEN_SECRET --env preview
 ```
 
 secret は Worker 単位の設定のため、一度登録すれば以後の `versions upload` / `deploy` で失われない（新しい version は前の version の secret を引き継ぐ）。
@@ -201,6 +203,8 @@ cd apps/api
 # 本番環境（--env production）に登録する
 pnpm exec wrangler secret put CLERK_SECRET_KEY --env production
 pnpm exec wrangler secret put CLERK_PUBLISHABLE_KEY --env production
+# QR 交換トークンの署名鍵（openssl rand -base64 32 で生成）
+pnpm exec wrangler secret put QR_TOKEN_SECRET --env production
 
 # Sentry（API のエラー収集）。preview は同一プロジェクトの DSN を入れ、
 # environment タグで分離する。詳細は「7. Sentry / Discord 通知」を参照

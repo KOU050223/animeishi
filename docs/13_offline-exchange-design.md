@@ -11,7 +11,7 @@ Issue: https://github.com/KOU050223/animeishi/issues/663
 
 - 表示側は `GET /me/friends/qr-token` で短期トークンを取得し、
   `{shareUrl}?qt={token}` を QR に埋め込む。トークンは
-  `HMAC-SHA256(CLERK_SECRET_KEY, "animeishi-qr-exchange-v1:{userId}:{exp}")`
+  `HMAC-SHA256(QR_TOKEN_SECRET, "animeishi-qr-exchange-v1:{userId}:{exp}")`
   で、TTL 300 秒。クライアントは 60 秒ごとに再取得する。
   （`apps/api/src/features/friends/qrExchangeToken.ts`）
 - 読み取り側はスキャンした userId と qt を `POST /me/friends` に送り、
@@ -138,7 +138,7 @@ nonce をサーバーで記録すればワンタイム化もできる。しか�
 ## なりすまし・使い回しへの対策と鍵の扱い
 
 - **なりすまし**: ot は現行と同じく認証ユーザー本人にだけ発行される。
-  偽造には `CLERK_SECRET_KEY` が要り、脅威モデルは現行の qt と同じ。
+  偽造には `QR_TOKEN_SECRET` が要り、脅威モデルは現行の qt と同じ。
   署名メッセージの用途名を分けるため、qt と ot の相互流用は検証で
   弾かれる。
 - **使い回し**: 撮影された QR の遠隔利用は、オフライン成立を支える
@@ -149,8 +149,9 @@ nonce をサーバーで記録すればワンタイム化もできる。しか�
   観測されたら寿命を縮める運用に逃げる。nonce によるワンタイム化は
   撮影画像の共有を防げず、D1 の消費記録テーブルを置くほどの効果が
   ないため導入しない。
-- **鍵**: 新規の Workers Secret は増やさず、現行と同じく
-  `CLERK_SECRET_KEY` を HMAC 鍵として用途名でドメイン分離する。
+- **鍵**: qt と同じ `QR_TOKEN_SECRET` を HMAC 鍵とし、用途名でドメイン分離する。
+  当初は新しい secret を増やさず `CLERK_SECRET_KEY` を流用していたが、Clerk の鍵の
+  更新で全トークンが無効になるため、2026-12-13 に専用の secret に分けた（#922）。
   端末に秘密鍵は持たせない（端末署名を採らないため不要になる）。
 
 ## 前提が変わったとき
