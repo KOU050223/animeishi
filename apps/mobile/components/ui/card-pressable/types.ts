@@ -5,8 +5,12 @@ export type CardPressableProps = {
   children: ReactNode;
   onPress: () => void;
   style?: StyleProp<ViewStyle>;
-  contentStyle?: StyleProp<ViewStyle>;
   accessibilityLabel: string;
   accessibilityRole?: Exclude<AccessibilityRole, "link">;
   testID?: string;
+};
+
+export type CardPressableActionProps = {
+  children: ReactNode;
+  style?: StyleProp<ViewStyle>;
 };

@@ -14,7 +14,10 @@ import { useTranslation } from "react-i18next";
 import { SegmentedControl } from "@/components/ui";
 import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
 import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable";
-import { CardPressable } from "@/components/ui/card-pressable";
+import {
+  CardPressable,
+  CardPressableAction,
+} from "@/components/ui/card-pressable";
 import { alert } from "@/lib/dialog";
 import { ApiRequestError } from "@/lib/apiError";
 import { useThemeColors } from "@/lib/theme";
@@ -223,7 +226,7 @@ function PublicTierListCard({
               ).values(),
             ].map((thumb) =>
               thumb.annictWorkId ? (
-                <View key={thumb.url} pointerEvents="auto">
+                <CardPressableAction key={thumb.url}>
                   <WorkDetailPressable
                     work={{
                       annictWorkId: thumb.annictWorkId,
@@ -238,7 +241,7 @@ function PublicTierListCard({
                       height={56}
                     />
                   </WorkDetailPressable>
-                </View>
+                </CardPressableAction>
               ) : (
                 <WorkThumbnail
                   key={thumb.url}

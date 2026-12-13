@@ -14,7 +14,10 @@ import { useTranslation } from "react-i18next";
 import { SegmentedControl } from "@/components/ui";
 import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
 import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable";
-import { CardPressable } from "@/components/ui/card-pressable";
+import {
+  CardPressable,
+  CardPressableAction,
+} from "@/components/ui/card-pressable";
 import { WorkListReportSheet } from "@/features/work-lists/components/WorkListReportSheet";
 import { alert } from "@/lib/dialog";
 import { ApiRequestError } from "@/lib/apiError";
@@ -218,7 +221,7 @@ function PublicWorkListCard({
         {item.thumbnails.length > 0 ? (
           <View className="mb-2 flex-row gap-1.5">
             {item.thumbnails.map((thumb) => (
-              <View key={thumb.annictWorkId} pointerEvents="auto">
+              <CardPressableAction key={thumb.annictWorkId}>
                 <WorkDetailPressable work={thumb}>
                   <WorkThumbnail
                     uri={thumb.hostedImageUrl}
@@ -227,7 +230,7 @@ function PublicWorkListCard({
                     height={56}
                   />
                 </WorkDetailPressable>
-              </View>
+              </CardPressableAction>
             ))}
           </View>
         ) : null}

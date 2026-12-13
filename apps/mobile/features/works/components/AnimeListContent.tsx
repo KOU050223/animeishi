@@ -27,7 +27,10 @@ import {
   isAnnictTokenError,
 } from "@/features/annict";
 import { Input } from "@/components/ui";
-import { CardPressable } from "@/components/ui/card-pressable";
+import {
+  CardPressable,
+  CardPressableAction,
+} from "@/components/ui/card-pressable";
 import { AnimeListSkeleton } from "./AnimeListSkeleton";
 import { AnimeListFilterSheet } from "./AnimeListFilterSheet";
 import { AnimePoster } from "./AnimePoster";
@@ -390,7 +393,6 @@ function AnimeCard({
   return (
     <CardPressable
       style={[styles.card, { width: cardWidth }]}
-      contentStyle={styles.cardInner}
       testID={`anime-item-${item.annictWorkId}`}
       onPress={() => onOpen(item)}
       accessibilityLabel={
@@ -408,7 +410,7 @@ function AnimeCard({
           <Text style={styles.cardTitle} numberOfLines={2}>
             {item.title}
           </Text>
-          <View style={styles.cardActions} pointerEvents="auto">
+          <CardPressableAction style={styles.cardActions}>
             <AddToWorkListButton
               onPress={() => onAddToList(item)}
               title={item.title}
@@ -420,7 +422,7 @@ function AnimeCard({
               onPress={() => onToggleFavorite(item.annictWorkId)}
               title={item.title}
             />
-          </View>
+          </CardPressableAction>
         </View>
       </View>
       {watched ? (
