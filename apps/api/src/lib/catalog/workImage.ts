@@ -203,6 +203,38 @@ function redirectToSource(url: string): Response {
   });
 }
 
+type WorkImageRow = NonNullable<
+  Awaited<ReturnType<ReturnType<typeof worksRepository>["getAnnictWorkById"]>>
+>;
+
+type FetchedCandidate = { url: string; image: FetchedImage };
+
+type WorkImageSource = WorkImageRow["imageSource"];
+
+/**
+ * 1 作品の画像まわりの状態。image_r2_key は「R2 に取り込んだ画像のキー」と
+ * 「到達確認済みの Annict 画像 URL の記録」（Annict 画像は R2 に保存しない。
+ * #559 / #636）の 2 通りに使われ、stored / verifiedAnnictUrl で見分ける。
+ */
+type WorkImageState = {
+  annictWorkId: number;
+  row: WorkImageRow;
+  now: Date;
+  blocked: boolean;
+  candidates: string[];
+  resolvedCandidates: string[];
+  allAnnictCandidates: string[];
+  annictCandidates: string[];
+  inCooldown: boolean;
+  ownKey: string | null;
+  stored: R2ObjectBody | null;
+  storedServable: boolean;
+  keyMatchesCandidate: boolean;
+  verifiedAnnictUrl: string | undefined;
+  annictVerifyStale: boolean;
+  resolvedUpdatedAfterVerify: boolean;
+};
+
 export async function serveWorkImage(
   db: DrizzleDb,
   bucket: R2Bucket,
@@ -220,6 +252,37 @@ export async function serveWorkImage(
   const row = await repo.getAnnictWorkById(annictWorkId);
   if (!row) return notFound();
 
+  const state = await readWorkImageState(bucket, annictWorkId, row, now);
+  const withoutRefetch = serveWithoutRefetch(state);
+  if (withoutRefetch) return withoutRefetch;
+
+  const tryCandidates = candidateFetcher(fetchImpl);
+  const fetched = await fetchResolvedImage(
+    repo,
+    state,
+    tryCandidates,
+    fetchImpl,
+    options.malClientId,
+  );
+  let hit = fetched.hit;
+  if (!hit) {
+    const knownGood = await serveKnownGoodAfterMiss(repo, state);
+    if (knownGood) return knownGood;
+    hit = await tryCandidates(state.annictCandidates);
+  }
+  if (!hit) return recordMiss(repo, state);
+  if (state.annictCandidates.includes(hit.url)) {
+    return recordVerifiedAnnictUrl(repo, state, hit, fetched.resolvedSource);
+  }
+  return storeFetchedImage(repo, bucket, state, hit, fetched.resolvedSource);
+}
+
+async function readWorkImageState(
+  bucket: R2Bucket,
+  annictWorkId: number,
+  row: WorkImageRow,
+  now: Date,
+): Promise<WorkImageState & { storedResponse: () => Response }> {
   const blocked = row.imageSource === IMAGE_SOURCE_BLOCKED;
   const candidates = workImageSourceCandidates({
     imageUrl: row.imageUrl,
@@ -245,67 +308,79 @@ export async function serveWorkImage(
     row.imageR2Key && isOwnWorkImageKey(annictWorkId, row.imageR2Key)
       ? row.imageR2Key
       : null;
+  const keyIsFor = (url: string) =>
+    ownKey != null &&
+    ownKey.startsWith(`${workImageKeyPrefix(annictWorkId, url)}.`);
   const stored = ownKey ? await bucket.get(ownKey) : null;
   const storedFromFallback =
     ownKey != null &&
     (stored?.customMetadata?.source === "kitsu" ||
       stored?.customMetadata?.source === "mal" ||
-      (resolvedCandidates.some((url) =>
-        ownKey.startsWith(`${workImageKeyPrefix(annictWorkId, url)}.`),
-      ) &&
-        !allAnnictCandidates.some((url) =>
-          ownKey.startsWith(`${workImageKeyPrefix(annictWorkId, url)}.`),
-        )));
-  const storedResponse = () =>
-    stored
-      ? imageResponse(
-          stored.body,
-          stored.httpMetadata?.contentType ?? "application/octet-stream",
-          { etag: stored.httpEtag, fromMal: row.imageSource === "mal" },
-        )
-      : notFound();
-  const keyMatchesCandidate =
-    ownKey != null &&
-    candidates.some((url) =>
-      ownKey.startsWith(`${workImageKeyPrefix(annictWorkId, url)}.`),
-    );
-  const storedServable = !blocked && storedFromFallback;
+      (resolvedCandidates.some(keyIsFor) &&
+        !allAnnictCandidates.some(keyIsFor)));
+
+  return {
+    annictWorkId,
+    row,
+    now,
+    blocked,
+    candidates,
+    resolvedCandidates,
+    allAnnictCandidates,
+    annictCandidates,
+    inCooldown,
+    ownKey,
+    stored,
+    storedServable: !blocked && storedFromFallback,
+    keyMatchesCandidate: candidates.some(keyIsFor),
+    verifiedAnnictUrl: annictCandidates.find(keyIsFor),
+    annictVerifyStale:
+      row.imageR2AttemptedAt == null ||
+      now.getTime() - row.imageR2AttemptedAt.getTime() >=
+        ANNICT_URL_REVERIFY_AFTER_MS,
+    resolvedUpdatedAfterVerify:
+      row.resolvedAt != null &&
+      row.imageR2AttemptedAt != null &&
+      row.resolvedAt.getTime() > row.imageR2AttemptedAt.getTime(),
+    storedResponse: () =>
+      stored
+        ? imageResponse(
+            stored.body,
+            stored.httpMetadata?.contentType ?? "application/octet-stream",
+            { etag: stored.httpEtag, fromMal: row.imageSource === "mal" },
+          )
+        : notFound(),
+  };
+}
+
+/** 外部に取りに行かずに返せる場合（取り込み済み・確認済みの Annict URL・クールダウン中）。 */
+function serveWithoutRefetch(
+  state: WorkImageState & { storedResponse: () => Response },
+): Response | null {
+  const { stored, ownKey, storedServable } = state;
   if (stored && ownKey && storedServable) {
-    const isFresh = candidates.length === 0 || keyMatchesCandidate;
-    if (isFresh || inCooldown) return storedResponse();
+    const isFresh = state.candidates.length === 0 || state.keyMatchesCandidate;
+    if (isFresh || state.inCooldown) return state.storedResponse();
   }
-
-  const verifiedAnnictUrl =
-    ownKey != null
-      ? annictCandidates.find((url) =>
-          ownKey.startsWith(`${workImageKeyPrefix(annictWorkId, url)}.`),
-        )
-      : undefined;
-  const annictVerifyStale =
-    row.imageR2AttemptedAt == null ||
-    now.getTime() - row.imageR2AttemptedAt.getTime() >=
-      ANNICT_URL_REVERIFY_AFTER_MS;
-  const resolvedUpdatedAfterVerify =
-    row.resolvedAt != null &&
-    row.imageR2AttemptedAt != null &&
-    row.resolvedAt.getTime() > row.imageR2AttemptedAt.getTime();
   if (
-    verifiedAnnictUrl &&
-    !annictVerifyStale &&
-    !(resolvedUpdatedAfterVerify && resolvedCandidates.length > 0)
+    state.verifiedAnnictUrl &&
+    !state.annictVerifyStale &&
+    !(state.resolvedUpdatedAfterVerify && state.resolvedCandidates.length > 0)
   ) {
-    return redirectToSource(verifiedAnnictUrl);
+    return redirectToSource(state.verifiedAnnictUrl);
   }
-
   if (
-    inCooldown &&
+    state.inCooldown &&
     ((!stored && !ownKey) || (stored != null && !storedServable))
   ) {
     return notFound();
   }
+  return null;
+}
 
+function candidateFetcher(fetchImpl: typeof fetch) {
   const tried = new Set<string>();
-  const tryCandidates = async (urls: string[]) => {
+  return async (urls: string[]): Promise<FetchedCandidate | null> => {
     for (const url of urls) {
       if (tried.has(url)) continue;
       tried.add(url);
@@ -314,8 +389,18 @@ export async function serveWorkImage(
     }
     return null;
   };
+}
 
-  let hit = await tryCandidates(resolvedCandidates);
+/** 解決済みのフォールバック画像を取り、取れなければ Kitsu / MAL で解決し直して取る。 */
+async function fetchResolvedImage(
+  repo: ReturnType<typeof worksRepository>,
+  state: WorkImageState,
+  tryCandidates: ReturnType<typeof candidateFetcher>,
+  fetchImpl: typeof fetch,
+  malClientId: string | undefined,
+): Promise<{ hit: FetchedCandidate | null; resolvedSource: WorkImageSource }> {
+  const { row, now, annictWorkId } = state;
+  let hit = await tryCandidates(state.resolvedCandidates);
 
   // Kitsu の新しい作品は 15 分で失効する署名付き URL を resolvedImageUrl
   // に持つため、解決済みでも URL が死んでいる作品がある。
@@ -329,7 +414,7 @@ export async function serveWorkImage(
   let resolvedSource = row.imageSource;
   if (
     !hit &&
-    !blocked &&
+    !state.blocked &&
     (row.malAnimeId != null || row.kitsuAnimeId != null) &&
     (row.imageSource !== "none" || noneResolutionStale)
   ) {
@@ -342,7 +427,7 @@ export async function serveWorkImage(
         },
       ],
       fetchImpl,
-      { malClientId: options.malClientId },
+      { malClientId },
     );
     if (resolved && resolved.kind !== "unknown") {
       const resolvedImageUrl =
@@ -365,48 +450,70 @@ export async function serveWorkImage(
       }
     }
   }
+  return { hit, resolvedSource: resolvedSource ?? null };
+}
 
-  if (!hit && stored && storedServable) {
-    await repo.markImageR2Attempted(annictWorkId, now);
-    return storedResponse();
+/** フォールバック画像が取れなかったとき、以前に確認できているものを返す。 */
+async function serveKnownGoodAfterMiss(
+  repo: ReturnType<typeof worksRepository>,
+  state: WorkImageState & { storedResponse: () => Response },
+): Promise<Response | null> {
+  if (state.stored && state.storedServable) {
+    await repo.markImageR2Attempted(state.annictWorkId, state.now);
+    return state.storedResponse();
   }
-  if (!hit && verifiedAnnictUrl && !annictVerifyStale) {
-    await repo.markImageR2Attempted(annictWorkId, now);
-    return redirectToSource(verifiedAnnictUrl);
+  if (state.verifiedAnnictUrl && !state.annictVerifyStale) {
+    await repo.markImageR2Attempted(state.annictWorkId, state.now);
+    return redirectToSource(state.verifiedAnnictUrl);
   }
-  if (!hit) hit = await tryCandidates(annictCandidates);
+  return null;
+}
 
-  if (hit && annictCandidates.includes(hit.url)) {
-    await repo.linkImageR2Key(
-      annictWorkId,
-      workImageKey(annictWorkId, hit.url, hit.image.ext),
-      now,
-      resolvedSource ?? null,
-    );
-    return redirectToSource(hit.url);
-  }
+/** Annict の画像は R2 に保存せず、届いた URL だけを image_r2_key に記録してリダイレクトする。 */
+async function recordVerifiedAnnictUrl(
+  repo: ReturnType<typeof worksRepository>,
+  state: WorkImageState,
+  hit: FetchedCandidate,
+  resolvedSource: WorkImageSource,
+): Promise<Response> {
+  await repo.linkImageR2Key(
+    state.annictWorkId,
+    workImageKey(state.annictWorkId, hit.url, hit.image.ext),
+    state.now,
+    resolvedSource,
+  );
+  return redirectToSource(hit.url);
+}
 
-  if (!hit) {
-    if (stored && !storedServable) {
-      if (verifiedAnnictUrl != null) {
-        await repo.updateImageR2Key(annictWorkId, null, now);
-      } else {
-        await repo.markImageR2Attempted(annictWorkId, now);
-      }
-      return notFound();
-    }
-    if (stored && storedServable) {
-      await repo.markImageR2Attempted(annictWorkId, now);
-      return storedResponse();
-    }
-    if (row.imageR2Key) {
+async function recordMiss(
+  repo: ReturnType<typeof worksRepository>,
+  state: WorkImageState,
+): Promise<Response> {
+  const { annictWorkId, now } = state;
+  if (state.stored && !state.storedServable) {
+    if (state.verifiedAnnictUrl != null) {
       await repo.updateImageR2Key(annictWorkId, null, now);
     } else {
       await repo.markImageR2Attempted(annictWorkId, now);
     }
     return notFound();
   }
+  if (state.row.imageR2Key) {
+    await repo.updateImageR2Key(annictWorkId, null, now);
+  } else {
+    await repo.markImageR2Attempted(annictWorkId, now);
+  }
+  return notFound();
+}
 
+async function storeFetchedImage(
+  repo: ReturnType<typeof worksRepository>,
+  bucket: R2Bucket,
+  state: WorkImageState,
+  hit: FetchedCandidate,
+  resolvedSource: WorkImageSource,
+): Promise<Response> {
+  const { annictWorkId, now, ownKey } = state;
   const key = workImageKey(annictWorkId, hit.url, hit.image.ext);
   await bucket.put(key, hit.image.data, {
     httpMetadata: { contentType: hit.image.contentType },
@@ -419,13 +526,13 @@ export async function serveWorkImage(
     annictWorkId,
     key,
     now,
-    resolvedSource ?? null,
+    resolvedSource,
   );
   if (!linked) {
     await bucket.delete(key).catch(() => {});
     return notFound();
   }
-  if (ownKey && ownKey !== key && storedServable) {
+  if (ownKey && ownKey !== key && state.storedServable) {
     await bucket.delete(ownKey).catch(() => {});
   }
   return imageResponse(hit.image.data, hit.image.contentType, {
