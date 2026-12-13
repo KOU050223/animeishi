@@ -6,7 +6,6 @@ import {
   inArray,
   isNull,
   lt,
-  notExists,
   or,
   sql,
 } from "drizzle-orm";
@@ -14,7 +13,6 @@ import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleDb } from "@/db/client";
 import {
   annictWorks,
-  blocks,
   users,
   workLists,
   workListItems,
@@ -22,6 +20,7 @@ import {
 } from "@/db/schema";
 import type { WorkList } from "@/db/schema";
 import type { AnnictWorkMeta } from "../works/repository";
+import { notBlockedBetween } from "@/features/users/blockConditions";
 
 export type WorkListItemWithWork = {
   annictWorkId: number;
@@ -79,23 +78,7 @@ function publicListVisibility(
   return and(
     eq(workLists.isPublic, true),
     eq(users.isPublic, true),
-    notExists(
-      db
-        .select({ one: sql`1` })
-        .from(blocks)
-        .where(
-          or(
-            and(
-              eq(blocks.blockerId, currentUserId),
-              eq(blocks.blockedId, workLists.userId),
-            ),
-            and(
-              eq(blocks.blockerId, workLists.userId),
-              eq(blocks.blockedId, currentUserId),
-            ),
-          ),
-        ),
-    ),
+    notBlockedBetween(db, currentUserId, workLists.userId),
   );
 }
 
@@ -165,6 +148,24 @@ export function workListsRepository(db: DrizzleDb, currentUserId: string) {
       where: (t, { and: and_, eq: eq_ }) =>
         and_(eq_(t.userId, currentUserId), eq_(t.id, id)),
     });
+
+  async function findPublicWorkListWithOwner(id: number) {
+    const rows = await db
+      .select({
+        list: workLists,
+        owner: {
+          id: users.id,
+          username: users.username,
+          profileImageUrl: users.profileImageUrl,
+        },
+      })
+      .from(workLists)
+      .innerJoin(users, eq(workLists.userId, users.id))
+      .where(
+        and(eq(workLists.id, id), publicListVisibility(db, currentUserId)),
+      );
+    return rows[0];
+  }
 
   return {
     async getMyWorkList(id: number): Promise<WorkListWithItems | undefined> {
@@ -418,27 +419,15 @@ export function workListsRepository(db: DrizzleDb, currentUserId: string) {
     },
 
     async findPublicWorkList(id: number): Promise<WorkList | undefined> {
-      const rows = await db
-        .select({ list: workLists })
-        .from(workLists)
-        .innerJoin(users, eq(workLists.userId, users.id))
-        .where(
-          and(eq(workLists.id, id), publicListVisibility(db, currentUserId)),
-        );
-      return rows[0]?.list;
+      return (await findPublicWorkListWithOwner(id))?.list;
     },
 
     async getPublicWorkList(
       id: number,
     ): Promise<PublicWorkListDetail | undefined> {
-      const list = await this.findPublicWorkList(id);
-      if (!list) return undefined;
-
-      const owner = await db.query.users.findFirst({
-        where: eq(users.id, list.userId),
-        columns: { id: true, username: true, profileImageUrl: true },
-      });
-      if (!owner) return undefined;
+      const found = await findPublicWorkListWithOwner(id);
+      if (!found) return undefined;
+      const { list, owner } = found;
 
       const [items, likeCount, like] = await Promise.all([
         fetchWorkListItems(db, id),

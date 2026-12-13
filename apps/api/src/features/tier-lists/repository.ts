@@ -47,7 +47,9 @@ export async function fetchTierListItems(
   const [workItems, characterItems] = await Promise.all([
     db
       .select({
-        annictWorkId: tierListItems.annictWorkId,
+        // tier_list_items.annict_work_id はキャラクター行で null になる列。
+        // INNER JOIN で一致した作品側の主キー（非 null）を読む。
+        annictWorkId: annictWorks.annictWorkId,
         tierKey: tierListItems.tierKey,
         position: tierListItems.position,
         title: annictWorks.title,
@@ -89,7 +91,7 @@ export async function fetchTierListItems(
   return [
     ...workItems.map((item): TierListItemWithWork => ({
       kind: "work",
-      annictWorkId: item.annictWorkId!,
+      annictWorkId: item.annictWorkId,
       tierKey: item.tierKey,
       position: item.position,
       title: item.title,

@@ -1,18 +1,7 @@
-import {
-  and,
-  desc,
-  eq,
-  inArray,
-  isNull,
-  lt,
-  notExists,
-  or,
-  sql,
-} from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import type { DrizzleDb } from "@/db/client";
 import {
   users,
-  blocks,
   tierLists,
   tierListItems,
   tierListLikes,
@@ -24,6 +13,7 @@ import type { TierRow } from "../share/service";
 import { parseTiersJson } from "../share/service";
 import { fetchTierListItems } from "../tier-lists/repository";
 import { isForeignKeyViolation } from "../users/repository";
+import { notBlockedBetween } from "@/features/users/blockConditions";
 
 export type PublicTierListsSort = "likes" | "new";
 
@@ -60,23 +50,7 @@ function visibilityCondition(db: DrizzleDb, currentUserId: string) {
   return and(
     eq(tierLists.isPublic, true),
     eq(users.isPublic, true),
-    notExists(
-      db
-        .select({ one: sql`1` })
-        .from(blocks)
-        .where(
-          or(
-            and(
-              eq(blocks.blockerId, currentUserId),
-              eq(blocks.blockedId, tierLists.userId),
-            ),
-            and(
-              eq(blocks.blockerId, tierLists.userId),
-              eq(blocks.blockedId, currentUserId),
-            ),
-          ),
-        ),
-    ),
+    notBlockedBetween(db, currentUserId, tierLists.userId),
   );
 }
 

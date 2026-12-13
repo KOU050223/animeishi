@@ -1,20 +1,10 @@
-import {
-  and,
-  desc,
-  eq,
-  exists,
-  inArray,
-  notExists,
-  or,
-  sql,
-} from "drizzle-orm";
+import { and, desc, eq, exists, inArray, or, sql } from "drizzle-orm";
 import type { DrizzleDb } from "@/db/client";
 import {
   users,
   friends,
   friendRequests,
   friendNotes,
-  blocks,
   activities,
   annictWorks,
 } from "@/db/schema";
@@ -28,6 +18,7 @@ import {
   deleteExchangeRecordsBetween,
 } from "../exchange-records/repository";
 import { deleteFriendThanksBetween } from "../friend-thanks/repository";
+import { notBlockedBetween } from "@/features/users/blockConditions";
 
 export class FriendNotFoundError extends Error {
   constructor(friendId: string) {
@@ -58,9 +49,17 @@ const FRIEND_UPDATE_ACTIVITY_TYPES = [
 
 export const FRIEND_UPDATES_LIMIT = 10;
 
+type FriendUpdateActivityType = (typeof FRIEND_UPDATE_ACTIVITY_TYPES)[number];
+
+function isFriendUpdateActivityType(
+  type: string,
+): type is FriendUpdateActivityType {
+  return (FRIEND_UPDATE_ACTIVITY_TYPES as readonly string[]).includes(type);
+}
+
 export type FriendUpdateActivityRow = {
   id: number;
-  type: (typeof FRIEND_UPDATE_ACTIVITY_TYPES)[number];
+  type: FriendUpdateActivityType;
   meta: string | null;
   createdAt: Date;
   work: {
@@ -101,23 +100,7 @@ export function friendsRepository(
         .where(
           and(
             eq(friends.userId, currentUserId),
-            notExists(
-              db
-                .select({ one: sql`1` })
-                .from(blocks)
-                .where(
-                  or(
-                    and(
-                      eq(blocks.blockerId, currentUserId),
-                      eq(blocks.blockedId, friends.friendId),
-                    ),
-                    and(
-                      eq(blocks.blockerId, friends.friendId),
-                      eq(blocks.blockedId, currentUserId),
-                    ),
-                  ),
-                ),
-            ),
+            notBlockedBetween(db, currentUserId, friends.friendId),
           ),
         )
         .orderBy(desc(friends.createdAt));
@@ -361,23 +344,7 @@ export function friendsRepository(
                   ),
                 ),
             ),
-            notExists(
-              db
-                .select({ one: sql`1` })
-                .from(blocks)
-                .where(
-                  or(
-                    and(
-                      eq(blocks.blockerId, currentUserId),
-                      eq(blocks.blockedId, friendId),
-                    ),
-                    and(
-                      eq(blocks.blockerId, friendId),
-                      eq(blocks.blockedId, currentUserId),
-                    ),
-                  ),
-                ),
-            ),
+            notBlockedBetween(db, currentUserId, friendId),
           ),
         )
         .orderBy(desc(activities.id))
@@ -385,20 +352,26 @@ export function friendsRepository(
 
       return {
         friendIsPublic: true,
-        items: rows.map((row) => ({
-          id: row.id,
-          type: row.type as FriendUpdateActivityRow["type"],
-          meta: row.meta,
-          createdAt: row.createdAt,
-          work:
-            row.workAnnictWorkId === null
-              ? null
-              : {
-                  annictWorkId: row.workAnnictWorkId,
-                  title: row.workTitle ?? "",
-                  titleEn: row.workTitleEn,
-                },
-        })),
+        items: rows.flatMap((row) => {
+          const type = row.type;
+          if (!isFriendUpdateActivityType(type)) return [];
+          return [
+            {
+              id: row.id,
+              type,
+              meta: row.meta,
+              createdAt: row.createdAt,
+              work:
+                row.workAnnictWorkId === null
+                  ? null
+                  : {
+                      annictWorkId: row.workAnnictWorkId,
+                      title: row.workTitle ?? "",
+                      titleEn: row.workTitleEn,
+                    },
+            },
+          ];
+        }),
       };
     },
   };

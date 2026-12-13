@@ -1,18 +1,8 @@
-import {
-  and,
-  desc,
-  eq,
-  gte,
-  inArray,
-  lt,
-  lte,
-  notExists,
-  or,
-  sql,
-} from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import type { DrizzleDb } from "@/db/client";
-import { activities, annictWorks, blocks, friends, users } from "@/db/schema";
+import { activities, annictWorks, friends, users } from "@/db/schema";
 import type { ActivityType } from "@/db/schema";
+import { notBlockedBetween } from "@/features/users/blockConditions";
 
 export type RecordActivityInput = {
   type: ActivityType;
@@ -104,23 +94,7 @@ export function feedRepository(db: DrizzleDb, currentUserId: string) {
           and(
             inArray(activities.userId, friendIds),
             eq(users.isPublic, true),
-            notExists(
-              db
-                .select({ one: sql`1` })
-                .from(blocks)
-                .where(
-                  or(
-                    and(
-                      eq(blocks.blockerId, currentUserId),
-                      eq(blocks.blockedId, activities.userId),
-                    ),
-                    and(
-                      eq(blocks.blockerId, activities.userId),
-                      eq(blocks.blockedId, currentUserId),
-                    ),
-                  ),
-                ),
-            ),
+            notBlockedBetween(db, currentUserId, activities.userId),
             opts.cursor !== undefined
               ? lt(activities.id, opts.cursor)
               : undefined,
@@ -158,22 +132,10 @@ export function feedRepository(db: DrizzleDb, currentUserId: string) {
         .from(friends)
         .where(eq(friends.userId, currentUserId));
 
-      const notBlocked = notExists(
-        db
-          .select({ one: sql`1` })
-          .from(blocks)
-          .where(
-            or(
-              and(
-                eq(blocks.blockerId, currentUserId),
-                eq(blocks.blockedId, activities.userId),
-              ),
-              and(
-                eq(blocks.blockerId, activities.userId),
-                eq(blocks.blockedId, currentUserId),
-              ),
-            ),
-          ),
+      const notBlocked = notBlockedBetween(
+        db,
+        currentUserId,
+        activities.userId,
       );
 
       const activeFriends = await db

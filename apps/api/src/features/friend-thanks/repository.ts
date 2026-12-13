@@ -4,6 +4,7 @@ import { friends, friendThanks, users } from "@/db/schema";
 import type { FriendThanksPresetKey } from "@/db/schema";
 import { jstDayRange } from "@/lib/jst";
 import { NotFriendError } from "../exchange-records/repository";
+import { toUnixSeconds } from "@/db/unixSeconds";
 
 export class FriendThanksNotFoundError extends Error {
   constructor(thanksId: number) {
@@ -109,13 +110,12 @@ export function friendThanksRepository(db: DrizzleDb, currentUserId: string) {
     ): Promise<SentThanksItem> {
       const now = new Date();
       const { start, end } = jstDayRange(now);
-      const sec = (d: Date) => Math.floor(d.getTime() / 1000);
       const inserted = await db.run(sql`
         INSERT INTO ${friendThanks} (
           sender_id, recipient_id, preset_key, body, created_at
         )
         SELECT ${currentUserId}, ${friendId}, ${input.presetKey},
-          ${input.body}, ${sec(now)}
+          ${input.body}, ${toUnixSeconds(now)}
         WHERE EXISTS (
           SELECT 1 FROM ${friends}
           WHERE user_id = ${currentUserId} AND friend_id = ${friendId}
@@ -123,8 +123,8 @@ export function friendThanksRepository(db: DrizzleDb, currentUserId: string) {
           SELECT 1 FROM ${friendThanks}
           WHERE sender_id = ${currentUserId}
             AND recipient_id = ${friendId}
-            AND created_at >= ${sec(start)}
-            AND created_at < ${sec(end)}
+            AND created_at >= ${toUnixSeconds(start)}
+            AND created_at < ${toUnixSeconds(end)}
         )
       `);
       if (inserted.meta.changes === 0) {

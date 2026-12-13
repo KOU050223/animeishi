@@ -4,6 +4,7 @@ import { exchangeRecords } from "@/db/schema";
 import type { ExchangeRecord, ExchangeRecordSource } from "@/db/schema";
 import { jstDayRange } from "@/lib/jst";
 import { copyPublicCardSnapshot } from "./cardSnapshot";
+import { toUnixSeconds } from "@/db/unixSeconds";
 
 export class ExchangeRecordNotFoundError extends Error {
   constructor(recordId: number) {
@@ -119,21 +120,20 @@ async function ensureMeetingRecord(
 ): Promise<{ record: ExchangeRecord; created: boolean }> {
   const { start, end } = jstDayRange(opts.metAt);
   const now = new Date();
-  const sec = (d: Date) => Math.floor(d.getTime() / 1000);
   const inserted = await db.run(sql`
     INSERT INTO ${exchangeRecords} (
       owner_id, friend_id, source, met_at, place_name,
       event_name, card_snapshot_key, created_at, updated_at
     )
     SELECT ${opts.ownerId}, ${opts.friendId}, ${opts.source},
-      ${sec(opts.metAt)}, ${opts.placeName},
-      ${opts.eventName}, NULL, ${sec(now)}, ${sec(now)}
+      ${toUnixSeconds(opts.metAt)}, ${opts.placeName},
+      ${opts.eventName}, NULL, ${toUnixSeconds(now)}, ${toUnixSeconds(now)}
     WHERE NOT EXISTS (
       SELECT 1 FROM ${exchangeRecords}
       WHERE owner_id = ${opts.ownerId}
         AND friend_id = ${opts.friendId}
-        AND met_at >= ${sec(start)}
-        AND met_at < ${sec(end)}
+        AND met_at >= ${toUnixSeconds(start)}
+        AND met_at < ${toUnixSeconds(end)}
         AND place_name IS ${opts.placeName}
         AND event_name IS ${opts.eventName}
     )
