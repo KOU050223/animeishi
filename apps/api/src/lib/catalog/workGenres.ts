@@ -27,6 +27,18 @@ export type WorkGenreInput = {
   kitsuAnimeId: number | null;
 };
 
+export type WorkGenreResult =
+  | { kind: "hit"; genres: [string, ...string[]] }
+  | { kind: "none" }
+  | { kind: "unknown" };
+
+function toWorkGenreResult(names: string[]): WorkGenreResult {
+  const [first, ...rest] = names;
+  return first !== undefined
+    ? { kind: "hit", genres: [first, ...rest] }
+    : { kind: "none" };
+}
+
 function warnGenreFetchDeferred(stage: string, err: unknown): void {
   console.error(
     JSON.stringify({
@@ -74,7 +86,7 @@ export async function resolvePendingWorkGenres(
     return 0;
   }
 
-  let results: Map<number, string[]>;
+  let results: Map<number, WorkGenreResult>;
   try {
     results = await resolveGenresForWorks(targets, options.fetchImpl, {
       malClientId: options.malClientId,
@@ -93,7 +105,9 @@ export async function resolvePendingWorkGenres(
 
   const resolvedAt = new Date();
   let persisted = 0;
-  for (const [annictWorkId, genres] of results) {
+  for (const [annictWorkId, result] of results) {
+    if (result.kind === "unknown") continue;
+    const genres = result.kind === "hit" ? result.genres : [];
     try {
       await withD1InternalErrorRetry(() =>
         repo.updateWorkGenres(annictWorkId, genres, resolvedAt),
@@ -117,8 +131,8 @@ export async function resolveGenresForWorks(
   inputs: WorkGenreInput[],
   fetchImpl: typeof fetch = fetch,
   options: { malClientId?: string | undefined } = {},
-): Promise<Map<number, string[]>> {
-  const out = new Map<number, string[]>();
+): Promise<Map<number, WorkGenreResult>> {
+  const out = new Map<number, WorkGenreResult>();
   if (inputs.length === 0) return out;
 
   const malIds = uniqueIds(inputs.map((i) => i.malAnimeId));
@@ -142,54 +156,52 @@ export async function resolveGenresForWorks(
     fetchImpl,
   );
 
-  const malFallbackIds: number[] = [];
+  const malFallbackIds = new Set<number>();
   for (const input of inputs) {
     const kitsuId = kitsuIdByWork.get(input.annictWorkId);
     if (kitsuId == null) {
       if (input.malAnimeId != null && !mappingComplete) {
-        continue;
+        out.set(input.annictWorkId, { kind: "unknown" });
+      } else if (input.malAnimeId != null) {
+        malFallbackIds.add(input.malAnimeId);
+      } else {
+        out.set(input.annictWorkId, { kind: "none" });
       }
-      if (input.malAnimeId != null) malFallbackIds.push(input.malAnimeId);
-      else out.set(input.annictWorkId, []);
       continue;
     }
-    if (kitsuCategories.unresolved.has(kitsuId)) continue;
+    if (kitsuCategories.unresolved.has(kitsuId)) {
+      out.set(input.annictWorkId, { kind: "unknown" });
+      continue;
+    }
     const categories = kitsuCategories.hits.get(kitsuId);
-    if (categories === undefined) {
-      if (input.malAnimeId != null) malFallbackIds.push(input.malAnimeId);
-      else out.set(input.annictWorkId, []);
-      continue;
-    }
-    if (categories.length > 0) {
-      out.set(input.annictWorkId, categories);
+    if (categories && categories.length > 0) {
+      out.set(input.annictWorkId, toWorkGenreResult(categories));
     } else if (input.malAnimeId != null) {
-      malFallbackIds.push(input.malAnimeId);
+      malFallbackIds.add(input.malAnimeId);
     } else {
-      out.set(input.annictWorkId, []);
+      out.set(input.annictWorkId, { kind: "none" });
     }
   }
 
   if (options.malClientId) {
     const mal = await fetchMalGenreHits(
-      malFallbackIds,
+      [...malFallbackIds],
       options.malClientId,
       fetchImpl,
     );
     for (const input of inputs) {
-      if (input.malAnimeId == null) continue;
-      const genres = mal.hits.get(input.malAnimeId);
-      if (genres !== undefined && !out.has(input.annictWorkId)) {
-        out.set(input.annictWorkId, genres);
-      }
+      if (out.has(input.annictWorkId)) continue;
+      const genres =
+        input.malAnimeId != null ? mal.hits.get(input.malAnimeId) : undefined;
+      out.set(
+        input.annictWorkId,
+        genres !== undefined ? toWorkGenreResult(genres) : { kind: "unknown" },
+      );
     }
   } else {
     for (const input of inputs) {
-      if (
-        input.malAnimeId != null &&
-        malFallbackIds.includes(input.malAnimeId) &&
-        !out.has(input.annictWorkId)
-      ) {
-        out.set(input.annictWorkId, []);
+      if (!out.has(input.annictWorkId)) {
+        out.set(input.annictWorkId, { kind: "none" });
       }
     }
   }
@@ -329,17 +341,21 @@ async function fetchMalGenreHits(
   for (const [index, result] of results.entries()) {
     const malId = lookups[index];
     if (malId === undefined) continue;
-    if (result.failed) unresolved.add(malId);
+    if (result.kind === "unknown") unresolved.add(malId);
     else hits.set(malId, dedupeNames(result.names));
   }
   return { hits, unresolved };
 }
 
+type MalGenresFetchResult =
+  | { kind: "resolved"; names: string[] }
+  | { kind: "unknown" };
+
 async function fetchMalGenres(
   malId: number,
   clientId: string,
   fetchImpl: typeof fetch,
-): Promise<{ names: string[]; failed: boolean }> {
+): Promise<MalGenresFetchResult> {
   const url = new URL(`${MAL_ANIME_ENDPOINT}/${malId}`);
   url.searchParams.set("fields", "genres,themes");
   const controller = new AbortController();
@@ -350,18 +366,18 @@ async function fetchMalGenres(
       headers: { "X-MAL-CLIENT-ID": clientId },
       signal: controller.signal,
     });
-    if (res.status === 404) return { names: [], failed: false };
-    if (!res.ok) return { names: [], failed: true };
+    if (res.status === 404) return { kind: "resolved", names: [] };
+    if (!res.ok) return { kind: "unknown" };
     json = await res.json<MalAnimeGenresResponse>();
   } catch {
-    return { names: [], failed: true };
+    return { kind: "unknown" };
   } finally {
     clearTimeout(timer);
   }
   const names = [...(json?.genres ?? []), ...(json?.themes ?? [])].flatMap(
     (entry) => (entry?.name?.trim() ? [entry.name.trim()] : []),
   );
-  return { names, failed: false };
+  return { kind: "resolved", names };
 }
 
 type MalAnimeGenresResponse = {

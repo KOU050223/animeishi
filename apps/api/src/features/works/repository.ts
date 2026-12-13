@@ -9,6 +9,7 @@ import type {
   NewAnnictWork,
   AnnictCharacter,
   NewAnnictCharacter,
+  ImageSource,
 } from "@/db/schema";
 
 export type AnnictWorkMeta = {
@@ -19,7 +20,7 @@ export type AnnictWorkMeta = {
   seasonYear: number | null;
   imageUrl: string | null;
   resolvedImageUrl: string | null;
-  imageSource: string | null;
+  imageSource: ImageSource | null;
   imageR2Key: string | null;
   watchersCount: number | null;
 };
@@ -234,7 +235,7 @@ export function worksRepository(db: DrizzleDb) {
       annictWorkId: number,
       data: {
         resolvedImageUrl: string | null;
-        imageSource: string;
+        imageSource: ImageSource;
         resolvedAt: Date;
       },
     ): Promise<void> {
@@ -258,7 +259,7 @@ export function worksRepository(db: DrizzleDb) {
       updates: {
         annictWorkId: number;
         resolvedImageUrl: string | null;
-        imageSource: string;
+        imageSource: ImageSource;
         resolvedAt: Date;
       }[],
     ): Promise<void> {
@@ -469,7 +470,7 @@ export function worksRepository(db: DrizzleDb) {
       annictWorkId: number,
       key: string,
       attemptedAt: Date,
-      expectedImageSource: string | null,
+      expectedImageSource: ImageSource | null,
     ): Promise<boolean> {
       const updated = await db
         .update(annictWorks)

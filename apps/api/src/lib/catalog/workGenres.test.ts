@@ -122,7 +122,10 @@ describe("resolveGenresForWorks", () => {
       {},
     );
 
-    expect(result.get(1)).toEqual(["Action", "Drama"]);
+    expect(result.get(1)).toEqual({
+      kind: "hit",
+      genres: ["Action", "Drama"],
+    });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -147,7 +150,7 @@ describe("resolveGenresForWorks", () => {
       {},
     );
 
-    expect(result.get(2)).toEqual(["Fantasy"]);
+    expect(result.get(2)).toEqual({ kind: "hit", genres: ["Fantasy"] });
     expect(urls.some(isKitsuMappingsUrl)).toBe(true);
     expect(urls.some(isKitsuAnimeListUrl)).toBe(true);
   });
@@ -174,7 +177,10 @@ describe("resolveGenresForWorks", () => {
       { malClientId: "test-client-id" },
     );
 
-    expect(result.get(3)).toEqual(["Adventure", "Military"]);
+    expect(result.get(3)).toEqual({
+      kind: "hit",
+      genres: ["Adventure", "Military"],
+    });
     expect(urls.some((u) => u.startsWith(MAL_API_PREFIX))).toBe(true);
     expect(urls.some(isKitsuAnimeListUrl)).toBe(false);
   });
@@ -199,10 +205,13 @@ describe("resolveGenresForWorks", () => {
       { malClientId: "test-client-id" },
     );
 
-    expect(result.get(4)).toEqual(["Comedy", "School"]);
+    expect(result.get(4)).toEqual({
+      kind: "hit",
+      genres: ["Comedy", "School"],
+    });
   });
 
-  it("MAL Client ID 未設定の環境では Kitsu に無い作品を空配列（供給元にも無い）に確定する", async () => {
+  it("MAL Client ID 未設定の環境では Kitsu に無い作品を kind='none' に確定する", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = requestUrl(input);
       if (isKitsuMappingsUrl(url)) return makeKitsuMappingsResponse({});
@@ -215,7 +224,7 @@ describe("resolveGenresForWorks", () => {
       {},
     );
 
-    expect(result.get(5)).toEqual([]);
+    expect(result.get(5)).toEqual({ kind: "none" });
   });
 
   it("categories の表示名は title を使い、title が無ければ slug を使う", async () => {
@@ -239,15 +248,13 @@ describe("resolveGenresForWorks", () => {
       {},
     );
 
-    expect(result.get(6)).toEqual([
-      "Action",
-      "drama",
-      "slice-of-life",
-      "Adventure",
-    ]);
+    expect(result.get(6)).toEqual({
+      kind: "hit",
+      genres: ["Action", "drama", "slice-of-life", "Adventure"],
+    });
   });
 
-  it("Kitsu へのリクエスト自体が失敗した作品は結果に含めず、MAL にも回さない", async () => {
+  it("Kitsu へのリクエスト自体が失敗した作品は kind='unknown' を返し、MAL にも回さない", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = requestUrl(input);
       if (isKitsuMappingsUrl(url)) return new Response("boom", { status: 503 });
@@ -260,10 +267,10 @@ describe("resolveGenresForWorks", () => {
       { malClientId: "test-client-id" },
     );
 
-    expect(result.has(7)).toBe(false);
+    expect(result.get(7)).toEqual({ kind: "unknown" });
   });
 
-  it("Kitsu の作品リソース取得に失敗した作品は結果に含めない", async () => {
+  it("Kitsu の作品リソース取得に失敗した作品は kind='unknown' を返す", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = requestUrl(input);
       if (isKitsuAnimeListUrl(url))
@@ -277,10 +284,10 @@ describe("resolveGenresForWorks", () => {
       {},
     );
 
-    expect(result.has(8)).toBe(false);
+    expect(result.get(8)).toEqual({ kind: "unknown" });
   });
 
-  it("MAL API が 404 の作品は「供給元にも無い」空配列に確定する", async () => {
+  it("MAL API が 404 の作品は kind='none' に確定する", async () => {
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
       const url = requestUrl(input);
       if (isKitsuMappingsUrl(url)) return makeKitsuMappingsResponse({});
@@ -296,10 +303,10 @@ describe("resolveGenresForWorks", () => {
       { malClientId: "test-client-id" },
     );
 
-    expect(result.get(9)).toEqual([]);
+    expect(result.get(9)).toEqual({ kind: "none" });
   });
 
-  it("名寄せキー（mal_anime_id / kitsu_anime_id）の無い作品は空配列に確定する", async () => {
+  it("名寄せキー（mal_anime_id / kitsu_anime_id）の無い作品は kind='none' に確定する", async () => {
     const fetchMock = vi.spyOn(globalThis, "fetch");
 
     const result = await resolveGenresForWorks(
@@ -308,7 +315,7 @@ describe("resolveGenresForWorks", () => {
       {},
     );
 
-    expect(result.get(10)).toEqual([]);
+    expect(result.get(10)).toEqual({ kind: "none" });
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

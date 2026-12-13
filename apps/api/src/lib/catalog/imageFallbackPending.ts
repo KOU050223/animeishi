@@ -84,13 +84,22 @@ export async function resolvePendingImageFallbacks(
   const resolvedAt = new Date();
   let persisted = 0;
   for (const result of results) {
+    if (result.kind === "unknown") continue;
+    const update =
+      result.kind === "hit"
+        ? {
+            resolvedImageUrl: result.resolvedImageUrl,
+            imageSource: result.imageSource,
+            resolvedAt,
+          }
+        : {
+            resolvedImageUrl: null,
+            imageSource: "none" as const,
+            resolvedAt,
+          };
     try {
       await withD1InternalErrorRetry(() =>
-        repo.updateResolvedImage(result.annictWorkId, {
-          resolvedImageUrl: result.resolvedImageUrl,
-          imageSource: result.imageSource,
-          resolvedAt,
-        }),
+        repo.updateResolvedImage(result.annictWorkId, update),
       );
       persisted++;
     } catch (err) {

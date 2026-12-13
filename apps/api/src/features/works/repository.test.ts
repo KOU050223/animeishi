@@ -149,7 +149,7 @@ describe("worksRepository", () => {
       const repo = worksRepository(db);
       const update = {
         resolvedImageUrl: "https://cdn.myanimelist.net/images/anime/21l.jpg",
-        imageSource: "mal",
+        imageSource: "mal" as const,
         resolvedAt: new Date(),
       };
       await repo.updateResolvedImage(WORK_ID_1, update);
