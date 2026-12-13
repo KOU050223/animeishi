@@ -35,13 +35,23 @@ import { createOpenApiApp } from "@/lib/openapi";
 import { captureServerEvent } from "@/lib/posthog";
 import { TRACK_EVENT_KEYS } from "@animeishi/observability";
 
-function getBindings(
-  c: Context,
-): Omit<AuthEnv["Bindings"], "DB"> & { DB: D1Database; AVATARS: R2Bucket } {
+function getBindings(c: Context): Omit<AuthEnv["Bindings"], "DB"> & {
+  DB: D1Database;
+  AVATARS: R2Bucket;
+  QR_TOKEN_SECRET?: string;
+} {
   return c.env as Omit<AuthEnv["Bindings"], "DB"> & {
     DB: D1Database;
     AVATARS: R2Bucket;
+    QR_TOKEN_SECRET?: string;
   };
+}
+
+/** QR 交換トークン（オフライン用を含む）の HMAC 鍵。Clerk の鍵とは別に回せるよう専用にする。 */
+function qrTokenSecret(c: Context): string {
+  const secret = getBindings(c).QR_TOKEN_SECRET;
+  if (!secret) throw new Error("QR_TOKEN_SECRET is not configured");
+  return secret;
 }
 
 const app = createOpenApiApp<AuthVariables>();
@@ -72,7 +82,7 @@ const friends = app
     return c.json(items, 200);
   })
   .openapi(getQrTokenRoute, async (c) => {
-    const secret = getBindings(c).CLERK_SECRET_KEY;
+    const secret = qrTokenSecret(c);
     const { token, expiresAt } = await issueQrExchangeToken(
       secret,
       c.var.clerkUserId,
@@ -96,7 +106,7 @@ const friends = app
         400,
       );
     }
-    const secret = getBindings(c).CLERK_SECRET_KEY;
+    const secret = qrTokenSecret(c);
     const exchangeToken = (await verifyQrExchangeToken(
       secret,
       friendId,

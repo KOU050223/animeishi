@@ -49,6 +49,7 @@ type TestEnv = {
     DB: D1Database;
     AVATARS: R2Bucket;
     CLERK_SECRET_KEY: string;
+    QR_TOKEN_SECRET: string;
     CLERK_PUBLISHABLE_KEY: string;
     DISCORD_WEBHOOK_URL?: string;
   };
@@ -61,6 +62,7 @@ const TEST_BINDINGS = {
   DB: env.DB,
   AVATARS: env.AVATARS,
   CLERK_SECRET_KEY: "test_secret",
+  QR_TOKEN_SECRET: "test_qr_secret",
   CLERK_PUBLISHABLE_KEY: "test_pub",
 };
 
@@ -81,7 +83,7 @@ function signInAs(userId: string) {
 }
 
 async function postFriend(app: ReturnType<typeof buildApp>, friendId: string) {
-  const { token } = await issueQrExchangeToken("test_secret", friendId);
+  const { token } = await issueQrExchangeToken("test_qr_secret", friendId);
   return app.request(
     "/me/friends",
     {

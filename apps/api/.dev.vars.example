@@ -5,6 +5,12 @@ CLERK_SECRET_KEY=sk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 # Clerk Publishable key（JWT 検証に必要）
 CLERK_PUBLISHABLE_KEY=pk_test_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 
+# QR 交換トークン（オフライン用を含む）の HMAC 署名鍵。次のコマンドで生成できる:
+#   openssl rand -base64 32
+# 本番・プレビューは `wrangler secret put QR_TOKEN_SECRET` で登録する（コミット禁止）。
+# 未設定だと QR トークンの発行と友達追加が 500 になる。
+QR_TOKEN_SECRET=
+
 # Annict OAuth
 # https://annict.com/oauth/applications でアプリ登録 → Client ID / Secret を取得。
 # redirect_uri に下記を登録すること。
