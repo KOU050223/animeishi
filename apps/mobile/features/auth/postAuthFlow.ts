@@ -1,7 +1,7 @@
 import { create } from "zustand";
 
 export type PostAuthStep = "passkey-prompt" | "onboarding";
-export type PostAuthFlowState = "idle" | PostAuthStep;
+type PostAuthFlowState = "idle" | PostAuthStep;
 
 type PostAuthFlowStore = {
   state: PostAuthFlowState;
