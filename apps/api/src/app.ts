@@ -25,6 +25,7 @@ import { importRoute } from "./features/import";
 import { avatar, me, meishiAssets } from "./features/me";
 import { publicTierListsRoute } from "./features/public-tier-lists";
 import { share } from "./features/share";
+import { credits } from "./features/credits";
 import { tierListsRoute } from "./features/tier-lists";
 import { user } from "./features/user";
 import { usersRoute } from "./features/users";
@@ -44,6 +45,7 @@ export type AppBindings = Env &
     AVATARS: R2Bucket;
     AI: Ai;
     MAL_CLIENT_ID?: string;
+    ANNICT_SHARED_READ_TOKEN?: string;
   };
 
 const app = new OpenAPIHono<{ Bindings: AppBindings }>();
@@ -107,7 +109,8 @@ const authenticatedRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/users", usersRoute)
   .route("/users", common)
   .route("/users", publicUsersRoute)
-  .route("/feedback", feedbackRoute);
+  .route("/feedback", feedbackRoute)
+  .route("/credits", credits);
 
 const routes = app.route("/", publicRoutes).route("/", authenticatedRoutes);
 

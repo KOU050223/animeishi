@@ -10,6 +10,7 @@ import {
 } from "@mobile/features/works/components/WorkDetailInfo";
 import { WorkDetailSkeleton } from "@mobile/features/works/components/WorkDetailSkeleton";
 import {
+  creditWorksHref,
   seasonListHref,
   workMediaLabel,
 } from "@mobile/features/works/components/workDetailFormat";
@@ -109,7 +110,11 @@ export function WorkScreen({ params }: { params: WorkScreenParams }) {
                   }
                 />
               ) : null}
-              <WorkDetailInfo detail={detail} creditsInitiallyExpanded />
+              <WorkDetailInfo
+                detail={detail}
+                creditsInitiallyExpanded
+                onOpenCredit={(target) => router.push(creditWorksHref(target))}
+              />
             </>
           )}
         </View>

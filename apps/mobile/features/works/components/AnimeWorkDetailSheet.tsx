@@ -72,10 +72,11 @@ import {
 } from "./WorkDetailInfo";
 import {
   annictWorkUrl,
+  creditWorksHref,
   seasonListHref,
   workMediaLabel,
 } from "./workDetailFormat";
-import type { WorkDetailSheetTarget } from "./workDetailFormat";
+import type { CreditTarget, WorkDetailSheetTarget } from "./workDetailFormat";
 import { useAnimeListPalette } from "./animeListStyles";
 
 const WATCH_STATUSES = Object.keys(WATCH_STATUS_LABELS) as WatchState[];
@@ -134,6 +135,11 @@ export function AnimeWorkDetailSheet({
   function openSeasonList(seasonParam: string) {
     onClose();
     router.push(seasonListHref(seasonParam));
+  }
+
+  function openCredit(target: CreditTarget) {
+    onClose();
+    router.push(creditWorksHref(target));
   }
 
   function openWorkPage() {
@@ -210,7 +216,7 @@ export function AnimeWorkDetailSheet({
                   onClose();
                 }}
               />
-              <WorkDetailInfo detail={detail} />
+              <WorkDetailInfo detail={detail} onOpenCredit={openCredit} />
             </View>
           </ScrollView>
         ) : null}

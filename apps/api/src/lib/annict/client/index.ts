@@ -8,3 +8,4 @@ export * from "./workCasts";
 export * from "./episodes";
 export * from "./records";
 export * from "./oauth";
+export * from "./workCredits";

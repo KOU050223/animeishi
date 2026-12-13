@@ -5,6 +5,7 @@ import { resolvePendingImageFallbacks } from "./lib/catalog/imageFallbackPending
 import { resolveMissingMalIds } from "./lib/providers/kitsu/titleSearch";
 import { resolvePendingWorkGenres } from "./lib/catalog/workGenres";
 import { buildSentryOptions, runCronJob } from "./observability";
+import { syncAnnictCredits } from "./features/credits/sync";
 
 export { routes } from "./app";
 export type { AppType } from "./app";
@@ -48,10 +49,27 @@ async function runCatalogEnrichmentCron(
   }
 }
 
+/**
+ * 人物・団体 → 作品の逆引き用に Annict を巡回する（issue #551）。運営者の共用
+ * トークン（read）で取る。未登録の環境では何もしない。
+ */
+async function runAnnictCreditsCron(
+  env: AppBindings,
+  db: DrizzleDb,
+): Promise<void> {
+  const token = env.ANNICT_SHARED_READ_TOKEN?.trim();
+  if (!token) return;
+  await runCronJob(env, "annict_credits", () => syncAnnictCredits(db, token));
+}
+
 export default Sentry.withSentry((env) => buildSentryOptions(env), {
   fetch: routes.fetch,
   scheduled(_controller, env, ctx) {
     const db = createDb(env.DB);
-    ctx.waitUntil(runCatalogEnrichmentCron(env, db));
+    ctx.waitUntil(
+      runCatalogEnrichmentCron(env, db).then(() =>
+        runAnnictCreditsCron(env, db),
+      ),
+    );
   },
 } satisfies ExportedHandler<AppBindings>);

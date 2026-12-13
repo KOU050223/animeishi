@@ -1083,9 +1083,7 @@
   "{{name}}、{{count}}作品で絞り込む_one": "Filter to {{name}} with {{count}} work",
   "{{name}}、{{count}}作品で絞り込む_other": "Filter to {{name}} with {{count}} works",
   "{{name}}で絞り込む": "Filter by {{name}}",
-  "{{name}}の Annict ページを開く": "Open {{name}}'s Annict page",
   "{{name}}（{{count}}）": "{{name}} ({{count}})",
-  "{{name}}（{{role}}）の Annict ページを開く": "Open {{name}} ({{role}})'s Annict page",
   "{{season}}の作品が見つかりません": "No works found for {{season}}",
   "{{tier}} に戻す": "Move back to {{tier}}",
   "{{tier}} に移動": "Move to {{tier}}",
@@ -1518,5 +1516,12 @@
   "共有された視聴履歴の取得に失敗しました": "Failed to fetch shared watch history",
   "この視聴履歴は表示できません": "This watch history can't be shown",
   "{{username}}の視聴履歴": "{{username}}'s watch history",
-  "該当する作品がありません": "No matching works"
+  "該当する作品がありません": "No matching works",
+  "作品一覧の取得に失敗しました": "Failed to fetch works",
+  "作品一覧": "Works",
+  "作品一覧を表示できませんでした": "Couldn't show the works",
+  "まだ作品を取り込めていません。Annict のページで確認できます。": "Works haven't been imported yet. You can check them on Annict.",
+  "{{name}} 役": "as {{name}}",
+  "{{name}}（{{role}}）の作品を見る": "See works by {{name}} ({{role}})",
+  "{{name}}の作品を見る": "See works by {{name}}"
 }

@@ -9,7 +9,7 @@ import type {
 } from "@mobile/features/works/useWorkDetail";
 import { annictWorkUrl } from "./workDetailFormat";
 import { WorkDetailInfoSkeleton } from "./WorkDetailSkeleton";
-import type { WorkDetailSheetTarget } from "./workDetailFormat";
+import type { CreditTarget, WorkDetailSheetTarget } from "./workDetailFormat";
 import { AnimePoster } from "./AnimePoster";
 import {
   formatSeasonLabel,
@@ -104,9 +104,12 @@ export function SectionTitle({ children }: { children: React.ReactNode }) {
 export function WorkDetailInfo({
   detail,
   creditsInitiallyExpanded = false,
+  onOpenCredit,
 }: {
   detail: ReturnType<typeof useWorkDetail>;
   creditsInitiallyExpanded?: boolean;
+  /** 人物・団体の作品一覧へ移る。シートは閉じてから移るため呼び出し側が渡す */
+  onOpenCredit: (target: CreditTarget) => void;
 }) {
   const { t } = useTranslation();
 
@@ -137,6 +140,7 @@ export function WorkDetailInfo({
     <WorkDetailSection
       work={detail.data.work}
       creditsInitiallyExpanded={creditsInitiallyExpanded}
+      onOpenCredit={onOpenCredit}
     />
   );
 }
@@ -198,10 +202,12 @@ function CreditsSection({
   staffs,
   casts,
   initiallyExpanded,
+  onOpenCredit,
 }: {
   staffs: WorkDetail["staffs"];
   casts: WorkDetail["casts"];
   initiallyExpanded: boolean;
+  onOpenCredit: (target: CreditTarget) => void;
 }) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(initiallyExpanded);
@@ -222,18 +228,17 @@ function CreditsSection({
               <CreditChip
                 key={staff.annictStaffId}
                 label={staff.role ? `${staff.role}：${staff.name}` : staff.name}
-                url={
-                  staff.resource.kind === "organization"
-                    ? `https://annict.com/organizations/${staff.resource.annictId}`
-                    : `https://annict.com/people/${staff.resource.annictId}`
-                }
-                accessibilityLabel={t(
-                  "{{name}}（{{role}}）の Annict ページを開く",
-                  {
+                onPress={() =>
+                  onOpenCredit({
+                    kind: staff.resource.kind,
+                    annictId: staff.resource.annictId,
                     name: staff.name,
-                    role: staff.role,
-                  },
-                )}
+                  })
+                }
+                accessibilityLabel={t("{{name}}（{{role}}）の作品を見る", {
+                  name: staff.name,
+                  role: staff.role,
+                })}
                 testID={`work-detail-staff-${staff.annictStaffId}`}
               />
             ))}
@@ -252,8 +257,14 @@ function CreditsSection({
                 <CreditChip
                   key={cast.annictCastId}
                   label={castName}
-                  url={`https://annict.com/people/${cast.annictPersonId}`}
-                  accessibilityLabel={t("{{name}}の Annict ページを開く", {
+                  onPress={() =>
+                    onOpenCredit({
+                      kind: "person",
+                      annictId: cast.annictPersonId,
+                      name: cast.personName,
+                    })
+                  }
+                  accessibilityLabel={t("{{name}}の作品を見る", {
                     name: castName,
                   })}
                   testID={`work-detail-cast-${cast.annictCastId}`}
@@ -291,21 +302,21 @@ function CreditsSection({
 
 function CreditChip({
   label,
-  url,
+  onPress,
   accessibilityLabel,
   testID,
 }: {
   label: string;
-  url: string;
+  onPress: () => void;
   accessibilityLabel: string;
   testID: string;
 }) {
   return (
     <TouchableOpacity
-      onPress={() => void Linking.openURL(url)}
+      onPress={onPress}
       hitSlop={8}
       className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 dark:border-indigo-800 dark:bg-indigo-950"
-      accessibilityRole="link"
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       testID={testID}
     >
@@ -319,9 +330,11 @@ function CreditChip({
 function WorkDetailSection({
   work,
   creditsInitiallyExpanded,
+  onOpenCredit,
 }: {
   work: WorkDetail;
   creditsInitiallyExpanded: boolean;
+  onOpenCredit: (target: CreditTarget) => void;
 }) {
   const { t, i18n } = useTranslation();
   const colors = useThemeColors();
@@ -404,6 +417,7 @@ function WorkDetailSection({
         staffs={work.staffs}
         casts={work.casts}
         initiallyExpanded={creditsInitiallyExpanded}
+        onOpenCredit={onOpenCredit}
       />
       {links.length > 0 ? (
         <View className="flex-row flex-wrap gap-x-4 gap-y-1">
