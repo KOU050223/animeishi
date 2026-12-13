@@ -5,6 +5,7 @@ import {
   kitsuRequestedMalIds,
   makeKitsuAnimeListResponse,
   makeKitsuResponse,
+  type KitsuPosters,
 } from "@/test-utils/kitsu";
 import {
   IMAGE_FALLBACK_MAX_TARGETS_PER_INVOCATION,
@@ -72,10 +73,8 @@ describe("resolveImagesForWorks", () => {
     const fetchImpl = vi.fn(async (url: string) => {
       expect(isKitsuMappingsUrl(url)).toBe(true);
       return makeKitsuResponse({
-        m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
-        m1735: {
-          coverImage: { extraLarge: "https://media.kitsu.app/1735.jpg" },
-        },
+        21: "https://media.kitsu.app/21.jpg",
+        1735: "https://media.kitsu.app/1735.jpg",
       });
     });
 
@@ -110,8 +109,7 @@ describe("resolveImagesForWorks", () => {
     const fetchImpl = vi.fn(async (url: string) => {
       expect(isKitsuMappingsUrl(url)).toBe(true);
       return makeKitsuResponse({
-        m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
-        m9999: null,
+        21: "https://media.kitsu.app/21.jpg",
       });
     });
 
@@ -176,8 +174,7 @@ describe("resolveImagesForWorks", () => {
           return malPicture(malIdOf(url));
         }
         return makeKitsuResponse({
-          m21: { coverImage: { large: "https://media.kitsu.app/21.jpg" } },
-          m9999: null,
+          21: "https://media.kitsu.app/21.jpg",
         });
       });
 
@@ -387,7 +384,7 @@ describe("resolveImagesForWorks", () => {
   it("MAL ID の重複は Kitsu 呼び出しを 1 回に dedupe する", async () => {
     const fetchImpl = vi.fn(async () =>
       makeKitsuResponse({
-        m42: { coverImage: { large: "https://media.kitsu.app/42.jpg" } },
+        42: "https://media.kitsu.app/42.jpg",
       }),
     );
 
@@ -438,9 +435,7 @@ describe("resolveImagesForWorks", () => {
     const fetchImpl = vi.fn(async (url: string) =>
       isKitsuMappingsUrl(url)
         ? makeKitsuResponse({
-            m21: {
-              coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" },
-            },
+            21: "https://media.kitsu.app/21.jpg",
           })
         : makeKitsuAnimeListResponse({
             "50743": "https://media.kitsu.app/50743.jpg",
@@ -519,8 +514,7 @@ describe("resolveImagesViaKitsu", () => {
     const fetchImpl = vi.fn(async (url: string) => {
       expect(isKitsuMappingsUrl(url)).toBe(true);
       return makeKitsuResponse({
-        m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
-        m9999: null,
+        21: "https://media.kitsu.app/21.jpg",
       });
     });
 
@@ -566,13 +560,11 @@ describe("resolveImagesViaKitsu", () => {
 
   it("20 件を超える入力は複数バッチに分けて解決する", async () => {
     const fetchImpl = vi.fn(async (input: string) => {
-      const entries: Parameters<typeof makeKitsuResponse>[0] = {};
+      const posters: KitsuPosters = {};
       for (const id of kitsuRequestedMalIds(input)) {
-        entries[`m${id}`] = {
-          coverImage: { medium: `https://media.kitsu.app/${id}.jpg` },
-        };
+        posters[id] = `https://media.kitsu.app/${id}.jpg`;
       }
-      return makeKitsuResponse(entries);
+      return makeKitsuResponse(posters);
     });
 
     const inputs = Array.from({ length: 21 }, (_, i) => ({
@@ -598,7 +590,7 @@ describe("resolveImagesViaKitsu", () => {
       expect(kitsuRequestedMalIds(input)).toEqual([21, 999999999]);
       expect(url.searchParams.get("include")).toBe("item");
       return makeKitsuResponse({
-        m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
+        21: "https://media.kitsu.app/21.jpg",
       });
     });
 
@@ -619,8 +611,8 @@ describe("resolveImagesViaKitsu", () => {
   it("問い合わせていない MAL ID の対応が返っても採用しない", async () => {
     const fetchImpl = vi.fn(async () =>
       makeKitsuResponse({
-        m21: { coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" } },
-        m22: { coverImage: { extraLarge: "https://media.kitsu.app/22.jpg" } },
+        21: "https://media.kitsu.app/21.jpg",
+        22: "https://media.kitsu.app/22.jpg",
       }),
     );
 
@@ -641,9 +633,7 @@ describe("resolveImagesViaKitsu", () => {
   });
 
   it("ポスター画像の無い作品は kind='unknown' 扱い", async () => {
-    const fetchImpl = vi.fn(async () =>
-      makeKitsuResponse({ m21: { coverImage: null } }),
-    );
+    const fetchImpl = vi.fn(async () => makeKitsuResponse({ 21: null }));
 
     const res = await resolveImagesViaKitsu(
       [{ annictWorkId: 100, malAnimeId: 21 }],

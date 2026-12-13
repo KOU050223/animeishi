@@ -397,8 +397,7 @@ describe("serveWorkImage", () => {
     const cover = "https://media.kitsu.app/cover.png";
     await insertWork(db, { imageUrl: annict, malAnimeId: 21 });
     const fetchImpl = routeFetch({
-      [KITSU]: () =>
-        makeKitsuResponse({ m21: { coverImage: { extraLarge: cover } } }),
+      [KITSU]: () => makeKitsuResponse({ 21: cover }),
       [cover]: () => makeImageResponse(),
       [annict]: () => makeImageResponse(),
     });
@@ -477,8 +476,7 @@ describe("serveWorkImage", () => {
     });
     const cover = "https://s4.anilist.co/5114.jpg";
     const fetchImpl = routeFetch({
-      [KITSU]: () =>
-        makeKitsuResponse({ m5114: { coverImage: { extraLarge: cover } } }),
+      [KITSU]: () => makeKitsuResponse({ 5114: cover }),
       [cover]: () => makeImageResponse("image/jpeg"),
     });
 
@@ -507,7 +505,7 @@ describe("serveWorkImage", () => {
       [expired]: () => new Response("expired", { status: 403 }),
       [KITSU]: () =>
         makeKitsuResponse({
-          m61806: { coverImage: { extraLarge: reissued } },
+          61806: reissued,
         }),
       [reissued]: () => makeImageResponse("image/jpeg"),
     });
@@ -535,7 +533,7 @@ describe("serveWorkImage", () => {
       malAnimeId: 50099,
     });
     const fetchImpl = routeFetch({
-      [KITSU]: () => makeKitsuResponse({ m50099: null }),
+      [KITSU]: () => makeKitsuResponse({}),
     });
 
     const res = await serveWorkImage(db, env.AVATARS, 1, {
@@ -557,7 +555,7 @@ describe("serveWorkImage", () => {
     });
     const picture = "https://cdn.myanimelist.net/images/anime/50099l.jpg";
     const fetchImpl = routeFetch({
-      [KITSU]: () => makeKitsuResponse({ m50099: null }),
+      [KITSU]: () => makeKitsuResponse({}),
       "https://api.myanimelist.net/v2/anime/50099?fields=main_picture": () =>
         Response.json({ main_picture: { large: picture } }),
       [picture]: () => makeImageResponse("image/jpeg"),
@@ -644,7 +642,7 @@ describe("serveWorkImage", () => {
     const picture = "https://cdn.myanimelist.net/images/anime/50099l.jpg";
     const fetched = await serveWorkImage(db, env.AVATARS, 2, {
       fetchImpl: routeFetch({
-        [KITSU]: () => makeKitsuResponse({ m50099: null }),
+        [KITSU]: () => makeKitsuResponse({}),
         "https://api.myanimelist.net/v2/anime/50099?fields=main_picture": () =>
           Response.json({ main_picture: { large: picture } }),
         [picture]: () => makeImageResponse("image/jpeg"),
@@ -728,7 +726,7 @@ describe("serveWorkImage", () => {
         malAnimeId: 50099,
       });
       const fetchImpl = routeFetch({
-        [KITSU]: () => makeKitsuResponse({ m50099: null }),
+        [KITSU]: () => makeKitsuResponse({}),
         "https://api.myanimelist.net/v2/anime/50099?fields=main_picture": () =>
           Response.json({ main_picture: { large: picture } }),
         [picture]: () => makeImageResponse("image/jpeg"),
@@ -764,9 +762,7 @@ describe("serveWorkImage", () => {
       const fetchImpl = routeFetch({
         [KITSU]: () =>
           makeKitsuResponse({
-            m21: {
-              coverImage: { extraLarge: "https://media.kitsu.app/21.jpg" },
-            },
+            21: "https://media.kitsu.app/21.jpg",
           }),
       });
 
@@ -816,8 +812,7 @@ describe("serveWorkImage", () => {
       malSearchAttemptedAt: new Date(),
     });
     const fetchImpl = routeFetch({
-      [KITSU]: () =>
-        makeKitsuResponse({ m5114: { coverImage: { extraLarge: cover } } }),
+      [KITSU]: () => makeKitsuResponse({ 5114: cover }),
       [cover]: () => makeImageResponse("image/jpeg"),
     });
 
@@ -840,8 +835,7 @@ describe("serveWorkImage", () => {
     });
     const cover = "https://s4.anilist.co/5114.jpg";
     const fetchImpl = routeFetch({
-      [KITSU]: () =>
-        makeKitsuResponse({ m5114: { coverImage: { extraLarge: cover } } }),
+      [KITSU]: () => makeKitsuResponse({ 5114: cover }),
       [cover]: () => makeImageResponse("image/jpeg"),
     });
 
@@ -867,7 +861,7 @@ describe("serveWorkImage", () => {
       resolvedAt: stale,
     });
     const fetchImpl = routeFetch({
-      [KITSU]: () => makeKitsuResponse({ m50099: null }),
+      [KITSU]: () => makeKitsuResponse({}),
     });
 
     const res = await serveWorkImage(db, env.AVATARS, 1, {

@@ -1,4 +1,4 @@
-import { cloudflareTest } from "@cloudflare/vitest-plugin";
+import { cloudflareTest, readD1Migrations } from "@cloudflare/vitest-plugin";
 import { availableParallelism } from "node:os";
 import { resolve } from "node:path";
 import { defineConfig } from "vite-plus";
@@ -49,6 +49,12 @@ export default defineConfig({
       miniflare: {
         d1Databases: ["DB"],
         r2Buckets: ["AVATARS"],
+        // テスト用 DB は本番と同じマイグレーションから作る（test-utils/setup-db.ts）
+        bindings: {
+          TEST_MIGRATIONS: await readD1Migrations(
+            resolve(__dirname, "migrations"),
+          ),
+        },
       },
     }),
   ],

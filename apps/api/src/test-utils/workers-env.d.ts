@@ -11,6 +11,7 @@ declare namespace Cloudflare {
     DANIME_SUBREQUEST_BUDGET?: string;
     DANIME_D1_SUBREQUEST_BUDGET?: string;
     DANIME_MAX_HANDOFFS?: string;
+    TEST_MIGRATIONS: { name: string; queries: string[] }[];
   }
 }
 

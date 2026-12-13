@@ -198,7 +198,7 @@ describe("fetchKitsuCharacters", () => {
   it("一覧が空なら関連作品のキャラを取得し、既存の完全一致で画像を付ける", async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = requestUrl(input);
-      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ m1234: {} });
+      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ 1234: null });
       if (url.includes("/anime/k1234/characters"))
         return makeKitsuCharactersResponse([]);
       if (url.includes("/anime/k1234/media-relationships"))
@@ -240,7 +240,7 @@ describe("fetchKitsuCharacters", () => {
   it("関連作品にキャラがいても名前が一致しなければ画像を付けない", async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = requestUrl(input);
-      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ m1234: {} });
+      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ 1234: null });
       if (url.includes("/anime/k1234/characters"))
         return makeKitsuCharactersResponse([]);
       if (url.includes("/anime/k1234/media-relationships"))
@@ -264,7 +264,7 @@ describe("fetchKitsuCharacters", () => {
   it("関連作品は 2 件で打ち切り、3 件目を取得しない", async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = requestUrl(input);
-      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ m1234: {} });
+      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ 1234: null });
       if (url.includes("/anime/k1234/characters"))
         return makeKitsuCharactersResponse([]);
       if (url.includes("/anime/k1234/media-relationships"))
@@ -284,7 +284,7 @@ describe("fetchKitsuCharacters", () => {
   it("1 ホップ目が空なら 2 ホップ目まで探す", async () => {
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
       const url = requestUrl(input);
-      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ m1234: {} });
+      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ 1234: null });
       if (url.includes("/anime/k1234/media-relationships"))
         return relationships([{ id: "middle", role: "sequel" }]);
       if (url.includes("/anime/middle/media-relationships"))
@@ -320,7 +320,7 @@ describe("fetchKitsuCharacters", () => {
       if (isKitsuMappingsUrl(url)) {
         return options.mappingsFound === false
           ? makeKitsuResponse({})
-          : makeKitsuResponse({ m1234: {} });
+          : makeKitsuResponse({ 1234: null });
       }
       if (isKitsuCharactersUrl(url)) {
         return makeKitsuCharactersResponse(characters);
@@ -394,7 +394,7 @@ describe("fetchKitsuCharacters", () => {
           : input instanceof URL
             ? input.href
             : input.url;
-      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ m1234: {} });
+      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ 1234: null });
       return new Response(
         JSON.stringify({
           data: [
@@ -452,7 +452,7 @@ describe("fetchKitsuCharacters", () => {
             : input instanceof URL
               ? input.href
               : input.url;
-        if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ m1234: {} });
+        if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ 1234: null });
         return new Response("not json", { status: 200 });
       }),
     ]) {
@@ -472,7 +472,7 @@ describe("fetchKitsuCharacters", () => {
           : input instanceof URL
             ? input.href
             : input.url;
-      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ m1234: {} });
+      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ 1234: null });
       if (url === second) {
         return makeKitsuCharactersResponse([
           { id: "c2", canonicalName: "キャラB" },
@@ -495,7 +495,7 @@ describe("fetchKitsuCharacters", () => {
           : input instanceof URL
             ? input.href
             : input.url;
-      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ m1234: {} });
+      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ 1234: null });
       return makeKitsuCharactersResponse(
         [{ id: "c1", canonicalName: "キャラA" }],
         "https://evil.example.com/api/edge/anime/k1234/characters",
@@ -515,7 +515,7 @@ describe("fetchKitsuCharacters", () => {
           : input instanceof URL
             ? input.href
             : input.url;
-      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ m1234: {} });
+      if (isKitsuMappingsUrl(url)) return makeKitsuResponse({ 1234: null });
       return makeKitsuCharactersResponse(
         [{ id: "c1", canonicalName: "キャラA" }],
         next,
