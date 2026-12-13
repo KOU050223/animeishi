@@ -4,8 +4,8 @@ import type { MeishiCompletionStep } from "./completion";
 import { defaultCard } from "./library";
 import { loadMeishiLibrary } from "./storage";
 import type { MeishiDocument } from "./types";
-import { useFavorites } from "@/features/favorites/useFavorites";
-import { useProfile } from "@/features/me/useProfile";
+import { useFavorites } from "@mobile/features/favorites/useFavorites";
+import { useProfile } from "@mobile/features/me/useProfile";
 
 export type MeishiCompletion = {
   missing: MeishiCompletionStep[];

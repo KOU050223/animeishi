@@ -10,21 +10,21 @@ import {
   ScrollView,
 } from "react-native";
 import { useState } from "react";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { useTranslation } from "react-i18next";
-import { Input } from "@/components/ui";
+import { Input } from "@mobile/components/ui";
 import * as v from "valibot";
 import {
   passwordResetEmailSchema,
   passwordResetSchema,
-} from "@/features/auth/validators";
+} from "@mobile/features/auth/validators";
 import {
   getClerkErrorCode,
   throwIfAuthError,
   toAuthErrorMessage,
-} from "@/features/auth/authErrors";
-import { useThemeColors } from "@/lib/theme";
-import type { TranslationKey } from "@/lib/i18n/keys";
+} from "@mobile/features/auth/authErrors";
+import { useThemeColors } from "@mobile/lib/theme";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 const INPUT_CLASS =
   "border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground";

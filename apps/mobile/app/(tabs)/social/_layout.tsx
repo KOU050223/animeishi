@@ -1,7 +1,7 @@
 import { Platform } from "react-native";
 import { Stack } from "expo-router";
-import { useStackHeaderOptions } from "@/lib/theme/stackHeaderOptions";
-import { useThemeColors } from "@/lib/theme";
+import { useStackHeaderOptions } from "@mobile/lib/theme/stackHeaderOptions";
+import { useThemeColors } from "@mobile/lib/theme";
 import { useTranslation } from "react-i18next";
 
 export default function SocialLayout() {

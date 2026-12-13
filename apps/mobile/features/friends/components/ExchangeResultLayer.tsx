@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ExchangeQueuedOverlay } from "@/features/friends/components/ExchangeQueuedOverlay";
-import { ExchangeSuccessOverlay } from "@/features/friends/components/ExchangeSuccessOverlay";
-import { FriendThanksSheet } from "@/features/friend-thanks/components/FriendThanksSheet";
-import { PostExchangeRecordSheet } from "@/features/exchange-records/components/PostExchangeRecordSheet";
-import { alert } from "@/lib/dialog";
-import type { MiniMeishi } from "@/features/friends/qrParser";
+import { ExchangeQueuedOverlay } from "@mobile/features/friends/components/ExchangeQueuedOverlay";
+import { ExchangeSuccessOverlay } from "@mobile/features/friends/components/ExchangeSuccessOverlay";
+import { FriendThanksSheet } from "@mobile/features/friend-thanks/components/FriendThanksSheet";
+import { PostExchangeRecordSheet } from "@mobile/features/exchange-records/components/PostExchangeRecordSheet";
+import { alert } from "@mobile/lib/dialog";
+import type { MiniMeishi } from "@mobile/features/friends/qrParser";
 import {
   useSendFriendThanks,
   type ThanksPresetKey,
-} from "@/features/friend-thanks/useFriendThanks";
+} from "@mobile/features/friend-thanks/useFriendThanks";
 
 export type ExchangeResult =
   | {

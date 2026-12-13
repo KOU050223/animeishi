@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useAuth } from "@clerk/expo";
-import { clearQueryCache } from "@/lib/queryClient";
+import { clearQueryCache } from "@mobile/lib/queryClient";
 
 async function signOutAndClearQueryCache(
   signOut: () => Promise<void>,

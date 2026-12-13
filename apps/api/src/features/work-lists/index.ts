@@ -1,6 +1,6 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import {
   addWorkListItemRoute,
   createWorkListRoute,
@@ -11,11 +11,11 @@ import {
   unshareWorkListRoute,
   updateWorkListRoute,
 } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import { workListsRepository, type WorkListWithItems } from "./repository";
 import { unknownWorkIds } from "../works/unknownWorkIds";
-import { createDb } from "@/db/client";
-import { workImageUrl } from "@/lib/catalog/workImage";
+import { createDb } from "@api/db/client";
+import { workImageUrl } from "@api/lib/catalog/workImage";
 
 function getBindings(
   c: Context,

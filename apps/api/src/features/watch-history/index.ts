@@ -1,10 +1,10 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import { watchHistoryRepository } from "./repository";
 import { feedRepository } from "../feed/repository";
 import { worksRepository } from "../works/repository";
-import { createDb } from "@/db/client";
+import { createDb } from "@api/db/client";
 import {
   bulkWatchHistoryRoute,
   deleteWatchHistoryRoute,
@@ -14,20 +14,24 @@ import {
   unshareWatchHistoryRoute,
   upsertWatchHistoryRoute,
 } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import {
   AnnictApiError,
   fetchAnnictLibraryEntries,
   fetchAnnictViewerStatusStates,
   fetchAnnictWorkByAnnictId,
   updateAnnictStatus,
-} from "@/lib/annict/client";
-import { isPersistableState } from "@/lib/annict/statusState";
-import { workImageUrl } from "@/lib/catalog/workImage";
-import { withAnnictRetry } from "@/lib/annict/retry";
+} from "@api/lib/annict/client";
+import { isPersistableState } from "@api/lib/annict/statusState";
+import { workImageUrl } from "@api/lib/catalog/workImage";
+import { withAnnictRetry } from "@api/lib/annict/retry";
 import { decideDanimeImport, mapWithConcurrency } from "@animeishi/danime-core";
 import { reportApiFailure } from "../../observability";
-import type { AnnictWork, NewAnnictWork, NewWatchHistory } from "@/db/schema";
+import type {
+  AnnictWork,
+  NewAnnictWork,
+  NewWatchHistory,
+} from "@api/db/schema";
 
 function getBindings(c: Context): Omit<AuthEnv["Bindings"], "DB"> & {
   DB: D1Database;

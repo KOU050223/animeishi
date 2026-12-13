@@ -1,13 +1,13 @@
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
-import type { DrizzleDb } from "@/db/client";
+import type { DrizzleDb } from "@api/db/client";
 import {
   annictCharacters,
   annictWorks,
   tierLists,
   tierListItems,
-} from "@/db/schema";
-import type { TierList, TierListKind } from "@/db/schema";
+} from "@api/db/schema";
+import type { TierList, TierListKind } from "@api/db/schema";
 import type { AnnictWorkMeta } from "../works/repository";
 import { isForeignKeyViolation } from "../users/repository";
 

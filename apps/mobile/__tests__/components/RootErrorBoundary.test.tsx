@@ -1,7 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import * as Sentry from "@sentry/react-native";
-import { RootErrorBoundary } from "@/components/RootErrorBoundary";
+import { RootErrorBoundary } from "@mobile/components/RootErrorBoundary";
 
 describe("RootErrorBoundary", () => {
   beforeEach(async () => {

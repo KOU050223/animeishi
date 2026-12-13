@@ -4,8 +4,8 @@ import { useAnimeListStyles } from "./animeListStyles";
 import {
   getPosterInitial,
   getPosterPalette,
-} from "@/components/anime-list/animeListUtils";
-import { WorkImage } from "@/components/anime-list/WorkImage";
+} from "@mobile/components/anime-list/animeListUtils";
+import { WorkImage } from "@mobile/components/anime-list/WorkImage";
 
 export function AnimePoster({
   uri,

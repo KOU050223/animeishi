@@ -11,26 +11,26 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAuth } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { SegmentedControl } from "@/components/ui";
-import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
-import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable";
+import { SegmentedControl } from "@mobile/components/ui";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { WorkDetailPressable } from "@mobile/components/anime-list/WorkDetailPressable";
 import {
   CardPressable,
   CardPressableAction,
-} from "@/components/ui/card-pressable";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/components/ui/card-pressable";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   usePublicTierLists,
   useToggleTierListLike,
   type PublicTierListItem,
   type PublicTierListsSort,
-} from "@/features/tier-lists/usePublicTierLists";
-import { useReportTierListFlow } from "@/features/tier-lists/useReportTierListFlow";
-import { TIER_KIND_LABELS } from "@/features/tier-lists/useMergedTierLists";
-import type { ReportReason } from "@/features/users/useModeration";
-import { DiscoverReportSheet } from "@/components/hiroba/DiscoverReportSheet";
+} from "@mobile/features/tier-lists/usePublicTierLists";
+import { useReportTierListFlow } from "@mobile/features/tier-lists/useReportTierListFlow";
+import { TIER_KIND_LABELS } from "@mobile/features/tier-lists/useMergedTierLists";
+import type { ReportReason } from "@mobile/features/users/useModeration";
+import { DiscoverReportSheet } from "@mobile/components/hiroba/DiscoverReportSheet";
 
 export function DiscoverTierLists() {
   const { t } = useTranslation();

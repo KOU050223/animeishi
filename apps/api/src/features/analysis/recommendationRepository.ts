@@ -1,8 +1,8 @@
 import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import type { DrizzleDb } from "@/db/client";
-import { recommendations } from "@/db/schema";
-import type { Recommendation } from "@/db/schema";
+import type { DrizzleDb } from "@api/db/client";
+import { recommendations } from "@api/db/schema";
+import type { Recommendation } from "@api/db/schema";
 import { createGenerationSlot } from "./generationSlot";
 
 const RECOMMENDATION_CACHE_TTL_SEC = 24 * 60 * 60;

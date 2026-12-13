@@ -11,8 +11,8 @@ const shareValidationHook = (
   }
   return undefined;
 };
-import { createDb } from "@/db/client";
-import type { Env } from "@/db/client";
+import { createDb } from "@api/db/client";
+import type { Env } from "@api/db/client";
 import {
   getSharedTierList,
   getSharedWatchHistory,
@@ -34,7 +34,7 @@ import {
   workListNotFoundHtml,
 } from "./service";
 import type { SharedTierListPageInput } from "./service";
-import { workImageUrl } from "@/lib/catalog/workImage";
+import { workImageUrl } from "@api/lib/catalog/workImage";
 import type {
   TierListItemWithCharacter,
   TierListItemWithWork,

@@ -1,12 +1,12 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { FEEDBACK_CATEGORIES } from "@/db/schema";
+import { FEEDBACK_CATEGORIES } from "@api/db/schema";
 import {
   bearerAuth,
   errorResponseSchema,
   rateLimitedErrorResponse,
   successResponseSchema,
-} from "@/lib/openapi";
-import { userRateLimit } from "@/middleware/rateLimit";
+} from "@api/lib/openapi";
+import { userRateLimit } from "@api/middleware/rateLimit";
 
 const FEEDBACK_BODY_MAX_LENGTH = 2000;
 

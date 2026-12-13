@@ -5,17 +5,17 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { useWorkCatalogAccess } from "@/features/annict";
+import { useWorkCatalogAccess } from "@mobile/features/annict";
 import {
   dedupeWorksById,
   workQueries,
   type WorksSearchResponse,
-} from "@/lib/queries/works";
-import { sortAnimeList } from "@/features/works/animeListSortFilter";
+} from "@mobile/lib/queries/works";
+import { sortAnimeList } from "@mobile/features/works/animeListSortFilter";
 import type {
   AnimeListSortKey,
   AnimeListSortOrder,
-} from "@/features/works/animeListSortFilter";
+} from "@mobile/features/works/animeListSortFilter";
 
 const SEARCH_DEBOUNCE_MS = 300;
 
@@ -24,9 +24,9 @@ export type AnimeTitle = WorksSearchResponse["works"][number];
 export type {
   AnimeListSortKey as SortKey,
   AnimeListSortOrder as SortOrder,
-} from "@/features/works/animeListSortFilter";
+} from "@mobile/features/works/animeListSortFilter";
 
-export { dedupeWorksById } from "@/lib/queries/works";
+export { dedupeWorksById } from "@mobile/lib/queries/works";
 
 export const ANIME_LIST_QUERY_KEY = workQueries.search.all;
 

@@ -3,7 +3,7 @@ import {
   type GuestCtaSource,
 } from "@animeishi/observability";
 import { colors } from "@animeishi/shared";
-import { html, raw, type HtmlEscapedString } from "@/lib/html";
+import { html, raw, type HtmlEscapedString } from "@api/lib/html";
 
 const BASE_CSS = `
     :root {

@@ -10,14 +10,14 @@ import {
   diffNewlyEarned,
   earnedAchievementKeys,
   mergeSeenKeys,
-} from "@/features/achievements/definitions";
+} from "@mobile/features/achievements/definitions";
 import {
   loadSeenAchievementKeys,
   saveSeenAchievementKeys,
-} from "@/features/achievements/seenStore";
-import { shareAchievementMessage } from "@/features/achievements/share";
-import { useAchievements } from "@/features/achievements/useAchievements";
-import type { Achievement } from "@/features/achievements/types";
+} from "@mobile/features/achievements/seenStore";
+import { shareAchievementMessage } from "@mobile/features/achievements/share";
+import { useAchievements } from "@mobile/features/achievements/useAchievements";
+import type { Achievement } from "@mobile/features/achievements/types";
 
 export function AchievementCelebrationHost() {
   const { isSignedIn, userId } = useAuth();

@@ -1,8 +1,8 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import { CreateSection } from "@/components/hiroba/CreateSection";
-import type { MergedTierListItem } from "@/features/tier-lists/useMergedTierLists";
-import { featureFlags } from "@/lib/featureFlags";
+import { CreateSection } from "@mobile/components/hiroba/CreateSection";
+import type { MergedTierListItem } from "@mobile/features/tier-lists/useMergedTierLists";
+import { featureFlags } from "@mobile/lib/featureFlags";
 
 const mockPush = jest.fn();
 jest.mock("expo-router", () => ({
@@ -10,8 +10,10 @@ jest.mock("expo-router", () => ({
 }));
 
 let mockTierItems: MergedTierListItem[] = [];
-jest.mock("@/features/tier-lists/useMergedTierLists", () => {
-  const actual = jest.requireActual("@/features/tier-lists/useMergedTierLists");
+jest.mock("@mobile/features/tier-lists/useMergedTierLists", () => {
+  const actual = jest.requireActual(
+    "@mobile/features/tier-lists/useMergedTierLists",
+  );
   return {
     ...actual,
     useMergedTierLists: () => ({
@@ -30,7 +32,7 @@ let mockWorkLists:
       shareToken: string | null;
     }[]
   | undefined;
-jest.mock("@/features/work-lists/useWorkLists", () => ({
+jest.mock("@mobile/features/work-lists/useWorkLists", () => ({
   useWorkLists: () => ({
     data: mockWorkLists,
     isLoading: false,
@@ -42,12 +44,15 @@ let mockPickerProps: {
   visible: boolean;
   onSelect: (work: { id: number; title: string }) => void;
 } | null = null;
-jest.mock("@/features/tier-lists/components/CharacterTierWorkPicker", () => ({
-  CharacterTierWorkPicker: (props: NonNullable<typeof mockPickerProps>) => {
-    mockPickerProps = props;
-    return null;
-  },
-}));
+jest.mock(
+  "@mobile/features/tier-lists/components/CharacterTierWorkPicker",
+  () => ({
+    CharacterTierWorkPicker: (props: NonNullable<typeof mockPickerProps>) => {
+      mockPickerProps = props;
+      return null;
+    },
+  }),
+);
 
 beforeEach(async () => {
   jest.clearAllMocks();

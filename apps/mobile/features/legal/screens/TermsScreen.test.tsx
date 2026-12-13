@@ -1,6 +1,6 @@
 import React from "react";
 import { render, screen } from "@testing-library/react-native";
-import TermsScreen from "@/app/terms";
+import TermsScreen from "@mobile/app/terms";
 
 jest.mock("expo-router", () => ({
   Stack: {

@@ -1,12 +1,12 @@
 import type { Context } from "hono";
-import type { DrizzleDb } from "@/db/client";
-import { html, joinHtml, raw, type HtmlEscapedString } from "@/lib/html";
+import type { DrizzleDb } from "@api/db/client";
+import { html, joinHtml, raw, type HtmlEscapedString } from "@api/lib/html";
 import {
   fetchFollowingRedirects,
   isPublicImageUrl,
   readBodyWithLimit,
-} from "@/lib/http";
-import { serveWorkImage, workImageUrl } from "@/lib/catalog/workImage";
+} from "@api/lib/http";
+import { serveWorkImage, workImageUrl } from "@api/lib/catalog/workImage";
 import type { GuestCtaSource } from "@animeishi/observability";
 import {
   WATCH_STATE_LABELS,

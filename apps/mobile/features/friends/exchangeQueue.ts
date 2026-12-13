@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { MiniMeishi } from "@/features/friends/qrParser";
+import type { MiniMeishi } from "@mobile/features/friends/qrParser";
 
 const STORAGE_KEY = "exchangeQueue:v1";
 

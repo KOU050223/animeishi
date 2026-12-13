@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import type { InferRequestType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
-import { workRatingQueries } from "@/lib/queries/workRatings";
-import type { WorkRatingResponse } from "@/lib/queries/workRatings";
-import type { TranslationKey } from "@/lib/i18n/keys";
+import { apiClient, apiFetch } from "@mobile/lib/api";
+import { workRatingQueries } from "@mobile/lib/queries/workRatings";
+import type { WorkRatingResponse } from "@mobile/lib/queries/workRatings";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 type UpsertRequest = InferRequestType<
   (typeof apiClient.me)["work-ratings"][":annictWorkId"]["$put"]

@@ -1,7 +1,7 @@
 import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   WATCH_HISTORY_QUERY_KEY,
@@ -9,18 +9,18 @@ import {
   useDeleteWatchHistory,
   useUpsertWatchHistory,
   useWatchHistory,
-} from "@/features/watch-history/useWatchHistory";
+} from "@mobile/features/watch-history/useWatchHistory";
 import {
   WORK_DETAIL_QUERY_KEY,
   useWorkDetail,
-} from "@/features/works/useWorkDetail";
+} from "@mobile/features/works/useWorkDetail";
 import {
   COMMON_POINTS_QUERY_KEY,
   useCommonPoints,
-} from "@/features/users/useCommonPoints";
-import { ApiRequestError } from "@/lib/apiError";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
+} from "@mobile/features/users/useCommonPoints";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 const mockPut = jest.fn();
 const mockDelete = jest.fn();
@@ -28,7 +28,7 @@ const mockGetHistories = jest.fn();
 const mockGetWork = jest.fn();
 const mockGetCommon = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {
@@ -55,7 +55,7 @@ jest.mock("@/lib/api", () => ({
   clerkSessionToken: async () => "clerk_jwt",
 }));
 
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   buildAnnictAuthHeader: async () => ({}),
   useAnnictConnection: () => ({ isConnected: true, isLoading: false }),
   useWorkCatalogAccess: () => ({

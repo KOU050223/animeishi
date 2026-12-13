@@ -1,4 +1,4 @@
-import type { createDb } from "@/db/client";
+import type { createDb } from "@api/db/client";
 import { worksRepository } from "./repository";
 
 export async function unknownWorkIds(

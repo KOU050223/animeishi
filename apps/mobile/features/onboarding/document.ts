@@ -1,9 +1,9 @@
-import { newId } from "@/features/meishi/defaults";
-import type { MeishiTemplate } from "@/features/meishi/templates";
+import { newId } from "@mobile/features/meishi/defaults";
+import type { MeishiTemplate } from "@mobile/features/meishi/templates";
 import type {
   AnimeCollageElement,
   MeishiDocument,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 function favoritesCollageElement(): AnimeCollageElement {
   return {

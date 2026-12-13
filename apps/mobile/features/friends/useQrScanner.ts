@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
-import { parseQrPayload, type MiniMeishi } from "@/features/friends/qrParser";
+import {
+  parseQrPayload,
+  type MiniMeishi,
+} from "@mobile/features/friends/qrParser";
 
 type QrScanResult = {
   userId: string;

@@ -1,8 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { friendWatchStoriesQueries } from "@/lib/queries/friendStories";
+import { friendWatchStoriesQueries } from "@mobile/lib/queries/friendStories";
 
-export type { FriendWatchStory } from "@/lib/queries/friendStories";
+export type { FriendWatchStory } from "@mobile/lib/queries/friendStories";
 
 export const FRIEND_WATCH_STORIES_QUERY_KEY = friendWatchStoriesQueries.all;
 

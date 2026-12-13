@@ -6,8 +6,8 @@ import {
   View,
 } from "react-native";
 import { useTranslation } from "react-i18next";
-import { useCommonPoints } from "@/features/users/useCommonPoints";
-import { useThemeColors } from "@/lib/theme";
+import { useCommonPoints } from "@mobile/features/users/useCommonPoints";
+import { useThemeColors } from "@mobile/lib/theme";
 
 type Work = {
   annictWorkId: number;

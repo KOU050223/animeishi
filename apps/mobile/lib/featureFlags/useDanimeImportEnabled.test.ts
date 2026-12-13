@@ -1,12 +1,12 @@
 import { act, renderHook } from "@testing-library/react-native";
-import { subscribeFeatureFlag } from "@/lib/analytics/client";
+import { subscribeFeatureFlag } from "@mobile/lib/analytics/client";
 import {
   DANIME_IMPORT_KILL_SWITCH,
   useDanimeImportEnabled,
 } from "./useDanimeImportEnabled";
 
 const mockFeatureFlags = { danimeImport: true };
-jest.mock("@/lib/featureFlags", () => ({
+jest.mock("@mobile/lib/featureFlags", () => ({
   featureFlags: {
     get danimeImport() {
       return mockFeatureFlags.danimeImport;

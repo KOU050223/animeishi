@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 import { StyleSheet, View, type ViewInstance } from "react-native";
 import { useTranslation } from "react-i18next";
-import { MeishiShareSnapshot } from "@/features/meishi/components/MeishiShareSnapshot";
-import { useThemeColors } from "@/lib/theme";
+import { MeishiShareSnapshot } from "@mobile/features/meishi/components/MeishiShareSnapshot";
+import { useThemeColors } from "@mobile/lib/theme";
 import { resolveMeishiDocument } from "../templates";
 import { runMeishiImageShare } from "./capture";
 import type { UseMeishiImageShare } from "./types";

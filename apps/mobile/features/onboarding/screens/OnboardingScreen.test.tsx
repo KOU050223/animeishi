@@ -6,10 +6,10 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import OnboardingScreen from "@/app/onboarding";
-import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { captureAnalyticsEvent } from "@/lib/analytics/client";
+import OnboardingScreen from "@mobile/app/onboarding";
+import { usePostAuthFlowStore } from "@mobile/features/auth/postAuthFlow";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { captureAnalyticsEvent } from "@mobile/lib/analytics/client";
 
 const mockReplace = jest.fn();
 const mockRedirect = jest.fn();
@@ -24,7 +24,7 @@ jest.mock("expo-router", () => ({
 }));
 
 const mockMutateAsync = jest.fn().mockResolvedValue({});
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useAddFavorite: () => ({ mutateAsync: mockMutateAsync }),
 }));
 
@@ -48,7 +48,7 @@ function fakeWork(annictWorkId: number) {
 }
 const mockFakeWorks = [fakeWork(101), fakeWork(102), fakeWork(103)];
 
-jest.mock("@/features/onboarding/components/FavoriteWorksStep", () => ({
+jest.mock("@mobile/features/onboarding/components/FavoriteWorksStep", () => ({
   ONBOARDING_FAVORITE_COUNT: 3,
   FavoriteWorksStep: (props: {
     selected: { annictWorkId: number }[];
@@ -77,7 +77,7 @@ jest.mock("@/features/onboarding/components/FavoriteWorksStep", () => ({
   },
 }));
 
-jest.mock("@/features/onboarding/components/TemplateStep", () => ({
+jest.mock("@mobile/features/onboarding/components/TemplateStep", () => ({
   TemplateStep: (props: {
     selectedTemplateId: string | null;
     onSelect: (id: string) => void;
@@ -102,7 +102,7 @@ jest.mock("@/features/onboarding/components/TemplateStep", () => ({
   },
 }));
 
-jest.mock("@/features/onboarding/components/CompletionStep", () => ({
+jest.mock("@mobile/features/onboarding/components/CompletionStep", () => ({
   CompletionStep: (props: { onNext: () => void; onSkip: () => void }) => {
     const { Pressable, View } = require("react-native");
     return (
@@ -114,7 +114,7 @@ jest.mock("@/features/onboarding/components/CompletionStep", () => ({
   },
 }));
 
-jest.mock("@/features/onboarding/components/AnnictStep", () => ({
+jest.mock("@mobile/features/onboarding/components/AnnictStep", () => ({
   AnnictStep: (props: { onNext: () => void; onSkip: () => void }) => {
     const { Pressable, View } = require("react-native");
     return (

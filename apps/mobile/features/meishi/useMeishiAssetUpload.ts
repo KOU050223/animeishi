@@ -1,14 +1,14 @@
 import { useMutation } from "@tanstack/react-query";
 import * as ImagePicker from "expo-image-picker";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch } from "@mobile/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
   readRetryAfterSeconds,
-} from "@/lib/apiError";
-import { apiErrorMessage } from "@/lib/apiErrorMessages";
-import { compressMeishiImage } from "@/lib/imageCompression";
-import { readLocalFileBlob } from "@/lib/readLocalFileBlob";
+} from "@mobile/lib/apiError";
+import { apiErrorMessage } from "@mobile/lib/apiErrorMessages";
+import { compressMeishiImage } from "@mobile/lib/imageCompression";
+import { readLocalFileBlob } from "@mobile/lib/readLocalFileBlob";
 
 const MEISHI_ASSET_UPLOAD_URL = apiClient.me["meishi-assets"].$url().toString();
 

@@ -5,8 +5,8 @@ import {
   fireEvent,
   waitFor,
 } from "@testing-library/react-native";
-import SignInScreen from "@/app/(auth)/sign-in";
-import { loggedInUser, resetAuth, getAuthMock } from "@/test-utils/auth";
+import SignInScreen from "@mobile/app/(auth)/sign-in";
+import { loggedInUser, resetAuth, getAuthMock } from "@mobile/test-utils/auth";
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({
@@ -18,7 +18,7 @@ const mockIsReviewAccountEmail = jest.fn((_email: string) => false);
 const mockRequestDemoSignInTicket = jest.fn(
   async (_email: string, _password: string) => "ticket_demo",
 );
-jest.mock("@/features/auth/reviewAccount", () => ({
+jest.mock("@mobile/features/auth/reviewAccount", () => ({
   isReviewAccountEmail: (email: string) => mockIsReviewAccountEmail(email),
   requestDemoSignInTicket: (email: string, password: string) =>
     mockRequestDemoSignInTicket(email, password),

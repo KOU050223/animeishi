@@ -2,11 +2,11 @@ import { Alert } from "react-native";
 import {
   alert as alertNative,
   confirm as confirmNative,
-} from "@/lib/dialog/dialog.native";
+} from "@mobile/lib/dialog/dialog.native";
 import {
   alert as alertWeb,
   confirm as confirmWeb,
-} from "@/lib/dialog/dialog.web";
+} from "@mobile/lib/dialog/dialog.web";
 
 describe("dialog.native", () => {
   let alertSpy: ReturnType<typeof jest.spyOn>;

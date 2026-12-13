@@ -14,34 +14,37 @@ import {
   View,
   type ViewInstance,
 } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { webUrl } from "@/lib/webUrl";
-import { alert, confirm } from "@/lib/dialog";
-import { trackEvent } from "@/lib/events";
-import { haptics } from "@/lib/haptics";
-import { useWorkCatalogAccess } from "@/features/annict";
-import { AnnictSoftGate } from "@/features/annict/components/AnnictSoftGate";
-import { BackButton, Input } from "@/components/ui";
-import { SeasonFilter } from "@/features/works/components/SeasonFilter";
+import { webUrl } from "@mobile/lib/webUrl";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { trackEvent } from "@mobile/lib/events";
+import { haptics } from "@mobile/lib/haptics";
+import { useWorkCatalogAccess } from "@mobile/features/annict";
+import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
+import { BackButton, Input } from "@mobile/components/ui";
+import { SeasonFilter } from "@mobile/features/works/components/SeasonFilter";
 import {
   adjacentSeasonParams,
   currentSeason,
   parseSeasonParam,
   toSeasonParam,
   type SeasonKey,
-} from "@/components/anime-list/animeListUtils";
-import { TierBoard } from "@/features/tier-lists/components/TierBoard";
-import { useOpenWorkDetail } from "@/features/works/workDetailContext";
+} from "@mobile/components/anime-list/animeListUtils";
+import { TierBoard } from "@mobile/features/tier-lists/components/TierBoard";
+import { useOpenWorkDetail } from "@mobile/features/works/workDetailContext";
 import {
   TierBoardSnapshot,
   type SnapshotItem,
-} from "@/features/tier-lists/components/TierBoardSnapshot";
-import { TierListMetaFields } from "@/features/tier-lists/components/TierListMetaFields";
-import { useTierListStyles } from "@/features/tier-lists/components/tierListStyles";
-import { useThemeColors } from "@/lib/theme";
-import { mergeBoardItems, toSaveItems } from "@/features/tier-lists/board";
+} from "@mobile/features/tier-lists/components/TierBoardSnapshot";
+import { TierListMetaFields } from "@mobile/features/tier-lists/components/TierListMetaFields";
+import { useTierListStyles } from "@mobile/features/tier-lists/components/tierListStyles";
+import { useThemeColors } from "@mobile/lib/theme";
+import {
+  mergeBoardItems,
+  toSaveItems,
+} from "@mobile/features/tier-lists/board";
 import {
   boardEditorReducer,
   editorBoardFromSaved,
@@ -50,35 +53,35 @@ import {
   isBoardDirty,
   type BoardEditorAction,
   type EditorBoard,
-} from "@/features/tier-lists/boardEditor";
+} from "@mobile/features/tier-lists/boardEditor";
 import {
   defaultCharacterTierListTitle,
   defaultTierListTitle,
-} from "@/features/tier-lists/defaults";
+} from "@mobile/features/tier-lists/defaults";
 import {
   buildTierListShareUrl,
   captureTierListImageFile,
   presentTierShareOptions,
   shareTierListImage,
   useTierUrlShare,
-} from "@/features/tier-lists/share";
+} from "@mobile/features/tier-lists/share";
 import {
   shareTierListViaUrl,
   withRenderedTierSnapshot,
-} from "@/features/tier-lists/share/flow";
-import type { TierItem } from "@/features/tier-lists/types";
-import type { TranslationKey } from "@/lib/i18n/keys";
-import type { TierListKind } from "@/features/tier-lists/useMergedTierLists";
-import type { TierListScope } from "@/lib/queries/tierLists";
-import { useSeasonWorks } from "@/features/tier-lists/useSeasonWorks";
-import { useWorkCharacters } from "@/features/tier-lists/useWorkCharacters";
-import { useWorksLookup } from "@/features/tier-lists/useWorksLookup";
-import { usePrefetchSeasonWorks } from "@/features/works/useAnimeList";
+} from "@mobile/features/tier-lists/share/flow";
+import type { TierItem } from "@mobile/features/tier-lists/types";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
+import type { TierListKind } from "@mobile/features/tier-lists/useMergedTierLists";
+import type { TierListScope } from "@mobile/lib/queries/tierLists";
+import { useSeasonWorks } from "@mobile/features/tier-lists/useSeasonWorks";
+import { useWorkCharacters } from "@mobile/features/tier-lists/useWorkCharacters";
+import { useWorksLookup } from "@mobile/features/tier-lists/useWorksLookup";
+import { usePrefetchSeasonWorks } from "@mobile/features/works/useAnimeList";
 import {
   useSavedTierList,
   useSaveTierList,
   useShareTierList,
-} from "@/features/tier-lists/useTierList";
+} from "@mobile/features/tier-lists/useTierList";
 
 const TITLE_MAX_LENGTH = 50;
 

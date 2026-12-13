@@ -1,6 +1,6 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import SocialLinksScreen from "@/app/social-links";
+import SocialLinksScreen from "@mobile/app/social-links";
 
 const mockUseSocialLinks = jest.fn();
 const mockUseSaveSocialLinks = jest.fn();
@@ -10,8 +10,8 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ back: jest.fn() }),
 }));
 
-jest.mock("@/features/social-links/socialLinks", () => ({
-  ...jest.requireActual("@/features/social-links/socialLinks"),
+jest.mock("@mobile/features/social-links/socialLinks", () => ({
+  ...jest.requireActual("@mobile/features/social-links/socialLinks"),
   useSocialLinks: () => mockUseSocialLinks(),
   useSaveSocialLinks: () => mockUseSaveSocialLinks(),
 }));

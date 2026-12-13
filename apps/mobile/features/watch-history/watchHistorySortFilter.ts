@@ -1,6 +1,6 @@
-import type { WatchState } from "@/features/watch-history/watchStatusLabels";
-import { compareBroadcastSeason } from "@/features/works/broadcastSeason";
-import type { TranslationKey } from "@/lib/i18n/keys";
+import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
+import { compareBroadcastSeason } from "@mobile/features/works/broadcastSeason";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 export const WATCH_HISTORY_SORT_KEYS = [
   "updatedAt",

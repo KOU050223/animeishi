@@ -1,16 +1,16 @@
 import React from "react";
 import { render, screen } from "@testing-library/react-native";
-import { AppVersionFooter } from "@/features/me/components/AppVersionFooter";
-import type { AppInfo } from "@/lib/appInfo";
+import { AppVersionFooter } from "@mobile/features/me/components/AppVersionFooter";
+import type { AppInfo } from "@mobile/lib/appInfo";
 
 const mockGetAppInfo = jest.fn<AppInfo, []>();
 const mockUseApiVersion = jest.fn();
 
-jest.mock("@/lib/appInfo", () => ({
+jest.mock("@mobile/lib/appInfo", () => ({
   getAppInfo: () => mockGetAppInfo(),
 }));
 
-jest.mock("@/features/health/useApiVersion", () => ({
+jest.mock("@mobile/features/health/useApiVersion", () => ({
   useApiVersion: () => mockUseApiVersion(),
 }));
 

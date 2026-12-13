@@ -1,17 +1,17 @@
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
-import { CurrentSeasonConnectCard } from "@/features/annict/components/CurrentSeasonConnectCard";
-import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
-import { currentSeason } from "@/components/anime-list/animeListUtils";
-import type { SeasonKey } from "@/components/anime-list/animeListUtils";
-import { useAnnictConnection } from "@/features/annict";
-import { filterWatchingBySeason } from "@/features/watch-history/currentSeasonWatching";
-import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable";
-import type { TranslationKey } from "@/lib/i18n/keys";
-import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
-import { useWatchHistory } from "@/features/watch-history/useWatchHistory";
-import { useRefetchOnRefocus } from "@/lib/useRefetchOnRefocus";
+import { CurrentSeasonConnectCard } from "@mobile/features/annict/components/CurrentSeasonConnectCard";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
+import type { SeasonKey } from "@mobile/components/anime-list/animeListUtils";
+import { useAnnictConnection } from "@mobile/features/annict";
+import { filterWatchingBySeason } from "@mobile/features/watch-history/currentSeasonWatching";
+import { WorkDetailPressable } from "@mobile/components/anime-list/WorkDetailPressable";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
+import { Skeleton, SkeletonGroup } from "@mobile/components/ui/Skeleton";
+import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
+import { useRefetchOnRefocus } from "@mobile/lib/useRefetchOnRefocus";
 
 const SEASON_I18N_KEYS: Record<SeasonKey, TranslationKey> = {
   winter: "冬",

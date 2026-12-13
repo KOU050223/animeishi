@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { Text, TouchableOpacity, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
-import type { NearbyTapOutcome } from "@/features/friends/nearbyExchange";
-import { useThemeColors } from "@/lib/theme";
+import type { NearbyTapOutcome } from "@mobile/features/friends/nearbyExchange";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export function TapModeBanner() {
   const { t } = useTranslation();

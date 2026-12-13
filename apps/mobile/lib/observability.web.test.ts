@@ -2,18 +2,18 @@
  * @jest-environment <rootDir>/jest.jsdom-env.cjs
  */
 import * as Sentry from "@sentry/react-native";
-import { loadSentrySdk } from "@/lib/sentryLoader";
+import { loadSentrySdk } from "@mobile/lib/sentryLoader";
 import {
   captureException,
   flushSentry,
   initObservability,
   resetObservabilityForTest,
   wrapWithSentry,
-} from "@/lib/observability.web";
+} from "@mobile/lib/observability.web";
 
 // jest の CJS 実行では動的 import を解決できないため、ローダーごと
 // モックに差し替えて @sentry/react-native の手動モックを返す。
-jest.mock("@/lib/sentryLoader", () => ({
+jest.mock("@mobile/lib/sentryLoader", () => ({
   loadSentrySdk: jest.fn(),
 }));
 

@@ -4,7 +4,7 @@ import { AnnictConnectionCard } from "./AnnictConnectionCard";
 
 let mockIsConnected = true;
 
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   useAnnictConnection: () => ({
     isConnected: mockIsConnected,
     isLoading: false,

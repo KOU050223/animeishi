@@ -3,16 +3,16 @@ import type { RefObject } from "react";
 import { StyleSheet, Text, View, type ViewInstance } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { MeishiRenderer } from "./MeishiRenderer";
-import { countRenderableImages } from "@/features/meishi/renderableImages";
+import { countRenderableImages } from "@mobile/features/meishi/renderableImages";
 import {
   getCoverRect,
   getPrintLayout,
   type PrintLayout,
-} from "@/features/meishi/printExport/printLayout";
+} from "@mobile/features/meishi/printExport/printLayout";
 import type {
   MeishiDocument,
   MeishiRenderContext,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 export type MeishiPrintSnapshotProps = {
   document: MeishiDocument;

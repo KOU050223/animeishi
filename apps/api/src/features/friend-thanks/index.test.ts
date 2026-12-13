@@ -3,16 +3,16 @@ import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { friendThanks } from "@/features/friend-thanks";
-import { friends as friendsRoute } from "@/features/friends";
-import { usersRoute } from "@/features/users";
-import { jstDayRange } from "@/lib/jst";
+import { friendThanks } from "@api/features/friend-thanks";
+import { friends as friendsRoute } from "@api/features/friends";
+import { usersRoute } from "@api/features/users";
+import { jstDayRange } from "@api/lib/jst";
 import {
   users,
   friends as friendsTable,
   friendThanks as friendThanksTable,
-} from "@/db/schema";
-import type { FriendThanksPresetKey } from "@/db/schema";
+} from "@api/db/schema";
+import type { FriendThanksPresetKey } from "@api/db/schema";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {

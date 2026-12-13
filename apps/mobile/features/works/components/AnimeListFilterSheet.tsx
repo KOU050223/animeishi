@@ -7,12 +7,12 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
+import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
 import {
   animeGenreJapaneseName,
   matchesAnimeGenreSearch,
-} from "@/features/works/animeGenreTags";
+} from "@mobile/features/works/animeGenreTags";
 import {
   ANIME_LIST_MEDIA_KEYS,
   ANIME_LIST_MEDIA_LABELS,
@@ -20,7 +20,7 @@ import {
   UNKNOWN_GENRE_KEY,
   type AnimeListFilters,
   type AnimeListMedia,
-} from "@/features/works/animeListSortFilter";
+} from "@mobile/features/works/animeListSortFilter";
 
 export function AnimeListFilterSheet({
   genreOptions,

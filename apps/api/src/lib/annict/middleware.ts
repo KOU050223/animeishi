@@ -1,7 +1,7 @@
 import { createMiddleware } from "hono/factory";
 import type { Context } from "hono";
-import { createDb } from "@/db/client";
-import { annictRepository } from "@/features/annict/repository";
+import { createDb } from "@api/db/client";
+import { annictRepository } from "@api/features/annict/repository";
 import {
   AnnictTokenDecryptError,
   assertEncryptionKey,

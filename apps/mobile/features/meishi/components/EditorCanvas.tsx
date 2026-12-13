@@ -3,17 +3,17 @@ import { View, type LayoutChangeEvent, type ViewInstance } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@mobile/lib/theme";
 import { BackgroundLayer } from "./BackgroundLayer";
 import { ElementRenderer } from "./elements/ElementRenderer";
 import { SelectionOverlay } from "./SelectionOverlay";
-import { MEISHI_DESIGN_WIDTH } from "@/features/meishi/defaults";
+import { MEISHI_DESIGN_WIDTH } from "@mobile/features/meishi/defaults";
 import type {
   MeishiDocument,
   MeishiElement,
   MeishiRenderContext,
   Transform,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 type Size = { width: number; height: number };
 

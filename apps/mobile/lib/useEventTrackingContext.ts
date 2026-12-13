@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useAuth } from "@clerk/expo";
 import { useSegments } from "expo-router";
-import { setEventContext } from "@/lib/events";
+import { setEventContext } from "@mobile/lib/events";
 
 export function useEventTrackingContext(): void {
   const { userId } = useAuth();

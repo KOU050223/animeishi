@@ -7,8 +7,8 @@ import {
   errorResponseSchema,
   openApiDocumentConfig,
   registerOpenApiDocs,
-} from "@/lib/openapi";
-import { routes } from "@/app";
+} from "@api/lib/openapi";
+import { routes } from "@api/app";
 
 type TestBindings = { Bindings: { ENVIRONMENT?: string } };
 

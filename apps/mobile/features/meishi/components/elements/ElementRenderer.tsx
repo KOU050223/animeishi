@@ -7,9 +7,9 @@ import {
   collageCellImages,
   resolveImageUri,
   type OnImageLoadEnd,
-} from "@/features/meishi/renderableImages";
-import { achievementBadgeLabel } from "@/features/achievements/definitions";
-import { imageContentPosition } from "@/features/meishi/imageFocus";
+} from "@mobile/features/meishi/renderableImages";
+import { achievementBadgeLabel } from "@mobile/features/achievements/definitions";
+import { imageContentPosition } from "@mobile/features/meishi/imageFocus";
 import type {
   AchievementBadgeElement,
   AnimeCollageElement,
@@ -20,7 +20,7 @@ import type {
   QrElement,
   ShapeElement,
   TextElement,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 function resolveFontFamily(
   family: TextElement["fontFamily"],

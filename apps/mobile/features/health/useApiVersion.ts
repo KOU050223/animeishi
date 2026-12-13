@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { apiClient } from "@/lib/api";
+import { apiClient } from "@mobile/lib/api";
 
 const API_VERSION_QUERY_KEY = ["apiVersion"] as const;
 

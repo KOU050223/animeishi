@@ -3,8 +3,8 @@ import {
   bearerAuth,
   errorResponseSchema,
   successResponseSchema,
-} from "@/lib/openapi";
-import { FRIEND_THANKS_PRESET_KEYS } from "@/db/schema";
+} from "@api/lib/openapi";
+import { FRIEND_THANKS_PRESET_KEYS } from "@api/db/schema";
 
 const FRIEND_THANKS_BODY_MAX_LENGTH = 60;
 

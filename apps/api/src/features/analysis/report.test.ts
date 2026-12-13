@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { attachInsights, buildSectionDrafts } from "@/features/analysis/report";
-import type { WatchHistoryWithWork } from "@/features/watch-history/repository";
+import {
+  attachInsights,
+  buildSectionDrafts,
+} from "@api/features/analysis/report";
+import type { WatchHistoryWithWork } from "@api/features/watch-history/repository";
 
 const row = (
   over: Partial<WatchHistoryWithWork> & { annictWorkId: number },

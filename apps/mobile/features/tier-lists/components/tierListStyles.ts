@@ -1,5 +1,5 @@
 import { StyleSheet } from "react-native";
-import { useThemeColors, type ThemeColors } from "@/lib/theme";
+import { useThemeColors, type ThemeColors } from "@mobile/lib/theme";
 
 const CARD_WIDTH = 60;
 const CARD_IMAGE_HEIGHT = Math.round((CARD_WIDTH * 3) / 2);

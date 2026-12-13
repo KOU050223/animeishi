@@ -10,7 +10,7 @@ import {
   sql,
 } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
+import type { DrizzleDb } from "@api/db/client";
 import {
   users,
   deletedUsers,
@@ -26,12 +26,12 @@ import {
   reports,
   blocks,
   userLikes,
-} from "@/db/schema";
-import type { User, NewUser, Report, TierListKind } from "@/db/schema";
+} from "@api/db/schema";
+import type { User, NewUser, Report, TierListKind } from "@api/db/schema";
 import { deleteExchangeRecordsBetween } from "../exchange-records/repository";
 import { deleteFriendThanksBetween } from "../friend-thanks/repository";
 import { notBlockedBetween } from "./blockConditions";
-import { toUnixSeconds } from "@/db/unixSeconds";
+import { toUnixSeconds } from "@api/db/unixSeconds";
 
 export class UserNotFoundError extends Error {
   constructor(userId: string) {

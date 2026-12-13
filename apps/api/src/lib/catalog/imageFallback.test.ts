@@ -6,7 +6,7 @@ import {
   makeKitsuAnimeListResponse,
   makeKitsuResponse,
   type KitsuPosters,
-} from "@/test-utils/kitsu";
+} from "@api/test-utils/kitsu";
 import {
   IMAGE_FALLBACK_MAX_TARGETS_PER_INVOCATION,
   MAL_MAX_LOOKUPS_PER_CALL,

@@ -12,7 +12,7 @@ jest.mock("expo-clipboard", () => ({
   setStringAsync: jest.fn(async () => {}),
 }));
 
-jest.mock("@/lib/webUrl", () => ({
+jest.mock("@mobile/lib/webUrl", () => ({
   webUrl: "https://web.test",
 }));
 
@@ -21,7 +21,7 @@ const mockUnshareMutateAsync = jest.fn();
 let mockShareToken: string | null = null;
 let mockIsLoading = false;
 
-jest.mock("@/features/watch-history/useWatchHistoryShare", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistoryShare", () => ({
   useWatchHistoryShareStatus: () => ({
     data: { shareToken: mockShareToken },
     isLoading: mockIsLoading,
@@ -47,7 +47,7 @@ const mockConfirm = jest.fn(
     _options?: unknown,
   ) => onConfirm(),
 );
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   confirm: (
     title: string,
     message: string,

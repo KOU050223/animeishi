@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import { Platform } from "react-native";
 
-import { resolveApiUrl } from "@/lib/resolveApiUrl";
+import { resolveApiUrl } from "@mobile/lib/resolveApiUrl";
 
 export const apiUrl = resolveApiUrl({
   configuredUrl: process.env.EXPO_PUBLIC_API_URL,

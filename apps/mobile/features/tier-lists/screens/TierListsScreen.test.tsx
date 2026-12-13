@@ -1,9 +1,9 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import TierListsScreen from "@/app/tier-lists";
-import { confirm } from "@/lib/dialog";
-import { featureFlags } from "@/lib/featureFlags";
-import type { MergedTierListItem } from "@/features/tier-lists/useMergedTierLists";
+import TierListsScreen from "@mobile/app/tier-lists";
+import { confirm } from "@mobile/lib/dialog";
+import { featureFlags } from "@mobile/lib/featureFlags";
+import type { MergedTierListItem } from "@mobile/features/tier-lists/useMergedTierLists";
 
 const mockPush = jest.fn();
 const mockBack = jest.fn();
@@ -27,7 +27,10 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: jest.fn(),
+  confirm: jest.fn(),
+}));
 
 function setTierFlags(character: boolean, custom: boolean) {
   Object.defineProperty(featureFlags, "characterTierList", {
@@ -38,8 +41,10 @@ function setTierFlags(character: boolean, custom: boolean) {
 
 let mockItems: MergedTierListItem[] = [];
 let mockListsLoading = false;
-jest.mock("@/features/tier-lists/useMergedTierLists", () => {
-  const actual = jest.requireActual("@/features/tier-lists/useMergedTierLists");
+jest.mock("@mobile/features/tier-lists/useMergedTierLists", () => {
+  const actual = jest.requireActual(
+    "@mobile/features/tier-lists/useMergedTierLists",
+  );
   return {
     ...actual,
     useMergedTierLists: () => ({
@@ -51,7 +56,7 @@ jest.mock("@/features/tier-lists/useMergedTierLists", () => {
 });
 
 const mockRemove = jest.fn();
-jest.mock("@/features/tier-lists/useTierList", () => ({
+jest.mock("@mobile/features/tier-lists/useTierList", () => ({
   useDeleteTierList: () => ({ mutateAsync: mockRemove }),
 }));
 
@@ -59,12 +64,15 @@ let mockPickerProps: {
   visible: boolean;
   onSelect: (work: { id: number; title: string }) => void;
 } | null = null;
-jest.mock("@/features/tier-lists/components/CharacterTierWorkPicker", () => ({
-  CharacterTierWorkPicker: (props: NonNullable<typeof mockPickerProps>) => {
-    mockPickerProps = props;
-    return null;
-  },
-}));
+jest.mock(
+  "@mobile/features/tier-lists/components/CharacterTierWorkPicker",
+  () => ({
+    CharacterTierWorkPicker: (props: NonNullable<typeof mockPickerProps>) => {
+      mockPickerProps = props;
+      return null;
+    },
+  }),
+);
 
 function item(
   partial: Partial<MergedTierListItem> &

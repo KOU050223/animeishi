@@ -11,25 +11,25 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAuth } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { SegmentedControl } from "@/components/ui";
-import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
-import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable";
+import { SegmentedControl } from "@mobile/components/ui";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { WorkDetailPressable } from "@mobile/components/anime-list/WorkDetailPressable";
 import {
   CardPressable,
   CardPressableAction,
-} from "@/components/ui/card-pressable";
-import { WorkListReportSheet } from "@/features/work-lists/components/WorkListReportSheet";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/components/ui/card-pressable";
+import { WorkListReportSheet } from "@mobile/features/work-lists/components/WorkListReportSheet";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   usePublicWorkLists,
   useToggleWorkListLike,
   type PublicWorkListItem,
   type PublicWorkListSort,
-} from "@/features/work-lists/useWorkLists";
-import { useReportWorkListFlow } from "@/features/work-lists/useReportWorkListFlow";
-import type { ReportReason } from "@/features/users/useModeration";
+} from "@mobile/features/work-lists/useWorkLists";
+import { useReportWorkListFlow } from "@mobile/features/work-lists/useReportWorkListFlow";
+import type { ReportReason } from "@mobile/features/users/useModeration";
 
 export function DiscoverWorkLists() {
   const { t } = useTranslation();

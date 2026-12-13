@@ -1,12 +1,12 @@
-import { createDb } from "@/db/client";
-import type { AuthVariables } from "@/middleware/auth";
+import { createDb } from "@api/db/client";
+import type { AuthVariables } from "@api/middleware/auth";
 import { annictRepository } from "../annict/repository";
-import type { DanimeEpisodeImportJob } from "@/db/schema";
+import type { DanimeEpisodeImportJob } from "@api/db/schema";
 import {
   createDanimeEpisodeJobRoute,
   getCurrentDanimeEpisodeJobRoute,
 } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import { episodeImportJobRepository, RUNNING_JOB_STATUSES } from "./repository";
 import type { DanimeEpisodeImportParams } from "./episodeImportWorkflow";
 

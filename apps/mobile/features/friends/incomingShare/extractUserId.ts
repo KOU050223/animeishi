@@ -1,4 +1,4 @@
-import { isValidUserId } from "@/features/friends/qrParser";
+import { isValidUserId } from "@mobile/features/friends/qrParser";
 
 const PRODUCTION_WEB_BASE_URL = "https://animeishi.uomi.dev";
 

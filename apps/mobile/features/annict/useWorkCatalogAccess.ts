@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import { useAnnictConnection } from "./useAnnictConnection";
 
 const WORK_CATALOG_STATUS_QUERY_KEY = ["works", "catalog-status"] as const;

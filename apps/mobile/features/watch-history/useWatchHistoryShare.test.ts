@@ -1,4 +1,4 @@
-import { buildWatchHistoryShareUrl } from "@/features/watch-history/useWatchHistoryShare";
+import { buildWatchHistoryShareUrl } from "@mobile/features/watch-history/useWatchHistoryShare";
 
 describe("buildWatchHistoryShareUrl", () => {
   it("Web の共有ページを指す URL を組み立てる", () => {

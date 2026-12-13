@@ -5,8 +5,8 @@ import {
   fireEvent,
   waitFor,
 } from "@testing-library/react-native";
-import { PasskeySection } from "@/features/me/components/PasskeySection";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
+import { PasskeySection } from "@mobile/features/me/components/PasskeySection";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 const onSuccess = jest.fn();
 const onError = jest.fn();

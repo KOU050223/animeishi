@@ -3,8 +3,8 @@ import {
   bearerAuth,
   errorResponseSchema,
   successResponseSchema,
-} from "@/lib/openapi";
-import { TIER_LIST_KINDS } from "@/db/schema";
+} from "@api/lib/openapi";
+import { TIER_LIST_KINDS } from "@api/db/schema";
 
 const seasonSchema = z
   .string()

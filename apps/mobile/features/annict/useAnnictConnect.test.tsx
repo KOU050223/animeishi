@@ -1,14 +1,16 @@
 import { renderHook, act, waitFor } from "@testing-library/react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import React from "react";
-import { captureAnalyticsEvent } from "@/lib/analytics/client";
+import { captureAnalyticsEvent } from "@mobile/lib/analytics/client";
 import { ANNICT_FUNNEL_EVENT } from "@animeishi/observability";
-import { ApiRequestError } from "@/lib/apiError";
-import { getAuthMock, loggedInUser, resetAuth } from "@/test-utils/auth";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { getAuthMock, loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 process.env.EXPO_PUBLIC_ANNICT_CLIENT_ID = "test-client-id";
-const { useAnnictConnect } = require("@/features/annict/useAnnictConnect");
+const {
+  useAnnictConnect,
+} = require("@mobile/features/annict/useAnnictConnect");
 
 const mockOpenAuthSession = jest.fn();
 jest.mock("expo-web-browser", () => ({
@@ -20,11 +22,11 @@ jest.mock("expo-linking", () => ({
 jest.mock("expo-crypto", () => ({
   randomUUID: () => "test-state",
 }));
-jest.mock("@/lib/annictToken/storage", () => ({
+jest.mock("@mobile/lib/annictToken/storage", () => ({
   annictTokenStorage: { set: jest.fn(), remove: jest.fn(), get: jest.fn() },
 }));
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: { annict: { exchange: { $post: jest.fn() } } },
@@ -35,7 +37,7 @@ jest.mock("@/lib/api", () => ({
 
 const { apiClient } = jest.requireMock<{
   apiClient: { me: { annict: { exchange: { $post: jest.Mock } } } };
-}>("@/lib/api");
+}>("@mobile/lib/api");
 
 const funnelCalls = () =>
   jest

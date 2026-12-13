@@ -5,17 +5,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { BackButton } from "@/components/ui";
-import { alert, confirm } from "@/lib/dialog";
-import { haptics } from "@/lib/haptics";
-import { useThemeColors } from "@/lib/theme";
+import { BackButton } from "@mobile/components/ui";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { haptics } from "@mobile/lib/haptics";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   useWorkLists,
   useDeleteWorkList,
-} from "@/features/work-lists/useWorkLists";
+} from "@mobile/features/work-lists/useWorkLists";
 
 export function WorkListsScreen() {
   const { t } = useTranslation();

@@ -1,16 +1,16 @@
-import { createDb } from "@/db/client";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthVariables } from "@/middleware/auth";
+import { createDb } from "@api/db/client";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthVariables } from "@api/middleware/auth";
 import { danimeMatchRoute } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import { danimeEpisodeJobs } from "./episodeJobs";
 import {
   AnnictApiError,
   AnnictBudgetExhaustedError,
   isAnnictGraphQLError,
   searchAnnictWorksByTitles,
-} from "@/lib/annict/client";
-import { withAnnictRetry } from "@/lib/annict/retry";
+} from "@api/lib/annict/client";
+import { withAnnictRetry } from "@api/lib/annict/retry";
 import { matchDanimeWorks } from "@animeishi/danime-core";
 import type { AnnictSearcher } from "@animeishi/danime-core";
 import { createLocalWorkSearcher } from "./localSearch";

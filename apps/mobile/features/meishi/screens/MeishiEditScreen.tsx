@@ -10,49 +10,52 @@ import {
   useWindowDimensions,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { scheduleOnRN } from "react-native-worklets";
-import { EditorCanvas } from "@/features/meishi/components/EditorCanvas";
-import { AddElementSheet } from "@/features/meishi/components/AddElementSheet";
-import { AnimeImagePicker } from "@/features/meishi/components/AnimeImagePicker";
-import { PropertyPanel } from "@/features/meishi/components/PropertyPanel";
-import { TemplatePicker } from "@/features/meishi/components/TemplatePicker";
-import { TextEditSheet } from "@/features/meishi/components/TextEditSheet";
-import { BackButton } from "@/components/ui";
-import { alert } from "@/lib/dialog";
-import { haptics } from "@/lib/haptics";
-import { trackEvent } from "@/lib/events";
-import { makeDefaultElement, newId } from "@/features/meishi/defaults";
+import { EditorCanvas } from "@mobile/features/meishi/components/EditorCanvas";
+import { AddElementSheet } from "@mobile/features/meishi/components/AddElementSheet";
+import { AnimeImagePicker } from "@mobile/features/meishi/components/AnimeImagePicker";
+import { PropertyPanel } from "@mobile/features/meishi/components/PropertyPanel";
+import { TemplatePicker } from "@mobile/features/meishi/components/TemplatePicker";
+import { TextEditSheet } from "@mobile/features/meishi/components/TextEditSheet";
+import { BackButton } from "@mobile/components/ui";
+import { alert } from "@mobile/lib/dialog";
+import { haptics } from "@mobile/lib/haptics";
+import { trackEvent } from "@mobile/lib/events";
+import { makeDefaultElement, newId } from "@mobile/features/meishi/defaults";
 import {
   getFittedCanvasWidth,
   getInspectorHeight,
-} from "@/features/meishi/inspectorLayout";
-import { buildMeishiAnimeContext } from "@/features/meishi/animeContext";
-import { getTemplate, MEISHI_TEMPLATES } from "@/features/meishi/templates";
-import { useMeishiDocument } from "@/features/meishi/useMeishiDocument";
-import type { UseMeishiDocument } from "@/features/meishi/useMeishiDocument";
-import { useMeishiImageShare } from "@/features/meishi/imageShare";
-import { useMeishiPrintExport } from "@/features/meishi/printExport";
-import { usePublicMeishiSnapshot } from "@/features/meishi/publicSnapshot/usePublicMeishiSnapshot";
-import { loadMeishiLibrary } from "@/features/meishi/storage";
-import { buildProfileUrl } from "@/lib/profileUrl";
-import { useAchievements } from "@/features/achievements/useAchievements";
-import { useFavorites } from "@/features/favorites/useFavorites";
+} from "@mobile/features/meishi/inspectorLayout";
+import { buildMeishiAnimeContext } from "@mobile/features/meishi/animeContext";
+import {
+  getTemplate,
+  MEISHI_TEMPLATES,
+} from "@mobile/features/meishi/templates";
+import { useMeishiDocument } from "@mobile/features/meishi/useMeishiDocument";
+import type { UseMeishiDocument } from "@mobile/features/meishi/useMeishiDocument";
+import { useMeishiImageShare } from "@mobile/features/meishi/imageShare";
+import { useMeishiPrintExport } from "@mobile/features/meishi/printExport";
+import { usePublicMeishiSnapshot } from "@mobile/features/meishi/publicSnapshot/usePublicMeishiSnapshot";
+import { loadMeishiLibrary } from "@mobile/features/meishi/storage";
+import { buildProfileUrl } from "@mobile/lib/profileUrl";
+import { useAchievements } from "@mobile/features/achievements/useAchievements";
+import { useFavorites } from "@mobile/features/favorites/useFavorites";
 import {
   pickMeishiImage,
   useMeishiAssetUpload,
-} from "@/features/meishi/useMeishiAssetUpload";
-import { useProfile } from "@/features/me/useProfile";
-import { useWatchHistory } from "@/features/watch-history/useWatchHistory";
-import { useThemeColors } from "@/lib/theme";
-import type { ThemeColors } from "@/lib/theme";
+} from "@mobile/features/meishi/useMeishiAssetUpload";
+import { useProfile } from "@mobile/features/me/useProfile";
+import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
+import { useThemeColors } from "@mobile/lib/theme";
+import type { ThemeColors } from "@mobile/lib/theme";
 import type {
   MeishiElement,
   MeishiElementType,
   MeishiRenderContext,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 export type MeishiEditScreenParams = { id?: string; create?: string };
 

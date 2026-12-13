@@ -1,7 +1,7 @@
-import { createDb } from "@/db/client";
-import { createOpenApiApp } from "@/lib/openapi";
-import { workImageUrl } from "@/lib/catalog/workImage";
-import type { AuthEnv } from "@/middleware/auth";
+import { createDb } from "@api/db/client";
+import { createOpenApiApp } from "@api/lib/openapi";
+import { workImageUrl } from "@api/lib/catalog/workImage";
+import type { AuthEnv } from "@api/middleware/auth";
 import { commonRepository } from "./repository";
 import { getCommonRoute } from "./schema";
 

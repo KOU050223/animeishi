@@ -1,9 +1,9 @@
 import React from "react";
 import { act, render, screen } from "@testing-library/react-native";
-import i18n from "@/lib/i18n";
+import i18n from "@mobile/lib/i18n";
 import { TemplateStep } from "./TemplateStep";
 
-jest.mock("@/features/meishi/components/MeishiRenderer", () => ({
+jest.mock("@mobile/features/meishi/components/MeishiRenderer", () => ({
   MeishiRenderer: () => null,
 }));
 

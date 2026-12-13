@@ -1,5 +1,5 @@
 import { and, eq, notExists, or, sql, type SQLWrapper } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
+import type { DrizzleDb } from "@api/db/client";
 import { blocks } from "./schema.db";
 
 /** viewerId と otherUser のどちらからもブロックしていない（ブロックは双方向に効く）。 */

@@ -4,21 +4,21 @@ import * as Linking from "expo-linking";
 import * as Crypto from "expo-crypto";
 import { useAuth } from "@clerk/expo";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import { apiClient, apiFetch, clerkSessionToken } from "@/lib/api";
-import { ApiRequestError } from "@/lib/apiError";
-import { annictTokenStorage } from "@/lib/annictToken/storage";
+import { apiClient, apiFetch, clerkSessionToken } from "@mobile/lib/api";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { annictTokenStorage } from "@mobile/lib/annictToken/storage";
 import { buildAuthorizeUrl, parseAuthCallback } from "./oauth";
 import { ANNICT_CONNECTION_QUERY_KEY } from "./connectionKey";
 import { trackAnnictFunnel } from "./funnel";
 import { refetchWorksAfterAnnictConnect } from "./afterConnect";
-import { WATCH_HISTORY_QUERY_KEY } from "@/features/watch-history/watchHistoryKey";
+import { WATCH_HISTORY_QUERY_KEY } from "@mobile/features/watch-history/watchHistoryKey";
 import type {
   AnnictConnectOptions,
   AnnictConnectResult,
 } from "./useAnnictConnect";
-import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
-import { workQueries } from "@/lib/queries/works";
-import { workRatingQueries } from "@/lib/queries/workRatings";
+import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/lib/queries/achievements";
+import { workQueries } from "@mobile/lib/queries/works";
+import { workRatingQueries } from "@mobile/lib/queries/workRatings";
 
 const ANNICT_CLIENT_ID = process.env.EXPO_PUBLIC_ANNICT_CLIENT_ID ?? "";
 const ANNICT_NATIVE_REDIRECT_URI =

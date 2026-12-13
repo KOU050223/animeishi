@@ -7,9 +7,9 @@ import {
 } from "@testing-library/react-native";
 import { Linking } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { ApiRequestError } from "@/lib/apiError";
-import { featureFlags } from "@/lib/featureFlags";
-import { loggedInUser, signedOutUser } from "@/test-utils/auth";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { featureFlags } from "@mobile/lib/featureFlags";
+import { loggedInUser, signedOutUser } from "@mobile/test-utils/auth";
 import { AnimeWorkDetailSheet } from "./AnimeWorkDetailSheet";
 import type { WorkDetailSheetTarget } from "./AnimeWorkDetailSheet";
 
@@ -28,7 +28,7 @@ const mockFunnelTrack = jest.fn();
 const mockUseAnnictTokenErrorPrompt = jest.fn();
 const mockPromptAnnictTokenError = jest.fn();
 
-jest.mock("@/features/works/useWorkDetail", () => ({
+jest.mock("@mobile/features/works/useWorkDetail", () => ({
   useWorkDetail: (...args: unknown[]) => mockUseWorkDetail(...args),
   WORK_DETAIL_QUERY_KEY: ["works", "detail"],
   workDetailQueryKey: (userId: string, annictWorkId: number) => [
@@ -43,7 +43,7 @@ const mockUseWorkEpisodes = jest.fn();
 const mockRecordEpisodeAsync = jest.fn();
 const mockUnrecordEpisodeAsync = jest.fn();
 
-jest.mock("@/features/works/useWorkEpisodes", () => ({
+jest.mock("@mobile/features/works/useWorkEpisodes", () => ({
   useWorkEpisodes: (...args: unknown[]) => mockUseWorkEpisodes(...args),
   useRecordEpisode: () => ({
     mutateAsync: mockRecordEpisodeAsync,
@@ -59,7 +59,7 @@ const mockUseWorkRating = jest.fn();
 const mockRatingUpsertAsync = jest.fn();
 const mockRatingDeleteAsync = jest.fn();
 
-jest.mock("@/features/work-ratings/useWorkRating", () => ({
+jest.mock("@mobile/features/work-ratings/useWorkRating", () => ({
   useWorkRating: (...args: unknown[]) => mockUseWorkRating(...args),
   useUpsertWorkRating: () => ({
     mutateAsync: mockRatingUpsertAsync,
@@ -72,7 +72,7 @@ jest.mock("@/features/work-ratings/useWorkRating", () => ({
   WORK_RATING_LABELS: { bad: "イマイチ", good: "良い", great: "最高" },
 }));
 
-jest.mock("@/features/watch-history/useWatchHistory", () => ({
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
   useUpsertWatchHistory: () => ({
     mutateAsync: mockMutateAsync,
     isPending: false,
@@ -95,7 +95,7 @@ jest.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
 }));
 
-jest.mock("@/lib/events", () => ({
+jest.mock("@mobile/lib/events", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
 }));
 
@@ -103,12 +103,12 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
   confirm: (...args: unknown[]) => mockConfirm(...args),
 }));
 
-jest.mock("@/components/ui/bottom-sheet", () => {
+jest.mock("@mobile/components/ui/bottom-sheet", () => {
   const { View } = jest.requireActual("react-native");
   const { createElement } = jest.requireActual("react");
   return {
@@ -123,13 +123,13 @@ jest.mock("@/components/ui/bottom-sheet", () => {
   };
 });
 
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   useAnnictConnection: () => mockUseAnnictConnection(),
   useAnnictConnect: () => mockUseAnnictConnect(),
   useAnnictFunnel: () => mockFunnelTrack,
   useAnnictTokenErrorPrompt: (...args: unknown[]) =>
     mockUseAnnictTokenErrorPrompt(...args),
-  annictErrorKey: jest.requireActual("@/features/annict/errorMessages")
+  annictErrorKey: jest.requireActual("@mobile/features/annict/errorMessages")
     .annictErrorKey,
 }));
 

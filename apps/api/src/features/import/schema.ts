@@ -1,12 +1,12 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { requireAnnictToken } from "@/lib/annict/middleware";
+import { requireAnnictToken } from "@api/lib/annict/middleware";
 import {
   annictRateLimitedResponse,
   annictUpstreamErrorResponse,
   bearerAuth,
   bearerAuthWithAnnict,
   errorResponseSchema,
-} from "@/lib/openapi";
+} from "@api/lib/openapi";
 import { DANIME_MATCH_MAX_WORKS_PER_REQUEST } from "@animeishi/shared";
 import { DANIME_EPISODE_JOB_STATUSES } from "./schema.db";
 

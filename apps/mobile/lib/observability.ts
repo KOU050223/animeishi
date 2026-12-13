@@ -1,9 +1,12 @@
 import * as Sentry from "@sentry/react-native";
 import Constants from "expo-constants";
 import type { ComponentType } from "react";
-import { buildSentryOptions } from "@/lib/observabilityShared";
+import { buildSentryOptions } from "@mobile/lib/observabilityShared";
 
-export { buildSentryOptions, isSentryEnabled } from "@/lib/observabilityShared";
+export {
+  buildSentryOptions,
+  isSentryEnabled,
+} from "@mobile/lib/observabilityShared";
 
 let initialized = false;
 

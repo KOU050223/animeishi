@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ApiRequestError } from "@/lib/apiError";
+import { ApiRequestError } from "@mobile/lib/apiError";
 import { isAnnictRateLimitedError, isAnnictTokenError } from "./apiErrorCodes";
 
 describe("isAnnictTokenError", () => {

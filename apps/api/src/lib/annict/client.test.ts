@@ -11,11 +11,11 @@ import {
   ANNICT_GRAPHQL_ENDPOINT,
   ANNICT_TOKEN_ENDPOINT,
   ANNICT_TOKEN_INFO_ENDPOINT,
-} from "@/lib/annict";
+} from "@api/lib/annict";
 import {
   isPersistableState,
   ANNICT_ALL_STATUS_STATES,
-} from "@/lib/annict/statusState";
+} from "@api/lib/annict/statusState";
 import {
   createAnnictRecord,
   deleteAnnictRecord,
@@ -27,7 +27,7 @@ import {
   fetchAnnictWorksEpisodeIds,
   normalizeAnnictSeasonName,
   searchAnnictWorksByTitles,
-} from "@/lib/annict/client";
+} from "@api/lib/annict/client";
 
 function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
   return new Response(JSON.stringify(body), {

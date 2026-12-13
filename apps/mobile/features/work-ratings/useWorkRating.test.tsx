@@ -1,24 +1,24 @@
 import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import type { QueryClient } from "@tanstack/react-query";
 import {
   useDeleteWorkRating,
   useUpsertWorkRating,
   useWorkRating,
   WORK_RATING_QUERY_KEY,
-} from "@/features/work-ratings/useWorkRating";
-import type { WorkRating } from "@/features/work-ratings/useWorkRating";
-import { ApiRequestError } from "@/lib/apiError";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
+} from "@mobile/features/work-ratings/useWorkRating";
+import type { WorkRating } from "@mobile/features/work-ratings/useWorkRating";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 const mockGet = jest.fn();
 const mockPut = jest.fn();
 const mockDelete = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {

@@ -2,18 +2,18 @@
  * @jest-environment <rootDir>/jest.jsdom-env.cjs
  */
 import { waitFor } from "@testing-library/react-native";
-import { captureAnalyticsEvent } from "@/lib/analytics/client";
+import { captureAnalyticsEvent } from "@mobile/lib/analytics/client";
 import { ANNICT_FUNNEL_EVENT } from "@animeishi/observability";
-import { ApiRequestError } from "@/lib/apiError";
+import { ApiRequestError } from "@mobile/lib/apiError";
 import {
   exchangeAnnictWebCallback,
   ANNICT_STATE_STORAGE_KEY,
   ANNICT_FUNNEL_SURFACE_STORAGE_KEY,
-} from "@/features/annict/useAnnictConnect.web";
+} from "@mobile/features/annict/useAnnictConnect.web";
 
 const mockExchangePost = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
-jest.mock("@/lib/api", () => ({
+jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {

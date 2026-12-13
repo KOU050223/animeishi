@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
-import { ApiRequestError } from "@/lib/apiError";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 export type DanimeEpisodeJob = {
   id: string;

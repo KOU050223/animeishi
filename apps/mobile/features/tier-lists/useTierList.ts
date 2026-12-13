@@ -1,12 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import { PUBLIC_TIER_LISTS_KEY } from "./usePublicTierLists";
-import { tierListQueries } from "@/lib/queries/tierLists";
+import { tierListQueries } from "@mobile/lib/queries/tierLists";
 import type {
   SavedTierListResponse,
   TierListScope,
-} from "@/lib/queries/tierLists";
+} from "@mobile/lib/queries/tierLists";
 import type { TierListKind } from "./useMergedTierLists";
 import type { TierRow } from "./types";
 

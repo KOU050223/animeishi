@@ -9,29 +9,29 @@ import {
 } from "react-native";
 import * as Clipboard from "expo-clipboard";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { webUrl } from "@/lib/webUrl";
-import { alert, confirm } from "@/lib/dialog";
-import { haptics } from "@/lib/haptics";
-import { useWorkCatalogAccess } from "@/features/annict";
-import { AnnictSoftGate } from "@/features/annict/components/AnnictSoftGate";
-import { BackButton, Input } from "@/components/ui";
-import { WorkAddSheet } from "@/features/tier-lists/components/WorkAddSheet";
-import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
-import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable";
-import { useThemeColors } from "@/lib/theme";
-import { featureFlags } from "@/lib/featureFlags";
-import { buildWorkListShareUrl } from "@/features/work-lists/shareUrl";
-import type { TierItem } from "@/features/tier-lists/types";
-import type { WorkListEntry } from "@/features/work-lists/types";
+import { webUrl } from "@mobile/lib/webUrl";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { haptics } from "@mobile/lib/haptics";
+import { useWorkCatalogAccess } from "@mobile/features/annict";
+import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
+import { BackButton, Input } from "@mobile/components/ui";
+import { WorkAddSheet } from "@mobile/features/tier-lists/components/WorkAddSheet";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { WorkDetailPressable } from "@mobile/components/anime-list/WorkDetailPressable";
+import { useThemeColors } from "@mobile/lib/theme";
+import { featureFlags } from "@mobile/lib/featureFlags";
+import { buildWorkListShareUrl } from "@mobile/features/work-lists/shareUrl";
+import type { TierItem } from "@mobile/features/tier-lists/types";
+import type { WorkListEntry } from "@mobile/features/work-lists/types";
 import {
   useSavedWorkList,
   useSaveWorkList,
   useShareWorkList,
   useUnshareWorkList,
-} from "@/features/work-lists/useWorkLists";
+} from "@mobile/features/work-lists/useWorkLists";
 
 const TITLE_MAX_LENGTH = 50;
 const DESCRIPTION_MAX_LENGTH = 500;

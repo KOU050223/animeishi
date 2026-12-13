@@ -1,5 +1,5 @@
-import { compareBroadcastSeason } from "@/features/works/broadcastSeason";
-import { canonicalAnimeGenre } from "@/features/works/animeGenreTags";
+import { compareBroadcastSeason } from "@mobile/features/works/broadcastSeason";
+import { canonicalAnimeGenre } from "@mobile/features/works/animeGenreTags";
 
 const ANIME_LIST_SORT_KEYS = ["title", "year", "watchersCount"] as const;
 export type AnimeListSortKey = (typeof ANIME_LIST_SORT_KEYS)[number];

@@ -22,29 +22,29 @@ import { useDropZoneRegistry } from "./dropZones";
 import { TierLabelEditSheet } from "./TierLabelEditSheet";
 import { WorkAddSheet } from "./WorkAddSheet";
 import { useTierListStyles } from "./tierListStyles";
-import { useThemeColors } from "@/lib/theme";
-import { trackEvent } from "@/lib/events";
-import { haptics } from "@/lib/haptics";
+import { useThemeColors } from "@mobile/lib/theme";
+import { trackEvent } from "@mobile/lib/events";
+import { haptics } from "@mobile/lib/haptics";
 import {
   MAX_TIER_COUNT,
   MIN_TIER_COUNT,
   UNASSIGNED_LABEL,
-} from "@/features/tier-lists/defaults";
+} from "@mobile/features/tier-lists/defaults";
 import {
   mergeBoardItems,
   unassignedItems,
   itemsInTier,
   dropInsertAnchor,
-} from "@/features/tier-lists/board";
+} from "@mobile/features/tier-lists/board";
 import {
   tierLabelFontSize,
   tierLabelTextColor,
-} from "@/features/tier-lists/label";
+} from "@mobile/features/tier-lists/label";
 import type {
   TierAssignment,
   TierRow,
   TierItem,
-} from "@/features/tier-lists/types";
+} from "@mobile/features/tier-lists/types";
 
 export type TierBoardProps = {
   header?: ReactNode;

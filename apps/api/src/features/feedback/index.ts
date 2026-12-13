@@ -1,10 +1,10 @@
 import { createFeedbackRoute } from "./schema";
 import { FeedbackRateLimitError, feedbackRepository } from "./repository";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthVariables } from "@/middleware/auth";
-import { createDb } from "@/db/client";
-import { notifyFeedback } from "@/observability";
-import { createOpenApiApp } from "@/lib/openapi";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthVariables } from "@api/middleware/auth";
+import { createDb } from "@api/db/client";
+import { notifyFeedback } from "@api/observability";
+import { createOpenApiApp } from "@api/lib/openapi";
 
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);

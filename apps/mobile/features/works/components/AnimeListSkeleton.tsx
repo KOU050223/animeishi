@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
+import { Skeleton, SkeletonGroup } from "@mobile/components/ui/Skeleton";
 import { useAnimeListStyles } from "./animeListStyles";
 
 const SKELETON_MIN_COUNT = 6;

@@ -3,11 +3,11 @@ import { Link, useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { useTranslation } from "react-i18next";
-import { handleOAuthRedirect } from "@/features/auth/googleAuth";
-import { featureFlags } from "@/lib/featureFlags";
-import { useThemeColors } from "@/lib/theme";
+import { handleOAuthRedirect } from "@mobile/features/auth/googleAuth";
+import { featureFlags } from "@mobile/lib/featureFlags";
+import { useThemeColors } from "@mobile/lib/theme";
 
 const INTERNAL_CALLBACK_ROUTES = new Map<string, Href>([
   ["/", "/"],

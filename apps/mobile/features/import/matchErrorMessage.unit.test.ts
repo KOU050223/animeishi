@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { ApiRequestError } from "@/lib/apiError";
+import { ApiRequestError } from "@mobile/lib/apiError";
 import { danimeMatchErrorMessage } from "./matchErrorMessage";
 
 describe("danimeMatchErrorMessage", () => {

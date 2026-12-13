@@ -1,15 +1,15 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
-import { ExchangeRecordSection } from "@/features/exchange-records/components/ExchangeRecordSection";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
+import { ExchangeRecordSection } from "@mobile/features/exchange-records/components/ExchangeRecordSection";
 import {
   useExchangeRecordsForFriend,
   useCreateExchangeRecord,
   useUpdateExchangeRecord,
   useDeleteExchangeRecord,
-} from "@/features/exchange-records/useExchangeRecords";
-import { resetAuth } from "@/test-utils/auth";
+} from "@mobile/features/exchange-records/useExchangeRecords";
+import { resetAuth } from "@mobile/test-utils/auth";
 
 const FRIEND_ID = "user_friend";
 
@@ -28,45 +28,48 @@ function makeRecord(overrides: Record<string, unknown>) {
   };
 }
 
-jest.mock("@/features/exchange-records/useExchangeRecords", () => ({
+jest.mock("@mobile/features/exchange-records/useExchangeRecords", () => ({
   useExchangeRecordsForFriend: jest.fn(),
   useCreateExchangeRecord: jest.fn(),
   useUpdateExchangeRecord: jest.fn(),
   useDeleteExchangeRecord: jest.fn(),
 }));
 
-jest.mock("@/lib/authenticatedImage", () => ({
+jest.mock("@mobile/lib/authenticatedImage", () => ({
   useAuthenticatedImageSource: (uri: string | null | undefined) =>
     uri ? { uri } : null,
 }));
 
-jest.mock("@/features/exchange-records/components/ExchangeRecordSheet", () => {
-  const React = jest.requireActual<typeof import("react")>("react");
-  const { Pressable } =
-    jest.requireActual<typeof import("react-native")>("react-native");
-  return {
-    ExchangeRecordSheet: ({
-      visible,
-      onSubmit,
-    }: {
-      visible: boolean;
-      onSubmit: (update: {
-        placeName: string | null;
-        eventName: string | null;
-      }) => void;
-    }) =>
-      visible
-        ? React.createElement(Pressable, {
-            testID: "record-sheet-submit",
-            onPress: () =>
-              onSubmit({
-                placeName: "渋谷のカフェ",
-                eventName: null,
-              }),
-          })
-        : null,
-  };
-});
+jest.mock(
+  "@mobile/features/exchange-records/components/ExchangeRecordSheet",
+  () => {
+    const React = jest.requireActual<typeof import("react")>("react");
+    const { Pressable } =
+      jest.requireActual<typeof import("react-native")>("react-native");
+    return {
+      ExchangeRecordSheet: ({
+        visible,
+        onSubmit,
+      }: {
+        visible: boolean;
+        onSubmit: (update: {
+          placeName: string | null;
+          eventName: string | null;
+        }) => void;
+      }) =>
+        visible
+          ? React.createElement(Pressable, {
+              testID: "record-sheet-submit",
+              onPress: () =>
+                onSubmit({
+                  placeName: "渋谷のカフェ",
+                  eventName: null,
+                }),
+            })
+          : null,
+    };
+  },
+);
 
 function wrapper({ children }: { children: React.ReactNode }) {
   const client = createTestQueryClient({

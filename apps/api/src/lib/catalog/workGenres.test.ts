@@ -1,12 +1,12 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
 import { env } from "cloudflare:workers";
-import { setupTestDb } from "@/test-utils/setup-db";
-import { flakyD1Db } from "@/test-utils/flaky-d1";
-import { requestUrl } from "@/test-utils/fetch";
-import { isKitsuAnimeListUrl, isKitsuMappingsUrl } from "@/test-utils/kitsu";
-import { annictWorks } from "@/db/schema";
+import { setupTestDb } from "@api/test-utils/setup-db";
+import { flakyD1Db } from "@api/test-utils/flaky-d1";
+import { requestUrl } from "@api/test-utils/fetch";
+import { isKitsuAnimeListUrl, isKitsuMappingsUrl } from "@api/test-utils/kitsu";
+import { annictWorks } from "@api/db/schema";
 import { eq } from "drizzle-orm";
-import { worksRepository } from "@/features/works/repository";
+import { worksRepository } from "@api/features/works/repository";
 import {
   GENRE_EMPTY_REFETCH_AFTER_MS,
   GENRE_FETCH_ATTEMPT_COOLDOWN_MS,

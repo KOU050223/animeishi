@@ -12,23 +12,23 @@ import {
   useFavorites,
   useRemoveFavorite,
   matchesFavoriteQuery,
-} from "@/features/favorites/useFavorites";
-import type { FavoriteItem } from "@/features/favorites/useFavorites";
-import { alert, confirm } from "@/lib/dialog";
-import { trackEvent } from "@/lib/events";
+} from "@mobile/features/favorites/useFavorites";
+import type { FavoriteItem } from "@mobile/features/favorites/useFavorites";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { trackEvent } from "@mobile/lib/events";
 import { TRACK_EVENT_KEYS } from "@animeishi/observability";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Input } from "@/components/ui";
-import { WorkThumbnail } from "@/components/anime-list/WorkThumbnail";
-import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable";
+import { Input } from "@mobile/components/ui";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { WorkDetailPressable } from "@mobile/components/anime-list/WorkDetailPressable";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useThemeColors } from "@/lib/theme";
-import { ListLoadingSkeleton } from "@/components/ui/ListLoadingSkeleton";
+import { useThemeColors } from "@mobile/lib/theme";
+import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
 import {
   GRID_GAP,
   getRowListGridLayout,
-} from "@/components/anime-list/animeListUtils";
+} from "@mobile/components/anime-list/animeListUtils";
 
 export function FavoritesSection() {
   const { t } = useTranslation();

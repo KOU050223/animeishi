@@ -13,14 +13,14 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { initialWindowMetrics } from "react-native-safe-area-context";
-import { Input } from "@/components/ui";
+import { Input } from "@mobile/components/ui";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useThemeColors } from "@/lib/theme";
-import { WorkImage } from "@/components/anime-list/WorkImage";
-import { dedupeWorksById } from "@/features/works/useAnimeList";
-import { useWorkSearch } from "@/features/tier-lists/useWorkSearch";
-import type { TierItem } from "@/features/tier-lists/types";
-import { formatYearSeason } from "@/components/anime-list/animeListUtils";
+import { useThemeColors } from "@mobile/lib/theme";
+import { WorkImage } from "@mobile/components/anime-list/WorkImage";
+import { dedupeWorksById } from "@mobile/features/works/useAnimeList";
+import { useWorkSearch } from "@mobile/features/tier-lists/useWorkSearch";
+import type { TierItem } from "@mobile/features/tier-lists/types";
+import { formatYearSeason } from "@mobile/components/anime-list/animeListUtils";
 
 export function WorkAddSheet({
   visible,

@@ -35,7 +35,7 @@ const NODE_POOL_TESTS = [
 export default defineConfig({
   resolve: {
     alias: {
-      "@": resolve(__dirname, "./src"),
+      "@api": resolve(__dirname, "./src"),
     },
   },
   plugins: [
@@ -99,7 +99,7 @@ export default defineConfig({
         extends: false,
         resolve: {
           alias: {
-            "@": resolve(__dirname, "./src"),
+            "@api": resolve(__dirname, "./src"),
           },
         },
         test: {

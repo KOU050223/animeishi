@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { WORK_IMAGE_MAX_RETRY_ATTEMPT } from "@animeishi/shared";
-import { createDb } from "@/db/client";
-import { serveWorkImage } from "@/lib/catalog/workImage";
+import { createDb } from "@api/db/client";
+import { serveWorkImage } from "@api/lib/catalog/workImage";
 
 export const images = new Hono<{
   Bindings: {

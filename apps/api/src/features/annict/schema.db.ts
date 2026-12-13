@@ -1,5 +1,5 @@
 import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
-import { users } from "@/features/users/schema.db";
+import { users } from "@api/features/users/schema.db";
 
 export const annictTokens = sqliteTable("annict_tokens", {
   userId: text("user_id")

@@ -1,16 +1,16 @@
 import React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react-native";
-import TierListScreen from "@/app/tier-list";
-import { alert } from "@/lib/dialog";
+import TierListScreen from "@mobile/app/tier-list";
+import { alert } from "@mobile/lib/dialog";
 import {
   DEFAULT_TIERS,
   defaultCharacterTierListTitle,
-} from "@/features/tier-lists/defaults";
+} from "@mobile/features/tier-lists/defaults";
 import type {
   TierAssignment,
   TierItem,
   TierRow,
-} from "@/features/tier-lists/types";
+} from "@mobile/features/tier-lists/types";
 
 let mockParams: { kind?: string; workId?: string; workTitle?: string } = {
   kind: "character",
@@ -44,11 +44,14 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn(), confirm: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: jest.fn(),
+  confirm: jest.fn(),
+}));
 
-jest.mock("@/lib/events", () => ({ trackEvent: jest.fn() }));
+jest.mock("@mobile/lib/events", () => ({ trackEvent: jest.fn() }));
 
-jest.mock("@/features/annict/components/AnnictSoftGate", () => ({
+jest.mock("@mobile/features/annict/components/AnnictSoftGate", () => ({
   AnnictSoftGate: () => null,
 }));
 
@@ -60,18 +63,18 @@ let mockBoardProps: {
   onAssign: (itemId: number, tierKey: string | null) => void;
   onAddItem?: (item: TierItem) => void;
 } | null = null;
-jest.mock("@/features/tier-lists/components/TierBoard", () => ({
+jest.mock("@mobile/features/tier-lists/components/TierBoard", () => ({
   TierBoard: (props: NonNullable<typeof mockBoardProps>) => {
     mockBoardProps = props;
     return props.header;
   },
 }));
 
-jest.mock("@/features/tier-lists/components/TierBoardSnapshot", () => ({
+jest.mock("@mobile/features/tier-lists/components/TierBoardSnapshot", () => ({
   TierBoardSnapshot: () => null,
 }));
 
-jest.mock("@/features/tier-lists/useWorkCharacters", () => ({
+jest.mock("@mobile/features/tier-lists/useWorkCharacters", () => ({
   useWorkCharacters: () => ({
     characters: mockCharacters,
     workTitle: mockFetchedWorkTitle,
@@ -82,7 +85,7 @@ jest.mock("@/features/tier-lists/useWorkCharacters", () => ({
   }),
 }));
 
-jest.mock("@/features/tier-lists/useSeasonWorks", () => ({
+jest.mock("@mobile/features/tier-lists/useSeasonWorks", () => ({
   useSeasonWorks: () => ({
     works: [],
     isLoading: false,
@@ -92,15 +95,15 @@ jest.mock("@/features/tier-lists/useSeasonWorks", () => ({
   }),
 }));
 
-jest.mock("@/features/tier-lists/useWorksLookup", () => ({
+jest.mock("@mobile/features/tier-lists/useWorksLookup", () => ({
   useWorksLookup: () => ({ data: undefined, isLoading: false, isError: false }),
 }));
 
-jest.mock("@/features/works/useAnimeList", () => ({
+jest.mock("@mobile/features/works/useAnimeList", () => ({
   usePrefetchSeasonWorks: jest.fn(),
 }));
 
-jest.mock("@/features/annict", () => ({
+jest.mock("@mobile/features/annict", () => ({
   useWorkCatalogAccess: () => ({
     canBrowseWorks: true,
     isLoading: false,
@@ -114,7 +117,7 @@ const mockBeginShare = jest.fn();
 const mockCancelShare = jest.fn();
 const mockPresentShareUrl = jest.fn();
 const mockPresentOptions = jest.fn();
-jest.mock("@/features/tier-lists/useTierList", () => ({
+jest.mock("@mobile/features/tier-lists/useTierList", () => ({
   useSavedTierList: () => ({
     data: mockSaved,
     isLoading: mockSavedLoading,
@@ -129,7 +132,7 @@ jest.mock("@/features/tier-lists/useTierList", () => ({
   useShareTierList: () => ({ mutateAsync: mockShareMutateAsync }),
 }));
 
-jest.mock("@/features/tier-lists/share", () => ({
+jest.mock("@mobile/features/tier-lists/share", () => ({
   buildTierListShareUrl: () => "https://example.com/share/tier-lists/token",
   captureTierListImageFile: jest.fn(),
   presentTierShareOptions: (options: unknown) => mockPresentOptions(options),

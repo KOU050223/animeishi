@@ -1,7 +1,7 @@
 import type { MutableRefObject, RefObject } from "react";
 import type { ViewInstance } from "react-native";
-import { alert } from "@/lib/dialog";
-import { trackEvent } from "@/lib/events";
+import { alert } from "@mobile/lib/dialog";
+import { trackEvent } from "@mobile/lib/events";
 
 const SNAPSHOT_WAIT_MAX_MS = 5000;
 

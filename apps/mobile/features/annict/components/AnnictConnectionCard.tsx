@@ -9,9 +9,9 @@ import {
   useAnnictConnection,
   useAnnictFunnel,
   type AnnictConnectResult,
-} from "@/features/annict";
-import { confirm } from "@/lib/dialog";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/features/annict";
+import { confirm } from "@mobile/lib/dialog";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export function AnnictConnectionCard({
   surface,

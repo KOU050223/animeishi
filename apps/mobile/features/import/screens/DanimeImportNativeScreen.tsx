@@ -9,7 +9,7 @@ import {
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { WebView } from "react-native-webview";
 import type { WebViewMessageEvent, WebViewProps } from "react-native-webview";
 
@@ -21,12 +21,12 @@ import {
   parseDanimeExtractedLists,
   type DanimeExtractMessage,
 } from "@animeishi/danime-core";
-import { useDanimeImportStore } from "@/store/danimeImportStore";
-import { BackButton } from "@/components/ui";
-import { DanimeEpisodeJobStatus } from "@/features/import/components/EpisodeJobStatus";
-import { useDanimeImportEnabled } from "@/lib/featureFlags/useDanimeImportEnabled";
-import { isDanimeWebViewUrlAllowed } from "@/features/import/webviewAllowlist";
-import { useThemeColors } from "@/lib/theme";
+import { useDanimeImportStore } from "@mobile/store/danimeImportStore";
+import { BackButton } from "@mobile/components/ui";
+import { DanimeEpisodeJobStatus } from "@mobile/features/import/components/EpisodeJobStatus";
+import { useDanimeImportEnabled } from "@mobile/lib/featureFlags/useDanimeImportEnabled";
+import { isDanimeWebViewUrlAllowed } from "@mobile/features/import/webviewAllowlist";
+import { useThemeColors } from "@mobile/lib/theme";
 import type { ShouldStartLoadRequest } from "react-native-webview/lib/WebViewTypes";
 
 // react-native-webview の WebView は型パラメータ既定値が `P = undefined` で、

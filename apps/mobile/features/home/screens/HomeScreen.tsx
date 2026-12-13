@@ -10,22 +10,22 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Icon } from "@/components/ui";
-import type { IconName } from "@/components/ui";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { FriendStoryRail } from "@/features/feed/components/FriendStoryRail";
-import { CurrentSeasonWatchingRail } from "@/features/watch-history/components/CurrentSeasonWatchingRail";
-import { MeishiCompletionCard } from "@/features/meishi/components/MeishiCompletionCard";
-import { ActivityFeedSection } from "@/features/feed/components/ActivityFeedSection";
-import { ACTIVITY_FEED_QUERY_KEY } from "@/features/feed/useActivityFeed";
-import { FRIEND_WATCH_STORIES_QUERY_KEY } from "@/features/feed/useFriendWatchStories";
-import { WATCH_HISTORY_QUERY_KEY } from "@/features/watch-history/useWatchHistory";
-import { ANIME_LIST_QUERY_KEY } from "@/features/works/useAnimeList";
-import { featureFlags } from "@/lib/featureFlags";
-import { useThemeColors } from "@/lib/theme";
-import { alert } from "@/lib/dialog";
-import { useMarkScreenInteractive } from "@/lib/observe";
-import { useRefetchOnRefocus } from "@/lib/useRefetchOnRefocus";
+import { Icon } from "@mobile/components/ui";
+import type { IconName } from "@mobile/components/ui";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { FriendStoryRail } from "@mobile/features/feed/components/FriendStoryRail";
+import { CurrentSeasonWatchingRail } from "@mobile/features/watch-history/components/CurrentSeasonWatchingRail";
+import { MeishiCompletionCard } from "@mobile/features/meishi/components/MeishiCompletionCard";
+import { ActivityFeedSection } from "@mobile/features/feed/components/ActivityFeedSection";
+import { ACTIVITY_FEED_QUERY_KEY } from "@mobile/features/feed/useActivityFeed";
+import { FRIEND_WATCH_STORIES_QUERY_KEY } from "@mobile/features/feed/useFriendWatchStories";
+import { WATCH_HISTORY_QUERY_KEY } from "@mobile/features/watch-history/useWatchHistory";
+import { ANIME_LIST_QUERY_KEY } from "@mobile/features/works/useAnimeList";
+import { featureFlags } from "@mobile/lib/featureFlags";
+import { useThemeColors } from "@mobile/lib/theme";
+import { alert } from "@mobile/lib/dialog";
+import { useMarkScreenInteractive } from "@mobile/lib/observe";
+import { useRefetchOnRefocus } from "@mobile/lib/useRefetchOnRefocus";
 
 const HOME_FEED_MAX_ITEMS = 5;
 

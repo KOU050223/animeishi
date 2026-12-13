@@ -6,9 +6,9 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { FriendStoryRail } from "@/features/feed/components/FriendStoryRail";
-import type { FriendWatchStory } from "@/features/feed/useFriendWatchStories";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
+import { FriendStoryRail } from "@mobile/features/feed/components/FriendStoryRail";
+import type { FriendWatchStory } from "@mobile/features/feed/useFriendWatchStories";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 let mockStories: {
   data?: { friends: FriendWatchStory[] };
@@ -17,7 +17,7 @@ let mockStories: {
   refetch: jest.Mock;
 };
 
-jest.mock("@/features/feed/useFriendWatchStories", () => ({
+jest.mock("@mobile/features/feed/useFriendWatchStories", () => ({
   useFriendWatchStories: () => mockStories,
 }));
 

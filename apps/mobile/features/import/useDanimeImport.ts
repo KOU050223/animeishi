@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import { DANIME_MATCH_MAX_WORKS_PER_REQUEST } from "@animeishi/shared";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
-import { NOT_PERSISTED_QUERY_META } from "@/lib/queryClient";
-import { ApiRequestError } from "@/lib/apiError";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
+import { NOT_PERSISTED_QUERY_META } from "@mobile/lib/queryClient";
+import { ApiRequestError } from "@mobile/lib/apiError";
 import {
   normalizeTitle,
   toMatchWorks,
@@ -12,11 +12,14 @@ import {
   type DanimeExtractedLists,
   type DanimeMatchItem,
 } from "@animeishi/danime-core";
-import { WATCH_HISTORY_QUERY_KEY } from "@/features/watch-history/watchHistoryKey";
-import { ACHIEVEMENTS_QUERY_KEY } from "@/features/achievements/useAchievements";
-import { invalidateCommonPoints } from "@/features/users/useCommonPoints";
-import type { TranslationKey } from "@/lib/i18n/keys";
-import { danimeQueries, type DanimeEpisodeJob } from "@/lib/queries/danime";
+import { WATCH_HISTORY_QUERY_KEY } from "@mobile/features/watch-history/watchHistoryKey";
+import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/features/achievements/useAchievements";
+import { invalidateCommonPoints } from "@mobile/features/users/useCommonPoints";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
+import {
+  danimeQueries,
+  type DanimeEpisodeJob,
+} from "@mobile/lib/queries/danime";
 
 export type BulkRegisterEntry = {
   annictWorkId: number;
@@ -312,7 +315,7 @@ export function useBulkRegisterWatchHistory() {
   });
 }
 
-export type { DanimeEpisodeJob } from "@/lib/queries/danime";
+export type { DanimeEpisodeJob } from "@mobile/lib/queries/danime";
 
 const DANIME_EPISODE_JOB_QUERY_KEY = danimeQueries.episodeJob.all;
 

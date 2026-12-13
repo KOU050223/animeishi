@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { analyses, WATCH_STATES } from "@/db/schema";
-import type { Analysis } from "@/db/schema";
+import type { DrizzleDb } from "@api/db/client";
+import { analyses, WATCH_STATES } from "@api/db/schema";
+import type { Analysis } from "@api/db/schema";
 import { VALID_GENRES } from "../me/schema";
 import { createGenerationSlot } from "./generationSlot";
 import type { AnalysisSection } from "./report";

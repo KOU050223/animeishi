@@ -1,8 +1,8 @@
 import { buildMeishiAnimeContext } from "./animeContext";
 import type { MeishiRenderContext } from "./types";
-import { useAchievements } from "@/features/achievements/useAchievements";
-import { useFavorites } from "@/features/favorites/useFavorites";
-import { useWatchHistory } from "@/features/watch-history/useWatchHistory";
+import { useAchievements } from "@mobile/features/achievements/useAchievements";
+import { useFavorites } from "@mobile/features/favorites/useFavorites";
+import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
 
 export function useMeishiRenderContext(
   profile: MeishiRenderContext["profile"],

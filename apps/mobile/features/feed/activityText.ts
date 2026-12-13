@@ -1,5 +1,5 @@
-import type { ActivityFeedItem } from "@/features/feed/useActivityFeed";
-import { WATCH_STATUS_LABELS } from "@/features/watch-history/watchStatusLabels";
+import type { ActivityFeedItem } from "@mobile/features/feed/useActivityFeed";
+import { WATCH_STATUS_LABELS } from "@mobile/features/watch-history/watchStatusLabels";
 import type { TFunction } from "i18next";
 
 export function activityText(item: ActivityFeedItem, t: TFunction): string {

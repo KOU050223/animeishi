@@ -4,7 +4,7 @@ import { AddToWorkListSheet } from "./AddToWorkListSheet";
 const mockUseWorkListsContaining = jest.fn();
 const mockAddMutate = jest.fn();
 const mockCreateMutate = jest.fn();
-jest.mock("@/features/work-lists/useWorkLists", () => ({
+jest.mock("@mobile/features/work-lists/useWorkLists", () => ({
   useWorkListsContaining: (...args: unknown[]) =>
     mockUseWorkListsContaining(...args),
   useAddWorkToWorkList: () => ({
@@ -18,7 +18,7 @@ jest.mock("@/features/work-lists/useWorkLists", () => ({
 }));
 
 const mockAlert = jest.fn();
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
 }));
 

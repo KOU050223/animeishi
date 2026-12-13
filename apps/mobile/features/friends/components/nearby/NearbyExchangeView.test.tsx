@@ -7,14 +7,14 @@ import {
   RECEIVE_MS,
   SEND_MS,
 } from "./NearbyExchangeStage";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
-import { TAP_REQUEST_TIMEOUT_MS } from "@/features/friends/nearbyExchange/useNearbyExchangeSession";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { TAP_REQUEST_TIMEOUT_MS } from "@mobile/features/friends/nearbyExchange/useNearbyExchangeSession";
 import {
   encodeNearbyMessage,
   type NearbyExchangeModuleEvents,
   type NearbyMessage,
-} from "@/features/friends/nearbyExchange";
+} from "@mobile/features/friends/nearbyExchange";
 
 const dataMessage = (url: string) => encodeNearbyMessage({ kind: "data", url });
 const signal = (kind: Exclude<NearbyMessage["kind"], "data">) =>
@@ -25,7 +25,7 @@ const mockListeners = new Map<string, Set<Listener>>();
 const mockSendPayload = jest.fn();
 const mockStart = jest.fn();
 let mockSupported = true;
-jest.mock("@/features/friends/nearbyExchange/nearbyExchange", () => ({
+jest.mock("@mobile/features/friends/nearbyExchange/nearbyExchange", () => ({
   nearbyExchange: {
     platformAvailable: true,
     isSupported: () => mockSupported,
@@ -63,7 +63,7 @@ const MY_NEARBY_PAYLOAD =
 const PARTNER_QR =
   "https://animeishi.uomi.dev/user/user_partner2abcDEF?qt=partner-qt";
 
-jest.mock("@/features/friends/useExchangeQrValue", () => ({
+jest.mock("@mobile/features/friends/useExchangeQrValue", () => ({
   useExchangeQrValue: () => ({
     qrValue: MY_QR,
     nearbyPayload: MY_NEARBY_PAYLOAD,
@@ -76,24 +76,24 @@ jest.mock("expo-router", () => ({
 }));
 
 const mockAddFriendMutate = jest.fn();
-jest.mock("@/features/friends/useFriends", () => ({
+jest.mock("@mobile/features/friends/useFriends", () => ({
   useAddFriend: () => ({ mutate: mockAddFriendMutate, isPending: false }),
 }));
 
 const mockEnqueueExchange = jest.fn();
-jest.mock("@/features/friends/exchangeQueue", () => ({
+jest.mock("@mobile/features/friends/exchangeQueue", () => ({
   enqueueExchange: (item: unknown) => mockEnqueueExchange(item),
 }));
 
-jest.mock("@/features/me/useProfile", () => ({
+jest.mock("@mobile/features/me/useProfile", () => ({
   useProfile: () => ({ data: { username: "みお" } }),
 }));
 
-jest.mock("@/features/meishi/useMeishiLibrary", () => ({
+jest.mock("@mobile/features/meishi/useMeishiLibrary", () => ({
   useMeishiLibrary: () => ({ defaultCard: null }),
 }));
 
-jest.mock("@/features/meishi/components/MeishiCard", () => ({
+jest.mock("@mobile/features/meishi/components/MeishiCard", () => ({
   MeishiCard: () => {
     const { View } = require("react-native");
     return require("react").createElement(View, { testID: "my-meishi" });
@@ -101,7 +101,7 @@ jest.mock("@/features/meishi/components/MeishiCard", () => ({
 }));
 
 const mockResultLayerProps = jest.fn();
-jest.mock("@/features/friends/components/ExchangeResultLayer", () => ({
+jest.mock("@mobile/features/friends/components/ExchangeResultLayer", () => ({
   ExchangeResultLayer: (props: { result: { kind: string } }) => {
     mockResultLayerProps(props);
     const { Text } = require("react-native");
@@ -113,9 +113,9 @@ jest.mock("@/features/friends/components/ExchangeResultLayer", () => ({
   },
 }));
 
-jest.mock("@/lib/dialog", () => ({ alert: jest.fn() }));
+jest.mock("@mobile/lib/dialog", () => ({ alert: jest.fn() }));
 
-jest.mock("@/lib/haptics", () => ({
+jest.mock("@mobile/lib/haptics", () => ({
   haptics: {
     success: jest.fn(),
     selection: jest.fn(),

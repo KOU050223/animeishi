@@ -6,9 +6,9 @@ import {
   index,
   check,
 } from "drizzle-orm/sqlite-core";
-import { tierLists } from "@/features/tier-lists/schema.db";
-import { users } from "@/features/users/schema.db";
-import { workLists } from "@/features/work-lists/schema.db";
+import { tierLists } from "@api/features/tier-lists/schema.db";
+import { users } from "@api/features/users/schema.db";
+import { workLists } from "@api/features/work-lists/schema.db";
 
 const REPORT_STATUSES = ["open", "resolved", "dismissed"] as const;
 

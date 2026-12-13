@@ -4,15 +4,15 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useAuth, useClerk } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { useGoogleAuth } from "@/features/auth/googleAuth";
+import { useGoogleAuth } from "@mobile/features/auth/googleAuth";
 import {
   getClerkErrorCode,
   toAuthErrorMessage,
-} from "@/features/auth/authErrors";
-import { recoverExistingSession } from "@/features/auth/recoverExistingSession";
-import { useSignOut } from "@/features/auth/useSignOut";
-import { activateSessionWithPostAuthFlow } from "@/features/auth/postAuthFlow";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/features/auth/authErrors";
+import { recoverExistingSession } from "@mobile/features/auth/recoverExistingSession";
+import { useSignOut } from "@mobile/features/auth/useSignOut";
+import { activateSessionWithPostAuthFlow } from "@mobile/features/auth/postAuthFlow";
+import { useThemeColors } from "@mobile/lib/theme";
 
 type Props = {
   onError: (message: string | null) => void;

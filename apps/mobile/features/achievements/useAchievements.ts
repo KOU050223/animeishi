@@ -1,10 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { currentSeason } from "@/components/anime-list/animeListUtils";
+import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
 import {
   ACHIEVEMENTS_QUERY_KEY,
   achievementQueries,
-} from "@/lib/queries/achievements";
+} from "@mobile/lib/queries/achievements";
 
 export { ACHIEVEMENTS_QUERY_KEY };
 export const achievementsQueryKey = (userId: string, season: string) =>

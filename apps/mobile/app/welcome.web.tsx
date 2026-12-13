@@ -1,5 +1,5 @@
-import { WelcomeWebScreen } from "@/features/auth/screens/WelcomeWebScreen";
-import { publicMetadata } from "@/lib/web/publicMetadata";
+import { WelcomeWebScreen } from "@mobile/features/auth/screens/WelcomeWebScreen";
+import { publicMetadata } from "@mobile/lib/web/publicMetadata";
 
 export function generateMetadata() {
   return publicMetadata(

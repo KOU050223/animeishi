@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
-import { Skeleton, SkeletonGroup } from "@/components/ui/Skeleton";
+import { Skeleton, SkeletonGroup } from "@mobile/components/ui/Skeleton";
 
 const DETAIL_ROW_WIDTHS = ["w-20", "w-14", "w-16"] as const;
 

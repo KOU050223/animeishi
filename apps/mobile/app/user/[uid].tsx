@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import {
   PublicProfileScreen,
   type PublicProfileScreenParams,
-} from "@/features/users/screens/PublicProfileScreen";
+} from "@mobile/features/users/screens/PublicProfileScreen";
 
 export default function PublicProfileRoute() {
   const params = useLocalSearchParams<PublicProfileScreenParams>();

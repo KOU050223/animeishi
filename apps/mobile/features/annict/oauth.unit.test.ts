@@ -6,7 +6,7 @@ import {
   resolveAnnictRelayTarget,
   ANNICT_AUTHORIZE_ENDPOINT,
   ANNICT_SCOPE,
-} from "@/features/annict/oauth";
+} from "@mobile/features/annict/oauth";
 
 describe("buildAuthorizeUrl", () => {
   it("認可エンドポイントに必要なパラメータを載せる", () => {

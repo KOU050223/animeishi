@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { clerkSessionToken } from "@/lib/api";
+import { clerkSessionToken } from "@mobile/lib/api";
 import type { ImageSource } from "expo-image";
 import type { UseAuthenticatedImageSource } from "./types";
 

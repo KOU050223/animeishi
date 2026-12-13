@@ -1,10 +1,16 @@
 import type { ComponentType } from "react";
 import Constants from "expo-constants";
-import { loadSentrySdk, type SentryModule } from "@/lib/sentryLoader";
-import { buildSentryOptions, isSentryEnabled } from "@/lib/observabilityShared";
+import { loadSentrySdk, type SentryModule } from "@mobile/lib/sentryLoader";
+import {
+  buildSentryOptions,
+  isSentryEnabled,
+} from "@mobile/lib/observabilityShared";
 
-export { buildSentryOptions, isSentryEnabled } from "@/lib/observabilityShared";
-export type { ObservabilityEnv } from "@/lib/observabilityShared";
+export {
+  buildSentryOptions,
+  isSentryEnabled,
+} from "@mobile/lib/observabilityShared";
+export type { ObservabilityEnv } from "@mobile/lib/observabilityShared";
 
 type QueuedEvent = {
   error: unknown;

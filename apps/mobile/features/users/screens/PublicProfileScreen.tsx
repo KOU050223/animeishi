@@ -12,53 +12,56 @@ import {
   TouchableOpacity,
 } from "react-native";
 import type { ViewInstance } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { BackButton } from "@/components/ui";
-import { BottomSheet } from "@/components/ui/bottom-sheet";
-import { alert, confirm } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
-import { publicProfileQueries } from "@/lib/queries/publicProfile";
-import type { PublicProfile } from "@/features/user/publicProfile";
-import { ExchangeSuccessOverlay } from "@/features/friends/components/ExchangeSuccessOverlay";
-import { FriendNoteSection } from "@/features/friends/components/FriendNoteSection";
-import { FriendThanksSection } from "@/features/friend-thanks/components/FriendThanksSection";
-import { FriendThanksSheet } from "@/features/friend-thanks/components/FriendThanksSheet";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import { BackButton } from "@mobile/components/ui";
+import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
+import { alert, confirm } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { publicProfileQueries } from "@mobile/lib/queries/publicProfile";
+import type { PublicProfile } from "@mobile/features/user/publicProfile";
+import { ExchangeSuccessOverlay } from "@mobile/features/friends/components/ExchangeSuccessOverlay";
+import { FriendNoteSection } from "@mobile/features/friends/components/FriendNoteSection";
+import { FriendThanksSection } from "@mobile/features/friend-thanks/components/FriendThanksSection";
+import { FriendThanksSheet } from "@mobile/features/friend-thanks/components/FriendThanksSheet";
 import {
   useSendFriendThanks,
   type ThanksPresetKey,
-} from "@/features/friend-thanks/useFriendThanks";
-import { FriendUpdatesSection } from "@/features/friends/components/FriendUpdatesSection";
-import { ExchangeRecordSection } from "@/features/exchange-records/components/ExchangeRecordSection";
-import { PostExchangeRecordSheet } from "@/features/exchange-records/components/PostExchangeRecordSheet";
-import { CommonPoints } from "@/features/users/components/CommonPoints";
-import { GuestSignUpCta } from "@/features/auth/components/GuestSignUpCta";
-import { MeishiSnapshotImage } from "@/features/meishi/components/MeishiSnapshotImage";
-import { saveReceivedMeishi } from "@/features/received-meishi";
-import { NowWatchingBubble } from "@/features/user/components/NowWatchingBubble";
-import { AnimeWorkDetailSheet } from "@/features/works/components";
-import type { WorkDetailSheetTarget } from "@/features/works/components";
+} from "@mobile/features/friend-thanks/useFriendThanks";
+import { FriendUpdatesSection } from "@mobile/features/friends/components/FriendUpdatesSection";
+import { ExchangeRecordSection } from "@mobile/features/exchange-records/components/ExchangeRecordSection";
+import { PostExchangeRecordSheet } from "@mobile/features/exchange-records/components/PostExchangeRecordSheet";
+import { CommonPoints } from "@mobile/features/users/components/CommonPoints";
+import { GuestSignUpCta } from "@mobile/features/auth/components/GuestSignUpCta";
+import { MeishiSnapshotImage } from "@mobile/features/meishi/components/MeishiSnapshotImage";
+import { saveReceivedMeishi } from "@mobile/features/received-meishi";
+import { NowWatchingBubble } from "@mobile/features/user/components/NowWatchingBubble";
+import { AnimeWorkDetailSheet } from "@mobile/features/works/components";
+import type { WorkDetailSheetTarget } from "@mobile/features/works/components";
 import {
   useFavoriteIds,
   useToggleFavorite,
-} from "@/features/favorites/useFavorites";
-import { trackEvent } from "@/lib/events";
+} from "@mobile/features/favorites/useFavorites";
+import { trackEvent } from "@mobile/lib/events";
 import {
   getReportErrorMessage,
   REPORT_REASONS,
   useBlockUser,
   useReportUser,
-} from "@/features/users/useModeration";
-import type { ReportReason } from "@/features/users/useModeration";
-import { useFriends, type FriendItem } from "@/features/friends/useFriends";
+} from "@mobile/features/users/useModeration";
+import type { ReportReason } from "@mobile/features/users/useModeration";
+import {
+  useFriends,
+  type FriendItem,
+} from "@mobile/features/friends/useFriends";
 import {
   useAcceptFriendRequest,
   useDeleteFriendRequest,
   useFriendRequests,
   useSendFriendRequest,
-} from "@/features/friend-requests/useFriendRequests";
-import type { FriendRequestItem } from "@/features/friend-requests/useFriendRequests";
-import { useThemeColors } from "@/lib/theme";
-import { SocialLinksList } from "@/features/social-links/components/SocialLinksList";
+} from "@mobile/features/friend-requests/useFriendRequests";
+import type { FriendRequestItem } from "@mobile/features/friend-requests/useFriendRequests";
+import { useThemeColors } from "@mobile/lib/theme";
+import { SocialLinksList } from "@mobile/features/social-links/components/SocialLinksList";
 
 export type PublicProfileScreenParams = { uid: string };
 

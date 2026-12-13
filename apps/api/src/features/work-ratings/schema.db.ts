@@ -7,8 +7,8 @@ import {
   unique,
   check,
 } from "drizzle-orm/sqlite-core";
-import { users } from "@/features/users/schema.db";
-import { annictWorks } from "@/features/works/schema.db";
+import { users } from "@api/features/users/schema.db";
+import { annictWorks } from "@api/features/works/schema.db";
 
 export const WORK_RATINGS = ["bad", "good", "great"] as const;
 export type WorkRatingValue = (typeof WORK_RATINGS)[number];

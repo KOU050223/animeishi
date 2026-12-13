@@ -2,7 +2,7 @@ import { TouchableOpacity } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
-import { useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export function AddToWorkListButton({
   onPress,

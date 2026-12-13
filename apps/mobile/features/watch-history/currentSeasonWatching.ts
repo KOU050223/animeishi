@@ -1,5 +1,5 @@
-import { currentSeason } from "@/components/anime-list/animeListUtils";
-import type { WatchState } from "@/features/watch-history/watchStatusLabels";
+import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
+import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
 
 type WatchingWork = {
   state: WatchState;

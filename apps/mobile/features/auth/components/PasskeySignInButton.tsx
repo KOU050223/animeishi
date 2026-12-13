@@ -8,10 +8,10 @@ import {
   getClerkErrorCode,
   throwIfAuthError,
   toAuthErrorMessage,
-} from "@/features/auth/authErrors";
-import { recoverExistingSession } from "@/features/auth/recoverExistingSession";
-import { useSignOut } from "@/features/auth/useSignOut";
-import { useThemeColors } from "@/lib/theme";
+} from "@mobile/features/auth/authErrors";
+import { recoverExistingSession } from "@mobile/features/auth/recoverExistingSession";
+import { useSignOut } from "@mobile/features/auth/useSignOut";
+import { useThemeColors } from "@mobile/lib/theme";
 
 type Props = {
   onError: (message: string | null) => void;

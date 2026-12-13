@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import type { ViewInstance } from "react-native";
-import type { SnapshotItem } from "@/features/tier-lists/components/TierBoardSnapshot";
+import type { SnapshotItem } from "@mobile/features/tier-lists/components/TierBoardSnapshot";
 
 const SNAPSHOT_WAIT_MAX_MS = 5000;
 

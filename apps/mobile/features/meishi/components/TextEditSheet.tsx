@@ -10,8 +10,8 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { initialWindowMetrics } from "react-native-safe-area-context";
-import { Input } from "@/components/ui";
-import { useThemeColors } from "@/lib/theme";
+import { Input } from "@mobile/components/ui";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export function TextEditSheet({
   visible,

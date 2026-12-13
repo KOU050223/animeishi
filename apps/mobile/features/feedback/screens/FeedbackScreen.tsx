@@ -8,17 +8,22 @@ import {
   View,
 } from "react-native";
 import { Stack, useRouter } from "expo-router";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
-import { BackButton, Button, Input, SegmentedControl } from "@/components/ui";
-import { getAppInfo } from "@/lib/appInfo";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
-import type { TranslationKey } from "@/lib/i18n/keys";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import {
+  BackButton,
+  Button,
+  Input,
+  SegmentedControl,
+} from "@mobile/components/ui";
+import { getAppInfo } from "@mobile/lib/appInfo";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 import {
   FEEDBACK_BODY_MAX_LENGTH,
   type FeedbackCategory,
   useSendFeedback,
-} from "@/features/feedback/useSendFeedback";
+} from "@mobile/features/feedback/useSendFeedback";
 
 const CATEGORIES: {
   value: FeedbackCategory;

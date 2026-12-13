@@ -1,6 +1,6 @@
 import type { Context } from "hono";
-import { requireAuth } from "@/middleware/auth";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import { requireAuth } from "@api/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import {
   getPublicWorkListRoute,
   likeWorkListRoute,
@@ -8,7 +8,7 @@ import {
   reportWorkListRoute,
   unlikeWorkListRoute,
 } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import {
   workListsRepository,
   fetchWorkListTopWorks,
@@ -17,9 +17,9 @@ import {
 } from "./repository";
 import type { PublicWorkListSort } from "./repository";
 import { usersRepository, ReportRateLimitError } from "../users/repository";
-import { createDb } from "@/db/client";
-import { workImageUrl } from "@/lib/catalog/workImage";
-import { notifyUserReport } from "@/observability";
+import { createDb } from "@api/db/client";
+import { workImageUrl } from "@api/lib/catalog/workImage";
+import { notifyUserReport } from "@api/observability";
 
 function getBindings(
   c: Context,

@@ -3,8 +3,8 @@ import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "./test-utils/setup-db";
 import { applyApiErrorHandling } from "./test-utils/apiApp";
-import { requireAuth } from "@/middleware/auth";
-import { users } from "@/db/schema";
+import { requireAuth } from "@api/middleware/auth";
+import { users } from "@api/db/schema";
 
 const counts = vi.hoisted(() => ({
   clerkMiddleware: 0,
@@ -28,9 +28,9 @@ vi.mock("@clerk/hono", () => ({
   getAuth: () => ({ userId: USER_ID }),
 }));
 
-vi.mock("@/features/users/repository", async (importOriginal) => {
+vi.mock("@api/features/users/repository", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("@/features/users/repository")>();
+    await importOriginal<typeof import("@api/features/users/repository")>();
   return {
     ...actual,
     usersRepository: (...args: Parameters<typeof actual.usersRepository>) => {
@@ -59,7 +59,7 @@ vi.mock("@sentry/cloudflare", async (importOriginal) => {
   };
 });
 
-import handler from "@/index";
+import handler from "@api/index";
 
 const USER_ID = "user_authcount01";
 

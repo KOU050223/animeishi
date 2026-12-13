@@ -1,7 +1,7 @@
 import type { MiddlewareHandler } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { buildCspReportUri } from "@animeishi/observability";
-import { OPENAPI_UI_PATH } from "@/lib/openapi";
+import { OPENAPI_UI_PATH } from "@api/lib/openapi";
 
 type SecurityHeadersBindings = {
   SENTRY_DSN?: string;

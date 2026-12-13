@@ -1,5 +1,5 @@
 import { toPng } from "html-to-image";
-import { apiUrl } from "@/lib/apiUrl";
+import { apiUrl } from "@mobile/lib/apiUrl";
 import type { CaptureTierListImageFile, ShareTierListImage } from "./types";
 
 type WebNavigator = Navigator & {

@@ -1,13 +1,13 @@
 import { FlatList, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Button } from "@/components/ui";
-import { MeishiRenderer } from "@/features/meishi/components/MeishiRenderer";
-import { selectionAccessibilityProps } from "@/lib/accessibility";
-import { MEISHI_TEMPLATES } from "@/features/meishi/templates";
-import { useThemeColors } from "@/lib/theme";
+import { Button } from "@mobile/components/ui";
+import { MeishiRenderer } from "@mobile/features/meishi/components/MeishiRenderer";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import { MEISHI_TEMPLATES } from "@mobile/features/meishi/templates";
+import { useThemeColors } from "@mobile/lib/theme";
 import { OnboardingScaffold } from "./OnboardingScaffold";
-import type { TranslationKey } from "@/lib/i18n/keys";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 const templateNameKeys: Record<string, TranslationKey> = {
   blank: "白紙",

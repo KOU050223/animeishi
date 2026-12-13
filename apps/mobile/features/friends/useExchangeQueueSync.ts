@@ -4,16 +4,16 @@ import { useAuth } from "@clerk/expo";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { apiClient, apiFetch } from "@/lib/api";
-import { ApiRequestError } from "@/lib/apiError";
-import { confirm } from "@/lib/dialog";
+import { apiClient, apiFetch } from "@mobile/lib/api";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { confirm } from "@mobile/lib/dialog";
 import {
   flushExchangeQueue,
   type ExchangeQueueItem,
   type ExchangeSendOutcome,
   type FlushExchangeResult,
-} from "@/features/friends/exchangeQueue";
-import { invalidateFriendRelatedQueries } from "@/features/friends/useFriends";
+} from "@mobile/features/friends/exchangeQueue";
+import { invalidateFriendRelatedQueries } from "@mobile/features/friends/useFriends";
 
 const QUEUE_RETRY_INTERVAL_MS = 30_000;
 

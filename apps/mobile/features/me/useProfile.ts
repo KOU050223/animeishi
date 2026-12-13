@@ -1,10 +1,10 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import type { InferRequestType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
-import { ApiRequestError, readApiErrorCode } from "@/lib/apiError";
-import { apiErrorMessage } from "@/lib/apiErrorMessages";
-import { profileQueries } from "@/lib/queries/profile";
+import { apiClient, apiFetch } from "@mobile/lib/api";
+import { ApiRequestError, readApiErrorCode } from "@mobile/lib/apiError";
+import { apiErrorMessage } from "@mobile/lib/apiErrorMessages";
+import { profileQueries } from "@mobile/lib/queries/profile";
 
 export type ProfileUpdateInput = InferRequestType<
   (typeof apiClient.me.profile)["$put"]

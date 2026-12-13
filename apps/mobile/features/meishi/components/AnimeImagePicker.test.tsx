@@ -1,15 +1,15 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
-import { AnimeImagePicker } from "@/features/meishi/components/AnimeImagePicker";
-import { ApiRequestError } from "@/lib/apiError";
+import { AnimeImagePicker } from "@mobile/features/meishi/components/AnimeImagePicker";
+import { ApiRequestError } from "@mobile/lib/apiError";
 
 const mockUseAnimeList = jest.fn();
-jest.mock("@/features/works/useAnimeList", () => ({
+jest.mock("@mobile/features/works/useAnimeList", () => ({
   useAnimeList: (...args: unknown[]) => mockUseAnimeList(...args),
 }));
 
 let mockAnnictConnected = true;
-jest.mock("@/features/annict/useAnnictConnection", () => ({
+jest.mock("@mobile/features/annict/useAnnictConnection", () => ({
   useAnnictConnection: () => ({
     isConnected: mockAnnictConnected,
     isLoading: false,
@@ -17,14 +17,14 @@ jest.mock("@/features/annict/useAnnictConnection", () => ({
   buildAnnictAuthHeader: async () => ({}),
 }));
 
-jest.mock("@/features/annict/components/AnnictSoftGate", () => ({
+jest.mock("@mobile/features/annict/components/AnnictSoftGate", () => ({
   AnnictSoftGate: (props: { testID?: string }) => {
     const { View } = require("react-native");
     return <View testID={props.testID} />;
   },
 }));
 
-jest.mock("@/components/anime-list/WorkThumbnail", () => ({
+jest.mock("@mobile/components/anime-list/WorkThumbnail", () => ({
   WorkThumbnail: () => null,
 }));
 

@@ -6,30 +6,30 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAuth } from "@clerk/expo";
-import { BackButton } from "@/components/ui";
-import { WorkImage } from "@/components/anime-list/WorkImage";
-import { WorkDetailPressable } from "@/components/anime-list/WorkDetailPressable";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
-import { useThemeColors } from "@/lib/theme";
-import type { ThemeColors } from "@/lib/theme";
+import { BackButton } from "@mobile/components/ui";
+import { WorkImage } from "@mobile/components/anime-list/WorkImage";
+import { WorkDetailPressable } from "@mobile/components/anime-list/WorkDetailPressable";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { useThemeColors } from "@mobile/lib/theme";
+import type { ThemeColors } from "@mobile/lib/theme";
 import {
   usePublicTierList,
   useToggleTierListLike,
-} from "@/features/tier-lists/usePublicTierLists";
-import { useReportTierListFlow } from "@/features/tier-lists/useReportTierListFlow";
-import { TIER_KIND_LABELS } from "@/features/tier-lists/useMergedTierLists";
+} from "@mobile/features/tier-lists/usePublicTierLists";
+import { useReportTierListFlow } from "@mobile/features/tier-lists/useReportTierListFlow";
+import { TIER_KIND_LABELS } from "@mobile/features/tier-lists/useMergedTierLists";
 import {
   tierLabelFontSize,
   tierLabelTextColor,
-} from "@/features/tier-lists/label";
-import { DiscoverReportSheet } from "@/components/hiroba/DiscoverReportSheet";
-import type { ReportReason } from "@/features/users/useModeration";
+} from "@mobile/features/tier-lists/label";
+import { DiscoverReportSheet } from "@mobile/components/hiroba/DiscoverReportSheet";
+import type { ReportReason } from "@mobile/features/users/useModeration";
 
 type PublicTierListDetail = NonNullable<
   ReturnType<typeof usePublicTierList>["data"]

@@ -4,8 +4,8 @@ import {
   isKitsuMappingsUrl,
   makeKitsuCharactersResponse,
   makeKitsuResponse,
-} from "@/test-utils/kitsu";
-import { requestUrl } from "@/test-utils/fetch";
+} from "@api/test-utils/kitsu";
+import { requestUrl } from "@api/test-utils/fetch";
 import {
   fetchKitsuCharacters,
   isKitsuDerivativeImageUrl,

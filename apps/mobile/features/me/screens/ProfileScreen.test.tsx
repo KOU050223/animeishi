@@ -6,9 +6,9 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import ProfileScreen from "@/app/(tabs)/profile/index";
-import { ApiRequestError } from "@/lib/apiError";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
+import ProfileScreen from "@mobile/app/(tabs)/profile/index";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 const mockMutateProfile = jest.fn();
 const mockReloadDocument = jest.fn();
@@ -29,51 +29,51 @@ jest.mock("expo-router", () => ({
   },
 }));
 
-jest.mock("@/features/meishi/components/MeishiCard", () => ({
+jest.mock("@mobile/features/meishi/components/MeishiCard", () => ({
   MeishiCard: () => {
     const { Text } = require("react-native");
     return <Text>名刺プレビュー本体</Text>;
   },
 }));
 
-jest.mock("@/features/annict/components/AnnictConnectionCard", () => ({
+jest.mock("@mobile/features/annict/components/AnnictConnectionCard", () => ({
   AnnictConnectionCard: () => {
     const { Text } = require("react-native");
     return <Text>Annict連携</Text>;
   },
 }));
 
-jest.mock("@/features/me/components/AnnictConnectionStatusRow", () => ({
+jest.mock("@mobile/features/me/components/AnnictConnectionStatusRow", () => ({
   AnnictConnectionStatusRow: () => {
     const { Text } = require("react-native");
     return <Text>Annict連携ステータス</Text>;
   },
 }));
 
-jest.mock("@/features/me/components/AppVersionFooter", () => ({
+jest.mock("@mobile/features/me/components/AppVersionFooter", () => ({
   AppVersionFooter: () => {
     const { Text } = require("react-native");
     return <Text>バージョン情報</Text>;
   },
 }));
 
-jest.mock("@/features/works/components", () => ({
+jest.mock("@mobile/features/works/components", () => ({
   AnimeWorkDetailSheet: ({ work }: { work: { title: string } | null }) => {
     const { Text } = require("react-native");
     return work ? <Text testID="work-detail-sheet">{work.title}</Text> : null;
   },
 }));
 
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavoriteIds: () => new Set<number>(),
   useToggleFavorite: () => ({ toggle: jest.fn(), isPending: false }),
 }));
 
-jest.mock("@/features/works/useWorkEpisodes", () => ({
+jest.mock("@mobile/features/works/useWorkEpisodes", () => ({
   useWorkEpisodes: () => ({ data: undefined }),
 }));
 
-jest.mock("@/lib/events", () => ({ trackEvent: jest.fn() }));
+jest.mock("@mobile/lib/events", () => ({ trackEvent: jest.fn() }));
 
 const NOW_WATCHING = {
   annictWorkId: 3002,
@@ -104,7 +104,7 @@ let mockProfile: {
   refetch: jest.Mock;
 };
 
-jest.mock("@/features/me/useProfile", () => ({
+jest.mock("@mobile/features/me/useProfile", () => ({
   useProfile: () => mockProfile,
   useUpdateProfile: () => ({
     isPending: false,
@@ -116,7 +116,7 @@ jest.mock("@/features/me/useProfile", () => ({
   }),
 }));
 
-jest.mock("@/features/me/usePublicSettings", () => ({
+jest.mock("@mobile/features/me/usePublicSettings", () => ({
   usePublicSettings: () => ({
     profileVisibility:
       (mockProfile?.data?.isPublic ?? true) === false ? "private" : "public",
@@ -125,15 +125,15 @@ jest.mock("@/features/me/usePublicSettings", () => ({
   }),
 }));
 
-jest.mock("@/features/social-links/socialLinks", () => ({
+jest.mock("@mobile/features/social-links/socialLinks", () => ({
   useSocialLinks: () => ({ data: { items: [] } }),
 }));
 
-jest.mock("@/features/import/useDanimeImport", () => ({
+jest.mock("@mobile/features/import/useDanimeImport", () => ({
   useDanimeEpisodeJob: () => ({ data: null }),
 }));
 
-jest.mock("@/lib/annictToken/storage", () => ({
+jest.mock("@mobile/lib/annictToken/storage", () => ({
   annictTokenStorage: {
     get: jest.fn(async () => null),
     set: jest.fn(async () => {}),
@@ -141,14 +141,14 @@ jest.mock("@/lib/annictToken/storage", () => ({
   },
 }));
 
-jest.mock("@/features/me/useProfileAvatar", () => ({
+jest.mock("@mobile/features/me/useProfileAvatar", () => ({
   useProfileAvatarUpload: () => ({
     isPending: false,
     mutate: jest.fn(),
   }),
 }));
 
-jest.mock("@/features/meishi/useMeishiLibrary", () => ({
+jest.mock("@mobile/features/meishi/useMeishiLibrary", () => ({
   useMeishiLibrary: () => ({
     cards: [],
     defaultCard: null,
@@ -162,7 +162,7 @@ jest.mock("@/features/meishi/useMeishiLibrary", () => ({
   }),
 }));
 
-jest.mock("@/lib/profileUrl", () => ({
+jest.mock("@mobile/lib/profileUrl", () => ({
   buildProfileUrl: (userId: string | null | undefined) =>
     userId ? `http://localhost:8081/user/${userId}` : null,
 }));

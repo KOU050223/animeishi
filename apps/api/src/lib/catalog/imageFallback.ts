@@ -1,4 +1,4 @@
-import type { ImageSource } from "@/db/schema";
+import type { ImageSource } from "@api/db/schema";
 import { fetchKitsuInChunks, KITSU_BATCH_SIZE } from "./kitsuChunks";
 import { pickRandomBatch, safeFetch } from "./externalFetch";
 const KITSU_MAPPINGS_ENDPOINT = "https://kitsu.io/api/edge/mappings";

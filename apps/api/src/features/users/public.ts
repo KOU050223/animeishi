@@ -1,9 +1,9 @@
 import type { Context } from "hono";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import { usersRepository } from "./repository";
 import type { PublicUserSummary } from "./repository";
-import { createDb } from "@/db/client";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createDb } from "@api/db/client";
+import { createOpenApiApp } from "@api/lib/openapi";
 import { likeUserRoute, listPublicUsersRoute, unlikeUserRoute } from "./schema";
 import {
   publicMeishiSnapshotKey,

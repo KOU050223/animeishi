@@ -1,8 +1,8 @@
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { resolveEnvironment } from "@animeishi/observability";
-import { getAppInfo } from "@/lib/appInfo";
-import { useApiVersion } from "@/features/health/useApiVersion";
+import { getAppInfo } from "@mobile/lib/appInfo";
+import { useApiVersion } from "@mobile/features/health/useApiVersion";
 
 const SHORT_SHA_LENGTH = 7;
 

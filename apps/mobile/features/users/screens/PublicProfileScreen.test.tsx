@@ -6,11 +6,15 @@ import {
   waitFor,
 } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import PublicProfilePage from "@/app/user/[uid]";
-import { ApiRequestError } from "@/lib/apiError";
-import { loggedInUser, resetAuth, signedOutUser } from "@/test-utils/auth";
-import { createTestQueryClient } from "@/test-utils/queryClient";
-import { trackEvent } from "@/lib/events";
+import PublicProfilePage from "@mobile/app/user/[uid]";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import {
+  loggedInUser,
+  resetAuth,
+  signedOutUser,
+} from "@mobile/test-utils/auth";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
+import { trackEvent } from "@mobile/lib/events";
 
 const NOW_WATCHING = {
   annictWorkId: 3002,
@@ -70,7 +74,7 @@ jest.mock("expo-router", () => ({
   }),
 }));
 
-jest.mock("@/lib/haptics", () => ({
+jest.mock("@mobile/lib/haptics", () => ({
   haptics: {
     success: jest.fn(),
     warning: jest.fn(),
@@ -79,7 +83,7 @@ jest.mock("@/lib/haptics", () => ({
   },
 }));
 
-jest.mock("@/features/users/useModeration", () => ({
+jest.mock("@mobile/features/users/useModeration", () => ({
   REPORT_REASONS: ["不適切なコンテンツ", "スパム・宣伝"],
   useReportUser: () => ({ mutate: mockReportMutate, isPending: false }),
   useBlockUser: () => ({ mutate: mockBlockMutate, isPending: false }),
@@ -90,7 +94,7 @@ jest.mock("@/features/users/useModeration", () => ({
 const mockFriendsRefetch = jest.fn();
 let mockFriendsData: { friendId: string }[] | undefined = [];
 let mockFriendsError = false;
-jest.mock("@/features/friends/useFriends", () => ({
+jest.mock("@mobile/features/friends/useFriends", () => ({
   useFriends: () => ({
     data: mockFriendsData,
     isLoading: false,
@@ -108,7 +112,7 @@ let mockRequestsData: {
   sent: { id: number; userId: string; username: string }[];
 } = { received: [], sent: [] };
 let mockRequestsError = false;
-jest.mock("@/features/friend-requests/useFriendRequests", () => ({
+jest.mock("@mobile/features/friend-requests/useFriendRequests", () => ({
   useSendFriendRequest: () => ({ mutate: mockSendMutate, isPending: false }),
   useAcceptFriendRequest: () => ({
     mutate: mockAcceptMutate,
@@ -126,7 +130,7 @@ jest.mock("@/features/friend-requests/useFriendRequests", () => ({
   }),
 }));
 
-jest.mock("@/features/friend-thanks/useFriendThanks", () => ({
+jest.mock("@mobile/features/friend-thanks/useFriendThanks", () => ({
   useFriendThanksFor: () => ({ received: [], sent: [], isError: false }),
   useSendFriendThanks: () => ({ mutate: jest.fn(), isPending: false }),
   useDeleteFriendThanks: () => ({ mutateAsync: jest.fn() }),
@@ -136,14 +140,14 @@ jest.mock("@/features/friend-thanks/useFriendThanks", () => ({
   FRIEND_THANKS_BODY_MAX_LENGTH: 60,
 }));
 
-jest.mock("@/features/works/components", () => ({
+jest.mock("@mobile/features/works/components", () => ({
   AnimeWorkDetailSheet: ({ work }: { work: { title: string } | null }) => {
     const { Text } = require("react-native");
     return work ? <Text testID="work-detail-sheet">{work.title}</Text> : null;
   },
 }));
 
-jest.mock("@/features/favorites/useFavorites", () => ({
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavoriteIds: () => new Set<number>(),
   useToggleFavorite: () => ({ toggle: jest.fn(), isPending: false }),
 }));
@@ -158,20 +162,20 @@ let mockWorkEpisodesData:
       }[];
     }
   | undefined;
-jest.mock("@/features/works/useWorkEpisodes", () => ({
+jest.mock("@mobile/features/works/useWorkEpisodes", () => ({
   useWorkEpisodes: () => ({ data: mockWorkEpisodesData }),
 }));
 
-jest.mock("@/lib/events", () => ({ trackEvent: jest.fn() }));
+jest.mock("@mobile/lib/events", () => ({ trackEvent: jest.fn() }));
 
 const mockSavePendingReturn = jest.fn(async (_path: string) => {});
-jest.mock("@/features/auth/guestCta", () => ({
-  ...jest.requireActual("@/features/auth/guestCta/pendingReturn"),
+jest.mock("@mobile/features/auth/guestCta", () => ({
+  ...jest.requireActual("@mobile/features/auth/guestCta/pendingReturn"),
   savePendingReturn: (path: string) => mockSavePendingReturn(path),
 }));
 
 const mockAlert = jest.fn();
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   confirm: (
     title: string,
     message: string,
@@ -182,7 +186,7 @@ jest.mock("@/lib/dialog", () => ({
 }));
 
 const mockSaveReceivedMeishi = jest.fn((_input: unknown) => Promise.resolve());
-jest.mock("@/features/received-meishi", () => ({
+jest.mock("@mobile/features/received-meishi", () => ({
   saveReceivedMeishi: (input: unknown) => mockSaveReceivedMeishi(input),
 }));
 

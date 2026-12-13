@@ -6,7 +6,7 @@ import {
   flushAnalytics,
   identifyAnalyticsUser,
   resetAnalyticsUser,
-} from "@/lib/analytics";
+} from "@mobile/lib/analytics";
 import {
   ANNICT_FUNNEL_EVENT,
   EventRateLimiter,

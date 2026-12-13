@@ -12,11 +12,11 @@ import {
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { initialWindowMetrics } from "react-native-safe-area-context";
-import { Input } from "@/components/ui";
-import { alert } from "@/lib/dialog";
-import { useThemeColors, type ThemeColors } from "@/lib/theme";
-import { resolvePlaceName } from "@/features/exchange-records/exchangePlace";
-import type { ExchangeRecordUpdate } from "@/features/exchange-records/useExchangeRecords";
+import { Input } from "@mobile/components/ui";
+import { alert } from "@mobile/lib/dialog";
+import { useThemeColors, type ThemeColors } from "@mobile/lib/theme";
+import { resolvePlaceName } from "@mobile/features/exchange-records/exchangePlace";
+import type { ExchangeRecordUpdate } from "@mobile/features/exchange-records/useExchangeRecords";
 
 const EXCHANGE_PLACE_MAX_LENGTH = 100;
 const EXCHANGE_EVENT_MAX_LENGTH = 100;

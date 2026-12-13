@@ -6,8 +6,8 @@ import {
   fireEvent,
   waitFor,
 } from "@testing-library/react-native";
-import SignInScreen from "@/app/(auth)/sign-in";
-import { loggedInUser, resetAuth, getAuthMock } from "@/test-utils/auth";
+import SignInScreen from "@mobile/app/(auth)/sign-in";
+import { loggedInUser, resetAuth, getAuthMock } from "@mobile/test-utils/auth";
 
 const mockReplace = jest.fn();
 jest.mock("expo-router", () => ({

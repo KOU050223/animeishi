@@ -1,11 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { AnimeListContent } from "@/features/works/components";
+import { AnimeListContent } from "@mobile/features/works/components";
 import {
   useFavoriteIds,
   useToggleFavorite,
-} from "@/features/favorites/useFavorites";
-import { ApiRequestError } from "@/lib/apiError";
-import { alert } from "@/lib/dialog";
+} from "@mobile/features/favorites/useFavorites";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { alert } from "@mobile/lib/dialog";
 
 export function AnimeSection({
   initialQuery,

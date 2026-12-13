@@ -1,6 +1,6 @@
 import type { TFunction } from "i18next";
-import type { TranslationKey } from "@/lib/i18n/keys";
-import type { AnimeTitle } from "@/features/works/useAnimeList";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
+import type { AnimeTitle } from "@mobile/features/works/useAnimeList";
 
 export type WorkDetailSheetTarget = Pick<
   AnimeTitle,

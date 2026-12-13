@@ -1,5 +1,5 @@
-import type { DrizzleDb } from "@/db/client";
-import { worksRepository } from "@/features/works/repository";
+import type { DrizzleDb } from "@api/db/client";
+import { worksRepository } from "@api/features/works/repository";
 import {
   MAL_MAX_LOOKUPS_PER_CALL,
   resolveKitsuAnimeIds,

@@ -5,9 +5,9 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import PasskeyPromptScreen from "@/app/passkey-prompt.web";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { usePostAuthFlowStore } from "@/features/auth/postAuthFlow";
+import PasskeyPromptScreen from "@mobile/app/passkey-prompt.web";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { usePostAuthFlowStore } from "@mobile/features/auth/postAuthFlow";
 
 const mockReplace = jest.fn();
 const mockRedirect = jest.fn();
@@ -20,7 +20,7 @@ jest.mock("expo-router", () => ({
 }));
 
 let mockPasskey = false;
-jest.mock("@/lib/featureFlags", () => ({
+jest.mock("@mobile/lib/featureFlags", () => ({
   get featureFlags() {
     return {
       googleSignIn: true,

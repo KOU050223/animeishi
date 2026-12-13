@@ -1,22 +1,22 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import type { InferRequestType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
-import { useAnnictConnection } from "@/features/annict";
-import { workDetailQueryKey } from "@/features/works/useWorkDetail";
+import { apiClient, apiFetch } from "@mobile/lib/api";
+import { useAnnictConnection } from "@mobile/features/annict";
+import { workDetailQueryKey } from "@mobile/features/works/useWorkDetail";
 import {
   WATCH_HISTORY_QUERY_KEY,
   WATCH_HISTORY_WRITE_SCOPE,
-} from "@/features/watch-history/watchHistoryKey";
-import { WATCH_STATUS_LABELS } from "@/features/watch-history/watchStatusLabels";
-import { invalidateCommonPoints } from "@/features/users/useCommonPoints";
-import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
+} from "@mobile/features/watch-history/watchHistoryKey";
+import { WATCH_STATUS_LABELS } from "@mobile/features/watch-history/watchStatusLabels";
+import { invalidateCommonPoints } from "@mobile/features/users/useCommonPoints";
+import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/lib/queries/achievements";
 import {
   watchHistoryQueries,
   type WatchHistoriesResponse,
-} from "@/lib/queries/watchHistories";
+} from "@mobile/lib/queries/watchHistories";
 
-export type { WatchHistoryItem } from "@/lib/queries/watchHistories";
+export type { WatchHistoryItem } from "@mobile/lib/queries/watchHistories";
 
 type UpsertRequest = InferRequestType<
   (typeof apiClient.me)["watch-histories"][":annictWorkId"]["$put"]

@@ -3,10 +3,10 @@ import { act, render, screen, waitFor } from "@testing-library/react-native";
 import {
   NOW_WATCHING_TTL_MS,
   NowWatchingBubble,
-} from "@/features/user/components/NowWatchingBubble";
-import type { NowWatching } from "@/features/user/publicProfile";
+} from "@mobile/features/user/components/NowWatchingBubble";
+import type { NowWatching } from "@mobile/features/user/publicProfile";
 
-jest.mock("@/features/works/useWorkEpisodes", () => ({
+jest.mock("@mobile/features/works/useWorkEpisodes", () => ({
   useWorkEpisodes: () => ({ data: undefined }),
 }));
 

@@ -1,5 +1,5 @@
-import type { DrizzleDb } from "@/db/client";
-import { worksRepository } from "@/features/works/repository";
+import type { DrizzleDb } from "@api/db/client";
+import { worksRepository } from "@api/features/works/repository";
 
 const KITSU_ANIME_ENDPOINT = "https://kitsu.io/api/edge/anime";
 const REMOTE_FETCH_TIMEOUT_MS = 6000;

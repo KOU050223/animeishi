@@ -2,7 +2,7 @@ import { Link } from "expo-router";
 import { ScrollView, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { useTranslation } from "react-i18next";
-import { MalAttribution } from "@/components/profile/MalAttribution";
+import { MalAttribution } from "@mobile/components/profile/MalAttribution";
 
 const sampleWorks = [
   "星屑のアトリエ",

@@ -1,5 +1,5 @@
 import type { Context } from "hono";
-import type { AuthEnv, AuthVariables } from "@/middleware/auth";
+import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
 import {
   catalogStatusRoute,
   lookupWorksRoute,
@@ -8,16 +8,16 @@ import {
   workCharactersRoute,
   workDetailRoute,
 } from "./schema";
-import { createOpenApiApp } from "@/lib/openapi";
-import { currentAnnictSeason } from "@/lib/annict/client";
-import { sharedAnnictReadToken } from "@/lib/annict/middleware";
-import { workImageUrl } from "@/lib/catalog/workImage";
+import { createOpenApiApp } from "@api/lib/openapi";
+import { currentAnnictSeason } from "@api/lib/annict/client";
+import { sharedAnnictReadToken } from "@api/lib/annict/middleware";
+import { workImageUrl } from "@api/lib/catalog/workImage";
 import {
   fetchKitsuCharacters,
   isAnilistImageUrl,
   isKitsuDerivativeImageUrl,
   matchCharacterImages,
-} from "@/lib/catalog/characterImageFallback";
+} from "@api/lib/catalog/characterImageFallback";
 import { worksRepository } from "./repository";
 import {
   attachResolvedImages,
@@ -26,7 +26,7 @@ import {
   searchTitleWorks,
   type SearchWorkWithResolved,
 } from "./service";
-import { createDb } from "@/db/client";
+import { createDb } from "@api/db/client";
 
 function getBindings(c: Context): AuthEnv["Bindings"] {
   return c.env as AuthEnv["Bindings"];

@@ -1,9 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
-import { clerkSessionToken } from "@/lib/api";
+import { clerkSessionToken } from "@mobile/lib/api";
 import {
   fetchPublicProfile,
   publicProfileQueryKey,
-} from "@/features/user/publicProfile";
+} from "@mobile/features/user/publicProfile";
 
 export const publicProfileQueries = {
   detail: {

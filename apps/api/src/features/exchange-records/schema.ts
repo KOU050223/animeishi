@@ -3,8 +3,8 @@ import {
   bearerAuth,
   errorResponseSchema,
   successResponseSchema,
-} from "@/lib/openapi";
-import { EXCHANGE_RECORD_SOURCES } from "@/db/schema";
+} from "@api/lib/openapi";
+import { EXCHANGE_RECORD_SOURCES } from "@api/db/schema";
 
 const exchangeRecordSchema = z.object({
   id: z.number().int(),

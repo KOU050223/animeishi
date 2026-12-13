@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { drizzle } from "drizzle-orm/d1";
-import * as schema from "@/db/schema";
+import * as schema from "@api/db/schema";
 
 const MIGRATIONS_TABLE = "d1_migrations";
 

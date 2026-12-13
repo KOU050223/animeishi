@@ -2,7 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import {
   SignUpScreen,
   type SignUpScreenParams,
-} from "@/features/auth/screens/SignUpScreen";
+} from "@mobile/features/auth/screens/SignUpScreen";
 
 export default function SignUpRoute() {
   const params = useLocalSearchParams<SignUpScreenParams>();

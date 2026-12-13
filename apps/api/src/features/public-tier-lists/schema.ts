@@ -4,9 +4,9 @@ import {
   errorResponseSchema,
   rateLimitedErrorResponse,
   successResponseSchema,
-} from "@/lib/openapi";
-import { userRateLimit } from "@/middleware/rateLimit";
-import { TIER_LIST_KINDS } from "@/db/schema";
+} from "@api/lib/openapi";
+import { userRateLimit } from "@api/middleware/rateLimit";
+import { TIER_LIST_KINDS } from "@api/db/schema";
 import {
   tierListItemResponseSchema,
   tierRowSchema,

@@ -1,10 +1,10 @@
 import { and, desc, eq, isNull, or, sql } from "drizzle-orm";
-import type { DrizzleDb } from "@/db/client";
-import { friends, friendThanks, users } from "@/db/schema";
-import type { FriendThanksPresetKey } from "@/db/schema";
-import { jstDayRange } from "@/lib/jst";
+import type { DrizzleDb } from "@api/db/client";
+import { friends, friendThanks, users } from "@api/db/schema";
+import type { FriendThanksPresetKey } from "@api/db/schema";
+import { jstDayRange } from "@api/lib/jst";
 import { NotFriendError } from "../exchange-records/repository";
-import { toUnixSeconds } from "@/db/unixSeconds";
+import { toUnixSeconds } from "@api/db/unixSeconds";
 
 export class FriendThanksNotFoundError extends Error {
   constructor(thanksId: number) {

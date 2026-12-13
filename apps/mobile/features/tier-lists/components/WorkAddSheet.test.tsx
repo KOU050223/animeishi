@@ -1,9 +1,9 @@
 import { fireEvent, render } from "@testing-library/react-native";
 import { WorkAddSheet } from "./WorkAddSheet";
-import type { TierItem } from "@/features/tier-lists/types";
+import type { TierItem } from "@mobile/features/tier-lists/types";
 
 const mockUseWorkSearch = jest.fn();
-jest.mock("@/features/tier-lists/useWorkSearch", () => ({
+jest.mock("@mobile/features/tier-lists/useWorkSearch", () => ({
   useWorkSearch: (...args: unknown[]) => mockUseWorkSearch(...args),
 }));
 

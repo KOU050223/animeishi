@@ -1,12 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { Platform, View } from "react-native";
-import { SafeAreaView } from "@/components/ui/SafeAreaView";
+import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
-import { SegmentedControl } from "@/components/ui";
-import { CreateSection } from "@/components/hiroba/CreateSection";
-import { DiscoverSection } from "@/components/hiroba/DiscoverSection";
-import { useMarkScreenInteractive } from "@/lib/observe";
+import { SegmentedControl } from "@mobile/components/ui";
+import { CreateSection } from "@mobile/components/hiroba/CreateSection";
+import { DiscoverSection } from "@mobile/components/hiroba/DiscoverSection";
+import { useMarkScreenInteractive } from "@mobile/lib/observe";
 
 const SECTIONS = ["create", "discover"] as const;
 type Section = (typeof SECTIONS)[number];

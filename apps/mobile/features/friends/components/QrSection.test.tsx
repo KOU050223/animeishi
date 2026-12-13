@@ -8,13 +8,17 @@ import {
   within,
 } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@/test-utils/queryClient";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import * as Clipboard from "expo-clipboard";
-import { QrSection } from "@/features/friends/components/QrSection";
-import { alert } from "@/lib/dialog";
-import { ApiRequestError } from "@/lib/apiError";
-import { parseQrPayload } from "@/features/friends/qrParser";
-import { loggedInUser, resetAuth, signedOutUser } from "@/test-utils/auth";
+import { QrSection } from "@mobile/features/friends/components/QrSection";
+import { alert } from "@mobile/lib/dialog";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { parseQrPayload } from "@mobile/features/friends/qrParser";
+import {
+  loggedInUser,
+  resetAuth,
+  signedOutUser,
+} from "@mobile/test-utils/auth";
 
 const mockQRCodeProps = jest.fn();
 jest.mock("react-native-qrcode-svg", () => {
@@ -66,7 +70,7 @@ jest.mock("expo-router", () => ({
 
 const mockAddFriendMutate = jest.fn();
 const mockEnqueueExchange = jest.fn();
-jest.mock("@/features/friends/exchangeQueue", () => ({
+jest.mock("@mobile/features/friends/exchangeQueue", () => ({
   enqueueExchange: (item: unknown) => mockEnqueueExchange(item),
 }));
 
@@ -74,14 +78,14 @@ let mockQrToken: { token: string; expiresAt: number } | undefined = {
   token: "test-qt-token",
   expiresAt: 1999999999,
 };
-jest.mock("@/features/friends/useFriends", () => ({
+jest.mock("@mobile/features/friends/useFriends", () => ({
   useFriends: () => ({ data: [] }),
   useAddFriend: () => ({ mutate: mockAddFriendMutate, isPending: false }),
   useQrExchangeToken: () => ({ data: mockQrToken }),
 }));
 
 let mockOfflineToken: string | null = null;
-jest.mock("@/features/friends/offlineExchangeToken", () => ({
+jest.mock("@mobile/features/friends/offlineExchangeToken", () => ({
   readOfflineExchangeToken: () => Promise.resolve(mockOfflineToken),
   saveOfflineExchangeToken: jest.fn(),
 }));
@@ -98,7 +102,7 @@ let capturedOnScanned:
     }) => void)
   | undefined;
 let mockScannerPermission: { granted: boolean } | null = { granted: true };
-jest.mock("@/features/friends/useQrScanner", () => ({
+jest.mock("@mobile/features/friends/useQrScanner", () => ({
   useQrScanner: (options: {
     onScanned?: (result: {
       userId: string;
@@ -121,7 +125,7 @@ jest.mock("@/features/friends/useQrScanner", () => ({
 
 let mockNearbySupported = false;
 let mockNearbyPlatformAvailable = false;
-jest.mock("@/features/friends/nearbyExchange", () => ({
+jest.mock("@mobile/features/friends/nearbyExchange", () => ({
   nearbyExchange: {
     get platformAvailable() {
       return mockNearbyPlatformAvailable;
@@ -129,19 +133,22 @@ jest.mock("@/features/friends/nearbyExchange", () => ({
     isSupported: () => mockNearbySupported,
   },
 }));
-jest.mock("@/features/friends/components/nearby/NearbyExchangeView", () => ({
-  NearbyExchangeView: ({ onShowQr }: { onShowQr: () => void }) => {
-    const { Text } = require("react-native");
-    const React = require("react");
-    return React.createElement(
-      Text,
-      { testID: "nearby-exchange-view-stub", onPress: onShowQr },
-      "nearby",
-    );
-  },
-}));
+jest.mock(
+  "@mobile/features/friends/components/nearby/NearbyExchangeView",
+  () => ({
+    NearbyExchangeView: ({ onShowQr }: { onShowQr: () => void }) => {
+      const { Text } = require("react-native");
+      const React = require("react");
+      return React.createElement(
+        Text,
+        { testID: "nearby-exchange-view-stub", onPress: onShowQr },
+        "nearby",
+      );
+    },
+  }),
+);
 
-jest.mock("@/lib/haptics", () => ({
+jest.mock("@mobile/lib/haptics", () => ({
   haptics: {
     success: jest.fn(),
     warning: jest.fn(),
@@ -150,18 +157,18 @@ jest.mock("@/lib/haptics", () => ({
   },
 }));
 
-jest.mock("@/lib/dialog", () => ({
+jest.mock("@mobile/lib/dialog", () => ({
   alert: jest.fn(),
   confirm: jest.fn(),
 }));
 
 const mockShareTierListUrl = jest.fn();
-jest.mock("@/features/tier-lists/share", () => ({
+jest.mock("@mobile/features/tier-lists/share", () => ({
   shareTierListUrl: (url: string) => mockShareTierListUrl(url),
 }));
 
 const mockSaveQrImage = jest.fn();
-jest.mock("@/features/friends/qrImage", () => ({
+jest.mock("@mobile/features/friends/qrImage", () => ({
   saveQrImage: (...args: unknown[]) => mockSaveQrImage(...args),
 }));
 
@@ -169,13 +176,13 @@ jest.mock("expo-clipboard", () => ({
   setStringAsync: jest.fn(async () => {}),
 }));
 
-jest.mock("@/lib/profileUrl", () => ({
+jest.mock("@mobile/lib/profileUrl", () => ({
   buildProfileUrl: (userId: string | null | undefined) =>
     userId ? `https://animeishi.uomi.dev/user/${userId}` : null,
 }));
 
 const mockMeishiCardProps = jest.fn();
-jest.mock("@/features/meishi/components/MeishiCard", () => ({
+jest.mock("@mobile/features/meishi/components/MeishiCard", () => ({
   MeishiCard: (props: unknown) => {
     mockMeishiCardProps(props);
     const { Text } = require("react-native");
@@ -192,13 +199,13 @@ let mockProfile:
   | undefined = {
   username: "テストユーザー",
 };
-jest.mock("@/features/me/useProfile", () => ({
+jest.mock("@mobile/features/me/useProfile", () => ({
   useProfile: () => ({ data: mockProfile }),
 }));
 
 let mockMeishiCards: { id: string; name: string; document: unknown }[] = [];
 let mockDefaultCardId: string | null = null;
-jest.mock("@/features/meishi/useMeishiLibrary", () => ({
+jest.mock("@mobile/features/meishi/useMeishiLibrary", () => ({
   useMeishiLibrary: () => ({
     library: {
       version: 1,

@@ -1,10 +1,10 @@
-import { apiFetch } from "@/lib/api";
-import { ApiRequestError } from "@/lib/apiError";
-import { loggedInUser, resetAuth } from "@/test-utils/auth";
-import { setMockClerkState } from "@/__mocks__/@clerk/expo";
+import { apiFetch } from "@mobile/lib/api";
+import { ApiRequestError } from "@mobile/lib/apiError";
+import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
+import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 const mockBuildAnnictAuthHeader = jest.fn();
-jest.mock("@/lib/annictToken/buildAnnictAuthHeader", () => ({
+jest.mock("@mobile/lib/annictToken/buildAnnictAuthHeader", () => ({
   buildAnnictAuthHeader: () => mockBuildAnnictAuthHeader(),
 }));
 

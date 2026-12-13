@@ -1,4 +1,4 @@
-import type { TranslationKey } from "@/lib/i18n/keys";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 const CLERK_ERROR_KEYS: Record<string, TranslationKey> = {
   form_password_incorrect: "メールアドレスまたはパスワードが違います",

@@ -6,7 +6,7 @@ import type { ViewInstance } from "react-native";
 import { saveReceivedMeishi } from "./saveReceivedMeishi.web";
 
 const mockDownloadImageFile = jest.fn();
-jest.mock("@/features/tier-lists/share/image", () => ({
+jest.mock("@mobile/features/tier-lists/share/image", () => ({
   downloadImageFile: (file: File) => mockDownloadImageFile(file),
 }));
 

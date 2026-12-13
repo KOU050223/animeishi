@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import * as ImagePicker from "expo-image-picker";
-import { apiClient, apiFetch } from "@/lib/api";
-import { compressAvatarImage } from "@/lib/imageCompression";
-import { PROFILE_QUERY_KEY } from "@/features/me/useProfile";
-import { readLocalFileBlob } from "@/lib/readLocalFileBlob";
+import { apiClient, apiFetch } from "@mobile/lib/api";
+import { compressAvatarImage } from "@mobile/lib/imageCompression";
+import { PROFILE_QUERY_KEY } from "@mobile/features/me/useProfile";
+import { readLocalFileBlob } from "@mobile/lib/readLocalFileBlob";
 
 const AVATAR_UPLOAD_URL = apiClient.me.profile.avatar.$url().toString();
 

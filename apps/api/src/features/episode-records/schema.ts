@@ -1,13 +1,13 @@
 import { createRoute, z } from "@hono/zod-openapi";
-import { requireAnnictToken } from "@/lib/annict/middleware";
-import { requireAuth } from "@/middleware/auth";
+import { requireAnnictToken } from "@api/lib/annict/middleware";
+import { requireAuth } from "@api/middleware/auth";
 import {
   annictRateLimitedResponse,
   annictUpstreamErrorResponse,
   bearerAuthWithAnnict,
   errorResponseSchema,
   successResponseSchema,
-} from "@/lib/openapi";
+} from "@api/lib/openapi";
 import { annictWorkIdParamSchema } from "../works/schema";
 
 const annictEpisodeIdParamSchema = z.object({

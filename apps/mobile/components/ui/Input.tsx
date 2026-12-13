@@ -1,7 +1,7 @@
 import { forwardRef } from "react";
 import { TextInput } from "react-native";
 import type { TextInputInstance, TextInputProps } from "react-native";
-import { useThemeColors } from "@/lib/theme";
+import { useThemeColors } from "@mobile/lib/theme";
 
 export type InputProps = TextInputProps;
 

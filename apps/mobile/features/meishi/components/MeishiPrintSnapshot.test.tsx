@@ -5,7 +5,7 @@ import { MeishiPrintSnapshot } from "./MeishiPrintSnapshot";
 import type {
   MeishiDocument,
   MeishiRenderContext,
-} from "@/features/meishi/types";
+} from "@mobile/features/meishi/types";
 
 const doc: MeishiDocument = {
   version: 1,

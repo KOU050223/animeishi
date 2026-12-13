@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import {
   useFriendNote,
   useSaveFriendNote,
-} from "@/features/friends/useFriendNote";
-import { alert } from "@/lib/dialog";
+} from "@mobile/features/friends/useFriendNote";
+import { alert } from "@mobile/lib/dialog";
 import { FriendNoteSheet } from "./FriendNoteSheet";
 
 export function FriendNoteSection({ uid }: { uid: string }) {

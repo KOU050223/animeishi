@@ -5,18 +5,18 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, readOkJson } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
   readRetryAfterSeconds,
-} from "@/lib/apiError";
-import { apiErrorMessage } from "@/lib/apiErrorMessages";
-import { workListQueries } from "@/lib/queries/workLists";
+} from "@mobile/lib/apiError";
+import { apiErrorMessage } from "@mobile/lib/apiErrorMessages";
+import { workListQueries } from "@mobile/lib/queries/workLists";
 import type {
   PublicWorkListsResponse,
   PublicWorkListSort,
-} from "@/lib/queries/workLists";
+} from "@mobile/lib/queries/workLists";
 
 const workListQueryKey = workListQueries.saved.key;
 const workListsQueryKey = workListQueries.list.all;
@@ -28,7 +28,7 @@ export type {
   PublicWorkListItem,
   PublicWorkListSort,
   PublicWorkListsResponse,
-} from "@/lib/queries/workLists";
+} from "@mobile/lib/queries/workLists";
 
 export function useWorkLists() {
   const { isSignedIn } = useAuth();

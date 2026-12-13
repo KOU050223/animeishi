@@ -1,7 +1,7 @@
 import { createClerkClient } from "@clerk/backend";
 import { isClerkAPIResponseError } from "@clerk/backend/errors";
 import type { Context } from "hono";
-import { createOpenApiApp } from "@/lib/openapi";
+import { createOpenApiApp } from "@api/lib/openapi";
 import { demoSignInRoute } from "./schema";
 
 export const REVIEW_DEMO_ACCOUNT_ROLE = "review";

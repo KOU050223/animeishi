@@ -4,13 +4,13 @@ import { Hono } from "hono";
 import { eq } from "drizzle-orm";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
-import { analysis } from "@/features/analysis";
+import { analysis } from "@api/features/analysis";
 import {
   buildAnalysisInput,
   computeInputHash,
-} from "@/features/analysis/service";
-import { watchHistoryRepository } from "@/features/watch-history/repository";
-import { workRatingsRepository } from "@/features/work-ratings/repository";
+} from "@api/features/analysis/service";
+import { watchHistoryRepository } from "@api/features/watch-history/repository";
+import { workRatingsRepository } from "@api/features/work-ratings/repository";
 import {
   analyses,
   annictWorks,
@@ -18,8 +18,8 @@ import {
   users,
   watchHistory,
   workRatings,
-} from "@/db/schema";
-import { RECOMMENDATION_MAX_GENERATIONS_PER_WINDOW } from "@/features/analysis/recommendationRepository";
+} from "@api/db/schema";
+import { RECOMMENDATION_MAX_GENERATIONS_PER_WINDOW } from "@api/features/analysis/recommendationRepository";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {
@@ -620,7 +620,7 @@ describe("matchCandidateWorks", () => {
 
   it("union 検索の結果から各候補の最一致作品を選び履歴外だけ残す", async () => {
     const { matchCandidateWorks } =
-      await import("@/features/analysis/recommendationService");
+      await import("@api/features/analysis/recommendationService");
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
@@ -657,7 +657,7 @@ describe("matchCandidateWorks", () => {
 
   it("union で拾えなかった候補は単発検索で救い、別作品への誤照合はしない", async () => {
     const { matchCandidateWorks } =
-      await import("@/features/analysis/recommendationService");
+      await import("@api/features/analysis/recommendationService");
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
@@ -713,7 +713,7 @@ describe("matchCandidateWorks", () => {
 
   it("union で部分一致しか取れなかった候補は単発検索で正式タイトルを照合し直す", async () => {
     const { matchCandidateWorks } =
-      await import("@/features/analysis/recommendationService");
+      await import("@api/features/analysis/recommendationService");
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
@@ -760,7 +760,7 @@ describe("matchCandidateWorks", () => {
 
   it("複数候補が同じ作品に寄ったときは先に出た候補だけ残す", async () => {
     const { matchCandidateWorks } =
-      await import("@/features/analysis/recommendationService");
+      await import("@api/features/analysis/recommendationService");
     vi.stubGlobal(
       "fetch",
       vi.fn().mockImplementation(() =>
