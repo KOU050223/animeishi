@@ -893,28 +893,35 @@ describe("AnimeWorkDetailSheet", () => {
     expect(screen.getByText("折りたたむ")).toBeTruthy();
   });
 
-  it("スタッフチップを押すと Annict の人物・団体ページを開く", async () => {
+  it("スタッフチップを押すとシートを閉じて人物・団体の作品一覧へ移る", async () => {
     mockUseWorkDetail.mockReturnValue(creditsDetail());
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
-    await render(sheetElement());
+    const onClose = jest.fn();
+    await render(sheetElement({ onClose }));
 
     await fireEvent.press(screen.getByText("監督：山田 監督"));
-    expect(openURL).toHaveBeenCalledWith("https://annict.com/people/101");
+    expect(onClose).toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/people/[id]",
+      params: { id: "101", name: "山田 監督" },
+    });
 
     await fireEvent.press(screen.getByText("アニメーション制作：テスト制作"));
-    expect(openURL).toHaveBeenCalledWith(
-      "https://annict.com/organizations/202",
-    );
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/organizations/[id]",
+      params: { id: "202", name: "テスト制作" },
+    });
   });
 
-  it("キャストチップを押すと Annict の人物ページを開く", async () => {
+  it("キャストチップを押すと声優の作品一覧へ移る", async () => {
     mockUseWorkDetail.mockReturnValue(creditsDetail());
-    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(undefined);
     await render(sheetElement());
 
     await fireEvent.press(screen.getByText("声優 一郎（主人公）"));
 
-    expect(openURL).toHaveBeenCalledWith("https://annict.com/people/301");
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: "/people/[id]",
+      params: { id: "301", name: "声優 一郎" },
+    });
   });
 
   it("スタッフ・キャストが無い作品ではクレジットのセクションを出さない", async () => {
