@@ -10,7 +10,7 @@ export type PublicWorkListsResponse = InferResponseType<
 export type PublicWorkListItem = PublicWorkListsResponse["items"][number];
 export type PublicWorkListSort = "likes" | "new";
 
-export type PublicWorkListDetailResponse = InferResponseType<
+type PublicWorkListDetailResponse = InferResponseType<
   (typeof apiClient)["work-lists"][":id"]["$get"],
   200
 >;

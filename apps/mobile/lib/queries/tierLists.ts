@@ -13,7 +13,7 @@ export type SavedTierListResponse = InferResponseType<
   (typeof apiClient.me)["tier-lists"][":id"]["$get"],
   200
 >;
-export type PublicTierListDetailResponse = InferResponseType<
+type PublicTierListDetailResponse = InferResponseType<
   (typeof apiClient)["tier-lists"][":id"]["$get"],
   200
 >;
