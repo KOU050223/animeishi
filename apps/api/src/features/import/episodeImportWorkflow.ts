@@ -12,6 +12,7 @@ import { decryptToken } from "@/lib/annict/crypto";
 import {
   AnnictApiError,
   AnnictBudgetExhaustedError,
+  isPlatformSubrequestLimitMessage,
   createAnnictRecord,
   fetchAnnictWorkEpisodes,
   fetchAnnictWorksEpisodesBatch,
@@ -29,7 +30,8 @@ import {
 } from "@animeishi/danime-core";
 import { episodeImportJobRepository } from "./repository";
 import type { DanimeEpisodeJobWorkRef } from "./repository";
-import { countingD1Database, createSubrequestBudget } from "./subrequestBudget";
+import { isRetriableAnnictError } from "@/lib/annict/retry";
+import { countingD1Database, createSubrequestMeter } from "./subrequestBudget";
 
 export type DanimeEpisodeImportWorkflowEnv = {
   DB: D1Database;
@@ -85,31 +87,18 @@ function errorMessage(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
 
-function isRetriable(err: unknown): boolean {
-  return (
-    err instanceof AnnictApiError &&
-    (err.status === 429 || err.status === 0 || err.status >= 500)
-  );
-}
-
 // D1 等の Cloudflare 内部サービス向けの上限超過は drizzle-orm が
 // DrizzleQueryError（message は SQL 文のみ）に包んで cause に入れて
 // 届くため、AnnictApiError 以外は cause を順にたどって判別する
 // （issue #701, CodeRabbit #702）。
 export function isSubrequestLimitError(err: unknown): boolean {
-  if (err instanceof AnnictApiError) {
-    if (err.status !== 0) return false;
-    const detail = err.detail;
-    const message = detail instanceof Error ? detail.message : String(detail);
-    return /too many subrequests/i.test(message);
-  }
   for (
     let cur: unknown = err;
     cur != null;
     cur =
       typeof cur === "object" ? (cur as { cause?: unknown }).cause : undefined
   ) {
-    if (/too many subrequests/i.test(errorMessage(cur))) return true;
+    if (isPlatformSubrequestLimitMessage(errorMessage(cur))) return true;
   }
   return false;
 }
@@ -145,6 +134,52 @@ function parseJobWorkEpisodes(episodesJson: string): DanimeExtractedEpisode[] {
     }));
 }
 
+type WriteResult =
+  | {
+      status: "done";
+      record: {
+        annictRecordId: number;
+        recordNodeId: string;
+        createdAt: string;
+      };
+    }
+  | { status: "failed"; error: string };
+
+/**
+ * Annict に書いた結果を、ジョブの項目 → ローカルの視聴記録の順で反映する。
+ * 逆順だと、視聴記録の保存後に落ちたとき項目が pending のまま残り、
+ * 次の書き込みで Annict に同じ記録を二重に作る。
+ */
+async function settleItemThenMirrorRecord(
+  repo: ReturnType<typeof episodeImportJobRepository>,
+  recordsRepo: ReturnType<typeof episodeRecordsRepository>,
+  jobId: string,
+  item: {
+    id: number;
+    annictWorkId: number;
+    annictEpisodeId: number;
+    episodeNodeId: string;
+  },
+  result: WriteResult,
+): Promise<void> {
+  await repo.finishItem(
+    jobId,
+    item.id,
+    result.status,
+    result.status === "failed" ? result.error : undefined,
+  );
+  if (result.status !== "done") return;
+  await recordsRepo.insertRecord({
+    annictWorkId: item.annictWorkId,
+    annictEpisodeId: item.annictEpisodeId,
+    episodeNodeId: item.episodeNodeId,
+    annictRecordId: result.record.annictRecordId,
+    recordNodeId: result.record.recordNodeId,
+    source: "animeishi",
+    recordedAt: new Date(result.record.createdAt),
+  });
+}
+
 export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
   DanimeEpisodeImportWorkflowEnv,
   DanimeEpisodeImportParams
@@ -155,11 +190,9 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
   ): Promise<void> {
     const { jobId, userId } = event.payload;
     const handoffs = event.payload.handoffCount ?? 0;
-    const d1Budget = createSubrequestBudget(this.d1SubrequestBudget());
+    const d1Meter = createSubrequestMeter(this.d1SubrequestBudget());
     const db = createDb(
-      countingD1Database(this.env.DB, () => {
-        d1Budget.tryConsume();
-      }),
+      countingD1Database(this.env.DB, () => d1Meter.record()),
     );
     const repo = episodeImportJobRepository(db);
     let stepCount = 0;
@@ -177,24 +210,23 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
     };
     const overBudget = () => stepCount >= this.stepBudget();
 
-    const fetchBudget = createSubrequestBudget(this.subrequestBudget());
+    const fetchMeter = createSubrequestMeter(this.subrequestBudget());
     const countedFetch: typeof fetch = (input, init) => {
-      fetchBudget.tryConsume();
-      return fetch(input, init).catch((err: unknown) => {
-        if (err instanceof Error && /too many subrequests/i.test(err.message)) {
-          throw new AnnictBudgetExhaustedError();
-        }
-        throw err;
-      });
+      fetchMeter.record();
+      return fetch(input, init);
     };
-    const outOfBudget = () =>
-      fetchBudget.remaining <= 0 || d1Budget.remaining <= 0;
+    // 1 ユニットも進めずに引き継ぐと、次のインスタンスも同じ所で引き継ぎ続ける。
+    const shouldHandOff = (unitsSoFar: number) =>
+      unitsSoFar > 0 && (fetchMeter.exhausted || d1Meter.exhausted);
     let unitsDone = 0;
     let matchIndex: number | null = null;
 
     try {
       const job = await doStep("load-job", null, async () => {
-        await repo.setJobInstanceId(jobId, event.instanceId, event.instanceId);
+        await repo.compareAndSetJobInstanceId(jobId, {
+          expected: event.instanceId,
+          next: event.instanceId,
+        });
         return repo.getJob(jobId);
       });
       if (!job) {
@@ -210,7 +242,7 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
         let resumeIndex: number | null = null;
         while (i < refs.length) {
           matchIndex = i;
-          if (unitsDone > 0 && outOfBudget()) {
+          if (shouldHandOff(unitsDone)) {
             resumeIndex = i;
             break;
           }
@@ -228,7 +260,7 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
           let j = 0;
           let matchBudgetHit = false;
           for (; j < batchRefs.length && !overBudget(); j++) {
-            if (unitsDone > 0 && outOfBudget()) break;
+            if (shouldHandOff(unitsDone)) break;
             const matched = await doStep(
               `match-${i + j}`,
               { retries: { limit: 2, delay: "10 seconds" } },
@@ -289,8 +321,7 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
               jobId,
               userId,
               countedFetch,
-              outOfBudget,
-              unitsDone,
+              (processedInChunk) => shouldHandOff(unitsDone + processedInChunk),
             ),
         );
         unitsDone += written.processed;
@@ -316,21 +347,39 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
       }
       await doStep("finish", null, () => repo.setJobStatus(jobId, "completed"));
     } catch (err) {
-      if (isSubrequestCapError(err)) {
-        try {
-          await this.createContinuation(repo, jobId, userId, {
-            fromInstanceId: event.instanceId,
-            handoffs,
-            ...(matchIndex == null ? {} : { resumeWorkIndex: matchIndex }),
-          });
-          return;
-        } catch {}
-      }
-      try {
-        await repo.setJobStatus(jobId, "failed", errorMessage(err));
-      } catch {}
-      throw err;
+      await this.handOffOrMarkFailed(err, repo, jobId, userId, {
+        fromInstanceId: event.instanceId,
+        handoffs,
+        ...(matchIndex == null ? {} : { resumeWorkIndex: matchIndex }),
+      });
     }
+  }
+
+  /**
+   * ステップの外で上限に達したとき（ステップ内の検知をすり抜けた例外）も、
+   * 失敗にせず次のインスタンスへ引き継ぐ。引き継げなければ失敗として記録し直す。
+   */
+  private async handOffOrMarkFailed(
+    err: unknown,
+    repo: ReturnType<typeof episodeImportJobRepository>,
+    jobId: string,
+    userId: string,
+    continuation: {
+      fromInstanceId: string;
+      resumeWorkIndex?: number;
+      handoffs: number;
+    },
+  ): Promise<void> {
+    if (isSubrequestCapError(err)) {
+      try {
+        await this.createContinuation(repo, jobId, userId, continuation);
+        return;
+      } catch {}
+    }
+    try {
+      await repo.setJobStatus(jobId, "failed", errorMessage(err));
+    } catch {}
+    throw err;
   }
 
   /**
@@ -380,7 +429,10 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
     // インスタンスが複数立ち上がり得るが、固定 ID なら 2 回目の create が
     // 失敗するだけで重複起動しない。
     const nextId = `${jobId}-h${opts.handoffs + 1}`;
-    await repo.setJobInstanceId(jobId, nextId, opts.fromInstanceId);
+    await repo.compareAndSetJobInstanceId(jobId, {
+      expected: opts.fromInstanceId,
+      next: nextId,
+    });
     try {
       await binding.create({
         id: nextId,
@@ -563,8 +615,7 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
     jobId: string,
     userId: string,
     fetchImpl: typeof fetch,
-    outOfBudget: () => boolean,
-    priorUnits: number,
+    shouldHandOff: (processedInChunk: number) => boolean,
   ): Promise<{ processed: number; budgetExhausted: boolean }> {
     let processed = 0;
     try {
@@ -578,7 +629,7 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
       const trackedNow = new Map<number, Set<number>>();
 
       for (const item of items) {
-        if (priorUnits + processed > 0 && outOfBudget()) {
+        if (shouldHandOff(processed)) {
           return { processed, budgetExhausted: true };
         }
         if (!trackedNow.has(item.annictWorkId)) {
@@ -622,23 +673,13 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
           item.episodeNodeId,
           fetchImpl,
         );
-        await repo.finishItem(
+        await settleItemThenMirrorRecord(
+          repo,
+          recordsRepo,
           jobId,
-          item.id,
-          result.status,
-          result.status === "failed" ? result.error : undefined,
+          item,
+          result,
         );
-        if (result.status === "done" && result.record) {
-          await recordsRepo.insertRecord({
-            annictWorkId: item.annictWorkId,
-            annictEpisodeId: item.annictEpisodeId,
-            episodeNodeId: item.episodeNodeId,
-            annictRecordId: result.record.annictRecordId,
-            recordNodeId: result.record.recordNodeId,
-            source: "animeishi",
-            recordedAt: new Date(result.record.createdAt),
-          });
-        }
         processed += 1;
       }
       return { processed, budgetExhausted: false };
@@ -654,17 +695,7 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
     token: string,
     episodeNodeId: string,
     fetchImpl: typeof fetch,
-  ): Promise<
-    | {
-        status: "done";
-        record: {
-          annictRecordId: number;
-          recordNodeId: string;
-          createdAt: string;
-        };
-      }
-    | { status: "failed"; error: string }
-  > {
+  ): Promise<WriteResult> {
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
         const record = await createAnnictRecord(
@@ -683,7 +714,7 @@ export class DanimeEpisodeImportWorkflow extends WorkflowEntrypoint<
           await sleep(this.rateLimitWaitMs());
           continue;
         }
-        if (isRetriable(err) && attempt === 0) {
+        if (isRetriableAnnictError(err) && attempt === 0) {
           await sleep(this.transientRetryWaitMs());
           continue;
         }

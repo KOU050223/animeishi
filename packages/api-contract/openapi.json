@@ -1653,7 +1653,7 @@
                       ]
                     },
                     "minItems": 1,
-                    "maxItems": 500
+                    "maxItems": 100
                   },
                   "registeredWorkIds": {
                     "type": "array",

@@ -19,6 +19,23 @@ export function createSubrequestBudget(limit: number): SubrequestBudget {
   };
 }
 
+export type SubrequestMeter = {
+  record(): void;
+  readonly exhausted: boolean;
+};
+
+export function createSubrequestMeter(limit: number): SubrequestMeter {
+  let used = 0;
+  return {
+    record() {
+      used++;
+    },
+    get exhausted() {
+      return used >= limit;
+    },
+  };
+}
+
 /**
  * D1Database を包んで、実際にクエリを発行するメソッドの呼び出しを数える
  * （issue #701）。prepare 自体はリクエストを発生させないため、実行系の

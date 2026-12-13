@@ -70,6 +70,7 @@ async function seedJob(
     id: jobId,
     userId: USER_ID,
     status: opts.status ?? "matching",
+    workflowInstanceId: jobId,
     createdAt: now,
     updatedAt: now,
   });

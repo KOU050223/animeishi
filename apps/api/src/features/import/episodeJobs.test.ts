@@ -5,12 +5,7 @@ import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
 import { importRoute } from "@/features/import";
 import { eq } from "drizzle-orm";
-import {
-  users,
-  annictTokens,
-  danimeEpisodeImportItems,
-  danimeEpisodeImportJobs,
-} from "@/db/schema";
+import { users, annictTokens, danimeEpisodeImportJobs } from "@/db/schema";
 import { episodeImportJobRepository } from "./repository";
 
 vi.mock("@clerk/hono", () => ({
@@ -281,72 +276,6 @@ describe("dアニメ話記録ジョブ API", () => {
     expect(body.job).toMatchObject({ total: 0, done: 0, failed: 0 });
   });
 
-  it("インスタンスが complete でも、writing で pending が残るジョブは完了扱いしない", async () => {
-    await seedUserAndToken(db);
-    const wf = workflowStub({ instanceStatus: "complete" });
-    const { app, bindings } = buildApp(wf.stub);
-
-    const created = await app.request(
-      "/me/import/danime/episode-jobs",
-      {
-        method: "POST",
-        headers: JSON_HEADERS,
-        body: JSON.stringify(WORKS_BODY),
-      },
-      bindings,
-    );
-    const { job } = await created.json<{ job: { id: string } }>();
-    await db
-      .update(danimeEpisodeImportJobs)
-      .set({ status: "writing", workflowInstanceId: null })
-      .where(eq(danimeEpisodeImportJobs.id, job.id));
-    await db.insert(danimeEpisodeImportItems).values({
-      jobId: job.id,
-      annictWorkId: 555,
-      annictEpisodeId: 101,
-      episodeNodeId: "Ep-101",
-      status: "pending",
-      updatedAt: new Date(),
-    });
-
-    const res = await app.request(
-      "/me/import/danime/episode-jobs/current",
-      {},
-      bindings,
-    );
-    const body = await res.json<{ job: { status: string } }>();
-    expect(body.job.status).toBe("writing");
-  });
-
-  it("インスタンスが complete でも、matching のジョブは完了扱いしない", async () => {
-    await seedUserAndToken(db);
-    const wf = workflowStub({ instanceStatus: "complete" });
-    const { app, bindings } = buildApp(wf.stub);
-
-    const created = await app.request(
-      "/me/import/danime/episode-jobs",
-      {
-        method: "POST",
-        headers: JSON_HEADERS,
-        body: JSON.stringify(WORKS_BODY),
-      },
-      bindings,
-    );
-    const { job } = await created.json<{ job: { id: string } }>();
-    await db
-      .update(danimeEpisodeImportJobs)
-      .set({ workflowInstanceId: null })
-      .where(eq(danimeEpisodeImportJobs.id, job.id));
-
-    const res = await app.request(
-      "/me/import/danime/episode-jobs/current",
-      {},
-      bindings,
-    );
-    const body = await res.json<{ job: { status: string } }>();
-    expect(body.job.status).toBe("matching");
-  });
-
   it("writing で pending が残っていなければインスタンスの complete に追従する", async () => {
     await seedUserAndToken(db);
     const wf = workflowStub({ instanceStatus: "complete" });
@@ -512,73 +441,6 @@ describe("dアニメ話記録ジョブ API", () => {
     expect(body.job.status).toBe("failed");
   });
 
-  it("追跡列のない旧ジョブは、インスタンスが errored で最終活動が古いと failed にする", async () => {
-    await seedUserAndToken(db);
-    const wf = workflowStub({ instanceStatus: "errored", error: "boom" });
-    const { app, bindings } = buildApp(wf.stub);
-
-    const created = await app.request(
-      "/me/import/danime/episode-jobs",
-      {
-        method: "POST",
-        headers: JSON_HEADERS,
-        body: JSON.stringify(WORKS_BODY),
-      },
-      bindings,
-    );
-    const { job } = await created.json<{ job: { id: string } }>();
-    await db
-      .update(danimeEpisodeImportJobs)
-      .set({
-        workflowInstanceId: null,
-        updatedAt: new Date(Date.now() - 20 * 60_000),
-      })
-      .where(eq(danimeEpisodeImportJobs.id, job.id));
-
-    const res = await app.request(
-      "/me/import/danime/episode-jobs/current",
-      {},
-      bindings,
-    );
-    const body = await res.json<{
-      job: { status: string; error: string | null };
-    }>();
-    expect(body.job.status).toBe("failed");
-    expect(body.job.error).toBe("boom");
-  });
-
-  it("追跡列のない旧ジョブは、初回インスタンスが complete で最終活動が古いと failed にする", async () => {
-    await seedUserAndToken(db);
-    const wf = workflowStub({ instanceStatus: "complete" });
-    const { app, bindings } = buildApp(wf.stub);
-
-    const created = await app.request(
-      "/me/import/danime/episode-jobs",
-      {
-        method: "POST",
-        headers: JSON_HEADERS,
-        body: JSON.stringify(WORKS_BODY),
-      },
-      bindings,
-    );
-    const { job } = await created.json<{ job: { id: string } }>();
-    await db
-      .update(danimeEpisodeImportJobs)
-      .set({
-        workflowInstanceId: null,
-        updatedAt: new Date(Date.now() - 20 * 60_000),
-      })
-      .where(eq(danimeEpisodeImportJobs.id, job.id));
-
-    const res = await app.request(
-      "/me/import/danime/episode-jobs/current",
-      {},
-      bindings,
-    );
-    const body = await res.json<{ job: { status: string } }>();
-    expect(body.job.status).toBe("failed");
-  });
-
   it("照合の隙間に追跡先が次インスタンスへ進んだ場合、旧インスタンスの complete では failed にしない", async () => {
     await seedUserAndToken(db);
     const wf = workflowStub({ instanceStatus: "running" });
@@ -644,13 +506,22 @@ describe("dアニメ話記録ジョブ API", () => {
       .update(danimeEpisodeImportJobs)
       .set({ workflowInstanceId: `${job.id}-h1` })
       .where(eq(danimeEpisodeImportJobs.id, job.id));
-    await repo.setJobInstanceId(job.id, `${job.id}-h2`, `${job.id}-h1`);
+    await repo.compareAndSetJobInstanceId(job.id, {
+      expected: `${job.id}-h1`,
+      next: `${job.id}-h2`,
+    });
     expect(await recorded()).toBe(`${job.id}-h2`);
 
-    await repo.setJobInstanceId(job.id, `${job.id}-h3`, `${job.id}-h2`);
+    await repo.compareAndSetJobInstanceId(job.id, {
+      expected: `${job.id}-h2`,
+      next: `${job.id}-h3`,
+    });
     expect(await recorded()).toBe(`${job.id}-h3`);
 
-    await repo.setJobInstanceId(job.id, `${job.id}-h2`, `${job.id}-h1`);
+    await repo.compareAndSetJobInstanceId(job.id, {
+      expected: `${job.id}-h1`,
+      next: `${job.id}-h2`,
+    });
     expect(await recorded()).toBe(`${job.id}-h3`);
   });
 

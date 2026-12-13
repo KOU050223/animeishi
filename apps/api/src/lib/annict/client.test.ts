@@ -81,12 +81,12 @@ describe("annictGraphQL", () => {
     });
   });
 
-  it("fetch の reject（ネットワーク障害）を AnnictApiError(status=0) に正規化する", async () => {
+  it("fetch の reject（ネットワーク障害）を通信失敗の AnnictApiError に正規化する", async () => {
     const fetchMock = vi.fn().mockRejectedValue(new Error("network down"));
 
     await expect(annictGraphQL("t", "q", {}, fetchMock)).rejects.toMatchObject({
-      name: "AnnictApiError",
-      status: 0,
+      name: "AnnictNetworkError",
+      kind: "network",
     });
   });
 

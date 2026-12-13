@@ -7,6 +7,7 @@ import {
   bearerAuthWithAnnict,
   errorResponseSchema,
 } from "@/lib/openapi";
+import { DANIME_MATCH_MAX_WORKS_PER_REQUEST } from "@animeishi/shared";
 import { DANIME_EPISODE_JOB_STATUSES } from "./schema.db";
 
 const danimeMatchWorkSchema = z.object({
@@ -19,7 +20,10 @@ const danimeMatchRequestSchema = z.object({
   works: z
     .array(danimeMatchWorkSchema)
     .min(1)
-    .max(500, "Up to 500 works per request"),
+    .max(
+      DANIME_MATCH_MAX_WORKS_PER_REQUEST,
+      `Up to ${DANIME_MATCH_MAX_WORKS_PER_REQUEST} works per request`,
+    ),
   registeredWorkIds: z.array(z.number().int().positive()).max(5000).optional(),
 });
 

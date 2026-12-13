@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { DANIME_MATCH_MAX_WORKS_PER_REQUEST } from "@animeishi/shared";
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
@@ -698,12 +699,15 @@ describe("dアニメインポート API", () => {
       expect(res.status).toBe(400);
     });
 
-    it("works が上限（500）を超えると 400", async () => {
-      const works = Array.from({ length: 501 }, (_, i) => ({
-        danimeWorkId: `w${i}`,
-        title: `作品${i}`,
-        targetState: "WATCHED",
-      }));
+    it("works がモバイルの分割単位の上限を超えると 400", async () => {
+      const works = Array.from(
+        { length: DANIME_MATCH_MAX_WORKS_PER_REQUEST + 1 },
+        (_, i) => ({
+          danimeWorkId: `w${i}`,
+          title: `作品${i}`,
+          targetState: "WATCHED",
+        }),
+      );
       const res = await buildApp().request(
         "/me/import/danime/match",
         {
