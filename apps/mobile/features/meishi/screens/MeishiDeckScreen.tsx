@@ -14,7 +14,7 @@ import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
 import { BackButton } from "@mobile/components/ui";
 import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
-import { confirm } from "@mobile/lib/dialog";
+import { alert, confirm } from "@mobile/lib/dialog";
 import { buildProfileUrl } from "@mobile/lib/profileUrl";
 import { MEISHI_ASPECT_RATIO } from "@mobile/features/meishi/defaults";
 import { useMeishiLibrary } from "@mobile/features/meishi/useMeishiLibrary";
@@ -97,6 +97,15 @@ export function MeishiDeckScreen() {
   const createCard = () =>
     router.push({ pathname: "/meishi/edit", params: { create: "1" } });
 
+  const showSaveFailed = () =>
+    alert(
+      t("名刺を保存できませんでした"),
+      t("処理に失敗しました。もう一度お試しください"),
+      {
+        okLabel: "OK",
+      },
+    );
+
   const confirmDelete = (card: MeishiCardData) =>
     confirm(
       t("名刺を削除"),
@@ -104,7 +113,12 @@ export function MeishiDeckScreen() {
       () =>
         void (async () => {
           const before = await loadMeishiLibrary();
-          await removeCard(card.id);
+          try {
+            await removeCard(card.id);
+          } catch {
+            showSaveFailed();
+            return;
+          }
           const after = await loadMeishiLibrary();
           if (before?.defaultCardId === after?.defaultCardId) return;
           const next = after?.cards.find(
@@ -259,7 +273,7 @@ export function MeishiDeckScreen() {
               onPress={() => {
                 const card = menuCard;
                 setMenuCard(null);
-                void duplicateCard(card.id);
+                void duplicateCard(card.id).catch(showSaveFailed);
               }}
               styles={styles}
             />
@@ -272,7 +286,7 @@ export function MeishiDeckScreen() {
                   void setDefault(card.id).then(() => {
                     publishPending.current = true;
                     setPublishDocument(card.document);
-                  });
+                  }, showSaveFailed);
                 }}
                 styles={styles}
               />
