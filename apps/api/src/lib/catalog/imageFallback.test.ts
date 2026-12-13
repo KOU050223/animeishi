@@ -14,6 +14,7 @@ import {
   limitImageFallbackTargets,
   resolveImagesForWorks,
   resolveImagesViaKitsu,
+  resolveKitsuAnimeIds,
 } from "./imageFallback";
 
 describe("isPlaceholderImageUrl", () => {
@@ -643,6 +644,27 @@ describe("resolveImagesViaKitsu", () => {
     expect(res).toEqual([
       { kind: "unknown", annictWorkId: 100, malAnimeId: 21 },
     ]);
+  });
+
+  it("20 件を超える MAL ID は 20 件ずつのリクエストに分けて mappings を引く", async () => {
+    const requested: number[] = [];
+    const fetchImpl = vi.fn(async (input: string) => {
+      const ids = kitsuRequestedMalIds(input);
+      requested.push(ids.length);
+      return makeKitsuResponse(
+        Object.fromEntries(
+          ids.map((id) => [id, `https://media.kitsu.app/${id}.jpg`]),
+        ),
+      );
+    });
+
+    const { ids } = await resolveKitsuAnimeIds(
+      Array.from({ length: 41 }, (_, i) => i + 1),
+      fetchImpl as unknown as typeof fetch,
+    );
+
+    expect(requested.toSorted((a, b) => b - a)).toEqual([20, 20, 1]);
+    expect(ids.size).toBe(41);
   });
 
   it("mappings は 1 リクエストで取り、links.next は追わない（返らなかった ID は Kitsu では解決できなかった作品として残す）", async () => {

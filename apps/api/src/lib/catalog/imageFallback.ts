@@ -391,8 +391,25 @@ async function fetchKitsuMappingEntries(
   fetchImpl: typeof fetch,
   accept: (entry: KitsuMappingEntry) => boolean,
 ): Promise<{ entries: Map<number, KitsuMappingEntry>; complete: boolean }> {
+  const chunks: number[][] = [];
+  for (let i = 0; i < malIds.length; i += KITSU_BATCH_SIZE) {
+    chunks.push(malIds.slice(i, i + KITSU_BATCH_SIZE));
+  }
+  const results = await Promise.all(
+    chunks.map((chunk) => fetchKitsuMappingPage(chunk, fetchImpl, accept)),
+  );
+  return {
+    entries: new Map(results.flatMap((r) => [...r.entries])),
+    complete: results.every((r) => r.complete),
+  };
+}
+
+async function fetchKitsuMappingPage(
+  malIds: number[],
+  fetchImpl: typeof fetch,
+  accept: (entry: KitsuMappingEntry) => boolean,
+): Promise<{ entries: Map<number, KitsuMappingEntry>; complete: boolean }> {
   const out = new Map<number, KitsuMappingEntry>();
-  if (malIds.length === 0) return { entries: out, complete: true };
 
   const first = new URL(KITSU_MAPPINGS_ENDPOINT);
   first.searchParams.set("filter[externalSite]", "myanimelist/anime");
@@ -404,7 +421,7 @@ async function fetchKitsuMappingEntries(
   const requested = new Set(malIds);
 
   // 1 つの MAL ID に付く mappings は 1 行（2026-12-08 に約 2,000 件で重複 0 件）。
-  // 要求件数 = page[limit] なので 1 ページで揃い、次のページは取らない。
+  // 呼び出し側が ID を page[limit] 件ずつに分けるので 1 ページで揃い、次のページは取らない。
   const res = await safeFetch(
     fetchImpl,
     first.toString(),
