@@ -16,6 +16,7 @@ import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 let mockFavoriteMatchCount = 0;
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
+  readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {
       favorites: {

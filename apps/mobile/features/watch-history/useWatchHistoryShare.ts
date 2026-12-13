@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { watchHistoryQueries } from "@/lib/queries/watchHistories";
 
 export function buildWatchHistoryShareUrl(
@@ -33,7 +33,7 @@ export function useShareWatchHistory() {
           }),
         },
       );
-      return res.json() as Promise<{ shareToken: string }>;
+      return readOkJson(res);
     },
     onSuccess: (data) => {
       if (!userId) return;

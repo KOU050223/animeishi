@@ -1,11 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
-
-type AchievementsResponse = InferResponseType<
-  typeof apiClient.me.achievements.$get,
-  200
->;
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 export const ACHIEVEMENTS_QUERY_KEY = ["achievements"] as const;
 
@@ -29,7 +23,7 @@ export const achievementQueries = {
               }),
             },
           );
-          return res.json() as Promise<AchievementsResponse>;
+          return readOkJson(res);
         },
       }),
   },

@@ -116,7 +116,7 @@ describe("apiFetch", () => {
     expect(sentHeaders().authorization).toBe("Bearer clerk_jwt");
   });
 
-  it("トークンが取れないときは ApiRequestError ではなく plain の Error を投げる", async () => {
+  it("トークンが取れないときは送らずに 401 の ApiRequestError を投げる（観測の 4xx 除外に乗せる）", async () => {
     loggedInUser();
     setMockClerkState({ getToken: async () => null });
 
@@ -124,18 +124,20 @@ describe("apiFetch", () => {
       errorMessage: "作品の取得に失敗しました",
     })("https://api.example.com/works").catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(Error);
-    expect(error).not.toBeInstanceOf(ApiRequestError);
+    expect(error).toBeInstanceOf(ApiRequestError);
+    expect((error as ApiRequestError).status).toBe(401);
+    expect((error as ApiRequestError).code).toBe("missing_session_token");
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
-  it("サインアウト中（セッション無し）も plain の Error を投げる", async () => {
+  it("サインアウト中（セッション無し）も 401 の ApiRequestError を投げる", async () => {
     const error = await apiFetch({
       errorMessage: "作品の取得に失敗しました",
     })("https://api.example.com/works").catch((e: unknown) => e);
 
-    expect(error).toBeInstanceOf(Error);
-    expect(error).not.toBeInstanceOf(ApiRequestError);
+    expect(error).toBeInstanceOf(ApiRequestError);
+    expect((error as ApiRequestError).status).toBe(401);
+    expect((error as ApiRequestError).code).toBe("missing_session_token");
     expect(mockFetch).not.toHaveBeenCalled();
   });
 

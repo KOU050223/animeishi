@@ -5,7 +5,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
@@ -16,9 +16,6 @@ import { workListQueries } from "@/lib/queries/workLists";
 import type {
   PublicWorkListsResponse,
   PublicWorkListSort,
-  SavedWorkListResponse,
-  WorkListLikeResponse,
-  WorkListShareResponse,
 } from "@/lib/queries/workLists";
 
 const workListQueryKey = workListQueries.saved.key;
@@ -111,7 +108,7 @@ export function useSaveWorkList() {
             { fetch },
           )
         : await apiClient.me["work-lists"].$post({ json }, { fetch });
-      return res.json() as Promise<SavedWorkListResponse>;
+      return readOkJson(res);
     },
     onSuccess: (data) => {
       queryClient.setQueryData(workListQueryKey(data.id), data);
@@ -134,7 +131,7 @@ export function useShareWorkList() {
           }),
         },
       );
-      return res.json() as Promise<WorkListShareResponse>;
+      return readOkJson(res);
     },
     onSuccess: (data, id) => {
       queryClient.setQueryData(
@@ -220,7 +217,7 @@ export function useToggleWorkListLike() {
             { param },
             { fetch },
           );
-      return res.json() as Promise<WorkListLikeResponse>;
+      return readOkJson(res);
     },
     onSuccess: (data, input) => {
       for (const sort of ["likes", "new"] as const) {

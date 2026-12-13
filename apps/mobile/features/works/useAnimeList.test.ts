@@ -15,6 +15,7 @@ import { createTestQueryClient } from "@/test-utils/queryClient";
 const mockSearchGet = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
+  readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     works: { search: { $get: (...args: unknown[]) => mockSearchGet(...args) } },
   },

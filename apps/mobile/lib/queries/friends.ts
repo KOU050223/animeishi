@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { saveOfflineExchangeToken } from "@/features/friends/offlineExchangeToken";
 
 type FriendsResponse = InferResponseType<
@@ -20,26 +20,6 @@ type FriendUpdatesResponse = InferResponseType<
   200
 >;
 export type FriendUpdateItem = FriendUpdatesResponse["items"][number];
-
-type QrTokenResponse = InferResponseType<
-  (typeof apiClient.me.friends)["qr-token"]["$get"],
-  200
->;
-
-type FriendNoteResponse = InferResponseType<
-  (typeof apiClient.me.friends)[":friendId"]["note"]["$get"],
-  200
->;
-
-export type AddFriendResponse = Extract<
-  InferResponseType<(typeof apiClient.me.friends)["$post"]>,
-  { id: number }
->;
-
-export type FriendRequestSendResponse = Extract<
-  InferResponseType<(typeof apiClient.me)["friend-requests"]["$post"]>,
-  { status: string }
->;
 
 export const friendQueries = {
   all: ["friends"] as const,
@@ -61,7 +41,7 @@ export const friendQueries = {
               }),
             },
           );
-          return res.json() as Promise<FriendRequestsResponse>;
+          return readOkJson(res);
         },
       }),
   },
@@ -80,7 +60,7 @@ export const friendQueries = {
               }),
             },
           );
-          const data = (await res.json()) as QrTokenResponse;
+          const data = await readOkJson(res);
           if (args.userId) {
             await saveOfflineExchangeToken({
               userId: args.userId,
@@ -111,7 +91,7 @@ export const friendQueries = {
               }),
             },
           );
-          return res.json() as Promise<FriendNoteResponse>;
+          return readOkJson(res);
         },
       }),
   },
@@ -134,7 +114,7 @@ export const friendQueries = {
               }),
             },
           );
-          return res.json() as Promise<FriendUpdatesResponse>;
+          return readOkJson(res);
         },
       }),
   },
@@ -153,7 +133,7 @@ export const friendQueries = {
               }),
             },
           );
-          return res.json() as Promise<FriendsResponse>;
+          return readOkJson(res);
         },
       }),
   },

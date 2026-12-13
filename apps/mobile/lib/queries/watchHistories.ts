@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { ACHIEVEMENTS_QUERY_KEY } from "@/lib/queries/achievements";
 import { WATCH_HISTORY_QUERY_KEY } from "@/features/watch-history/watchHistoryKey";
 import { workQueries, type WorkDetailResponse } from "@/lib/queries/works";
@@ -11,10 +11,6 @@ export type WatchHistoriesResponse = InferResponseType<
   200
 >;
 export type WatchHistoryItem = WatchHistoriesResponse[number];
-type WatchHistoryShareResponse = InferResponseType<
-  (typeof apiClient.me)["watch-histories"]["share"]["$get"],
-  200
->;
 
 export const watchHistoryQueries = {
   all: WATCH_HISTORY_QUERY_KEY,
@@ -35,7 +31,7 @@ export const watchHistoryQueries = {
               }),
             },
           );
-          const items = (await res.json()) as WatchHistoriesResponse;
+          const items = await readOkJson(res);
           void client.invalidateQueries({
             queryKey: ACHIEVEMENTS_QUERY_KEY,
           });
@@ -80,7 +76,7 @@ export const watchHistoryQueries = {
                 }),
               },
             );
-            return res.json() as Promise<WatchHistoryShareResponse>;
+            return readOkJson(res);
           },
         }),
     },

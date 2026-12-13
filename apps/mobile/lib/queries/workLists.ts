@@ -1,6 +1,6 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { ApiRequestError } from "@/lib/apiError";
 
 export type PublicWorkListsResponse = InferResponseType<
@@ -9,27 +9,6 @@ export type PublicWorkListsResponse = InferResponseType<
 >;
 export type PublicWorkListItem = PublicWorkListsResponse["items"][number];
 export type PublicWorkListSort = "likes" | "new";
-
-export type SavedWorkListResponse = InferResponseType<
-  (typeof apiClient.me)["work-lists"][":id"]["$get"],
-  200
->;
-type WorkListsResponse = InferResponseType<
-  (typeof apiClient.me)["work-lists"]["$get"],
-  200
->;
-type PublicWorkListDetailResponse = InferResponseType<
-  (typeof apiClient)["work-lists"][":id"]["$get"],
-  200
->;
-export type WorkListShareResponse = InferResponseType<
-  (typeof apiClient.me)["work-lists"][":id"]["share"]["$post"],
-  200
->;
-export type WorkListLikeResponse = InferResponseType<
-  (typeof apiClient)["work-lists"][":id"]["like"]["$put"],
-  200
->;
 
 const PUBLIC_LIST_PAGE_LIMIT = "20";
 
@@ -50,7 +29,7 @@ export const workListQueries = {
                 }),
               },
             );
-            return (await res.json()) as SavedWorkListResponse;
+            return await readOkJson(res);
           } catch (error) {
             if (error instanceof ApiRequestError && error.status === 404) {
               return null;
@@ -74,7 +53,7 @@ export const workListQueries = {
               }),
             },
           );
-          return res.json() as Promise<WorkListsResponse>;
+          return readOkJson(res);
         },
       }),
   },
@@ -93,7 +72,7 @@ export const workListQueries = {
               }),
             },
           );
-          return res.json() as Promise<WorkListsResponse>;
+          return readOkJson(res);
         },
       }),
   },
@@ -116,7 +95,7 @@ export const workListQueries = {
                 }),
               },
             );
-            return res.json() as Promise<PublicWorkListDetailResponse>;
+            return readOkJson(res);
           },
         }),
     },
@@ -140,7 +119,7 @@ export const workListQueries = {
                 }),
               },
             );
-            return res.json() as Promise<PublicWorkListsResponse>;
+            return readOkJson(res);
           },
           getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
         }),

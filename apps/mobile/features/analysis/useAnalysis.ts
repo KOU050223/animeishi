@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import {
   ApiRequestError,
   readApiErrorCode,
@@ -65,7 +65,7 @@ export function useGenerateAnalysis() {
           },
         }),
       });
-      return res.json() as Promise<GenerateAnalysisResponse>;
+      return readOkJson(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({

@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 type StoriesResponse = InferResponseType<
   (typeof apiClient.me.feed.stories)["$get"],
@@ -25,7 +25,7 @@ export const friendWatchStoriesQueries = {
               }),
             },
           );
-          return res.json() as Promise<StoriesResponse>;
+          return readOkJson(res);
         },
       }),
   },

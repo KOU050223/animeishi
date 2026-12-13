@@ -1,4 +1,6 @@
 import { hc } from "hono/client";
+import type { ClientResponse } from "hono/client";
+import type { SuccessStatusCode } from "hono/utils/http-status";
 import type { Hono } from "hono";
 import type { BlankEnv } from "hono/types";
 import type { rpcSchema } from "@animeishi/api-contract/rpc";
@@ -45,12 +47,36 @@ export async function clerkSessionToken(): Promise<string | null> {
   return (await clerk?.session?.getToken()) ?? null;
 }
 
+type OkJson<R> =
+  R extends ClientResponse<infer T, infer U, "json">
+    ? U extends SuccessStatusCode
+      ? T
+      : never
+    : never;
+
+/**
+ * apiFetch を通した呼び出しの JSON 本文を、成功ステータスの型だけで読む。
+ * apiFetch は ok でない応答を例外にするため、ここに届くのは成功応答だけ。
+ */
+export function readOkJson<R extends ClientResponse<unknown, number, "json">>(
+  res: R,
+): Promise<OkJson<R>> {
+  return res.json() as Promise<OkJson<R>>;
+}
+
 export function apiFetch(options: ApiFetchOptions): typeof fetch {
   const { annict = false } = options;
   return async (input, init) => {
     const token = await clerkSessionToken();
-    if (!token)
-      throw new Error(i18next.t("認証トークンが取得できませんでした"));
+    // サインアウト直後などの 401 相当。素の Error だと観測側の 4xx 除外を
+    // すり抜けるため、HTTP エラーと同じ型で投げる。
+    if (!token) {
+      throw new ApiRequestError(
+        401,
+        i18next.t("認証トークンが取得できませんでした"),
+        "missing_session_token",
+      );
+    }
     // hono client は URL 文字列 + init.headers で呼ぶが、Request をそのまま
     // 渡す呼び方でも元のヘッダを保持する（fetch と同じく init.headers が優先）。
     const headers = new Headers(

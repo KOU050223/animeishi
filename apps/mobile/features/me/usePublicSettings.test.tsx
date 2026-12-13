@@ -11,6 +11,7 @@ import { setMockClerkState } from "@/__mocks__/@clerk/expo";
 const mockVisibilityPut = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@/lib/api", () => ({
+  readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {
       profile: {

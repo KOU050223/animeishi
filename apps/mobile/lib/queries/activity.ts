@@ -1,6 +1,6 @@
 import { infiniteQueryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 type FeedResponse = InferResponseType<(typeof apiClient.me.feed)["$get"], 200>;
 export type ActivityFeedItem = FeedResponse["items"][number];
@@ -30,7 +30,7 @@ export const activityFeedQueries = {
               }),
             },
           );
-          return res.json() as Promise<FeedResponse>;
+          return readOkJson(res);
         },
         getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
       }),

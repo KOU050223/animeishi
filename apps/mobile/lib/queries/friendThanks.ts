@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 type FriendThanksResponse = InferResponseType<
   (typeof apiClient.me)["friend-thanks"]["$get"],
@@ -28,7 +28,7 @@ export const friendThanksQueries = {
               }),
             },
           );
-          return res.json() as Promise<FriendThanksResponse>;
+          return readOkJson(res);
         },
       }),
   },

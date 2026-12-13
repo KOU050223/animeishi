@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import { apiClient, apiFetch, clerkSessionToken } from "@/lib/api";
+import { apiClient, apiFetch, clerkSessionToken, readOkJson } from "@/lib/api";
 import { ApiRequestError } from "@/lib/apiError";
 import { ANNICT_CONNECTION_QUERY_KEY } from "./connectionKey";
 import { type UseAnnictConnection } from "./useAnnictConnection";
@@ -24,7 +24,7 @@ export function useAnnictConnection(): UseAnnictConnection {
             }),
           },
         );
-        const body = (await res.json()) as { connected: boolean };
+        const body = await readOkJson(res);
         return { connected: body.connected };
       } catch (error) {
         if (error instanceof ApiRequestError) return { connected: false };

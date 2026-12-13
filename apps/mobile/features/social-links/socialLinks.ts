@@ -1,7 +1,7 @@
 import { useAuth } from "@clerk/expo";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PUBLIC_PROFILE_QUERY_KEY } from "@/features/user/publicProfile";
-import { apiClient, apiFetch, clerkSessionToken } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { socialLinkQueries } from "@/lib/queries/socialLinks";
 
 export type SocialLinkKind =
@@ -62,7 +62,6 @@ export function useSaveSocialLinks() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: async (items: SocialLinkInput[]) => {
-      if (!(await clerkSessionToken())) throw new Error("Unauthorized");
       const res = await apiClient.me["social-links"].$put(
         { json: { items } },
         {
@@ -71,7 +70,7 @@ export function useSaveSocialLinks() {
           }),
         },
       );
-      return res.json();
+      return readOkJson(res);
     },
     onSuccess: async () => {
       await client.invalidateQueries({

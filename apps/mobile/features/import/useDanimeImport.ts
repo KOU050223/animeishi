@@ -1,8 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
-import type { InferResponseType } from "hono/client";
 import { DANIME_MATCH_MAX_WORKS_PER_REQUEST } from "@animeishi/shared";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 import { NOT_PERSISTED_QUERY_META } from "@/lib/queryClient";
 import { ApiRequestError } from "@/lib/apiError";
 import {
@@ -166,10 +165,7 @@ export function useDanimeMatch({
             }),
           },
         );
-        const body = (await res.json()) as InferResponseType<
-          (typeof apiClient.me)["import"]["danime"]["match"]["$post"],
-          200
-        >;
+        const body = await readOkJson(res);
         if (body.stats) {
           stats = {
             localPassSearches:
@@ -262,10 +258,7 @@ export function useBulkRegisterWatchHistory() {
               }),
             },
           );
-          body = (await res.json()) as InferResponseType<
-            (typeof apiClient.me)["watch-histories"]["bulk"]["$post"],
-            200
-          >;
+          body = await readOkJson(res);
         } catch (error) {
           if (error instanceof ApiRequestError) {
             requestError =
@@ -363,10 +356,7 @@ export function useCreateDanimeEpisodeJob() {
           }),
         },
       );
-      return res.json() as Promise<{
-        job: DanimeEpisodeJob | null;
-        created: boolean;
-      }>;
+      return readOkJson(res);
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({

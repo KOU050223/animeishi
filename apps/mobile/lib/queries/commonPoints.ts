@@ -1,12 +1,5 @@
 import { queryOptions } from "@tanstack/react-query";
-import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch, clerkSessionToken } from "@/lib/api";
-import { ApiRequestError } from "@/lib/apiError";
-
-type CommonPointsResponse = InferResponseType<
-  (typeof apiClient.users)[":id"]["common"]["$get"],
-  200
->;
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 export const commonPointsQueries = {
   all: ["common-points"] as const,
@@ -17,9 +10,6 @@ export const commonPointsQueries = {
       queryOptions({
         queryKey: commonPointsQueries.key(args.userId, args.uid),
         queryFn: async () => {
-          if (!(await clerkSessionToken())) {
-            throw new ApiRequestError(401, "認証が必要です");
-          }
           const res = await apiClient.users[":id"].common.$get(
             { param: { id: args.uid } },
             {
@@ -28,7 +18,7 @@ export const commonPointsQueries = {
               }),
             },
           );
-          return res.json() as Promise<CommonPointsResponse>;
+          return readOkJson(res);
         },
       }),
   },

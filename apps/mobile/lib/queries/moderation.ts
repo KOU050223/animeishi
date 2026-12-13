@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 type BlocksResponse = InferResponseType<
   (typeof apiClient.me.blocks)["$get"],
@@ -26,7 +26,7 @@ export const blockQueries = {
               }),
             },
           );
-          return res.json() as Promise<BlocksResponse>;
+          return readOkJson(res);
         },
       }),
   },

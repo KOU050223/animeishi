@@ -1,6 +1,6 @@
 import { infiniteQueryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import { apiClient, apiFetch } from "@/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@/lib/api";
 
 export type PublicUsersResponse = InferResponseType<
   (typeof apiClient)["users"]["public"]["$get"],
@@ -34,7 +34,7 @@ export const publicUserQueries = {
               }),
             },
           );
-          return res.json() as Promise<PublicUsersResponse>;
+          return readOkJson(res);
         },
         getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
       }),
