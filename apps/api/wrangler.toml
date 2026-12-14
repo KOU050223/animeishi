@@ -116,6 +116,9 @@ ALLOWED_ORIGINS = "https://animeishi-web-production.uozumi05.workers.dev,*-anime
 CLERK_AUTHORIZED_PARTIES = "https://animeishi.uomi.dev,https://animeishi-web-production.uozumi05.workers.dev"
 # OGP HTML（GET /user/:uid）の「Web で見る」導線に使う Web 版のベース URL。
 PUBLIC_WEB_URL = "https://animeishi.uomi.dev"
+# 強制アップデートの最低版（semver。issue #976）。これより古い iOS アプリは更新画面で止まる。
+# 未設定なら確認しない。変える手順は docs/runbook/production-tasks.md の「強制アップデート」。
+# MIN_APP_VERSION = "1.0.0"
 
 [env.production.triggers]
 # 10 分おきだと未解決行の棚卸しクエリが annict_works を全行スキャンし続け、

@@ -192,6 +192,26 @@ pnpm exec wrangler secret delete ANNICT_SHARED_READ_TOKEN --env preview
 トークンを削除する。停止の判断基準は `docs/05_annict-integration-plan.md` の
 「追補: 未連携の利用者の作品情報」の「前提が変わったら」。
 
+## 強制アップデート（MIN_APP_VERSION）
+
+API の互換が壊れたときなど、古い iOS アプリを止めたいときに使う（issue #976）。
+`apps/api/wrangler.toml` の `[env.production.vars]` にある `MIN_APP_VERSION` より
+古い版（`appVersion`。ビルド番号ではない）のアプリは、起動時とフォアグラウンド復帰時に
+閉じられない更新画面を出し、App Store へ誘導する。Web は対象外。
+
+1. App Store に最低版以上のビルドが公開済みで、審査も通っていることを確かめる
+   （公開前に上げると、誰も更新できずに止まる）
+2. `apps/api/wrangler.toml` の `# MIN_APP_VERSION = "1.0.0"` のコメントを外し、
+   最低版を semver（`1.2.3`）で書いて PR を作る。semver でない値は無視される
+3. main にマージすると deploy-api.yml が本番にデプロイし、その時点から効く。
+   `curl https://animeishi-api.uomi.dev/app/requirements` で `minAppVersion` が返ることを確かめる
+
+止めるのをやめるときは、`MIN_APP_VERSION` を消すか下げて同じ手順でデプロイする。
+次の起動かフォアグラウンド復帰で更新画面が閉じる。
+
+> Cloudflare のダッシュボードで vars を変えても、次のデプロイで `wrangler.toml` の値に
+> 戻る。必ず `wrangler.toml` を変える。
+
 ## 通報モデレーション（reports.\*）
 
 `apps/api/scripts/reports.sh` の Taskfile ラッパー。使い方は `bash apps/api/scripts/reports.sh --help`。

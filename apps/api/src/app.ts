@@ -9,6 +9,7 @@ import { handleError, type ObservabilityBindings } from "./observability";
 import { achievements } from "./features/achievements";
 import { analysis } from "./features/analysis";
 import { annict } from "./features/annict";
+import { appRequirements } from "./features/app-requirements";
 import { common } from "./features/common";
 import { episodeRecords, workEpisodes } from "./features/episode-records";
 import { workRatings } from "./features/work-ratings";
@@ -53,6 +54,7 @@ export type AppBindings = Env &
     AI: Ai;
     MAL_CLIENT_ID?: string;
     ANNICT_SHARED_READ_TOKEN?: string;
+    MIN_APP_VERSION?: string;
   };
 
 const app = new OpenAPIHono<{ Bindings: AppBindings }>();
@@ -84,6 +86,7 @@ app.onError(handleError);
 
 const publicRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/health", health)
+  .route("/app", appRequirements)
   .route("/share", share)
   .route("/images", images)
   .route("/auth", demoSignIn)
