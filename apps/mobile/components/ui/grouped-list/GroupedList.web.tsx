@@ -13,7 +13,7 @@ export function GroupedList({ sections }: GroupedListProps) {
           <Text className="mb-2 text-sm font-medium text-secondary">
             {section.title}
           </Text>
-          <View className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900">
+          <View className="rounded-xl border border-border bg-background">
             {section.rows.map((row, index) => (
               <View key={row.key}>
                 {index > 0 ? (

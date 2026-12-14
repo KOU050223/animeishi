@@ -88,8 +88,8 @@ function ReasonStep({
               key={key}
               className={`flex-row items-center gap-3 rounded-xl border px-4 py-3 ${
                 selected
-                  ? "border-indigo-400 bg-indigo-50 dark:border-indigo-600 dark:bg-indigo-950"
-                  : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+                  ? "border-indigo-400 bg-primary-soft dark:border-indigo-600"
+                  : "border-border bg-background"
               }`}
               onPress={() => onToggleReason(key)}
               accessibilityRole="checkbox"
@@ -116,7 +116,7 @@ function ReasonStep({
         multiline
         numberOfLines={3}
         maxLength={500}
-        className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-foreground"
+        className="rounded-lg border border-slate-200 dark:border-slate-600 bg-background px-3 py-2.5 text-foreground"
         accessibilityLabel={t("その他の理由を入力")}
       />
 
@@ -173,7 +173,7 @@ function SummaryStep({
             {t("削除対象データの取得に失敗しました")}
           </Text>
           <TouchableOpacity
-            className="rounded-lg bg-indigo-600 px-6 py-3"
+            className="rounded-lg bg-primary px-6 py-3"
             onPress={onRetry}
             accessibilityRole="button"
             accessibilityLabel={t("削除対象データを再取得")}
@@ -182,12 +182,12 @@ function SummaryStep({
           </TouchableOpacity>
         </View>
       ) : (
-        <View className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4">
+        <View className="rounded-xl border border-border bg-background px-4">
           {rows.map((row, i) => (
             <View
               key={row.label}
               className={`flex-row items-center justify-between py-3 ${
-                i > 0 ? "border-t border-slate-100 dark:border-slate-800" : ""
+                i > 0 ? "border-t border-border-muted" : ""
               }`}
             >
               <Text className="text-foreground">{row.label}</Text>
@@ -335,10 +335,7 @@ export function DeleteAccountScreen() {
     : null;
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen
         options={{
           title: t("アカウントを削除"),

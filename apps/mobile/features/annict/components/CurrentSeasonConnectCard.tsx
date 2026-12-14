@@ -46,7 +46,7 @@ export function CurrentSeasonConnectCard({
 
   return (
     <View
-      className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800"
+      className="rounded-xl border border-border bg-surface p-4"
       testID={testID ?? "current-season-connect-card"}
     >
       <View className="mb-3 flex-row items-center gap-3">
@@ -54,7 +54,7 @@ export function CurrentSeasonConnectCard({
           {[0, 1, 2].map((i) => (
             <View
               key={i}
-              className="h-20 w-14 items-center justify-center rounded-md bg-slate-100 dark:bg-slate-700"
+              className="h-20 w-14 items-center justify-center rounded-md bg-surface-muted"
             >
               <Ionicons name="tv-outline" size={20} color={colors.textMuted} />
             </View>
@@ -77,7 +77,7 @@ export function CurrentSeasonConnectCard({
       <TouchableOpacity
         onPress={onConnect}
         disabled={isConnecting}
-        className="items-center rounded-lg bg-indigo-600 py-2.5"
+        className="items-center rounded-lg bg-primary py-2.5"
         accessibilityRole="button"
         accessibilityLabel={isConnecting ? t("連携中...") : t(connectLabel)}
         accessibilityState={{ disabled: isConnecting, busy: isConnecting }}

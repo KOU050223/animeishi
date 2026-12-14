@@ -77,7 +77,7 @@ export function PasskeyRegisterPrompt({ onDone }: Props) {
       )}
 
       <TouchableOpacity
-        className="bg-indigo-600 rounded-lg py-4 items-center mb-4"
+        className="bg-primary rounded-lg py-4 items-center mb-4"
         onPress={handleRegister}
         disabled={loading}
         testID="register-passkey-button"

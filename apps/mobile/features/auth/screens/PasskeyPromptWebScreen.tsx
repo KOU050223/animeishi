@@ -12,10 +12,7 @@ export function PasskeyPromptWebScreen() {
   }
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["top", "bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="flex-1 justify-center px-6 py-10">
         <PasskeyRegisterPrompt
           onDone={() => router.replace("/onboarding?fresh=1")}

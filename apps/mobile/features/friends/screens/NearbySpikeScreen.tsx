@@ -130,10 +130,7 @@ export function NearbySpikeScreen() {
   const peerList = Object.values(peers);
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen
         options={{
           title: t("近づけて交換（試作）"),
@@ -162,7 +159,7 @@ export function NearbySpikeScreen() {
           </Text>
 
           {errorMessage ? (
-            <View className="mt-3 rounded-lg bg-red-50 px-4 py-3 dark:bg-red-950">
+            <View className="mt-3 rounded-lg bg-danger-soft px-4 py-3">
               <Text
                 className="text-sm font-medium text-danger"
                 accessibilityRole="alert"
@@ -181,7 +178,7 @@ export function NearbySpikeScreen() {
               {peerList.map((peer) => (
                 <View
                   key={peer.peerId}
-                  className="rounded-2xl border border-slate-200 px-5 py-4 dark:border-slate-700"
+                  className="rounded-2xl border border-border px-5 py-4"
                 >
                   <View className="flex-row items-center justify-between">
                     <Text className="text-lg font-semibold text-foreground">

@@ -74,7 +74,7 @@ export function BlockedUsersScreen() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900">
+      <View className="flex-1 items-center justify-center bg-background">
         <ActivityIndicator size="large" color={colors.primaryText} />
       </View>
     );
@@ -82,17 +82,14 @@ export function BlockedUsersScreen() {
 
   if (isError) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["bottom"]}
-      >
+      <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
         {screenOptions}
         <View className="flex-1 items-center justify-center px-8">
           <Text className="mb-4 text-center text-danger">
             {t("ブロック一覧の取得に失敗しました")}
           </Text>
           <TouchableOpacity
-            className="rounded-lg bg-indigo-600 px-6 py-3"
+            className="rounded-lg bg-primary px-6 py-3"
             onPress={() => refetch()}
             accessibilityRole="button"
             accessibilityLabel={t("ブロック一覧を再取得")}
@@ -107,10 +104,7 @@ export function BlockedUsersScreen() {
   const list = blocked ?? [];
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       {screenOptions}
       <View className="px-4 pb-3 pt-3">
         <Text className="mt-0.5 text-xs text-muted">
@@ -134,7 +128,7 @@ export function BlockedUsersScreen() {
               <Image
                 source={{ uri: item.profileImageUrl }}
                 style={{ width: 48, height: 48, borderRadius: 24 }}
-                className="bg-slate-200 dark:bg-slate-700"
+                className="bg-surface-strong"
                 resizeMode="cover"
               />
             ) : (

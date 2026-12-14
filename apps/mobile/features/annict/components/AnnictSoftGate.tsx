@@ -64,7 +64,7 @@ export function AnnictSoftGate({
   if (variant === "compact") {
     return (
       <View
-        className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800"
+        className="rounded-xl border border-border bg-surface p-4"
         testID={testID ?? "annict-soft-gate"}
       >
         <View className="flex-row items-start gap-2">
@@ -83,7 +83,7 @@ export function AnnictSoftGate({
           </Text>
         )}
 
-        {connectButton("mt-3 items-center rounded-lg bg-indigo-600 py-2.5")}
+        {connectButton("mt-3 items-center rounded-lg bg-primary py-2.5")}
       </View>
     );
   }
@@ -93,7 +93,7 @@ export function AnnictSoftGate({
       className="items-center justify-center px-8 py-16"
       testID={testID ?? "annict-soft-gate"}
     >
-      <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-indigo-50 dark:bg-indigo-950">
+      <View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-primary-soft">
         <Ionicons name="link-outline" size={28} color={colors.primaryText} />
       </View>
 
@@ -113,7 +113,7 @@ export function AnnictSoftGate({
         </Text>
       )}
 
-      {connectButton("w-full items-center rounded-xl bg-indigo-600 py-3")}
+      {connectButton("w-full items-center rounded-xl bg-primary py-3")}
     </View>
   );
 }

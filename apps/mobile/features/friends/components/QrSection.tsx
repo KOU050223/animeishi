@@ -60,7 +60,7 @@ export function QrSection() {
   }, [isFocused]);
 
   return (
-    <View className="flex-1 bg-white dark:bg-slate-900">
+    <View className="flex-1 bg-background">
       <SegmentedControl
         items={[
           ...(nearbyExchange.platformAvailable
@@ -279,8 +279,8 @@ function MeishiPickerChip({
     <TouchableOpacity
       className={`rounded-full border px-3 py-1.5 ${
         active
-          ? "border-indigo-600 bg-indigo-600"
-          : "border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-800"
+          ? "border-indigo-600 bg-primary"
+          : "border-border-strong bg-surface"
       }`}
       onPress={onPress}
       accessibilityRole="button"
@@ -399,7 +399,7 @@ function QrShareActions({ shareUrl }: { shareUrl: string }) {
     <>
       <View className="flex-row gap-2 mt-4 self-stretch">
         <TouchableOpacity
-          className="flex-1 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-lg py-2 items-center"
+          className="flex-1 bg-primary-soft border border-indigo-200 dark:border-indigo-800 rounded-lg py-2 items-center"
           onPress={() => void onShareLink()}
           accessibilityRole="button"
           accessibilityLabel={t("リンクを共有")}
@@ -410,7 +410,7 @@ function QrShareActions({ shareUrl }: { shareUrl: string }) {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="flex-1 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-lg py-2 items-center"
+          className="flex-1 bg-primary-soft border border-indigo-200 dark:border-indigo-800 rounded-lg py-2 items-center"
           onPress={() => void onCopyLink()}
           accessibilityRole="button"
           accessibilityLabel={t("リンクをコピー")}
@@ -421,7 +421,7 @@ function QrShareActions({ shareUrl }: { shareUrl: string }) {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="flex-1 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-lg py-2 items-center"
+          className="flex-1 bg-primary-soft border border-indigo-200 dark:border-indigo-800 rounded-lg py-2 items-center"
           onPress={() => void onSaveImage()}
           disabled={isSavingImage}
           accessibilityRole="button"

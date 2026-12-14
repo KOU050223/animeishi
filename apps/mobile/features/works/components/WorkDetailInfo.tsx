@@ -83,7 +83,7 @@ function SeasonLinkChip({
     <TouchableOpacity
       onPress={onPress}
       hitSlop={8}
-      className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 dark:border-indigo-800 dark:bg-indigo-950"
+      className="rounded-full border border-indigo-200 bg-primary-soft px-2.5 py-1 dark:border-indigo-800"
       accessibilityRole="button"
       accessibilityLabel={t("{{label}}の作品一覧を見る", { label })}
       testID={testID}
@@ -315,7 +315,7 @@ function CreditChip({
     <TouchableOpacity
       onPress={onPress}
       hitSlop={8}
-      className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-1 dark:border-indigo-800 dark:bg-indigo-950"
+      className="rounded-full border border-indigo-200 bg-primary-soft px-2.5 py-1 dark:border-indigo-800"
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       testID={testID}

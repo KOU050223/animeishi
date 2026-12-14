@@ -536,10 +536,7 @@ function DanimeImportReview({ lists }: { lists: DanimeExtractedLists }) {
   }
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["top", "bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <ReviewHeader
         checkedCount={rows.filter((r) => r.checked && r.selected).length}
         total={rows.length}
@@ -575,7 +572,7 @@ function ImportResultView({
 }) {
   const { t } = useTranslation();
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-900 items-center justify-center px-8">
+    <SafeAreaView className="flex-1 bg-background items-center justify-center px-8">
       <Text className="text-lg font-bold text-foreground">{t("登録結果")}</Text>
       <Text className="text-sm text-secondary mt-3 text-center">
         {t("成功: {{succeeded}} 件 / 失敗・未処理: {{failed}} 件", {
@@ -604,7 +601,7 @@ function ImportResultView({
       )}
       <EpisodeJobResult result={result} />
       <TouchableOpacity
-        className="mt-6 bg-indigo-600 rounded-xl px-8 py-3"
+        className="mt-6 bg-primary rounded-xl px-8 py-3"
         onPress={onClose}
         accessibilityRole="button"
         accessibilityLabel={t("視聴履歴へ戻る")}
@@ -655,7 +652,7 @@ function MatchingView({
   const { t } = useTranslation();
   const colors = useThemeColors();
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-slate-900 items-center justify-center px-8">
+    <SafeAreaView className="flex-1 bg-background items-center justify-center px-8">
       <ActivityIndicator size="large" color={colors.primaryText} />
       <Text className="text-sm text-muted mt-4">
         {t("Annict の作品と照合しています…")}
@@ -680,10 +677,7 @@ function MatchErrorView({
   const { t } = useTranslation();
   const router = useRouter();
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["top", "bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <BackButton
         className="ml-2 self-start"
         onPress={() => router.back()}
@@ -694,7 +688,7 @@ function MatchErrorView({
           {t(danimeMatchErrorMessage(error) as TranslationKey)}
         </Text>
         <TouchableOpacity
-          className="mt-4 bg-indigo-600 rounded-xl px-8 py-3"
+          className="mt-4 bg-primary rounded-xl px-8 py-3"
           onPress={onRetry}
           accessibilityRole="button"
           accessibilityLabel={t("再試行")}
@@ -721,7 +715,7 @@ function ReviewHeader({
   const router = useRouter();
   const episodeCount = countWatchedEpisodes(episodeWorks);
   return (
-    <View className="px-4 pb-3 border-b border-slate-100 dark:border-slate-800">
+    <View className="px-4 pb-3 border-b border-border-muted">
       <BackButton
         className="-ml-2 self-start"
         onPress={() => router.back()}
@@ -784,7 +778,7 @@ function RegisterFooter({
   const registerElapsedSec = useElapsedSeconds(progress !== null);
   const enabled = (checkedCount > 0 || hasEpisodes) && !busy;
   return (
-    <View className="px-4 py-3 border-t border-slate-100 dark:border-slate-800">
+    <View className="px-4 py-3 border-t border-border-muted">
       {progress !== null && (
         <Text className="text-xs text-muted text-center mb-2">
           {t("登録中… {{done}} / {{total}}（{{seconds}} 秒経過）", {
@@ -801,7 +795,7 @@ function RegisterFooter({
       )}
       <TouchableOpacity
         className={`rounded-xl py-3 items-center ${
-          enabled ? "bg-indigo-600" : "bg-slate-300 dark:bg-slate-700"
+          enabled ? "bg-primary" : "bg-slate-300 dark:bg-slate-700"
         }`}
         onPress={onRegister}
         disabled={!enabled}
@@ -846,15 +840,15 @@ function ReviewRow({
     item.targetState === "WATCHED" ? colors.success : colors.primaryText;
 
   return (
-    <View className="py-3 border-b border-slate-100 dark:border-slate-800">
+    <View className="py-3 border-b border-border-muted">
       <View className="flex-row items-center gap-3">
         <TouchableOpacity
           onPress={() => onToggle(index)}
           disabled={!selected || locked}
           className={`w-6 h-6 rounded-md border items-center justify-center ${
             checked && selected
-              ? "bg-indigo-600 border-indigo-600"
-              : "border-slate-300 dark:border-slate-600"
+              ? "bg-primary border-indigo-600"
+              : "border-border-strong"
           }`}
           accessibilityRole="checkbox"
           accessibilityState={{
@@ -1000,8 +994,8 @@ function CandidatePicker({
             onPress={() => onSelect(rowIndex, c)}
             className={`flex-row items-center gap-2 rounded-lg border px-2 py-1.5 ${
               isSelected
-                ? "border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-950"
-                : "border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-800"
+                ? "border-indigo-500 bg-primary-soft dark:border-indigo-400"
+                : "border-slate-200 bg-surface dark:border-slate-600"
             }`}
             accessibilityRole="button"
             accessibilityLabel={t("候補: {{title}}", { title: c.title })}

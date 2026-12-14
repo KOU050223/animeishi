@@ -40,7 +40,7 @@ function AnnouncementModal({
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 items-center justify-center bg-black/50 px-6">
         <View
-          className="max-h-[80%] w-full max-w-sm rounded-2xl bg-white p-6 dark:bg-slate-800"
+          className="max-h-[80%] w-full max-w-sm rounded-2xl bg-surface p-6"
           accessibilityViewIsModal
           testID="announcement-modal"
         >
@@ -61,7 +61,7 @@ function AnnouncementModal({
                 void Linking.openURL(linkUrl);
                 onClose();
               }}
-              className="mt-4 items-center rounded-lg bg-indigo-600 px-4 py-2.5"
+              className="mt-4 items-center rounded-lg bg-primary px-4 py-2.5"
               accessibilityRole="link"
               accessibilityLabel={t("詳しく見る")}
               testID="announcement-open-link"

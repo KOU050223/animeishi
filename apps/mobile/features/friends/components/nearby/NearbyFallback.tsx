@@ -40,7 +40,7 @@ export function NearbyFallback({
       testID={`nearby-fallback-${reason}`}
     >
       {reason === "unsupported" ? (
-        <View className="flex-row self-stretch gap-2.5 rounded-xl bg-indigo-50 px-3.5 py-3 dark:bg-indigo-950">
+        <View className="flex-row self-stretch gap-2.5 rounded-xl bg-primary-soft px-3.5 py-3">
           <Ionicons
             name="phone-portrait-outline"
             size={22}
@@ -59,7 +59,7 @@ export function NearbyFallback({
         </View>
       ) : (
         <View className="items-center self-stretch">
-          <View className="h-14 w-14 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-700">
+          <View className="h-14 w-14 items-center justify-center rounded-full bg-surface-muted">
             <Ionicons
               name="lock-closed-outline"
               size={26}
@@ -76,7 +76,7 @@ export function NearbyFallback({
           </Text>
           <View className="mt-4 flex-row self-stretch gap-2.5">
             <TouchableOpacity
-              className="flex-1 items-center rounded-lg bg-indigo-600 py-3"
+              className="flex-1 items-center rounded-lg bg-primary py-3"
               onPress={() => void Linking.openSettings()}
               accessibilityRole="button"
               testID="nearby-open-settings"
@@ -86,7 +86,7 @@ export function NearbyFallback({
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 items-center rounded-lg bg-slate-100 py-3 dark:bg-slate-700"
+              className="flex-1 items-center rounded-lg bg-surface-muted py-3"
               onPress={onShowQr}
               accessibilityRole="button"
               testID="nearby-fallback-show-qr"

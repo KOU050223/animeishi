@@ -36,19 +36,19 @@ function QueuedCard({
   const [avatarFailed, setAvatarFailed] = useState(false);
   return (
     <View
-      className="w-full rounded-2xl bg-white dark:bg-slate-800 px-6 py-6 items-center"
+      className="w-full rounded-2xl bg-surface px-6 py-6 items-center"
       testID="exchange-queued-card"
     >
       {avatarUrl && !avatarFailed ? (
         <Image
           source={{ uri: avatarUrl }}
-          className="w-20 h-20 rounded-full bg-slate-200 dark:bg-slate-700"
+          className="w-20 h-20 rounded-full bg-surface-strong"
           accessibilityLabel={t("{{username}}のアイコン", { username: name })}
           onError={() => setAvatarFailed(true)}
         />
       ) : (
         <View
-          className="w-20 h-20 rounded-full bg-slate-200 dark:bg-slate-700 items-center justify-center"
+          className="w-20 h-20 rounded-full bg-surface-strong items-center justify-center"
           accessibilityLabel={t("{{username}}のアイコン", { username: name })}
         >
           <Text className="text-2xl text-secondary">

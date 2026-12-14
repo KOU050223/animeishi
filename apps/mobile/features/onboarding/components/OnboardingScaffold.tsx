@@ -23,10 +23,7 @@ export function OnboardingScaffold({
   const { t } = useTranslation();
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["top", "bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <View className="px-6 pt-3">
         <View className="mb-3 flex-row items-center justify-between">
           <Text className="text-xs text-muted">
@@ -43,9 +40,9 @@ export function OnboardingScaffold({
             <Text className="text-sm text-muted">{t("スキップ")}</Text>
           </TouchableOpacity>
         </View>
-        <View className="h-1.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+        <View className="h-1.5 overflow-hidden rounded-full bg-surface-strong">
           <View
-            className="h-full rounded-full bg-indigo-600"
+            className="h-full rounded-full bg-primary"
             style={{
               width: `${((stepIndex + 1) / totalSteps) * 100}%`,
             }}

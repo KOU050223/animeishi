@@ -48,10 +48,7 @@ export function ChangelogScreen() {
   };
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen
         options={{
           title: t("機能一覧・更新情報"),
@@ -138,7 +135,7 @@ function PlannedFeatureChip({ item }: { item: PlannedFeature }) {
 
   if (!item.issue) {
     return (
-      <View className="flex-row items-center rounded-full bg-indigo-50 dark:bg-indigo-950 px-3 py-1.5">
+      <View className="flex-row items-center rounded-full bg-primary-soft px-3 py-1.5">
         {label}
       </View>
     );
@@ -146,7 +143,7 @@ function PlannedFeatureChip({ item }: { item: PlannedFeature }) {
 
   return (
     <Pressable
-      className="flex-row items-center rounded-full bg-indigo-50 dark:bg-indigo-950 px-3 py-1.5"
+      className="flex-row items-center rounded-full bg-primary-soft px-3 py-1.5"
       onPress={() => void Linking.openURL(`${ISSUES_URL}/${item.issue}`)}
       accessibilityRole="link"
       accessibilityLabel={t("{{title}}（GitHub issue を開く）", {

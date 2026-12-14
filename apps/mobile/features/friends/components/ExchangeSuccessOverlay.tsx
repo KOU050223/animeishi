@@ -47,20 +47,20 @@ function ExchangeCard({
   const { t } = useTranslation();
   return (
     <View
-      className="w-full rounded-2xl bg-white dark:bg-slate-800 px-6 py-6 items-center"
+      className="w-full rounded-2xl bg-surface px-6 py-6 items-center"
       testID="exchange-success-card"
     >
       {profile.profileImageUrl ? (
         <Image
           source={{ uri: profile.profileImageUrl }}
-          className="w-20 h-20 rounded-full bg-slate-200 dark:bg-slate-700"
+          className="w-20 h-20 rounded-full bg-surface-strong"
           accessibilityLabel={t("{{username}}のアイコン", {
             username: profile.username,
           })}
         />
       ) : (
         <View
-          className="w-20 h-20 rounded-full bg-slate-200 dark:bg-slate-700 items-center justify-center"
+          className="w-20 h-20 rounded-full bg-surface-strong items-center justify-center"
           accessibilityLabel={t("{{username}}のアイコン", {
             username: profile.username,
           })}
@@ -175,7 +175,7 @@ export function ExchangeSuccessOverlay({
           <View className="mt-8 self-stretch items-center gap-3">
             {showProfileLink ? (
               <TouchableOpacity
-                className="bg-indigo-600 rounded-lg px-6 py-3 self-stretch items-center"
+                className="bg-primary rounded-lg px-6 py-3 self-stretch items-center"
                 onPress={openProfile}
                 accessibilityRole="button"
                 accessibilityLabel={t("プロフィールを見る")}

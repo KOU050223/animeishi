@@ -71,10 +71,7 @@ export function SocialLinksScreen() {
   }
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-slate-50 dark:bg-slate-950"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background-muted" edges={["bottom"]}>
       <Stack.Screen options={{ title: t("SNS リンク") }} />
       {isLoading ? (
         <ActivityIndicator className="mt-8" />
@@ -101,10 +98,7 @@ export function SocialLinksScreen() {
           </Text>
           {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- 入力欄を含むフォームで件数も上限があるため仮想化しない */}
           {items.map((item, index) => (
-            <View
-              key={item.key}
-              className="rounded-xl bg-white dark:bg-slate-900 p-4 gap-3"
-            >
+            <View key={item.key} className="rounded-xl bg-background p-4 gap-3">
               <View className="flex-row flex-wrap gap-2">
                 {SOCIAL_LINK_KINDS.map((kind: SocialLinkKind) => (
                   <Pressable
@@ -114,7 +108,7 @@ export function SocialLinksScreen() {
                         update(index, { kind, value: "" });
                     }}
                     accessibilityRole="button"
-                    className={`rounded-full px-3 py-2 ${item.kind === kind ? "bg-indigo-600" : "bg-slate-100 dark:bg-slate-800"}`}
+                    className={`rounded-full px-3 py-2 ${item.kind === kind ? "bg-primary" : "bg-slate-100 dark:bg-slate-800"}`}
                   >
                     <Text
                       className={
@@ -144,7 +138,7 @@ export function SocialLinksScreen() {
                     key={visibility}
                     onPress={() => update(index, { visibility })}
                     accessibilityRole="button"
-                    className={`rounded-lg px-3 py-2 ${item.visibility === visibility ? "bg-indigo-600" : "bg-slate-100 dark:bg-slate-800"}`}
+                    className={`rounded-lg px-3 py-2 ${item.visibility === visibility ? "bg-primary" : "bg-slate-100 dark:bg-slate-800"}`}
                   >
                     <Text
                       className={

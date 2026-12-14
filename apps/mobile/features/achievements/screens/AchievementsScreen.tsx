@@ -57,7 +57,7 @@ export function AchievementsScreen() {
   const items = data?.achievements ?? [];
 
   return (
-    <SafeAreaView className="flex-1 bg-slate-50 dark:bg-slate-950">
+    <SafeAreaView className="flex-1 bg-background-muted">
       <Stack.Screen
         options={{
           title: t("実績"),
@@ -77,7 +77,7 @@ export function AchievementsScreen() {
             {t("実績の取得に失敗しました")}
           </Text>
           <TouchableOpacity
-            className="rounded-lg bg-indigo-600 px-6 py-3"
+            className="rounded-lg bg-primary px-6 py-3"
             onPress={() => refetch()}
             accessibilityRole="button"
             accessibilityLabel={t("実績を再取得")}
@@ -100,7 +100,7 @@ export function AchievementsScreen() {
                 <Text className="mx-4 mb-2 text-sm font-semibold text-secondary">
                   {kindSectionTitle(t, kind)}
                 </Text>
-                <View className="mx-4 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+                <View className="mx-4 overflow-hidden rounded-xl border border-border bg-background">
                   {section.map((a, i) => (
                     <AchievementRow
                       key={a.id}
@@ -131,7 +131,7 @@ function AchievementRow({
   return (
     <View
       className={`flex-row items-center gap-3 px-4 py-3${
-        isLast ? "" : " border-b border-slate-100 dark:border-slate-800"
+        isLast ? "" : " border-b border-border-muted"
       }`}
       accessible
       accessibilityLabel={[

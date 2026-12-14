@@ -84,7 +84,7 @@ function AchievementCelebrationOverlay({
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 items-center justify-center bg-black/50 px-6">
         <View
-          className="w-full max-w-sm items-center rounded-2xl bg-white p-6 dark:bg-slate-800"
+          className="w-full max-w-sm items-center rounded-2xl bg-surface p-6"
           accessibilityViewIsModal
         >
           <View className="h-16 w-16 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900">
@@ -102,13 +102,13 @@ function AchievementCelebrationOverlay({
           </Text>
           <Text
             selectable
-            className="mt-3 rounded bg-slate-100 p-2 text-xs text-secondary dark:bg-slate-700"
+            className="mt-3 rounded bg-surface-muted p-2 text-xs text-secondary"
           >
             {message}
           </Text>
           <Pressable
             onPress={() => void onShare()}
-            className="mt-4 w-full items-center rounded-lg bg-indigo-600 px-4 py-2.5"
+            className="mt-4 w-full items-center rounded-lg bg-primary px-4 py-2.5"
             accessibilityRole="button"
             accessibilityLabel={t("実績をシェアする")}
           >

@@ -101,7 +101,7 @@ function ItemRow({ item }: { item: SharedItem }) {
   return (
     <WorkDetailPressable
       work={item}
-      className="mb-2 flex-row items-center gap-3 rounded-lg border border-slate-200 p-2.5 dark:border-slate-700"
+      className="mb-2 flex-row items-center gap-3 rounded-lg border border-border p-2.5"
       testID={`shared-watch-history-item-${item.annictWorkId}`}
     >
       <WorkThumbnail
@@ -153,10 +153,7 @@ export function SharedWatchHistoryScreen({ token }: { token: string | null }) {
     data?.items.filter((item) => state === null || item.state === state) ?? [];
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen
         options={{
           title: data

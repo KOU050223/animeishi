@@ -38,7 +38,7 @@ export function FriendNoteSection({ uid }: { uid: string }) {
         {t("自分だけが見えるメモです")}
       </Text>
       <TouchableOpacity
-        className="mt-2 w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-3"
+        className="mt-2 w-full rounded-lg border border-border px-4 py-3"
         onPress={() => setEditing(true)}
         accessibilityRole="button"
         accessibilityLabel={body ? t("メモを編集") : t("メモを追加")}

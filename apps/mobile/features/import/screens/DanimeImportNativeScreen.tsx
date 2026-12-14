@@ -95,7 +95,7 @@ export function DanimeImportNativeScreen() {
   if (!danimeImportEnabled) {
     return (
       <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900 items-center justify-center px-8"
+        className="flex-1 bg-background items-center justify-center px-8"
         edges={["top", "bottom"]}
       >
         <Text className="text-xl font-bold text-foreground">
@@ -105,7 +105,7 @@ export function DanimeImportNativeScreen() {
           {t("この機能は現在 Web 版でのみ利用できます。")}
         </Text>
         <TouchableOpacity
-          className="mt-6 bg-indigo-600 rounded-xl px-8 py-3"
+          className="mt-6 bg-primary rounded-xl px-8 py-3"
           onPress={() => void Linking.openURL(DANIME_IMPORT_WEB_URL)}
           accessibilityRole="button"
           accessibilityLabel={t("Web 版を開く")}
@@ -151,11 +151,8 @@ export function DanimeImportNativeScreen() {
   }
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["top", "bottom"]}
-    >
-      <View className="px-4 pt-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
+      <View className="px-4 pt-2 pb-3 border-b border-border-muted">
         <Text className="text-xl font-bold text-foreground">
           {t("dアニメからインポート")}
         </Text>
@@ -187,10 +184,10 @@ export function DanimeImportNativeScreen() {
         />
       </View>
 
-      <View className="px-4 py-3 border-t border-slate-100 dark:border-slate-800">
+      <View className="px-4 py-3 border-t border-border-muted">
         <TouchableOpacity
           className={`rounded-xl py-3 items-center ${
-            extracting ? "bg-indigo-300 dark:bg-indigo-800" : "bg-indigo-600"
+            extracting ? "bg-indigo-300 dark:bg-indigo-800" : "bg-primary"
           }`}
           onPress={startExtract}
           disabled={extracting}

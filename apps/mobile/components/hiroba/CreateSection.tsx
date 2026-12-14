@@ -283,7 +283,7 @@ function TierRailCard({
   ].filter(Boolean);
   return (
     <TouchableOpacity
-      className="w-40 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+      className="w-40 rounded-xl border border-border bg-surface p-3"
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t("{{kind}}の Tier 表「{{title}}」を開く", {
@@ -328,7 +328,7 @@ function WorkListRailCard({
   const { t } = useTranslation();
   return (
     <TouchableOpacity
-      className="w-40 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+      className="w-40 rounded-xl border border-border bg-surface p-3"
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t("作品リスト「{{title}}」を開く", {
@@ -351,7 +351,7 @@ function WorkListRailCard({
 
 const TILE_TINTS = {
   indigo: {
-    tile: "border-indigo-200 bg-indigo-50 dark:border-indigo-800 dark:bg-indigo-950",
+    tile: "border-indigo-200 bg-primary-soft dark:border-indigo-800",
     label: "text-indigo-700 dark:text-indigo-300",
     sub: "text-indigo-900/70 dark:text-indigo-200/70",
   },

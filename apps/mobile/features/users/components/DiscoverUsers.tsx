@@ -120,7 +120,7 @@ export function DiscoverUsers() {
             {t("公開名刺を取得できませんでした")}
           </Text>
           <TouchableOpacity
-            className="rounded-lg bg-indigo-600 px-6 py-3"
+            className="rounded-lg bg-primary px-6 py-3"
             onPress={() => void list.refetch()}
             accessibilityRole="button"
             accessibilityLabel={t("再読み込み")}
@@ -234,7 +234,7 @@ function PublicUserCard({
   );
   return (
     <View
-      className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+      className="rounded-xl border border-border bg-surface p-3"
       style={width === undefined ? undefined : { width }}
       testID={`public-user-${item.id}`}
     >

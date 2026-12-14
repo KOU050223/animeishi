@@ -46,7 +46,7 @@ export function MeishiCompletionCard() {
 
   return (
     <View
-      className="mt-6 rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950"
+      className="mt-6 rounded-xl border border-indigo-200 bg-primary-soft p-4 dark:border-indigo-800"
       testID="meishi-completion-card"
     >
       <Text className="text-sm font-semibold text-foreground">

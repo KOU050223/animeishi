@@ -88,7 +88,7 @@ export function GoogleAuthButton({ onError }: Props) {
 
   return (
     <TouchableOpacity
-      className="border border-slate-300 dark:border-slate-600 rounded-lg py-4 items-center mb-4 flex-row justify-center"
+      className="border border-border-strong rounded-lg py-4 items-center mb-4 flex-row justify-center"
       onPress={handlePress}
       disabled={loading}
       accessibilityRole="button"

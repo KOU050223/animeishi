@@ -115,10 +115,7 @@ export function FeedbackScreen() {
   };
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen
         options={{
           title: t("不具合報告・ご意見"),
@@ -166,7 +163,7 @@ export function FeedbackScreen() {
               multiline
               textAlignVertical="top"
               maxLength={FEEDBACK_BODY_MAX_LENGTH}
-              className="min-h-40 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-foreground dark:border-slate-600 dark:bg-slate-900"
+              className="min-h-40 rounded-lg border border-slate-200 bg-background px-3 py-2.5 text-foreground dark:border-slate-600"
               accessibilityLabel={t("内容")}
               testID="feedback-body-input"
             />

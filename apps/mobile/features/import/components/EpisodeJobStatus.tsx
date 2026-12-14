@@ -28,7 +28,7 @@ export function DanimeEpisodeJobStatus({
   const iconColor = failed ? "#dc2626" : running ? "#4f46e5" : "#16a34a";
 
   return (
-    <View className="flex-row items-start gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-800">
+    <View className="flex-row items-start gap-2 rounded-xl border border-border bg-slate-50 p-3 dark:bg-slate-800">
       <Ionicons name={iconName} size={16} color={iconColor} />
       <View className="flex-1">
         <Text className={`text-xs ${textClass}`}>

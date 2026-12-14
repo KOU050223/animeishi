@@ -436,14 +436,14 @@ function GuestWorkDetailActions({
         <DanimeSearchButton title={work.title} />
       </View>
       <View
-        className="gap-3 rounded-lg bg-indigo-50 p-4 dark:bg-indigo-950"
+        className="gap-3 rounded-lg bg-primary-soft p-4"
         testID="work-detail-guest-prompt"
       >
         <Text className="text-center text-sm text-secondary">
           {t("ログインすると視聴記録やリストへの追加ができます")}
         </Text>
         <TouchableOpacity
-          className="items-center rounded-lg bg-indigo-600 py-3"
+          className="items-center rounded-lg bg-primary py-3"
           onPress={signIn}
           accessibilityRole="button"
           accessibilityLabel={t("ログインする")}
@@ -468,7 +468,7 @@ function WorkPageLink({
   const { t } = useTranslation();
   return (
     <TouchableOpacity
-      className="flex-row items-center justify-center gap-1.5 rounded-lg bg-indigo-600 py-3"
+      className="flex-row items-center justify-center gap-1.5 rounded-lg bg-primary py-3"
       onPress={onOpen}
       accessibilityRole="link"
       accessibilityLabel={t("{{title}}の作品ページを見る", {
@@ -547,7 +547,7 @@ function WorkLinkRow({
   return (
     <View className="flex-row gap-3">
       <TouchableOpacity
-        className="flex-1 items-center rounded-lg bg-indigo-50 py-2.5 dark:bg-indigo-950"
+        className="flex-1 items-center rounded-lg bg-primary-soft py-2.5"
         onPress={onAddToList}
         accessibilityRole="button"
         accessibilityLabel={t("{{title}}をリストに追加", {
@@ -574,7 +574,7 @@ function DanimeSearchButton({
   const { t } = useTranslation();
   return (
     <TouchableOpacity
-      className={`${className} items-center rounded-lg bg-indigo-50 py-2.5 dark:bg-indigo-950`}
+      className={`${className} items-center rounded-lg bg-primary-soft py-2.5`}
       onPress={() => void Linking.openURL(buildDanimeWorkSearchUrl(title))}
       accessibilityRole="link"
       accessibilityLabel={t("{{title}}をdアニメストアで検索", {
@@ -649,8 +649,8 @@ function StatusSection({
               disabled={disabled}
               className={`px-3 py-2 rounded-full border ${
                 currentState === s
-                  ? "border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-950"
-                  : "border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-800"
+                  ? "border-indigo-500 bg-primary-soft dark:border-indigo-400"
+                  : "border-slate-200 bg-surface dark:border-slate-600"
               }`}
               accessibilityRole="button"
               accessibilityState={{ selected: currentState === s }}
@@ -814,8 +814,8 @@ function RatingSection({
               disabled={isMutating}
               className={`flex-1 items-center px-3 py-2 rounded-full border ${
                 displayedRating === r
-                  ? "border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-950"
-                  : "border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-800"
+                  ? "border-indigo-500 bg-primary-soft dark:border-indigo-400"
+                  : "border-slate-200 bg-surface dark:border-slate-600"
               }`}
               accessibilityRole="button"
               accessibilityState={{ selected: displayedRating === r }}
@@ -1051,7 +1051,7 @@ function EpisodeNextRecordButton({
   return (
     <TouchableOpacity
       className={`mb-3 items-center rounded-lg py-2.5 ${
-        active ? "bg-indigo-600" : "bg-slate-200 dark:bg-slate-700"
+        active ? "bg-primary" : "bg-surface-strong"
       }`}
       onPress={() => nextEpisode && onRecord(nextEpisode)}
       disabled={!active}
@@ -1149,7 +1149,7 @@ function ActionRow({
   return (
     <View className="flex-row items-center gap-3">
       <TouchableOpacity
-        className="flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white py-2.5 dark:border-slate-600 dark:bg-slate-800"
+        className="flex-1 flex-row items-center justify-center gap-2 rounded-lg border border-slate-200 bg-surface py-2.5 dark:border-slate-600"
         onPress={onToggleFavorite}
         disabled={isTogglingFavorite}
         accessibilityRole="button"
@@ -1171,7 +1171,7 @@ function ActionRow({
       </TouchableOpacity>
       {featureFlags.characterTierList ? (
         <TouchableOpacity
-          className="flex-1 items-center rounded-lg bg-indigo-50 py-2.5 dark:bg-indigo-950"
+          className="flex-1 items-center rounded-lg bg-primary-soft py-2.5"
           onPress={onOpenCharacterTierList}
           accessibilityRole="button"
           accessibilityLabel={t("{{title}} のキャラクター Tier 表を作る", {

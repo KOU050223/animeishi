@@ -46,7 +46,7 @@ function WorkRow({ item }: { item: CreditWork }) {
   return (
     <WorkDetailPressable
       work={item}
-      className="mb-2 flex-row items-center gap-3 rounded-lg border border-slate-200 p-2.5 dark:border-slate-700"
+      className="mb-2 flex-row items-center gap-3 rounded-lg border border-border p-2.5"
       testID={`credit-works-item-${item.annictWorkId}`}
     >
       <WorkThumbnail
@@ -114,10 +114,7 @@ export function CreditWorksScreen({
   const title = query.data?.pages[0]?.name ?? name ?? t("作品一覧");
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen options={{ title }} />
       {annictId === null || query.isError ? (
         <View className="flex-1 items-center justify-center px-8">

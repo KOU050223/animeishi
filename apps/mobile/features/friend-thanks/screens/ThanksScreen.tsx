@@ -67,7 +67,7 @@ export function ThanksScreen() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900">
+      <View className="flex-1 items-center justify-center bg-background">
         {screenOptions}
         <ActivityIndicator
           size="large"
@@ -80,17 +80,14 @@ export function ThanksScreen() {
 
   if (isError && !data) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["bottom"]}
-      >
+      <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
         {screenOptions}
         <View className="flex-1 items-center justify-center px-8">
           <Text className="text-danger text-center mb-4">
             {t("お礼の取得に失敗しました")}
           </Text>
           <TouchableOpacity
-            className="bg-indigo-600 rounded-lg px-6 py-3"
+            className="bg-primary rounded-lg px-6 py-3"
             onPress={() => refetch()}
             accessibilityRole="button"
             accessibilityLabel={t("再試行")}
@@ -105,10 +102,7 @@ export function ThanksScreen() {
   const items = data?.received ?? [];
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       {screenOptions}
       <FlatList
         data={items}
@@ -150,7 +144,7 @@ function ThanksRow({
   const { t } = useTranslation();
   return (
     <TouchableOpacity
-      className="mb-3 w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-3 flex-row items-center"
+      className="mb-3 w-full rounded-lg border border-border px-4 py-3 flex-row items-center"
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t("{{username}}からのお礼", {
@@ -161,10 +155,10 @@ function ThanksRow({
       {item.profileImageUrl ? (
         <Image
           source={{ uri: item.profileImageUrl }}
-          className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700"
+          className="w-10 h-10 rounded-full bg-surface-strong"
         />
       ) : (
-        <View className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 items-center justify-center">
+        <View className="w-10 h-10 rounded-full bg-surface-strong items-center justify-center">
           <Text className="text-base text-secondary">
             {item.username.charAt(0).toUpperCase()}
           </Text>

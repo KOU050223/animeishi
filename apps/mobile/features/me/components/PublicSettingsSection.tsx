@@ -50,7 +50,7 @@ function VisibilityRow({
   if (item.onPress) {
     return (
       <Pressable
-        className="mb-2 flex-row items-center rounded-xl bg-white dark:bg-slate-900 px-4 py-3"
+        className="mb-2 flex-row items-center rounded-xl bg-background px-4 py-3"
         onPress={item.onPress}
         accessibilityRole="button"
         accessibilityLabel={item.label}
@@ -65,7 +65,7 @@ function VisibilityRow({
     );
   }
   return (
-    <View className="mb-2 flex-row items-center rounded-xl bg-white dark:bg-slate-900 px-4 py-3">
+    <View className="mb-2 flex-row items-center rounded-xl bg-background px-4 py-3">
       <View className="mr-3 flex-1">
         <Text className="font-medium text-foreground">{item.label}</Text>
         <Text className="mt-1 text-xs text-muted">{item.description}</Text>

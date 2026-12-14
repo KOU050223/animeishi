@@ -38,7 +38,7 @@ export function PasskeySection({ onSuccess, onError }: Props) {
   }
 
   return (
-    <View className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-3">
+    <View className="rounded-xl border border-border bg-background px-4 py-3">
       <TouchableOpacity
         className="py-2"
         onPress={handleRegister}

@@ -109,7 +109,7 @@ export function FriendsSection() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-white dark:bg-slate-900">
+      <View className="flex-1 bg-background">
         <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />
       </View>
     );
@@ -117,12 +117,12 @@ export function FriendsSection() {
 
   if (isError && !friends) {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900 px-8">
+      <View className="flex-1 items-center justify-center bg-background px-8">
         <Text className="text-danger text-center mb-4">
           {t("フレンド一覧の取得に失敗しました")}
         </Text>
         <TouchableOpacity
-          className="bg-indigo-600 rounded-lg px-6 py-3"
+          className="bg-primary rounded-lg px-6 py-3"
           onPress={() => refetch()}
           accessibilityRole="button"
           accessibilityLabel={t("フレンド一覧を再取得")}
@@ -142,7 +142,7 @@ export function FriendsSection() {
   );
 
   return (
-    <View className="flex-1 bg-white dark:bg-slate-900">
+    <View className="flex-1 bg-background">
       <FriendsListHeader
         unreadThanksCount={unreadThanksCount}
         visibleCount={visibleList.length}
@@ -341,9 +341,7 @@ function EventFilterChip({
       accessibilityState={{ selected }}
       {...selectionAccessibilityProps(selected)}
       className={`rounded-full border px-3 py-1.5 ${
-        selected
-          ? "border-indigo-600 bg-indigo-600"
-          : "border-slate-200 dark:border-slate-700"
+        selected ? "border-indigo-600 bg-primary" : "border-border"
       }`}
     >
       <Text className={`text-xs ${selected ? "text-white" : "text-secondary"}`}>
@@ -388,7 +386,7 @@ function FriendCard({
   // 個別にフォーカスできなくなる。
   return (
     <View
-      className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+      className="rounded-xl border border-border bg-surface p-3"
       testID={`friend-card-${friend.friendId}`}
     >
       <TouchableOpacity
@@ -492,7 +490,7 @@ function FriendRequestRow({
         <Image
           source={{ uri: request.profileImageUrl }}
           style={styles.avatar}
-          className="bg-slate-200 dark:bg-slate-700"
+          className="bg-surface-strong"
           resizeMode="cover"
         />
       ) : (

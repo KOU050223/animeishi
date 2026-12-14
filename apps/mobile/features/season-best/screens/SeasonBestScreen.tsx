@@ -49,7 +49,7 @@ export function SeasonBestScreen({ season }: { season: string | undefined }) {
 
   return (
     <SafeAreaView
-      className="flex-1 bg-slate-50 dark:bg-slate-950"
+      className="flex-1 bg-background-muted"
       edges={["bottom"]}
       testID="season-best-screen"
     >
@@ -207,8 +207,8 @@ function SeasonBestWorkRow({
     <Pressable
       className={`flex-row items-center rounded-xl border p-2 ${
         selected
-          ? "border-primary bg-indigo-50 dark:bg-indigo-950"
-          : "border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+          ? "border-primary bg-primary-soft"
+          : "border-border bg-background"
       } ${disabled ? "opacity-50" : ""}`}
       onPress={onPress}
       disabled={disabled}
@@ -280,7 +280,7 @@ function SeasonBestSharePanel({
   };
 
   return (
-    <View className="gap-3 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-900">
+    <View className="gap-3 rounded-xl border border-border bg-background p-4">
       <Text className="text-sm font-semibold text-foreground">
         {t("共有リンクを作りました")}
       </Text>
@@ -298,7 +298,7 @@ function SeasonBestSharePanel({
         </Text>
       </TouchableOpacity>
       <TouchableOpacity
-        className="items-center rounded-xl border border-slate-200 px-4 py-3 dark:border-slate-700"
+        className="items-center rounded-xl border border-border px-4 py-3"
         onPress={handleCopy}
         accessibilityRole="button"
         testID="season-best-copy"
@@ -325,7 +325,7 @@ function Message({
       <Text className="text-center text-sm text-secondary">{text}</Text>
       {actionLabel && onAction ? (
         <TouchableOpacity
-          className="mt-4 rounded-lg border border-slate-200 px-4 py-2 dark:border-slate-700"
+          className="mt-4 rounded-lg border border-border px-4 py-2"
           onPress={onAction}
           accessibilityRole="button"
         >

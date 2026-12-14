@@ -186,10 +186,7 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
 
   if (pendingPasskeyPrompt) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["top", "bottom"]}
-      >
+      <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
         <View className="flex-1 justify-center px-6 py-10">
           <PasskeyRegisterPrompt onDone={handlePasskeyPromptDone} />
         </View>
@@ -223,7 +220,7 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
       </Text>
 
       <Input
-        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
+        className="border border-border-strong rounded-lg px-4 py-3 mb-4 text-base text-foreground"
         placeholder={t("メールアドレス")}
         value={email}
         onChangeText={setEmail}
@@ -234,7 +231,7 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
       />
 
       <Input
-        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
+        className="border border-border-strong rounded-lg px-4 py-3 mb-4 text-base text-foreground"
         placeholder={t("ユーザー名")}
         value={username}
         onChangeText={setUsername}
@@ -243,7 +240,7 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
       />
 
       <Input
-        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
+        className="border border-border-strong rounded-lg px-4 py-3 mb-4 text-base text-foreground"
         placeholder={t("パスワード（英字+数字、8文字以上）")}
         value={password}
         onChangeText={setPassword}
@@ -253,7 +250,7 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
       />
 
       <Input
-        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground"
+        className="border border-border-strong rounded-lg px-4 py-3 mb-4 text-base text-foreground"
         placeholder={t("パスワード（確認）")}
         value={passwordConfirmation}
         onChangeText={setPasswordConfirmation}
@@ -282,9 +279,9 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
       {featureFlags.googleSignIn && (
         <>
           <View className="flex-row items-center mb-4">
-            <View className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+            <View className="flex-1 h-px bg-surface-strong" />
             <Text className="mx-3 text-sm text-muted">{t("または")}</Text>
-            <View className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+            <View className="flex-1 h-px bg-surface-strong" />
           </View>
           <GoogleAuthButton onError={setError} />
         </>
@@ -297,10 +294,7 @@ export function SignUpScreen({ params }: { params: SignUpScreenParams }) {
 
 function AuthFormShell({ children }: { children: ReactNode }) {
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["top", "bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -343,7 +337,7 @@ function SubmitButton({
   const colors = useThemeColors();
   return (
     <TouchableOpacity
-      className={`bg-indigo-600 rounded-lg py-4 items-center ${className ?? ""}`}
+      className={`bg-primary rounded-lg py-4 items-center ${className ?? ""}`}
       onPress={onPress}
       disabled={loading}
       accessibilityRole="button"
@@ -384,7 +378,7 @@ function VerifyEmailForm({
       </Text>
 
       <Input
-        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base tracking-widest text-center text-foreground"
+        className="border border-border-strong rounded-lg px-4 py-3 mb-4 text-base tracking-widest text-center text-foreground"
         placeholder={t("認証コード")}
         value={code}
         onChangeText={onChangeCode}
