@@ -9,7 +9,7 @@ argument-hint: "[Issue 番号の列挙（省略時は open な Issue 全部）]"
 status が Todo の GitHub Issue を、クラウドの Devin に並列で実装させ、マージまで進める。
 引数で Issue 番号が渡されたらそれだけを対象にし、なければ status が Todo の Issue
 すべてを対象にする（マイルストーンやラベルでは絞らない）。status の定義は
-`docs/development/dev-flow.md`、読み書きは `scripts/issue-status.sh` で行う。
+`docs/development/dev-flow.md`。
 
 ## 役割
 
@@ -27,7 +27,7 @@ status が Todo の GitHub Issue を、クラウドの Devin に並列で実装�
 
 ## 1. Issue の選定
 
-1. `scripts/issue-status.sh list todo` で対象を取る（引数で番号が渡されたらそれを使う）。
+1. `gh issue list --search 'status:Todo' --limit 200 --json number,title` で対象を取る（引数で番号が渡されたらそれを使う）。
    Backlog・In review の Issue は人間の判断が済んでいないので対象にしない。
    In progress の Issue は誰かが作業中なので対象にしない
 2. 各 Issue の本文は `gh issue view <番号> --json title,body,comments` で読む
@@ -50,7 +50,8 @@ status が Todo の GitHub Issue を、クラウドの Devin に並列で実装�
 ## 2. セッションの起動
 
 グループごとに先頭の Issue のセッションを作る。1 回の `devin_session_create` で
-複数セッションをまとめて作ってよい。作る直前に `scripts/issue-status.sh set <番号> in-progress`
+複数セッションをまとめて作ってよい。作る直前に
+`pnpm task issue:status ISSUE=<番号> STATUS=in-progress`
 で Issue を In progress にする（すでに In progress でエラーになったら、その Issue は飛ばす）。
 
 - `devin_mode: "swe-2-high"`
@@ -155,7 +156,8 @@ Issue 固有の注意（関連する docs のパス、触ってはいけない�
 - 作業中に見つけたスコープ外の課題（Issue を起票して In review にする）
 
 戻すときは、PR があれば PR に、なければ Issue に `gh` でコメントを残し、
-そのセッションは sleep する。Issue は `scripts/issue-status.sh set <番号> in-review` で
+そのセッションは sleep する。Issue は
+`pnpm task issue:status ISSUE=<番号> STATUS=in-review` で
 In review にする（PR を出していても同じ。判断待ちであることを示すため）。
 コメントには次の 3 点を書く。
 

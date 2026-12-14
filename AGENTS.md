@@ -200,8 +200,9 @@ PR 本文の「先送りした課題」に Issue 番号とどれを満たさな�
 
 ### Issue の status
 
-Issue 本体の status（Projects ではない）で作業の状態を管理する。読み書きは
-`scripts/issue-status.sh` で行う。定義と遷移の詳細は `docs/development/dev-flow.md`。
+Issue 本体の status（Projects ではない）で作業の状態を管理する。一覧は
+`gh issue list --search 'status:Todo'`、変更は `pnpm task issue:status ISSUE=<番号> STATUS=<status>`。
+定義と遷移の詳細は `docs/development/dev-flow.md`。
 
 - **着手してよいのは Todo の Issue だけ。** ユーザーが番号を指定して頼んだときはその限りでない
 - 着手する直前に In progress にする。すでに In progress の Issue には手を出さない

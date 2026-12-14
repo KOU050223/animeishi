@@ -11,7 +11,7 @@ status は GitHub Projects ではなく、Issue ページのタイトル下に�
 
 | status | 意味 | 誰が付けるか |
 | --- | --- | --- |
-| Backlog | とりあえず起こした Issue。着手できるかは未判断。status なしも Backlog とみなす | 人間 / エージェント |
+| Backlog | とりあえず起こした Issue。着手できるかは未判断 | 人間 / エージェント |
 | Todo | 設計判断が済み、あとは作業するだけ。エージェントが着手してよいのはこれだけ | **人間だけ** |
 | In progress | 誰か（人間・エージェント）が作業中。PR を出してからマージまでもこのまま | 着手する人 |
 | In review | 人間の判断が必要で止まっている（作業中に見つけた課題、仕様判断待ち） | エージェント |
@@ -46,15 +46,26 @@ Backlog ───────────────▶ Todo ──────
 
 ## 操作
 
-status は `scripts/issue-status.sh` で読み書きする。GraphQL の status ID を直接扱わない。
+一覧は `gh` の検索で絞り込む。
 
 ```bash
-scripts/issue-status.sh list todo             # 着手してよい Issue
-scripts/issue-status.sh list in-progress      # 今作業中の Issue
-scripts/issue-status.sh list in-review        # 人間の判断待ち
-scripts/issue-status.sh get 123
-scripts/issue-status.sh set 123 in-progress   # すでに In progress ならエラーで止まる
+gh issue list --search 'status:Todo'             # 着手してよい Issue
+gh issue list --search 'status:"In progress"'    # 今作業中の Issue
+gh issue list --search 'status:"In review"'      # 人間の判断待ち
+gh issue list --search 'status:Backlog'          # status なしは出ない（下記）
 ```
+
+変更は `gh issue edit` ではできないので Taskfile のタスクで行う。GraphQL の status ID を直接扱わない。
+
+```bash
+pnpm task issue:status ISSUE=123 STATUS=in-progress   # すでに In progress ならエラーで止まる
+pnpm task issue:status ISSUE=123 STATUS=in-review
+pnpm task issue:status ISSUE=123 STATUS=backlog
+```
+
+`STATUS=todo` はエラーにしている（Todo に移すのは人間だけ）。
+
+status なしの Issue は `status:Backlog` の検索に出ない。起票したら Backlog か In review を付ける。
 
 人間は GitHub の Issue 一覧で status を見て、画面から変えてよい。
 
