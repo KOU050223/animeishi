@@ -1,13 +1,16 @@
-import { asc, inArray, lte } from "drizzle-orm";
+import { asc, lte } from "drizzle-orm";
 import type { DrizzleDb } from "@api/db/client";
 import { pushTickets } from "@api/db/schema";
 import {
   EXPO_PUSH_RECEIPT_BATCH,
-  chunk,
   isDeviceNotRegistered,
   type ExpoPushClient,
 } from "./expoPush";
-import { deleteTokensStatements, runBatch } from "./repository";
+import {
+  deleteTicketsStatements,
+  deleteTokensStatements,
+  runBatch,
+} from "./repository";
 
 /** Expo は送信から 15 分ほどで receipt を用意する。 */
 const RECEIPT_READY_MS = 15 * 60 * 1000;
@@ -49,9 +52,7 @@ export async function checkPushReceipts(
   }
 
   await runBatch(db, [
-    ...chunk(doneTicketIds, 100).map((ids) =>
-      db.delete(pushTickets).where(inArray(pushTickets.ticketId, ids)),
-    ),
+    ...deleteTicketsStatements(db, doneTicketIds),
     ...deleteTokensStatements(db, [...invalidTokens]),
   ]);
   return { checked: tickets.length, removedTokens: invalidTokens.size };

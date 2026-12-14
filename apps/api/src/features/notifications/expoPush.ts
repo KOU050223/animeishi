@@ -66,7 +66,7 @@ export function createExpoPushClient(opts: {
     if (!res.ok) {
       throw new Error(`Expo Push API ${res.status}: ${await res.text()}`);
     }
-    return ((await res.json()) as { data?: unknown }).data;
+    return (await res.json<{ data?: unknown }>()).data;
   }
 
   return {

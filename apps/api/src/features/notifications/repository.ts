@@ -2,6 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleDb } from "@api/db/client";
 import {
+  activityDigestDeliveries,
   notificationSettings,
   pushTickets,
   pushTokens,
@@ -146,6 +147,29 @@ export function deleteTokensStatements(
 ): BatchItem<"sqlite">[] {
   return chunk(tokens, D1_MAX_PARAMS).map((part) =>
     db.delete(pushTokens).where(inArray(pushTokens.token, part)),
+  );
+}
+
+export function recordDigestDeliveriesStatements(
+  db: DrizzleDb,
+  userIds: readonly string[],
+  digestDate: string,
+  now: Date,
+): BatchItem<"sqlite">[] {
+  return chunk(userIds, Math.floor(D1_MAX_PARAMS / 3)).map((part) =>
+    db
+      .insert(activityDigestDeliveries)
+      .values(part.map((userId) => ({ userId, digestDate, sentAt: now })))
+      .onConflictDoNothing(),
+  );
+}
+
+export function deleteTicketsStatements(
+  db: DrizzleDb,
+  ticketIds: readonly string[],
+): BatchItem<"sqlite">[] {
+  return chunk(ticketIds, D1_MAX_PARAMS).map((part) =>
+    db.delete(pushTickets).where(inArray(pushTickets.ticketId, part)),
   );
 }
 

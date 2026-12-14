@@ -12,13 +12,13 @@ import { notBlockedBetween } from "@api/features/users/blockConditions";
 import { JST_OFFSET_MS } from "@api/lib/jst";
 import {
   EXPO_PUSH_SEND_BATCH,
-  chunk,
   type ExpoPushClient,
   type ExpoPushMessage,
 } from "./expoPush";
 import {
   buildSendResultStatements,
   notificationAllowed,
+  recordDigestDeliveriesStatements,
   runBatch,
 } from "./repository";
 
@@ -178,12 +178,7 @@ export async function sendFriendActivityDigests(
 
   const tickets = await client.send(messages);
   await runBatch(db, [
-    ...chunk(sentRecipients, Math.floor(100 / 3)).map((part) =>
-      db
-        .insert(activityDigestDeliveries)
-        .values(part.map((userId) => ({ userId, digestDate, sentAt: now })))
-        .onConflictDoNothing(),
-    ),
+    ...recordDigestDeliveriesStatements(db, sentRecipients, digestDate, now),
     ...buildSendResultStatements(
       db,
       messages.map((m) => m.to),

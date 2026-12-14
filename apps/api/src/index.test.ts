@@ -7,6 +7,8 @@ const jobs = vi.hoisted(() => ({
   resolvePendingImageFallbacks:
     vi.fn<(...args: unknown[]) => Promise<number>>(),
   resolvePendingWorkGenres: vi.fn<(...args: unknown[]) => Promise<number>>(),
+  checkPushReceipts: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
+  sendFriendActivityDigests: vi.fn<(...args: unknown[]) => Promise<unknown>>(),
 }));
 
 vi.mock("@sentry/cloudflare", async (importOriginal) => {
@@ -37,6 +39,17 @@ vi.mock("@api/lib/catalog/workGenres", async (importOriginal) => ({
   resolvePendingWorkGenres: jobs.resolvePendingWorkGenres,
 }));
 
+vi.mock("@api/features/notifications/receipts", () => ({
+  checkPushReceipts: jobs.checkPushReceipts,
+}));
+
+vi.mock("@api/features/notifications/digest", async (importOriginal) => ({
+  ...(await importOriginal<
+    typeof import("@api/features/notifications/digest")
+  >()),
+  sendFriendActivityDigests: jobs.sendFriendActivityDigests,
+}));
+
 import handler from "@api/index";
 
 const WEBHOOK = "https://discord.com/api/webhooks/1/secret-token";
@@ -57,7 +70,7 @@ function fakeKv() {
 
 type ScheduledEnv = Parameters<NonNullable<typeof handler.scheduled>>[1];
 
-function runScheduled(env: object): Promise<unknown[]> {
+function runScheduled(env: object, cron = "*/30 * * * *"): Promise<unknown[]> {
   const pending: Promise<unknown>[] = [];
   const ctx = {
     waitUntil: vi.fn((p: Promise<unknown>) => {
@@ -66,7 +79,7 @@ function runScheduled(env: object): Promise<unknown[]> {
     passThroughOnException: () => {},
   } as unknown as ExecutionContext;
   handler.scheduled(
-    { cron: "*/10 * * * *", scheduledTime: Date.now(), noRetry: vi.fn() },
+    { cron, scheduledTime: Date.now(), noRetry: vi.fn() },
     env as ScheduledEnv,
     ctx,
   );
@@ -142,7 +155,21 @@ describe("scheduled cron の失敗通知（issue #233）", () => {
     jobs.resolveMissingMalIds.mockResolvedValue(0);
     jobs.resolvePendingImageFallbacks.mockResolvedValue(0);
     jobs.resolvePendingWorkGenres.mockResolvedValue(0);
+    jobs.checkPushReceipts.mockResolvedValue({});
+    jobs.sendFriendActivityDigests.mockResolvedValue({});
     vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  it("20 時 JST の Cron では活動のまとめだけを送り、30 分おきの Cron では receipt を確かめてからカタログを補う", async () => {
+    await runScheduled(cronEnv(fakeKv()), "0 11 * * *");
+    expect(jobs.sendFriendActivityDigests).toHaveBeenCalledTimes(1);
+    expect(jobs.checkPushReceipts).not.toHaveBeenCalled();
+    expect(jobs.resolveMissingMalIds).not.toHaveBeenCalled();
+
+    await runScheduled(cronEnv(fakeKv()));
+    expect(jobs.sendFriendActivityDigests).toHaveBeenCalledTimes(1);
+    expect(jobs.checkPushReceipts).toHaveBeenCalledTimes(1);
+    expect(jobs.resolveMissingMalIds).toHaveBeenCalledTimes(1);
   });
 
   it("全ジョブが成功したら Sentry にも Discord にも送らない", async () => {

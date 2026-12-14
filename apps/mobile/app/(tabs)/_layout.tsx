@@ -5,6 +5,7 @@ import { useThemeColors } from "@mobile/lib/theme";
 import { tabBadgeText } from "@mobile/lib/tabBadge";
 import { useReceivedFriendRequestCount } from "@mobile/features/friend-requests/useFriendRequests";
 import { useTranslation } from "react-i18next";
+import { usePushNotificationSetup } from "@mobile/features/notifications/usePushNotificationSetup";
 
 const tabIcon = (name: ComponentProps<typeof Ionicons>["name"]) => (
   <NativeTabs.Trigger.Icon
@@ -17,6 +18,7 @@ export default function TabsLayout() {
   const colors = useThemeColors();
   const friendRequestCount = useReceivedFriendRequestCount();
   const friendRequestBadgeText = tabBadgeText(friendRequestCount);
+  usePushNotificationSetup();
 
   return (
     <NativeTabs

@@ -479,14 +479,14 @@ describe("プッシュ通知", () => {
   describe("Expo Push API クライアント", () => {
     it("100 件ずつに分けて送る", async () => {
       const fetchMock = vi.fn(async (_url: unknown, init?: RequestInit) => {
-        const batch = JSON.parse(String(init?.body)) as unknown[];
+        const batch = JSON.parse(init?.body as string) as unknown[];
         return Response.json({
           data: batch.map((_, i) => ({ status: "ok", id: String(i) })),
         });
       });
       const client = createExpoPushClient({
         accessToken: "secret",
-        fetch: fetchMock as unknown as typeof fetch,
+        fetch: fetchMock,
       });
       const tickets = await client.send(
         Array.from({ length: 250 }, (_, i) => ({
