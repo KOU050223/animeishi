@@ -36,7 +36,7 @@ describe("contrastRatio ヘルパー自身の検証", () => {
 
 type Combo = { usage: string; fg: string; bg: string; min: number };
 
-function combos(c: ThemeColors, disabledSurface: string): Combo[] {
+function combos(c: ThemeColors): Combo[] {
   return [
     {
       usage: "本文・見出し: 画面背景",
@@ -131,7 +131,7 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
     {
       usage: "無効ボタン: ラベル/アイコン",
       fg: c.textMuted,
-      bg: disabledSurface,
+      bg: c.surfaceStrong,
       min: WCAG_AA_UI,
     },
     {
@@ -174,6 +174,12 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
       usage: "エラー文字: カード/シート (surface)",
       fg: c.danger,
       bg: c.surface,
+      min: WCAG_AA_NORMAL_TEXT,
+    },
+    {
+      usage: "エラー文字: 危険ボタン面 (dangerSoft)",
+      fg: c.danger,
+      bg: c.dangerSoft,
       min: WCAG_AA_NORMAL_TEXT,
     },
     {
@@ -234,15 +240,12 @@ function combos(c: ThemeColors, disabledSurface: string): Combo[] {
 }
 
 describe.each([
-  ["light", colors.light, "#e2e8f0"],
-  ["dark", colors.dark, colors.dark.surfaceMuted],
-])("colors.%s の前景×背景 (WCAG AA)", (_scheme, c, disabledSurface) => {
-  it.each(combos(c, disabledSurface))(
-    "$usage で $min:1 以上",
-    ({ fg, bg, min }) => {
-      expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(min);
-    },
-  );
+  ["light", colors.light],
+  ["dark", colors.dark],
+])("colors.%s の前景×背景 (WCAG AA)", (_scheme, c) => {
+  it.each(combos(c))("$usage で $min:1 以上", ({ fg, bg, min }) => {
+    expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(min);
+  });
 });
 
 describe("colors.light.placeholder のコントラスト (WCAG AA)", () => {
