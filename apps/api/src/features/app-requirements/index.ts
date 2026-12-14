@@ -5,7 +5,7 @@ export type AppRequirementsBindings = {
   MIN_APP_VERSION?: string;
 };
 
-const SEMVER = /^\d+\.\d+\.\d+$/;
+const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function parseMinAppVersion(raw: string | undefined): string | null {
   const value = raw?.trim();

@@ -1,4 +1,4 @@
-const SEMVER = /^(\d+)\.(\d+)\.(\d+)$/;
+const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
 
 function parseVersion(version: string): [number, number, number] | null {
   const m = SEMVER.exec(version.trim());

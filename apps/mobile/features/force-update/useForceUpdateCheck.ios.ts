@@ -5,7 +5,11 @@ import { fetchMinAppVersion } from "./fetchAppRequirements";
 import { useForceUpdateStore } from "./store";
 import { isUpdateRequired } from "./version";
 
+let latestCheck = 0;
+
 async function check(): Promise<void> {
+  // 起動時と復帰時の取得が重なったとき、先に始めた取得の結果で新しい判定を上書きしない
+  const id = ++latestCheck;
   let minAppVersion: string | null;
   try {
     minAppVersion = await fetchMinAppVersion();
@@ -13,6 +17,7 @@ async function check(): Promise<void> {
     // オフラインや API の障害では止めない（前回の判定を保つ）
     return;
   }
+  if (id !== latestCheck) return;
   useForceUpdateStore
     .getState()
     .setRequired(isUpdateRequired(getAppInfo().appVersion, minAppVersion));

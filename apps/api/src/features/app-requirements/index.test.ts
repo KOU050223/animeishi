@@ -28,5 +28,11 @@ describe("GET /app/requirements", () => {
     expect(await fetchRequirements({ MIN_APP_VERSION: "v1.0.0" })).toEqual({
       minAppVersion: null,
     });
+    expect(await fetchRequirements({ MIN_APP_VERSION: "02.0.0" })).toEqual({
+      minAppVersion: null,
+    });
+    expect(await fetchRequirements({ MIN_APP_VERSION: "0.0.0" })).toEqual({
+      minAppVersion: "0.0.0",
+    });
   });
 });

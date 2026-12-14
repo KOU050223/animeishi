@@ -19,5 +19,6 @@ describe("isUpdateRequired", () => {
     expect(isUpdateRequired("unknown", "1.0.0")).toBe(false);
     expect(isUpdateRequired("1.0", "1.0.0")).toBe(false);
     expect(isUpdateRequired("1.0.0", "latest")).toBe(false);
+    expect(isUpdateRequired("1.0.0", "02.0.0")).toBe(false);
   });
 });

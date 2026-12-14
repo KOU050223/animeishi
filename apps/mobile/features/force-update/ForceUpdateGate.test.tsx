@@ -36,6 +36,26 @@ beforeEach(() => {
 });
 
 describe("ForceUpdateGate", () => {
+  it("取得が重なったときは、後から始めた取得の結果だけを反映する", async () => {
+    const appState = captureAppStateListener();
+    let resolveFirst: (v: string | null) => void = () => {};
+    mockFetchMinAppVersion.mockReturnValueOnce(
+      new Promise((resolve) => {
+        resolveFirst = resolve;
+      }),
+    );
+    mockFetchMinAppVersion.mockResolvedValueOnce(null);
+    await renderGate();
+
+    await act(async () => {
+      appState.emit("background");
+      appState.emit("active");
+    });
+    await act(async () => resolveFirst("2.0.0"));
+
+    expect(screen.queryByTestId("force-update-screen")).toBeNull();
+  });
+
   it("今の版が最低版を下回ると更新画面を出し、App Store へ誘導する", async () => {
     captureAppStateListener();
     mockFetchMinAppVersion.mockResolvedValue("1.1.0");
