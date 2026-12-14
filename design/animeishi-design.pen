@@ -548,7 +548,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17025.png",
+                            "url": "posters/17025-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -611,7 +611,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17600.png",
+                            "url": "posters/17600-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -674,7 +674,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/16646.png",
+                            "url": "posters/16646-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -737,7 +737,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17088.png",
+                            "url": "posters/17088-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -800,7 +800,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/4614.png",
+                            "url": "posters/4614-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -863,7 +863,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/11196.png",
+                            "url": "posters/11196-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -926,7 +926,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/3371.png",
+                            "url": "posters/3371-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -1107,7 +1107,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/752.png",
+                            "url": "posters/752-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -1195,7 +1195,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/3371.png",
+                            "url": "posters/3371-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -1283,7 +1283,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/9767.png",
+                            "url": "posters/9767-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -1371,7 +1371,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17088.png",
+                            "url": "posters/17088-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -1939,7 +1939,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "posters/9767.png",
+                                    "url": "posters/9767-v2.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": 4
@@ -1953,7 +1953,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "posters/17088.png",
+                                    "url": "posters/17088-v2.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": 4
@@ -1967,7 +1967,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "posters/4614.png",
+                                    "url": "posters/4614-v2.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": 4
@@ -4409,7 +4409,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/17864.png",
+                        "url": "posters/17864-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8
@@ -4494,7 +4494,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/15941.png",
+                        "url": "posters/15941-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8
@@ -4579,7 +4579,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/17547.png",
+                        "url": "posters/17547-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8
@@ -4664,7 +4664,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/752.png",
+                        "url": "posters/752-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8
@@ -4746,7 +4746,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/3371.png",
+                        "url": "posters/3371-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8
@@ -4828,7 +4828,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/9767.png",
+                        "url": "posters/9767-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8
@@ -4910,7 +4910,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/17088.png",
+                        "url": "posters/17088-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8
@@ -4992,7 +4992,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/4614.png",
+                        "url": "posters/4614-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 8
@@ -6905,7 +6905,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/11196.png",
+                            "url": "posters/11196-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -6928,7 +6928,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17025.png",
+                            "url": "posters/17025-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -6942,7 +6942,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17600.png",
+                            "url": "posters/17600-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -7196,7 +7196,7 @@
                                       "fill": {
                                         "type": "image",
                                         "enabled": true,
-                                        "url": "posters/9767.png",
+                                        "url": "posters/9767-v2.png",
                                         "mode": "cover"
                                       },
                                       "cornerRadius": 4
@@ -7210,7 +7210,7 @@
                                       "fill": {
                                         "type": "image",
                                         "enabled": true,
-                                        "url": "posters/17088.png",
+                                        "url": "posters/17088-v2.png",
                                         "mode": "cover"
                                       },
                                       "cornerRadius": 4
@@ -7224,7 +7224,7 @@
                                       "fill": {
                                         "type": "image",
                                         "enabled": true,
-                                        "url": "posters/4614.png",
+                                        "url": "posters/4614-v2.png",
                                         "mode": "cover"
                                       },
                                       "cornerRadius": 4
@@ -8098,7 +8098,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/9767.png",
+                        "url": "posters/9767-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 6
@@ -8199,7 +8199,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/17088.png",
+                        "url": "posters/17088-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 6
@@ -8300,7 +8300,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/4614.png",
+                        "url": "posters/4614-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 6
@@ -8401,7 +8401,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/11196.png",
+                        "url": "posters/11196-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 6
@@ -8502,7 +8502,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/17025.png",
+                        "url": "posters/17025-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 6
@@ -8603,7 +8603,7 @@
                       "fill": {
                         "type": "image",
                         "enabled": true,
-                        "url": "posters/17600.png",
+                        "url": "posters/17600-v2.png",
                         "mode": "cover"
                       },
                       "cornerRadius": 6
@@ -9228,7 +9228,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/16646.png",
+                            "url": "posters/16646-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 10
@@ -9264,7 +9264,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17864.png",
+                            "url": "posters/17864-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 10
@@ -9300,7 +9300,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/15941.png",
+                            "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 10
@@ -9345,7 +9345,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17547.png",
+                            "url": "posters/17547-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 10
@@ -9381,7 +9381,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/752.png",
+                            "url": "posters/752-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 10
@@ -9417,7 +9417,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/3371.png",
+                            "url": "posters/3371-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 10
@@ -9462,7 +9462,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/16646.png",
+                            "url": "posters/16646-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 10
@@ -9498,7 +9498,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17864.png",
+                            "url": "posters/17864-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 10
@@ -9534,7 +9534,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/15941.png",
+                            "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 10
@@ -10293,7 +10293,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17025.png",
+                            "url": "posters/17025-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -10356,7 +10356,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17600.png",
+                            "url": "posters/17600-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -10419,7 +10419,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/16646.png",
+                            "url": "posters/16646-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -10482,7 +10482,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17088.png",
+                            "url": "posters/17088-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -10545,7 +10545,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/4614.png",
+                            "url": "posters/4614-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -10608,7 +10608,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/11196.png",
+                            "url": "posters/11196-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -10671,7 +10671,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/3371.png",
+                            "url": "posters/3371-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 12,
@@ -10852,7 +10852,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/752.png",
+                            "url": "posters/752-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -10940,7 +10940,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/3371.png",
+                            "url": "posters/3371-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -11028,7 +11028,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/9767.png",
+                            "url": "posters/9767-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -11116,7 +11116,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17088.png",
+                            "url": "posters/17088-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -13058,7 +13058,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/11196.png",
+                            "url": "posters/11196-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -13081,7 +13081,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17025.png",
+                            "url": "posters/17025-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -13095,7 +13095,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17600.png",
+                            "url": "posters/17600-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": 6
@@ -13349,7 +13349,7 @@
                                       "fill": {
                                         "type": "image",
                                         "enabled": true,
-                                        "url": "posters/9767.png",
+                                        "url": "posters/9767-v2.png",
                                         "mode": "cover"
                                       },
                                       "cornerRadius": 4
@@ -13363,7 +13363,7 @@
                                       "fill": {
                                         "type": "image",
                                         "enabled": true,
-                                        "url": "posters/17088.png",
+                                        "url": "posters/17088-v2.png",
                                         "mode": "cover"
                                       },
                                       "cornerRadius": 4
@@ -13377,7 +13377,7 @@
                                       "fill": {
                                         "type": "image",
                                         "enabled": true,
-                                        "url": "posters/4614.png",
+                                        "url": "posters/4614-v2.png",
                                         "mode": "cover"
                                       },
                                       "cornerRadius": 4
@@ -13971,7 +13971,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "posters/9767.png",
+                                    "url": "posters/9767-v2.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": 4
@@ -13985,7 +13985,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "posters/17088.png",
+                                    "url": "posters/17088-v2.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": 4
@@ -13999,7 +13999,7 @@
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "posters/4614.png",
+                                    "url": "posters/4614-v2.png",
                                     "mode": "cover"
                                   },
                                   "cornerRadius": 4
