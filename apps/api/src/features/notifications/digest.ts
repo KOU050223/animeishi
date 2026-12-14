@@ -172,6 +172,15 @@ export async function sendFriendActivityDigests(
     sentRecipients.push(userId);
   }
 
+  if (skipped > 0) {
+    console.warn(
+      JSON.stringify({
+        level: "warn",
+        event: "friend_activity_digest_capped",
+        skipped,
+      }),
+    );
+  }
   if (messages.length === 0) {
     return { recipients: 0, messages: 0, skipped };
   }
