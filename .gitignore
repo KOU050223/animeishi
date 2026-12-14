@@ -33,3 +33,7 @@ Thumbs.db
 .claude/settings.local.json
 # Hono RPC の型生成物（TypeScript 7 の出力が冪等でないためコミットしない。issue #725）
 packages/api-contract/generated/
+
+# Pencil モック用の本番データ（著作物・本番画面）は公開リポジトリに置かない
+design/posters/
+design/screenshot-*.png
