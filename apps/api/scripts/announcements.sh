@@ -97,15 +97,22 @@ require_semver() {
   fi
 }
 
-# 日時は SQLite の unixepoch() で秒に直す。読めない値は NULL になるので弾く。
+# 日時は Unix 秒に直して渡す。SQLite の unixepoch() は 09:60 のような実在しない時刻を
+# エラーにせず NULL にし、終了日時では「期限なし」と区別できなくなるため、ここで弾く。
 sql_time() {
-  local label="$1" value="$2"
+  local label="$1" value="$2" seconds
   if [ -z "$value" ]; then printf 'NULL'; return; fi
-  if ! printf '%s' "$value" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$'; then
-    echo "$label は ISO 8601（例 2026-12-20T09:00:00+09:00）で指定してください: '$value'" >&2
+  if ! printf '%s' "$value" | grep -Eq '^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2})?)?(Z|[+-][0-9]{2}:[0-9]{2})?$' \
+    || ! seconds="$(ANN_TIME="$value" /usr/bin/python3 -c 'import os
+from datetime import datetime, timezone
+t = datetime.fromisoformat(os.environ["ANN_TIME"].replace("Z", "+00:00"))
+if t.tzinfo is None:
+    t = t.replace(tzinfo=timezone.utc)
+print(int(t.timestamp()))' 2>/dev/null)"; then
+    echo "$label は実在する日時を ISO 8601（例 2026-12-20T09:00:00+09:00）で指定してください: '$value'" >&2
     exit 1
   fi
-  printf 'unixepoch(%s)' "$(sql_literal "$value")"
+  printf '%s' "$seconds"
 }
 
 cmd="${1:-}"

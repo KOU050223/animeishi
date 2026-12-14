@@ -6,8 +6,10 @@ import { markAnnouncementSeen, selectUnseenAnnouncements } from "./selection";
 import type { Announcement } from "./types";
 
 async function loadUnseen(): Promise<Announcement[]> {
-  const fetched = await fetchAnnouncements();
-  const seen = await loadSeenAnnouncementIds();
+  const [fetched, seen] = await Promise.all([
+    fetchAnnouncements(),
+    loadSeenAnnouncementIds(),
+  ]);
   const { unseen, seenToSave } = selectUnseenAnnouncements(fetched, seen);
   if (seenToSave) await saveSeenAnnouncementIds(seenToSave);
   return unseen;
@@ -26,6 +28,8 @@ export function useAnnouncementQueue(): {
 } {
   const [queue, setQueue] = useState<Announcement[]>([]);
   const lastState = useRef<string | null>(AppState.currentState);
+  // 閉じた直後の再取得で、既読の保存が終わる前に同じお知らせを並べ直さないため
+  const dismissedIds = useRef(new Set<number>());
 
   useEffect(() => {
     let mounted = true;
@@ -37,11 +41,9 @@ export function useAnnouncementQueue(): {
         // オフラインや API の障害では何も出さない（次の起動・復帰で取り直す）
         return;
       }
-      if (!mounted || unseen.length === 0) return;
-      setQueue((prev) => [
-        ...prev,
-        ...unseen.filter((a) => !prev.some((p) => p.id === a.id)),
-      ]);
+      if (!mounted) return;
+      // 取り直した一覧で置き換え、公開が終わったものを列から外す
+      setQueue(unseen.filter((a) => !dismissedIds.current.has(a.id)));
     };
     void refresh();
     const subscription = AppState.addEventListener("change", (next) => {
@@ -59,6 +61,7 @@ export function useAnnouncementQueue(): {
   const current = queue[0] ?? null;
   const dismiss = useCallback(() => {
     if (!current) return;
+    dismissedIds.current.add(current.id);
     void markSeen(current.id);
     setQueue((prev) => prev.filter((a) => a.id !== current.id));
   }, [current]);

@@ -6,7 +6,7 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react-native";
-import { Linking } from "react-native";
+import { AppState, Linking, type AppStateStatus } from "react-native";
 import { useForceUpdateStore } from "@mobile/features/force-update/store";
 import { AnnouncementHost } from "./AnnouncementHost";
 import { fetchAnnouncements } from "./fetchAnnouncements";
@@ -108,5 +108,32 @@ describe("AnnouncementHost", () => {
 
     await act(async () => useForceUpdateStore.setState({ required: false }));
     expect(await screen.findByText("お知らせ7")).toBeTruthy();
+  });
+
+  it("復帰時の取り直しで公開が終わったお知らせは列から外す", async () => {
+    let emit: ((state: AppStateStatus) => void) | undefined;
+    const listener = jest
+      .spyOn(AppState, "addEventListener")
+      .mockImplementation((_type, handler) => {
+        emit = handler;
+        return { remove: jest.fn() };
+      });
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+    mockFetch.mockResolvedValue([announcement(8), announcement(9)]);
+    await render(<AnnouncementHost />);
+    expect(await screen.findByText("お知らせ8")).toBeTruthy();
+
+    mockFetch.mockResolvedValue([announcement(8)]);
+    await act(async () => {
+      emit?.("background");
+      emit?.("active");
+    });
+    await waitFor(() => expect(mockFetch).toHaveBeenCalledTimes(2));
+
+    await fireEvent.press(screen.getByTestId("announcement-close"));
+    await waitFor(() =>
+      expect(screen.queryByTestId("announcement-modal")).toBeNull(),
+    );
+    listener.mockRestore();
   });
 });
