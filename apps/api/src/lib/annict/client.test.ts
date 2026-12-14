@@ -27,6 +27,7 @@ import {
   fetchAnnictWorksEpisodeIds,
   normalizeAnnictSeasonName,
   searchAnnictWorksByTitles,
+  titleSearchVariants,
 } from "@api/lib/annict/client";
 
 function jsonResponse(body: unknown, init: ResponseInit = {}): Response {
@@ -483,6 +484,22 @@ describe("searchAnnictWorksByTitle", () => {
     expect(body.variables.after).toBeNull();
   });
 
+  it("カタカナ・全角の検索語は揺れを並べて 1 回で問い合わせる", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        searchPage([workNode(1)], { hasNextPage: false, endCursor: null }),
+      );
+
+    await searchAnnictWorksByTitle("tok", "ケイオン", null, fetchMock, {
+      orderByWatchersCount: true,
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const body = JSON.parse(fetchMock.mock.calls[0]![1].body);
+    expect(body.variables.titles).toEqual(["ケイオン", "けいおん"]);
+  });
+
   it("after カーソルを variables に載せる", async () => {
     const fetchMock = vi
       .fn()
@@ -569,6 +586,36 @@ describe("searchAnnictWorksByTitle", () => {
     );
 
     expect(result.works[0]?.imageUrl).toBe("https://img/5-twitter.jpg");
+  });
+});
+
+describe("titleSearchVariants", () => {
+  it("カタカナにはひらがな版、ひらがなにはカタカナ版を並べる", () => {
+    expect(titleSearchVariants("ユルキャン")).toEqual([
+      "ユルキャン",
+      "ゆるきゃん",
+    ]);
+    expect(titleSearchVariants("ぶるーろっく")).toEqual([
+      "ぶるーろっく",
+      "ブルーロック",
+    ]);
+  });
+
+  it("全角英数字・半角カナは NFKC でそろえた版を並べる", () => {
+    expect(titleSearchVariants("ＳＰＹ")).toEqual(["ＳＰＹ", "SPY"]);
+    expect(titleSearchVariants("ﾌﾞﾙｰﾛｯｸ")).toEqual([
+      "ﾌﾞﾙｰﾛｯｸ",
+      "ブルーロック",
+      "ぶるーろっく",
+    ]);
+  });
+
+  it("半角記号には全角版を並べる（「けいおん!」で「けいおん！」に当てる）", () => {
+    expect(titleSearchVariants("けいおん!")).toContain("けいおん！");
+  });
+
+  it("漢字だけの検索語は揺れを足さない", () => {
+    expect(titleSearchVariants("鬼滅")).toEqual(["鬼滅"]);
   });
 });
 

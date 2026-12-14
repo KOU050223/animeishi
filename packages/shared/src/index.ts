@@ -17,3 +17,9 @@ export type { SharedWatchHistoryJson } from "./sharedWatchHistory";
 export { tierLabelTextColor } from "./tierLabel";
 export { WATCH_STATE_LABELS } from "./watchState";
 export type { WatchState } from "./watchState";
+export {
+  asciiToFullwidth,
+  hiraganaToKatakana,
+  katakanaToHiragana,
+  normalizeSearchText,
+} from "./searchText";
