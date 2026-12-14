@@ -339,7 +339,9 @@ RUNTIME_ID=""
 if [ -z "${E2E_SIM_NAME:-}" ]; then
   RUNTIME_ID="$(xcrun simctl list runtimes -j \
     | /usr/bin/python3 -c 'import json,sys
-rs = [r for r in json.load(sys.stdin)["runtimes"] if r.get("platform") == "iOS" and r.get("isAvailable", True)]
+# 同じ版でも特定機種専用のランタイム（iOS-27-2-iPhone19-4 等）は通常の iPhone を作れないので除く
+rs = [r for r in json.load(sys.stdin)["runtimes"] if r.get("platform") == "iOS" and r.get("isAvailable", True)
+      and any(t["identifier"].split(".")[-1].startswith("iPhone-1") for t in r.get("supportedDeviceTypes", []))]
 rs.sort(key=lambda r: [int(x) for x in r["version"].split(".")], reverse=True)
 r18 = [r for r in rs if r["version"].split(".")[0] == "18"]
 picked = r18[0] if r18 else rs[0]
@@ -374,7 +376,9 @@ if [ "$RECREATE" = 1 ]; then
     # E2E_SIM_NAME 指定時: 従来どおり最新のランタイムを使う
     RUNTIME_ID="$(xcrun simctl list runtimes -j \
       | /usr/bin/python3 -c 'import json,sys
-rs = [r for r in json.load(sys.stdin)["runtimes"] if r.get("platform") == "iOS" and r.get("isAvailable", True)]
+# 同じ版でも特定機種専用のランタイム（iOS-27-2-iPhone19-4 等）は通常の iPhone を作れないので除く
+rs = [r for r in json.load(sys.stdin)["runtimes"] if r.get("platform") == "iOS" and r.get("isAvailable", True)
+      and any(t["identifier"].split(".")[-1].startswith("iPhone-1") for t in r.get("supportedDeviceTypes", []))]
 rs.sort(key=lambda r: [int(x) for x in r["version"].split(".")], reverse=True)
 print(rs[0]["identifier"])')"
   fi
