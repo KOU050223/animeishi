@@ -75,9 +75,7 @@ describe("FeedbackScreen", () => {
     await render(<FeedbackScreen />);
 
     expect(screen.getByText("内容を入力してください")).toBeTruthy();
-    expect(screen.getByTestId("feedback-submit").props.className).toContain(
-      "bg-slate-200",
-    );
+    expect(screen.getByTestId("feedback-submit")).toBeDisabled();
 
     await fireEvent.changeText(
       screen.getByTestId("feedback-body-input"),
@@ -85,9 +83,7 @@ describe("FeedbackScreen", () => {
     );
 
     expect(screen.queryByText("内容を入力してください")).toBeNull();
-    expect(screen.getByTestId("feedback-submit").props.className).toContain(
-      "bg-indigo-600",
-    );
+    expect(screen.getByTestId("feedback-submit")).toBeEnabled();
   });
 
   it("送信中は二重に送らない", async () => {
