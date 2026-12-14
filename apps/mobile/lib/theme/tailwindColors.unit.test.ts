@@ -33,6 +33,19 @@ const TOKEN_TO_TW_COLOR = {
   tierCardLabel: "tier-card-label",
   skeleton: "skeleton",
   skeletonMuted: "skeleton-muted",
+  textFaint: "faint",
+  iconMuted: "icon-muted",
+  surfaceTranslucent: "surface-translucent",
+  badge: "badge",
+  favorite: "favorite",
+  onImage: "on-image",
+  onImageMuted: "on-image-muted",
+  achievementWatch: "achievement-watch",
+  achievementWatchSoft: "achievement-watch-soft",
+  achievementSocial: "achievement-social",
+  achievementSocialSoft: "achievement-social-soft",
+  achievementCreate: "achievement-create",
+  achievementCreateSoft: "achievement-create-soft",
 } satisfies Record<keyof ThemeColors, string>;
 
 const css = readFileSync(

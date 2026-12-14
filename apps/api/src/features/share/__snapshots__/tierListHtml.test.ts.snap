@@ -25,9 +25,9 @@ exports[`tier 表共有ページ HTML の固定 > キャラクター tier 表の
   <meta name="twitter:description" content="tier-owner の作品A キャラクター Tier 表" />
   <style>
     :root {
-      --bg: #f8fafc; --surface: #ffffff; --surface-muted: #f1f5f9;
+      --bg: #f8fafc; --surface: #ffffff; --surface-muted: #eef0f6;
       --border: #e2e8f0; --text: #0f172a; --text-secondary: #475569;
-      --text-muted: #64748b; --primary: #4f46e5; --primary-text: #4f46e5;
+      --text-muted: #627288; --primary: #4f46e5; --primary-text: #4f46e5;
       --primary-soft: #eef2ff; --primary-border: #6366f1;
       --poster-fallback: #e2e8f0;
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
@@ -152,9 +152,9 @@ exports[`tier 表共有ページ HTML の固定 > シーズン tier 表の共有
   <meta name="twitter:description" content="tier-owner のアニメ Tier 表" />
   <style>
     :root {
-      --bg: #f8fafc; --surface: #ffffff; --surface-muted: #f1f5f9;
+      --bg: #f8fafc; --surface: #ffffff; --surface-muted: #eef0f6;
       --border: #e2e8f0; --text: #0f172a; --text-secondary: #475569;
-      --text-muted: #64748b; --primary: #4f46e5; --primary-text: #4f46e5;
+      --text-muted: #627288; --primary: #4f46e5; --primary-text: #4f46e5;
       --primary-soft: #eef2ff; --primary-border: #6366f1;
       --poster-fallback: #e2e8f0;
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
@@ -279,9 +279,9 @@ exports[`tier 表共有ページ HTML の固定 > 自由作成 tier 表の共有
   <meta name="twitter:description" content="tier-owner のアニメ Tier 表" />
   <style>
     :root {
-      --bg: #f8fafc; --surface: #ffffff; --surface-muted: #f1f5f9;
+      --bg: #f8fafc; --surface: #ffffff; --surface-muted: #eef0f6;
       --border: #e2e8f0; --text: #0f172a; --text-secondary: #475569;
-      --text-muted: #64748b; --primary: #4f46e5; --primary-text: #4f46e5;
+      --text-muted: #627288; --primary: #4f46e5; --primary-text: #4f46e5;
       --primary-soft: #eef2ff; --primary-border: #6366f1;
       --poster-fallback: #e2e8f0;
       --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 16px rgba(15, 23, 42, 0.06);
