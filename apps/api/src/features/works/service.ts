@@ -48,6 +48,39 @@ export async function searchSeasonWorks(
   return result;
 }
 
+const PUBLIC_SEASON_PAGE_CACHE_TTL_MS = 30 * 60 * 1000;
+
+export function publicSeasonPageCacheUrl(
+  season: string,
+  after: string | null,
+): string {
+  const cursor = after ? `?after=${encodeURIComponent(after)}` : "";
+  return workCacheUrl(
+    `public-season-page/${encodeURIComponent(season)}${cursor}`,
+  );
+}
+
+/**
+ * 未ログインでも呼べる公開一覧用。続きのページや全件が 1 ページに収まらない
+ * シーズンは searchSeasonWorks ではキャッシュされず、繰り返し呼ばれると共用
+ * トークンの Annict 枠を使い切るため、シーズンとカーソルの組でページごとに持つ。
+ */
+export async function searchSeasonWorksForPublic(
+  catalog: AnnictWorkCatalog,
+  season: string,
+  after: string | null,
+): Promise<WorksPage> {
+  const url = publicSeasonPageCacheUrl(season, after);
+  const cached = await readWorkCache<WorksPage>(
+    url,
+    PUBLIC_SEASON_PAGE_CACHE_TTL_MS,
+  );
+  if (cached) return cached;
+  const result = await searchSeasonWorks(catalog, season, after);
+  await writeWorkCache(url, result, PUBLIC_SEASON_PAGE_CACHE_TTL_MS);
+  return result;
+}
+
 const TITLE_SEARCH_CACHE_TTL_MS = 10 * 60 * 1000;
 
 export function titleSearchCacheUrl(

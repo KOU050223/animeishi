@@ -495,6 +495,277 @@
         }
       }
     },
+    "/public/works/season": {
+      "get": {
+        "tags": [
+          "works"
+        ],
+        "summary": "シーズン・年別の作品一覧（未ログインで閲覧できる公開版）",
+        "description": "Annict の共用トークンで取得する。任意キーワードの検索は受け付けない（issue #990）",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}(-(winter|spring|summer|autumn))?$",
+              "description": "YYYY（通年）か YYYY-(winter|spring|summer|autumn)",
+              "example": "2025-spring"
+            },
+            "required": true,
+            "description": "YYYY（通年）か YYYY-(winter|spring|summer|autumn)",
+            "name": "season",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": false,
+            "name": "after",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "シーズンの作品一覧の 1 ページ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "works": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "annictWorkId": {
+                            "type": "number"
+                          },
+                          "nodeId": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "WATCHING",
+                              "WATCHED",
+                              "ON_HOLD",
+                              "STOP_WATCHING",
+                              "WANNA_WATCH",
+                              null
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "titleKana": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "titleEn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "seasonName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "seasonYear": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "imageUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "malAnimeId": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "media": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "watchersCount": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "resolvedImageUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "hostedImageUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "genres": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        },
+                        "required": [
+                          "annictWorkId",
+                          "nodeId",
+                          "state",
+                          "title",
+                          "titleKana",
+                          "titleEn",
+                          "seasonName",
+                          "seasonYear",
+                          "imageUrl",
+                          "malAnimeId",
+                          "resolvedImageUrl",
+                          "hostedImageUrl",
+                          "genres"
+                        ]
+                      }
+                    },
+                    "hasNextPage": {
+                      "type": "boolean"
+                    },
+                    "endCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "works",
+                    "hasNextPage",
+                    "endCursor"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "入力エラー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Annict のレート制限（Retry-After ヘッダ付き）",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "string"
+                },
+                "required": true
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Annict の障害",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Annict の共用トークンが使えない（本人の Annict 連携が必要）",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/me/meishi-snapshot": {
       "delete": {
         "tags": [

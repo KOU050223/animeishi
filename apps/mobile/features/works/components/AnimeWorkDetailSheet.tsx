@@ -60,8 +60,8 @@ import {
 import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
 import { trackEvent } from "@mobile/lib/events";
 import {
+  guestBrowseReturnPath,
   savePendingReturn,
-  shareReturnPath,
 } from "@mobile/features/auth/guestCta";
 import { featureFlags } from "@mobile/lib/featureFlags";
 import { trackEventAttributes } from "@animeishi/observability";
@@ -137,6 +137,14 @@ export function AnimeWorkDetailSheet({
     onOpenCharacterTierList(work);
   }
 
+  function openPublicSeasonList(seasonParam: string) {
+    onClose();
+    router.push({
+      pathname: "/season/[season]",
+      params: { season: seasonParam },
+    });
+  }
+
   function openSeasonList(seasonParam: string) {
     onClose();
     router.push(seasonListHref(seasonParam));
@@ -178,7 +186,11 @@ export function AnimeWorkDetailSheet({
         {work && !isSignedIn ? (
           <ScrollView style={{ maxHeight: height * 0.8 }}>
             <View className="px-6 pt-6 pb-10 gap-5">
-              <WorkDetailHeader work={work} mediaLabel={null} />
+              <WorkDetailHeader
+                work={work}
+                mediaLabel={null}
+                onOpenSeasonList={openPublicSeasonList}
+              />
               <GuestWorkDetailActions work={work} onClose={onClose} />
             </View>
           </ScrollView>
@@ -405,7 +417,7 @@ function GuestWorkDetailActions({
 
   function signIn() {
     trackEvent("guest_cta_tap", { source: "work_detail" });
-    const returnPath = shareReturnPath(pathname);
+    const returnPath = guestBrowseReturnPath(pathname);
     if (returnPath) void savePendingReturn(returnPath);
     onClose();
     router.push("/(auth)/sign-in");

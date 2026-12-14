@@ -995,13 +995,34 @@ describe("AnimeWorkDetailSheet", () => {
       expect(screen.queryByTestId("work-detail-info-skeleton")).toBeNull();
     });
 
-    it("季節・年はタップできないラベルとして出す", async () => {
+    it("季節・年のチップは未ログインでも見られる公開シーズン一覧へ進む", async () => {
+      const onClose = jest.fn();
+      await render(sheetElement({ onClose }));
+
+      await fireEvent.press(screen.getByTestId("work-detail-season-chip"));
+      expect(onClose).toHaveBeenCalled();
+      expect(mockPush).toHaveBeenCalledWith({
+        pathname: "/season/[season]",
+        params: { season: "2026-spring" },
+      });
+
+      await fireEvent.press(screen.getByTestId("work-detail-year-chip"));
+      expect(mockPush).toHaveBeenLastCalledWith({
+        pathname: "/season/[season]",
+        params: { season: "2026" },
+      });
+    });
+
+    it("公開シーズン画面でログインを押すと、その画面を戻り先として保存する", async () => {
+      mockUsePathname.mockReturnValue("/season/2026-spring");
       await render(sheetElement());
 
-      const chip = screen.getByTestId("work-detail-season-chip");
-      expect(chip.props.accessibilityRole).toBeUndefined();
-      expect(screen.getByTestId("work-detail-year-chip")).toBeTruthy();
-      expect(screen.queryByLabelText(/の作品一覧を見る$/)).toBeNull();
+      await fireEvent.press(screen.getByTestId("work-detail-guest-sign-in"));
+
+      await waitFor(async () => {
+        const raw = await AsyncStorage.getItem("guestCta:pendingReturn:v1");
+        expect(JSON.parse(raw ?? "{}").path).toBe("/season/2026-spring");
+      });
     });
 
     it("共有画面でログインを押すと戻り先を保存してシートを閉じ、サインイン画面へ進む", async () => {

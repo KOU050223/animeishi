@@ -6,7 +6,7 @@ import {
   profileReturnPath,
   returnSource,
   serializePendingReturn,
-  shareReturnPath,
+  guestBrowseReturnPath,
   toReturnHref,
 } from "./pendingReturn";
 
@@ -58,16 +58,35 @@ describe("共有画面の戻り先", () => {
     expect(isReturnablePath("/share/tier-lists/../x")).toBe(false);
   });
 
-  it("shareReturnPath は共有画面のパスだけを返す", () => {
-    expect(shareReturnPath("/share/work-lists/abc")).toBe(
+  it("guestBrowseReturnPath は共有画面と公開シーズン画面のパスだけを返す", () => {
+    expect(guestBrowseReturnPath("/share/work-lists/abc")).toBe(
       "/share/work-lists/abc",
     );
-    expect(shareReturnPath("/user/user_abc")).toBeNull();
-    expect(shareReturnPath("/")).toBeNull();
+    expect(guestBrowseReturnPath("/season/2025-spring")).toBe(
+      "/season/2025-spring",
+    );
+    expect(guestBrowseReturnPath("/season/2025")).toBe("/season/2025");
+    expect(guestBrowseReturnPath("/user/user_abc")).toBeNull();
+    expect(guestBrowseReturnPath("/")).toBeNull();
+  });
+
+  it("公開シーズン画面のパスを型付き Href に変換し、不正なシーズンは戻り先にしない", () => {
+    expect(toReturnHref("/season/2025-spring")).toEqual({
+      pathname: "/season/[season]",
+      params: { season: "2025-spring" },
+    });
+    expect(toReturnHref("/season/2025")).toEqual({
+      pathname: "/season/[season]",
+      params: { season: "2025" },
+    });
+    expect(isReturnablePath("/season/2025-fall")).toBe(false);
+    expect(isReturnablePath("/season/25")).toBe(false);
+    expect(isReturnablePath("/season/")).toBe(false);
   });
 
   it("戻り先の種類を計測用の source に変換する", () => {
     expect(returnSource("/share/work-lists/abc")).toBe("share");
+    expect(returnSource("/season/2025")).toBe("season");
     expect(returnSource("/user/user_abc")).toBe("profile");
   });
 });

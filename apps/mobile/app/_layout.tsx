@@ -80,7 +80,8 @@ function AuthGuard() {
       segments[0] === "terms" ||
       segments[0] === "support" ||
       segments[0] === "incoming-share" ||
-      segments[0] === "share";
+      segments[0] === "share" ||
+      segments[0] === "season";
 
     const guestLanding = guestLandingPath(segments);
 
@@ -116,6 +117,7 @@ function AuthGuard() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="user/[uid]" />
       <Stack.Screen name="work/[id]" />
+      <Stack.Screen name="season/[season]" />
       <Stack.Screen name="incoming-share" options={{ headerShown: false }} />
       <Stack.Screen name="annict" options={{ headerShown: false }} />
       <Stack.Screen name="privacy" />

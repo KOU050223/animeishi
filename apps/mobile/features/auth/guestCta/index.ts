@@ -1,3 +1,3 @@
-export { profileReturnPath, shareReturnPath } from "./pendingReturn";
+export { guestBrowseReturnPath, profileReturnPath } from "./pendingReturn";
 export { savePendingReturn } from "./storage";
 export { useGuestCtaReturn } from "./useGuestCtaReturn";
