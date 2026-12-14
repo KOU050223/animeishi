@@ -20,6 +20,10 @@ import { publicProfileQueries } from "@mobile/lib/queries/publicProfile";
 import { useThemeColors } from "@mobile/lib/theme";
 import { useFriends } from "@mobile/features/friends/useFriends";
 import { CommonPoints } from "@mobile/features/users/components/CommonPoints";
+import {
+  recordExchangeSuccess,
+  scheduleStoreReview,
+} from "@mobile/features/store-review";
 
 export type ExchangeSuccessOverlayProps = {
   uid: string;
@@ -102,12 +106,19 @@ export function ExchangeSuccessOverlay({
 
   useEffect(() => {
     haptics.success();
+    void recordExchangeSuccess();
   }, []);
+
+  // 記録・お礼へ進むときは頼まず、成功画面を閉じたときだけ頼む
+  const close = () => {
+    onClose();
+    scheduleStoreReview("exchange");
+  };
 
   const openProfile = () => {
     // モーダルを閉じてから遷移しないと、遷移先の上にモーダルが残る
     // （呼び出し側の画面はスタックに残ったままのため）。
-    onClose();
+    close();
     router.push({ pathname: "/user/[uid]", params: { uid } });
   };
 
@@ -116,7 +127,7 @@ export function ExchangeSuccessOverlay({
       visible
       transparent
       animationType={reduceMotion ? "none" : "fade"}
-      onRequestClose={onClose}
+      onRequestClose={close}
       statusBarTranslucent
       testID="exchange-success-modal"
     >
@@ -126,7 +137,7 @@ export function ExchangeSuccessOverlay({
       >
         <Pressable
           className="absolute inset-0"
-          onPress={onClose}
+          onPress={close}
           accessibilityRole="button"
           accessibilityLabel={t("閉じる")}
         />
@@ -216,7 +227,7 @@ export function ExchangeSuccessOverlay({
             ) : null}
             <TouchableOpacity
               className="px-6 py-3 items-center"
-              onPress={onClose}
+              onPress={close}
               accessibilityRole="button"
               accessibilityLabel={t("閉じる")}
               testID="exchange-success-close"

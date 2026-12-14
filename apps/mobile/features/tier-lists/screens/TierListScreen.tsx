@@ -21,6 +21,7 @@ import { webUrl } from "@mobile/lib/webUrl";
 import { alert, confirm } from "@mobile/lib/dialog";
 import { trackEvent } from "@mobile/lib/events";
 import { haptics } from "@mobile/lib/haptics";
+import { scheduleStoreReview } from "@mobile/features/store-review";
 import { useWorkCatalogAccess } from "@mobile/features/annict";
 import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
 import { BackButton, Input } from "@mobile/components/ui";
@@ -435,6 +436,7 @@ function useTierListSave({
         onSuccess: (data) => {
           haptics.success();
           applySaved(sent, data);
+          scheduleStoreReview("tier_list");
         },
       });
     };

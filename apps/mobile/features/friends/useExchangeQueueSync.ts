@@ -4,6 +4,7 @@ import { useAuth } from "@clerk/expo";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { recordExchangeSuccess } from "@mobile/features/store-review";
 import { apiClient, apiFetch } from "@mobile/lib/api";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { confirm } from "@mobile/lib/dialog";
@@ -70,6 +71,7 @@ export function useExchangeQueueSync() {
       });
       if (result.sent.length > 0) {
         invalidateFriendRelatedQueries(queryClient, userId);
+        void recordExchangeSuccess(result.sent.length);
       }
       if (result.discarded.length > 0) {
         const first = result.discarded[0];
