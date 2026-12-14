@@ -148,7 +148,7 @@ export async function saveMySeasonBest(
   return best.shareToken;
 }
 
-export type SharedSeasonBestItem = {
+type SharedSeasonBestItem = {
   annictWorkId: number;
   title: string;
   imageUrl: string | null;

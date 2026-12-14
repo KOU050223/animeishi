@@ -919,7 +919,7 @@ export function watchHistoryNotFoundHtml(): string {
   return notFoundPage("視聴履歴");
 }
 
-export function seasonBestSeasonLabel(season: string): string {
+function seasonBestSeasonLabel(season: string): string {
   return sharedWatchSeasonLabel({ seasonName: season, seasonYear: null });
 }
 

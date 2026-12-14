@@ -1,9 +1,9 @@
-export const SEASON_BEST_KEYS = ["winter", "spring", "summer", "autumn"] as const;
-export type SeasonBestKey = (typeof SEASON_BEST_KEYS)[number];
+const SEASON_BEST_KEYS = ["winter", "spring", "summer", "autumn"] as const;
+type SeasonBestKey = (typeof SEASON_BEST_KEYS)[number];
 
 export const SEASON_BEST_MAX_WORKS = 3;
 /** クールが終わってからホームにカードを出す日数。 */
-export const SEASON_BEST_WINDOW_DAYS = 14;
+const SEASON_BEST_WINDOW_DAYS = 14;
 
 export const SEASON_BEST_HASHTAG = "#アニ名刺今期ベスト";
 
@@ -44,9 +44,4 @@ export function recentlyEndedSeason(now: Date = new Date()): string | null {
   const season = previousSeason(seasonAt(now));
   const endsAt = seasonEndsAt(season)!;
   return now.getTime() - endsAt.getTime() < SEASON_BEST_WINDOW_DAYS * DAY_MS ? season : null;
-}
-
-/** Annict の seasonName は秋を fall で返すことがあるので autumn に揃える。 */
-export function normalizeSeasonName(seasonName: string): string {
-  return seasonName.replace(/-fall$/, "-autumn");
 }

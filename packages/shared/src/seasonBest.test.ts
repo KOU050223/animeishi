@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeSeasonName, parseSeason, recentlyEndedSeason, seasonEndsAt } from "./seasonBest";
+import { parseSeason, recentlyEndedSeason, seasonEndsAt } from "./seasonBest";
 
 describe("parseSeason", () => {
   it("年とクールに分ける", () => {
@@ -41,12 +41,5 @@ describe("recentlyEndedSeason", () => {
   it("JST で日付が変わった時点を境にする", () => {
     expect(recentlyEndedSeason(new Date("2026-03-31T14:59:59.999Z"))).toBeNull();
     expect(recentlyEndedSeason(new Date("2026-03-31T15:00:00.000Z"))).toBe("2026-winter");
-  });
-});
-
-describe("normalizeSeasonName", () => {
-  it("fall を autumn に揃える", () => {
-    expect(normalizeSeasonName("2026-fall")).toBe("2026-autumn");
-    expect(normalizeSeasonName("2026-spring")).toBe("2026-spring");
   });
 });
