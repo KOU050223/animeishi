@@ -12,7 +12,11 @@ import {
   type KitsuPosters,
 } from "@api/test-utils/kitsu";
 import { createDb } from "@api/db/client";
-import { annictCharacters, annictWorks } from "@api/db/schema";
+import {
+  annictCharacters,
+  annictWorks,
+  workTitleAliases,
+} from "@api/db/schema";
 import { works } from "@api/features/works";
 import { currentAnnictSeason } from "@api/lib/annict/client";
 import { seasonWorksCacheUrl } from "@api/lib/catalog/seasonWorksCache";
@@ -1769,5 +1773,145 @@ describe("作品詳細 API", () => {
     expect(res.status).toBe(200);
     const body = await res.json<{ works: { annictWorkId: number }[] }>();
     expect(body.works[0]?.annictWorkId).toBe(99);
+  });
+});
+
+describe("別名（略称・俗称）でのタイトル検索（issue #791）", () => {
+  const ALIAS = "ダンまち";
+
+  beforeEach(async () => {
+    await setupTestDb(env.DB);
+    vi.mocked(getAuth).mockReset();
+    vi.restoreAllMocks();
+    vi.mocked(getAuth).mockReturnValue({
+      userId: USER_ID,
+    } as ReturnType<typeof getAuth>);
+    await caches.default.delete(titleSearchCacheUrl(ALIAS, null));
+    await caches.default.delete(titleSearchCacheUrl(ALIAS, "cursor1"));
+    const db = createDb(env.DB);
+    const now = new Date();
+    await db.insert(annictWorks).values([
+      {
+        annictWorkId: 4247,
+        nodeId: "node-4247",
+        title: "ダンジョンに出会いを求めるのは間違っているだろうか",
+        watchersCount: 100,
+        updatedAt: now,
+      },
+      {
+        annictWorkId: 5752,
+        nodeId: "node-5752",
+        title: "ダンジョンに出会いを求めるのは間違っているだろうかⅡ",
+        watchersCount: 200,
+        updatedAt: now,
+      },
+    ]);
+    await db.insert(workTitleAliases).values(
+      [4247, 5752, 9999].map((annictWorkId) => ({
+        annictWorkId,
+        alias: ALIAS,
+        normalizedAlias: "だんまち",
+        source: "manual" as const,
+      })),
+    );
+  });
+
+  const search = (query: string) =>
+    buildApp().request(
+      `/works/search?title=${encodeURIComponent(query)}`,
+      { method: "GET", headers: ANNICT_HEADER },
+      TEST_BINDINGS,
+    );
+
+  it("別名に一致した作品を D1 の行から作って先頭に差し込み、Annict の結果と重複させない", async () => {
+    mockSearchWorks([
+      { annictId: 1, title: "別の作品" },
+      {
+        annictId: 4247,
+        title: "ダンジョンに出会いを求めるのは間違っているだろうか",
+      },
+    ]);
+
+    const res = await search(ALIAS);
+
+    expect(res.status).toBe(200);
+    const body = await res.json<{
+      works: { annictWorkId: number; nodeId: string }[];
+    }>();
+    // annict_works に行が無い作品（9999）は Annict に問い合わせず差し込まない
+    expect(body.works.map((w) => w.annictWorkId)).toEqual([5752, 4247, 1]);
+    expect(body.works[0]?.nodeId).toBe("node-5752");
+  });
+
+  it("検索語はかな・全半角をそろえてから別名と照合する", async () => {
+    mockSearchWorks([]);
+
+    const res = await search("ﾀﾞﾝまち");
+
+    const body = await res.json<{ works: { annictWorkId: number }[] }>();
+    expect(body.works.map((w) => w.annictWorkId)).toEqual([5752, 4247]);
+  });
+
+  it("2 ページ目以降は差し込まず、1 ページ目に差し込める作品だけを除いて並べ替える", async () => {
+    // 9999 は annict_works に行が無く 1 ページ目に差し込めないので、Annict が返したページに残す
+    mockSearchWorks([
+      { annictId: 2, title: "別の作品" },
+      { annictId: 5752 },
+      { annictId: 9999, title: "ダンまち外伝" },
+    ]);
+
+    const res = await buildApp().request(
+      `/works/search?title=${encodeURIComponent(ALIAS)}&after=cursor1`,
+      { method: "GET", headers: ANNICT_HEADER },
+      TEST_BINDINGS,
+    );
+
+    const body = await res.json<{ works: { annictWorkId: number }[] }>();
+    expect(body.works.map((w) => w.annictWorkId)).toEqual([9999, 2]);
+  });
+
+  it("差し込んだ作品は検索結果のキャッシュに入れず、毎回 D1 の今の行から作る", async () => {
+    mockSearchWorks([]);
+    await search(ALIAS);
+    const { eq } = await import("drizzle-orm");
+    await createDb(env.DB)
+      .update(annictWorks)
+      .set({ title: "更新後のタイトル" })
+      .where(eq(annictWorks.annictWorkId, 5752));
+
+    const res = await search(ALIAS);
+
+    const body = await res.json<{
+      works: { annictWorkId: number; title: string }[];
+    }>();
+    expect(body.works[0]).toMatchObject({
+      annictWorkId: 5752,
+      title: "更新後のタイトル",
+    });
+  });
+
+  it("作品詳細を Annict から取ったとき twitterHashtag を別名として残す", async () => {
+    mockWorkDetail();
+
+    const res = await buildApp().request(
+      `/works/${DETAIL_WORK_ID}`,
+      { method: "GET", headers: ANNICT_HEADER },
+      TEST_BINDINGS,
+    );
+
+    expect(res.status).toBe(200);
+    const { eq } = await import("drizzle-orm");
+    const rows = await createDb(env.DB)
+      .select()
+      .from(workTitleAliases)
+      .where(eq(workTitleAliases.annictWorkId, DETAIL_WORK_ID));
+    expect(rows).toEqual([
+      {
+        annictWorkId: DETAIL_WORK_ID,
+        alias: "detail_anime",
+        normalizedAlias: "detail_anime",
+        source: "hashtag",
+      },
+    ]);
   });
 });

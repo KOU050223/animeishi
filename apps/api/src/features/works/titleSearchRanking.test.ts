@@ -15,6 +15,7 @@ function work(
 ) {
   return {
     id,
+    annictWorkId: id,
     title: `作品${id}`,
     titleKana: null,
     titleEn: null,
@@ -99,5 +100,16 @@ describe("rankTitleSearchWorks", () => {
     expect(ids(rankTitleSearchWorks(works, "作品", NOW))).toEqual([
       3, 2, 5, 1, 4, 6,
     ]);
+  });
+
+  it("別名で一致した作品は完全一致と同じく先頭に出し、その中では受け取った順を保つ", () => {
+    const works = [
+      work(1, { seasonName: "2026-autumn" }),
+      work(2),
+      work(3, { title: "ダンまち" }),
+    ];
+    expect(
+      ids(rankTitleSearchWorks(works, "ダンまち", NOW, new Set([2]))),
+    ).toEqual([2, 3, 1]);
   });
 });

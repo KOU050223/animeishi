@@ -1,3 +1,4 @@
+import { normalizeSearchText } from "@animeishi/shared";
 import type {
   AnnictCatalogEntry,
   AnnictWorkDetail,
@@ -20,6 +21,7 @@ import {
 import { workImageUrl } from "@api/lib/catalog/workImage";
 import { isUnchangedCachedWork, type WorksRepository } from "./repository";
 import { rankTitleSearchWorks } from "./titleSearchRanking";
+import { hashtagToAlias } from "./titleAliases";
 
 type WorksPage = {
   works: AnnictCatalogEntry[];
@@ -57,7 +59,108 @@ export function titleSearchCacheUrl(
   return workCacheUrl(`title-search/${key}${cursor}`);
 }
 
+/** タイトル検索の結果。別名で差し込んだ作品は D1 の行から作るので media が無く、視聴者数も欠けうる。 */
+type TitleSearchWork = AnnictWorkFields & {
+  state: null;
+  media?: string;
+  watchersCount: number | null;
+};
+
+type TitleSearchPage = Omit<WorksPage, "works"> & { works: TitleSearchWork[] };
+
+async function findAliasWorkIds(
+  repo: WorksRepository,
+  title: string,
+): Promise<Set<number>> {
+  try {
+    return new Set(
+      await repo.findWorkIdsByTitleAlias(normalizeSearchText(title)),
+    );
+  } catch (err) {
+    console.error(
+      JSON.stringify({
+        level: "warn",
+        event: "title_alias_lookup_failed",
+        error: err instanceof Error ? err.message : String(err),
+      }),
+    );
+    return new Set();
+  }
+}
+
+// 別名で一致した作品のうち Annict の結果に無いものは、外部サブリクエストを
+// 増やさないよう Annict に問い合わせず annict_works（D1）の行から作る。
+// 行が無い作品は差し込まない。
+async function aliasWorksFromCache(
+  repo: WorksRepository,
+  ids: number[],
+): Promise<TitleSearchWork[]> {
+  if (ids.length === 0) return [];
+  const rows = await repo.getAnnictWorksByIds(ids.slice(0, 90));
+  return rows
+    .flatMap((row) =>
+      row.nodeId == null
+        ? []
+        : [
+            {
+              annictWorkId: row.annictWorkId,
+              nodeId: row.nodeId,
+              state: null,
+              title: row.title,
+              titleKana: row.titleKana,
+              titleEn: row.titleEn,
+              seasonName: row.seasonName,
+              seasonYear: row.seasonYear,
+              imageUrl: row.imageUrl,
+              malAnimeId: row.malAnimeId,
+              watchersCount: row.watchersCount,
+            },
+          ],
+    )
+    .toSorted((a, b) => (b.watchersCount ?? -1) - (a.watchersCount ?? -1));
+}
+
+/**
+ * 1 ページ目では別名（略称・俗称）で一致した作品を先頭に差し込む。2 ページ目以降では
+ * 1 ページ目に差し込める作品を除き、ページをまたいで同じ作品が並ばないようにする（issue #791）。
+ */
 export async function searchTitleWorks(
+  catalog: AnnictWorkCatalog,
+  repo: WorksRepository,
+  title: string,
+  after: string | null,
+): Promise<TitleSearchPage> {
+  const [page, aliasIds] = await Promise.all([
+    searchTitleWorksPage(catalog, title, after),
+    findAliasWorkIds(repo, title),
+  ]);
+  const rank = (works: TitleSearchWork[]) =>
+    rankTitleSearchWorks(works, title, new Date(), aliasIds);
+  if (aliasIds.size === 0) return { ...page, works: rank(page.works) };
+
+  if (after) {
+    const injectable = await aliasWorksFromCache(
+      repo,
+      page.works.map((w) => w.annictWorkId).filter((id) => aliasIds.has(id)),
+    );
+    const injectedIds = new Set(injectable.map((w) => w.annictWorkId));
+    return {
+      ...page,
+      works: rank(page.works.filter((w) => !injectedIds.has(w.annictWorkId))),
+    };
+  }
+  const inPage = new Set(page.works.map((w) => w.annictWorkId));
+  const injected = await aliasWorksFromCache(
+    repo,
+    [...aliasIds].filter((id) => !inPage.has(id)),
+  );
+  return { ...page, works: rank([...injected, ...page.works]) };
+}
+
+// 別名の差し込みはキャッシュに入れない。差し込む作品は D1 の行のコピーなので、
+// キャッシュすると作品詳細で D1 を更新した後も古い値が残り、検索のたびに
+// attachResolvedImages が D1 へ書き戻してしまう。
+async function searchTitleWorksPage(
   catalog: AnnictWorkCatalog,
   title: string,
   after: string | null,
@@ -68,9 +171,8 @@ export async function searchTitleWorks(
   const page = await catalog.searchByTitle(title, after, {
     orderByWatchersCount: true,
   });
-  const result = { ...page, works: rankTitleSearchWorks(page.works, title) };
-  await writeWorkCache(url, result, TITLE_SEARCH_CACHE_TTL_MS);
-  return result;
+  await writeWorkCache(url, page, TITLE_SEARCH_CACHE_TTL_MS);
+  return page;
 }
 
 const SHARED_WORK_DETAIL_CACHE_TTL_MS = 60 * 60 * 1000;
@@ -79,11 +181,17 @@ export function sharedWorkDetailCacheUrl(annictWorkId: number): string {
   return workCacheUrl(`work-detail/${annictWorkId}`);
 }
 
+/** onFetched はキャッシュでなく Annict から取ったときだけ呼ぶ。 */
 export async function fetchWorkDetail(
   catalog: AnnictWorkCatalog,
   annictWorkId: number,
+  onFetched: (detail: AnnictWorkDetail) => Promise<void> = async () => {},
 ): Promise<AnnictWorkDetail | null> {
-  if (catalog.source === "user") return catalog.fetchWorkDetail(annictWorkId);
+  if (catalog.source === "user") {
+    const detail = await catalog.fetchWorkDetail(annictWorkId);
+    if (detail) await onFetched(detail);
+    return detail;
+  }
 
   const url = sharedWorkDetailCacheUrl(annictWorkId);
   const cached = await readWorkCache<AnnictWorkDetail>(
@@ -93,6 +201,7 @@ export async function fetchWorkDetail(
   if (cached) return cached;
   const detail = await catalog.fetchWorkDetail(annictWorkId);
   if (detail) {
+    await onFetched(detail);
     await writeWorkCache(
       url,
       { ...detail, state: null },
@@ -100,6 +209,31 @@ export async function fetchWorkDetail(
     );
   }
   return detail;
+}
+
+/**
+ * 作品詳細の twitterHashtag を別名として残す。作品詳細はもともと取っているので、
+ * 別名のために Annict へのサブリクエストは増やさない（issue #791）。
+ */
+export async function recordHashtagAlias(
+  repo: WorksRepository,
+  detail: Pick<AnnictWorkDetail, "annictWorkId" | "twitterHashtag">,
+): Promise<void> {
+  try {
+    await repo.replaceHashtagAlias(
+      detail.annictWorkId,
+      hashtagToAlias(detail.twitterHashtag),
+    );
+  } catch (err) {
+    console.error(
+      JSON.stringify({
+        level: "warn",
+        event: "title_alias_upsert_failed",
+        annictWorkId: detail.annictWorkId,
+        error: err instanceof Error ? err.message : String(err),
+      }),
+    );
+  }
 }
 
 /** 検索結果（Annict から取得）と D1 キャッシュの行のどちらからも作る。キャッシュには media が無い。 */

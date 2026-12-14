@@ -105,3 +105,23 @@ export type AnnictWork = typeof annictWorks.$inferSelect;
 export type NewAnnictWork = typeof annictWorks.$inferInsert;
 export type AnnictCharacter = typeof annictCharacters.$inferSelect;
 export type NewAnnictCharacter = typeof annictCharacters.$inferInsert;
+
+const TITLE_ALIAS_SOURCES = ["hashtag", "manual"] as const;
+
+/** タイトル検索で略称・俗称から作品を引くための別名（issue #791）。 */
+export const workTitleAliases = sqliteTable(
+  "work_title_aliases",
+  {
+    // annict_works への外部キーは張らない。手で足す別名は、まだ誰も検索・閲覧して
+    // いない（annict_works に行が無い）作品も指すため。
+    annictWorkId: integer("annict_work_id").notNull(),
+    alias: text("alias").notNull(),
+    /** normalizeSearchText をかけた別名。検索語の照合はこの列で行う。 */
+    normalizedAlias: text("normalized_alias").notNull(),
+    source: text("source", { enum: TITLE_ALIAS_SOURCES }).notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.annictWorkId, t.source, t.normalizedAlias] }),
+    index("work_title_aliases_normalized_idx").on(t.normalizedAlias),
+  ],
+);

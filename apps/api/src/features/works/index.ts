@@ -20,6 +20,7 @@ import { worksRepository } from "./repository";
 import {
   attachResolvedImages,
   fetchWorkDetail,
+  recordHashtagAlias,
   searchSeasonWorks,
   searchTitleWorks,
   type SearchWorkWithResolved,
@@ -42,16 +43,16 @@ const works = app
     const trimmedTitle = title?.trim();
 
     const catalog = c.var.annictWorkCatalog;
+    const db = createDb(getBindings(c).DB);
+    const repo = worksRepository(db);
     const result = trimmedTitle
-      ? await searchTitleWorks(catalog, trimmedTitle, after ?? null)
+      ? await searchTitleWorks(catalog, repo, trimmedTitle, after ?? null)
       : await searchSeasonWorks(
           catalog,
           season ?? currentAnnictSeason(),
           after ?? null,
         );
 
-    const db = createDb(getBindings(c).DB);
-    const repo = worksRepository(db);
     const enriched = await attachResolvedImages(repo, result.works, c.req.url);
 
     return c.json({ ...result, works: enriched }, 200);
@@ -139,12 +140,16 @@ const works = app
   // マッチして 400 になる）。
   .openapi(workDetailRoute, async (c) => {
     const { annictWorkId } = c.req.valid("param");
-    const detail = await fetchWorkDetail(c.var.annictWorkCatalog, annictWorkId);
+    const db = createDb(getBindings(c).DB);
+    const repo = worksRepository(db);
+    const detail = await fetchWorkDetail(
+      c.var.annictWorkCatalog,
+      annictWorkId,
+      (fetched) => recordHashtagAlias(repo, fetched),
+    );
     if (!detail)
       return c.json({ error: "Work not found", code: "work_not_found" }, 404);
 
-    const db = createDb(getBindings(c).DB);
-    const repo = worksRepository(db);
     const [enriched] = await attachResolvedImages(repo, [detail], c.req.url);
     if (!enriched) throw new Error("attachResolvedImages dropped the work");
     return c.json({ work: enriched }, 200);
