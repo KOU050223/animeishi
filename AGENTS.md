@@ -12,6 +12,7 @@
 | Annict GraphQL のスキーマ更新・クエリの型付け | `docs/development/annict-graphql.md` |
 | API のルート・スキーマ変更（OpenAPI 生成物と Hono RPC 型の再生成） | `docs/development/api-contract.md` |
 | D1 マイグレーションの追加（schema.db.ts の変更・`migrations/meta` の扱い） | `docs/development/migrations.md` |
+| タイトル検索の別名（略称辞書）の追加・変更 | `docs/development/title-aliases.md` |
 | 本番・プレビューの手動操作（マイグレーション・通報対応・画像削除） | `docs/runbook/production-tasks.md` |
 | PostHog の初期設定・運営 AI（MCP）の登録・停止スイッチの操作 | `docs/runbook/posthog.md` |
 | 機能の設計 | `docs/NN_*.md` |

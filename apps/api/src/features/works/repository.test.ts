@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { env } from "cloudflare:workers";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { worksRepository } from "./repository";
-import { annictWorks, users } from "@api/db/schema";
+import { annictWorks, users, workTitleAliases } from "@api/db/schema";
 
 const USER_ID = "user_testuser001";
 const ANOTHER_USER_ID = "user_testuser002";
@@ -163,6 +163,50 @@ describe("worksRepository", () => {
       expect((await repo.getAnnictWorkById(WORK_ID_2))?.imageSource).toBe(
         "mal",
       );
+    });
+  });
+
+  describe("work_title_aliases 操作", () => {
+    const hashtagRows = () =>
+      db
+        .select({ alias: workTitleAliases.alias })
+        .from(workTitleAliases)
+        .where(eq(workTitleAliases.source, "hashtag"));
+
+    it("ハッシュタグ由来の別名を置き換え、null なら消す。手で足した別名は残す", async () => {
+      const repo = worksRepository(db);
+      await db.insert(workTitleAliases).values({
+        annictWorkId: WORK_ID_1,
+        alias: "進撃",
+        normalizedAlias: "進撃",
+        source: "manual",
+      });
+
+      await repo.replaceHashtagAlias(WORK_ID_1, "Shingeki");
+      expect(await hashtagRows()).toEqual([{ alias: "Shingeki" }]);
+      expect(await repo.findWorkIdsByTitleAlias("shingeki")).toEqual([
+        WORK_ID_1,
+      ]);
+
+      await repo.replaceHashtagAlias(WORK_ID_1, "進撃の巨人");
+      expect(await hashtagRows()).toEqual([{ alias: "進撃の巨人" }]);
+
+      await repo.replaceHashtagAlias(WORK_ID_1, null);
+      expect(await hashtagRows()).toEqual([]);
+      expect(await repo.findWorkIdsByTitleAlias("進撃")).toEqual([WORK_ID_1]);
+    });
+
+    it("ハッシュタグと手で足した別名の両方で一致しても作品 ID は 1 つにする", async () => {
+      const repo = worksRepository(db);
+      await db.insert(workTitleAliases).values({
+        annictWorkId: WORK_ID_2,
+        alias: "鬼滅",
+        normalizedAlias: "鬼滅",
+        source: "manual",
+      });
+      await repo.replaceHashtagAlias(WORK_ID_2, "鬼滅");
+
+      expect(await repo.findWorkIdsByTitleAlias("鬼滅")).toEqual([WORK_ID_2]);
     });
   });
 });
