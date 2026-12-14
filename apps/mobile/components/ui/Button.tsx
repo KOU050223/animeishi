@@ -3,8 +3,9 @@ import type { PressableProps } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ComponentProps } from "react";
 import { useThemeColors } from "@mobile/lib/theme";
+import type { ThemeColors } from "@mobile/lib/theme";
 
-type ButtonVariant = "primary" | "secondary" | "destructive";
+export type ButtonVariant = "primary" | "secondary" | "destructive";
 
 export type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   label: string;
@@ -13,30 +14,35 @@ export type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   loading?: boolean;
 };
 
-const VARIANT_CLASSES: Record<
-  ButtonVariant,
-  { button: string; label: string }
-> = {
-  primary: {
-    button: "bg-indigo-600",
-    label: "text-white",
-  },
-  secondary: {
-    button:
-      "border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-800",
-    label: "text-foreground",
-  },
-  destructive: {
-    button:
-      "border border-red-200 bg-red-50 dark:border-red-800 dark:bg-red-950",
-    label: "text-danger",
-  },
+type ButtonStyle = {
+  surface: string;
+  label: string;
+  /** アイコン・インジケータの色（className が効かないため色トークン名で持つ） */
+  content: keyof ThemeColors;
 };
 
-const DISABLED_CLASSES = {
-  button: "bg-slate-200 dark:bg-slate-700",
-  label: "text-secondary",
-} as const;
+const VARIANT_STYLES: Record<ButtonVariant | "disabled", ButtonStyle> = {
+  primary: {
+    surface: "bg-primary",
+    label: "text-on-primary",
+    content: "onPrimary",
+  },
+  secondary: {
+    surface: "border border-border-strong bg-surface",
+    label: "text-foreground",
+    content: "text",
+  },
+  destructive: {
+    surface: "border border-danger-border bg-danger-soft",
+    label: "text-danger",
+    content: "danger",
+  },
+  disabled: {
+    surface: "bg-surface-strong",
+    label: "text-secondary",
+    content: "textSecondary",
+  },
+};
 
 export function Button({
   label,
@@ -47,25 +53,12 @@ export function Button({
   ...props
 }: ButtonProps) {
   const colors = useThemeColors();
-  const showDisabled = !!disabled && !loading;
-  const classes = showDisabled ? DISABLED_CLASSES : VARIANT_CLASSES[variant];
-  const spinnerColor =
-    variant === "primary"
-      ? colors.onPrimary
-      : variant === "destructive"
-        ? colors.danger
-        : colors.text;
-  const labelColor = showDisabled
-    ? colors.textSecondary
-    : variant === "primary"
-      ? colors.onPrimary
-      : variant === "destructive"
-        ? colors.danger
-        : colors.text;
+  const style = VARIANT_STYLES[disabled && !loading ? "disabled" : variant];
+  const contentColor = colors[style.content];
 
   return (
     <Pressable
-      className={`items-center justify-center rounded-lg px-4 py-4 ${classes.button}`}
+      className={`items-center justify-center rounded-control px-4 py-4 ${style.surface}`}
       style={({ pressed }) => ({
         opacity: pressed || loading ? 0.6 : 1,
       })}
@@ -74,11 +67,13 @@ export function Button({
       {...props}
     >
       {loading ? (
-        <ActivityIndicator color={spinnerColor} />
+        <ActivityIndicator color={contentColor} />
       ) : (
         <View className="flex-row items-center gap-1.5">
-          {icon ? <Ionicons name={icon} size={17} color={labelColor} /> : null}
-          <Text className={`font-semibold text-base ${classes.label}`}>
+          {icon ? (
+            <Ionicons name={icon} size={17} color={contentColor} />
+          ) : null}
+          <Text className={`font-semibold text-base ${style.label}`}>
             {label}
           </Text>
         </View>

@@ -708,6 +708,22 @@ function ProfileSettingsList() {
         linkRow("support", t("サポート"), "/support", t("サポートを開く")),
       ],
     },
+    ...(__DEV__
+      ? [
+          {
+            key: "design-system",
+            title: "開発",
+            rows: [
+              linkRow(
+                "design-system",
+                "デザインシステム",
+                "/dev/design-system",
+                "トークンと部品の一覧を開く",
+              ),
+            ],
+          },
+        ]
+      : []),
     ...(process.env.EXPO_PUBLIC_NEARBY_SPIKE === "true"
       ? [
           {
