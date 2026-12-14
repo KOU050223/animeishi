@@ -280,7 +280,10 @@ const share = new Hono<ShareBindings>()
       const { token } = c.req.valid("param");
       const db = createDb(c.env.DB);
       const best = await getSharedSeasonBest(db, token);
-      const wantsHtml = (c.req.header("Accept") ?? "").includes("text/html");
+      // X などのクローラーは Accept: */* で取りに来るため、JSON を明示したときだけ JSON にする
+      const wantsHtml = !(c.req.header("Accept") ?? "").includes(
+        "application/json",
+      );
 
       if (!best) {
         if (wantsHtml) return c.html(seasonBestNotFoundHtml(), 404);

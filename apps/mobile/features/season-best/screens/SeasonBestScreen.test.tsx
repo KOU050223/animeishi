@@ -97,6 +97,18 @@ describe("SeasonBestScreen", () => {
     expect(screen.getByTestId("season-best-save")).toBeTruthy();
   });
 
+  it("取り直した候補から消えた作品は選択から外して保存する", async () => {
+    mockData = { ...mockData, suggestedAnnictWorkIds: [2, 3] };
+    const view = await render(<SeasonBestScreen season="2026-autumn" />);
+    mockData = { ...mockData, works: [1, 2].map(work) };
+    await view.rerender(<SeasonBestScreen season="2026-autumn" />);
+    await fireEvent.press(screen.getByTestId("season-best-save"));
+    expect(mockMutate).toHaveBeenCalledWith(
+      { season: "2026-autumn", annictWorkIds: [2] },
+      expect.anything(),
+    );
+  });
+
   it("形式の違うクールはエラーを出す", async () => {
     await render(<SeasonBestScreen season="2026-fall" />);
     expect(screen.getByText("クールの指定が正しくありません")).toBeTruthy();

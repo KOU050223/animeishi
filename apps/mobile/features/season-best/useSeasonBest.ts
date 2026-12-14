@@ -4,11 +4,15 @@ import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import { seasonBestQueries } from "@mobile/lib/queries/seasonBests";
 import type { SeasonBestResponse } from "@mobile/lib/queries/seasonBests";
 
-export function useSeasonBest(season: string | null) {
+export function useSeasonBest(
+  season: string | null,
+  options: { refetchOnMount?: "always" } = {},
+) {
   const { isSignedIn } = useAuth();
   return useQuery({
     ...seasonBestQueries.detail.query({ season: season ?? "" }),
     enabled: !!isSignedIn && season !== null,
+    ...options,
   });
 }
 
@@ -28,6 +32,12 @@ export function useSaveSeasonBest() {
         },
       );
       return readOkJson(res);
+    },
+    onError: (_error, input) => {
+      // 視聴状態が変わって選べなくなった作品があると拒否されるので、候補を取り直す
+      void queryClient.invalidateQueries({
+        queryKey: seasonBestQueries.detail.key(input.season),
+      });
     },
     onSuccess: (data, input) => {
       queryClient.setQueryData(

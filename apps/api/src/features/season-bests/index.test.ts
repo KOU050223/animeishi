@@ -300,6 +300,44 @@ describe("今期のマイベスト API", () => {
     );
   });
 
+  it("共有ページ: Accept が */* のクローラーにも HTML を返し、JSON は明示したときだけ返す", async () => {
+    await seedWork({
+      id: 1,
+      seasonName: SEASON,
+      state: "WATCHED",
+      updatedAt: 10,
+    });
+    const app = buildApp();
+    const putRes = await app.request(
+      `/me/season-bests/${SEASON}`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ annictWorkIds: [1] }),
+      },
+      TEST_BINDINGS,
+    );
+    const { shareToken } = await putRes.json<{ shareToken: string }>();
+
+    const crawler = await app.request(
+      `/share/season-bests/${shareToken}`,
+      { headers: { Accept: "*/*" } },
+      TEST_BINDINGS,
+    );
+    expect(crawler.headers.get("content-type")).toContain("text/html");
+
+    const json = await app.request(
+      `/share/season-bests/${shareToken}`,
+      { headers: { Accept: "application/json" } },
+      TEST_BINDINGS,
+    );
+    expect(await json.json()).toMatchObject({
+      season: SEASON,
+      owner: { username: "ベスト選者" },
+      items: [{ annictWorkId: 1, title: "作品1" }],
+    });
+  });
+
   it("共有ページ: 知らないトークンは 404", async () => {
     const res = await buildApp().request(
       "/share/season-bests/unknown-token",

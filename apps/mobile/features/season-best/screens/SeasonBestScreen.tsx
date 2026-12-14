@@ -42,7 +42,10 @@ import type {
 export function SeasonBestScreen({ season }: { season: string | undefined }) {
   const { t } = useTranslation();
   const validSeason = season && parseSeason(season) ? season : null;
-  const { data, isLoading, isError, refetch } = useSeasonBest(validSeason);
+  // ホームのカードが読んだ後に視聴状態が変わっていることがあるので、開くたびに取り直す
+  const { data, isLoading, isError, refetch } = useSeasonBest(validSeason, {
+    refetchOnMount: "always",
+  });
 
   return (
     <SafeAreaView
@@ -81,8 +84,11 @@ function SeasonBestEditor({
 }) {
   const { t } = useTranslation();
   const save = useSaveSeasonBest();
-  const [selection, setSelection] = useState(() =>
+  const [rawSelection, setSelection] = useState(() =>
     initialSeasonBestSelection(data),
+  );
+  const selection = rawSelection.filter((id) =>
+    data.works.some((work) => work.annictWorkId === id),
   );
   const seasonLabel = seasonBestLabel(season, t);
   const savedIds = data.saved?.annictWorkIds ?? null;
@@ -140,8 +146,8 @@ function SeasonBestEditor({
             !selection.includes(item.annictWorkId)
           }
           onPress={() =>
-            setSelection((prev) =>
-              toggleSeasonBestSelection(prev, item.annictWorkId),
+            setSelection(
+              toggleSeasonBestSelection(selection, item.annictWorkId),
             )
           }
         />
