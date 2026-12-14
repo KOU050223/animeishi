@@ -22,6 +22,10 @@ const analysisSectionSchema = z.object({
 
 const analysisResultSchema = z.object({
   summary: z.string(),
+  epithet: z.string().nullable().openapi({
+    description:
+      "視聴傾向を一言で表す短い称号（例「作画オタク」）。称号を出す前に保存した結果や、生成に失敗したときは null",
+  }),
   recommendedGenres: z.array(z.string()),
   sections: z.array(analysisSectionSchema),
   generatedAt: z.string(),
@@ -94,7 +98,7 @@ export const generateAnalysisRoute = createRoute({
   tags: ["analysis"],
   summary: "視聴履歴を Workers AI で分析する",
   description:
-    "視聴履歴をサーバー側で集計して Workers AI に投げ、傾向テキストと" +
+    "視聴履歴をサーバー側で集計して Workers AI に投げ、傾向テキスト・短い称号・" +
     "おすすめジャンルに加え、根拠データ付きのレポート項目（sections）を返す。" +
     "入力が変わらない間は 24h キャッシュを返し（cached=true）、生成実行は" +
     "ユーザーごとに 24h あたり 5 回まで（超過時は 429 + Retry-After）。",

@@ -68,6 +68,9 @@ jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
 jest.mock("@mobile/features/achievements/useAchievements", () => ({
   useAchievements: () => ({ data: undefined }),
 }));
+jest.mock("@mobile/features/analysis/useAnalysis", () => ({
+  useAnalysis: () => ({ data: undefined }),
+}));
 
 const mockExportPrintImages = jest.fn();
 jest.mock("@mobile/features/meishi/printExport", () => ({

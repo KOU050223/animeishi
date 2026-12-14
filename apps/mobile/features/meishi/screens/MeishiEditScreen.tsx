@@ -42,6 +42,8 @@ import { usePublicMeishiSnapshot } from "@mobile/features/meishi/publicSnapshot/
 import { loadMeishiLibrary } from "@mobile/features/meishi/storage";
 import { buildProfileUrl } from "@mobile/lib/profileUrl";
 import { useAchievements } from "@mobile/features/achievements/useAchievements";
+import { useAnalysis } from "@mobile/features/analysis/useAnalysis";
+import { toMeishiAnalysis } from "@mobile/features/meishi/analysisBadge";
 import { useFavorites } from "@mobile/features/favorites/useFavorites";
 import {
   pickMeishiImage,
@@ -70,6 +72,7 @@ function useMeishiRenderContext() {
   const { data: favorites } = useFavorites();
   const { data: watchHistory } = useWatchHistory();
   const { data: achievements } = useAchievements();
+  const { data: analysis } = useAnalysis();
   const context: MeishiRenderContext = {
     profile: {
       username: profile?.username,
@@ -80,6 +83,7 @@ function useMeishiRenderContext() {
     },
     ...buildMeishiAnimeContext({ favorites, watchHistory }),
     achievements: achievements?.achievements,
+    analysis: toMeishiAnalysis(analysis?.analysis),
   };
   return {
     context,

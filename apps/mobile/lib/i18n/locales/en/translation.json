@@ -1542,5 +1542,14 @@
   "共有文と URL をコピー": "Copy message and URL",
   "{{season}}アニメのマイベストを見直す": "Review your best anime of {{season}}",
   "{{season}}アニメのマイベストを選ぼう": "Pick your best anime of {{season}}",
-  "観た作品から 3 本選んで共有できます": "Choose 3 anime you watched and share them"
+  "観た作品から 3 本選んで共有できます": "Choose 3 anime you watched and share them",
+  "傾向バッジ": "Taste badge",
+  "AI 分析の称号とおすすめジャンル": "AI title and suggested genres",
+  "AI 視聴傾向（未分析）": "AI viewing taste (not analyzed)",
+  "称号とジャンル": "Title & genres",
+  "称号": "Title",
+  "ジャンル": "Genres",
+  "AI 視聴傾向分析をすると、称号とおすすめジャンルがこのバッジに表示されます": "Run the AI viewing analysis to show your title and suggested genres on this badge",
+  "称号は分析をやり直すと表示されます": "Run the analysis again to show your title",
+  "分析をやり直す": "Analyze again"
 }

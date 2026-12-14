@@ -139,6 +139,9 @@ jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
 jest.mock("@mobile/features/achievements/useAchievements", () => ({
   useAchievements: () => ({ data: undefined }),
 }));
+jest.mock("@mobile/features/analysis/useAnalysis", () => ({
+  useAnalysis: () => ({ data: undefined }),
+}));
 
 jest.mock("@mobile/lib/profileUrl", () => ({
   buildProfileUrl: (userId: string | null | undefined) =>

@@ -43,6 +43,7 @@ jest.mock("@mobile/features/analysis/useAnalysis", () => ({
     data: {
       analysis: {
         summary: "アクションものをよく見ています",
+        epithet: "アクション巡礼者",
         recommendedGenres: ["アクション"],
         sections: [
           {
@@ -221,6 +222,12 @@ describe("AnalysisScreen のレポート項目", () => {
         /視聴履歴（作品タイトル・視聴ステータス・作品評価）と選択したジャンルを Cloudflare Workers AI で処理します/,
       ),
     ).toBeTruthy();
+  });
+
+  it("名刺の傾向バッジに載る称号を表示する", async () => {
+    await render(<AnalysisScreen />);
+
+    expect(screen.getByText("アクション巡礼者")).toBeTruthy();
   });
 
   it("セクションの項目名・解釈文・集計値・根拠作品を表示する", async () => {

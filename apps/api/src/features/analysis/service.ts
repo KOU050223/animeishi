@@ -23,6 +23,10 @@ const MAX_INSIGHT_CHARS = 160;
 
 const MAX_TITLE_CHARS = 80;
 
+// 名刺の傾向バッジに載る称号。全角 10 文字程度を求め、多少のはみ出しは許す。
+// 途中で切ると意味が崩れるため、上限を超えたものは捨てる（切り詰めない）。
+const MAX_EPITHET_CHARS = 14;
+
 export const RATING_LABELS: Record<WorkRatingValue, string> = {
   bad: "イマイチ",
   good: "良い",
@@ -202,6 +206,8 @@ function buildUserPrompt(
     "",
     "この履歴から視聴傾向を分析し、次を返してください:",
     "- summary: 視聴傾向の説明文（日本語・200 文字以内・断定しすぎない口調）",
+    "- epithet: 視聴傾向を一言で表す短い称号（日本語・全角 10 文字以内・例「作画オタク」「異世界の旅人」）。",
+    "  名刺に載せて他人に見せるので、作品名・人名を含めず、からかう表現や否定的な表現は避ける",
     `- recommendedGenres: おすすめジャンルを次の候補から最大 ${MAX_RECOMMENDED_GENRES} つ: ${VALID_GENRES.join("、")}`,
     `- insights: <statistics> の各項目（キー: ${sectionKeys}）への解釈文を`,
     "  項目キーに対応させたオブジェクト（各 120 文字以内・断定しすぎない口調）。",
@@ -214,6 +220,7 @@ function responseJsonSchema(sectionKeys: string[]) {
     type: "object",
     properties: {
       summary: { type: "string" },
+      epithet: { type: "string" },
       recommendedGenres: {
         type: "array",
         items: { type: "string" },
@@ -227,7 +234,7 @@ function responseJsonSchema(sectionKeys: string[]) {
         additionalProperties: false,
       },
     },
-    required: ["summary", "recommendedGenres", "insights"],
+    required: ["summary", "epithet", "recommendedGenres", "insights"],
     additionalProperties: false,
   } as const;
 }
@@ -236,6 +243,7 @@ function responseJsonSchema(sectionKeys: string[]) {
 // あるため信用せず、受信側で必ず zod 検証する。
 const aiOutputSchema = z.object({
   summary: z.string().trim().min(1),
+  epithet: z.string().optional(),
   recommendedGenres: z.array(z.string()),
   insights: z.record(z.string(), z.string()).optional(),
 });
@@ -288,8 +296,19 @@ export function parseAiJsonOutput<T>(
   return parsed.data;
 }
 
+export function normalizeEpithet(raw: string | undefined): string | null {
+  if (raw === undefined) return null;
+  const epithet = raw
+    .replace(/[\p{Cc}\p{Cf}]+/gu, "")
+    .replace(/[「」『』"]/g, "")
+    .trim();
+  if (epithet === "" || epithet.length > MAX_EPITHET_CHARS) return null;
+  return epithet;
+}
+
 function parseAiOutput(content: string): {
   summary: string;
+  epithet: string | null;
   recommendedGenres: Genre[];
   insights: Record<string, string>;
 } {
@@ -303,6 +322,7 @@ function parseAiOutput(content: string): {
   );
   return {
     summary: data.summary.slice(0, MAX_SUMMARY_CHARS),
+    epithet: normalizeEpithet(data.epithet),
     recommendedGenres: recommendedGenres.slice(0, MAX_RECOMMENDED_GENRES),
     insights: data.insights ?? {},
   };
@@ -314,6 +334,7 @@ export async function runAnalysis(
   drafts: AnalysisSectionDraft[],
 ): Promise<{
   summary: string;
+  epithet: string | null;
   recommendedGenres: Genre[];
   sections: AnalysisSection[];
 }> {
@@ -354,6 +375,7 @@ export async function runAnalysis(
   const output = parseAiOutput(content);
   return {
     summary: output.summary,
+    epithet: output.epithet,
     recommendedGenres: output.recommendedGenres,
     sections: attachInsights(drafts, output.insights, MAX_INSIGHT_CHARS),
   };

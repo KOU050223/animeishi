@@ -9,6 +9,7 @@ import {
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { Image as ExpoImage } from "expo-image";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { FONT_FAMILY_OPTIONS } from "@mobile/features/meishi/defaults";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -750,6 +751,47 @@ function renderEditor(
           </Row>
         </>
       );
+
+    case "analysisBadge":
+      return (
+        <>
+          <AnalysisBadgeGuide context={props.context} />
+          <Row label={t("表示内容")}>
+            <SegmentedControl
+              options={[
+                { value: "epithetAndGenres", label: t("称号とジャンル") },
+                { value: "epithet", label: t("称号") },
+                { value: "genres", label: t("ジャンル") },
+              ]}
+              value={element.content}
+              onChange={(v) => onChange({ content: v })}
+            />
+          </Row>
+          <Row label={t("サイズ")}>
+            <StepControl
+              value={element.fontSize}
+              onChange={(v) =>
+                onChange({
+                  fontSize: Math.max(8, Math.min(80, v)),
+                })
+              }
+              step={2}
+            />
+          </Row>
+          <Row label={t("文字色")}>
+            <ColorGrid
+              value={element.color}
+              onChange={(v) => onChange({ color: v })}
+            />
+          </Row>
+          <Row label={t("背景色")}>
+            <ColorGrid
+              value={element.bgColor}
+              onChange={(v) => onChange({ bgColor: v })}
+            />
+          </Row>
+        </>
+      );
   }
 }
 
@@ -810,7 +852,44 @@ function typeLabel(type: MeishiElement["type"], t: TFunction): string {
       return t("視聴数バッジ");
     case "achievementBadge":
       return t("実績バッジ");
+    case "analysisBadge":
+      return t("傾向バッジ");
   }
+}
+
+function AnalysisBadgeGuide({
+  context,
+}: {
+  context: MeishiRenderContext | undefined;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useThemeColors();
+  const analysis = context?.analysis;
+  if (analysis === undefined) return null;
+  if (analysis !== null && analysis.epithet !== null) return null;
+  const message =
+    analysis === null
+      ? t(
+          "AI 視聴傾向分析をすると、称号とおすすめジャンルがこのバッジに表示されます",
+        )
+      : t("称号は分析をやり直すと表示されます");
+  return (
+    <View
+      style={{
+        gap: 8,
+        padding: 10,
+        borderRadius: 8,
+        backgroundColor: colors.surfaceMuted,
+      }}
+    >
+      <Text style={{ fontSize: 12, color: colors.text }}>{message}</Text>
+      <ImagePickButton
+        label={analysis === null ? t("分析する") : t("分析をやり直す")}
+        onPress={() => router.push("/analysis")}
+      />
+    </View>
+  );
 }
 
 function Row({

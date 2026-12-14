@@ -170,6 +170,11 @@ export function AnalysisScreen() {
               <Text className="mb-2 text-sm font-semibold text-secondary">
                 {t("視聴傾向")}
               </Text>
+              {analysis.epithet ? (
+                <Text className="mb-2 text-lg font-bold text-foreground">
+                  {analysis.epithet}
+                </Text>
+              ) : null}
               <Text className="text-base leading-6 text-foreground">
                 {analysis.summary}
               </Text>
