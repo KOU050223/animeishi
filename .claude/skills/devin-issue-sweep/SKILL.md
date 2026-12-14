@@ -27,15 +27,17 @@ status が Todo の GitHub Issue を、クラウドの Devin に並列で実装�
 
 ## 1. Issue の選定
 
-1. `gh issue list --search 'status:Todo' --limit 200 --json number,title` で対象を取る（引数で番号が渡されたらそれを使う）。
-   Backlog・In review の Issue は人間の判断が済んでいないので対象にしない。
-   In progress の Issue は誰かが作業中なので対象にしない
+1. `gh issue list --search 'status:Todo' --limit 200 --json number,title,labels` で対象を取る（引数で番号が渡されたらそれを使う）。
+   Backlog・In review・In progress の Issue や、`needs-owner-review`・`needs-owner` ラベルが
+   付いた Issue は対象にしない（引数で番号が指定された場合を除く）
 2. 各 Issue の本文は `gh issue view <番号> --json title,body,comments` で読む
 3. 各 Issue について次を確認する
    - 実装がすでに別 PR でマージ済みでないか（`gh pr list --state merged --search "<番号>"`）。
      マージ済みなら着手せず「着手しなかった」に入れる
    - 対応する open な PR がすでにないか（`gh pr list --state open --search "<番号>"`）。
-     あればそれを引き継ぐ（新しいセッションは作らず、その PR のレビューから始める）
+     あれば新しいセッションは作らず、その PR のレビューから始める。引き継ぐ直前に
+     「2. セッションの起動」と同じく `pnpm task issue:status ISSUE=<番号> STATUS=in-progress`
+     （引数で番号指定された場合のみ `FORCE=1`）で着手状態にし、エラーになったら飛ばす
 4. Todo でも次に当たる Issue は着手しない（最後の報告に理由と一緒に載せる）
    - ユーザーの作業や判断がないと進まないもの（外部サービスの設定、秘密情報・API キーの発行、
      デザイン判断、仕様が決まっていないもの）
@@ -52,7 +54,15 @@ status が Todo の GitHub Issue を、クラウドの Devin に並列で実装�
 グループごとに先頭の Issue のセッションを作る。1 回の `devin_session_create` で
 複数セッションをまとめて作ってよい。作る直前に
 `pnpm task issue:status ISSUE=<番号> STATUS=in-progress`
-で Issue を In progress にする（すでに In progress でエラーになったら、その Issue は飛ばす）。
+（引数で番号指定された場合のみ `FORCE=1` を付ける）で Issue を In progress にする。
+すでに In progress や Todo 以外（待機中に人間が Backlog に戻した等）でエラーになったら、
+その Issue は飛ばして「着手しなかった」に入れる。
+
+In progress にしたあとで `devin_session_create` が拒否・失敗し、セッションが作られなかったと
+確認できた場合は、In progress のまま放置せず、失敗理由を Issue にコメントして
+`pnpm task issue:status ISSUE=<番号> STATUS=backlog` と
+`gh issue edit <番号> --add-label needs-owner-review` でユーザーに戻す
+（タイムアウト等で作成成否が不明なときは、重複起動せず状況を確認する）。
 
 - `devin_mode: "swe-2-high"`
 - `repos: ["KOU050223/animeishi"]`
@@ -145,7 +155,9 @@ Issue 固有の注意（関連する docs のパス、触ってはいけない�
 
 マージは AGENTS.md の「PR のマージ」に従って `gh pr merge <番号> --squash`（コミットごとに意味のある区切りがあるときだけ `--merge`）で行い、リモートブランチは
 `gh api -X DELETE repos/KOU050223/animeishi/git/refs/heads/<branch>` で消す。
-マージしたら、同じグループの次の Issue のセッションを起動し、
+マージしたら、同じグループの次の Issue も「2. セッションの起動」と同じ手順で
+`pnpm task issue:status ISSUE=<番号> STATUS=in-progress`（引数で番号指定された場合のみ `FORCE=1`）を
+通してからセッションを起動し（エラーならスキップ）、
 終わったセッションは `devin_session_interact` の `sleep` で止める（terminate しない）。
 
 ## ユーザーに戻すケース
@@ -153,15 +165,16 @@ Issue 固有の注意（関連する docs のパス、触ってはいけない�
 - 要件の解釈が分かれる、または仕様判断が必要
 - Devin が同じ問題を 2 回直させても直せない
 - 上のマージ条件を満たせない（マイグレーションを含む PR を含む）
-- 作業中に見つけたスコープ外の課題（Issue を起票して In review にする）
+- 作業中に見つけたスコープ外の課題（Issue を起票して `pnpm task issue:status ISSUE=<番号> STATUS=backlog` と `gh issue edit <番号> --add-label needs-owner-review` を付ける）
 
-戻すときは、PR があれば PR に、なければ Issue に `gh` でコメントを残し、
-そのセッションは sleep する。Issue は
-`pnpm task issue:status ISSUE=<番号> STATUS=in-review` で
-In review にする（PR を出していても同じ。判断待ちであることを示すため）。
-コメントには次の 3 点を書く。
+戻すときは、**PR の有無にかかわらず必ず Issue に** `gh issue comment` でコメントを残し、
+`gh issue edit <番号> --add-label needs-owner-review` を付ける。PR がない場合は
+`pnpm task issue:status ISSUE=<番号> STATUS=backlog` で Backlog に戻す（PR がある場合は
+GitHub が自動で付けた In review 等のままにする）。PR 側にも状況が分かるよう、必要なら
+Issue コメントへのリンクを添え、そのセッションは sleep する。
+Issue コメントには次の 3 点を書く。
 
-- 現在の状態（どこまで進んだか）
+- 現在の状態（どこまで進んだか。PR があればそのリンクも含める）
 - 止まっている理由
 - ユーザーがやるべき具体的なアクション（判断してほしい選択肢があれば列挙する）
 
