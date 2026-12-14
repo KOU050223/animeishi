@@ -329,10 +329,7 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
 
   if (isAccessLoading || !canBrowseWorks) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["bottom"]}
-      >
+      <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
         <WorkListScreenOptions onBack={handleBack} title={t("作品リスト")} />
         <WorkListAccessGate loading={isAccessLoading} />
       </SafeAreaView>
@@ -340,10 +337,7 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
   }
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <WorkListScreenOptions onBack={handleBack} title={t("作品リスト")} />
       <View className="w-full max-w-2xl flex-1 self-center px-6 pb-4 pt-4">
         <WorkListActions
@@ -380,7 +374,7 @@ function WorkListEditor({ initialId }: { initialId: number | null }) {
         />
 
         <TouchableOpacity
-          className="mt-3 items-center rounded-lg border border-slate-300 py-3 dark:border-slate-600"
+          className="mt-3 items-center rounded-lg border border-border-strong py-3"
           onPress={() => setAddSheetOpen(true)}
           disabled={editingDisabled}
           accessibilityRole="button"
@@ -483,7 +477,7 @@ function ActionButton({
   return (
     <TouchableOpacity
       className={`rounded-lg px-4 py-2 ${
-        disabled ? "bg-indigo-300 dark:bg-indigo-800" : "bg-indigo-600"
+        disabled ? "bg-indigo-300 dark:bg-indigo-800" : "bg-primary"
       }`}
       onPress={onPress}
       disabled={disabled}
@@ -528,7 +522,7 @@ function WorkListMetaFields({
         placeholder={t("リスト名（例: 必修アニメリスト）")}
         maxLength={TITLE_MAX_LENGTH}
         testID="work-list-title"
-        className="rounded-lg border border-slate-300 p-3 text-base text-foreground dark:border-slate-600"
+        className="rounded-lg border border-border-strong p-3 text-base text-foreground"
       />
       <Input
         value={draft.description}
@@ -538,10 +532,10 @@ function WorkListMetaFields({
         multiline
         numberOfLines={2}
         testID="work-list-description"
-        className="mt-2 rounded-lg border border-slate-300 p-3 text-base text-foreground dark:border-slate-600"
+        className="mt-2 rounded-lg border border-border-strong p-3 text-base text-foreground"
       />
 
-      <View className="mt-3 flex-row items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 dark:border-slate-700">
+      <View className="mt-3 flex-row items-center justify-between rounded-lg border border-border px-3 py-2.5">
         <View className="mr-3 flex-1">
           <Text className="text-sm font-medium text-foreground">
             {t("ひろばに公開する")}
@@ -639,7 +633,7 @@ function WorkListRow({
   const colors = useThemeColors();
   return (
     <View
-      className="flex-row items-center gap-3 border-b border-slate-100 py-2 dark:border-slate-800"
+      className="flex-row items-center gap-3 border-b border-border-muted py-2"
       testID={`work-list-item-${item.id}`}
     >
       <Text className="w-6 text-right text-sm font-semibold text-muted">
@@ -796,7 +790,7 @@ function WorkListShareUrl({
   };
 
   return (
-    <View className="mt-3 rounded-lg border border-slate-200 p-3 dark:border-slate-700">
+    <View className="mt-3 rounded-lg border border-border p-3">
       <Text className="mb-1 text-xs text-muted">
         {t("共有 URL（知っている人は誰でもリストを見られます）")}
       </Text>
@@ -809,7 +803,7 @@ function WorkListShareUrl({
       </Text>
       <View className="flex-row gap-2">
         <TouchableOpacity
-          className="flex-1 items-center rounded-lg border border-indigo-200 bg-indigo-50 py-1.5 dark:border-indigo-800 dark:bg-indigo-950"
+          className="flex-1 items-center rounded-lg border border-indigo-200 bg-primary-soft py-1.5 dark:border-indigo-800"
           onPress={() => void handleCopyUrl()}
           accessibilityRole="button"
           accessibilityLabel={t("共有 URL をコピー")}
@@ -820,7 +814,7 @@ function WorkListShareUrl({
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="flex-1 items-center rounded-lg bg-red-50 py-1.5 dark:bg-red-950"
+          className="flex-1 items-center rounded-lg bg-danger-soft py-1.5"
           onPress={handleRevoke}
           disabled={unshare.isPending}
           accessibilityRole="button"

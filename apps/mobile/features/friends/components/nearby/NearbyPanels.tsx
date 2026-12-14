@@ -11,7 +11,7 @@ export function TapModeBanner() {
   return (
     <View
       pointerEvents="none"
-      className="absolute left-4 right-4 top-3 z-10 flex-row items-center gap-2 rounded-xl bg-indigo-50 px-3 py-2 dark:bg-indigo-950"
+      className="absolute left-4 right-4 top-3 z-10 flex-row items-center gap-2 rounded-xl bg-primary-soft px-3 py-2"
       testID="nearby-tap-mode-banner"
     >
       <Ionicons name="hand-left-outline" size={16} color={colors.primaryText} />

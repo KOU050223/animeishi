@@ -35,9 +35,9 @@ export function TierListMetaFields({
         multiline
         numberOfLines={2}
         testID={`${testIDPrefix}-description`}
-        className="rounded-lg border border-slate-300 p-3 text-base text-foreground dark:border-slate-600"
+        className="rounded-lg border border-border-strong p-3 text-base text-foreground"
       />
-      <View className="flex-row items-center justify-between rounded-lg border border-slate-200 px-3 py-2.5 dark:border-slate-700">
+      <View className="flex-row items-center justify-between rounded-lg border border-border px-3 py-2.5">
         <View className="mr-3 flex-1">
           <Text className="text-sm font-medium text-foreground">
             {t("ひろばに公開する")}

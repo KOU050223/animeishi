@@ -7,6 +7,7 @@
 | ツールチェーン（vp・Oxlint/Oxfmt・TypeScript 7・キャッシュ・Git フック）の版上げ・設定変更 | `docs/development/toolchain.md` |
 | テスト設定の変更、テストがどの環境で動くかの確認 | `docs/development/testing.md` |
 | E2E の初回実行・失敗調査・スクリプト変更 | `docs/development/e2e-ios.md` |
+| 色・角丸・文字スタイルの変更、UI 部品（`components/ui`）の追加 | `docs/development/design-system.md` |
 | Web バンドルサイズの計測・上限の変更 | `docs/development/web-bundle-size.md` |
 | 未使用コード・依存の検出（knip）と検出結果への対処 | `docs/development/knip.md` |
 | Annict GraphQL のスキーマ更新・クエリの型付け | `docs/development/annict-graphql.md` |

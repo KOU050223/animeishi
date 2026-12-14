@@ -100,7 +100,7 @@ export function DeviceTrustCodeForm({ email, onSignedIn, onBack }: Props) {
         )}
       </Text>
       <Input
-        className="border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground tracking-widest text-center"
+        className="border border-border-strong rounded-lg px-4 py-3 mb-4 text-base text-foreground tracking-widest text-center"
         placeholder={t("認証コード")}
         value={code}
         onChangeText={setCode}
@@ -116,7 +116,7 @@ export function DeviceTrustCodeForm({ email, onSignedIn, onBack }: Props) {
       )}
 
       <TouchableOpacity
-        className="bg-indigo-600 rounded-lg py-4 items-center mb-4"
+        className="bg-primary rounded-lg py-4 items-center mb-4"
         onPress={handleVerify}
         disabled={loading}
         accessibilityRole="button"

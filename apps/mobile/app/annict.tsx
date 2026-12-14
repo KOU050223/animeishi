@@ -11,5 +11,5 @@ export default function AnnictCallbackScreen() {
     router.replace(RETURN_PATH);
   }, [router]);
 
-  return <View className="flex-1 bg-white dark:bg-slate-900" />;
+  return <View className="flex-1 bg-background" />;
 }

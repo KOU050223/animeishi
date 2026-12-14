@@ -33,7 +33,7 @@ export function HirobaScreen({ params }: { params: HirobaScreenParams }) {
 
   return (
     <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
+      className="flex-1 bg-background"
       edges={[]}
       style={{ paddingTop: contentTopPadding }}
       testID="hiroba-screen"

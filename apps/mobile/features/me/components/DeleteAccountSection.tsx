@@ -7,9 +7,9 @@ export function DeleteAccountSection() {
   const { t } = useTranslation();
 
   return (
-    <View className="mt-10 border-t border-slate-200 dark:border-slate-700 px-4 pt-6">
+    <View className="mt-10 border-t border-border px-4 pt-6">
       <TouchableOpacity
-        className="items-center rounded-xl border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950 py-3"
+        className="items-center rounded-xl border border-danger-border bg-danger-soft py-3"
         onPress={() => router.push("/delete-account")}
         accessibilityRole="button"
         accessibilityLabel={t("アカウントを削除")}

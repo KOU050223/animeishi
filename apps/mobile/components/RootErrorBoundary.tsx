@@ -12,7 +12,7 @@ export function RootErrorBoundary({ error, retry }: ErrorBoundaryProps) {
   }, [error]);
 
   return (
-    <View className="flex-1 bg-white dark:bg-slate-900 items-center justify-center px-8">
+    <View className="flex-1 bg-background items-center justify-center px-8">
       <Text className="text-lg font-semibold text-foreground mb-2">
         {t("予期しないエラーが発生しました")}
       </Text>
@@ -20,7 +20,7 @@ export function RootErrorBoundary({ error, retry }: ErrorBoundaryProps) {
         {t(error.message, { defaultValue: error.message })}
       </Text>
       <TouchableOpacity
-        className="bg-indigo-600 rounded-lg px-6 py-3"
+        className="bg-primary rounded-lg px-6 py-3"
         onPress={retry}
         accessibilityRole="button"
         accessibilityLabel={t("もう一度試す")}

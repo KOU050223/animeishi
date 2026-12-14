@@ -10,7 +10,7 @@ export function SsoCallbackNativeScreen() {
 
   return (
     <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900 items-center justify-center"
+      className="flex-1 bg-background items-center justify-center"
       edges={["top", "bottom"]}
     >
       <View className="items-center">

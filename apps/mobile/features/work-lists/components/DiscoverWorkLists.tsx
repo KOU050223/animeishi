@@ -118,7 +118,7 @@ export function DiscoverWorkLists() {
             {t("公開作品リストを取得できませんでした")}
           </Text>
           <TouchableOpacity
-            className="rounded-lg bg-indigo-600 px-6 py-3"
+            className="rounded-lg bg-primary px-6 py-3"
             onPress={() => void list.refetch()}
             accessibilityRole="button"
             accessibilityLabel={t("再読み込み")}
@@ -207,7 +207,7 @@ function PublicWorkListCard({
   const colors = useThemeColors();
   return (
     <View
-      className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+      className="rounded-xl border border-border bg-surface p-3"
       testID={`public-work-list-${item.id}`}
     >
       {/* カード本体は詳細画面へ遷移。いいね・通報は内側の個別ボタン。

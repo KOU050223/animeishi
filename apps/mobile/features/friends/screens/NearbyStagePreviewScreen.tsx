@@ -33,10 +33,7 @@ export function NearbyStagePreviewScreen() {
   const current = STEPS[step];
   if (!current) return null;
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen options={{ title: t("近づけて交換の演出（試作）") }} />
       <View className="flex-1">
         <NearbyExchangeStage
@@ -58,7 +55,7 @@ export function NearbyStagePreviewScreen() {
         {STEPS.map((s, i) => (
           <TouchableOpacity
             key={s.label}
-            className={`rounded-full px-3 py-1.5 ${i === step ? "bg-indigo-600" : "bg-slate-100 dark:bg-slate-700"}`}
+            className={`rounded-full px-3 py-1.5 ${i === step ? "bg-primary" : "bg-surface-muted"}`}
             onPress={() => {
               setStep(i);
               setReceived(false);

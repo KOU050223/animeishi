@@ -18,7 +18,8 @@
     "fmt:check": "vp fmt --check --ignore-path ../../.oxfmtignore .",
     "generate:icons": "node scripts/generate-icons.mjs",
     "annict-redirect-uri": "bash scripts/annict-redirect-uri.sh",
-    "e2e:ios": "bash scripts/e2e-ios.sh"
+    "e2e:ios": "bash scripts/e2e-ios.sh",
+    "theme:generate": "vitest run lib/theme/themeCss.unit.test.ts -u"
   },
   "dependencies": {
     "@animeishi/api-contract": "workspace:*",

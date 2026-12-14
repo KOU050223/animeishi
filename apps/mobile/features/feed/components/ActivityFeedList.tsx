@@ -162,7 +162,7 @@ function FeedStatus({
           {t("活動の取得に失敗しました")}
         </Text>
         <TouchableOpacity
-          className="rounded-lg bg-indigo-600 px-6 py-3"
+          className="rounded-lg bg-primary px-6 py-3"
           onPress={onRetry}
           accessibilityRole="button"
           accessibilityLabel={t("再読み込み")}
@@ -204,7 +204,7 @@ function FeedEmptyState() {
       </Text>
       <View className="mt-6 gap-3 self-stretch">
         <TouchableOpacity
-          className="items-center rounded-lg bg-indigo-600 px-6 py-3"
+          className="items-center rounded-lg bg-primary px-6 py-3"
           onPress={() => router.push("/(tabs)/social?section=qr")}
           accessibilityRole="button"
           accessibilityLabel={t("QR で名刺交換")}
@@ -213,7 +213,7 @@ function FeedEmptyState() {
           <Text className="font-semibold text-white">{t("QR で名刺交換")}</Text>
         </TouchableOpacity>
         <TouchableOpacity
-          className="items-center rounded-lg border border-indigo-200 bg-indigo-50 px-6 py-3 dark:border-indigo-800 dark:bg-indigo-950"
+          className="items-center rounded-lg border border-indigo-200 bg-primary-soft px-6 py-3 dark:border-indigo-800"
           onPress={() =>
             router.push("/(tabs)/hiroba?section=discover&target=users")
           }
@@ -257,7 +257,7 @@ function ActivityAvatar({ actor }: { actor: ActivityFeedItem["actor"] }) {
     <Image
       source={{ uri: actor.profileImageUrl }}
       style={styles.avatar}
-      className="bg-slate-200 dark:bg-slate-700"
+      className="bg-surface-strong"
       resizeMode="cover"
     />
   ) : (

@@ -90,7 +90,7 @@ export function PublicSeasonScreen({
   }
 
   return (
-    <View className="flex-1 bg-white dark:bg-slate-900">
+    <View className="flex-1 bg-background">
       <Stack.Screen options={{ title: seasonLabel }} />
       <PublicSeasonList
         season={toSeasonParam(parsed.year, parsed.key)}

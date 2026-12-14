@@ -125,7 +125,7 @@ export function ExchangeRecordSection({ uid }: { uid: string }) {
           onPress={() => void records.refetch()}
           accessibilityRole="button"
           accessibilityLabel={t("交換記録を再読み込み")}
-          className="mt-2 self-start rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5"
+          className="mt-2 self-start rounded-lg border border-border px-3 py-1.5"
         >
           <Text className="text-xs text-secondary">{t("再試行")}</Text>
         </TouchableOpacity>
@@ -161,7 +161,7 @@ export function ExchangeRecordSection({ uid }: { uid: string }) {
         return (
           <View
             key={record.id}
-            className="mt-2 w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-3"
+            className="mt-2 w-full rounded-lg border border-border px-4 py-3"
             testID={`exchange-record-item-${record.id}`}
           >
             <TouchableOpacity

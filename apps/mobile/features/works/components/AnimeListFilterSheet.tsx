@@ -163,7 +163,7 @@ export function AnimeListFilterSheet({
             <Text className="text-secondary font-medium">{t("リセット")}</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="flex-1 bg-indigo-600 rounded-xl py-3 items-center"
+            className="flex-1 bg-primary rounded-xl py-3 items-center"
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel={t("絞り込みを適用")}
@@ -197,8 +197,8 @@ function SelectChip({
       onPress={onPress}
       className={`px-3 py-1.5 rounded-full border ${
         selected
-          ? "border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-950"
-          : "border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-800"
+          ? "border-indigo-500 bg-primary-soft dark:border-indigo-400"
+          : "border-slate-200 bg-surface dark:border-slate-600"
       }`}
       accessibilityRole="button"
       accessibilityState={{ selected }}

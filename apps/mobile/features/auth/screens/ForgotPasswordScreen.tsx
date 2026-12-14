@@ -27,7 +27,7 @@ import { useThemeColors } from "@mobile/lib/theme";
 import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 const INPUT_CLASS =
-  "border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground";
+  "border border-border-strong rounded-lg px-4 py-3 mb-4 text-base text-foreground";
 
 export type ForgotPasswordScreenParams = { email?: string };
 
@@ -135,10 +135,7 @@ export function ForgotPasswordScreen({
   }
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["top", "bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -215,7 +212,7 @@ export function ForgotPasswordScreen({
             )}
 
             <TouchableOpacity
-              className="bg-indigo-600 rounded-lg py-4 items-center mb-4"
+              className="bg-primary rounded-lg py-4 items-center mb-4"
               onPress={step === "email" ? handleSendCode : handleReset}
               disabled={loading}
               accessibilityRole="button"

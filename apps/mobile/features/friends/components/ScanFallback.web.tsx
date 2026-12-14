@@ -29,7 +29,7 @@ export function ScanFallback({ reason, onRetry }: ScanFallbackProps) {
         </Text>
         {onRetry ? (
           <TouchableOpacity
-            className="mt-4 bg-indigo-600 rounded-lg px-6 py-3"
+            className="mt-4 bg-primary rounded-lg px-6 py-3"
             onPress={onRetry}
             accessibilityRole="button"
             accessibilityLabel={
@@ -43,7 +43,7 @@ export function ScanFallback({ reason, onRetry }: ScanFallbackProps) {
           </TouchableOpacity>
         ) : null}
 
-        <View className="mt-8 self-stretch rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-4">
+        <View className="mt-8 self-stretch rounded-xl border border-border bg-slate-50 dark:bg-slate-800 p-4">
           <Text className="text-sm font-semibold text-secondary">
             {t("ほかの方法で名刺を交換する")}
           </Text>
@@ -63,7 +63,7 @@ export function ScanFallback({ reason, onRetry }: ScanFallbackProps) {
             ))}
           </View>
           <TouchableOpacity
-            className="mt-4 flex-row items-center justify-center gap-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 py-2.5"
+            className="mt-4 flex-row items-center justify-center gap-1.5 rounded-lg bg-primary-soft border border-indigo-200 dark:border-indigo-800 py-2.5"
             onPress={() =>
               router.push({
                 pathname: "/(tabs)/hiroba",

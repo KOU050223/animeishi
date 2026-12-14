@@ -30,10 +30,7 @@ export function LegalDocument({ title, effectiveDate, sections }: Props) {
   };
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen
         options={{
           title,
@@ -90,7 +87,7 @@ export function LegalDocument({ title, effectiveDate, sections }: Props) {
             </View>
           ))}
 
-          <View className="mt-12 flex-row justify-center gap-6 border-t border-slate-100 dark:border-slate-800 pt-6">
+          <View className="mt-12 flex-row justify-center gap-6 border-t border-border-muted pt-6">
             <Link href="/privacy" testID="legal-privacy-link">
               <Text className="text-sm text-primary-text">
                 {t("プライバシーポリシー")}

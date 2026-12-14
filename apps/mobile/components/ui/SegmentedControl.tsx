@@ -13,12 +13,12 @@ export type SegmentItem = {
 
 export function SegmentedControl({ items }: { items: SegmentItem[] }) {
   return (
-    <View className="mx-4 my-2 flex-row rounded-xl bg-slate-200 p-0.5 dark:bg-slate-700">
+    <View className="mx-4 my-2 flex-row rounded-xl bg-surface-strong p-0.5">
       {items.map((item) => (
         <TouchableOpacity
           key={item.label}
           className={`flex-1 items-center rounded-[10px] px-3 py-1.5 ${
-            item.active ? "bg-white shadow-sm dark:bg-slate-900" : ""
+            item.active ? "bg-background shadow-sm" : ""
           }`}
           onPress={() => {
             if (!item.active) haptics.selection();

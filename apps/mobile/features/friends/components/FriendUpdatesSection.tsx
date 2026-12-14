@@ -45,7 +45,7 @@ export function FriendUpdatesSection({ uid }: { uid: string }) {
           onPress={() => void updates.refetch()}
           accessibilityRole="button"
           accessibilityLabel={t("近況を再読み込み")}
-          className="mt-2 self-start rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-1.5"
+          className="mt-2 self-start rounded-lg border border-border px-3 py-1.5"
         >
           <Text className="text-xs text-secondary">{t("再試行")}</Text>
         </TouchableOpacity>
@@ -59,15 +59,11 @@ export function FriendUpdatesSection({ uid }: { uid: string }) {
   return (
     <View className="mt-6 w-full self-start" testID="friend-updates-section">
       <Text className="text-sm font-semibold text-secondary">{t("最近")}</Text>
-      <View className="mt-2 w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2">
+      <View className="mt-2 w-full rounded-lg border border-border px-4 py-2">
         {items.map((item, index) => (
           <View
             key={item.id ?? `${item.type}-${item.createdAt}`}
-            className={
-              index > 0
-                ? "py-2 border-t border-slate-100 dark:border-slate-800"
-                : "py-2"
-            }
+            className={index > 0 ? "py-2 border-t border-border-muted" : "py-2"}
             testID={`friend-update-${item.type}-${index}`}
           >
             <Text className="text-sm text-secondary">

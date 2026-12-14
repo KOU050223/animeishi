@@ -20,7 +20,7 @@ export function SeasonBestHomeCard({ now }: { now?: Date } = {}) {
   const seasonLabel = seasonBestLabel(season, t);
   return (
     <Pressable
-      className="mt-6 flex-row items-center rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950"
+      className="mt-6 flex-row items-center rounded-xl border border-indigo-200 bg-primary-soft p-4 dark:border-indigo-800"
       onPress={() =>
         router.push({ pathname: "/season-best", params: { season } })
       }

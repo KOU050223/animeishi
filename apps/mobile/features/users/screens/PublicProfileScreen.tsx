@@ -127,7 +127,7 @@ export function PublicProfileScreen({
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900">
+      <View className="flex-1 items-center justify-center bg-background">
         {screenOptions}
         <ActivityIndicator
           size="large"
@@ -150,10 +150,7 @@ export function PublicProfileScreen({
   }
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       {screenOptions}
       <ExchangeLayers uid={uid} friendActions={friendActions} />
       <ScrollView className="flex-1">
@@ -245,10 +242,7 @@ function PublicProfileUnavailable({
   const { t } = useTranslation();
   if (notFound && friend) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["bottom"]}
-      >
+      <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
         {screenOptions}
         <ScrollView
           className="flex-1"
@@ -277,10 +271,7 @@ function PublicProfileUnavailable({
     ? t("このプロフィールは存在しないか、非公開です。")
     : t("プロフィールの取得に失敗しました。");
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       {screenOptions}
       <View className="flex-1 items-center justify-center px-6">
         <Text className="text-muted text-center">{message}</Text>
@@ -680,7 +671,7 @@ function ReceivedMeishiCard({ profile }: { profile: PublicProfile }) {
         />
       </View>
       <TouchableOpacity
-        className="mt-3 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-lg px-4 py-2 items-center"
+        className="mt-3 bg-primary-soft border border-indigo-200 dark:border-indigo-800 rounded-lg px-4 py-2 items-center"
         onPress={() => void onSave()}
         disabled={isSaving}
         accessibilityRole="button"
@@ -719,14 +710,14 @@ function ProfileHeader({
       {profile.profileImageUrl ? (
         <Image
           source={{ uri: profile.profileImageUrl }}
-          className="w-24 h-24 rounded-full bg-slate-200 dark:bg-slate-700"
+          className="w-24 h-24 rounded-full bg-surface-strong"
           accessibilityLabel={t("{{username}}のアイコン", {
             username: profile.username,
           })}
         />
       ) : (
         <View
-          className="w-24 h-24 rounded-full bg-slate-200 dark:bg-slate-700 items-center justify-center"
+          className="w-24 h-24 rounded-full bg-surface-strong items-center justify-center"
           accessibilityLabel={t("{{username}}のアイコン", {
             username: profile.username,
           })}
@@ -792,7 +783,7 @@ function ModerationSection({
 }) {
   const { t } = useTranslation();
   return (
-    <View className="mt-10 w-full border-t border-slate-100 dark:border-slate-800 pt-4">
+    <View className="mt-10 w-full border-t border-border-muted pt-4">
       <TouchableOpacity
         className="items-center py-2"
         onPress={onReport}
@@ -898,7 +889,7 @@ function FriendActionArea({
   if (hasError) {
     return (
       <View
-        className="mt-4 w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2.5 items-center gap-2"
+        className="mt-4 w-full rounded-lg border border-border px-4 py-2.5 items-center gap-2"
         testID="friends-load-error"
       >
         <Text className="text-sm text-muted">
@@ -921,7 +912,7 @@ function FriendActionArea({
   if (isFriend) {
     return (
       <View
-        className="mt-4 w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2.5 items-center"
+        className="mt-4 w-full rounded-lg border border-border px-4 py-2.5 items-center"
         testID="already-friends-badge"
       >
         <Text className="text-sm text-muted">{t("フレンド登録済み")}</Text>
@@ -940,7 +931,7 @@ function FriendActionArea({
         </Text>
         <View className="flex-row gap-2 w-full">
           <TouchableOpacity
-            className="flex-1 bg-indigo-600 rounded-lg px-4 py-2.5 items-center"
+            className="flex-1 bg-primary rounded-lg px-4 py-2.5 items-center"
             onPress={onAccept}
             disabled={isAccepting}
             accessibilityRole="button"
@@ -952,7 +943,7 @@ function FriendActionArea({
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="flex-1 rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2.5 items-center"
+            className="flex-1 rounded-lg border border-border px-4 py-2.5 items-center"
             onPress={() => onDeleteReceived(receivedRequest.id, username)}
             disabled={isDeleting}
             accessibilityRole="button"
@@ -970,7 +961,7 @@ function FriendActionArea({
     return (
       <View className="mt-4 w-full items-center gap-2">
         <View
-          className="rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-2.5 items-center self-stretch"
+          className="rounded-lg border border-border px-4 py-2.5 items-center self-stretch"
           testID="friend-request-sent-badge"
         >
           <Text className="text-sm text-muted">{t("フレンド申請中")}</Text>
@@ -991,7 +982,7 @@ function FriendActionArea({
 
   return (
     <TouchableOpacity
-      className="mt-4 w-full bg-indigo-600 rounded-lg px-4 py-2.5 items-center"
+      className="mt-4 w-full bg-primary rounded-lg px-4 py-2.5 items-center"
       onPress={onSend}
       disabled={isSending}
       accessibilityRole="button"

@@ -35,8 +35,8 @@ describe("Button", () => {
     );
 
     const button = screen.getByTestId("button");
-    expect(button.props.className).toContain("bg-slate-200");
-    expect(button.props.className).not.toContain("bg-indigo-600");
+    expect(button.props.className).toContain("bg-surface-strong");
+    expect(button.props.className).not.toContain("bg-primary");
   });
 
   it("loading 中は variant の面のままインジケータを出す", async () => {
@@ -45,8 +45,8 @@ describe("Button", () => {
     );
 
     const button = screen.getByTestId("button");
-    expect(button.props.className).toContain("bg-indigo-600");
-    expect(button.props.className).not.toContain("bg-slate-200");
+    expect(button.props.className).toContain("bg-primary");
+    expect(button.props.className).not.toContain("bg-surface-strong");
   });
 
   it("loading 中はラベルの代わりにインジケータを出しタップを無効化する", async () => {

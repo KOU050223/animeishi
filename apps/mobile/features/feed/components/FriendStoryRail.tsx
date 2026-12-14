@@ -100,7 +100,7 @@ function StoryRing({
           <Image
             source={{ uri: friend.actor.profileImageUrl }}
             style={styles.avatar}
-            className="bg-slate-200 dark:bg-slate-700"
+            className="bg-surface-strong"
             resizeMode="cover"
           />
         ) : (

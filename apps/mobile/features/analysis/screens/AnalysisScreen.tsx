@@ -99,7 +99,7 @@ export function AnalysisScreen() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900">
+      <View className="flex-1 items-center justify-center bg-background">
         <ActivityIndicator size="large" color={colors.primaryText} />
       </View>
     );
@@ -107,17 +107,14 @@ export function AnalysisScreen() {
 
   if (isError) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["bottom"]}
-      >
+      <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
         {screenOptions}
         <View className="flex-1 items-center justify-center px-8">
           <Text className="mb-4 text-center text-danger">
             {t("分析結果の取得に失敗しました")}
           </Text>
           <TouchableOpacity
-            className="rounded-lg bg-indigo-600 px-6 py-3"
+            className="rounded-lg bg-primary px-6 py-3"
             onPress={() => refetch()}
             accessibilityRole="button"
             accessibilityLabel={t("分析結果を再取得")}
@@ -132,10 +129,7 @@ export function AnalysisScreen() {
   }
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       {screenOptions}
       <ScrollView contentContainerClassName="px-4 pb-12">
         <View className="pb-3">
@@ -166,7 +160,7 @@ export function AnalysisScreen() {
           </View>
         ) : (
           <View>
-            <View className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+            <View className="rounded-xl border border-border bg-surface p-4">
               <Text className="mb-2 text-sm font-semibold text-secondary">
                 {t("視聴傾向")}
               </Text>
@@ -244,7 +238,7 @@ export function AnalysisScreen() {
         )}
 
         {generateErrorMessage ? (
-          <View className="mt-4 rounded-lg bg-red-50 dark:bg-red-950 px-4 py-3">
+          <View className="mt-4 rounded-lg bg-danger-soft px-4 py-3">
             <Text className="text-sm text-danger" accessibilityRole="alert">
               {generateErrorMessage}
             </Text>
@@ -270,7 +264,7 @@ function AnalysisSectionCard({
           ? t("視聴予定を除き、視聴者数の情報がある作品を集計")
           : null;
   return (
-    <View className="mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+    <View className="mt-3 rounded-xl border border-border bg-surface p-4">
       <Text className="mb-1 text-sm font-semibold text-secondary">
         {section.title}
       </Text>
@@ -405,12 +399,12 @@ function RecommendationsSection() {
         <Text className="mb-2 text-sm font-semibold text-secondary">
           {t("おすすめ作品")}
         </Text>
-        <View className="items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-4">
+        <View className="items-center rounded-xl border border-border bg-surface p-4">
           <Text className="mb-3 text-center text-sm text-danger">
             {t("おすすめの取得に失敗しました")}
           </Text>
           <TouchableOpacity
-            className="rounded-lg bg-indigo-600 px-4 py-2"
+            className="rounded-lg bg-primary px-4 py-2"
             onPress={() => refetchRecommendations()}
             accessibilityRole="button"
             accessibilityLabel={t("おすすめを再取得")}
@@ -474,7 +468,7 @@ function RecommendationsSection() {
       </View>
 
       {errorMessage ? (
-        <View className="mt-4 rounded-lg bg-red-50 dark:bg-red-950 px-4 py-3">
+        <View className="mt-4 rounded-lg bg-danger-soft px-4 py-3">
           <Text className="text-sm text-danger" accessibilityRole="alert">
             {errorMessage}
           </Text>
@@ -513,7 +507,7 @@ function RecommendationCard({
   const { t } = useTranslation();
   return (
     <View
-      className="flex-row rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-3"
+      className="flex-row rounded-xl border border-border bg-surface p-3"
       testID={`recommendation-item-${work.annictWorkId}`}
     >
       <WorkThumbnail uri={work.hostedImageUrl} title={work.title} />
@@ -539,7 +533,7 @@ function RecommendationCard({
             className={
               registered
                 ? "rounded-lg bg-slate-300 dark:bg-slate-600 px-3 py-1.5"
-                : "rounded-lg bg-indigo-600 px-3 py-1.5"
+                : "rounded-lg bg-primary px-3 py-1.5"
             }
             onPress={onWannaWatch}
             disabled={registered || registerPending}
@@ -560,7 +554,7 @@ function RecommendationCard({
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="rounded-lg border border-slate-300 dark:border-slate-600 px-3 py-1.5"
+            className="rounded-lg border border-border-strong px-3 py-1.5"
             onPress={onOpenDetail}
             accessibilityRole="button"
             accessibilityLabel={t("{{title}} の詳細を開く", {
@@ -593,7 +587,7 @@ function GenerateButton({
 }) {
   return (
     <TouchableOpacity
-      className="items-center rounded-lg bg-indigo-600 px-6 py-3"
+      className="items-center rounded-lg bg-primary px-6 py-3"
       onPress={onPress}
       disabled={isPending}
       accessibilityRole="button"

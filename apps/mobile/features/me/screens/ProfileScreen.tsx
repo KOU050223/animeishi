@@ -144,7 +144,7 @@ export function ProfileScreen() {
 
   return (
     <View
-      className="flex-1 bg-slate-50 dark:bg-slate-950"
+      className="flex-1 bg-background-muted"
       style={{ paddingTop: contentTopPadding }}
       testID="profile-screen"
     >
@@ -200,7 +200,7 @@ function ProfileLoadError({ onRetry }: { onRetry: () => void }) {
         {t("プロフィールの取得に失敗しました")}
       </Text>
       <TouchableOpacity
-        className="rounded-lg bg-indigo-600 px-6 py-3"
+        className="rounded-lg bg-primary px-6 py-3"
         onPress={onRetry}
         accessibilityRole="button"
         accessibilityLabel={t("プロフィールを再取得")}
@@ -377,7 +377,7 @@ function MeishiPreviewSection({
         )}
       </Text>
       <TouchableOpacity
-        className="mt-3 items-center rounded-xl bg-indigo-50 dark:bg-indigo-950 py-3"
+        className="mt-3 items-center rounded-xl bg-primary-soft py-3"
         onPress={() => router.push("/meishi")}
         accessibilityRole="button"
         accessibilityLabel={t("名刺一覧を開く")}
@@ -420,7 +420,7 @@ function AvatarChangeButton({ showToast }: { showToast: ShowToast }) {
 
   return (
     <TouchableOpacity
-      className="items-center rounded-xl border border-dashed border-indigo-300 dark:border-indigo-700 bg-white dark:bg-slate-900 py-4"
+      className="items-center rounded-xl border border-dashed border-indigo-300 dark:border-indigo-700 bg-background py-4"
       onPress={onChangeAvatar}
       disabled={uploadAvatar.isPending}
       accessibilityRole="button"
@@ -484,7 +484,7 @@ function ProfileEditForm({
           value={draft.username}
           onChangeText={draft.setUsername}
           placeholder={t("ユーザー名")}
-          className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-foreground"
+          className="rounded-lg border border-slate-200 dark:border-slate-600 bg-background px-3 py-2.5 text-foreground"
           maxLength={20}
           accessibilityLabel={t("ユーザー名入力")}
         />
@@ -500,7 +500,7 @@ function ProfileEditForm({
           placeholder={t("自己紹介")}
           multiline
           numberOfLines={3}
-          className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-foreground"
+          className="rounded-lg border border-slate-200 dark:border-slate-600 bg-background px-3 py-2.5 text-foreground"
           maxLength={500}
           accessibilityLabel={t("自己紹介入力")}
         />
@@ -514,7 +514,7 @@ function ProfileEditForm({
           value={draft.favoriteQuote}
           onChangeText={draft.setFavoriteQuote}
           placeholder={t("好きなセリフ")}
-          className="rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 px-3 py-2.5 text-foreground"
+          className="rounded-lg border border-slate-200 dark:border-slate-600 bg-background px-3 py-2.5 text-foreground"
           maxLength={500}
           accessibilityLabel={t("好きなセリフ入力")}
         />
@@ -708,6 +708,22 @@ function ProfileSettingsList() {
         linkRow("support", t("サポート"), "/support", t("サポートを開く")),
       ],
     },
+    ...(__DEV__
+      ? [
+          {
+            key: "design-system",
+            title: "開発",
+            rows: [
+              linkRow(
+                "design-system",
+                "デザインシステム",
+                "/dev/design-system",
+                "トークンと部品の一覧を開く",
+              ),
+            ],
+          },
+        ]
+      : []),
     ...(process.env.EXPO_PUBLIC_NEARBY_SPIKE === "true"
       ? [
           {
@@ -746,9 +762,7 @@ function ProfileToast({ toast, top }: { toast: Toast | null; top: number }) {
       {toast ? (
         <View
           className={`mx-4 mt-2 rounded-lg px-4 py-3 shadow-md ${
-            success
-              ? "bg-green-50 dark:bg-green-950"
-              : "bg-red-50 dark:bg-red-950"
+            success ? "bg-green-50 dark:bg-green-950" : "bg-danger-soft"
           }`}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"

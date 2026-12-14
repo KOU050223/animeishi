@@ -208,7 +208,7 @@ function WorkItemRow({
   return (
     <WorkDetailPressable
       work={item}
-      className="mb-2 flex-row items-center gap-3 rounded-lg border border-slate-200 p-2.5 dark:border-slate-700"
+      className="mb-2 flex-row items-center gap-3 rounded-lg border border-border p-2.5"
       testID={`public-work-list-item-${item.annictWorkId}`}
     >
       <Text className="w-6 text-center text-xs text-muted">{index + 1}</Text>
@@ -373,10 +373,7 @@ export function PublicWorkListScreen({
   };
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen
         options={{
           title: data?.title ?? t("作品リスト"),

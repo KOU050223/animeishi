@@ -23,6 +23,7 @@ android/
 apps/api/migrations/meta/
 migrations/meta/
 apps/mobile/expo-env.d.ts
+apps/mobile/theme.generated.css
 expo-env.d.ts
 packages/api-contract/openapi.json
 packages/api-contract/generated/
