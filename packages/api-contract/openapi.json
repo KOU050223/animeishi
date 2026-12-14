@@ -79,6 +79,39 @@
         }
       }
     },
+    "/app/requirements": {
+      "get": {
+        "tags": [
+          "app"
+        ],
+        "summary": "アプリの動作要件（強制アップデートの最低版）",
+        "responses": {
+          "200": {
+            "description": "動作要件",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "minAppVersion": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "example": "1.0.0",
+                      "description": "これより古いアプリの版は更新を求める。null のときは確認しない"
+                    }
+                  },
+                  "required": [
+                    "minAppVersion"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/auth/demo-sign-in": {
       "post": {
         "tags": [

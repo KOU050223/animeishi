@@ -1567,5 +1567,9 @@
   "称号は分析をやり直すと表示されます": "Run the analysis again to show your title",
   "分析をやり直す": "Analyze again",
   "ログインすると視聴記録やリストへの追加ができます": "Sign in to track what you watch and add works to lists",
-  "ログインする": "Sign in"
+  "ログインする": "Sign in",
+  "アップデートが必要です": "Update required",
+  "お使いのバージョンは利用できなくなりました。App Store から最新版に更新してください。": "This version is no longer supported. Please update to the latest version from the App Store.",
+  "App Store で更新する": "Update on the App Store",
+  "アプリの動作要件を取得できませんでした": "Couldn't check app requirements"
 }

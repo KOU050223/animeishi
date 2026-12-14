@@ -38,6 +38,7 @@ import { useGuestCtaReturn } from "@mobile/features/auth/guestCta";
 import { useExchangeQueueSync } from "@mobile/features/friends/useExchangeQueueSync";
 import { guestLandingPath } from "@mobile/features/auth/guestLandingRoute";
 import { WorkDetailProvider } from "@mobile/features/works/components/WorkDetailProvider";
+import { ForceUpdateGate } from "@mobile/features/force-update";
 import { shouldDeferRouteRender } from "@mobile/lib/staticRendering/shouldDeferRouteRender";
 
 initObservability();
@@ -177,6 +178,7 @@ export default wrapWithObserveRoot(
                   <AuthGuard />
                 </WorkDetailProvider>
                 <AchievementCelebrationHost />
+                <ForceUpdateGate />
               </ThemeProvider>
             </PersistQueryClientProvider>
           </ClerkProvider>
