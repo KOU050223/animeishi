@@ -22,7 +22,7 @@ export function ForceUpdateGate() {
   // ルートの最前面に重ね、他の Modal が閉じれば必ず見えるようにする。
   return (
     <View
-      style={[StyleSheet.absoluteFill, { zIndex: 1000, elevation: 1000 }]}
+      style={[StyleSheet.absoluteFill, { zIndex: 1000 }]}
       className="items-center justify-center gap-4 bg-white px-8 dark:bg-slate-900"
       accessibilityViewIsModal
       testID="force-update-screen"
