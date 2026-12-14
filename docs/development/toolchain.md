@@ -187,7 +187,7 @@ tsc が他の拡張子を読む構成
   かけ、整形した差分はステージし直す（ルール本体は `vite.config.ts` の `staged`）。
   ルート直下とパッケージ外のファイルも、TS / JS は Oxlint と Oxfmt、
   それ以外（json / yml 等）は Oxfmt だけをかける
-- pre-push: `vp run typecheck` と `vp run test`
+- pre-push: `vp run typecheck`・`vp run test`・`vp run @animeishi/api-contract#check`・`vp run knip`
 - post-checkout: ブランチ切り替え時だけ `@animeishi/api-contract#typegen`
 - post-merge: `@animeishi/api-contract#typegen`
 - post-rewrite: rebase 後だけ `@animeishi/api-contract#typegen`
