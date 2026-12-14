@@ -20,3 +20,4 @@ export * from "@api/features/work-ratings/schema.db";
 export * from "@api/features/feedback/schema.db";
 export * from "@api/features/credits/schema.db";
 export * from "@api/features/season-bests/schema.db";
+export * from "@api/features/notifications/schema.db";

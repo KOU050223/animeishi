@@ -64,6 +64,27 @@ jest.mock("expo-localization", () => ({
   getLocales: () => [{ languageCode: "ja" }],
 }));
 
+// 通知の許可は既定で「まだ聞いていない」。テストごとに上書きできる。
+jest.mock("expo-notifications", () => ({
+  setNotificationHandler: jest.fn(),
+  getPermissionsAsync: jest.fn(async () => ({
+    granted: false,
+    canAskAgain: true,
+  })),
+  requestPermissionsAsync: jest.fn(async () => ({
+    granted: false,
+    canAskAgain: false,
+  })),
+  getExpoPushTokenAsync: jest.fn(async () => ({
+    data: "ExponentPushToken[test]",
+  })),
+  getLastNotificationResponse: jest.fn(() => null),
+  clearLastNotificationResponse: jest.fn(),
+  addNotificationResponseReceivedListener: jest.fn(() => ({
+    remove: jest.fn(),
+  })),
+}));
+
 jest.mock("expo-auth-session", () => ({
   makeRedirectUri: jest.fn(({ path } = {}) => `animeishi://${path ?? ""}`),
 }));

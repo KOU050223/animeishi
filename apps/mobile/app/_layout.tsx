@@ -137,6 +137,7 @@ function AuthGuard() {
         options={{ headerShown: false }}
       />
       <Stack.Screen name="changelog" />
+      <Stack.Screen name="notification-settings" />
       <Stack.Screen name="analysis" />
       <Stack.Screen name="achievements" />
     </Stack>

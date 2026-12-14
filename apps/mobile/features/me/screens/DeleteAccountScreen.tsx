@@ -10,6 +10,7 @@ import {
 } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { forgetRegisteredDevice } from "@mobile/features/notifications/pushTokenRegistration";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { BackButton, Button, Input } from "@mobile/components/ui";
@@ -318,6 +319,7 @@ export function DeleteAccountScreen() {
     queryClient.clear();
     await annictTokenStorage.remove().catch(() => {});
     await clearMeishiDocument().catch(() => {});
+    forgetRegisteredDevice();
     await signOut();
   }
 

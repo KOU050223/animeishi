@@ -120,7 +120,11 @@ PUBLIC_WEB_URL = "https://animeishi.uomi.dev"
 [env.production.triggers]
 # 10 分おきだと未解決行の棚卸しクエリが annict_works を全行スキャンし続け、
 # D1 無料枠の rows_read 上限に達したため 30 分おきに伸ばす（issue #704）。
-crons = ["*/30 * * * *"]
+# プッシュ通知の receipt 確認もこの 30 分おきに相乗りする。
+# "0 11 * * *" は 20 時 JST のフレンドの活動まとめ（issue #410）。notifications/digest.ts の
+# FRIEND_ACTIVITY_DIGEST_CRON と一致させる。無料プランの Cron はアカウント全体で
+# 5 つまでなので、新しい Cron は足さずにこのどちらかに相乗りさせる。
+crons = ["*/30 * * * *", "0 11 * * *"]
 
 # version_metadata は env 間で継承されないため各 env にも定義する。
 [env.production.version_metadata]

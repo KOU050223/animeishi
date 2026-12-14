@@ -15,6 +15,7 @@ import {
 } from "./schema";
 import { createDb } from "@api/db/client";
 import { createOpenApiApp } from "@api/lib/openapi";
+import { dispatchFriendRequestPush } from "@api/features/notifications/dispatch";
 
 function getBindings(
   c: Context,
@@ -62,7 +63,22 @@ const friendRequests = app
 
     try {
       const result = await repo.sendRequest(userId);
-      return c.json(result, 201);
+      if (result.status === "accepted") {
+        dispatchFriendRequestPush(c, {
+          kind: "accepted",
+          recipientId: userId,
+          actorId: c.var.clerkUserId,
+        });
+        return c.json(result, 201);
+      }
+      if (result.created) {
+        dispatchFriendRequestPush(c, {
+          kind: "received",
+          recipientId: userId,
+          actorId: c.var.clerkUserId,
+        });
+      }
+      return c.json({ status: result.status, request: result.request }, 201);
     } catch (e) {
       if (e instanceof UserNotFoundError) {
         return c.json({ error: "User not found", code: "user_not_found" }, 404);
@@ -96,7 +112,12 @@ const friendRequests = app
     );
 
     try {
-      await repo.accept(id);
+      const { requesterId } = await repo.accept(id);
+      dispatchFriendRequestPush(c, {
+        kind: "accepted",
+        recipientId: requesterId,
+        actorId: c.var.clerkUserId,
+      });
       return c.json({ success: true }, 200);
     } catch (e) {
       if (e instanceof FriendRequestNotFoundError) {

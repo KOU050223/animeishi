@@ -52,7 +52,10 @@ describe("useSignOut", () => {
     const { result } = await renderHook(() => useSignOut());
     await expect(act(() => result.current())).rejects.toThrow("network");
 
-    expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
+    // act は Clerk の失敗を finally の完了より先に返すため、後始末を待つ。
+    await waitFor(() =>
+      expect(queryClient.getQueryCache().getAll()).toHaveLength(0),
+    );
     expect(await AsyncStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
   });
 

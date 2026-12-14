@@ -35,7 +35,7 @@ export type FriendRequestWithUser = {
 };
 
 export type SendFriendRequestResult =
-  | { status: "pending"; request: FriendRequest }
+  | { status: "pending"; request: FriendRequest; created: boolean }
   | { status: "accepted"; request: null };
 
 export function friendRequestsRepository(
@@ -176,10 +176,11 @@ export function friendRequestsRepository(
         return { status: "accepted", request: null };
       }
 
-      await db
+      const inserted = await db
         .insert(friendRequests)
         .values({ requesterId: currentUserId, addresseeId, createdAt: now })
-        .onConflictDoNothing();
+        .onConflictDoNothing()
+        .returning({ id: friendRequests.id });
       const request = await db.query.friendRequests.findFirst({
         where: (t, { and: and_, eq: eq_ }) =>
           and_(
@@ -188,10 +189,11 @@ export function friendRequestsRepository(
           ),
       });
       if (!request) throw new Error("フレンド申請に失敗しました");
-      return { status: "pending", request };
+      return { status: "pending", request, created: inserted.length > 0 };
     },
 
-    async accept(requestId: number): Promise<void> {
+    /** 承認した申請の申請者を返す。 */
+    async accept(requestId: number): Promise<{ requesterId: string }> {
       const request = await db.query.friendRequests.findFirst({
         where: (t, { and: and_, eq: eq_ }) =>
           and_(eq_(t.id, requestId), eq_(t.addresseeId, currentUserId)),
@@ -207,6 +209,7 @@ export function friendRequestsRepository(
         throw new UserBlockedError(request.requesterId);
       }
       await createFriendsAndClearRequests(request.requesterId);
+      return { requesterId: request.requesterId };
     },
 
     async deleteRequest(requestId: number): Promise<void> {

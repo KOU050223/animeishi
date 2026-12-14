@@ -1,11 +1,14 @@
 import { useEffect, useRef } from "react";
 import { useAuth } from "@clerk/expo";
 import { clearQueryCache } from "@mobile/lib/queryClient";
+import { unregisterThisDevice } from "@mobile/features/notifications/pushTokenRegistration";
 
 async function signOutAndClearQueryCache(
   signOut: () => Promise<void>,
 ): Promise<void> {
   try {
+    // サインアウト後は認証できず消せないので、先にこの端末のトークンを消す。
+    await unregisterThisDevice();
     await signOut();
   } finally {
     await clearQueryCache();

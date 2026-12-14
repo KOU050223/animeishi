@@ -39,6 +39,7 @@ import { useDanimeEpisodeJob } from "@mobile/features/import/useDanimeImport";
 import { episodeJobStatusText } from "@mobile/features/import/episodeJobStatus";
 import { haptics } from "@mobile/lib/haptics";
 import { useThemeColors } from "@mobile/lib/theme";
+import { pushNotifications } from "@mobile/lib/pushNotifications";
 import { NowWatchingBubble } from "@mobile/features/user/components/NowWatchingBubble";
 import { AnimeWorkDetailSheet } from "@mobile/features/works/components";
 import type { WorkDetailSheetTarget } from "@mobile/features/works/components";
@@ -653,6 +654,22 @@ function ProfileSettingsList() {
         ),
       ],
     },
+    ...(pushNotifications.isSupported
+      ? [
+          {
+            key: "notifications",
+            title: t("通知"),
+            rows: [
+              linkRow(
+                "notification-settings",
+                t("プッシュ通知"),
+                "/notification-settings",
+                t("通知の設定を開く"),
+              ),
+            ],
+          },
+        ]
+      : []),
     {
       key: "privacy-safety",
       title: t("プライバシーと安全"),
