@@ -4,7 +4,7 @@ import { sharedAnnictReadToken } from "@api/lib/annict/middleware";
 import { createAnnictWorkCatalog } from "@api/lib/annict/workCatalog";
 import { worksRepository } from "./repository";
 import { publicSeasonWorksRoute } from "./schema";
-import { attachResolvedImages, searchSeasonWorks } from "./service";
+import { attachResolvedImages, searchSeasonWorksForPublic } from "./service";
 
 export const publicWorks = createOpenApiApp<{
   Bindings: { DB: D1Database; ANNICT_SHARED_READ_TOKEN?: string };
@@ -21,7 +21,11 @@ export const publicWorks = createOpenApiApp<{
   }
   const { season, after } = c.req.valid("query");
   const catalog = createAnnictWorkCatalog(token, "shared");
-  const result = await searchSeasonWorks(catalog, season, after ?? null);
+  const result = await searchSeasonWorksForPublic(
+    catalog,
+    season,
+    after ?? null,
+  );
   const repo = worksRepository(createDb(c.env.DB));
   const enriched = await attachResolvedImages(repo, result.works, c.req.url);
   return c.json({ ...result, works: enriched }, 200);

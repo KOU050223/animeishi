@@ -6,6 +6,7 @@ import { applyApiErrorHandling } from "../../test-utils/apiApp";
 import { isKitsuMappingsUrl, makeKitsuResponse } from "@api/test-utils/kitsu";
 import { seasonWorksCacheUrl } from "@api/lib/catalog/seasonWorksCache";
 import { publicWorks } from "./public";
+import { publicSeasonPageCacheUrl } from "./service";
 
 const SHARED_TOKEN = "tok_shared_public";
 const SEASONS = ["2025-spring", "2031-winter", "2031"];
@@ -16,10 +17,9 @@ function buildApp() {
   return app;
 }
 
-function mockAnnictSeason(
-  annictIds: number[],
-  pageInfo = { hasNextPage: false, endCursor: null as string | null },
-) {
+/** hasMore のときは呼ぶたびに新しいカーソルを返し、続きのページがある状態にする */
+function mockAnnictSeason(annictIds: number[], hasMore = false) {
+  let calls = 0;
   return vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
     const url =
       typeof input === "string"
@@ -28,6 +28,10 @@ function mockAnnictSeason(
           ? input.href
           : input.url;
     if (isKitsuMappingsUrl(url)) return makeKitsuResponse({});
+    calls += 1;
+    const pageInfo = hasMore
+      ? { hasNextPage: true, endCursor: `annict-cursor-${calls}` }
+      : { hasNextPage: false, endCursor: null };
     return new Response(
       JSON.stringify({
         data: {
@@ -70,6 +74,9 @@ describe("GET /public/works/season", () => {
     vi.restoreAllMocks();
     for (const season of SEASONS) {
       await caches.default.delete(seasonWorksCacheUrl(season));
+      for (const after of [null, "cursor-1"]) {
+        await caches.default.delete(publicSeasonPageCacheUrl(season, after));
+      }
     }
   });
 
@@ -129,11 +136,41 @@ describe("GET /public/works/season", () => {
       "/public/works/season?season=spring",
       "/public/works/season?season=2025-fall",
       "/public/works/season?title=進撃",
+      "/public/works/season?season=2025-spring&title=進撃",
     ]) {
       const res = await get(path, { ANNICT_SHARED_READ_TOKEN: SHARED_TOKEN });
       expect(res.status).toBe(400);
     }
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("続きのページも含め、全件が 1 ページに収まらないシーズンもページごとにキャッシュする", async () => {
+    for (const path of [
+      "/public/works/season?season=2025-spring",
+      "/public/works/season?season=2025-spring&after=cursor-1",
+    ]) {
+      vi.restoreAllMocks();
+      const first = mockAnnictSeason([31], true);
+      const firstRes = await get(path, {
+        ANNICT_SHARED_READ_TOKEN: SHARED_TOKEN,
+      });
+      expect(firstRes.status).toBe(200);
+      const firstJson = await firstRes.json<{ hasNextPage: boolean }>();
+      expect(firstJson.hasNextPage).toBe(true);
+      expect(first).toHaveBeenCalled();
+
+      vi.restoreAllMocks();
+      const second = mockAnnictSeason([99], true);
+      const res = await get(path, { ANNICT_SHARED_READ_TOKEN: SHARED_TOKEN });
+      expect(await res.json()).toEqual(firstJson);
+      expect(
+        second.mock.calls.some(([input]) =>
+          String(input instanceof Request ? input.url : input).includes(
+            "annict",
+          ),
+        ),
+      ).toBe(false);
+    }
   });
 
   it("共用トークンが未設定なら 503 を返す", async () => {

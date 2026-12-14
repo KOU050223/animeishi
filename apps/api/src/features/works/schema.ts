@@ -295,7 +295,8 @@ export const workCharactersRoute = createRoute({
   },
 });
 
-const publicSeasonWorksQuerySchema = z.object({
+// 未定義のクエリ（title 等）を黙って捨てると、キーワード検索が通ったように見えるので拒む
+const publicSeasonWorksQuerySchema = z.strictObject({
   season: seasonParamSchema.openapi({
     description: "YYYY（通年）か YYYY-(winter|spring|summer|autumn)",
     example: "2025-spring",
