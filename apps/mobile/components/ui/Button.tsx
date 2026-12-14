@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { useThemeColors } from "@mobile/lib/theme";
 import type { ThemeColors } from "@mobile/lib/theme";
 
-export type ButtonVariant = "primary" | "secondary" | "destructive";
+type ButtonVariant = "primary" | "secondary" | "destructive";
 
 export type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   label: string;

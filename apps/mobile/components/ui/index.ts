@@ -1,6 +1,5 @@
 export { BackButton } from "./BackButton";
 export { Button } from "./Button";
-export type { ButtonVariant } from "./Button";
 export { Card } from "./Card";
 export type { CardTone } from "./Card";
 export { Icon } from "./Icon";

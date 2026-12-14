@@ -2,7 +2,7 @@ import { Text as RNText } from "react-native";
 import type { TextProps as RNTextProps } from "react-native";
 
 // 文字スタイルの正本。サイズ・太さを変えるときはここを直す。
-// 既定値はアプリ内で多かった組み合わせ（issue #808 の棚卸し）に合わせてある。
+// 既定値は導入時にアプリ内で多かった組み合わせに合わせてある。
 export const TEXT_VARIANTS = {
   largeTitle: "text-2xl font-bold",
   title: "text-xl font-bold",

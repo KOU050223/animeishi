@@ -13,7 +13,7 @@ function kebab(key: string): string {
   return key.replaceAll(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 }
 
-export function twColorName(key: keyof ThemeColors): string {
+function twColorName(key: keyof ThemeColors): string {
   return TW_COLOR_NAME[key] ?? kebab(key);
 }
 
