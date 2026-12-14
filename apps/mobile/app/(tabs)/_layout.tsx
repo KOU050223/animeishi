@@ -5,6 +5,7 @@ import { useThemeColors } from "@mobile/lib/theme";
 import { tabBadgeText } from "@mobile/lib/tabBadge";
 import { useReceivedFriendRequestCount } from "@mobile/features/friend-requests/useFriendRequests";
 import { useTranslation } from "react-i18next";
+import { AnnouncementHost } from "@mobile/features/announcements";
 import { usePushNotificationSetup } from "@mobile/features/notifications/usePushNotificationSetup";
 
 const tabIcon = (name: ComponentProps<typeof Ionicons>["name"]) => (
@@ -21,51 +22,56 @@ export default function TabsLayout() {
   usePushNotificationSetup();
 
   return (
-    <NativeTabs
-      tintColor={colors.primaryText}
-      iconColor={colors.textMuted}
-      labelStyle={{ color: colors.textMuted }}
-      // iOS 26+ ではタブバー背景をシステムが描画するため効かないが、Android と
-      // iOS 26 未満のために旧 tabBarStyle の backgroundColor / borderTopColor を引き継ぐ。
-      backgroundColor={colors.background}
-      shadowColor={colors.border}
-    >
-      <NativeTabs.Trigger name="(home)">
-        <NativeTabs.Trigger.Label>{t("ホーム")}</NativeTabs.Trigger.Label>
-        {tabIcon("home-outline")}
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger
-        name="library"
-        accessibilityLabel={t("ライブラリタブ")}
+    <>
+      <NativeTabs
+        tintColor={colors.primaryText}
+        iconColor={colors.textMuted}
+        labelStyle={{ color: colors.textMuted }}
+        // iOS 26+ ではタブバー背景をシステムが描画するため効かないが、Android と
+        // iOS 26 未満のために旧 tabBarStyle の backgroundColor / borderTopColor を引き継ぐ。
+        backgroundColor={colors.background}
+        shadowColor={colors.border}
       >
-        <NativeTabs.Trigger.Label>{t("ライブラリ")}</NativeTabs.Trigger.Label>
-        {tabIcon("library-outline")}
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="hiroba" accessibilityLabel={t("ひろばタブ")}>
-        <NativeTabs.Trigger.Label>{t("ひろば")}</NativeTabs.Trigger.Label>
-        {tabIcon("compass-outline")}
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger
-        name="social"
-        accessibilityLabel={t("QR・フレンドタブ")}
-      >
-        <NativeTabs.Trigger.Label>{t("QR・フレンド")}</NativeTabs.Trigger.Label>
-        {tabIcon("people-outline")}
-        <NativeTabs.Trigger.Badge
-          hidden={friendRequestCount === 0}
-          {...(friendRequestBadgeText !== undefined
-            ? { children: friendRequestBadgeText }
-            : {})}
-        />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger
-        name="profile"
-        accessibilityLabel={t("プロフィールタブ")}
-        testID="profile-tab-button"
-      >
-        <NativeTabs.Trigger.Label>{t("プロフ")}</NativeTabs.Trigger.Label>
-        {tabIcon("person-outline")}
-      </NativeTabs.Trigger>
-    </NativeTabs>
+        <NativeTabs.Trigger name="(home)">
+          <NativeTabs.Trigger.Label>{t("ホーム")}</NativeTabs.Trigger.Label>
+          {tabIcon("home-outline")}
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger
+          name="library"
+          accessibilityLabel={t("ライブラリタブ")}
+        >
+          <NativeTabs.Trigger.Label>{t("ライブラリ")}</NativeTabs.Trigger.Label>
+          {tabIcon("library-outline")}
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger name="hiroba" accessibilityLabel={t("ひろばタブ")}>
+          <NativeTabs.Trigger.Label>{t("ひろば")}</NativeTabs.Trigger.Label>
+          {tabIcon("compass-outline")}
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger
+          name="social"
+          accessibilityLabel={t("QR・フレンドタブ")}
+        >
+          <NativeTabs.Trigger.Label>
+            {t("QR・フレンド")}
+          </NativeTabs.Trigger.Label>
+          {tabIcon("people-outline")}
+          <NativeTabs.Trigger.Badge
+            hidden={friendRequestCount === 0}
+            {...(friendRequestBadgeText !== undefined
+              ? { children: friendRequestBadgeText }
+              : {})}
+          />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger
+          name="profile"
+          accessibilityLabel={t("プロフィールタブ")}
+          testID="profile-tab-button"
+        >
+          <NativeTabs.Trigger.Label>{t("プロフ")}</NativeTabs.Trigger.Label>
+          {tabIcon("person-outline")}
+        </NativeTabs.Trigger>
+      </NativeTabs>
+      <AnnouncementHost />
+    </>
   );
 }

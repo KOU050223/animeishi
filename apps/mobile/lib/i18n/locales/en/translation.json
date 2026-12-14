@@ -1576,5 +1576,8 @@
   "シーズンが見つかりません": "Season not found",
   "リンクが正しいか確認してください。": "Please check that the link is correct.",
   "別の年・シーズンを選んでみてください。": "Try choosing a different year or season.",
-  "作品を読み込めませんでした": "Couldn't load works"
+  "作品を読み込めませんでした": "Couldn't load works",
+  "お知らせ": "Announcement",
+  "詳しく見る": "Learn more",
+  "お知らせを取得できませんでした": "Couldn't load announcements"
 }

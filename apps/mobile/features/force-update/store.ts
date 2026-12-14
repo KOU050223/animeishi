@@ -10,3 +10,6 @@ export const useForceUpdateStore = create<ForceUpdateStore>((set) => ({
   required: false,
   setRequired: (required) => set({ required }),
 }));
+
+export const useForceUpdateRequired = (): boolean =>
+  useForceUpdateStore((s) => s.required);

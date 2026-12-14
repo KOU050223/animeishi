@@ -10,6 +10,7 @@ import { achievements } from "./features/achievements";
 import { analysis } from "./features/analysis";
 import { annict } from "./features/annict";
 import { appRequirements } from "./features/app-requirements";
+import { announcements } from "./features/announcements";
 import { common } from "./features/common";
 import { episodeRecords, workEpisodes } from "./features/episode-records";
 import { workRatings } from "./features/work-ratings";
@@ -88,6 +89,7 @@ app.onError(handleError);
 const publicRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/health", health)
   .route("/app", appRequirements)
+  .route("/announcements", announcements)
   .route("/share", share)
   .route("/images", images)
   .route("/auth", demoSignIn)
