@@ -1,7 +1,7 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import { errorResponseSchema } from "@api/lib/openapi";
 
-export const CLIENT_PLATFORMS = ["ios", "web", "android"] as const;
+const CLIENT_PLATFORMS = ["ios", "web", "android"] as const;
 
 const announcementsQuerySchema = z.object({
   platform: z.enum(CLIENT_PLATFORMS),

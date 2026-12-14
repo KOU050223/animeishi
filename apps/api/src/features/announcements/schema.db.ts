@@ -1,6 +1,6 @@
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
-export const ANNOUNCEMENT_PLATFORMS = ["all", "ios", "web"] as const;
+const ANNOUNCEMENT_PLATFORMS = ["all", "ios", "web"] as const;
 
 /** 起動時に出すお知らせ（issue #978）。登録・公開終了は pnpm task announcements:* で行う */
 export const announcements = sqliteTable(

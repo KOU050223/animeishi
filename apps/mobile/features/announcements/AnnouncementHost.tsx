@@ -7,13 +7,15 @@ import {
   View,
 } from "react-native";
 import { useTranslation } from "react-i18next";
+import { useForceUpdateRequired } from "@mobile/features/force-update";
 import { localizeAnnouncement } from "./selection";
 import type { Announcement } from "./types";
 import { useAnnouncementQueue } from "./useAnnouncementQueue";
 
 export function AnnouncementHost() {
   const { current, dismiss } = useAnnouncementQueue();
-  if (!current) return null;
+  const forceUpdateRequired = useForceUpdateRequired();
+  if (!current || forceUpdateRequired) return null;
   return (
     <AnnouncementModal
       key={current.id}

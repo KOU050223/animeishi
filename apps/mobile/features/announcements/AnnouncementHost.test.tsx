@@ -1,11 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import {
+  act,
   fireEvent,
   render,
   screen,
   waitFor,
 } from "@testing-library/react-native";
 import { Linking } from "react-native";
+import { useForceUpdateStore } from "@mobile/features/force-update/store";
 import { AnnouncementHost } from "./AnnouncementHost";
 import { fetchAnnouncements } from "./fetchAnnouncements";
 import type { Announcement } from "./types";
@@ -33,6 +35,7 @@ describe("AnnouncementHost", () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
     mockFetch.mockReset();
+    useForceUpdateStore.setState({ required: false });
   });
 
   it("初めての起動では公開中のお知らせを出さずに既読にする", async () => {
@@ -93,5 +96,17 @@ describe("AnnouncementHost", () => {
     await waitFor(() => expect(mockFetch).toHaveBeenCalled());
     expect(screen.queryByTestId("announcement-modal")).toBeNull();
     expect(await savedIds()).toBeNull();
+  });
+
+  it("更新画面が出ているあいだは出さず、更新画面が消えたら出す", async () => {
+    await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+    useForceUpdateStore.setState({ required: true });
+    mockFetch.mockResolvedValue([announcement(7)]);
+    await render(<AnnouncementHost />);
+    await waitFor(() => expect(mockFetch).toHaveBeenCalled());
+    expect(screen.queryByTestId("announcement-modal")).toBeNull();
+
+    await act(async () => useForceUpdateStore.setState({ required: false }));
+    expect(await screen.findByText("お知らせ7")).toBeTruthy();
   });
 });
