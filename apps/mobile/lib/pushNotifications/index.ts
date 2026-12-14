@@ -1,6 +1,2 @@
 export { pushNotifications } from "./pushNotifications";
-export type {
-  PushDeviceToken,
-  PushNotificationsPlatform,
-  PushPermission,
-} from "./types";
+export type { PushPermission } from "./types";

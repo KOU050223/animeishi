@@ -26,7 +26,7 @@ import {
  * 1 回の実行で Expo Push API に送るリクエストの上限。Workers 無料プランの
  * サブリクエスト上限（1 実行 50 回）から D1 の 3 回と余裕を引いた数。
  */
-export const DIGEST_MAX_SEND_REQUESTS = 40;
+const DIGEST_MAX_SEND_REQUESTS = 40;
 /** 20 時 JST。wrangler.toml の crons と一致させる。 */
 export const FRIEND_ACTIVITY_DIGEST_CRON = "0 11 * * *";
 const DIGEST_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -37,7 +37,7 @@ export type FriendActivitySummary = {
   activityCount: number;
 };
 
-export function jstDateString(now: Date): string {
+function jstDateString(now: Date): string {
   return new Date(now.getTime() + JST_OFFSET_MS).toISOString().slice(0, 10);
 }
 

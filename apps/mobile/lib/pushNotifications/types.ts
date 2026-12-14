@@ -1,6 +1,6 @@
 export type PushPermission = "granted" | "denied" | "undetermined";
 
-export type PushDeviceToken = {
+type PushDeviceToken = {
   token: string;
   platform: "ios" | "android";
 };

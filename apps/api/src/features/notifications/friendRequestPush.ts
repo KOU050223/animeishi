@@ -16,7 +16,7 @@ export type FriendRequestPushEvent = {
   actorId: string;
 };
 
-export function buildFriendRequestBody(
+function buildFriendRequestBody(
   kind: FriendRequestPushEvent["kind"],
   actorName: string,
 ): string {
