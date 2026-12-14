@@ -19,6 +19,7 @@ import {
 } from "@api/lib/catalog/imageFallback";
 import { workImageUrl } from "@api/lib/catalog/workImage";
 import { isUnchangedCachedWork, type WorksRepository } from "./repository";
+import { rankTitleSearchWorks } from "./titleSearchRanking";
 
 type WorksPage = {
   works: AnnictCatalogEntry[];
@@ -64,9 +65,10 @@ export async function searchTitleWorks(
   const url = titleSearchCacheUrl(title, after);
   const cached = await readWorkCache<WorksPage>(url, TITLE_SEARCH_CACHE_TTL_MS);
   if (cached) return cached;
-  const result = await catalog.searchByTitle(title, after, {
+  const page = await catalog.searchByTitle(title, after, {
     orderByWatchersCount: true,
   });
+  const result = { ...page, works: rankTitleSearchWorks(page.works, title) };
   await writeWorkCache(url, result, TITLE_SEARCH_CACHE_TTL_MS);
   return result;
 }

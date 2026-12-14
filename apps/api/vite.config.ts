@@ -27,6 +27,7 @@ const NODE_POOL_TESTS = [
   "src/cors.test.ts",
   "src/lib/annict/client.test.ts",
   "src/features/*/schema.test.ts",
+  "src/features/works/titleSearchRanking.test.ts",
   "src/features/share/guestCta.test.ts",
   "src/features/share/layout.test.ts",
   "scripts/**/*.test.ts",
