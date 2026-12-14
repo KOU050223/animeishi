@@ -9,6 +9,7 @@ import {
 import { serveWorkImage, workImageUrl } from "@api/lib/catalog/workImage";
 import type { GuestCtaSource } from "@animeishi/observability";
 import {
+  SEASON_BEST_HASHTAG,
   WATCH_STATE_LABELS,
   tierLabelTextColor,
   type WatchState,
@@ -16,6 +17,7 @@ import {
 import { renderSharePage, statsHtml } from "./layout";
 import { isKnownImageUrl } from "./repository";
 import type { SharedWatchHistory, SharedWorkList } from "./repository";
+import type { SharedSeasonBest } from "../season-bests/repository";
 import type {
   TierListItem,
   TierListItemWithCharacter,
@@ -915,4 +917,64 @@ export function buildSharedWatchHistoryHtml(
 
 export function watchHistoryNotFoundHtml(): string {
   return notFoundPage("視聴履歴");
+}
+
+export function seasonBestSeasonLabel(season: string): string {
+  return sharedWatchSeasonLabel({ seasonName: season, seasonYear: null });
+}
+
+export function buildSharedSeasonBestHtml(
+  best: SharedSeasonBest,
+  requestUrl: string,
+  canonicalUrl: string,
+): string {
+  const seasonLabel = seasonBestSeasonLabel(best.season);
+  const heading = `${seasonLabel}アニメ マイベスト`;
+  const itemsHtml = joinHtml(
+    best.items.map(
+      (item, index) => html`<li class="best-item">
+      <span class="rank rank-${index + 1}">${index + 1}</span>
+      ${posterHtml(item, requestUrl)}
+      <span class="work-title">${item.title}</span>
+    </li>`,
+    ),
+    "\n    ",
+  );
+
+  return renderSharePage({
+    title: `${best.ownerUsername} の${heading} - Animeishi`,
+    metaDescription: `${best.ownerUsername} が選んだ${seasonLabel}アニメのベスト ${best.items.length} 本 ${SEASON_BEST_HASHTAG}`,
+    canonicalUrl,
+    ogImage: pickWorkOgImage(best.items, requestUrl),
+    kind: "今期のマイベスト",
+    guestCta: {
+      source: "share_season_best",
+      label: "あなたも今期のベストを選ぶ",
+    },
+    heading,
+    ownerLine: `${best.ownerUsername} が選んだ ${SEASON_BEST_HASHTAG}`,
+    bodyHtml:
+      best.items.length > 0
+        ? html`<ol class="best-list">
+    ${itemsHtml}
+  </ol>`
+        : html`<p class="empty">作品はまだありません。</p>`,
+    pageCss: raw(`
+    .best-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .best-item { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+    .rank { position: absolute; top: 4px; left: 4px; z-index: 1; display: flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 999px; color: #ffffff; font-weight: 800; }
+    .rank-1 { background: #f59e0b; }
+    .rank-2 { background: #94a3b8; }
+    .rank-3 { background: #b45309; }
+    .poster { width: 100%; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: var(--poster-fallback); }
+    .poster img { width: 100%; height: 100%; object-fit: cover; }
+    .work-title { font-weight: 700; font-size: 0.9rem; line-height: 1.35; overflow-wrap: anywhere; }
+`),
+  });
+}
+
+export function seasonBestNotFoundHtml(): string {
+  return notFoundPage("今期のマイベスト");
 }

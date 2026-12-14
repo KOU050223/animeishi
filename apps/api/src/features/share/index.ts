@@ -19,8 +19,10 @@ import {
   getSharedWorkList,
 } from "./repository";
 import { shareTokenParamSchema } from "./schema";
+import { getSharedSeasonBest } from "../season-bests/repository";
 import {
   buildCanonicalShareUrl,
+  buildSharedSeasonBestHtml,
   buildSharedTierListHtml,
   buildSharedWatchHistoryHtml,
   buildSharedWatchHistoryMarkdown,
@@ -29,6 +31,7 @@ import {
   parseTiersJson,
   parseWatchHistoryView,
   proxyImage,
+  seasonBestNotFoundHtml,
   sharedTierListCtaSource,
   watchHistoryNotFoundHtml,
   workListNotFoundHtml,
@@ -268,6 +271,53 @@ const share = new Hono<ShareBindings>()
         ...headers,
         "Content-Type": contentType,
       });
+    },
+  )
+  .get(
+    "/season-bests/:token",
+    zValidator("param", shareTokenParamSchema, shareValidationHook),
+    async (c) => {
+      const { token } = c.req.valid("param");
+      const db = createDb(c.env.DB);
+      const best = await getSharedSeasonBest(db, token);
+      const wantsHtml = (c.req.header("Accept") ?? "").includes("text/html");
+
+      if (!best) {
+        if (wantsHtml) return c.html(seasonBestNotFoundHtml(), 404);
+        return c.json(
+          {
+            error: "Shared season best not found",
+            code: "shared_season_best_not_found",
+          },
+          404,
+        );
+      }
+
+      if (wantsHtml) {
+        logGuestCtaView("share_season_best");
+        return c.html(
+          buildSharedSeasonBestHtml(
+            best,
+            c.req.url,
+            buildCanonicalShareUrl(c.env.PUBLIC_WEB_URL, c.req.url),
+          ),
+          200,
+          { "Cache-Control": "no-store" },
+        );
+      }
+
+      return c.json(
+        {
+          season: best.season,
+          owner: { username: best.ownerUsername },
+          items: best.items.map((item) => ({
+            ...item,
+            hostedImageUrl: workImageUrl(c.req.url, item.annictWorkId),
+          })),
+        },
+        200,
+        { "Cache-Control": "no-store" },
+      );
     },
   )
   .get(

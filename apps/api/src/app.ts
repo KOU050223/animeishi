@@ -34,6 +34,7 @@ import { feedbackRoute } from "./features/feedback";
 import { publicUsersRoute } from "./features/users/public";
 import { watchHistory } from "./features/watch-history";
 import { workListsRoute } from "./features/work-lists";
+import { seasonBestsRoute } from "./features/season-bests";
 import { publicWorkListsRoute } from "./features/work-lists/public";
 import { works } from "./features/works";
 
@@ -104,6 +105,7 @@ const authenticatedRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/me/feed", feed)
   .route("/me/tier-lists", tierListsRoute)
   .route("/me/work-lists", workListsRoute)
+  .route("/me/season-bests", seasonBestsRoute)
   .route("/work-lists", publicWorkListsRoute)
   .route("/tier-lists", publicTierListsRoute)
   .route("/users", usersRoute)
