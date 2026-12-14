@@ -1,3 +1,8 @@
+import {
+  asciiToFullwidth,
+  hiraganaToKatakana,
+  katakanaToHiragana,
+} from "@animeishi/shared";
 import { withAnnictRetry } from "../retry";
 import { AnnictApiError, annictGraphQL, requireAnnictNodes } from "./graphql";
 import { expandSeasonQuery } from "./seasons";
@@ -172,6 +177,26 @@ function mapSearchWorksConnection(
   };
 }
 
+/**
+ * 検索語の表記揺れを並べる。Annict は title と title_kana（ひらがなの読み）に
+ * ILIKE で部分一致させるので大小文字は向こうで吸収されるが、カタカナ・全角英数字・
+ * 半角カナ・半角記号（「けいおん!」で「けいおん！」）は当たらない。title_kana が
+ * 空の作品もあるので、ひらがな入力にはカタカナ版も並べる。titles はいずれかに
+ * 一致すれば返す（cont_any）ので、揺れを並べても問い合わせは 1 回のまま。
+ */
+export function titleSearchVariants(title: string): string[] {
+  const nfkc = title.normalize("NFKC");
+  return [
+    ...new Set([
+      title,
+      nfkc,
+      katakanaToHiragana(nfkc),
+      hiraganaToKatakana(nfkc),
+      asciiToFullwidth(nfkc),
+    ]),
+  ];
+}
+
 export async function searchAnnictWorksByTitle(
   accessToken: string,
   title: string,
@@ -187,13 +212,13 @@ export async function searchAnnictWorksByTitle(
     ? await annictGraphQL<SearchWorksByTitleResponse>(
         accessToken,
         SEARCH_WORKS_BY_TITLE_QUERY,
-        { titles: [title], after },
+        { titles: titleSearchVariants(title), after },
         fetchImpl,
       )
     : await annictGraphQL<SearchWorksByTitleRelevanceResponse>(
         accessToken,
         SEARCH_WORKS_BY_TITLE_RELEVANCE_QUERY,
-        { titles: [title], after },
+        { titles: titleSearchVariants(title), after },
         fetchImpl,
       );
 
