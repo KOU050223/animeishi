@@ -13,6 +13,7 @@
 | API のルート・スキーマ変更（OpenAPI 生成物と Hono RPC 型の再生成） | `docs/development/api-contract.md` |
 | D1 マイグレーションの追加（schema.db.ts の変更・`migrations/meta` の扱い） | `docs/development/migrations.md` |
 | タイトル検索の別名（略称辞書）の追加・変更 | `docs/development/title-aliases.md` |
+| Issue の status の定義・遷移の詳細、status の運用を変えるとき | `docs/development/dev-flow.md` |
 | 本番・プレビューの手動操作（マイグレーション・通報対応・画像削除） | `docs/runbook/production-tasks.md` |
 | PostHog の初期設定・運営 AI（MCP）の登録・停止スイッチの操作 | `docs/runbook/posthog.md` |
 | 機能の設計 | `docs/NN_*.md` |
@@ -194,5 +195,16 @@ index.ts        ← バレル（呼び出し側はここを拡張子なしで im
 3. 関係ない画面・機能の挙動を変えない（E2E やレビューの範囲が広がらない）
 
 上の 3 つのどれかを満たさないもの（別の領域に及ぶ・規模が大きい・設計の判断が要る・
-関係ない画面や機能の挙動を変える）は先送りにする。PR 本文の「先送りした課題」に
-どれを満たさないかを書き、GitHub の issue に登録することをユーザーに提案する。
+関係ない画面や機能の挙動を変える）は先送りにする。Issue を起票して status を In review にし、
+PR 本文の「先送りした課題」に Issue 番号とどれを満たさないかを書く。
+
+### Issue の status
+
+Issue 本体の status（Projects ではない）で作業の状態を管理する。読み書きは
+`scripts/issue-status.sh` で行う。定義と遷移の詳細は `docs/development/dev-flow.md`。
+
+- **着手してよいのは Todo の Issue だけ。** ユーザーが番号を指定して頼んだときはその限りでない
+- 着手する直前に In progress にする。すでに In progress の Issue には手を出さない
+- **Todo に移すのはユーザーだけ。** エージェントは Todo にしない
+- PR を出しても In review にしない（In review は「人間の判断待ち」の意味）。マージまで In progress のまま
+- 仕様判断が必要で止まったら In review にし、状態・止まった理由・ユーザーにしてほしいことを Issue にコメントする

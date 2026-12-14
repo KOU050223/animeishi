@@ -6,9 +6,10 @@ argument-hint: "[Issue 番号の列挙（省略時は open な Issue 全部）]"
 
 # Devin クラウドで Issue を並列消化する
 
-open な GitHub Issue のうち自律的に完了できるものを、クラウドの Devin に並列で実装させ、
-マージまで進める。引数で Issue 番号が渡されたらそれだけを対象にし、なければ open な Issue
-すべてを対象にする（マイルストーンやラベルでは絞らない）。
+status が Todo の GitHub Issue を、クラウドの Devin に並列で実装させ、マージまで進める。
+引数で Issue 番号が渡されたらそれだけを対象にし、なければ status が Todo の Issue
+すべてを対象にする（マイルストーンやラベルでは絞らない）。status の定義は
+`docs/development/dev-flow.md`、読み書きは `scripts/issue-status.sh` で行う。
 
 ## 役割
 
@@ -26,27 +27,31 @@ open な GitHub Issue のうち自律的に完了できるものを、クラウ�
 
 ## 1. Issue の選定
 
-1. `gh issue list --state open --limit 200 --json number,title,labels,body` で一覧を取る
-2. 各 Issue について次を確認する
+1. `scripts/issue-status.sh list todo` で対象を取る（引数で番号が渡されたらそれを使う）。
+   Backlog・In review の Issue は人間の判断が済んでいないので対象にしない。
+   In progress の Issue は誰かが作業中なので対象にしない
+2. 各 Issue の本文は `gh issue view <番号> --json title,body,comments` で読む
+3. 各 Issue について次を確認する
    - 実装がすでに別 PR でマージ済みでないか（`gh pr list --state merged --search "<番号>"`）。
      マージ済みなら着手せず「着手しなかった」に入れる
    - 対応する open な PR がすでにないか（`gh pr list --state open --search "<番号>"`）。
      あればそれを引き継ぐ（新しいセッションは作らず、その PR のレビューから始める）
-3. 次に当たる Issue は着手しない（最後の報告に理由と一緒に載せる）
+4. Todo でも次に当たる Issue は着手しない（最後の報告に理由と一緒に載せる）
    - ユーザーの作業や判断がないと進まないもの（外部サービスの設定、秘密情報・API キーの発行、
      デザイン判断、仕様が決まっていないもの）
    - ユーザー側の作業量が大きいもの
    - 本番環境への破壊的な操作が必要なもの
    - トラッカー・まとめ用の Issue（子 Issue を束ねているだけのもの）
    - 迷ったら着手しない側に倒す
-4. 着手する Issue を「触るファイル・機能領域」でグループに分ける。
+5. 着手する Issue を「触るファイル・機能領域」でグループに分ける。
    同じグループの Issue は順番に、別のグループは並列に進める。
    D1 マイグレーションを足す Issue は、番号の衝突を避けるため同じグループにまとめる
 
 ## 2. セッションの起動
 
 グループごとに先頭の Issue のセッションを作る。1 回の `devin_session_create` で
-複数セッションをまとめて作ってよい。
+複数セッションをまとめて作ってよい。作る直前に `scripts/issue-status.sh set <番号> in-progress`
+で Issue を In progress にする（すでに In progress でエラーになったら、その Issue は飛ばす）。
 
 - `devin_mode: "swe-2-high"`
 - `repos: ["KOU050223/animeishi"]`
@@ -83,6 +88,7 @@ GitHub Issue #<番号> を実装してください。Issue 本文: <URL>
 - PR 本文に `Closes #<番号>` を入れる
 - スコープ外の変更を混ぜない。スコープ外の課題を見つけたら issue は作らず、
   structured output の summary に書く
+- Issue の status は変えない（マネージャーが管理する）
 - 仕様の解釈が分かれる点があれば、推測で進めずに status=needs_user で止まる
 - CodeRabbit の pending は待たない（CI の結果だけ確認する）
 - （macOS のとき）PR 作成後に knowledge の e2e の手順（apps/api/.dev.vars を書き出してから
@@ -146,10 +152,12 @@ Issue 固有の注意（関連する docs のパス、触ってはいけない�
 - 要件の解釈が分かれる、または仕様判断が必要
 - Devin が同じ問題を 2 回直させても直せない
 - 上のマージ条件を満たせない（マイグレーションを含む PR を含む）
-- 作業中に見つけたスコープ外の課題（起票を提案する。自分では起票しない）
+- 作業中に見つけたスコープ外の課題（Issue を起票して In review にする）
 
 戻すときは、PR があれば PR に、なければ Issue に `gh` でコメントを残し、
-そのセッションは sleep する。コメントには次の 3 点を書く。
+そのセッションは sleep する。Issue は `scripts/issue-status.sh set <番号> in-review` で
+In review にする（PR を出していても同じ。判断待ちであることを示すため）。
+コメントには次の 3 点を書く。
 
 - 現在の状態（どこまで進んだか）
 - 止まっている理由
@@ -163,4 +171,4 @@ Issue 固有の注意（関連する docs のパス、触ってはいけない�
 - マージ済み（PR へのリンク付き）
 - ユーザーの対応待ち（コメントを残した PR / Issue へのリンクと、必要なアクションの要約）
 - 着手しなかった Issue（理由付き）
-- 消費した ACU（セッションごとの `acus_consumed` と合計）と、スコープ外として提案する Issue
+- 消費した ACU（セッションごとの `acus_consumed` と合計）と、スコープ外として起票した Issue
