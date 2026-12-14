@@ -1,6 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
-import type { SharedWatchHistoryJson } from "@animeishi/shared";
+import type {
+  SharedWatchHistoryJson,
+  SharedWatchHistorySort,
+} from "@animeishi/shared";
 import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/lib/queries/achievements";
@@ -90,13 +93,14 @@ export const watchHistoryQueries = {
 
 /** 共有リンク（/share/watch-history/:token）で見る他人の視聴履歴。 */
 export const sharedWatchHistoryQueries = {
-  key: (token: string) => ["shared-watch-history", token] as const,
-  query: (args: { token: string }) =>
+  key: (token: string, sort: SharedWatchHistorySort) =>
+    ["shared-watch-history", token, sort] as const,
+  query: (args: { token: string; sort: SharedWatchHistorySort }) =>
     queryOptions({
-      queryKey: sharedWatchHistoryQueries.key(args.token),
+      queryKey: sharedWatchHistoryQueries.key(args.token, args.sort),
       queryFn: async (): Promise<SharedWatchHistoryJson> => {
         const res = await apiClient.share["watch-history"][":token"].$get(
-          { param: { token: args.token } },
+          { param: { token: args.token }, query: { sort: args.sort } },
           {
             fetch: apiFetch({
               allowGuest: true,

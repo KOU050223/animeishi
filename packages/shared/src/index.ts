@@ -13,7 +13,8 @@ export {
 } from "./limits";
 export { colors } from "./themeColors";
 export type { ThemeColors } from "./themeColors";
-export type { SharedWatchHistoryJson } from "./sharedWatchHistory";
+export { SHARED_WATCH_HISTORY_SORTS } from "./sharedWatchHistory";
+export type { SharedWatchHistoryJson, SharedWatchHistorySort } from "./sharedWatchHistory";
 export { tierLabelTextColor } from "./tierLabel";
 export { WATCH_STATE_LABELS } from "./watchState";
 export type { WatchState } from "./watchState";

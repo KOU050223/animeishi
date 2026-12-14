@@ -20,6 +20,7 @@ import {
 } from "./repository";
 import { shareTokenParamSchema } from "./schema";
 import {
+  applyWatchHistoryView,
   buildCanonicalShareUrl,
   buildSharedTierListHtml,
   buildSharedWatchHistoryHtml,
@@ -199,8 +200,23 @@ const share = new Hono<ShareBindings>()
   .get(
     "/watch-history/:token",
     zValidator("param", shareTokenParamSchema, shareValidationHook),
+    zValidator(
+      "query",
+      z.object({
+        sort: z.union([z.string(), z.array(z.string())]).optional(),
+        state: z.union([z.string(), z.array(z.string())]).optional(),
+      }),
+      shareValidationHook,
+    ),
     async (c) => {
       const { token } = c.req.valid("param");
+      // 不正な値・重複したキーは 400 にせず、先頭の値か既定の並びに落とす
+      // （Web の古いリンクを壊さない）
+      const query = c.req.valid("query");
+      const view = parseWatchHistoryView({
+        sort: [query.sort].flat()[0],
+        state: [query.state].flat()[0],
+      });
       const db = createDb(c.env.DB);
       const history = await getSharedWatchHistory(db, token);
       const accept = c.req.header("Accept") ?? "";
@@ -226,7 +242,7 @@ const share = new Hono<ShareBindings>()
       if (!wantsHtml && accept.includes("application/json")) {
         const body: SharedWatchHistoryJson = {
           owner: { username: history.ownerUsername },
-          items: history.items.map((item) => ({
+          items: applyWatchHistoryView(history, view).items.map((item) => ({
             annictWorkId: item.annictWorkId,
             title: item.title,
             seasonName: item.seasonName,
@@ -238,10 +254,6 @@ const share = new Hono<ShareBindings>()
         };
         return c.json(body, 200, headers);
       }
-      const view = parseWatchHistoryView({
-        sort: c.req.query("sort"),
-        state: c.req.query("state"),
-      });
       if (wantsHtml) {
         logGuestCtaView("share_watch_history");
         const canonicalSource = new URL(c.req.url);

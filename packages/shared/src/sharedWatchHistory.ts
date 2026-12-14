@@ -18,3 +18,13 @@ export type SharedWatchHistoryJson = {
     hostedImageUrl: string | null;
   }[];
 };
+
+/** 共有視聴履歴の `?sort=` が受ける並び順。先頭が既定 */
+export const SHARED_WATCH_HISTORY_SORTS = [
+  "updated",
+  "added_desc",
+  "added_asc",
+  "year_desc",
+  "year_asc",
+] as const;
+export type SharedWatchHistorySort = (typeof SHARED_WATCH_HISTORY_SORTS)[number];
