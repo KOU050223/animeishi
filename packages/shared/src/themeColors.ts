@@ -41,6 +41,8 @@ export const colors = {
     achievementSocialSoft: "#fce7f3",
     achievementCreate: "#059669",
     achievementCreateSoft: "#d1fae5",
+    shadowFloating: "rgba(15,23,42,0.1)",
+    shadowRaised: "rgba(15,23,42,0.12)",
   },
   dark: {
     background: "#0f172a",
@@ -84,6 +86,8 @@ export const colors = {
     achievementSocialSoft: "#500724",
     achievementCreate: "#34d399",
     achievementCreateSoft: "#064e3b",
+    shadowFloating: "rgba(0,0,0,0.4)",
+    shadowRaised: "rgba(0,0,0,0.4)",
   },
 } as const;
 

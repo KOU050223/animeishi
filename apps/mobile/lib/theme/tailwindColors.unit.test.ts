@@ -46,6 +46,8 @@ const TOKEN_TO_TW_COLOR = {
   achievementSocialSoft: "achievement-social-soft",
   achievementCreate: "achievement-create",
   achievementCreateSoft: "achievement-create-soft",
+  shadowFloating: "shadow-floating",
+  shadowRaised: "shadow-raised",
 } satisfies Record<keyof ThemeColors, string>;
 
 const css = readFileSync(

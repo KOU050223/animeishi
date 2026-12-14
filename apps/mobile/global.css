@@ -62,6 +62,8 @@
   --color-achievement-social-soft: #fce7f3;
   --color-achievement-create: #059669;
   --color-achievement-create-soft: #d1fae5;
+  --color-shadow-floating: rgba(15, 23, 42, 0.1);
+  --color-shadow-raised: rgba(15, 23, 42, 0.12);
 }
 
 /* design/animeishi-design.pen の font-size-* / radius-* 変数と同じ値。
@@ -91,6 +93,12 @@
 
   --radius-control: 10px;
   --radius-card: 14px;
+
+  /* Tailwind は --shadow-* の値をクラスへ展開するため、dark で変えたい色だけを
+     --color-shadow-* の参照にして、そちらを dark 側で上書きする。
+     floating はタブバー・名刺カード、raised はセグメントの選択中の項目（Pen の影と同じ値）。 */
+  --shadow-floating: 0 6px 20px var(--color-shadow-floating);
+  --shadow-raised: 0 1px 3px var(--color-shadow-raised);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -136,5 +144,7 @@
     --color-achievement-social-soft: #500724;
     --color-achievement-create: #34d399;
     --color-achievement-create-soft: #064e3b;
+    --color-shadow-floating: rgba(0, 0, 0, 0.4);
+    --color-shadow-raised: rgba(0, 0, 0, 0.4);
   }
 }
