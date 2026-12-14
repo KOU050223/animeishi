@@ -67,6 +67,7 @@ run_worker_first = [
   "/watch-history",
   "/work-list",
   "/work-lists",
+  "/season-best",
   "/onboarding",
   "/passkey-prompt",
 ]

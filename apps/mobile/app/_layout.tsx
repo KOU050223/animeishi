@@ -130,6 +130,7 @@ function AuthGuard() {
       <Stack.Screen name="tier-list" options={{ headerShown: false }} />
       <Stack.Screen name="work-lists" />
       <Stack.Screen name="work-list" />
+      <Stack.Screen name="season-best" />
       <Stack.Screen name="danime-import" options={{ headerShown: false }} />
       <Stack.Screen
         name="danime-import-review"

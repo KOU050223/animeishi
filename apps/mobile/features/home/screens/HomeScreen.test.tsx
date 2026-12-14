@@ -79,6 +79,10 @@ jest.mock("@mobile/features/meishi/components/MeishiCompletionCard", () => ({
   },
 }));
 
+jest.mock("@mobile/features/season-best/components/SeasonBestHomeCard", () => ({
+  SeasonBestHomeCard: () => null,
+}));
+
 jest.mock(
   "@mobile/features/annict/components/CurrentSeasonConnectCard",
   () => ({

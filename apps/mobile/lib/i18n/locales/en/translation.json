@@ -1527,5 +1527,20 @@
   "まだ作品を取り込めていません。Annict のページで確認できます。": "Works haven't been imported yet. You can check them on Annict.",
   "{{name}} 役": "as {{name}}",
   "{{name}}（{{role}}）の作品を見る": "See works by {{name}} ({{role}})",
-  "{{name}}の作品を見る": "See works by {{name}}"
+  "{{name}}の作品を見る": "See works by {{name}}",
+  "今期のマイベスト": "My Season Best",
+  "クールの指定が正しくありません": "The season is invalid.",
+  "読み込みに失敗しました": "Failed to load.",
+  "今期のマイベストの取得に失敗しました": "Failed to load your season best.",
+  "今期のマイベストの保存に失敗しました": "Failed to save your season best.",
+  "{{season}}アニメに「視聴済み」「視聴中」の作品がありません": "You have no \"Watched\" or \"Watching\" anime in {{season}}.",
+  "{{season}}アニメから、よかった作品を {{max}} 本まで選んでください。選んだ順が順位になります。": "Pick up to {{max}} favorite anime from {{season}}. The order you pick them becomes the ranking.",
+  "このベストで共有リンクを作る": "Create a share link for these picks",
+  "{{season}}アニメのマイベストを選びました {{hashtag}}": "I picked my best anime of {{season}} {{hashtag}}",
+  "共有リンクを作りました": "Share link created",
+  "共有する": "Share",
+  "共有文と URL をコピー": "Copy message and URL",
+  "{{season}}アニメのマイベストを見直す": "Review your best anime of {{season}}",
+  "{{season}}アニメのマイベストを選ぼう": "Pick your best anime of {{season}}",
+  "観た作品から 3 本選んで共有できます": "Choose 3 anime you watched and share them"
 }

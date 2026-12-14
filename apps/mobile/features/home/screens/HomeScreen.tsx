@@ -16,6 +16,7 @@ import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { FriendStoryRail } from "@mobile/features/feed/components/FriendStoryRail";
 import { CurrentSeasonWatchingRail } from "@mobile/features/watch-history/components/CurrentSeasonWatchingRail";
 import { MeishiCompletionCard } from "@mobile/features/meishi/components/MeishiCompletionCard";
+import { SeasonBestHomeCard } from "@mobile/features/season-best/components/SeasonBestHomeCard";
 import { ActivityFeedSection } from "@mobile/features/feed/components/ActivityFeedSection";
 import { ACTIVITY_FEED_QUERY_KEY } from "@mobile/features/feed/useActivityFeed";
 import { FRIEND_WATCH_STORIES_QUERY_KEY } from "@mobile/features/feed/useFriendWatchStories";
@@ -78,6 +79,7 @@ export function HomeScreen() {
         ListHeaderComponent={
           <View>
             <FriendStoryRail />
+            <SeasonBestHomeCard />
             <CurrentSeasonWatchingRail />
             <MeishiCompletionCard />
 

@@ -5,6 +5,7 @@ export const GUEST_CTA_SOURCES = [
   "share_custom_tier_list",
   "share_work_list",
   "share_watch_history",
+  "share_season_best",
 ] as const;
 export type GuestCtaSource = (typeof GUEST_CTA_SOURCES)[number];
 
