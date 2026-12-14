@@ -13,6 +13,7 @@
 | API のルート・スキーマ変更（OpenAPI 生成物と Hono RPC 型の再生成） | `docs/development/api-contract.md` |
 | D1 マイグレーションの追加（schema.db.ts の変更・`migrations/meta` の扱い） | `docs/development/migrations.md` |
 | タイトル検索の別名（略称辞書）の追加・変更 | `docs/development/title-aliases.md` |
+| Issue の status・ラベルの定義と遷移、運用を変えるとき | `docs/development/dev-flow.md` |
 | 本番・プレビューの手動操作（マイグレーション・通報対応・画像削除） | `docs/runbook/production-tasks.md` |
 | PostHog の初期設定・運営 AI（MCP）の登録・停止スイッチの操作 | `docs/runbook/posthog.md` |
 | 機能の設計 | `docs/NN_*.md` |
@@ -194,5 +195,18 @@ index.ts        ← バレル（呼び出し側はここを拡張子なしで im
 3. 関係ない画面・機能の挙動を変えない（E2E やレビューの範囲が広がらない）
 
 上の 3 つのどれかを満たさないもの（別の領域に及ぶ・規模が大きい・設計の判断が要る・
-関係ない画面や機能の挙動を変える）は先送りにする。PR 本文の「先送りした課題」に
-どれを満たさないかを書き、GitHub の issue に登録することをユーザーに提案する。
+関係ない画面や機能の挙動を変える）は先送りにする。Issue を起票して status を Backlog にし、
+`needs-owner-review` ラベルを付ける。PR 本文の「先送りした課題」に Issue 番号とどれを満たさないかを書く。
+
+### Issue の status とラベル
+
+Issue 本体の status（Projects ではない）とラベルで作業の状態を管理する。一覧は
+`gh issue list --search 'status:Todo'` / `gh issue list --label needs-owner-review`、
+status 変更は `pnpm task issue:status ISSUE=<番号> STATUS=backlog|todo|in-progress`。
+定義と遷移の詳細は `docs/development/dev-flow.md`。
+
+- **着手してよいのは Todo の Issue だけ。** ユーザーが番号を指定して頼んだときはその限りでない（`FORCE=1` で In progress にする）
+- 着手する直前に In progress にする。すでに In progress の Issue には手を出さない
+- **エージェントは独断で Todo にしない。** ユーザーと設計判断を合意し、明示的に指示されたときだけ Todo に移す（決定内容を Issue にコメントし、`needs-owner-review` が付いていれば外す）
+- In review は Ready PR のリンクで GitHub が自動で付ける。人間の判断・確認待ちは `needs-owner-review` ラベルで表す（手作業待ちは `needs-owner`）
+- 仕様判断や確認が必要で止まったら `needs-owner-review` ラベルを付け、PR がない場合は Backlog に戻す。PR の有無にかかわらず、状態（PR リンク含む）・止まった理由・ユーザーにしてほしいことを Issue にコメントする

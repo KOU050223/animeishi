@@ -1,4 +1,4 @@
-# go-task タスクランナー。本番・プレビュー環境の運用操作だけを置く（issue #246）。
+# go-task タスクランナー。本番・プレビュー環境と GitHub の運用操作だけを置く（issue #246）。
 # 開発ループ（typecheck / lint / fmt / test / dev 等）はルートの vite.config.ts と
 # 各 package.json の scripts に移し、`vp run` で実行する。
 # go-task はルートの devDependency（@go-task/cli）で導入する。`vp install` 後に
@@ -108,6 +108,65 @@ tasks:
     dotenv: [".env"]
     cmds:
       - bash scripts/takedown-work-images.sh --env production {{.CLI_ARGS}}
+
+  # ---- Issue の status（docs/development/dev-flow.md）----
+  # gh issue edit に status を変えるフラグがなく、GraphQL の status ID をエージェントが
+  # 直接扱うと取り違えるので、名前で指定できるようにする。一覧は gh issue list --search 'status:Todo'。
+  # 番号と status は CLI_ARGS ではなく変数で渡す（CLI_ARGS は sh -c で再評価されるため）。
+  issue:status:
+    desc: "Issue 本体の status を変える（task issue:status ISSUE=<番号> STATUS=backlog|todo|in-progress [FORCE=1]）"
+    silent: true
+    env:
+      ISSUE: '{{.ISSUE | default ""}}'
+      STATUS: '{{.STATUS | default ""}}'
+      FORCE: '{{.FORCE | default ""}}'
+    cmds:
+      - |
+        bash -c '
+        set -euo pipefail
+        case "$STATUS" in
+          backlog) target="Backlog" ;;
+          todo) target="Todo" ;;
+          in-progress) target="In progress" ;;
+          in-review)
+            echo "エラー: In review は Ready PR のリンクで GitHub が自動で付ける。人間の判断・確認待ちはラベル needs-owner-review を使う（docs/development/dev-flow.md）。" >&2
+            exit 1 ;;
+          *)
+            echo "使い方: pnpm task issue:status ISSUE=<番号> STATUS=backlog|todo|in-progress [FORCE=1]" >&2
+            exit 1 ;;
+        esac
+        if ! [[ "$ISSUE" =~ ^[0-9]+$ ]]; then
+          echo "エラー: ISSUE には Issue 番号を渡す: $ISSUE" >&2
+          exit 1
+        fi
+        repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner)
+        result=$(gh api graphql \
+          -f query="query(\$o:String!,\$n:String!,\$num:Int!){repository(owner:\$o,name:\$n){issue(number:\$num){id status{name}} planningStatuses(first:20){nodes{id name}}}}" \
+          -f o="${repo%/*}" -f n="${repo#*/}" -F num="$ISSUE" \
+          --jq ".data.repository | [(.issue.id // \"\"), (.issue.status.name // \"（なし）\"), ((.planningStatuses.nodes | map(select(.name == \"$target\")) | .[0].id) // \"\")] | join(\"|\")")
+        IFS="|" read -r issue_id before status_id <<< "$result"
+        if [ -z "$issue_id" ]; then
+          echo "エラー: Issue #$ISSUE が見つからない。" >&2
+          exit 1
+        fi
+        if [ -z "$status_id" ]; then
+          echo "エラー: status \"$target\" の ID を取得できなかった。" >&2
+          exit 1
+        fi
+        if [ "$target" = "In progress" ]; then
+          if [ "$before" = "In progress" ]; then
+            echo "エラー: #$ISSUE はすでに In progress。別のエージェントが作業中の可能性がある。" >&2
+            exit 1
+          fi
+          if [ "$before" != "Todo" ] && [ "$FORCE" != "1" ]; then
+            echo "エラー: #$ISSUE の現在の status は \"$before\"（Todo ではない）。ユーザーが番号を指定して依頼した場合のみ FORCE=1 を付ける。" >&2
+            exit 1
+          fi
+        fi
+        gh api graphql -f query="mutation(\$i:ID!,\$s:ID!){setIssueStatus(input:{issueId:\$i,statusId:\$s}){issue{number}}}" \
+          -f i="$issue_id" -f s="$status_id" >/dev/null
+        echo "#$ISSUE: $before → $target"
+        '
 
   # ---- 不具合報告・ご意見（アプリ内フォーム）----
   # Discord には件数だけ通知するので、内容はここで読む。
