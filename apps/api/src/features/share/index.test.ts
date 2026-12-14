@@ -1389,6 +1389,23 @@ describe("視聴履歴の共有", () => {
     },
   );
 
+  it("GET /share/watch-history/:token: sort が重複していても先頭の値で返す", async () => {
+    const app = buildWatchHistoryApp();
+    const token = await issueToken(app);
+
+    const res = await app.request(
+      `/share/watch-history/${token}?sort=added_asc&sort=added_desc`,
+      { method: "GET", headers: { Accept: "application/json" } },
+      TEST_BINDINGS,
+    );
+    expect(res.status).toBe(200);
+    const body = await res.json<SharedWatchHistoryJson>();
+    expect(body.items.map((item) => item.title)).toEqual([
+      "見たアニメA",
+      "見たアニメB",
+    ]);
+  });
+
   it("GET /share/watch-history/:token: JSON 応答は ?state= で視聴状態を絞り込む", async () => {
     const app = buildWatchHistoryApp();
     const token = await issueToken(app);

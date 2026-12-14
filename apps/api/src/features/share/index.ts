@@ -203,15 +203,20 @@ const share = new Hono<ShareBindings>()
     zValidator(
       "query",
       z.object({
-        sort: z.string().optional(),
-        state: z.string().optional(),
+        sort: z.union([z.string(), z.array(z.string())]).optional(),
+        state: z.union([z.string(), z.array(z.string())]).optional(),
       }),
       shareValidationHook,
     ),
     async (c) => {
       const { token } = c.req.valid("param");
-      // 不正な値は 400 にせず既定の並びに落とす（Web の古いリンクを壊さない）
-      const view = parseWatchHistoryView(c.req.valid("query"));
+      // 不正な値・重複したキーは 400 にせず、先頭の値か既定の並びに落とす
+      // （Web の古いリンクを壊さない）
+      const query = c.req.valid("query");
+      const view = parseWatchHistoryView({
+        sort: [query.sort].flat()[0],
+        state: [query.state].flat()[0],
+      });
       const db = createDb(c.env.DB);
       const history = await getSharedWatchHistory(db, token);
       const accept = c.req.header("Accept") ?? "";

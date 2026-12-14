@@ -199,6 +199,7 @@ export function SharedWatchHistoryScreen({ token }: { token: string | null }) {
                 contentContainerStyle={{ gap: 6 }}
                 testID="shared-watch-history-sort-row"
               >
+                {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- 並び順は 5 件の固定値 */}
                 {SHARED_WATCH_HISTORY_SORTS.map((key) => (
                   <Chip
                     key={key}
