@@ -3,7 +3,7 @@ import type { DrizzleDb } from "@api/db/client";
 import { pushTickets } from "@api/db/schema";
 import {
   EXPO_PUSH_RECEIPT_BATCH,
-  isDeviceNotRegistered,
+  isUnusableToken,
   type ExpoPushClient,
 } from "./expoPush";
 import {
@@ -45,7 +45,7 @@ export async function checkPushReceipts(
     const receipt = receipts[ticket.ticketId];
     if (receipt) {
       doneTicketIds.push(ticket.ticketId);
-      if (isDeviceNotRegistered(receipt)) invalidTokens.add(ticket.token);
+      if (isUnusableToken(receipt)) invalidTokens.add(ticket.token);
     } else if (ticket.createdAt.getTime() <= expiredBefore) {
       doneTicketIds.push(ticket.ticketId);
     }

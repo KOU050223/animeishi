@@ -10,6 +10,7 @@ import * as Notifications from "expo-notifications";
 import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 import { createTestQueryClient } from "@mobile/test-utils/queryClient";
 import { NotificationSettingsScreen } from "./NotificationSettingsScreen";
+import { forgetRegisteredDevice } from "../pushTokenRegistration";
 
 jest.mock("expo-router", () => ({
   Stack: { Screen: () => null },
@@ -49,6 +50,7 @@ beforeEach(() => {
   resetAuth();
   loggedInUser({ userId: "user_a" }).getToken = async () => "jwt";
   fetchMock.mockClear();
+  forgetRegisteredDevice();
   global.fetch = fetchMock as unknown as typeof fetch;
 });
 
@@ -73,6 +75,13 @@ describe("NotificationSettingsScreen", () => {
       return method === "PUT";
     });
     expect(put).toBeDefined();
+    // 許可済みの端末は画面を開いた時点で登録される（OS の設定から許可して戻った場合）。
+    const tokenPut = fetchMock.mock.calls.find(([input]) =>
+      String(input instanceof Request ? input.url : input).includes(
+        "/me/push-tokens",
+      ),
+    );
+    expect(tokenPut).toBeDefined();
     expect(screen.queryByTestId("notification-permission-banner")).toBeNull();
   });
 

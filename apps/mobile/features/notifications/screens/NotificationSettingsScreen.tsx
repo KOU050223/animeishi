@@ -14,7 +14,10 @@ import {
   pushNotifications,
   type PushPermission,
 } from "@mobile/lib/pushNotifications";
-import { registerThisDevice } from "../pushTokenRegistration";
+import {
+  hasRegisteredDevice,
+  registerThisDevice,
+} from "../pushTokenRegistration";
 import {
   useNotificationSettings,
   useUpdateNotificationSettings,
@@ -25,10 +28,15 @@ function usePushPermission() {
   const [permission, setPermission] = useState<PushPermission | null>(null);
   useEffect(() => {
     const load = () => {
-      void pushNotifications.getPermission().then(setPermission);
+      void pushNotifications.getPermission().then((next) => {
+        setPermission(next);
+        // OS の設定アプリで許可して戻ってきた端末は、起動し直さなくても届くよう登録する。
+        if (next === "granted" && !hasRegisteredDevice()) {
+          void registerThisDevice().catch(() => {});
+        }
+      });
     };
     load();
-    // OS の設定アプリで許可を変えて戻ってきたときに表示を合わせる。
     const subscription = AppState.addEventListener("change", (state) => {
       if (state === "active") load();
     });

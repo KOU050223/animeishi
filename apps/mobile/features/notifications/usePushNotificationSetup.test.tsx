@@ -81,6 +81,19 @@ describe("usePushNotificationSetup", () => {
     expect(calledRequests().map((r) => r.method)).toEqual(["PUT", "DELETE"]);
   });
 
+  it("この起動中に登録していなくても、許可済みならサインアウト前に端末のトークンを消す", async () => {
+    permissions.mockResolvedValue({ granted: true, canAskAgain: true });
+
+    await unregisterThisDevice();
+
+    expect(calledRequests()).toEqual([
+      expect.objectContaining({
+        method: "DELETE",
+        url: expect.stringContaining("/me/push-tokens"),
+      }),
+    ]);
+  });
+
   it("通知をタップしたら通知の path へ移動する", async () => {
     const listen =
       Notifications.addNotificationResponseReceivedListener as jest.Mock;

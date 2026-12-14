@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, notInArray, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleDb } from "@api/db/client";
 import {
@@ -8,7 +8,13 @@ import {
   pushTokens,
   type PushPlatform,
 } from "@api/db/schema";
-import { chunk, isDeviceNotRegistered, type ExpoPushTicket } from "./expoPush";
+import { chunk, isUnusableToken, type ExpoPushTicket } from "./expoPush";
+
+/**
+ * 1 ユーザーが持てるトークンの数。登録は認証さえあれば何度でもできるため、
+ * 古いものから消して 1 人分の送信件数（= サブリクエスト）を抑える。
+ */
+const MAX_TOKENS_PER_USER = 10;
 
 /** D1 は 1 文のバインド変数が 100 個まで。 */
 const D1_MAX_PARAMS = 100;
@@ -31,19 +37,37 @@ export async function registerPushToken(
   input: { token: string; platform: PushPlatform },
   now: Date = new Date(),
 ): Promise<void> {
-  await db
-    .insert(pushTokens)
-    .values({
-      token: input.token,
-      userId,
-      platform: input.platform,
-      createdAt: now,
-      updatedAt: now,
-    })
-    .onConflictDoUpdate({
-      target: pushTokens.token,
-      set: { userId, platform: input.platform, updatedAt: now },
-    });
+  await db.batch([
+    db
+      .insert(pushTokens)
+      .values({
+        token: input.token,
+        userId,
+        platform: input.platform,
+        createdAt: now,
+        updatedAt: now,
+      })
+      .onConflictDoUpdate({
+        target: pushTokens.token,
+        set: { userId, platform: input.platform, updatedAt: now },
+      }),
+    db
+      .delete(pushTokens)
+      .where(
+        and(
+          eq(pushTokens.userId, userId),
+          notInArray(
+            pushTokens.token,
+            db
+              .select({ token: pushTokens.token })
+              .from(pushTokens)
+              .where(eq(pushTokens.userId, userId))
+              .orderBy(desc(pushTokens.updatedAt))
+              .limit(MAX_TOKENS_PER_USER),
+          ),
+        ),
+      ),
+  ]);
 }
 
 export async function deletePushToken(
@@ -129,7 +153,7 @@ export function buildSendResultStatements(
     if (token === undefined) return;
     if (ticket.status === "ok") {
       okTickets.push({ ticketId: ticket.id, token, createdAt: now });
-    } else if (isDeviceNotRegistered(ticket)) {
+    } else if (isUnusableToken(ticket)) {
       invalidTokens.push(token);
     }
   });

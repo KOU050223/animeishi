@@ -24,7 +24,8 @@ import type {
   ExpoPushReceipt,
   ExpoPushTicket,
 } from "./expoPush";
-import { createExpoPushClient } from "./expoPush";
+import { createExpoPushClient, EXPO_EXPERIENCE_ID } from "./expoPush";
+import { registerPushToken } from "./repository";
 import { buildDigestBody, sendFriendActivityDigests } from "./digest";
 import { checkPushReceipts } from "./receipts";
 import { sendFriendRequestPush } from "./friendRequestPush";
@@ -473,6 +474,62 @@ describe("プッシュ通知", () => {
       );
       fetchSpy.mockRestore();
       errorSpy.mockRestore();
+    });
+  });
+
+  describe("Expo Push API クライアント（別プロジェクトのトークン）", () => {
+    it("別プロジェクトのトークンが混ざって拒否されたら、それを外して送り直し、外したトークンは消す", async () => {
+      await seedUser("user_push_alice");
+      await befriend(ME, "user_push_alice");
+      await seedActivity("user_push_alice", 1);
+      await seedToken(ME, tokenOf("ours"));
+      await seedToken(ME, tokenOf("foreign"));
+      const fetchMock = vi.fn(async (_url: unknown, init?: RequestInit) => {
+        const batch = JSON.parse(init?.body as string) as { to: string }[];
+        if (batch.length > 1) {
+          return Response.json(
+            {
+              errors: [
+                {
+                  code: "PUSH_TOO_MANY_EXPERIENCE_IDS",
+                  details: {
+                    [EXPO_EXPERIENCE_ID]: [tokenOf("ours")],
+                    "@someone/other": [tokenOf("foreign")],
+                  },
+                },
+              ],
+            },
+            { status: 400 },
+          );
+        }
+        return Response.json({ data: [{ status: "ok", id: "t1" }] });
+      });
+
+      await sendFriendActivityDigests(
+        db,
+        createExpoPushClient({ fetch: fetchMock }),
+        now,
+      );
+
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect((await db.select().from(pushTokens)).map((r) => r.token)).toEqual([
+        tokenOf("ours"),
+      ]);
+    });
+
+    it("1 人のトークンは新しい 10 件までに抑える", async () => {
+      for (let i = 0; i < 12; i++) {
+        await registerPushToken(
+          db,
+          ME,
+          { token: tokenOf(String(i)), platform: "ios" },
+          new Date(now.getTime() + i * 1000),
+        );
+      }
+      const tokens = (await db.select().from(pushTokens)).map((r) => r.token);
+      expect(tokens).toHaveLength(10);
+      expect(tokens).not.toContain(tokenOf("0"));
+      expect(tokens).not.toContain(tokenOf("1"));
     });
   });
 

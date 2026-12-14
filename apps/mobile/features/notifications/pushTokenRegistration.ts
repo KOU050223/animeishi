@@ -18,11 +18,18 @@ export function hasRegisteredDevice(): boolean {
   return registeredToken !== null;
 }
 
-/** サインアウトの前に呼ぶ。失敗してもサインアウトは止めない。 */
+/**
+ * サインアウトの前に呼ぶ。この起動中の登録が済む前にサインアウトしても
+ * 以前の起動で登録したトークンが残らないよう、許可済みなら端末のトークンを
+ * 取り直して消す。失敗してもサインアウトは止めない。
+ */
 export async function unregisterThisDevice(): Promise<void> {
-  const token = registeredToken;
-  if (!token) return;
+  const remembered = registeredToken;
   registeredToken = null;
+  const token =
+    remembered ??
+    (await pushNotifications.getDeviceToken().catch(() => null))?.token;
+  if (!token) return;
   await apiClient.me["push-tokens"]
     .$delete(
       { json: { token } },
