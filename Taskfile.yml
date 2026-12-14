@@ -241,6 +241,42 @@ tasks:
     cmds:
       - bash scripts/reports.sh --local {{.CLI_ARGS}}
 
+  # ---- 起動時のお知らせ（issue #978）----
+  # 中身は scripts/announcements.sh。本文などは CLI_ARGS ではなく env で渡す
+  # （CLI_ARGS は sh -c で再評価され、本文中の $(...) が実行されるため）。
+  announcements:list:
+    desc: "本番の公開中・公開予定のお知らせを表示（task announcements:list -- --all で終了分も）"
+    dir: apps/api
+    cmds:
+      - bash scripts/announcements.sh --env production list {{.CLI_ARGS}}
+
+  announcements:create:
+    desc: "本番にお知らせを登録（task announcements:create TITLE_JA='…' BODY_JA='…' ほか。手順は docs/runbook/production-tasks.md）"
+    dir: apps/api
+    prompt: 本番 D1 にお知らせを登録します。公開開始の時刻から全員に表示されます。続行しますか？
+    env:
+      ANN_TITLE_JA: '{{.TITLE_JA | default ""}}'
+      ANN_BODY_JA: '{{.BODY_JA | default ""}}'
+      ANN_TITLE_EN: '{{.TITLE_EN | default ""}}'
+      ANN_BODY_EN: '{{.BODY_EN | default ""}}'
+      ANN_LINK_URL: '{{.LINK_URL | default ""}}'
+      ANN_PLATFORMS: '{{.PLATFORMS | default "all"}}'
+      ANN_MIN_APP_VERSION: '{{.MIN_APP_VERSION | default ""}}'
+      ANN_MAX_APP_VERSION: '{{.MAX_APP_VERSION | default ""}}'
+      ANN_STARTS_AT: '{{.STARTS_AT | default ""}}'
+      ANN_ENDS_AT: '{{.ENDS_AT | default ""}}'
+    cmds:
+      - bash scripts/announcements.sh --env production create
+
+  announcements:end:
+    desc: "本番のお知らせの公開を今の時刻で終える（task announcements:end ID=<id>）"
+    dir: apps/api
+    prompt: 本番のお知らせの公開を終えます。続行しますか？
+    env:
+      ANN_ID: '{{.ID | default ""}}'
+    cmds:
+      - bash scripts/announcements.sh --env production end
+
   # ---- 公開一覧からのユーザー除外（issue #580）----
   # users.public_list_exclusion の確認・設定・解除は
   # scripts/public-list-exclusion.sh に集約する。

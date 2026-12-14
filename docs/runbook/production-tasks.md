@@ -17,6 +17,9 @@ go-task に依存しているため Taskfile.yml に残している。go-task �
 * reports:reopen:         本番の通報を未対応に戻す（確認プロンプト付き）
 * reports:list:local:     ローカル D1 の通報一覧を表示
 * reports:update:local:   ローカル D1 の通報ステータスを更新（動作確認用）
+* announcements:list:     本番の公開中・公開予定のお知らせを表示（issue #978）
+* announcements:create:   本番にお知らせを登録（確認プロンプト付き）
+* announcements:end:      本番のお知らせの公開を今の時刻で終える（確認プロンプト付き）
 * users:excluded:         本番で公開一覧から除外中のユーザー一覧を表示（issue #580）
 * users:exclude:          本番ユーザーを公開一覧から除外（確認プロンプト付き）
 * users:unexclude:        本番ユーザーの公開一覧除外を解除（確認プロンプト付き）
@@ -211,6 +214,51 @@ API の互換が壊れたときなど、古い iOS アプリを止めたいと�
 
 > Cloudflare のダッシュボードで vars を変えても、次のデプロイで `wrangler.toml` の値に
 > 戻る。必ず `wrangler.toml` を変える。
+
+## 起動時のお知らせ（announcements.\*）
+
+新機能やメンテナンスの予定をアプリで知らせたいときに使う（issue #978）。登録したお知らせは、
+公開期間中にアプリを開いた人（サインインとオンボーディングを終えた人）に、メイン画面で
+モーダルとして 1 回だけ出る。閉じると既読になり、その端末では二度と出ない。
+アプリを新しく入れた人には、入れた時点で公開中だったものは出ない。
+
+中身は `apps/api/scripts/announcements.sh`（`bash apps/api/scripts/announcements.sh --help`）。
+
+### 登録
+
+```bash
+pnpm task announcements:create \
+  TITLE_JA='Tier 表を画像で保存できるようになりました' \
+  BODY_JA='Tier 表の画面右上から画像として保存できます。' \
+  TITLE_EN='Save your tier lists as images' \
+  BODY_EN='Use the button at the top right of a tier list.' \
+  LINK_URL='https://animeishi.uomi.dev/changelog' \
+  STARTS_AT='2026-12-20T09:00:00+09:00'
+```
+
+| 変数 | 必須 | 内容 |
+| --- | --- | --- |
+| `TITLE_JA` / `BODY_JA` | ○ | 日本語のタイトル・本文 |
+| `TITLE_EN` / `BODY_EN` | | 英語。空なら英語環境でも日本語を出す |
+| `LINK_URL` | | `https://` で始まる URL。あればモーダルに開くボタンを出す |
+| `PLATFORMS` | | `all`（既定）・`ios`・`web` |
+| `MIN_APP_VERSION` / `MAX_APP_VERSION` | | semver（`1.2.3`）。両端を含む。指定すると版の分からない端末には出ない |
+| `STARTS_AT` | | 公開開始（ISO 8601。タイムゾーンを付ける）。既定は今 |
+| `ENDS_AT` | | 公開終了。空なら `announcements:end` するまで出し続ける |
+
+登録した瞬間から公開開始の時刻を過ぎていれば出る。間違えたらすぐ `announcements:end` で止める
+（すでに見た人の既読は戻せない）。登録前にプレビュー環境で確かめるときは
+`bash apps/api/scripts/announcements.sh --env preview create`（同じ値を `ANN_` 付きの環境変数で渡す）。
+
+### 一覧・公開終了
+
+```bash
+pnpm task announcements:list            # 公開中と公開予定
+pnpm task announcements:list -- --all   # 終了したものも
+pnpm task announcements:end ID=3        # 今の時刻で公開を終える
+```
+
+時刻は UTC で表示される。
 
 ## 通報モデレーション（reports.\*）
 

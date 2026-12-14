@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useThemeColors } from "@mobile/lib/theme";
 import { useReceivedFriendRequestCount } from "@mobile/features/friend-requests/useFriendRequests";
 import { useTranslation } from "react-i18next";
+import { AnnouncementHost } from "@mobile/features/announcements";
 
 // tabBarIcon の color は型上 ColorValue（null | number | NativeColorValue を
 // 含みうる）だが、タブバーが実際に渡すのは tint の文字列のみ。Ionicons は
@@ -24,73 +25,76 @@ export default function TabsLayout() {
   const friendRequestCount = useReceivedFriendRequestCount();
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        // Web では初回タブ切替まで画面モジュールを待つと、遷移後に前画面の
-        // 残像や空白が見えるため、タブ画面を先にマウントする。
-        lazy: false,
-        tabBarActiveTintColor: colors.primaryText,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: {
-          height: 64 + bottomInset,
-          paddingTop: 8,
-          paddingBottom: bottomInset + 8,
-          backgroundColor: colors.background,
-          borderTopColor: colors.border,
-        },
-        tabBarLabelStyle: {
-          fontSize: 11,
-          marginTop: 2,
-        },
-        tabBarItemStyle: {
-          paddingVertical: Platform.OS === "web" ? 4 : 0,
-        },
-      }}
-    >
-      <Tabs.Screen
-        name="(home)"
-        options={{
-          title: t("ホーム"),
-          tabBarIcon: tabIcon("home-outline"),
+    <>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          // Web では初回タブ切替まで画面モジュールを待つと、遷移後に前画面の
+          // 残像や空白が見えるため、タブ画面を先にマウントする。
+          lazy: false,
+          tabBarActiveTintColor: colors.primaryText,
+          tabBarInactiveTintColor: colors.textMuted,
+          tabBarStyle: {
+            height: 64 + bottomInset,
+            paddingTop: 8,
+            paddingBottom: bottomInset + 8,
+            backgroundColor: colors.background,
+            borderTopColor: colors.border,
+          },
+          tabBarLabelStyle: {
+            fontSize: 11,
+            marginTop: 2,
+          },
+          tabBarItemStyle: {
+            paddingVertical: Platform.OS === "web" ? 4 : 0,
+          },
         }}
-      />
-      <Tabs.Screen
-        name="library"
-        options={{
-          title: t("ライブラリ"),
-          tabBarAccessibilityLabel: t("ライブラリタブ"),
-          tabBarIcon: tabIcon("library-outline"),
-        }}
-      />
-      <Tabs.Screen
-        name="hiroba"
-        options={{
-          title: t("ひろば"),
-          tabBarAccessibilityLabel: t("ひろばタブ"),
-          tabBarIcon: tabIcon("compass-outline"),
-        }}
-      />
-      <Tabs.Screen
-        name="social"
-        options={{
-          title: t("QR・フレンド"),
-          tabBarAccessibilityLabel: t("QR・フレンドタブ"),
-          ...(friendRequestCount > 0
-            ? { tabBarBadge: friendRequestCount }
-            : {}),
-          tabBarIcon: tabIcon("people-outline"),
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: t("プロフ"),
-          tabBarAccessibilityLabel: t("プロフィールタブ"),
-          tabBarButtonTestID: "profile-tab-button",
-          tabBarIcon: tabIcon("person-outline"),
-        }}
-      />
-    </Tabs>
+      >
+        <Tabs.Screen
+          name="(home)"
+          options={{
+            title: t("ホーム"),
+            tabBarIcon: tabIcon("home-outline"),
+          }}
+        />
+        <Tabs.Screen
+          name="library"
+          options={{
+            title: t("ライブラリ"),
+            tabBarAccessibilityLabel: t("ライブラリタブ"),
+            tabBarIcon: tabIcon("library-outline"),
+          }}
+        />
+        <Tabs.Screen
+          name="hiroba"
+          options={{
+            title: t("ひろば"),
+            tabBarAccessibilityLabel: t("ひろばタブ"),
+            tabBarIcon: tabIcon("compass-outline"),
+          }}
+        />
+        <Tabs.Screen
+          name="social"
+          options={{
+            title: t("QR・フレンド"),
+            tabBarAccessibilityLabel: t("QR・フレンドタブ"),
+            ...(friendRequestCount > 0
+              ? { tabBarBadge: friendRequestCount }
+              : {}),
+            tabBarIcon: tabIcon("people-outline"),
+          }}
+        />
+        <Tabs.Screen
+          name="profile"
+          options={{
+            title: t("プロフ"),
+            tabBarAccessibilityLabel: t("プロフィールタブ"),
+            tabBarButtonTestID: "profile-tab-button",
+            tabBarIcon: tabIcon("person-outline"),
+          }}
+        />
+      </Tabs>
+      <AnnouncementHost />
+    </>
   );
 }
