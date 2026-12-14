@@ -39,6 +39,7 @@ type AchievementBadgeKind =
   | "watch_count"
   | "record_streak"
   | "season_completion";
+export type AnalysisBadgeContent = "epithetAndGenres" | "epithet" | "genres";
 type CollageSort = "recent" | "popular";
 
 type CollageListSource = "watchHistory" | "favorites";
@@ -135,6 +136,18 @@ export type AchievementBadgeElement = {
   bgColor: string;
 };
 
+export type AnalysisBadgeElement = {
+  id: string;
+  type: "analysisBadge";
+  transform: Transform;
+  content: AnalysisBadgeContent;
+  fontSize: number;
+  fontWeight: FontWeight;
+  fontFamily: FontFamily;
+  color: string;
+  bgColor: string;
+};
+
 export type MeishiElement =
   | TextElement
   | ImageElement
@@ -142,7 +155,8 @@ export type MeishiElement =
   | QrElement
   | AnimeCollageElement
   | AnimeCountBadgeElement
-  | AchievementBadgeElement;
+  | AchievementBadgeElement
+  | AnalysisBadgeElement;
 
 export type MeishiElementType = MeishiElement["type"];
 
@@ -205,4 +219,11 @@ export type MeishiRenderContext = {
   watchedCount?: number;
   favoritesCount?: number;
   achievements?: AchievementBadgeDatum[] | undefined;
+  /** 未取得は undefined、分析をまだしていなければ null。 */
+  analysis?: MeishiAnalysisDatum | null | undefined;
+};
+
+export type MeishiAnalysisDatum = {
+  epithet: string | null;
+  recommendedGenres: string[];
 };

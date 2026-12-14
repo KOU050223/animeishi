@@ -1,6 +1,7 @@
 import type { TranslationKey } from "@mobile/lib/i18n/keys";
 import type {
   AchievementBadgeElement,
+  AnalysisBadgeElement,
   AnimeCollageElement,
   AnimeCountBadgeElement,
   ImageElement,
@@ -180,6 +181,20 @@ export function makeDefaultElement(type: MeishiElementType): MeishiElement {
         fontFamily: "system",
         color: "#ffffff",
         bgColor: "#d97706",
+      };
+      return el;
+    }
+    case "analysisBadge": {
+      const el: AnalysisBadgeElement = {
+        id,
+        type: "analysisBadge",
+        transform: { x: 0.05, y: 0.72, width: 0.6, height: 0.2, rotation: 0 },
+        content: "epithetAndGenres",
+        fontSize: 16,
+        fontWeight: "bold",
+        fontFamily: "system",
+        color: "#ffffff",
+        bgColor: "#7c3aed",
       };
       return el;
     }

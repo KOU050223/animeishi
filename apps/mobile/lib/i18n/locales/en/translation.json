@@ -1556,5 +1556,14 @@
   "フレンドの視聴記録・推し・Tier 表の更新を毎日 20 時にまとめて届けます": "A daily summary at 8 PM (JST) of your friends' watch records, favorites, and tier lists",
   "フレンド申請・承認": "Friend requests",
   "フレンド申請が届いたときと、申請が承認されたときに届けます": "When you receive a friend request and when your request is accepted",
-  "通知の設定を開く": "Open notification settings"
+  "通知の設定を開く": "Open notification settings",
+  "傾向バッジ": "Taste badge",
+  "AI 分析の称号とおすすめジャンル": "AI title and suggested genres",
+  "AI 視聴傾向（未分析）": "AI viewing taste (not analyzed)",
+  "称号とジャンル": "Title & genres",
+  "称号": "Title",
+  "ジャンル": "Genres",
+  "AI 視聴傾向分析をすると、称号とおすすめジャンルがこのバッジに表示されます": "Run the AI viewing analysis to show your title and suggested genres on this badge",
+  "称号は分析をやり直すと表示されます": "Run the analysis again to show your title",
+  "分析をやり直す": "Analyze again"
 }
