@@ -122,7 +122,7 @@ async function aliasWorksFromCache(
 
 /**
  * 1 ページ目では別名（略称・俗称）で一致した作品を先頭に差し込む。2 ページ目以降では
- * 差し込んだ作品を除き、ページをまたいで同じ作品が並ばないようにする（issue #791）。
+ * 1 ページ目に差し込める作品を除き、ページをまたいで同じ作品が並ばないようにする（issue #791）。
  */
 export async function searchTitleWorks(
   catalog: AnnictWorkCatalog,
@@ -130,35 +130,49 @@ export async function searchTitleWorks(
   title: string,
   after: string | null,
 ): Promise<TitleSearchPage> {
-  const url = titleSearchCacheUrl(title, after);
-  const cached = await readWorkCache<TitleSearchPage>(
-    url,
-    TITLE_SEARCH_CACHE_TTL_MS,
-  );
-  if (cached) return cached;
   const [page, aliasIds] = await Promise.all([
-    catalog.searchByTitle(title, after, { orderByWatchersCount: true }),
+    searchTitleWorksPage(catalog, title, after),
     findAliasWorkIds(repo, title),
   ]);
-  let works: TitleSearchWork[];
+  const rank = (works: TitleSearchWork[]) =>
+    rankTitleSearchWorks(works, title, new Date(), aliasIds);
+  if (aliasIds.size === 0) return { ...page, works: rank(page.works) };
+
   if (after) {
-    works = page.works.filter((w) => !aliasIds.has(w.annictWorkId));
-  } else {
-    const inPage = new Set(page.works.map((w) => w.annictWorkId));
-    const injected = await aliasWorksFromCache(
+    const injectable = await aliasWorksFromCache(
       repo,
-      [...aliasIds].filter((id) => !inPage.has(id)),
+      page.works.map((w) => w.annictWorkId).filter((id) => aliasIds.has(id)),
     );
-    works = rankTitleSearchWorks(
-      [...injected, ...page.works],
-      title,
-      new Date(),
-      aliasIds,
-    );
+    const injectedIds = new Set(injectable.map((w) => w.annictWorkId));
+    return {
+      ...page,
+      works: rank(page.works.filter((w) => !injectedIds.has(w.annictWorkId))),
+    };
   }
-  const result = { ...page, works };
-  await writeWorkCache(url, result, TITLE_SEARCH_CACHE_TTL_MS);
-  return result;
+  const inPage = new Set(page.works.map((w) => w.annictWorkId));
+  const injected = await aliasWorksFromCache(
+    repo,
+    [...aliasIds].filter((id) => !inPage.has(id)),
+  );
+  return { ...page, works: rank([...injected, ...page.works]) };
+}
+
+// 別名の差し込みはキャッシュに入れない。差し込む作品は D1 の行のコピーなので、
+// キャッシュすると作品詳細で D1 を更新した後も古い値が残り、検索のたびに
+// attachResolvedImages が D1 へ書き戻してしまう。
+async function searchTitleWorksPage(
+  catalog: AnnictWorkCatalog,
+  title: string,
+  after: string | null,
+): Promise<WorksPage> {
+  const url = titleSearchCacheUrl(title, after);
+  const cached = await readWorkCache<WorksPage>(url, TITLE_SEARCH_CACHE_TTL_MS);
+  if (cached) return cached;
+  const page = await catalog.searchByTitle(title, after, {
+    orderByWatchersCount: true,
+  });
+  await writeWorkCache(url, page, TITLE_SEARCH_CACHE_TTL_MS);
+  return page;
 }
 
 const SHARED_WORK_DETAIL_CACHE_TTL_MS = 60 * 60 * 1000;

@@ -1852,8 +1852,13 @@ describe("別名（略称・俗称）でのタイトル検索（issue #791）", 
     expect(body.works.map((w) => w.annictWorkId)).toEqual([5752, 4247]);
   });
 
-  it("2 ページ目以降は差し込まず、1 ページ目に差し込んだ作品を除く", async () => {
-    mockSearchWorks([{ annictId: 2 }, { annictId: 5752 }]);
+  it("2 ページ目以降は差し込まず、1 ページ目に差し込める作品だけを除いて並べ替える", async () => {
+    // 9999 は annict_works に行が無く 1 ページ目に差し込めないので、Annict が返したページに残す
+    mockSearchWorks([
+      { annictId: 2, title: "別の作品" },
+      { annictId: 5752 },
+      { annictId: 9999, title: "ダンまち外伝" },
+    ]);
 
     const res = await buildApp().request(
       `/works/search?title=${encodeURIComponent(ALIAS)}&after=cursor1`,
@@ -1862,7 +1867,27 @@ describe("別名（略称・俗称）でのタイトル検索（issue #791）", 
     );
 
     const body = await res.json<{ works: { annictWorkId: number }[] }>();
-    expect(body.works.map((w) => w.annictWorkId)).toEqual([2]);
+    expect(body.works.map((w) => w.annictWorkId)).toEqual([9999, 2]);
+  });
+
+  it("差し込んだ作品は検索結果のキャッシュに入れず、毎回 D1 の今の行から作る", async () => {
+    mockSearchWorks([]);
+    await search(ALIAS);
+    const { eq } = await import("drizzle-orm");
+    await createDb(env.DB)
+      .update(annictWorks)
+      .set({ title: "更新後のタイトル" })
+      .where(eq(annictWorks.annictWorkId, 5752));
+
+    const res = await search(ALIAS);
+
+    const body = await res.json<{
+      works: { annictWorkId: number; title: string }[];
+    }>();
+    expect(body.works[0]).toMatchObject({
+      annictWorkId: 5752,
+      title: "更新後のタイトル",
+    });
   });
 
   it("作品詳細を Annict から取ったとき twitterHashtag を別名として残す", async () => {

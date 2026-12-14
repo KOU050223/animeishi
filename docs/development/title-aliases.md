@@ -12,7 +12,8 @@ D1 の `work_title_aliases` に作品ごとの別名を持つ（issue #791）。
     マイグレーションで D1 に反映する
 - 検索（`GET /works/search?title=`）は、検索語に `normalizeSearchText` をかけて
   `normalized_alias` と完全一致で照合する。一致した作品は 1 ページ目の先頭に差し込み、
-  完全一致と同じ最上位として並べる（`titleSearchRanking.ts`）。2 ページ目以降では除く
+  完全一致と同じ最上位として並べる（`titleSearchRanking.ts`）。2 ページ目以降では、1 ページ目に
+  差し込める作品を除く。検索結果のキャッシュには Annict のページだけを入れ、差し込みは毎回 D1 から組み立てる
 - Annict の結果に無い作品は `annict_works` の行から作る。行が無い（まだ誰も検索・閲覧していない）
   作品は差し込まない。Annict に問い合わせないのは外部サブリクエストを増やさないため
 
