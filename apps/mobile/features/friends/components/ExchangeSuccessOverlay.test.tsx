@@ -30,6 +30,13 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
+const mockRecordExchangeSuccess = jest.fn();
+const mockScheduleStoreReview = jest.fn();
+jest.mock("@mobile/features/store-review", () => ({
+  recordExchangeSuccess: () => mockRecordExchangeSuccess(),
+  scheduleStoreReview: (...args: unknown[]) => mockScheduleStoreReview(...args),
+}));
+
 jest.mock("@mobile/lib/haptics", () => ({
   haptics: {
     success: jest.fn(),
@@ -192,6 +199,36 @@ describe("ExchangeSuccessOverlay", () => {
 
     expect(mockOnClose).toHaveBeenCalled();
     expect(mockPush).not.toHaveBeenCalled();
+  });
+
+  it("交換の成立を数え、閉じたときにレビュー依頼を予約する（issue #977）", async () => {
+    loggedInUser({ userId: "user_me" });
+    await render(
+      <ExchangeSuccessOverlay uid="user_partner" onClose={mockOnClose} />,
+      { wrapper },
+    );
+    expect(mockRecordExchangeSuccess).toHaveBeenCalledTimes(1);
+    expect(mockScheduleStoreReview).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId("exchange-success-close"));
+
+    expect(mockScheduleStoreReview).toHaveBeenCalledWith("exchange");
+  });
+
+  it("お礼へ進むときはレビュー依頼を予約しない（issue #977）", async () => {
+    loggedInUser({ userId: "user_me" });
+    await render(
+      <ExchangeSuccessOverlay
+        uid="user_partner"
+        onClose={mockOnClose}
+        onSendThanks={jest.fn()}
+      />,
+      { wrapper },
+    );
+
+    await fireEvent.press(screen.getByTestId("exchange-success-thanks-button"));
+
+    expect(mockScheduleStoreReview).not.toHaveBeenCalled();
   });
 
   it("onShowMyQr を渡すと「自分の QR も見せる」を出し、押すと呼ばれる（issue #682）", async () => {

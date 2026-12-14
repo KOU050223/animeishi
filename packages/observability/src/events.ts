@@ -26,6 +26,7 @@ export const TRACKED_EVENTS = [
   "guest_cta_view",
   "guest_cta_tap",
   "guest_cta_return",
+  "store_review_request",
 ] as const;
 export type TrackedEventName = (typeof TRACKED_EVENTS)[number];
 
