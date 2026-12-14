@@ -208,5 +208,5 @@ status 変更は `pnpm task issue:status ISSUE=<番号> STATUS=backlog|todo|in-p
 - **着手してよいのは Todo の Issue だけ。** ユーザーが番号を指定して頼んだときはその限りでない（`FORCE=1` で In progress にする）
 - 着手する直前に In progress にする。すでに In progress の Issue には手を出さない
 - **エージェントは独断で Todo にしない。** ユーザーと設計判断を合意し、明示的に指示されたときだけ Todo に移す（決定内容を Issue にコメントし、`needs-owner-review` が付いていれば外す）
-- In review は Ready PR のリンクで GitHub が自動で付ける。人間の判断・確認待ちは `needs-owner-review` ラベルで表す（手作業待ちは `needs-owner`）
+- In review は Ready PR のリンクで GitHub が自動で付ける。人間の判断・確認待ちは `needs-owner-review` ラベルで表す（手作業待ちは `needs-owner`、当面着手しないアイデア・条件待ちの保留枠は `Backlog` + `later`）
 - 仕様判断や確認が必要で止まったら `needs-owner-review` ラベルを付け、PR がない場合は Backlog に戻す。PR の有無にかかわらず、状態（PR リンク含む）・止まった理由・ユーザーにしてほしいことを Issue にコメントする

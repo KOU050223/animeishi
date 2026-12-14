@@ -31,12 +31,13 @@ GitHub の Issue status にはオフにできない自動遷移がある。
 このため `In review` に「人間の判断待ち」の意味を重ねると、PR を出した瞬間に自動遷移と衝突する。
 **PR の有無（status）と、人間の確認・判断が必要か（ラベル）は別の軸に分ける。**
 
-## ラベルの意味（人間の対応待ち）
+## ラベルの意味（人間の対応待ち・保留）
 
 | ラベル | 意味 | 例 |
 | --- | --- | --- |
 | `needs-owner-review` | オーナーの判断・確認待ち | 設計・仕様判断、作業中に見つけた先送り課題、マイグレーション入り PR の確認、修正が行き詰まった PR |
 | `needs-owner` | オーナーの手作業・アカウント操作待ち | App Store Connect 設定、実機での動作確認、外部サービスの規約確認・API キー発行 |
+| `later` | 当面着手しないアイデア・条件待ち（`Backlog` 内の保留枠。閉じずに残す） | トリガー待ちの最適化、将来の構想・ウィジェット、依存先リリース待ち |
 
 ## 遷移
 
@@ -78,6 +79,8 @@ gh issue list --search 'status:"In progress"'    # 今作業中の Issue
 gh issue list --search 'status:"In review"'      # Ready PR が出ている Issue
 gh issue list --label needs-owner-review         # 人間の判断・確認待ち（PR の有無を問わない）
 gh issue list --label needs-owner                # 人間の手作業待ち
+gh issue list --label later                      # 当面着手しない保留枠
+gh issue list --search 'status:Backlog -label:later' # 未判断の Backlog（保留枠を除く）
 gh issue list --search 'status:Backlog'          # 未判断の Issue（status なしは出ない）
 ```
 
