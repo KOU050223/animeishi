@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { loggedInUser } from "@mobile/test-utils/auth";
 import { AnimeListContent } from "./AnimeListContent";
 import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
 import { ApiRequestError } from "@mobile/lib/apiError";
@@ -172,6 +173,7 @@ const lastSort = () => {
 
 describe("AnimeListContent", () => {
   beforeEach(async () => {
+    loggedInUser();
     Object.defineProperty(featureFlags, "characterTierList", { value: true });
     jest.clearAllMocks();
     mockMutateAsync.mockResolvedValue({});

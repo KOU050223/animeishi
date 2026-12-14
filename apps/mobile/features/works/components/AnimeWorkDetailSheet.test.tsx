@@ -17,6 +17,7 @@ const mockUseWorkDetail = jest.fn();
 const mockMutateAsync = jest.fn();
 const mockDeleteAsync = jest.fn();
 const mockPush = jest.fn();
+const mockUsePathname = jest.fn(() => "/");
 const mockTrackEvent = jest.fn();
 const mockAlert = jest.fn();
 const mockConfirm = jest.fn();
@@ -101,6 +102,7 @@ jest.mock("@mobile/lib/events", () => ({
 
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
+  usePathname: () => mockUsePathname(),
 }));
 
 jest.mock("@mobile/lib/dialog", () => ({
@@ -304,6 +306,7 @@ describe("AnimeWorkDetailSheet", () => {
     Object.defineProperty(featureFlags, "characterTierList", { value: true });
     jest.clearAllMocks();
     loggedInUser();
+    mockUsePathname.mockReturnValue("/");
     mockUseWorkDetail.mockReturnValue(detailState());
     mockMutateAsync.mockResolvedValue({});
     mockDeleteAsync.mockResolvedValue({});
@@ -962,6 +965,83 @@ describe("AnimeWorkDetailSheet", () => {
     expect(screen.queryByTestId("work-detail-open-page")).toBeNull();
     await fireEvent.press(screen.getByLabelText("Annict で見る"));
     expect(openURL).toHaveBeenCalledWith("https://annict.com/works/42");
+  });
+
+  describe("未ログインのとき", () => {
+    beforeEach(() => {
+      signedOutUser();
+      mockUseWorkDetail.mockReturnValue(
+        detailState({ data: undefined, isLoading: false }),
+      );
+    });
+
+    it("手元の情報と外部リンク・ログイン案内だけを出し、ログインが必要な操作は出さない", async () => {
+      await render(sheetElement());
+
+      expect(screen.getByText("テストアニメ")).toBeTruthy();
+      expect(screen.getByLabelText("Annict で見る")).toBeTruthy();
+      expect(screen.getByTestId("work-detail-danime-search")).toBeTruthy();
+      expect(screen.getByTestId("work-detail-guest-prompt")).toBeTruthy();
+      expect(
+        screen.getByText("ログインすると視聴記録やリストへの追加ができます"),
+      ).toBeTruthy();
+      expect(screen.queryByText("視聴ステータス")).toBeNull();
+      expect(screen.queryByTestId("work-detail-favorite")).toBeNull();
+      expect(screen.queryByTestId("work-detail-add-to-list")).toBeNull();
+      expect(
+        screen.queryByTestId("work-detail-character-tier-list"),
+      ).toBeNull();
+      expect(screen.queryByTestId("episode-record-next")).toBeNull();
+      expect(screen.queryByTestId("work-detail-info-skeleton")).toBeNull();
+    });
+
+    it("季節・年はタップできないラベルとして出す", async () => {
+      await render(sheetElement());
+
+      const chip = screen.getByTestId("work-detail-season-chip");
+      expect(chip.props.accessibilityRole).toBeUndefined();
+      expect(screen.getByTestId("work-detail-year-chip")).toBeTruthy();
+      expect(screen.queryByLabelText(/の作品一覧を見る$/)).toBeNull();
+    });
+
+    it("共有画面でログインを押すと戻り先を保存してシートを閉じ、サインイン画面へ進む", async () => {
+      mockUsePathname.mockReturnValue("/share/work-lists/tok_abc");
+      const onClose = jest.fn();
+      await render(sheetElement({ onClose }));
+
+      await fireEvent.press(screen.getByTestId("work-detail-guest-sign-in"));
+
+      expect(onClose).toHaveBeenCalled();
+      expect(mockPush).toHaveBeenCalledWith("/(auth)/sign-in");
+      expect(mockTrackEvent).toHaveBeenCalledWith("guest_cta_tap", {
+        source: "work_detail",
+      });
+      await waitFor(async () => {
+        const raw = await AsyncStorage.getItem("guestCta:pendingReturn:v1");
+        expect(JSON.parse(raw ?? "{}").path).toBe("/share/work-lists/tok_abc");
+      });
+    });
+
+    it("共有画面以外でログインを押したときは戻り先を保存しない", async () => {
+      mockUsePathname.mockReturnValue("/welcome");
+      await render(sheetElement());
+
+      await fireEvent.press(screen.getByTestId("work-detail-guest-sign-in"));
+
+      expect(mockPush).toHaveBeenCalledWith("/(auth)/sign-in");
+      expect(
+        await AsyncStorage.getItem("guestCta:pendingReturn:v1"),
+      ).toBeNull();
+    });
+  });
+
+  it("ログイン済みのとき季節チップは作品一覧へのボタンになる", async () => {
+    await render(sheetElement());
+
+    expect(
+      screen.getByTestId("work-detail-season-chip").props.accessibilityRole,
+    ).toBe("button");
+    expect(screen.queryByTestId("work-detail-guest-prompt")).toBeNull();
   });
 
   it("annictWorkId が無い作品では作品ページへの導線を表示しない", async () => {

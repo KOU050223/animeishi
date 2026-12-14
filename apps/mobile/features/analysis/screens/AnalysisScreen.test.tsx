@@ -1,4 +1,5 @@
 import React from "react";
+import { loggedInUser } from "@mobile/test-utils/auth";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import AnalysisScreen from "@mobile/app/analysis";
 import { ApiRequestError } from "@mobile/lib/apiError";
@@ -203,6 +204,7 @@ const stubAnnictDefaults = () => {
 
 describe("AnalysisScreen のレポート項目", () => {
   beforeEach(async () => {
+    loggedInUser();
     jest.clearAllMocks();
     mockWatchHistoryCount = 12;
     stubAnnictDefaults();
@@ -260,6 +262,7 @@ describe("AnalysisScreen のレポート項目", () => {
 
 describe("AnalysisScreen のおすすめカード", () => {
   beforeEach(async () => {
+    loggedInUser();
     jest.clearAllMocks();
     mockWatchHistoryCount = 12;
     mockUseRecommendations.mockReturnValue({

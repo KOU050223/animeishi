@@ -1,25 +1,50 @@
 export const PENDING_RETURN_TTL_MS = 60 * 60 * 1000;
 
-const RETURNABLE_PATH = /^\/user\/([A-Za-z0-9_-]+)$/;
+const PROFILE_PATH = /^\/user\/([A-Za-z0-9_-]+)$/;
+const SHARE_PATH =
+  /^\/share\/(tier-lists|work-lists|watch-history)\/([A-Za-z0-9_-]+)$/;
 
-export type GuestCtaReturnHref = {
-  pathname: "/user/[uid]";
-  params: { uid: string };
-};
+export type GuestCtaReturnHref =
+  | { pathname: "/user/[uid]"; params: { uid: string } }
+  | { pathname: "/share/tier-lists/[token]"; params: { token: string } }
+  | { pathname: "/share/work-lists/[token]"; params: { token: string } }
+  | { pathname: "/share/watch-history/[token]"; params: { token: string } };
 
 export function isReturnablePath(path: string): boolean {
-  return RETURNABLE_PATH.test(path);
+  return toReturnHref(path) !== null;
 }
 
 export function toReturnHref(path: string): GuestCtaReturnHref | null {
-  const uid = RETURNABLE_PATH.exec(path)?.[1];
-  if (!uid) return null;
-  return { pathname: "/user/[uid]", params: { uid } };
+  const uid = PROFILE_PATH.exec(path)?.[1];
+  if (uid) return { pathname: "/user/[uid]", params: { uid } };
+  const share = SHARE_PATH.exec(path);
+  const kind = share?.[1];
+  const token = share?.[2];
+  if (!kind || !token) return null;
+  switch (kind) {
+    case "tier-lists":
+      return { pathname: "/share/tier-lists/[token]", params: { token } };
+    case "work-lists":
+      return { pathname: "/share/work-lists/[token]", params: { token } };
+    case "watch-history":
+      return { pathname: "/share/watch-history/[token]", params: { token } };
+    default:
+      return null;
+  }
 }
 
 export function profileReturnPath(uid: string): string | null {
   const path = `/user/${uid}`;
   return isReturnablePath(path) ? path : null;
+}
+
+/** 共有画面のパスなら戻り先として返す。それ以外の画面からは戻さない */
+export function shareReturnPath(pathname: string): string | null {
+  return SHARE_PATH.test(pathname) ? pathname : null;
+}
+
+export function returnSource(path: string): "profile" | "share" {
+  return path.startsWith("/share/") ? "share" : "profile";
 }
 
 type PendingReturnRecord = { path: string; savedAt: number };

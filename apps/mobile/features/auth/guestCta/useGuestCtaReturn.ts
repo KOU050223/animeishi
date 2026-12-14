@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useAuth } from "@clerk/expo";
 import { useRouter, useSegments } from "expo-router";
 import { trackEvent } from "@mobile/lib/events";
-import { toReturnHref } from "./pendingReturn";
+import { returnSource, toReturnHref } from "./pendingReturn";
 import { consumePendingReturn } from "./storage";
 
 const IN_PROGRESS_SEGMENTS = new Set([
@@ -26,7 +26,7 @@ export function useGuestCtaReturn(): void {
       if (!active || !path) return;
       const href = toReturnHref(path);
       if (!href) return;
-      trackEvent("guest_cta_return", { source: "profile" });
+      trackEvent("guest_cta_return", { source: returnSource(path) });
       router.push(href);
     });
     return () => {

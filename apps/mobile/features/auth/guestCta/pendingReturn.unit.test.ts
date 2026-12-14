@@ -4,7 +4,9 @@ import {
   isReturnablePath,
   parsePendingReturn,
   profileReturnPath,
+  returnSource,
   serializePendingReturn,
+  shareReturnPath,
   toReturnHref,
 } from "./pendingReturn";
 
@@ -30,6 +32,43 @@ describe("toReturnHref", () => {
     });
     expect(toReturnHref("/delete-account")).toBeNull();
     expect(toReturnHref("/user/")).toBeNull();
+  });
+});
+
+describe("共有画面の戻り先", () => {
+  it("3 種類の共有画面のパスを型付き Href に変換する", () => {
+    expect(toReturnHref("/share/tier-lists/tok_A-1")).toEqual({
+      pathname: "/share/tier-lists/[token]",
+      params: { token: "tok_A-1" },
+    });
+    expect(toReturnHref("/share/work-lists/abc")).toEqual({
+      pathname: "/share/work-lists/[token]",
+      params: { token: "abc" },
+    });
+    expect(toReturnHref("/share/watch-history/abc")).toEqual({
+      pathname: "/share/watch-history/[token]",
+      params: { token: "abc" },
+    });
+  });
+
+  it("未知の共有種別や不正なトークンは戻り先にしない", () => {
+    expect(isReturnablePath("/share/unknown/abc")).toBe(false);
+    expect(isReturnablePath("/share/tier-lists/")).toBe(false);
+    expect(isReturnablePath("/share/tier-lists/a/b")).toBe(false);
+    expect(isReturnablePath("/share/tier-lists/../x")).toBe(false);
+  });
+
+  it("shareReturnPath は共有画面のパスだけを返す", () => {
+    expect(shareReturnPath("/share/work-lists/abc")).toBe(
+      "/share/work-lists/abc",
+    );
+    expect(shareReturnPath("/user/user_abc")).toBeNull();
+    expect(shareReturnPath("/")).toBeNull();
+  });
+
+  it("戻り先の種類を計測用の source に変換する", () => {
+    expect(returnSource("/share/work-lists/abc")).toBe("share");
+    expect(returnSource("/user/user_abc")).toBe("profile");
   });
 });
 
