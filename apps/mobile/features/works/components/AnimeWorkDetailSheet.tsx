@@ -10,7 +10,7 @@ import {
 import { useAuth } from "@clerk/expo";
 import { useLatestOperation } from "@mobile/lib/useLatestOperation";
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { useRouter } from "expo-router";
+import { usePathname, useRouter } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
@@ -59,6 +59,10 @@ import {
 } from "@mobile/features/annict";
 import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
 import { trackEvent } from "@mobile/lib/events";
+import {
+  savePendingReturn,
+  shareReturnPath,
+} from "@mobile/features/auth/guestCta";
 import { featureFlags } from "@mobile/lib/featureFlags";
 import { trackEventAttributes } from "@animeishi/observability";
 import { Skeleton, SkeletonGroup } from "@mobile/components/ui/Skeleton";
@@ -107,6 +111,7 @@ export function AnimeWorkDetailSheet({
   onOpenCharacterTierList: (work: WorkDetailSheetTarget) => void;
 }) {
   const router = useRouter();
+  const { isSignedIn } = useAuth();
   const { height } = useWindowDimensions();
   const { t } = useTranslation();
   const detail = useWorkDetail(work?.annictWorkId ?? null);
@@ -170,7 +175,14 @@ export function AnimeWorkDetailSheet({
         testID="anime-work-detail-sheet"
         snapPoints={[{ fraction: 0.8 }, "full"]}
       >
-        {work ? (
+        {work && !isSignedIn ? (
+          <ScrollView style={{ maxHeight: height * 0.8 }}>
+            <View className="px-6 pt-6 pb-10 gap-5">
+              <WorkDetailHeader work={work} mediaLabel={null} />
+              <GuestWorkDetailActions work={work} onClose={onClose} />
+            </View>
+          </ScrollView>
+        ) : work ? (
           <ScrollView style={{ maxHeight: height * 0.8 }}>
             <View className="px-6 pt-6 pb-10 gap-5">
               <WorkDetailHeader
@@ -379,6 +391,61 @@ function useWorkStatus({
   };
 }
 
+function GuestWorkDetailActions({
+  work,
+  onClose,
+}: {
+  work: WorkDetailSheetTarget;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const router = useRouter();
+  const pathname = usePathname();
+
+  function signIn() {
+    trackEvent("guest_cta_tap", { source: "work_detail" });
+    const returnPath = shareReturnPath(pathname);
+    if (returnPath) void savePendingReturn(returnPath);
+    onClose();
+    router.push("/(auth)/sign-in");
+  }
+
+  return (
+    <>
+      <View className="gap-3">
+        {work.annictWorkId ? (
+          <DetailLink
+            label={t("Annict で見る")}
+            url={annictWorkUrl(work.annictWorkId)}
+            color={colors.primaryText}
+          />
+        ) : null}
+        <DanimeSearchButton title={work.title} />
+      </View>
+      <View
+        className="gap-3 rounded-lg bg-indigo-50 p-4 dark:bg-indigo-950"
+        testID="work-detail-guest-prompt"
+      >
+        <Text className="text-center text-sm text-secondary">
+          {t("ログインすると視聴記録やリストへの追加ができます")}
+        </Text>
+        <TouchableOpacity
+          className="items-center rounded-lg bg-indigo-600 py-3"
+          onPress={signIn}
+          accessibilityRole="button"
+          accessibilityLabel={t("ログインする")}
+          testID="work-detail-guest-sign-in"
+        >
+          <Text className="text-sm font-semibold text-white">
+            {t("ログインする")}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </>
+  );
+}
+
 function WorkPageLink({
   work,
   onOpen,
@@ -386,18 +453,7 @@ function WorkPageLink({
   work: WorkDetailSheetTarget;
   onOpen: () => void;
 }) {
-  const { userId } = useAuth();
   const { t } = useTranslation();
-  const colors = useThemeColors();
-  if (userId == null) {
-    return (
-      <DetailLink
-        label={t("Annict で見る")}
-        url={annictWorkUrl(work.annictWorkId)}
-        color={colors.primaryText}
-      />
-    );
-  }
   return (
     <TouchableOpacity
       className="flex-row items-center justify-center gap-1.5 rounded-lg bg-indigo-600 py-3"
@@ -491,20 +547,33 @@ function WorkLinkRow({
           {t("リストに追加")}
         </Text>
       </TouchableOpacity>
-      <TouchableOpacity
-        className="flex-1 items-center rounded-lg bg-indigo-50 py-2.5 dark:bg-indigo-950"
-        onPress={() => void Linking.openURL(buildDanimeWorkSearchUrl(title))}
-        accessibilityRole="link"
-        accessibilityLabel={t("{{title}}をdアニメストアで検索", {
-          title,
-        })}
-        testID="work-detail-danime-search"
-      >
-        <Text className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-          {t("dアニメストアで検索")}
-        </Text>
-      </TouchableOpacity>
+      <DanimeSearchButton title={title} className="flex-1" />
     </View>
+  );
+}
+
+function DanimeSearchButton({
+  title,
+  className = "",
+}: {
+  title: string;
+  className?: string;
+}) {
+  const { t } = useTranslation();
+  return (
+    <TouchableOpacity
+      className={`${className} items-center rounded-lg bg-indigo-50 py-2.5 dark:bg-indigo-950`}
+      onPress={() => void Linking.openURL(buildDanimeWorkSearchUrl(title))}
+      accessibilityRole="link"
+      accessibilityLabel={t("{{title}}をdアニメストアで検索", {
+        title,
+      })}
+      testID="work-detail-danime-search"
+    >
+      <Text className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
+        {t("dアニメストアで検索")}
+      </Text>
+    </TouchableOpacity>
   );
 }
 
