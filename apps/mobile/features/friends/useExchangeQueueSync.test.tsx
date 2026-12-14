@@ -30,6 +30,12 @@ jest.mock("@mobile/lib/api", () => ({
   apiFetch: (...args: unknown[]) => mockApiFetch(...args),
 }));
 
+const mockRecordExchangeSuccess = jest.fn();
+jest.mock("@mobile/features/store-review", () => ({
+  recordExchangeSuccess: (...args: unknown[]) =>
+    mockRecordExchangeSuccess(...args),
+}));
+
 jest.mock("@mobile/lib/dialog", () => ({
   alert: jest.fn(),
   confirm: jest.fn(),
@@ -101,6 +107,8 @@ describe("useExchangeQueueSync", () => {
       expect(await readExchangeQueue()).toHaveLength(0),
     );
     await waitFor(() => expect(mockInvalidate).toHaveBeenCalled());
+    // 成立画面を通らない交換もレビュー依頼の累計に数える（issue #977）
+    expect(mockRecordExchangeSuccess).toHaveBeenCalledWith(2);
   });
 
   it("未サインインならキューがあっても送らない", async () => {

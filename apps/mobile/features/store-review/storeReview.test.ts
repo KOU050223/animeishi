@@ -45,6 +45,12 @@ describe("maybeRequestStoreReview", () => {
     expect(requestReview).toHaveBeenCalledTimes(2);
   });
 
+  it("オフラインで同期できた交換もまとめて数える", async () => {
+    await recordExchangeSuccess(2);
+    await exchangeAndAsk(NOW);
+    expect(requestReview).toHaveBeenCalledTimes(1);
+  });
+
   it("Tier 表の保存では交換の回数に関係なく頼み、30 日以内は頼まない", async () => {
     await maybeRequestStoreReview("tier_list", NOW);
     expect(requestReview).toHaveBeenCalledTimes(1);

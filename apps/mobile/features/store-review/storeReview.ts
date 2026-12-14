@@ -10,9 +10,10 @@ import {
 /** 成功画面のアニメーションと重ならないよう、閉じてから少し待って頼む */
 const STORE_REVIEW_DELAY_MS = 800;
 
-export async function recordExchangeSuccess(): Promise<void> {
+/** 成立した名刺交換を数える。オフラインで後から同期できた分もここで数える */
+export async function recordExchangeSuccess(count = 1): Promise<void> {
   try {
-    await incrementExchangeCount();
+    await incrementExchangeCount(count);
   } catch {}
 }
 

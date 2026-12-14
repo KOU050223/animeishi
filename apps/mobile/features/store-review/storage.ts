@@ -21,9 +21,9 @@ export async function loadStoreReviewState(): Promise<StoreReviewState> {
   };
 }
 
-export async function incrementExchangeCount(): Promise<void> {
+export async function incrementExchangeCount(by: number): Promise<void> {
   const { exchangeCount } = await loadStoreReviewState();
-  await AsyncStorage.setItem(EXCHANGE_COUNT_KEY, String(exchangeCount + 1));
+  await AsyncStorage.setItem(EXCHANGE_COUNT_KEY, String(exchangeCount + by));
 }
 
 export async function saveLastRequestedAt(now: number): Promise<void> {
