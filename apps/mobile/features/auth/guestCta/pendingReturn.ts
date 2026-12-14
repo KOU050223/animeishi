@@ -3,12 +3,14 @@ export const PENDING_RETURN_TTL_MS = 60 * 60 * 1000;
 const PROFILE_PATH = /^\/user\/([A-Za-z0-9_-]+)$/;
 const SHARE_PATH =
   /^\/share\/(tier-lists|work-lists|watch-history)\/([A-Za-z0-9_-]+)$/;
+const SEASON_PATH = /^\/season\/(\d{4}(?:-(?:winter|spring|summer|autumn))?)$/;
 
 export type GuestCtaReturnHref =
   | { pathname: "/user/[uid]"; params: { uid: string } }
   | { pathname: "/share/tier-lists/[token]"; params: { token: string } }
   | { pathname: "/share/work-lists/[token]"; params: { token: string } }
-  | { pathname: "/share/watch-history/[token]"; params: { token: string } };
+  | { pathname: "/share/watch-history/[token]"; params: { token: string } }
+  | { pathname: "/season/[season]"; params: { season: string } };
 
 export function isReturnablePath(path: string): boolean {
   return toReturnHref(path) !== null;
@@ -17,6 +19,8 @@ export function isReturnablePath(path: string): boolean {
 export function toReturnHref(path: string): GuestCtaReturnHref | null {
   const uid = PROFILE_PATH.exec(path)?.[1];
   if (uid) return { pathname: "/user/[uid]", params: { uid } };
+  const season = SEASON_PATH.exec(path)?.[1];
+  if (season) return { pathname: "/season/[season]", params: { season } };
   const share = SHARE_PATH.exec(path);
   const kind = share?.[1];
   const token = share?.[2];
@@ -38,13 +42,17 @@ export function profileReturnPath(uid: string): string | null {
   return isReturnablePath(path) ? path : null;
 }
 
-/** 共有画面のパスなら戻り先として返す。それ以外の画面からは戻さない */
-export function shareReturnPath(pathname: string): string | null {
-  return SHARE_PATH.test(pathname) ? pathname : null;
+/** 未ログインで見られる共有画面・公開シーズン画面のパスなら戻り先として返す */
+export function guestBrowseReturnPath(pathname: string): string | null {
+  return SHARE_PATH.test(pathname) || SEASON_PATH.test(pathname)
+    ? pathname
+    : null;
 }
 
-export function returnSource(path: string): "profile" | "share" {
-  return path.startsWith("/share/") ? "share" : "profile";
+export function returnSource(path: string): "profile" | "share" | "season" {
+  if (path.startsWith("/share/")) return "share";
+  if (path.startsWith("/season/")) return "season";
+  return "profile";
 }
 
 type PendingReturnRecord = { path: string; savedAt: number };

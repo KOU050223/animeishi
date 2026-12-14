@@ -25,8 +25,7 @@ export function WorkDetailHeader({
 }: {
   work: WorkDetailSheetTarget;
   mediaLabel: string | null;
-  /** 省略すると季節・年はタップできないラベルになる（未ログイン時） */
-  onOpenSeasonList?: (seasonParam: string) => void;
+  onOpenSeasonList: (seasonParam: string) => void;
 }) {
   const { t } = useTranslation();
   const season = workBroadcastSeason(work);
@@ -47,10 +46,8 @@ export function WorkDetailHeader({
             {season ? (
               <SeasonLinkChip
                 label={formatSeasonLabel(season.year, season.key, t)}
-                onPress={
-                  onOpenSeasonList &&
-                  (() =>
-                    onOpenSeasonList(toSeasonParam(season.year, season.key)))
+                onPress={() =>
+                  onOpenSeasonList(toSeasonParam(season.year, season.key))
                 }
                 testID="work-detail-season-chip"
               />
@@ -58,10 +55,7 @@ export function WorkDetailHeader({
             {work.seasonYear ? (
               <SeasonLinkChip
                 label={formatSeasonLabel(work.seasonYear, SEASON_FILTER_ALL, t)}
-                onPress={
-                  onOpenSeasonList &&
-                  (() => onOpenSeasonList(`${work.seasonYear}`))
-                }
+                onPress={() => onOpenSeasonList(`${work.seasonYear}`)}
                 testID="work-detail-year-chip"
               />
             ) : null}
@@ -81,20 +75,10 @@ function SeasonLinkChip({
   testID,
 }: {
   label: string;
-  onPress: (() => void) | undefined;
+  onPress: () => void;
   testID: string;
 }) {
   const { t } = useTranslation();
-  if (!onPress) {
-    return (
-      <View
-        className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 dark:border-slate-600 dark:bg-slate-800"
-        testID={testID}
-      >
-        <Text className="text-xs font-medium text-secondary">{label}</Text>
-      </View>
-    );
-  }
   return (
     <TouchableOpacity
       onPress={onPress}

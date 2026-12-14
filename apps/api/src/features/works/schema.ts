@@ -12,13 +12,14 @@ import {
   errorResponseSchema,
 } from "@api/lib/openapi";
 
+const seasonParamSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{4}(-(winter|spring|summer|autumn))?$/, "Invalid season format");
+
 const worksSearchQuerySchema = z.object({
   title: z.string().trim().optional(),
-  season: z
-    .string()
-    .trim()
-    .regex(/^\d{4}(-(winter|spring|summer|autumn))?$/, "Invalid season format")
-    .optional(),
+  season: seasonParamSchema.optional(),
   after: z.string().trim().min(1).optional(),
 });
 
@@ -288,6 +289,42 @@ export const workCharactersRoute = createRoute({
     400: jsonError("入力エラー"),
     401: jsonError("未認証・Annict トークンが無い"),
     404: jsonError("作品が見つからない"),
+    429: annictRateLimitedResponse,
+    502: annictUpstreamErrorResponse,
+    503: annictSharedTokenUnavailableResponse,
+  },
+});
+
+const publicSeasonWorksQuerySchema = z.object({
+  season: seasonParamSchema.openapi({
+    description: "YYYY（通年）か YYYY-(winter|spring|summer|autumn)",
+    example: "2025-spring",
+  }),
+  after: z.string().trim().min(1).optional(),
+});
+
+export const publicSeasonWorksRoute = createRoute({
+  method: "get",
+  path: "/season",
+  tags: ["works"],
+  summary: "シーズン・年別の作品一覧（未ログインで閲覧できる公開版）",
+  description:
+    "Annict の共用トークンで取得する。任意キーワードの検索は受け付けない（issue #990）",
+  request: { query: publicSeasonWorksQuerySchema },
+  responses: {
+    200: {
+      content: {
+        "application/json": {
+          schema: z.object({
+            works: z.array(searchWorkSchema),
+            hasNextPage: z.boolean(),
+            endCursor: z.string().nullable(),
+          }),
+        },
+      },
+      description: "シーズンの作品一覧の 1 ページ",
+    },
+    400: jsonError("入力エラー"),
     429: annictRateLimitedResponse,
     502: annictUpstreamErrorResponse,
     503: annictSharedTokenUnavailableResponse,

@@ -71,6 +71,27 @@ async function fetchWorksSearchPage(params: {
   return readOkJson(res);
 }
 
+export type PublicSeasonWorksResponse = InferResponseType<
+  typeof apiClient.public.works.season.$get,
+  200
+>;
+
+async function fetchPublicSeasonWorksPage(
+  season: string,
+  pageParam: string | undefined,
+): Promise<PublicSeasonWorksResponse> {
+  const res = await apiClient.public.works.season.$get(
+    { query: { season, ...(pageParam ? { after: pageParam } : {}) } },
+    {
+      fetch: apiFetch({
+        allowGuest: true,
+        errorMessage: "作品の検索に失敗しました",
+      }),
+    },
+  );
+  return readOkJson(res);
+}
+
 export const workQueries = {
   all: ["works"] as const,
 
@@ -96,6 +117,20 @@ export const workQueries = {
             season: args.season,
             pageParam,
           }),
+        getNextPageParam: (last) =>
+          last.hasNextPage ? (last.endCursor ?? undefined) : undefined,
+      }),
+  },
+
+  publicSeason: {
+    all: ["works", "public-season"] as const,
+    key: (season: string) => [...workQueries.publicSeason.all, season] as const,
+    query: (season: string) =>
+      infiniteQueryOptions({
+        queryKey: workQueries.publicSeason.key(season),
+        initialPageParam: undefined as string | undefined,
+        queryFn: ({ pageParam }) =>
+          fetchPublicSeasonWorksPage(season, pageParam),
         getNextPageParam: (last) =>
           last.hasNextPage ? (last.endCursor ?? undefined) : undefined,
       }),

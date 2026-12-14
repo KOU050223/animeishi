@@ -1571,5 +1571,10 @@
   "アップデートが必要です": "Update required",
   "お使いのバージョンは利用できなくなりました。App Store から最新版に更新してください。": "This version is no longer supported. Please update to the latest version from the App Store.",
   "App Store で更新する": "Update on the App Store",
-  "アプリの動作要件を取得できませんでした": "Couldn't check app requirements"
+  "アプリの動作要件を取得できませんでした": "Couldn't check app requirements",
+  "シーズンの作品": "Works by season",
+  "シーズンが見つかりません": "Season not found",
+  "リンクが正しいか確認してください。": "Please check that the link is correct.",
+  "別の年・シーズンを選んでみてください。": "Try choosing a different year or season.",
+  "作品を読み込めませんでした": "Couldn't load works"
 }

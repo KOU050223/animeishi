@@ -43,6 +43,7 @@ import { workListsRoute } from "./features/work-lists";
 import { seasonBestsRoute } from "./features/season-bests";
 import { publicWorkListsRoute } from "./features/work-lists/public";
 import { works } from "./features/works";
+import { publicWorks } from "./features/works/public";
 
 export type AppBindings = Env &
   ObservabilityBindings &
@@ -92,7 +93,8 @@ const publicRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/auth", demoSignIn)
   .route("/me", avatar)
   .route("/me", meishiAssets)
-  .route("/user", user);
+  .route("/user", user)
+  .route("/public/works", publicWorks);
 
 const authenticatedRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/me", me)
