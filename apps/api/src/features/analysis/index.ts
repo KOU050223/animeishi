@@ -46,6 +46,7 @@ function getBindings(c: Context): { DB: D1Database; AI: Ai } {
 function toResponse(saved: SavedAnalysis) {
   return {
     summary: saved.summary,
+    epithet: saved.epithet,
     recommendedGenres: saved.recommendedGenres,
     sections: saved.sections,
     generatedAt: saved.generatedAt.toISOString(),

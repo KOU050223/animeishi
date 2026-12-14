@@ -63,6 +63,12 @@ const ITEMS: Item[] = [
     icon: "medal-outline",
     sub: "獲得した実績を表示します",
   },
+  {
+    type: "analysisBadge",
+    label: "傾向バッジ",
+    icon: "sparkles-outline",
+    sub: "AI 分析の称号とおすすめジャンル",
+  },
 ];
 
 export function AddElementSheetContent({

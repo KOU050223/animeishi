@@ -10,8 +10,10 @@ import {
 } from "@mobile/features/meishi/renderableImages";
 import { achievementBadgeLabel } from "@mobile/features/achievements/definitions";
 import { imageContentPosition } from "@mobile/features/meishi/imageFocus";
+import { analysisBadgeLines } from "@mobile/features/meishi/analysisBadge";
 import type {
   AchievementBadgeElement,
+  AnalysisBadgeElement,
   AnimeCollageElement,
   AnimeCountBadgeElement,
   ImageElement,
@@ -397,6 +399,64 @@ function AchievementBadgeRender({
   );
 }
 
+function AnalysisBadgeRender({
+  el,
+  ctx,
+  boxWidth,
+  boxHeight,
+  renderScale,
+}: {
+  el: AnalysisBadgeElement;
+  ctx: MeishiRenderContext;
+  boxWidth: number;
+  boxHeight: number;
+  renderScale: number;
+}) {
+  const { t } = useTranslation();
+  const lines = analysisBadgeLines(el.content, ctx.analysis);
+  const primary =
+    lines.kind === "lines" ? lines.primary : t("AI 視聴傾向（未分析）");
+  const secondary = lines.kind === "lines" ? lines.secondary : null;
+  const textStyle = {
+    fontWeight: fontWeightToRn(el.fontWeight),
+    fontFamily: resolveFontFamily(el.fontFamily),
+    color: el.color,
+  } as const;
+  return (
+    <View
+      style={{
+        width: boxWidth,
+        height: boxHeight,
+        borderRadius: Math.min(boxHeight / 2, 16 * renderScale),
+        backgroundColor: el.bgColor,
+        alignItems: "center",
+        justifyContent: "center",
+        paddingHorizontal: 10 * renderScale,
+        gap: 2 * renderScale,
+      }}
+    >
+      <Text
+        style={{ ...textStyle, fontSize: el.fontSize * renderScale }}
+        numberOfLines={1}
+      >
+        {primary}
+      </Text>
+      {secondary ? (
+        <Text
+          style={{
+            ...textStyle,
+            fontWeight: "400",
+            fontSize: el.fontSize * 0.75 * renderScale,
+          }}
+          numberOfLines={1}
+        >
+          {secondary}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 export function ElementRenderer({
   element,
   ctx,
@@ -477,6 +537,16 @@ export function ElementRenderer({
     case "achievementBadge":
       return (
         <AchievementBadgeRender
+          el={element}
+          ctx={ctx}
+          boxWidth={boxWidth}
+          boxHeight={boxHeight}
+          renderScale={renderScale}
+        />
+      );
+    case "analysisBadge":
+      return (
+        <AnalysisBadgeRender
           el={element}
           ctx={ctx}
           boxWidth={boxWidth}

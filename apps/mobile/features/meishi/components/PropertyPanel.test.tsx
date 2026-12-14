@@ -3,10 +3,16 @@ import { act, fireEvent, render, screen } from "@testing-library/react-native";
 import { PropertyPanel } from "@mobile/features/meishi/components/PropertyPanel";
 import i18n from "@mobile/lib/i18n";
 import type {
+  AnalysisBadgeElement,
   ImageElement,
   MeishiRenderContext,
   TextElement,
 } from "@mobile/features/meishi/types";
+
+const mockPush = jest.fn();
+jest.mock("expo-router", () => ({
+  useRouter: () => ({ push: mockPush }),
+}));
 
 jest.mock("react-native-gesture-handler", () => {
   let end:
@@ -326,5 +332,61 @@ describe("PropertyPanel", () => {
 
     await fireEvent.press(unselected);
     expect(onChange).toHaveBeenCalledWith({ color: "#ffffff" });
+  });
+
+  describe("傾向バッジ", () => {
+    const analysisBadge: AnalysisBadgeElement = {
+      id: "analysis-1",
+      type: "analysisBadge",
+      transform: { x: 0, y: 0, width: 0.6, height: 0.2, rotation: 0 },
+      content: "epithetAndGenres",
+      fontSize: 16,
+      fontWeight: "bold",
+      fontFamily: "system",
+      color: "#ffffff",
+      bgColor: "#7c3aed",
+    };
+
+    function renderBadgePanel(analysis: MeishiRenderContext["analysis"]) {
+      return render(
+        <PropertyPanel
+          element={analysisBadge}
+          context={{ ...context, analysis }}
+          onChange={jest.fn()}
+          onOpenTextEdit={jest.fn()}
+          onDelete={jest.fn()}
+          onDuplicate={jest.fn()}
+          onBringToFront={jest.fn()}
+          onSendToBack={jest.fn()}
+        />,
+      );
+    }
+
+    beforeEach(() => mockPush.mockClear());
+
+    it("分析をまだしていなければ分析画面への導線を出す", async () => {
+      await renderBadgePanel(null);
+      expect(
+        screen.getByText(
+          "AI 視聴傾向分析をすると、称号とおすすめジャンルがこのバッジに表示されます",
+        ),
+      ).toBeTruthy();
+      await fireEvent.press(screen.getByLabelText("分析する"));
+      expect(mockPush).toHaveBeenCalledWith("/analysis");
+    });
+
+    it("称号の無い古い分析結果なら分析のやり直しを案内する", async () => {
+      await renderBadgePanel({ epithet: null, recommendedGenres: ["SF"] });
+      expect(
+        screen.getByText("称号は分析をやり直すと表示されます"),
+      ).toBeTruthy();
+      expect(screen.getByLabelText("分析をやり直す")).toBeTruthy();
+    });
+
+    it("称号のある分析結果があれば導線を出さない", async () => {
+      await renderBadgePanel({ epithet: "作画オタク", recommendedGenres: [] });
+      expect(screen.queryByLabelText("分析する")).toBeNull();
+      expect(screen.queryByLabelText("分析をやり直す")).toBeNull();
+    });
   });
 });

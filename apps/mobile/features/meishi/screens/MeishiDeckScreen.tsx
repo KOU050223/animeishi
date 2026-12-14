@@ -23,6 +23,8 @@ import { usePublicMeishiSnapshot } from "@mobile/features/meishi/publicSnapshot/
 import { useFavorites } from "@mobile/features/favorites/useFavorites";
 import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
 import { useAchievements } from "@mobile/features/achievements/useAchievements";
+import { useAnalysis } from "@mobile/features/analysis/useAnalysis";
+import { toMeishiAnalysis } from "@mobile/features/meishi/analysisBadge";
 import { buildMeishiAnimeContext } from "@mobile/features/meishi/animeContext";
 import type { MeishiCardData } from "@mobile/features/meishi/types";
 import { useProfile } from "@mobile/features/me/useProfile";
@@ -38,6 +40,7 @@ export function MeishiDeckScreen() {
   const { data: favorites } = useFavorites();
   const { data: watchHistory } = useWatchHistory();
   const { data: achievements } = useAchievements();
+  const { data: analysis } = useAnalysis();
   const {
     cards,
     defaultCard,
@@ -61,6 +64,7 @@ export function MeishiDeckScreen() {
     },
     ...buildMeishiAnimeContext({ favorites, watchHistory }),
     achievements: achievements?.achievements,
+    analysis: toMeishiAnalysis(analysis?.analysis),
   };
   const { publish, clear, snapshotElement } = usePublicMeishiSnapshot(
     publishDocument,

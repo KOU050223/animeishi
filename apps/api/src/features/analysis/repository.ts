@@ -22,6 +22,7 @@ export class AnalysisRateLimitError extends Error {
 
 export type SavedAnalysis = {
   summary: string;
+  epithet: string | null;
   recommendedGenres: string[];
   sections: AnalysisSection[];
   generatedAt: Date;
@@ -35,6 +36,8 @@ const ANALYSIS_PAYLOAD_VERSION = 2;
 const storedPayloadSchema = z.object({
   v: z.literal(ANALYSIS_PAYLOAD_VERSION),
   genres: z.array(z.string()),
+  // 称号（issue #793）より前に保存した行には無い。
+  epithet: z.string().nullable().optional(),
   sections: z.array(
     z.object({
       key: z.string(),
@@ -67,6 +70,7 @@ function toSavedAnalysis(row: Analysis): SavedAnalysis | undefined {
   const payload = parseStoredPayload(row.payloadJson);
   return {
     summary: row.summary,
+    epithet: payload?.epithet ?? null,
     recommendedGenres: (payload?.genres ?? []).filter((g) =>
       (VALID_GENRES as readonly string[]).includes(g),
     ),
@@ -113,6 +117,7 @@ export function analysisRepository(db: DrizzleDb, currentUserId: string) {
 
     async saveMyAnalysis(data: {
       summary: string;
+      epithet: string | null;
       recommendedGenres: string[];
       sections: AnalysisSection[];
       inputHash: string;
@@ -125,6 +130,7 @@ export function analysisRepository(db: DrizzleDb, currentUserId: string) {
           payload_json = ${JSON.stringify({
             v: ANALYSIS_PAYLOAD_VERSION,
             genres: data.recommendedGenres,
+            epithet: data.epithet,
             sections: data.sections,
           })},
           work_count = ${data.workCount},

@@ -56,6 +56,7 @@ const TEST_BINDINGS = {
 
 const AI_PAYLOAD = {
   summary: "SF・ファンタジー系を中心に視聴しています",
+  epithet: "SF探究者",
   recommendedGenres: ["SF", "ファンタジー"],
 };
 
@@ -230,6 +231,7 @@ describe("視聴傾向分析 API", () => {
       const body = await res.json<{
         analysis: {
           summary: string;
+          epithet: string | null;
           recommendedGenres: string[];
           generatedAt: string;
           workCount: number;
@@ -238,6 +240,7 @@ describe("視聴傾向分析 API", () => {
       }>();
       expect(body.cached).toBe(false);
       expect(body.analysis.summary).toBe(AI_PAYLOAD.summary);
+      expect(body.analysis.epithet).toBe(AI_PAYLOAD.epithet);
       expect(body.analysis.recommendedGenres).toEqual(
         AI_PAYLOAD.recommendedGenres,
       );
@@ -272,6 +275,7 @@ describe("視聴傾向分析 API", () => {
           schema: {
             properties: expect.objectContaining({
               summary: { type: "string" },
+              epithet: { type: "string" },
               recommendedGenres: { type: "array", items: { type: "string" } },
               insights: expect.objectContaining({ type: "object" }),
             }),
@@ -341,6 +345,54 @@ describe("視聴傾向分析 API", () => {
       const body = await res.json<{
         analysis: { recommendedGenres: string[] };
       }>();
+      expect(body.analysis.recommendedGenres).toEqual(["SF"]);
+    });
+
+    it("POST /me/analysis: 称号は括弧を外して返し、長すぎる称号は null にする（issue #793）", async () => {
+      await seedHistory([101]);
+      aiRun.mockResolvedValueOnce(
+        aiChatCompletion({ ...AI_PAYLOAD, epithet: "「作画オタク」" }),
+      );
+      const first = await postAnalysis();
+      const firstBody = await first.json<{
+        analysis: { epithet: string | null };
+      }>();
+      expect(firstBody.analysis.epithet).toBe("作画オタク");
+
+      await seedHistory([102]);
+      aiRun.mockResolvedValueOnce(
+        aiChatCompletion({
+          ...AI_PAYLOAD,
+          epithet: "あらゆるジャンルを横断して作品を楽しむ人",
+        }),
+      );
+      const second = await postAnalysis();
+      const secondBody = await second.json<{
+        analysis: { epithet: string | null };
+      }>();
+      expect(secondBody.analysis.epithet).toBeNull();
+    });
+
+    it("GET /me/analysis: 称号が無い頃に保存した結果は epithet=null で返す（issue #793）", async () => {
+      await db.insert(analyses).values({
+        userId: USER_ID,
+        summary: "SF 中心の視聴傾向",
+        payloadJson: JSON.stringify({ v: 2, genres: ["SF"], sections: [] }),
+        inputHash: "old",
+        generatedAt: new Date(),
+        workCount: 1,
+        windowStartedAt: new Date(),
+        generationCount: 1,
+      });
+      const res = await buildApp().request(
+        "/me/analysis",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      const body = await res.json<{
+        analysis: { epithet: string | null; recommendedGenres: string[] };
+      }>();
+      expect(body.analysis.epithet).toBeNull();
       expect(body.analysis.recommendedGenres).toEqual(["SF"]);
     });
 
