@@ -5,7 +5,7 @@ import { blocks } from "./schema.db";
 /** viewerId と otherUser のどちらからもブロックしていない（ブロックは双方向に効く）。 */
 export function notBlockedBetween(
   db: DrizzleDb,
-  viewerId: string,
+  viewerId: SQLWrapper | string,
   otherUser: SQLWrapper | string,
 ) {
   return notExists(

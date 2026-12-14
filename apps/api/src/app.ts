@@ -23,6 +23,11 @@ import { health } from "./features/health";
 import { images } from "./features/images";
 import { importRoute } from "./features/import";
 import { avatar, me, meishiAssets } from "./features/me";
+import {
+  notificationSettingsRoute,
+  pushTokensRoute,
+} from "./features/notifications";
+import type { PushBindings } from "./features/notifications/dispatch";
 import { publicTierListsRoute } from "./features/public-tier-lists";
 import { share } from "./features/share";
 import { credits } from "./features/credits";
@@ -39,7 +44,8 @@ import { publicWorkListsRoute } from "./features/work-lists/public";
 import { works } from "./features/works";
 
 export type AppBindings = Env &
-  ObservabilityBindings & {
+  ObservabilityBindings &
+  PushBindings & {
     ALLOWED_ORIGINS?: string;
     COMMIT_SHA?: string;
     ENVIRONMENT?: string;
@@ -103,6 +109,8 @@ const authenticatedRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/me/friend-requests", friendRequests)
   .route("/me/friend-thanks", friendThanks)
   .route("/me/feed", feed)
+  .route("/me/push-tokens", pushTokensRoute)
+  .route("/me/notification-settings", notificationSettingsRoute)
   .route("/me/tier-lists", tierListsRoute)
   .route("/me/work-lists", workListsRoute)
   .route("/me/season-bests", seasonBestsRoute)

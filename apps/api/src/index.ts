@@ -6,6 +6,12 @@ import { resolveMissingMalIds } from "./lib/providers/kitsu/titleSearch";
 import { resolvePendingWorkGenres } from "./lib/catalog/workGenres";
 import { buildSentryOptions, runCronJob } from "./observability";
 import { syncAnnictCredits } from "./features/credits/sync";
+import { createExpoPushClient } from "./features/notifications/expoPush";
+import {
+  FRIEND_ACTIVITY_DIGEST_CRON,
+  sendFriendActivityDigests,
+} from "./features/notifications/digest";
+import { checkPushReceipts } from "./features/notifications/receipts";
 
 export { routes } from "./app";
 export type { AppType } from "./app";
@@ -64,12 +70,23 @@ async function runAnnictCreditsCron(
 
 export default Sentry.withSentry((env) => buildSentryOptions(env), {
   fetch: routes.fetch,
-  scheduled(_controller, env, ctx) {
+  scheduled(controller, env, ctx) {
     const db = createDb(env.DB);
+    const push = createExpoPushClient({ accessToken: env.EXPO_ACCESS_TOKEN });
+    if (controller.cron === FRIEND_ACTIVITY_DIGEST_CRON) {
+      ctx.waitUntil(
+        runCronJob(env, "friend_activity_digest", () =>
+          sendFriendActivityDigests(db, push),
+        ),
+      );
+      return;
+    }
+    // receipt の確認は Expo への問い合わせ 1 回だけなので、サブリクエストを
+    // 使い切りうるカタログ補完より先に済ませる。
     ctx.waitUntil(
-      runCatalogEnrichmentCron(env, db).then(() =>
-        runAnnictCreditsCron(env, db),
-      ),
+      runCronJob(env, "push_receipts", () => checkPushReceipts(db, push))
+        .then(() => runCatalogEnrichmentCron(env, db))
+        .then(() => runAnnictCreditsCron(env, db)),
     );
   },
 } satisfies ExportedHandler<AppBindings>);
