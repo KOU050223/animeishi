@@ -11,6 +11,7 @@ import type { GuestCtaSource } from "@animeishi/observability";
 import {
   WATCH_STATE_LABELS,
   tierLabelTextColor,
+  type SharedWatchHistorySort,
   type WatchState,
 } from "@animeishi/shared";
 import { renderSharePage, statsHtml } from "./layout";
@@ -678,8 +679,8 @@ const WATCH_HISTORY_SORTS = {
   added_asc: "追加が古い順",
   year_desc: "放送年が新しい順",
   year_asc: "放送年が古い順",
-} as const;
-type WatchHistorySort = keyof typeof WATCH_HISTORY_SORTS;
+} as const satisfies Record<SharedWatchHistorySort, string>;
+type WatchHistorySort = SharedWatchHistorySort;
 
 export type WatchHistoryView = {
   sort: WatchHistorySort;

@@ -1366,6 +1366,42 @@ describe("視聴履歴の共有", () => {
     expect(body.items[0]?.hostedImageUrl).toContain("/works/");
   });
 
+  it.each([
+    ["added_asc", ["見たアニメA", "見たアニメB"]],
+    ["added_desc", ["見たアニメB", "見たアニメA"]],
+    ["year_desc", ["見たアニメA", "見たアニメB"]],
+    ["year_asc", ["見たアニメB", "見たアニメA"]],
+    ["unknown", ["見たアニメB", "見たアニメA"]],
+  ])(
+    "GET /share/watch-history/:token: JSON 応答は ?sort=%s の並び順で返す",
+    async (sort, titles) => {
+      const app = buildWatchHistoryApp();
+      const token = await issueToken(app);
+
+      const res = await app.request(
+        `/share/watch-history/${token}?sort=${sort}`,
+        { method: "GET", headers: { Accept: "application/json" } },
+        TEST_BINDINGS,
+      );
+      expect(res.status).toBe(200);
+      const body = await res.json<SharedWatchHistoryJson>();
+      expect(body.items.map((item) => item.title)).toEqual(titles);
+    },
+  );
+
+  it("GET /share/watch-history/:token: JSON 応答は ?state= で視聴状態を絞り込む", async () => {
+    const app = buildWatchHistoryApp();
+    const token = await issueToken(app);
+
+    const res = await app.request(
+      `/share/watch-history/${token}?state=WATCHED`,
+      { method: "GET", headers: { Accept: "application/json" } },
+      TEST_BINDINGS,
+    );
+    const body = await res.json<SharedWatchHistoryJson>();
+    expect(body.items.map((item) => item.title)).toEqual(["見たアニメA"]);
+  });
+
   it("GET /share/watch-history/:token: Accept: text/html では JS なしの HTML 表を返す", async () => {
     const app = buildWatchHistoryApp();
     const token = await issueToken(app);

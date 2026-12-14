@@ -8,9 +8,14 @@ import {
   View,
 } from "react-native";
 import { Stack, useRouter } from "expo-router";
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
-import type { SharedWatchHistoryJson } from "@animeishi/shared";
+import {
+  SHARED_WATCH_HISTORY_SORTS,
+  type SharedWatchHistoryJson,
+  type SharedWatchHistorySort,
+} from "@animeishi/shared";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
 import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { BackButton } from "@mobile/components/ui";
 import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
@@ -34,13 +39,21 @@ const STATE_ORDER: readonly WatchState[] = [
   "STOP_WATCHING",
 ];
 
+const SORT_LABELS: Record<SharedWatchHistorySort, TranslationKey> = {
+  updated: "更新日順",
+  added_desc: "追加が新しい順",
+  added_asc: "追加が古い順",
+  year_desc: "放送年が新しい順",
+  year_asc: "放送年が古い順",
+};
+
 function seasonOnly(seasonName: string | null): string | null {
   return seasonName?.includes("-")
     ? (seasonName.split("-")[1] ?? null)
     : seasonName;
 }
 
-function StateChip({
+function Chip({
   label,
   selected,
   onPress,
@@ -116,9 +129,12 @@ export function SharedWatchHistoryScreen({ token }: { token: string | null }) {
   const router = useRouter();
   const colors = useThemeColors();
   const [state, setState] = useState<WatchState | null>(null);
+  const [sort, setSort] = useState<SharedWatchHistorySort>("updated");
+  // 絞り込みはチップの候補を全件から作るのでクライアントで行い、並び替えだけ API に任せる
   const query = useQuery({
-    ...sharedWatchHistoryQueries.query({ token: token ?? "" }),
+    ...sharedWatchHistoryQueries.query({ token: token ?? "", sort }),
     enabled: token !== null,
+    placeholderData: keepPreviousData,
   });
   const data = query.data;
 
@@ -176,28 +192,45 @@ export function SharedWatchHistoryScreen({ token }: { token: string | null }) {
           keyExtractor={(item) => String(item.annictWorkId)}
           testID="shared-watch-history-items"
           ListHeaderComponent={
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              className="py-3"
-              contentContainerStyle={{ gap: 6 }}
-            >
-              <StateChip
-                label={t("すべて")}
-                selected={state === null}
-                onPress={() => setState(null)}
-                testID="shared-watch-history-state-all"
-              />
-              {states.map((s) => (
-                <StateChip
-                  key={s}
-                  label={t(WATCH_STATUS_LABELS[s])}
-                  selected={state === s}
-                  onPress={() => setState(s)}
-                  testID={`shared-watch-history-state-${s}`}
+            <View className="gap-2 py-3">
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 6 }}
+                testID="shared-watch-history-sort-row"
+              >
+                {SHARED_WATCH_HISTORY_SORTS.map((key) => (
+                  <Chip
+                    key={key}
+                    label={t(SORT_LABELS[key])}
+                    selected={sort === key}
+                    onPress={() => setSort(key)}
+                    testID={`shared-watch-history-sort-${key}`}
+                  />
+                ))}
+              </ScrollView>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={{ gap: 6 }}
+              >
+                <Chip
+                  label={t("すべて")}
+                  selected={state === null}
+                  onPress={() => setState(null)}
+                  testID="shared-watch-history-state-all"
                 />
-              ))}
-            </ScrollView>
+                {states.map((s) => (
+                  <Chip
+                    key={s}
+                    label={t(WATCH_STATUS_LABELS[s])}
+                    selected={state === s}
+                    onPress={() => setState(s)}
+                    testID={`shared-watch-history-state-${s}`}
+                  />
+                ))}
+              </ScrollView>
+            </View>
           }
           renderItem={({ item }) => <ItemRow item={item} />}
           ListEmptyComponent={
