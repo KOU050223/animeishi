@@ -296,7 +296,7 @@ export function parseAiJsonOutput<T>(
   return parsed.data;
 }
 
-export function normalizeEpithet(raw: string | undefined): string | null {
+function normalizeEpithet(raw: string | undefined): string | null {
   if (raw === undefined) return null;
   const epithet = raw
     .replace(/[\p{Cc}\p{Cf}]+/gu, "")
