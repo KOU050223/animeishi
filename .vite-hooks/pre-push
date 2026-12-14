@@ -1,7 +1,11 @@
 # CI の "Lint & Type Check" / "Test" 相当。pre-commit の Oxlint では型エラーを
 # 拾えないため、push 前に tsc --noEmit とテストを回して CI 落ちを未然に防ぐ。
+# api-contract#check（OpenAPI 生成物の照合）と knip（未使用コードの検出）も
+# CI の Lint & Type Check ジョブで走るため、ここで先に潰す。
 # ディスパッチャ（.vite-hooks/_/h）は sh -e で実行するが、直接 sh で叩いた場合も
 # typecheck の失敗で止まるよう明示的に set -e する。
 set -e
+vp run @animeishi/api-contract#check
 vp run typecheck
 vp run test
+vp run knip

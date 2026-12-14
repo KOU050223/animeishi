@@ -72,7 +72,7 @@ vp -C apps/api exec hono request /me -H 'Authorization: Bearer ...' src/app.ts
 > ウォームアップ Cron を手動トリガーできる。
 
 - **push 前は必ず `vp run typecheck` を通す。** `vp run lint` は型エラーを拾わない
-  （pre-push フックでも typecheck と test が走る）
+  （pre-push フックでも typecheck・test・api-contract の照合・knip が走る）
 - 整形・lint の設定はルートの `vite.config.ts` に集約している。パッケージに
   `.oxfmtrc.json` や `.oxlintrc.json` を置いても効かない
 - `vp fmt` / `vp lint` を直接叩くときは `--ignore-path .oxfmtignore` を付ける
