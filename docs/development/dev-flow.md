@@ -14,7 +14,7 @@ status は GitHub 本体の自動遷移に逆らわず、そのままの意味�
 | status | 意味 | 誰が変えるか |
 | --- | --- | --- |
 | Backlog | とりあえず起こした Issue。着手できるかは未判断 | 人間 / エージェント |
-| Todo | 設計判断が済み、あとは作業するだけ。エージェントが着手してよいのはこれだけ | **人間だけ** |
+| Todo | 設計判断が済み、あとは作業するだけ。エージェントが着手してよいのはこれだけ | **人間の判断**（合意後の指示でエージェントが操作可） |
 | In progress | 誰か（人間・エージェント）が作業中（着手〜Draft PR） | 着手する人 / GitHub 自動 |
 | In review | Ready な PR が出ている（レビュー・マージ待ち） | GitHub 自動 |
 | Done | 完了 | GitHub 自動 |
@@ -50,8 +50,9 @@ Backlog ───────────────▶ Todo ──────
    └─────────── 作業中に見つけた先送り課題を起票（+ needs-owner-review）
 ```
 
-- **Backlog → Todo**: 人間が設計判断をして、決めた内容を Issue にコメントで残し、`needs-owner-review` が
-  付いていれば外してから移す。エージェントは Todo に移さない（「着手してよいか」の判断を人間に残すための線引き）
+- **Backlog → Todo**: 人間と壁打ちする等して設計判断を決め、決めた内容を Issue にコメントで残し、
+  `needs-owner-review` が付いていれば外してから移す。**エージェントは独断で Todo に移さない**
+  （人間の明示的な指示・合意があるときだけ操作する。「着手してよいか」の判断を人間に残すための線引き）
 - **Todo → In progress**: 着手する直前に移す。`Todo` 以外の Issue（すでに `In progress` や、人間が `Backlog` に
   戻したもの）には手を出さない（取り合い防止と着手承認の尊重）
 - **作業中に止まった・人間の確認待ちにする**:
@@ -83,12 +84,13 @@ gh issue list --search 'status:Backlog'          # 未判断の Issue（status �
 status の変更は `gh issue edit` ではできないので Taskfile のタスクで行う。GraphQL の status ID を直接扱わない。
 
 ```bash
+pnpm task issue:status ISSUE=123 STATUS=todo                 # Todo に移す（人間の明示的な指示・合意があるときだけ）
 pnpm task issue:status ISSUE=123 STATUS=in-progress          # Todo → In progress（Todo 以外はエラー）
 pnpm task issue:status ISSUE=123 STATUS=in-progress FORCE=1  # ユーザー番号指定時（In progress のみエラー）
 pnpm task issue:status ISSUE=123 STATUS=backlog              # Backlog に戻す
 ```
 
-- `STATUS=todo` はエラーにしている（Todo に移すのは人間だけ）
+- `STATUS=todo` は壁打ちで判断が固まったあとに人間の指示でエージェントが実行できるよう開放している（独断では使わない）
 - `STATUS=in-review` はエラーにしている（Ready PR のリンクで GitHub が自動で移す）
 - ラベルの付与・解除は標準の `gh issue edit <番号> --add-label needs-owner-review` / `--remove-label needs-owner-review` を使う
 
@@ -99,7 +101,7 @@ status なしの Issue は `status:Backlog` の検索に出ない。起票した
 ## 仕組みで縛っていない理由
 
 - エージェントはオーナーの `gh` トークンで動くので、GitHub 側では人間の操作と区別できない。
-  「Todo にするのは人間だけ」は権限では強制できず、ルールとして守らせている
+  「独断で Todo にしない」は権限では強制できず、ルールとして守らせている
 - GitHub GraphQL の `setIssueStatus` には「前の status が一致するときだけ更新する」原子的更新（CAS）がない。
   `pnpm task issue:status` の事前チェックは「すでに取り掛かっている／承認が取り消された Issue を踏まない」
   ためのベストエフォートであり、同時起動を完全に排他するロックではない

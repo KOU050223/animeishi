@@ -114,7 +114,7 @@ tasks:
   # 直接扱うと取り違えるので、名前で指定できるようにする。一覧は gh issue list --search 'status:Todo'。
   # 番号と status は CLI_ARGS ではなく変数で渡す（CLI_ARGS は sh -c で再評価されるため）。
   issue:status:
-    desc: "Issue 本体の status を変える（task issue:status ISSUE=<番号> STATUS=backlog|in-progress [FORCE=1]）"
+    desc: "Issue 本体の status を変える（task issue:status ISSUE=<番号> STATUS=backlog|todo|in-progress [FORCE=1]）"
     silent: true
     env:
       ISSUE: '{{.ISSUE | default ""}}'
@@ -126,15 +126,13 @@ tasks:
         set -euo pipefail
         case "$STATUS" in
           backlog) target="Backlog" ;;
+          todo) target="Todo" ;;
           in-progress) target="In progress" ;;
-          todo)
-            echo "エラー: Todo にするのは人間だけ。GitHub の Issue 画面から変える（docs/development/dev-flow.md）。" >&2
-            exit 1 ;;
           in-review)
             echo "エラー: In review は Ready PR のリンクで GitHub が自動で付ける。人間の判断・確認待ちはラベル needs-owner-review を使う（docs/development/dev-flow.md）。" >&2
             exit 1 ;;
           *)
-            echo "使い方: pnpm task issue:status ISSUE=<番号> STATUS=backlog|in-progress [FORCE=1]" >&2
+            echo "使い方: pnpm task issue:status ISSUE=<番号> STATUS=backlog|todo|in-progress [FORCE=1]" >&2
             exit 1 ;;
         esac
         if ! [[ "$ISSUE" =~ ^[0-9]+$ ]]; then
