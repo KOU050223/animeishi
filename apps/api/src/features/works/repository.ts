@@ -1,7 +1,13 @@
 import { and, desc, eq, inArray, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleDb } from "@api/db/client";
-import { annictWorks, annictCharacters, annictWorkCasts } from "@api/db/schema";
+import {
+  annictWorks,
+  annictCharacters,
+  annictWorkCasts,
+  workTitleAliases,
+} from "@api/db/schema";
+import { normalizeSearchText } from "@animeishi/shared";
 import { normalizeAnnictSeasonName } from "@api/lib/annict/client";
 import { IMAGE_SOURCE_BLOCKED } from "@api/lib/catalog/imageFallback";
 import type {
@@ -686,6 +692,50 @@ export function worksRepository(db: DrizzleDb) {
         .update(annictWorks)
         .set({ genres, genresFetchedAt: at })
         .where(eq(annictWorks.annictWorkId, annictWorkId));
+    },
+
+    async findWorkIdsByTitleAlias(normalizedQuery: string): Promise<number[]> {
+      const rows = await db
+        .selectDistinct({ annictWorkId: workTitleAliases.annictWorkId })
+        .from(workTitleAliases)
+        .where(eq(workTitleAliases.normalizedAlias, normalizedQuery));
+      return rows.map((r) => r.annictWorkId);
+    },
+
+    /** 作品のハッシュタグ由来の別名を置き換える。変わっていなければ書き込まない。 */
+    async replaceHashtagAlias(
+      annictWorkId: number,
+      alias: string | null,
+    ): Promise<void> {
+      const bySource = and(
+        eq(workTitleAliases.annictWorkId, annictWorkId),
+        eq(workTitleAliases.source, "hashtag"),
+      );
+      const current = await db
+        .select({ alias: workTitleAliases.alias })
+        .from(workTitleAliases)
+        .where(bySource);
+      if (
+        alias === null
+          ? current.length === 0
+          : current.length === 1 && current[0]?.alias === alias
+      ) {
+        return;
+      }
+      const remove = db.delete(workTitleAliases).where(bySource);
+      if (alias === null) {
+        await remove;
+        return;
+      }
+      await db.batch([
+        remove,
+        db.insert(workTitleAliases).values({
+          annictWorkId,
+          alias,
+          normalizedAlias: normalizeSearchText(alias),
+          source: "hashtag",
+        }),
+      ]);
     },
 
     async markGenreFetchAttempted(
