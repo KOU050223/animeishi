@@ -101,7 +101,7 @@
               "fill": "$foreground",
               "content": "ホーム",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700",
               "letterSpacing": 0.2
             }
@@ -554,7 +554,7 @@
                             "url": "posters/17025-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -592,7 +592,7 @@
                           "content": "信者ゼロの女神サマと始める異世界攻略",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -617,7 +617,7 @@
                             "url": "posters/17600-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -655,7 +655,7 @@
                           "content": "人付き合いが苦手な未亡人の雪女さんと呪いの指輪",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -680,7 +680,7 @@
                             "url": "posters/16646-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -718,7 +718,7 @@
                           "content": "弱気MAX令嬢なのに、辣腕婚約者様の賭けに乗ってしまった",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -743,7 +743,7 @@
                             "url": "posters/17088-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -781,7 +781,7 @@
                           "content": "ヤニねこ",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -806,7 +806,7 @@
                             "url": "posters/4614-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -844,7 +844,7 @@
                           "content": "ガーリッシュ ナンバー",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -869,7 +869,7 @@
                             "url": "posters/11196-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -907,7 +907,7 @@
                           "content": "マジカル★エクスプローラー",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -932,7 +932,7 @@
                             "url": "posters/3371-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -970,7 +970,7 @@
                           "content": "涼宮ハルヒの消失",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -1096,7 +1096,7 @@
                               "fill": "$muted",
                               "content": "2 時間前",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -1184,7 +1184,7 @@
                               "fill": "$muted",
                               "content": "5 時間前",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -1272,7 +1272,7 @@
                               "fill": "$muted",
                               "content": "昨日",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -1360,7 +1360,7 @@
                               "fill": "$muted",
                               "content": "昨日",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -1445,7 +1445,7 @@
                               "fill": "$muted",
                               "content": "2 日前",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -1470,7 +1470,7 @@
                   "fill": "$muted",
                   "content": "機能一覧・更新情報",
                   "fontFamily": "$font-sans",
-                  "fontSize": "$font-size-footnote",
+                  "fontSize": "$font-size-subhead",
                   "fontWeight": "normal"
                 }
               ]
@@ -1505,7 +1505,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -1521,7 +1521,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -1555,7 +1555,7 @@
                   "name": "Tab ライブラリ",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -1578,7 +1578,8 @@
                       "fill": "$muted",
                       "content": "ライブラリ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -1588,7 +1589,7 @@
                   "name": "Tab ひろば",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -1611,7 +1612,8 @@
                       "fill": "$muted",
                       "content": "ひろば",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -1621,7 +1623,7 @@
                   "name": "Tab 名刺",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -1644,7 +1646,8 @@
                       "fill": "$muted",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -1753,7 +1756,7 @@
               "fill": "$foreground",
               "content": "名刺",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700"
             },
             {
@@ -1813,13 +1816,13 @@
                   "width": 350,
                   "height": 219,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
-                    "color": "#0F172A1A",
+                    "color": "$shadow-floating",
                     "offset": {
                       "x": 0,
                       "y": 6
@@ -1845,7 +1848,7 @@
                           "width": 56,
                           "height": 56,
                           "fill": "#334155",
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
@@ -1886,7 +1889,7 @@
                               "fill": "$secondary",
                               "content": "物語の余韻を語りたい人",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -1902,7 +1905,7 @@
                       "width": "fill_container",
                       "content": "「人の心は、時間をかけて知っていくものだ」",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     },
                     {
@@ -2023,7 +2026,7 @@
                       "width": "fill_container",
                       "height": 48,
                       "fill": "$primary",
-                      "cornerRadius": "$radius-xl",
+                      "cornerRadius": "$radius-control",
                       "gap": "$space-2",
                       "justifyContent": "center",
                       "alignItems": "center",
@@ -2057,7 +2060,7 @@
                       "width": "fill_container",
                       "height": 48,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-xl",
+                      "cornerRadius": "$radius-control",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "gap": "$space-2",
@@ -2126,7 +2129,7 @@
               "name": "実績（1 行に圧縮・押すと一覧）",
               "width": "fill_container",
               "fill": "$surface",
-              "cornerRadius": "$radius-xl",
+              "cornerRadius": "$radius-control",
               "stroke": "$border",
               "strokeWidth": 1,
               "gap": "$space-3",
@@ -2406,7 +2409,7 @@
                   "clip": true,
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -2475,7 +2478,7 @@
                               "fill": "$muted",
                               "content": "今日 名刺を交換",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -2556,7 +2559,7 @@
                               "fill": "$muted",
                               "content": "12 月 10 日に交換",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -2634,7 +2637,7 @@
                               "fill": "$muted",
                               "content": "12 月 2 日に交換",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -2685,7 +2688,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -2700,7 +2703,7 @@
                   "name": "Tab ホーム",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -2723,7 +2726,8 @@
                       "fill": "$muted",
                       "content": "ホーム",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -2733,7 +2737,7 @@
                   "name": "Tab ライブラリ",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -2756,7 +2760,8 @@
                       "fill": "$muted",
                       "content": "ライブラリ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -2766,7 +2771,7 @@
                   "name": "Tab ひろば",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -2789,7 +2794,8 @@
                       "fill": "$muted",
                       "content": "ひろば",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -2800,7 +2806,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -3020,7 +3026,7 @@
                       "fill": "$muted",
                       "content": "連携と取り込み",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -3181,7 +3187,7 @@
                   "width": "fill_container",
                   "content": "視聴記録を Annict と同期します",
                   "fontFamily": "$font-sans",
-                  "fontSize": "$font-size-footnote",
+                  "fontSize": "$font-size-subhead",
                   "fontWeight": "normal"
                 }
               ]
@@ -3210,7 +3216,7 @@
                       "fill": "$muted",
                       "content": "通知とプライバシー",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -3398,7 +3404,7 @@
                       "fill": "$muted",
                       "content": "サポート",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -3630,7 +3636,7 @@
                       "fill": "$muted",
                       "content": "このアプリについて",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -3798,7 +3804,7 @@
                       "fill": "$muted",
                       "content": "アカウント",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -3939,7 +3945,7 @@
               "fill": "$muted",
               "content": "アニ名刺 1.0.0 (42)",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-footnote",
+              "fontSize": "$font-size-subhead",
               "fontWeight": "normal"
             }
           ]
@@ -4045,7 +4051,7 @@
               "fill": "$foreground",
               "content": "ライブラリ",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700"
             },
             {
@@ -4096,7 +4102,7 @@
               "width": "fill_container",
               "height": 36,
               "fill": "$surface-muted",
-              "cornerRadius": "$radius-control",
+              "cornerRadius": "$radius-xl",
               "padding": 3,
               "children": [
                 {
@@ -4110,7 +4116,7 @@
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
-                    "color": "#0F172A1F",
+                    "color": "$shadow-raised",
                     "offset": {
                       "x": 0,
                       "y": 1
@@ -4127,7 +4133,7 @@
                       "fill": "$foreground",
                       "content": "アニメ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -4149,7 +4155,8 @@
                       "fill": "$secondary",
                       "content": "視聴履歴",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout"
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -4170,7 +4177,8 @@
                       "fill": "$secondary",
                       "content": "推し",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout"
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -4183,7 +4191,7 @@
               "width": "fill_container",
               "height": 44,
               "fill": "$surface-muted",
-              "cornerRadius": "$radius-xl",
+              "cornerRadius": "$radius-control",
               "gap": "$space-2",
               "padding": [
                 0,
@@ -4242,7 +4250,7 @@
                       "fill": "$on-primary",
                       "content": "2026 年 秋",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     },
                     {
@@ -4280,7 +4288,7 @@
                       "fill": "$foreground",
                       "content": "人気順",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     },
                     {
@@ -4318,7 +4326,7 @@
                       "fill": "$foreground",
                       "content": "絞り込み",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     },
                     {
@@ -4350,7 +4358,7 @@
                   "fill": "$muted",
                   "content": "203 作品",
                   "fontFamily": "$font-sans",
-                  "fontSize": "$font-size-footnote",
+                  "fontSize": "$font-size-subhead",
                   "fontWeight": "normal"
                 },
                 {
@@ -4377,7 +4385,7 @@
                       "fill": "$primary-text",
                       "content": "今期の Tier 表",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "500"
                     }
                   ]
@@ -4391,7 +4399,7 @@
               "clip": true,
               "width": "fill_container",
               "fill": "$surface",
-              "cornerRadius": "$radius-2xl",
+              "cornerRadius": "$radius-sheet",
               "stroke": "$border",
               "strokeWidth": 1,
               "layout": "vertical",
@@ -4454,7 +4462,7 @@
                           "fill": "$primary-text",
                           "content": "見たい",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -4539,7 +4547,7 @@
                           "fill": "$muted",
                           "content": "2026 年 秋",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -4624,7 +4632,7 @@
                           "fill": "$muted",
                           "content": "2026 年 秋",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -4709,7 +4717,7 @@
                           "fill": "$primary-text",
                           "content": "見たい",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -4791,7 +4799,7 @@
                           "fill": "$muted",
                           "content": "2026 年 秋",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -4873,7 +4881,7 @@
                           "fill": "$muted",
                           "content": "2026 年 秋",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -4955,7 +4963,7 @@
                           "fill": "$muted",
                           "content": "2026 年 秋",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -5037,7 +5045,7 @@
                           "fill": "$muted",
                           "content": "2026 年 秋",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -5096,7 +5104,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -5111,7 +5119,7 @@
                   "name": "Tab ホーム",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -5134,7 +5142,8 @@
                       "fill": "$muted",
                       "content": "ホーム",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -5145,7 +5154,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -5179,7 +5188,7 @@
                   "name": "Tab ひろば",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -5202,7 +5211,8 @@
                       "fill": "$muted",
                       "content": "ひろば",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -5212,7 +5222,7 @@
                   "name": "Tab 名刺",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -5235,7 +5245,8 @@
                       "fill": "$muted",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -5342,7 +5353,7 @@
               "fill": "$foreground",
               "content": "ひろば",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700"
             }
           ]
@@ -5368,7 +5379,7 @@
               "width": "fill_container",
               "height": 36,
               "fill": "$surface-muted",
-              "cornerRadius": "$radius-control",
+              "cornerRadius": "$radius-xl",
               "padding": 3,
               "children": [
                 {
@@ -5382,7 +5393,7 @@
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
-                    "color": "#0F172A1F",
+                    "color": "$shadow-raised",
                     "offset": {
                       "x": 0,
                       "y": 1
@@ -5399,7 +5410,7 @@
                       "fill": "$foreground",
                       "content": "つくる",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -5421,7 +5432,8 @@
                       "fill": "$secondary",
                       "content": "みつける",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout"
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -5440,7 +5452,7 @@
                   "name": "Create Tier 表",
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -5462,7 +5474,7 @@
                           "width": 36,
                           "height": 36,
                           "fill": "#00000000",
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-xl",
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
@@ -5517,7 +5529,7 @@
                           "width": "fill_container",
                           "content": "今期の作品をランク分け",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -5530,7 +5542,7 @@
                   "name": "Create 作品リスト",
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -5552,7 +5564,7 @@
                           "width": 36,
                           "height": 36,
                           "fill": "#00000000",
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-xl",
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
@@ -5607,7 +5619,7 @@
                           "width": "fill_container",
                           "content": "テーマで作品を集める",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -5661,7 +5673,7 @@
                   "clip": true,
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-xl",
+                  "cornerRadius": "$radius-control",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -5714,7 +5726,7 @@
                                   "fill": "$muted",
                                   "content": "24 作品",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 },
                                 {
@@ -5810,7 +5822,7 @@
                                   "fill": "$muted",
                                   "content": "31 作品",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 },
                                 {
@@ -5903,7 +5915,7 @@
                                   "fill": "$muted",
                                   "content": "18 作品",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 },
                                 {
@@ -6000,7 +6012,7 @@
                   "clip": true,
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -6053,7 +6065,7 @@
                                   "fill": "$muted",
                                   "content": "0 作品",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 },
                                 {
@@ -6146,7 +6158,7 @@
                                   "fill": "$muted",
                                   "content": "5 作品",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 },
                                 {
@@ -6228,7 +6240,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -6243,7 +6255,7 @@
                   "name": "Tab ホーム",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -6266,7 +6278,8 @@
                       "fill": "$muted",
                       "content": "ホーム",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -6276,7 +6289,7 @@
                   "name": "Tab ライブラリ",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -6299,7 +6312,8 @@
                       "fill": "$muted",
                       "content": "ライブラリ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -6310,7 +6324,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -6344,7 +6358,7 @@
                   "name": "Tab 名刺",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -6367,7 +6381,8 @@
                       "fill": "$muted",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -6474,7 +6489,7 @@
               "fill": "$foreground",
               "content": "ひろば",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700"
             }
           ]
@@ -6500,7 +6515,7 @@
               "width": "fill_container",
               "height": 36,
               "fill": "$surface-muted",
-              "cornerRadius": "$radius-control",
+              "cornerRadius": "$radius-xl",
               "padding": 3,
               "children": [
                 {
@@ -6520,7 +6535,8 @@
                       "fill": "$secondary",
                       "content": "つくる",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout"
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -6535,7 +6551,7 @@
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
-                    "color": "#0F172A1F",
+                    "color": "$shadow-raised",
                     "offset": {
                       "x": 0,
                       "y": 1
@@ -6552,7 +6568,7 @@
                       "fill": "$foreground",
                       "content": "みつける",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -6573,7 +6589,7 @@
                   "name": "Chip すべて",
                   "height": 32,
                   "fill": "$foreground",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "padding": [
                     0,
                     "$space-3"
@@ -6587,7 +6603,7 @@
                       "fill": "$on-primary",
                       "content": "すべて",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -6598,7 +6614,7 @@
                   "name": "Chip 作品リスト",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -6614,7 +6630,7 @@
                       "fill": "$foreground",
                       "content": "作品リスト",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -6625,7 +6641,7 @@
                   "name": "Chip Tier 表",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -6641,7 +6657,7 @@
                       "fill": "$foreground",
                       "content": "Tier 表",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -6652,7 +6668,7 @@
                   "name": "Chip 名刺",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -6668,7 +6684,7 @@
                       "fill": "$foreground",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -6690,7 +6706,7 @@
                   "fill": "$muted",
                   "content": "128 件",
                   "fontFamily": "$font-sans",
-                  "fontSize": "$font-size-footnote",
+                  "fontSize": "$font-size-subhead",
                   "fontWeight": "normal"
                 },
                 {
@@ -6707,7 +6723,7 @@
                       "fill": "$primary-text",
                       "content": "いいね順",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "500"
                     },
                     {
@@ -6738,7 +6754,7 @@
                   "name": "Result 2026 年 秋アニメ Tier",
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -6752,7 +6768,7 @@
                       "width": "fill_container",
                       "height": 96,
                       "fill": "$surface-muted",
-                      "cornerRadius": "$radius-control",
+                      "cornerRadius": "$radius-xl",
                       "gap": "$space-1.5",
                       "padding": "$space-2.5",
                       "alignItems": "center",
@@ -6842,7 +6858,7 @@
                               "fill": "$muted",
                               "content": "Tier 表 · ハル",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -6871,7 +6887,7 @@
                               "fill": "$muted",
                               "content": "42",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -6886,7 +6902,7 @@
                   "name": "Result 泣ける最終回 10 選",
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -6900,7 +6916,7 @@
                       "width": "fill_container",
                       "height": 96,
                       "fill": "$surface-muted",
-                      "cornerRadius": "$radius-control",
+                      "cornerRadius": "$radius-xl",
                       "gap": "$space-1.5",
                       "padding": "$space-2.5",
                       "alignItems": "center",
@@ -7023,7 +7039,7 @@
                               "fill": "$muted",
                               "content": "作品リスト · みなと",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -7052,7 +7068,7 @@
                               "fill": "$muted",
                               "content": "31",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -7067,7 +7083,7 @@
                   "name": "Result ゆきの名刺",
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -7082,13 +7098,13 @@
                       "width": 300,
                       "height": 188,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-2xl",
+                      "cornerRadius": "$radius-sheet",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "effect": {
                         "type": "shadow",
                         "shadowType": "outer",
-                        "color": "#0F172A1A",
+                        "color": "$shadow-floating",
                         "offset": {
                           "x": 0,
                           "y": 6
@@ -7114,7 +7130,7 @@
                               "width": 56,
                               "height": 56,
                               "fill": "#059669",
-                              "cornerRadius": "$radius-xl",
+                              "cornerRadius": "$radius-control",
                               "justifyContent": "center",
                               "alignItems": "center",
                               "children": [
@@ -7155,7 +7171,7 @@
                                   "fill": "$secondary",
                                   "content": "日常系とライブ作画が好き",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 }
                               ]
@@ -7171,7 +7187,7 @@
                           "width": "fill_container",
                           "content": "「好きなものを好きと言える場所」",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         },
                         {
@@ -7334,7 +7350,7 @@
                               "fill": "$muted",
                               "content": "名刺 · ゆき",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -7363,7 +7379,7 @@
                               "fill": "$muted",
                               "content": "18",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -7404,7 +7420,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -7419,7 +7435,7 @@
                   "name": "Tab ホーム",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -7442,7 +7458,8 @@
                       "fill": "$muted",
                       "content": "ホーム",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -7452,7 +7469,7 @@
                   "name": "Tab ライブラリ",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -7475,7 +7492,8 @@
                       "fill": "$muted",
                       "content": "ライブラリ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -7486,7 +7504,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -7520,7 +7538,7 @@
                   "name": "Tab 名刺",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -7543,7 +7561,8 @@
                       "fill": "$muted",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -7652,7 +7671,7 @@
               "fill": "$foreground",
               "content": "ライブラリ",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700"
             },
             {
@@ -7703,7 +7722,7 @@
               "width": "fill_container",
               "height": 36,
               "fill": "$surface-muted",
-              "cornerRadius": "$radius-control",
+              "cornerRadius": "$radius-xl",
               "padding": 3,
               "children": [
                 {
@@ -7724,7 +7743,7 @@
                       "fill": "$secondary",
                       "content": "アニメ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -7747,7 +7766,7 @@
                       "fill": "$foreground",
                       "content": "視聴履歴",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -7769,7 +7788,8 @@
                       "fill": "$secondary",
                       "content": "推し",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout"
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -7798,7 +7818,7 @@
                   "width": 36,
                   "height": 36,
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-control",
+                  "cornerRadius": "$radius-xl",
                   "justifyContent": "center",
                   "alignItems": "center",
                   "children": [
@@ -7839,7 +7859,7 @@
                       "fill": "$muted",
                       "content": "今期はファンタジー多め・完走率 82%",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -7903,7 +7923,7 @@
                       "fill": "$on-primary",
                       "content": "すべて",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "600"
                     }
                   ]
@@ -7930,7 +7950,7 @@
                       "fill": "$secondary",
                       "content": "視聴中",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "500"
                     }
                   ]
@@ -7957,7 +7977,7 @@
                       "fill": "$secondary",
                       "content": "視聴済",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "500"
                     }
                   ]
@@ -7984,7 +8004,7 @@
                       "fill": "$secondary",
                       "content": "視聴予定",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "500"
                     }
                   ]
@@ -8011,7 +8031,7 @@
                       "fill": "$secondary",
                       "content": "断念",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "500"
                     }
                   ]
@@ -8040,7 +8060,7 @@
                       "fill": "$secondary",
                       "content": "更新日順",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "500"
                     },
                     {
@@ -8069,7 +8089,7 @@
                       "fill": "$secondary",
                       "content": "放送年代",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "500"
                     },
                     {
@@ -8093,7 +8113,7 @@
               "clip": true,
               "width": "fill_container",
               "fill": "$surface",
-              "cornerRadius": "$radius-xl",
+              "cornerRadius": "$radius-control",
               "stroke": "$border",
               "strokeWidth": 1,
               "layout": "vertical",
@@ -8732,7 +8752,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -8747,7 +8767,7 @@
                   "name": "Tab ホーム",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -8770,7 +8790,8 @@
                       "fill": "$muted",
                       "content": "ホーム",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -8781,7 +8802,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -8815,7 +8836,7 @@
                   "name": "Tab ひろば",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -8838,7 +8859,8 @@
                       "fill": "$muted",
                       "content": "ひろば",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -8848,7 +8870,7 @@
                   "name": "Tab 名刺",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -8871,7 +8893,8 @@
                       "fill": "$muted",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -8980,7 +9003,7 @@
               "fill": "$foreground",
               "content": "ライブラリ",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700"
             },
             {
@@ -9031,7 +9054,7 @@
               "width": "fill_container",
               "height": 36,
               "fill": "$surface-muted",
-              "cornerRadius": "$radius-control",
+              "cornerRadius": "$radius-xl",
               "padding": 3,
               "children": [
                 {
@@ -9052,7 +9075,7 @@
                       "fill": "$secondary",
                       "content": "アニメ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -9074,7 +9097,8 @@
                       "fill": "$secondary",
                       "content": "視聴履歴",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout"
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -9096,7 +9120,7 @@
                       "fill": "$foreground",
                       "content": "推し",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -9145,7 +9169,7 @@
                       "fill": "$primary-text",
                       "content": "並べ替え",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -9158,7 +9182,7 @@
               "name": "Lists Link（作品リストへの入口）",
               "width": "fill_container",
               "fill": "$surface",
-              "cornerRadius": "$radius-xl",
+              "cornerRadius": "$radius-control",
               "stroke": "$border",
               "strokeWidth": 1,
               "gap": "$space-3",
@@ -9255,7 +9279,7 @@
                             "url": "posters/16646-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control"
+                          "cornerRadius": "$radius-xl"
                         },
                         {
                           "type": "text",
@@ -9266,7 +9290,7 @@
                           "width": "fill_container",
                           "content": "弱気MAX令嬢なのに、辣腕婚約者様の賭けに乗ってしまった",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -9291,7 +9315,7 @@
                             "url": "posters/17864-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control"
+                          "cornerRadius": "$radius-xl"
                         },
                         {
                           "type": "text",
@@ -9302,7 +9326,7 @@
                           "width": "fill_container",
                           "content": "氷の城壁 第2期",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -9327,7 +9351,7 @@
                             "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control"
+                          "cornerRadius": "$radius-xl"
                         },
                         {
                           "type": "text",
@@ -9338,7 +9362,7 @@
                           "width": "fill_container",
                           "content": "生徒会にも穴はある！",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -9372,7 +9396,7 @@
                             "url": "posters/17547-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control"
+                          "cornerRadius": "$radius-xl"
                         },
                         {
                           "type": "text",
@@ -9383,7 +9407,7 @@
                           "width": "fill_container",
                           "content": "彼女の友達",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -9408,7 +9432,7 @@
                             "url": "posters/752-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control"
+                          "cornerRadius": "$radius-xl"
                         },
                         {
                           "type": "text",
@@ -9419,7 +9443,7 @@
                           "width": "fill_container",
                           "content": "コードギアス 反逆のルルーシュ R2",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -9444,7 +9468,7 @@
                             "url": "posters/3371-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control"
+                          "cornerRadius": "$radius-xl"
                         },
                         {
                           "type": "text",
@@ -9455,7 +9479,7 @@
                           "width": "fill_container",
                           "content": "涼宮ハルヒの消失",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -9489,7 +9513,7 @@
                             "url": "posters/16646-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control"
+                          "cornerRadius": "$radius-xl"
                         },
                         {
                           "type": "text",
@@ -9500,7 +9524,7 @@
                           "width": "fill_container",
                           "content": "弱気MAX令嬢なのに、辣腕婚約者様の賭けに乗ってしまった",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -9525,7 +9549,7 @@
                             "url": "posters/17864-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control"
+                          "cornerRadius": "$radius-xl"
                         },
                         {
                           "type": "text",
@@ -9536,7 +9560,7 @@
                           "width": "fill_container",
                           "content": "氷の城壁 第2期",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -9561,7 +9585,7 @@
                             "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control"
+                          "cornerRadius": "$radius-xl"
                         },
                         {
                           "type": "text",
@@ -9572,7 +9596,7 @@
                           "width": "fill_container",
                           "content": "生徒会にも穴はある！",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -9611,7 +9635,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -9626,7 +9650,7 @@
                   "name": "Tab ホーム",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -9649,7 +9673,8 @@
                       "fill": "$muted",
                       "content": "ホーム",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -9660,7 +9685,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -9694,7 +9719,7 @@
                   "name": "Tab ひろば",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -9717,7 +9742,8 @@
                       "fill": "$muted",
                       "content": "ひろば",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -9727,7 +9753,7 @@
                   "name": "Tab 名刺",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -9750,7 +9776,8 @@
                       "fill": "$muted",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -9870,7 +9897,7 @@
               "fill": "$foreground",
               "content": "ホーム",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700",
               "letterSpacing": 0.2
             }
@@ -10323,7 +10350,7 @@
                             "url": "posters/17025-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10361,7 +10388,7 @@
                           "content": "信者ゼロの女神サマと始める異世界攻略",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -10386,7 +10413,7 @@
                             "url": "posters/17600-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10424,7 +10451,7 @@
                           "content": "人付き合いが苦手な未亡人の雪女さんと呪いの指輪",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -10449,7 +10476,7 @@
                             "url": "posters/16646-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10487,7 +10514,7 @@
                           "content": "弱気MAX令嬢なのに、辣腕婚約者様の賭けに乗ってしまった",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -10512,7 +10539,7 @@
                             "url": "posters/17088-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10550,7 +10577,7 @@
                           "content": "ヤニねこ",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -10575,7 +10602,7 @@
                             "url": "posters/4614-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10613,7 +10640,7 @@
                           "content": "ガーリッシュ ナンバー",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -10638,7 +10665,7 @@
                             "url": "posters/11196-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10676,7 +10703,7 @@
                           "content": "マジカル★エクスプローラー",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -10701,7 +10728,7 @@
                             "url": "posters/3371-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10739,7 +10766,7 @@
                           "content": "涼宮ハルヒの消失",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "600"
                         }
                       ]
@@ -10865,7 +10892,7 @@
                               "fill": "$muted",
                               "content": "2 時間前",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -10953,7 +10980,7 @@
                               "fill": "$muted",
                               "content": "5 時間前",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -11041,7 +11068,7 @@
                               "fill": "$muted",
                               "content": "昨日",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -11129,7 +11156,7 @@
                               "fill": "$muted",
                               "content": "昨日",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -11214,7 +11241,7 @@
                               "fill": "$muted",
                               "content": "2 日前",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -11239,7 +11266,7 @@
                   "fill": "$muted",
                   "content": "機能一覧・更新情報",
                   "fontFamily": "$font-sans",
-                  "fontSize": "$font-size-footnote",
+                  "fontSize": "$font-size-subhead",
                   "fontWeight": "normal"
                 }
               ]
@@ -11271,7 +11298,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -11287,7 +11314,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -11321,7 +11348,7 @@
                   "name": "Tab ライブラリ",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -11344,7 +11371,8 @@
                       "fill": "$muted",
                       "content": "ライブラリ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -11354,7 +11382,7 @@
                   "name": "Tab ひろば",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -11377,7 +11405,8 @@
                       "fill": "$muted",
                       "content": "ひろば",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -11387,7 +11416,7 @@
                   "name": "Tab 名刺",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -11410,7 +11439,8 @@
                       "fill": "$muted",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -11515,7 +11545,7 @@
               "fill": "$foreground",
               "content": "ひろば",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700"
             }
           ]
@@ -11541,7 +11571,7 @@
               "width": "fill_container",
               "height": 36,
               "fill": "$surface-muted",
-              "cornerRadius": "$radius-control",
+              "cornerRadius": "$radius-xl",
               "padding": 3,
               "children": [
                 {
@@ -11555,7 +11585,7 @@
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
-                    "color": "#0F172A1F",
+                    "color": "$shadow-raised",
                     "offset": {
                       "x": 0,
                       "y": 1
@@ -11572,7 +11602,7 @@
                       "fill": "$foreground",
                       "content": "つくる",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -11594,7 +11624,8 @@
                       "fill": "$secondary",
                       "content": "みつける",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout"
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -11613,7 +11644,7 @@
                   "name": "Create Tier 表",
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -11635,7 +11666,7 @@
                           "width": 36,
                           "height": 36,
                           "fill": "#00000000",
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-xl",
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
@@ -11690,7 +11721,7 @@
                           "width": "fill_container",
                           "content": "今期の作品をランク分け",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -11703,7 +11734,7 @@
                   "name": "Create 作品リスト",
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -11725,7 +11756,7 @@
                           "width": 36,
                           "height": 36,
                           "fill": "#00000000",
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-xl",
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
@@ -11780,7 +11811,7 @@
                           "width": "fill_container",
                           "content": "テーマで作品を集める",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         }
                       ]
@@ -11834,7 +11865,7 @@
                   "clip": true,
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-xl",
+                  "cornerRadius": "$radius-control",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -11887,7 +11918,7 @@
                                   "fill": "$muted",
                                   "content": "24 作品",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 },
                                 {
@@ -11983,7 +12014,7 @@
                                   "fill": "$muted",
                                   "content": "31 作品",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 },
                                 {
@@ -12076,7 +12107,7 @@
                                   "fill": "$muted",
                                   "content": "18 作品",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 },
                                 {
@@ -12173,7 +12204,7 @@
                   "clip": true,
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -12226,7 +12257,7 @@
                                   "fill": "$muted",
                                   "content": "0 作品",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 },
                                 {
@@ -12319,7 +12350,7 @@
                                   "fill": "$muted",
                                   "content": "5 作品",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 },
                                 {
@@ -12398,7 +12429,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -12413,7 +12444,7 @@
                   "name": "Tab ホーム",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -12436,7 +12467,8 @@
                       "fill": "$muted",
                       "content": "ホーム",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -12446,7 +12478,7 @@
                   "name": "Tab ライブラリ",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -12469,7 +12501,8 @@
                       "fill": "$muted",
                       "content": "ライブラリ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -12480,7 +12513,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -12514,7 +12547,7 @@
                   "name": "Tab 名刺",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -12537,7 +12570,8 @@
                       "fill": "$muted",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -12642,7 +12676,7 @@
               "fill": "$foreground",
               "content": "ひろば",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700"
             }
           ]
@@ -12668,7 +12702,7 @@
               "width": "fill_container",
               "height": 36,
               "fill": "$surface-muted",
-              "cornerRadius": "$radius-control",
+              "cornerRadius": "$radius-xl",
               "padding": 3,
               "children": [
                 {
@@ -12688,7 +12722,8 @@
                       "fill": "$secondary",
                       "content": "つくる",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout"
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -12703,7 +12738,7 @@
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
-                    "color": "#0F172A1F",
+                    "color": "$shadow-raised",
                     "offset": {
                       "x": 0,
                       "y": 1
@@ -12720,7 +12755,7 @@
                       "fill": "$foreground",
                       "content": "みつける",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -12741,7 +12776,7 @@
                   "name": "Chip すべて",
                   "height": 32,
                   "fill": "$foreground",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "padding": [
                     0,
                     "$space-3"
@@ -12755,7 +12790,7 @@
                       "fill": "$on-primary",
                       "content": "すべて",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -12766,7 +12801,7 @@
                   "name": "Chip 作品リスト",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -12782,7 +12817,7 @@
                       "fill": "$foreground",
                       "content": "作品リスト",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -12793,7 +12828,7 @@
                   "name": "Chip Tier 表",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -12809,7 +12844,7 @@
                       "fill": "$foreground",
                       "content": "Tier 表",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -12820,7 +12855,7 @@
                   "name": "Chip 名刺",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -12836,7 +12871,7 @@
                       "fill": "$foreground",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "600"
                     }
                   ]
@@ -12858,7 +12893,7 @@
                   "fill": "$muted",
                   "content": "128 件",
                   "fontFamily": "$font-sans",
-                  "fontSize": "$font-size-footnote",
+                  "fontSize": "$font-size-subhead",
                   "fontWeight": "normal"
                 },
                 {
@@ -12875,7 +12910,7 @@
                       "fill": "$primary-text",
                       "content": "いいね順",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-callout",
+                      "fontSize": "$font-size-label",
                       "fontWeight": "500"
                     },
                     {
@@ -12906,7 +12941,7 @@
                   "name": "Result 2026 年 秋アニメ Tier",
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -12920,7 +12955,7 @@
                       "width": "fill_container",
                       "height": 96,
                       "fill": "$surface-muted",
-                      "cornerRadius": "$radius-control",
+                      "cornerRadius": "$radius-xl",
                       "gap": "$space-1.5",
                       "padding": "$space-2.5",
                       "alignItems": "center",
@@ -13010,7 +13045,7 @@
                               "fill": "$muted",
                               "content": "Tier 表 · ハル",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -13039,7 +13074,7 @@
                               "fill": "$muted",
                               "content": "42",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -13054,7 +13089,7 @@
                   "name": "Result 泣ける最終回 10 選",
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -13068,7 +13103,7 @@
                       "width": "fill_container",
                       "height": 96,
                       "fill": "$surface-muted",
-                      "cornerRadius": "$radius-control",
+                      "cornerRadius": "$radius-xl",
                       "gap": "$space-1.5",
                       "padding": "$space-2.5",
                       "alignItems": "center",
@@ -13191,7 +13226,7 @@
                               "fill": "$muted",
                               "content": "作品リスト · みなと",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -13220,7 +13255,7 @@
                               "fill": "$muted",
                               "content": "31",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -13235,7 +13270,7 @@
                   "name": "Result ゆきの名刺",
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -13250,13 +13285,13 @@
                       "width": 300,
                       "height": 188,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-2xl",
+                      "cornerRadius": "$radius-sheet",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "effect": {
                         "type": "shadow",
                         "shadowType": "outer",
-                        "color": "#0F172A1A",
+                        "color": "$shadow-floating",
                         "offset": {
                           "x": 0,
                           "y": 6
@@ -13282,7 +13317,7 @@
                               "width": 56,
                               "height": 56,
                               "fill": "#059669",
-                              "cornerRadius": "$radius-xl",
+                              "cornerRadius": "$radius-control",
                               "justifyContent": "center",
                               "alignItems": "center",
                               "children": [
@@ -13323,7 +13358,7 @@
                                   "fill": "$secondary",
                                   "content": "日常系とライブ作画が好き",
                                   "fontFamily": "$font-sans",
-                                  "fontSize": "$font-size-footnote",
+                                  "fontSize": "$font-size-subhead",
                                   "fontWeight": "normal"
                                 }
                               ]
@@ -13339,7 +13374,7 @@
                           "width": "fill_container",
                           "content": "「好きなものを好きと言える場所」",
                           "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-footnote",
+                          "fontSize": "$font-size-subhead",
                           "fontWeight": "normal"
                         },
                         {
@@ -13502,7 +13537,7 @@
                               "fill": "$muted",
                               "content": "名刺 · ゆき",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -13531,7 +13566,7 @@
                               "fill": "$muted",
                               "content": "18",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -13569,7 +13604,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -13584,7 +13619,7 @@
                   "name": "Tab ホーム",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -13607,7 +13642,8 @@
                       "fill": "$muted",
                       "content": "ホーム",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -13617,7 +13653,7 @@
                   "name": "Tab ライブラリ",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -13640,7 +13676,8 @@
                       "fill": "$muted",
                       "content": "ライブラリ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -13651,7 +13688,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -13685,7 +13722,7 @@
                   "name": "Tab 名刺",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -13708,7 +13745,8 @@
                       "fill": "$muted",
                       "content": "名刺",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 }
@@ -13815,7 +13853,7 @@
               "fill": "$foreground",
               "content": "名刺",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-display",
+              "fontSize": "$font-size-large-title",
               "fontWeight": "700"
             },
             {
@@ -13875,13 +13913,13 @@
                   "width": 350,
                   "height": 219,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "effect": {
                     "type": "shadow",
                     "shadowType": "outer",
-                    "color": "#0F172A1A",
+                    "color": "$shadow-floating",
                     "offset": {
                       "x": 0,
                       "y": 6
@@ -13907,7 +13945,7 @@
                           "width": 56,
                           "height": 56,
                           "fill": "#334155",
-                          "cornerRadius": "$radius-xl",
+                          "cornerRadius": "$radius-control",
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
@@ -13948,7 +13986,7 @@
                               "fill": "$secondary",
                               "content": "物語の余韻を語りたい人",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -13964,7 +14002,7 @@
                       "width": "fill_container",
                       "content": "「人の心は、時間をかけて知っていくものだ」",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     },
                     {
@@ -14085,7 +14123,7 @@
                       "width": "fill_container",
                       "height": 48,
                       "fill": "$primary",
-                      "cornerRadius": "$radius-xl",
+                      "cornerRadius": "$radius-control",
                       "gap": "$space-2",
                       "justifyContent": "center",
                       "alignItems": "center",
@@ -14119,7 +14157,7 @@
                       "width": "fill_container",
                       "height": 48,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-xl",
+                      "cornerRadius": "$radius-control",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "gap": "$space-2",
@@ -14188,7 +14226,7 @@
               "name": "実績（1 行に圧縮・押すと一覧）",
               "width": "fill_container",
               "fill": "$surface",
-              "cornerRadius": "$radius-xl",
+              "cornerRadius": "$radius-control",
               "stroke": "$border",
               "strokeWidth": 1,
               "gap": "$space-3",
@@ -14468,7 +14506,7 @@
                   "clip": true,
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-2xl",
+                  "cornerRadius": "$radius-sheet",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -14537,7 +14575,7 @@
                               "fill": "$muted",
                               "content": "今日 名刺を交換",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -14618,7 +14656,7 @@
                               "fill": "$muted",
                               "content": "12 月 10 日に交換",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -14696,7 +14734,7 @@
                               "fill": "$muted",
                               "content": "12 月 2 日に交換",
                               "fontFamily": "$font-sans",
-                              "fontSize": "$font-size-footnote",
+                              "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
                             }
                           ]
@@ -14744,7 +14782,7 @@
               "effect": {
                 "type": "shadow",
                 "shadowType": "outer",
-                "color": "#0F172A1A",
+                "color": "$shadow-floating",
                 "offset": {
                   "x": 0,
                   "y": 6
@@ -14759,7 +14797,7 @@
                   "name": "Tab ホーム",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -14782,7 +14820,8 @@
                       "fill": "$muted",
                       "content": "ホーム",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -14792,7 +14831,7 @@
                   "name": "Tab ライブラリ",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -14815,7 +14854,8 @@
                       "fill": "$muted",
                       "content": "ライブラリ",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -14825,7 +14865,7 @@
                   "name": "Tab ひろば",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -14848,7 +14888,8 @@
                       "fill": "$muted",
                       "content": "ひろば",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-micro"
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -14859,7 +14900,7 @@
                   "width": "fill_container",
                   "height": "fill_container",
                   "fill": "#00000000",
-                  "cornerRadius": "$radius-3xl",
+                  "cornerRadius": "$radius-2xl",
                   "layout": "vertical",
                   "gap": "$space-0.5",
                   "justifyContent": "center",
@@ -15077,7 +15118,7 @@
                       "fill": "$muted",
                       "content": "連携と取り込み",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -15238,7 +15279,7 @@
                   "width": "fill_container",
                   "content": "視聴記録を Annict と同期します",
                   "fontFamily": "$font-sans",
-                  "fontSize": "$font-size-footnote",
+                  "fontSize": "$font-size-subhead",
                   "fontWeight": "normal"
                 }
               ]
@@ -15267,7 +15308,7 @@
                       "fill": "$muted",
                       "content": "通知とプライバシー",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -15455,7 +15496,7 @@
                       "fill": "$muted",
                       "content": "サポート",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -15687,7 +15728,7 @@
                       "fill": "$muted",
                       "content": "このアプリについて",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -15855,7 +15896,7 @@
                       "fill": "$muted",
                       "content": "アカウント",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -15996,7 +16037,7 @@
               "fill": "$muted",
               "content": "アニ名刺 1.0.0 (42)",
               "fontFamily": "$font-sans",
-              "fontSize": "$font-size-footnote",
+              "fontSize": "$font-size-subhead",
               "fontWeight": "normal"
             }
           ]
@@ -16187,7 +16228,7 @@
                       "fill": "$foreground",
                       "content": "8",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-display",
+                      "fontSize": "$font-size-large-title",
                       "fontWeight": "700"
                     },
                     {
@@ -16258,7 +16299,7 @@
                       "fill": "$muted",
                       "content": "5 / 9",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -16514,7 +16555,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -16545,7 +16586,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -16650,7 +16691,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -16663,7 +16704,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -16948,7 +16989,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -16979,7 +17020,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -17075,7 +17116,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -17088,7 +17129,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -17266,7 +17307,7 @@
                       "fill": "$muted",
                       "content": "2 / 5",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -17413,7 +17454,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -17444,7 +17485,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -17540,7 +17581,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -17553,7 +17594,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -17729,7 +17770,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -17742,7 +17783,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -17856,7 +17897,7 @@
                       "fill": "$muted",
                       "content": "1 / 3",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -18003,7 +18044,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -18034,7 +18075,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -18130,7 +18171,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -18143,7 +18184,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -18403,7 +18444,7 @@
                       "fill": "$foreground",
                       "content": "8",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-display",
+                      "fontSize": "$font-size-large-title",
                       "fontWeight": "700"
                     },
                     {
@@ -18474,7 +18515,7 @@
                       "fill": "$muted",
                       "content": "5 / 9",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -18730,7 +18771,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -18761,7 +18802,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -18866,7 +18907,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -18879,7 +18920,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -19164,7 +19205,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -19195,7 +19236,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -19291,7 +19332,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -19304,7 +19345,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -19482,7 +19523,7 @@
                       "fill": "$muted",
                       "content": "2 / 5",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -19629,7 +19670,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -19660,7 +19701,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -19756,7 +19797,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -19769,7 +19810,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -19945,7 +19986,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -19958,7 +19999,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -20072,7 +20113,7 @@
                       "fill": "$muted",
                       "content": "1 / 3",
                       "fontFamily": "$font-sans",
-                      "fontSize": "$font-size-footnote",
+                      "fontSize": "$font-size-subhead",
                       "fontWeight": "normal"
                     }
                   ]
@@ -20219,7 +20260,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -20250,7 +20291,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -20346,7 +20387,7 @@
                               "fill": "$surface-muted",
                               "width": 64,
                               "height": 64,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 3
                             },
                             {
@@ -20359,7 +20400,7 @@
                               "fill": "#00000000",
                               "width": 46.08,
                               "height": 46.08,
-                              "stroke": "$icon-muted",
+                              "stroke": "$border-strong",
                               "strokeWidth": 1
                             },
                             {
@@ -20891,10 +20932,6 @@
       "type": "string",
       "value": "Noto Sans JP"
     },
-    "font-size-display": {
-      "type": "number",
-      "value": 34
-    },
     "font-size-title": {
       "type": "number",
       "value": 20
@@ -20910,14 +20947,6 @@
     "font-size-body": {
       "type": "number",
       "value": 15
-    },
-    "font-size-callout": {
-      "type": "number",
-      "value": 14
-    },
-    "font-size-footnote": {
-      "type": "number",
-      "value": 13
     },
     "font-size-caption": {
       "type": "number",
@@ -20949,21 +20978,17 @@
     },
     "radius-control": {
       "type": "number",
-      "value": 10
+      "value": 12
     },
     "radius-xl": {
       "type": "number",
-      "value": 12
+      "value": 10
     },
     "radius-card": {
       "type": "number",
       "value": 14
     },
     "radius-2xl": {
-      "type": "number",
-      "value": 16
-    },
-    "radius-3xl": {
       "type": "number",
       "value": 24
     },
@@ -21115,6 +21140,124 @@
         },
         {
           "value": "#064E3B",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "radius-sheet": {
+      "type": "number",
+      "value": 16
+    },
+    "font-size-large-title": {
+      "type": "number",
+      "value": 34
+    },
+    "font-size-label": {
+      "type": "number",
+      "value": 14
+    },
+    "font-size-subhead": {
+      "type": "number",
+      "value": 13
+    },
+    "surface-strong": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#E2E8F0",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#334155",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "border-strong": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#CBD5E1",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#475569",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger-soft": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FEF2F2",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#450A0A",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "danger-border": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FECACA",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#991B1B",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "shadow-floating": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#0F172A1A",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#00000066",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "shadow-raised": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#0F172A1F",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#00000066",
           "theme": {
             "mode": "dark"
           }
