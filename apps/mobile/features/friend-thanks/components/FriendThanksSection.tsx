@@ -111,7 +111,7 @@ export function FriendThanksSection({ uid }: { uid: string }) {
         />
       ))}
       <TouchableOpacity
-        className="mt-2 w-full rounded-lg bg-indigo-600 px-4 py-2.5 items-center"
+        className="mt-2 w-full rounded-lg bg-primary px-4 py-2.5 items-center"
         onPress={() => setComposing(true)}
         disabled={alreadySentToday}
         accessibilityRole="button"
@@ -143,7 +143,7 @@ function ReceivedThanksRow({
   const { t } = useTranslation();
   return (
     <View
-      className="mt-2 w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-3"
+      className="mt-2 w-full rounded-lg border border-border px-4 py-3"
       testID={`received-thanks-item-${item.id}`}
     >
       <Text className="text-xs text-muted">
@@ -171,7 +171,7 @@ function SentThanksRow({
   const { t } = useTranslation();
   return (
     <View
-      className="mt-2 w-full rounded-lg border border-slate-200 dark:border-slate-700 px-4 py-3"
+      className="mt-2 w-full rounded-lg border border-border px-4 py-3"
       testID={`sent-thanks-item-${item.id}`}
     >
       <Text className="text-xs text-muted">

@@ -96,7 +96,7 @@ export function WatchHistoryShareSection() {
     <View className="px-4 pb-3" testID="watch-history-share-section">
       {shareUrl === null ? (
         <TouchableOpacity
-          className="border border-indigo-200 dark:border-indigo-800 bg-indigo-50 dark:bg-indigo-950 rounded-lg px-3 py-2 items-center"
+          className="border border-indigo-200 dark:border-indigo-800 bg-primary-soft rounded-lg px-3 py-2 items-center"
           onPress={onCreate}
           disabled={busy}
           accessibilityRole="button"
@@ -112,7 +112,7 @@ export function WatchHistoryShareSection() {
           )}
         </TouchableOpacity>
       ) : (
-        <View className="border border-slate-200 dark:border-slate-700 rounded-lg p-3">
+        <View className="border border-border rounded-lg p-3">
           <Text className="text-xs text-muted mb-1">
             {t("AI に渡す URL（知っている人は誰でも履歴を読めます）")}
           </Text>
@@ -125,7 +125,7 @@ export function WatchHistoryShareSection() {
           </Text>
           <View className="flex-row gap-2">
             <TouchableOpacity
-              className="flex-1 bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-lg py-1.5 items-center"
+              className="flex-1 bg-primary-soft border border-indigo-200 dark:border-indigo-800 rounded-lg py-1.5 items-center"
               onPress={onCopy}
               accessibilityRole="button"
               accessibilityLabel={t("共有 URL をコピー")}
@@ -136,7 +136,7 @@ export function WatchHistoryShareSection() {
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 bg-red-50 dark:bg-red-950 rounded-lg py-1.5 items-center"
+              className="flex-1 bg-danger-soft rounded-lg py-1.5 items-center"
               onPress={onRevoke}
               disabled={busy}
               accessibilityRole="button"

@@ -57,7 +57,7 @@ export function AnnictCallbackWebScreen() {
   }, [queryClient, router]);
 
   return (
-    <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900 px-8">
+    <View className="flex-1 items-center justify-center bg-background px-8">
       {phase.kind === "processing" && (
         <Text className="text-lg font-semibold text-foreground">
           {t("連携中...")}
@@ -74,7 +74,7 @@ export function AnnictCallbackWebScreen() {
             {t(annictErrorKey(phase.reason))}
           </Text>
           <TouchableOpacity
-            className="bg-slate-200 dark:bg-slate-700 rounded-lg px-6 py-3"
+            className="bg-surface-strong rounded-lg px-6 py-3"
             onPress={() => router.replace(RETURN_PATH)}
             accessibilityRole="button"
             accessibilityLabel={t("キャンセル")}

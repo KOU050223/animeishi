@@ -119,7 +119,7 @@ export function DiscoverTierLists() {
             {t("公開 tier 表を取得できませんでした")}
           </Text>
           <TouchableOpacity
-            className="rounded-lg bg-indigo-600 px-6 py-3"
+            className="rounded-lg bg-primary px-6 py-3"
             onPress={() => void list.refetch()}
             accessibilityRole="button"
             accessibilityLabel={t("再読み込み")}
@@ -210,7 +210,7 @@ function PublicTierListCard({
   const colors = useThemeColors();
   return (
     <View
-      className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+      className="rounded-xl border border-border bg-surface p-3"
       testID={`public-tier-list-${item.kind}-${item.id}`}
     >
       <CardPressable

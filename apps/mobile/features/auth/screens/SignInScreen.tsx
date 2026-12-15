@@ -35,7 +35,7 @@ import { useThemeColors } from "@mobile/lib/theme";
 import type { TranslationKey } from "@mobile/lib/i18n/keys";
 
 const INPUT_CLASS =
-  "border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 mb-4 text-base text-foreground";
+  "border border-border-strong rounded-lg px-4 py-3 mb-4 text-base text-foreground";
 
 type Step = "credentials" | "device-code";
 
@@ -143,10 +143,7 @@ export function SignInScreen() {
   }
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["top", "bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : "height"}
@@ -219,7 +216,7 @@ export function SignInScreen() {
                 )}
 
                 <TouchableOpacity
-                  className="bg-indigo-600 rounded-lg py-4 items-center mb-4"
+                  className="bg-primary rounded-lg py-4 items-center mb-4"
                   onPress={handleSignIn}
                   disabled={loading}
                   accessibilityRole="button"
@@ -236,11 +233,11 @@ export function SignInScreen() {
 
                 {(featureFlags.googleSignIn || featureFlags.passkey) && (
                   <View className="flex-row items-center mb-4">
-                    <View className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+                    <View className="flex-1 h-px bg-surface-strong" />
                     <Text className="mx-3 text-sm text-muted">
                       {t("または")}
                     </Text>
-                    <View className="flex-1 h-px bg-slate-200 dark:bg-slate-700" />
+                    <View className="flex-1 h-px bg-surface-strong" />
                   </View>
                 )}
                 {featureFlags.googleSignIn && (

@@ -279,7 +279,7 @@ export function AnimeListContent({
   );
 
   return (
-    <View className="flex-1 bg-white dark:bg-slate-900">
+    <View className="flex-1 bg-background">
       <FlatList
         key={`anime-list-${numColumns}`}
         data={showLoading || hideForError ? [] : sorted}
@@ -511,7 +511,7 @@ function AnimeListHeader({
             ) : null}
           </View>
           <TouchableOpacity
-            className="items-center justify-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2 dark:border-indigo-800 dark:bg-indigo-950"
+            className="items-center justify-center rounded-lg border border-indigo-200 bg-primary-soft px-3 py-2 dark:border-indigo-800"
             onPress={() => router.push("/tier-lists")}
             accessibilityRole="button"
             accessibilityLabel={t("Tier 表を作る")}

@@ -97,7 +97,7 @@ function TierUrlShareModal({
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View className="flex-1 items-center justify-center bg-black/50 dark:bg-black/70 px-6">
         <View
-          className="w-full max-w-sm gap-3 rounded-2xl bg-white dark:bg-slate-800 p-5"
+          className="w-full max-w-sm gap-3 rounded-2xl bg-surface p-5"
           accessibilityViewIsModal
         >
           <Text className="text-base font-bold text-foreground">
@@ -105,7 +105,7 @@ function TierUrlShareModal({
           </Text>
           <Text
             selectable
-            className="rounded bg-slate-100 dark:bg-slate-700 p-2 text-xs text-secondary"
+            className="rounded bg-surface-muted p-2 text-xs text-secondary"
           >
             {url}
           </Text>
@@ -120,7 +120,7 @@ function TierUrlShareModal({
           </Pressable>
           <Pressable
             onPress={() => void handleCopy()}
-            className="items-center rounded-lg border border-slate-300 dark:border-slate-600 px-4 py-2.5"
+            className="items-center rounded-lg border border-border-strong px-4 py-2.5"
             accessibilityRole="button"
           >
             <Text className="text-sm font-semibold text-foreground">
@@ -155,7 +155,7 @@ function TierUrlShareModal({
                 )}
                 <Pressable
                   onPress={handleDownloadImage}
-                  className="items-center rounded-lg border border-slate-300 dark:border-slate-600 px-4 py-2.5"
+                  className="items-center rounded-lg border border-border-strong px-4 py-2.5"
                   accessibilityRole="button"
                 >
                   <Text className="text-sm font-semibold text-foreground">
@@ -167,7 +167,7 @@ function TierUrlShareModal({
               <Pressable
                 onPress={() => void handleGenerateImage()}
                 disabled={imagePhase === "generating"}
-                className={`items-center rounded-lg border border-slate-300 dark:border-slate-600 px-4 py-2.5${imagePhase === "generating" ? " opacity-50" : ""}`}
+                className={`items-center rounded-lg border border-border-strong px-4 py-2.5${imagePhase === "generating" ? " opacity-50" : ""}`}
                 accessibilityRole="button"
               >
                 <Text className="text-sm font-semibold text-foreground">
@@ -218,7 +218,7 @@ export const useTierUrlShare: UseTierUrlShare = ({
       modalUrl === undefined ? null : modalUrl === null ? (
         <Modal visible transparent animationType="fade">
           <View className="flex-1 items-center justify-center bg-black/50 dark:bg-black/70 px-6">
-            <View className="w-full max-w-sm items-center gap-3 rounded-2xl bg-white dark:bg-slate-800 p-5">
+            <View className="w-full max-w-sm items-center gap-3 rounded-2xl bg-surface p-5">
               <ActivityIndicator />
               <Text className="text-sm text-foreground">
                 {t("共有リンクを準備中…")}

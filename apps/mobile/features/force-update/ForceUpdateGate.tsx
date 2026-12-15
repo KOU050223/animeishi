@@ -23,7 +23,7 @@ export function ForceUpdateGate() {
   return (
     <View
       style={[StyleSheet.absoluteFill, { zIndex: 1000 }]}
-      className="items-center justify-center gap-4 bg-white px-8 dark:bg-slate-900"
+      className="items-center justify-center gap-4 bg-background px-8"
       accessibilityViewIsModal
       testID="force-update-screen"
     >
@@ -36,7 +36,7 @@ export function ForceUpdateGate() {
         )}
       </Text>
       <TouchableOpacity
-        className="mt-2 w-full max-w-[320px] items-center rounded-lg bg-indigo-600 py-3"
+        className="mt-2 w-full max-w-[320px] items-center rounded-lg bg-primary py-3"
         onPress={() => void Linking.openURL(APP_STORE_URL)}
         accessibilityRole="link"
         accessibilityLabel={t("App Store で更新する")}

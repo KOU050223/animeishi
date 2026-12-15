@@ -70,7 +70,7 @@ export function AnnictConnectionCard({
   };
 
   return (
-    <View className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4">
+    <View className="rounded-xl border border-border bg-background p-4">
       <View className="mb-2 flex-row items-center">
         <Ionicons name="link-outline" size={18} color={colors.primaryText} />
         <Text className="ml-2 font-semibold text-foreground">
@@ -133,7 +133,7 @@ export function AnnictConnectionCard({
         <TouchableOpacity
           onPress={onConnect}
           disabled={isConnecting}
-          className="items-center rounded-lg bg-indigo-600 py-3"
+          className="items-center rounded-lg bg-primary py-3"
           accessibilityRole="button"
           accessibilityLabel={
             isConnecting ? t("連携中...") : t("Annict と連携する")

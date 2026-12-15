@@ -55,7 +55,7 @@ export function AnnictConnectionStatusRow({
   if (isLoading) {
     return (
       <View
-        className="flex-row items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-700 dark:bg-slate-900"
+        className="flex-row items-center rounded-xl border border-border bg-background px-3 py-2.5"
         testID={testID ?? "annict-connection-status"}
       >
         <ActivityIndicator size="small" color={colors.primaryText} />
@@ -66,7 +66,7 @@ export function AnnictConnectionStatusRow({
   if (isConnected) {
     return (
       <TouchableOpacity
-        className="flex-row items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-700 dark:bg-slate-900"
+        className="flex-row items-center rounded-xl border border-border bg-background px-3 py-2.5"
         onPress={onShowDetails}
         disabled={!onShowDetails}
         accessibilityRole={onShowDetails ? "button" : "text"}
@@ -86,7 +86,7 @@ export function AnnictConnectionStatusRow({
 
   return (
     <View
-      className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 dark:border-slate-700 dark:bg-slate-900"
+      className="rounded-xl border border-border bg-background px-3 py-2.5"
       testID={testID ?? "annict-connection-status"}
     >
       <View className="flex-row items-center">
@@ -97,7 +97,7 @@ export function AnnictConnectionStatusRow({
         <TouchableOpacity
           onPress={onConnect}
           disabled={isConnecting}
-          className="items-center rounded-full bg-indigo-600 px-3 py-1.5"
+          className="items-center rounded-full bg-primary px-3 py-1.5"
           accessibilityRole="button"
           accessibilityLabel={isConnecting ? t("連携中...") : t(connectLabel)}
           accessibilityState={{ disabled: isConnecting, busy: isConnecting }}

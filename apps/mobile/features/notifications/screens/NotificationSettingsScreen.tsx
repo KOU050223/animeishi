@@ -61,7 +61,7 @@ function SettingRow({
   testID: string;
 }) {
   return (
-    <View className="mb-2 flex-row items-center rounded-xl bg-white dark:bg-slate-900 px-4 py-3">
+    <View className="mb-2 flex-row items-center rounded-xl bg-background px-4 py-3">
       <View className="mr-3 flex-1">
         <Text className="font-medium text-foreground">{label}</Text>
         <Text className="mt-1 text-xs text-muted">{description}</Text>
@@ -125,7 +125,7 @@ export function NotificationSettingsScreen() {
       <ScrollView contentContainerClassName="px-4 py-6">
         {permission !== null && permission !== "granted" ? (
           <View
-            className="mb-6 rounded-xl bg-white dark:bg-slate-900 px-4 py-4"
+            className="mb-6 rounded-xl bg-background px-4 py-4"
             testID="notification-permission-banner"
           >
             <Text className="text-sm text-foreground">

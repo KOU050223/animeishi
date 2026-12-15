@@ -21,7 +21,7 @@ export default function LandingPage() {
 
   return (
     <ScrollView
-      className="flex-1 bg-slate-50 dark:bg-slate-950"
+      className="flex-1 bg-background-muted"
       contentContainerClassName="items-center"
       testID="landing-page"
     >
@@ -38,7 +38,7 @@ export default function LandingPage() {
             </Link>
             <Link
               href="/(auth)/sign-up"
-              className="rounded-full bg-indigo-600 px-5 py-3"
+              className="rounded-full bg-primary px-5 py-3"
               testID="landing-sign-up-top"
             >
               <Text className="font-bold text-white">{t("無料で始める")}</Text>
@@ -64,7 +64,7 @@ export default function LandingPage() {
             <View className="mt-8 flex-row flex-wrap items-center gap-4">
               <Link
                 href="/(auth)/sign-up"
-                className="rounded-full bg-indigo-600 px-7 py-4"
+                className="rounded-full bg-primary px-7 py-4"
                 testID="landing-sign-up-hero"
               >
                 <View className="flex-row items-center gap-2">
@@ -84,7 +84,7 @@ export default function LandingPage() {
               </Text>
             </View>
           </View>
-          <View className="w-full max-w-md flex-1 rounded-3xl border border-indigo-100 bg-white p-5 shadow-xl shadow-indigo-200/50 dark:border-slate-700 dark:bg-slate-900 dark:shadow-black/30 md:p-7">
+          <View className="w-full max-w-md flex-1 rounded-3xl border border-indigo-100 bg-background p-5 shadow-xl shadow-indigo-200/50 dark:border-slate-700 dark:shadow-black/30 md:p-7">
             <View className="flex-row items-center justify-between">
               <Text className="text-sm font-bold tracking-widest text-primary-text">
                 ANIMEISHI / YOUR CARD
@@ -157,9 +157,9 @@ export default function LandingPage() {
                 "プロフィールを探し合わなくても大丈夫。QRを読み取って、好きな作品の話からつながろう。",
               )}
             >
-              <View className="flex-row items-center gap-3 rounded-xl bg-white p-4 dark:bg-slate-800">
+              <View className="flex-row items-center gap-3 rounded-xl bg-surface p-4">
                 <View
-                  className="rounded-xl bg-white p-1 dark:bg-slate-800"
+                  className="rounded-xl bg-surface p-1"
                   testID="landing-exchange-qr"
                 >
                   <QRCode
@@ -189,7 +189,7 @@ export default function LandingPage() {
                 {sampleTiers.map(({ tier, work }, index) => (
                   <View
                     key={tier}
-                    className="flex-row overflow-hidden rounded-lg bg-white dark:bg-slate-800"
+                    className="flex-row overflow-hidden rounded-lg bg-surface"
                   >
                     <View
                       className={`w-10 items-center justify-center ${index === 0 ? "bg-rose-300" : index === 1 ? "bg-amber-300" : "bg-sky-300"}`}
@@ -210,7 +210,7 @@ export default function LandingPage() {
                 "視聴記録が積み重なると、今期の一気見や心に残った作品が見えてくる。AI分析で新しい自分にも出会おう。",
               )}
             >
-              <View className="rounded-xl bg-white p-4 dark:bg-slate-800">
+              <View className="rounded-xl bg-surface p-4">
                 <Text className="text-xs font-bold text-primary-text">
                   {t("今期の視聴記録")}
                 </Text>
@@ -220,7 +220,7 @@ export default function LandingPage() {
                     {t("作品を視聴")}
                   </Text>
                 </Text>
-                <View className="mt-3 h-2 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-700">
+                <View className="mt-3 h-2 overflow-hidden rounded-full bg-surface-muted">
                   <View className="h-full w-3/4 rounded-full bg-indigo-500" />
                 </View>
                 <Text className="mt-3 text-xs leading-5 text-secondary">
@@ -233,7 +233,7 @@ export default function LandingPage() {
           </View>
         </View>
 
-        <View className="my-8 rounded-3xl bg-indigo-600 px-6 py-10 md:my-14 md:px-12 md:py-14">
+        <View className="my-8 rounded-3xl bg-primary px-6 py-10 md:my-14 md:px-12 md:py-14">
           <Text className="text-center text-3xl font-extrabold text-white md:text-4xl">
             {t("あなたの「好き」を、名刺にしよう。")}
           </Text>
@@ -316,7 +316,7 @@ function SceneCard({
   children: React.ReactNode;
 }) {
   return (
-    <View className="flex-1 rounded-3xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 md:p-6">
+    <View className="flex-1 rounded-3xl border border-slate-200 bg-background p-5 dark:border-slate-800 md:p-6">
       <Text className="text-xs font-black tracking-widest text-primary-text">
         SCENE {number}
       </Text>
@@ -326,7 +326,7 @@ function SceneCard({
       <Text className="mt-3 min-h-20 leading-6 text-secondary">
         {description}
       </Text>
-      <View className="mt-5 rounded-2xl bg-slate-50 p-3 dark:bg-slate-950">
+      <View className="mt-5 rounded-2xl bg-background-muted p-3">
         {children}
       </View>
     </View>

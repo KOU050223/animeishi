@@ -89,7 +89,7 @@ export function FavoritesSection() {
 
   if (isLoading) {
     return (
-      <View className="flex-1 bg-white dark:bg-slate-900">
+      <View className="flex-1 bg-background">
         <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />
       </View>
     );
@@ -97,12 +97,12 @@ export function FavoritesSection() {
 
   if (isError && !favorites) {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900 px-8">
+      <View className="flex-1 items-center justify-center bg-background px-8">
         <Text className="text-danger text-center mb-4">
           {t("推しの取得に失敗しました")}
         </Text>
         <TouchableOpacity
-          className="bg-indigo-600 rounded-lg px-6 py-3"
+          className="bg-primary rounded-lg px-6 py-3"
           onPress={() => refetch()}
           accessibilityRole="button"
           accessibilityLabel={t("推しを再取得")}
@@ -114,7 +114,7 @@ export function FavoritesSection() {
   }
 
   return (
-    <View className="flex-1 bg-white dark:bg-slate-900">
+    <View className="flex-1 bg-background">
       <View
         className="px-4 pt-1 pb-3"
         style={
@@ -124,7 +124,7 @@ export function FavoritesSection() {
         }
       >
         <TouchableOpacity
-          className="mb-3 flex-row items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-2.5 dark:border-indigo-800 dark:bg-indigo-950"
+          className="mb-3 flex-row items-center justify-between rounded-lg border border-indigo-200 bg-primary-soft px-3 py-2.5 dark:border-indigo-800"
           onPress={() => router.push("/work-lists")}
           accessibilityRole="button"
           accessibilityLabel={t("作品リストを開く")}
@@ -247,7 +247,7 @@ function FavoriteRow({
 
       <TouchableOpacity
         onPress={onRemove}
-        className="bg-red-50 dark:bg-red-950 rounded-lg px-3 py-1.5"
+        className="bg-danger-soft rounded-lg px-3 py-1.5"
         accessibilityRole="button"
         accessibilityLabel={t("{{title}}を推しから解除", {
           title: favorite.title,

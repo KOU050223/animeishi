@@ -68,7 +68,7 @@ export function HomeScreen() {
 
   return (
     <SafeAreaView
-      className="flex-1 bg-slate-50 dark:bg-slate-950"
+      className="flex-1 bg-background-muted"
       edges={[]}
       style={{ paddingTop: contentTopPadding }}
       testID="home-screen"

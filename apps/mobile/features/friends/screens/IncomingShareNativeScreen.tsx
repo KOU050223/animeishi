@@ -113,10 +113,7 @@ export function IncomingShareNativeScreen() {
 
   if (failed) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["top", "bottom"]}
-      >
+      <SafeAreaView className="flex-1 bg-background" edges={["top", "bottom"]}>
         <View className="flex-1 items-center justify-center px-6">
           <Text className="text-lg font-bold text-foreground text-center">
             {t("名刺を開けませんでした")}
@@ -141,7 +138,7 @@ export function IncomingShareNativeScreen() {
   }
 
   return (
-    <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900">
+    <View className="flex-1 items-center justify-center bg-background">
       <ActivityIndicator
         size="large"
         color={colors.primaryText}

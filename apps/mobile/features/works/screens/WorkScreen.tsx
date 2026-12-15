@@ -59,10 +59,7 @@ export function WorkScreen({ params }: { params: WorkScreenParams }) {
 
   if (workId === null) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["bottom"]}
-      >
+      <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
         {screenOptions}
         <View className="flex-1 items-center justify-center px-8">
           <Text className="text-center text-muted" testID="work-page-not-found">
@@ -75,10 +72,7 @@ export function WorkScreen({ params }: { params: WorkScreenParams }) {
 
   if (!isAccessLoading && !canBrowseWorks) {
     return (
-      <SafeAreaView
-        className="flex-1 bg-white dark:bg-slate-900"
-        edges={["bottom"]}
-      >
+      <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
         {screenOptions}
         <AnnictSoftGate
           description="作品情報の表示には Annict との連携が必要です。"
@@ -90,10 +84,7 @@ export function WorkScreen({ params }: { params: WorkScreenParams }) {
   }
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       {screenOptions}
       <ScrollView testID="work-page">
         <View className="w-full max-w-2xl self-center gap-5 px-6 pt-6 pb-10">

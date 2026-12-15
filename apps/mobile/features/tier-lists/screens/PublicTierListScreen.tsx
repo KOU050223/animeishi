@@ -248,7 +248,7 @@ function TierRowView({
                     height: ITEM_CARD_SIZE,
                     borderRadius: 4,
                   }}
-                  className="bg-slate-200 dark:bg-slate-700"
+                  className="bg-surface-strong"
                 />
               />
               <Text
@@ -267,7 +267,7 @@ function TierRowView({
                   height: ITEM_CARD_SIZE,
                   borderRadius: 4,
                 }}
-                placeholder=<View className="h-14 w-14 bg-slate-200 dark:bg-slate-700" />
+                placeholder=<View className="h-14 w-14 bg-surface-strong" />
               />
               <Text
                 className="mt-0.5 text-center text-[9px] leading-3 text-secondary"
@@ -453,10 +453,7 @@ export function PublicTierListScreen({
   };
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen
         options={{
           title: data?.title ?? t("Tier 表"),

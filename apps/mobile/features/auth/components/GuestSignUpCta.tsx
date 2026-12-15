@@ -48,14 +48,14 @@ function GuestSignUpCtaBar({
 
   return (
     <View
-      className="border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 pt-3 pb-3"
+      className="border-t border-border bg-background px-4 pt-3 pb-3"
       testID="guest-cta"
     >
       <Text className="text-xs text-muted text-center mb-2">
         {t("登録すると {{username}} さんにフレンド申請できます", { username })}
       </Text>
       <TouchableOpacity
-        className="w-full max-w-[480px] self-center bg-indigo-600 rounded-lg px-4 py-3 items-center"
+        className="w-full max-w-[480px] self-center bg-primary rounded-lg px-4 py-3 items-center"
         onPress={handlePress}
         accessibilityRole="button"
         accessibilityLabel={t("アニ名刺で自分の名刺を作る")}

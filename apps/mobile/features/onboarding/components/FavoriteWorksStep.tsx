@@ -89,7 +89,7 @@ export function FavoriteWorksStep({
       }
     >
       <Input
-        className="mb-2 rounded-lg border border-slate-300 px-4 py-3 text-base dark:border-slate-600 text-foreground"
+        className="mb-2 rounded-lg border border-border-strong px-4 py-3 text-base text-foreground"
         placeholder={t("作品を検索")}
         value={query}
         onChangeText={setQuery}
@@ -109,7 +109,7 @@ export function FavoriteWorksStep({
             return (
               <Pressable
                 onPress={() => onToggle(item)}
-                className="flex-row items-center border-b border-slate-100 py-2 dark:border-slate-800"
+                className="flex-row items-center border-b border-border-muted py-2"
                 testID={`onboarding-work-${item.annictWorkId}`}
                 accessibilityRole="button"
                 accessibilityLabel={

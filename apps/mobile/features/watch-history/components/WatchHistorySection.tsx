@@ -283,7 +283,7 @@ export function WatchHistorySection() {
 
   if (isConnectionLoading || (isConnected && isLoading)) {
     return (
-      <View className="flex-1 bg-white dark:bg-slate-900">
+      <View className="flex-1 bg-background">
         <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />
       </View>
     );
@@ -291,7 +291,7 @@ export function WatchHistorySection() {
 
   if (!isConnected) {
     return (
-      <View className="flex-1 bg-white dark:bg-slate-900">
+      <View className="flex-1 bg-background">
         <AnnictSoftGate
           description="視聴履歴を表示するには Annict との連携が必要です。連携すると、Annict の視聴記録がアニメ名刺に反映されます。"
           surface="watch_history"
@@ -303,12 +303,12 @@ export function WatchHistorySection() {
 
   if (isError && !histories) {
     return (
-      <View className="flex-1 items-center justify-center bg-white dark:bg-slate-900 px-8">
+      <View className="flex-1 items-center justify-center bg-background px-8">
         <Text className="text-danger text-center mb-4">
           {t("視聴履歴の取得に失敗しました")}
         </Text>
         <TouchableOpacity
-          className="bg-indigo-600 rounded-lg px-6 py-3"
+          className="bg-primary rounded-lg px-6 py-3"
           onPress={() => refetch()}
           accessibilityRole="button"
           accessibilityLabel={t("視聴履歴を再取得")}
@@ -397,7 +397,7 @@ function WatchHistoryList({
   );
 
   return (
-    <View className="flex-1 bg-white dark:bg-slate-900">
+    <View className="flex-1 bg-background">
       <FlatList
         testID="watch-history-list"
         // numColumns の途中変更は未対応なので、列数が変わるたびに再マウントする
@@ -546,7 +546,7 @@ function WatchHistoryListHeader({
         </Text>
         {danimeImportEnabled && (
           <TouchableOpacity
-            className="bg-indigo-50 dark:bg-indigo-950 border border-indigo-200 dark:border-indigo-800 rounded-lg px-3 py-1.5"
+            className="bg-primary-soft border border-indigo-200 dark:border-indigo-800 rounded-lg px-3 py-1.5"
             onPress={() => router.push("/danime-import")}
             accessibilityRole="button"
             accessibilityLabel={t("dアニメストアからインポート")}
@@ -671,8 +671,8 @@ function SelectChip({
       onPress={onPress}
       className={`px-3 py-1.5 rounded-full border ${
         selected
-          ? "border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-950"
-          : "border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-800"
+          ? "border-indigo-500 bg-primary-soft dark:border-indigo-400"
+          : "border-slate-200 bg-surface dark:border-slate-600"
       }`}
       accessibilityRole="button"
       accessibilityState={{ selected }}
@@ -709,8 +709,8 @@ function FilterOpenChip({
       onPress={onPress}
       className={`px-3 py-1.5 rounded-full border ${
         active
-          ? "border-indigo-500 bg-indigo-50 dark:border-indigo-400 dark:bg-indigo-950"
-          : "border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-800"
+          ? "border-indigo-500 bg-primary-soft dark:border-indigo-400"
+          : "border-slate-200 bg-surface dark:border-slate-600"
       }`}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
@@ -818,7 +818,7 @@ function FilterSheet({
             <Text className="text-secondary font-medium">{t("リセット")}</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            className="flex-1 bg-indigo-600 rounded-xl py-3 items-center"
+            className="flex-1 bg-primary rounded-xl py-3 items-center"
             onPress={onClose}
             accessibilityRole="button"
             accessibilityLabel={t("絞り込みを適用")}
@@ -931,7 +931,7 @@ function WatchHistoryRow({
           />
           <TouchableOpacity
             onPress={onDelete}
-            className="bg-red-50 dark:bg-red-950 rounded-lg px-3 py-1.5"
+            className="bg-danger-soft rounded-lg px-3 py-1.5"
             accessibilityRole="button"
             accessibilityLabel={t("{{title}} の視聴履歴を削除", {
               title: history.title,

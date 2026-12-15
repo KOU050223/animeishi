@@ -54,7 +54,7 @@ export function CompletionStep({
           profileImageUrl={profile?.profileImageUrl}
           profileUrl={profile?.id ? buildProfileUrl(profile.id) : undefined}
         />
-        <View className="mt-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+        <View className="mt-4 rounded-xl border border-border bg-surface p-4">
           <Text className="mb-2 text-sm font-semibold text-foreground">
             {isComplete
               ? t("名刺は完成しています")

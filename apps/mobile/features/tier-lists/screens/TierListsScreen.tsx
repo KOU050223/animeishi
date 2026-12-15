@@ -124,10 +124,7 @@ export function TierListsScreen() {
   };
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen
         options={{
           title: t("Tier 表"),
@@ -147,7 +144,7 @@ export function TierListsScreen() {
         </Text>
         <View className="mt-3 gap-3">
           <TouchableOpacity
-            className="rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-950"
+            className="rounded-xl border border-indigo-200 bg-primary-soft p-4 dark:border-indigo-800"
             onPress={() => router.push("/tier-list")}
             accessibilityRole="button"
             accessibilityLabel={t("シーズンから作る")}
@@ -218,7 +215,7 @@ export function TierListsScreen() {
             data={lists.items}
             keyExtractor={(item) => item.key}
             renderItem={({ item }) => (
-              <View className="mb-2 flex-row items-center rounded-lg border border-slate-200 px-4 py-3 dark:border-slate-700">
+              <View className="mb-2 flex-row items-center rounded-lg border border-border px-4 py-3">
                 <TouchableOpacity
                   className="flex-1"
                   onPress={() => handleOpen(item)}

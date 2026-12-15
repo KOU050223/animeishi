@@ -23,10 +23,10 @@ function WorkList({ works }: { works: Work[] }) {
           {work.hostedImageUrl ? (
             <Image
               source={{ uri: work.hostedImageUrl }}
-              className="w-10 h-14 rounded bg-slate-200 dark:bg-slate-700"
+              className="w-10 h-14 rounded bg-surface-strong"
             />
           ) : (
-            <View className="w-10 h-14 rounded bg-slate-200 dark:bg-slate-700" />
+            <View className="w-10 h-14 rounded bg-surface-strong" />
           )}
           <Text className="flex-1 text-sm text-foreground" numberOfLines={2}>
             {work.title}

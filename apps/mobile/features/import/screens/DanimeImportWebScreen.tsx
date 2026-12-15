@@ -100,7 +100,7 @@ export function DanimeImportWebScreen({
 
   if (isReceiver) {
     return (
-      <SafeAreaView className="flex-1 bg-white dark:bg-slate-900 items-center justify-center px-8">
+      <SafeAreaView className="flex-1 bg-background items-center justify-center px-8">
         <ActivityIndicator size="large" color={colors.primaryText} />
         <Text className="text-sm text-secondary mt-4 text-center">
           {t("dアニメのタブから抽出結果を受け取っています…")}
@@ -134,10 +134,7 @@ export function DanimeImportWebScreen({
   };
 
   return (
-    <SafeAreaView
-      className="flex-1 bg-white dark:bg-slate-900"
-      edges={["bottom"]}
-    >
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
       <Stack.Screen
         options={{
           headerShown: true,
@@ -235,7 +232,7 @@ export function DanimeImportWebScreen({
           </View>
 
           <TouchableOpacity
-            className="mt-4 bg-indigo-600 rounded-xl py-3 items-center"
+            className="mt-4 bg-primary rounded-xl py-3 items-center"
             accessibilityRole="button"
             accessibilityLabel={t("dアニメの履歴ページを開く")}
             onPress={() => window.open(DANIME_HISTORY_URL, "_blank")}
@@ -246,7 +243,7 @@ export function DanimeImportWebScreen({
           </TouchableOpacity>
         </View>
 
-        <View className="mt-6 border-t border-slate-100 dark:border-slate-800 pt-4">
+        <View className="mt-6 border-t border-border-muted pt-4">
           <Text className="text-xs font-semibold text-muted">
             {t("うまくいかない場合（手動貼り付け）")}
           </Text>
@@ -256,7 +253,7 @@ export function DanimeImportWebScreen({
             )}
           </Text>
           <Input
-            className="mt-3 border border-slate-300 dark:border-slate-600 rounded-xl p-3 text-xs text-foreground bg-white dark:bg-slate-800"
+            className="mt-3 border border-border-strong rounded-xl p-3 text-xs text-foreground bg-surface"
             style={{ minHeight: 120, textAlignVertical: "top" }}
             multiline
             placeholder={t("抽出結果の JSON をここに貼り付け")}
@@ -268,7 +265,7 @@ export function DanimeImportWebScreen({
 
           <TouchableOpacity
             className={`mt-4 rounded-xl py-3 items-center ${
-              pasted.trim() ? "bg-indigo-600" : "bg-slate-300 dark:bg-slate-700"
+              pasted.trim() ? "bg-primary" : "bg-slate-300 dark:bg-slate-700"
             }`}
             onPress={proceed}
             disabled={!pasted.trim()}

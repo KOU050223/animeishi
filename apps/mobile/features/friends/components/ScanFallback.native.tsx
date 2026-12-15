@@ -13,7 +13,7 @@ export function ScanFallback({ reason, onRetry }: ScanFallbackProps) {
       </Text>
       {onRetry ? (
         <TouchableOpacity
-          className="bg-indigo-600 rounded-lg px-6 py-3"
+          className="bg-primary rounded-lg px-6 py-3"
           onPress={onRetry}
           accessibilityRole="button"
           accessibilityLabel={
