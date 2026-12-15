@@ -39,6 +39,24 @@ type Combo = { usage: string; fg: string; bg: string; min: number };
 function combos(c: ThemeColors): Combo[] {
   return [
     {
+      usage: "反転チップの文字 (onForeground): foreground 面",
+      fg: c.onForeground,
+      bg: c.text,
+      min: WCAG_AA_NORMAL_TEXT,
+    },
+    ...(
+      [
+        ["視聴", c.achievementWatch],
+        ["交流", c.achievementSocial],
+        ["つくる", c.achievementCreate],
+      ] as const
+    ).map(([category, bg]) => ({
+      usage: `実績リボンの文字 (onAchievement): ${category}カテゴリ色`,
+      fg: c.onAchievement,
+      bg,
+      min: WCAG_AA_NORMAL_TEXT,
+    })),
+    {
       usage: "本文・見出し: 画面背景",
       fg: c.text,
       bg: c.background,

@@ -41,11 +41,13 @@
   --color-favorite: #e11d48;
   --color-on-image: #ffffff;
   --color-on-image-muted: rgba(255,255,255,0.4);
+  --color-on-foreground: #ffffff;
+  --color-on-achievement: #ffffff;
   --color-achievement-watch: #4f46e5;
   --color-achievement-watch-soft: #e0e7ff;
   --color-achievement-social: #db2777;
   --color-achievement-social-soft: #fce7f3;
-  --color-achievement-create: #059669;
+  --color-achievement-create: #047857;
   --color-achievement-create-soft: #d1fae5;
   --color-shadow-floating: rgba(15,23,42,0.1);
   --color-shadow-raised: rgba(15,23,42,0.12);
@@ -117,6 +119,8 @@
     --color-favorite: #fb7185;
     --color-on-image: #ffffff;
     --color-on-image-muted: rgba(255,255,255,0.4);
+    --color-on-foreground: #0f172a;
+    --color-on-achievement: #0f172a;
     --color-achievement-watch: #818cf8;
     --color-achievement-watch-soft: #312e81;
     --color-achievement-social: #f472b6;
