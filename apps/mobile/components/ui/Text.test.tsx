@@ -10,7 +10,7 @@ describe("Text", () => {
     );
 
     expect(screen.getByText("見出し").props.className).toBe(
-      "text-xl font-bold text-muted mt-2",
+      "text-title font-bold text-muted mt-2",
     );
   });
 
@@ -18,7 +18,7 @@ describe("Text", () => {
     await render(<Text>本文</Text>);
 
     expect(screen.getByText("本文").props.className).toBe(
-      "text-base text-foreground",
+      "text-body text-foreground",
     );
   });
 });

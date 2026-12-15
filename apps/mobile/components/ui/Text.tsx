@@ -1,16 +1,19 @@
 import { Text as RNText } from "react-native";
 import type { TextProps as RNTextProps } from "react-native";
 
-// 文字スタイルの正本。サイズ・太さを変えるときはここを直す。
-// 既定値は導入時にアプリ内で多かった組み合わせに合わせてある。
+// 文字スタイルの正本。太さを変えるときはここ、サイズは lib/theme/typography.ts を直す。
+// 組み合わせは design/animeishi-design.pen で使っているものに合わせてある。
 export const TEXT_VARIANTS = {
-  largeTitle: "text-2xl font-bold",
-  title: "text-xl font-bold",
-  headline: "text-base font-semibold",
-  body: "text-base",
-  label: "text-sm font-semibold",
-  subhead: "text-sm",
-  caption: "text-xs",
+  largeTitle: "text-large-title font-bold",
+  title: "text-title font-bold",
+  headline: "text-headline font-semibold",
+  subtitle: "text-subtitle font-semibold",
+  body: "text-body",
+  label: "text-label font-semibold",
+  subhead: "text-subhead",
+  caption: "text-caption",
+  caption2: "text-caption2",
+  micro: "text-micro font-semibold",
 } as const;
 
 export const TEXT_TONES = {
