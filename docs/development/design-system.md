@@ -36,6 +36,13 @@ vp run @animeishi/mobile#theme:generate
 正本を編集すると Fast Refresh で反映される。生成が必要な色・角丸は
 `theme:generate` を実行した時点で反映される。
 
+## 書体
+
+UI の書体はトークンにせず、OS 標準の日本語フォント（iOS はヒラギノ角ゴ、Android は Noto Sans CJK）を使う。
+日本語フォントは 1 書体・1 太さで数 MB あり、同梱するとアプリの容量と初回表示が重くなるため。
+Pen の `font-sans`（Noto Sans JP）は OS 標準フォントの見本で、アプリには読み込まない。
+書体で個性を出すのは名刺の中だけにする（`docs/06_meishi-editor-design.md` のフォント）。
+
 ## rem の扱い（Web とネイティブで大きさが違う）
 
 NativeWind v5 は rem をネイティブで 14px、Web で 16px として計算する。

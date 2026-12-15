@@ -162,7 +162,7 @@
                               "name": "Avatar",
                               "width": 54,
                               "height": 54,
-                              "fill": "$faint",
+                              "fill": "$surface-muted",
                               "cornerRadius": "$radius-full",
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -175,7 +175,7 @@
                                   "height": 22,
                                   "icon": "plus",
                                   "library": "lucide",
-                                  "fill": "$on-primary"
+                                  "fill": "$muted"
                                 }
                               ]
                             }
@@ -4247,7 +4247,7 @@
                       "type": "text",
                       "id": "Z3lhvl",
                       "name": "Label",
-                      "fill": "$on-primary",
+                      "fill": "$on-foreground",
                       "content": "2026 年 秋",
                       "fontFamily": "$font-sans",
                       "fontSize": "$font-size-label",
@@ -4261,7 +4261,7 @@
                       "height": 14,
                       "icon": "chevron-down",
                       "library": "lucide",
-                      "fill": "$on-primary"
+                      "fill": "$on-foreground"
                     }
                   ]
                 },
@@ -6600,7 +6600,7 @@
                       "type": "text",
                       "id": "NfEOw",
                       "name": "Label",
-                      "fill": "$on-primary",
+                      "fill": "$on-foreground",
                       "content": "すべて",
                       "fontFamily": "$font-sans",
                       "fontSize": "$font-size-label",
@@ -7920,7 +7920,7 @@
                       "type": "text",
                       "id": "RX4GU",
                       "name": "Label",
-                      "fill": "$on-primary",
+                      "fill": "$on-foreground",
                       "content": "すべて",
                       "fontFamily": "$font-sans",
                       "fontSize": "$font-size-subhead",
@@ -9958,7 +9958,7 @@
                               "name": "Avatar",
                               "width": 54,
                               "height": 54,
-                              "fill": "$faint",
+                              "fill": "$surface-muted",
                               "cornerRadius": "$radius-full",
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -9971,7 +9971,7 @@
                                   "height": 22,
                                   "icon": "plus",
                                   "library": "lucide",
-                                  "fill": "$on-primary"
+                                  "fill": "$muted"
                                 }
                               ]
                             }
@@ -12787,7 +12787,7 @@
                       "type": "text",
                       "id": "MQnrY",
                       "name": "Label",
-                      "fill": "$on-primary",
+                      "fill": "$on-foreground",
                       "content": "すべて",
                       "fontFamily": "$font-sans",
                       "fontSize": "$font-size-label",
@@ -16382,7 +16382,7 @@
                                   "type": "text",
                                   "id": "C8Ouo8",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "100",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -16491,7 +16491,7 @@
                                   "type": "text",
                                   "id": "HqzsS",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "300",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -16609,7 +16609,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -16618,7 +16618,7 @@
                                   "type": "text",
                                   "id": "piyJj",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "500",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -16807,7 +16807,7 @@
                                   "type": "text",
                                   "id": "A606i",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "4 週",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -16916,7 +16916,7 @@
                                   "type": "text",
                                   "id": "f0llk5",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "12 週",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -17043,7 +17043,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -17052,7 +17052,7 @@
                                   "type": "text",
                                   "id": "dDdTS",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "26 週",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -17232,7 +17232,7 @@
                                   "type": "text",
                                   "id": "oBaTo",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "完走",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -17390,7 +17390,7 @@
                                   "type": "text",
                                   "id": "GhxTB",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "10",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -17508,7 +17508,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -17517,7 +17517,7 @@
                                   "type": "text",
                                   "id": "xEFpi",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "30",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -17706,7 +17706,7 @@
                                   "type": "text",
                                   "id": "r8KIT",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "10",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -17806,7 +17806,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -17815,7 +17815,7 @@
                                   "type": "text",
                                   "id": "b4J6p",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "1",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -17980,7 +17980,7 @@
                                   "type": "text",
                                   "id": "waX1v",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "1",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -18098,7 +18098,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -18107,7 +18107,7 @@
                                   "type": "text",
                                   "id": "nFG7k",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "10",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -18207,7 +18207,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -18216,7 +18216,7 @@
                                   "type": "text",
                                   "id": "neAB1",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "1",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -18598,7 +18598,7 @@
                                   "type": "text",
                                   "id": "pcZXg",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "100",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -18707,7 +18707,7 @@
                                   "type": "text",
                                   "id": "VbvkO",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "300",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -18825,7 +18825,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -18834,7 +18834,7 @@
                                   "type": "text",
                                   "id": "vXJ54",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "500",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -19023,7 +19023,7 @@
                                   "type": "text",
                                   "id": "pCAop",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "4 週",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -19132,7 +19132,7 @@
                                   "type": "text",
                                   "id": "RRhYR",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "12 週",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -19259,7 +19259,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -19268,7 +19268,7 @@
                                   "type": "text",
                                   "id": "o6Vxd",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "26 週",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -19448,7 +19448,7 @@
                                   "type": "text",
                                   "id": "C10lpu",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "完走",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -19606,7 +19606,7 @@
                                   "type": "text",
                                   "id": "WZwxL",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "10",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -19724,7 +19724,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -19733,7 +19733,7 @@
                                   "type": "text",
                                   "id": "f6Vt5w",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "30",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -19922,7 +19922,7 @@
                                   "type": "text",
                                   "id": "GAmIV",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "10",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -20022,7 +20022,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -20031,7 +20031,7 @@
                                   "type": "text",
                                   "id": "A7ysg",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "1",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -20196,7 +20196,7 @@
                                   "type": "text",
                                   "id": "G4Qcbi",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$on-achievement",
                                   "content": "1",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -20314,7 +20314,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -20323,7 +20323,7 @@
                                   "type": "text",
                                   "id": "WH0Wf",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "10",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -20423,7 +20423,7 @@
                               "name": "Ribbon",
                               "width": 48.64,
                               "height": 15.36,
-                              "fill": "$icon-muted",
+                              "fill": "$surface-strong",
                               "cornerRadius": 3,
                               "justifyContent": "center",
                               "alignItems": "center",
@@ -20432,7 +20432,7 @@
                                   "type": "text",
                                   "id": "fMzls",
                                   "name": "Label",
-                                  "fill": "$on-primary",
+                                  "fill": "$secondary",
                                   "content": "1",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-micro",
@@ -21116,7 +21116,7 @@
       "type": "color",
       "value": [
         {
-          "value": "#059669",
+          "value": "#047857",
           "theme": {
             "mode": "light"
           }
@@ -21258,6 +21258,40 @@
         },
         {
           "value": "#00000066",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "on-foreground": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#0F172A",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "on-achievement": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#FFFFFF",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#0F172A",
           "theme": {
             "mode": "dark"
           }
