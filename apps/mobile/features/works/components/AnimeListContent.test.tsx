@@ -10,7 +10,10 @@ import { AnimeListContent } from "./AnimeListContent";
 import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { featureFlags } from "@mobile/lib/featureFlags";
-import { resetWatchMutations } from "@mobile/test-utils/mockWatchHistoryMutations";
+import {
+  removeWatchMutation,
+  resetWatchMutations,
+} from "@mobile/test-utils/mockWatchHistoryMutations";
 
 const mockPush = jest.fn();
 const mockMutateAsync = jest.fn();
@@ -48,7 +51,31 @@ jest.mock("@mobile/features/works/useAnimeList", () => ({
 
 jest.mock("@mobile/features/works/useWorkDetail", () => ({
   useWorkDetail: () => ({
-    data: undefined,
+    data:
+      mockDetailState === undefined
+        ? undefined
+        : {
+            work: {
+              ...WORK,
+              state: mockDetailState,
+              titleRo: null,
+              media: "TV",
+              episodesCount: 12,
+              noEpisodes: false,
+              watchersCount: 0,
+              reviewsCount: 0,
+              satisfactionRate: null,
+              officialSiteUrl: null,
+              officialSiteUrlEn: null,
+              wikipediaUrl: null,
+              wikipediaUrlEn: null,
+              twitterUsername: null,
+              twitterHashtag: null,
+              staffs: [],
+              casts: [],
+            },
+          },
+    dataUpdatedAt: mockDetailUpdatedAt,
     isLoading: false,
     isError: false,
     refetch: jest.fn(),
@@ -86,13 +113,19 @@ jest.mock("@mobile/features/works/useWorkEpisodes", () => ({
 }));
 
 let mockWatchHistory: { annictWorkId: number; state: string }[] | undefined;
+let mockWatchHistoryUpdatedAt = 0;
+let mockDetailState: string | null | undefined;
+let mockDetailUpdatedAt = 0;
 
 jest.mock("@mobile/features/watch-history/useWatchHistory", () => {
   const mutations = jest.requireActual(
     "@mobile/test-utils/mockWatchHistoryMutations",
   );
   return {
-    useWatchHistory: () => ({ data: mockWatchHistory }),
+    useWatchHistory: () => ({
+      data: mockWatchHistory,
+      dataUpdatedAt: mockWatchHistoryUpdatedAt,
+    }),
     useUpsertWatchHistory: () => ({
       mutateAsync: (variables: { annictWorkId: number; data: unknown }) =>
         mutations.registerWatchMutation({
@@ -217,6 +250,9 @@ describe("AnimeListContent", () => {
     jest.clearAllMocks();
     mockMutateAsync.mockResolvedValue({});
     mockWatchHistory = undefined;
+    mockWatchHistoryUpdatedAt = 0;
+    mockDetailState = undefined;
+    mockDetailUpdatedAt = 0;
     mockAnnictConnection = { isConnected: true, isLoading: false };
     mockDeleteAsync.mockResolvedValue({});
     mockPromptAnnictTokenError.mockReturnValue(false);
@@ -340,6 +376,65 @@ describe("AnimeListContent", () => {
     await act(async () => {
       resolveUpsert({});
     });
+  });
+
+  it("詳細で元に戻して閉じたあとは一覧に古い楽観値を出さない", async () => {
+    let resolveDelete: (value: unknown) => void = () => {};
+    let resolveUpsert: (value: unknown) => void = () => {};
+    mockDeleteAsync.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveDelete = resolve;
+        }),
+    );
+    mockMutateAsync.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveUpsert = resolve;
+        }),
+    );
+    mockWatchHistory = [{ annictWorkId: 42, state: "WATCHED" }];
+    mockWatchHistoryUpdatedAt = 0;
+    const view = await render(contentElement());
+
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(screen.getByTestId("anime-status-picker-42-clear"));
+    await act(async () => {
+      resolveDelete({});
+    });
+    mockWatchHistory = [];
+    mockWatchHistoryUpdatedAt = 11;
+    mockDetailState = null;
+    mockDetailUpdatedAt = 11;
+
+    await fireEvent.press(screen.getByTestId("anime-item-42"));
+    await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
+    await act(async () => {
+      resolveUpsert({});
+    });
+    mockWatchHistory = [{ annictWorkId: 42, state: "WATCHED" }];
+    mockWatchHistoryUpdatedAt = 21;
+    mockDetailState = "WATCHED";
+    mockDetailUpdatedAt = 21;
+    await fireEvent.press(
+      screen.getByTestId("work-detail-character-tier-list"),
+    );
+    // 詳細シートを閉じると詳細側の observer は外れ、成功済み mutation は
+    // GC で cache から落ちる。ここでは GC 後の状態を再現する。
+    removeWatchMutation(2);
+    await view.rerender(contentElement());
+
+    expect(screen.queryByTestId("anime-work-detail-sheet")).toBeNull();
+    expect(
+      screen.getByLabelText(
+        "テストアニメの視聴ステータス：視聴済。タップで変更",
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.queryByLabelText(
+        "テストアニメの視聴ステータス：未設定。タップで変更",
+      ),
+    ).toBeNull();
   });
 
   it("ピルの選択 UI からステータスを外すと削除が呼ばれる", async () => {

@@ -147,6 +147,32 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
     ]);
   });
 
+  it("upsert が成功すると完了時刻を mutation context に記録する", async () => {
+    client.setQueryData(queryKey, seedHistory());
+    mockPut.mockResolvedValue({
+      ok: true,
+      json: async () => ({ annictWorkId: 1, state: "WATCHED" }),
+    });
+
+    const { result } = await renderHook(() => useUpsertWatchHistory(), {
+      wrapper: createWrapper(client),
+    });
+
+    await act(() => {
+      result.current.mutate({
+        annictWorkId: 1,
+        data: { state: "WATCHED" },
+      });
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const [mutation] = client.getMutationCache().getAll();
+    const context = mutation?.state.context as
+      | { completedAt?: number }
+      | undefined;
+    expect(context?.completedAt).toBeGreaterThan(0);
+  });
+
   it("API 応答を待たずキャッシュのステータスを先に書き換える", async () => {
     client.setQueryData(queryKey, seedHistory());
     let resolvePut: (v: unknown) => void = () => {};
@@ -446,6 +472,30 @@ describe("useDeleteWatchHistory の楽観的更新", () => {
     loggedInUser({ userId });
     setMockClerkState({ getToken: async () => "test-token" });
     client = createTestQueryClient();
+  });
+
+  it("delete が成功すると完了時刻を mutation context に記録する", async () => {
+    client.setQueryData(queryKey, seedHistory());
+    mockDelete.mockResolvedValue({
+      ok: true,
+      headers: { get: () => "application/json" },
+      json: async () => ({ success: true }),
+    });
+
+    const { result } = await renderHook(() => useDeleteWatchHistory(), {
+      wrapper: createWrapper(client),
+    });
+
+    await act(() => {
+      result.current.mutate(1);
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const [mutation] = client.getMutationCache().getAll();
+    const context = mutation?.state.context as
+      | { completedAt?: number }
+      | undefined;
+    expect(context?.completedAt).toBeGreaterThan(0);
   });
 
   it("API 応答を待たずキャッシュから行を先に消す", async () => {

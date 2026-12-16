@@ -28,6 +28,7 @@ type WorkStatusMutation = {
   targetState: WatchState | null;
   serverStateAtStart: WatchState | null;
   status: MutationStatus;
+  completedAt: number;
 };
 
 function normalizeWatchState(
@@ -68,6 +69,12 @@ function mutationServerStateAtStart(context: unknown): WatchState | null {
   return null;
 }
 
+function mutationCompletedAt(context: unknown): number {
+  if (typeof context !== "object" || context === null) return 0;
+  const completedAt = (context as { completedAt?: unknown }).completedAt;
+  return typeof completedAt === "number" ? completedAt : 0;
+}
+
 function readWorkStatusMutation(mutation: {
   mutationId: number;
   state: {
@@ -83,6 +90,7 @@ function readWorkStatusMutation(mutation: {
     targetState,
     serverStateAtStart: mutationServerStateAtStart(mutation.state.context),
     status: mutation.state.status,
+    completedAt: mutationCompletedAt(mutation.state.context),
   };
 }
 
@@ -90,11 +98,13 @@ export function useWorkStatus({
   workId,
   serverState,
   serverStateKnown = true,
+  serverStateUpdatedAt,
   onTokenError,
 }: {
   workId: number | null;
   serverState: string | null | undefined;
   serverStateKnown?: boolean;
+  serverStateUpdatedAt: number;
   onTokenError: (error: unknown) => boolean;
 }) {
   const queryClient = useQueryClient();
@@ -132,24 +142,18 @@ export function useWorkStatus({
     (mutation) => mutation.status === "pending",
   );
   const latestMutation = workMutations
-    .filter((mutation) => mutation.status !== "error")
     .sort((a, b) => a.mutationId - b.mutationId)
     .at(-1);
-  const [confirmedMutationId, setConfirmedMutationId] = useState<number | null>(
-    null,
-  );
-  if (
+  // 楽観反映もクエリの dataUpdatedAt を進めるので、mutation の完了と
+  // 同時刻の値はサーバー確認済みとみなさない。
+  const mutationConfirmed =
     latestMutation?.status === "success" &&
     serverStateKnown &&
-    normalizedServerState === latestMutation.targetState &&
-    confirmedMutationId !== latestMutation.mutationId
-  ) {
-    setConfirmedMutationId(latestMutation.mutationId);
-  }
-  const mutationConfirmed =
-    latestMutation != null && confirmedMutationId === latestMutation.mutationId;
+    latestMutation.completedAt > 0 &&
+    serverStateUpdatedAt > latestMutation.completedAt;
   const useMutationValue =
     latestMutation != null &&
+    latestMutation.status !== "error" &&
     !mutationConfirmed &&
     (latestMutation.status === "pending" ||
       !serverStateKnown ||

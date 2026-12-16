@@ -251,6 +251,7 @@ const creditsDetail = () =>
 
 const detailState = (overrides: Record<string, unknown> = {}) => ({
   data: DETAIL,
+  dataUpdatedAt: 0,
   isLoading: false,
   isError: false,
   refetch: jest.fn(),
@@ -732,10 +733,13 @@ describe("AnimeWorkDetailSheet", () => {
         ?.selected,
     ).toBe(true);
     mockUseWorkDetail.mockReturnValue(
-      detailState({ data: { work: { ...DETAIL.work, state: "WATCHED" } } }),
+      detailState({
+        data: { work: { ...DETAIL.work, state: "WATCHED" } },
+        dataUpdatedAt: 100,
+      }),
     );
     await rerender(sheetElement());
-    mockUseWorkDetail.mockReturnValue(detailState());
+    mockUseWorkDetail.mockReturnValue(detailState({ dataUpdatedAt: 100 }));
     await rerender(sheetElement());
     expect(
       screen.getByTestId("work-detail-status-WATCHING").props.accessibilityState

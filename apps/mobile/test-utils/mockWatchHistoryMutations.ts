@@ -11,6 +11,7 @@ export type FakeWatchMutation = {
 
 let mutations: FakeWatchMutation[] = [];
 let sequence = 0;
+let completionSequence = 0;
 
 export function registerWatchMutation({
   variables,
@@ -43,13 +44,21 @@ export function registerWatchMutation({
     },
   };
   mutations.push(mutation);
+  const complete = () => {
+    if (typeof context === "object" && context !== null) {
+      (context as { completedAt?: number }).completedAt =
+        ++completionSequence * 10;
+    }
+  };
   return request.then(
     (value) => {
       mutation.state.status = "success";
+      complete();
       return value;
     },
     (error: unknown) => {
       mutation.state.status = "error";
+      complete();
       throw error;
     },
   );
@@ -85,7 +94,14 @@ export function selectWatchMutations({
   );
 }
 
+export function removeWatchMutation(mutationId: number) {
+  mutations = mutations.filter(
+    (mutation) => mutation.mutationId !== mutationId,
+  );
+}
+
 export function resetWatchMutations() {
   mutations = [];
   sequence = 0;
+  completionSequence = 0;
 }

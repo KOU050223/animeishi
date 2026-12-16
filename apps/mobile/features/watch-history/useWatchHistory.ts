@@ -102,7 +102,7 @@ export function useUpsertWatchHistory(mutationKeyWorkId?: number | null) {
             : item,
         ),
       );
-      return { previousState };
+      return { previousState, completedAt: 0 };
     },
     onError: (error, { annictWorkId, data }, context) => {
       if (context?.previousState === undefined) return;
@@ -137,7 +137,8 @@ export function useUpsertWatchHistory(mutationKeyWorkId?: number | null) {
       });
       invalidateCommonPoints(queryClient);
     },
-    onSettled: (_data, _error, { annictWorkId }) => {
+    onSettled: (_data, _error, { annictWorkId }, context) => {
+      if (context) context.completedAt = Date.now();
       // 他の upsert が残っている間は再取得しない。残っている間に refetch
       // するとまだ PUT 未反映のサーバー状態でキャッシュ全体が上書きされ、
       // 別作品の楽観値が一瞬巻き戻る。onSettled は自身の status が
@@ -202,7 +203,7 @@ export function useDeleteWatchHistory(mutationKeyWorkId?: number | null) {
           cur?.filter((item) => item.annictWorkId !== annictWorkId),
         );
       }
-      return { previousItem, index };
+      return { previousItem, index, completedAt: 0 };
     },
     onError: (error, annictWorkId, context) => {
       const stillMissing = !queryClient
@@ -222,7 +223,8 @@ export function useDeleteWatchHistory(mutationKeyWorkId?: number | null) {
       }
     },
     onSuccess: () => invalidateCommonPoints(queryClient),
-    onSettled: (_data, _error, annictWorkId) => {
+    onSettled: (_data, _error, annictWorkId, context) => {
+      if (context) context.completedAt = Date.now();
       const pendingWrites = queryClient.isMutating({
         predicate: (mutation) =>
           mutation.options.scope?.id === WATCH_HISTORY_WRITE_SCOPE,
