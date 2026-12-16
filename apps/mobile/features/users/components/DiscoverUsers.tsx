@@ -1,19 +1,19 @@
 import { useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  TouchableOpacity,
-  useWindowDimensions,
-  View,
-} from "react-native";
+import { FlatList, useWindowDimensions, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { Text } from "@mobile/components/ui";
 import { CardPressable } from "@mobile/components/ui/card-pressable";
 import { DiscoverHeader } from "@mobile/components/hiroba/DiscoverHeader";
 import { DiscoverCardMeta } from "@mobile/components/hiroba/DiscoverCardMeta";
+import {
+  DiscoverFeedContainer,
+  DiscoverListEmpty,
+  DiscoverListFooter,
+  resolveDiscoverTotalCount,
+  showDiscoverLikeError,
+} from "@mobile/components/hiroba/DiscoverFeedContainer";
 import {
   GRID_GAP,
   getRowListGridLayout,
@@ -21,9 +21,6 @@ import {
 import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
 import { MeishiSnapshotImage } from "@mobile/features/meishi/components/MeishiSnapshotImage";
 import { buildProfileUrl } from "@mobile/lib/profileUrl";
-import { alert } from "@mobile/lib/dialog";
-import { ApiRequestError } from "@mobile/lib/apiError";
-import { useThemeColors } from "@mobile/lib/theme";
 import {
   usePublicUsers,
   useToggleUserLike,
@@ -42,7 +39,6 @@ export function DiscoverUsers({
   onChangeSort?: (next: PublicUsersSort) => void;
 } = {}) {
   const { t } = useTranslation();
-  const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { userId } = useAuth();
@@ -60,13 +56,13 @@ export function DiscoverUsers({
   const reportFlow = useReportUserFlow();
 
   const items = list.data?.pages.flatMap((page) => page.items) ?? [];
-  const firstPage = list.data?.pages[0];
-  const totalCount =
-    list.isLoading || (list.isError && items.length === 0)
-      ? null
-      : firstPage
-        ? (firstPage.totalCount ?? items.length)
-        : null;
+  const totalCount = resolveDiscoverTotalCount({
+    isLoading: list.isLoading,
+    isError: list.isError,
+    itemCount: items.length,
+    firstPageTotal: list.data?.pages[0]?.totalCount,
+    hasData: list.data?.pages[0] != null,
+  });
 
   function onRefresh() {
     setRefreshing(true);
@@ -82,18 +78,7 @@ export function DiscoverUsers({
   function onPressLike(item: PublicUserItem) {
     toggleLike.mutate(
       { id: item.id, like: !item.likedByMe },
-      {
-        onError: (e) =>
-          alert(
-            t("いいねできませんでした"),
-            e instanceof ApiRequestError
-              ? t(e.message, { defaultValue: e.message })
-              : t("いいねの更新に失敗しました"),
-            {
-              okLabel: "OK",
-            },
-          ),
-      },
+      { onError: (error) => showDiscoverLikeError(t, error) },
     );
   }
 
@@ -108,6 +93,10 @@ export function DiscoverUsers({
     });
   }
 
+  const emptyComponent = (
+    <DiscoverListEmpty message={t("まだ公開されている名刺はありません")} />
+  );
+
   return (
     <View className="flex-1" testID="hiroba-discover-users">
       <DiscoverHeader
@@ -116,28 +105,13 @@ export function DiscoverUsers({
         onChangeSort={setSort}
         sortTestIdPrefix="hiroba-user-sort"
       />
-      {list.isLoading ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={colors.textMuted} />
-        </View>
-      ) : list.isError && items.length === 0 ? (
-        <View className="flex-1 items-center justify-center px-8">
-          <Text tone="muted" className="mb-4 text-center">
-            {t("公開名刺を取得できませんでした")}
-          </Text>
-          <TouchableOpacity
-            className="rounded-control bg-primary px-6 py-3"
-            onPress={() => void list.refetch()}
-            accessibilityRole="button"
-            accessibilityLabel={t("再読み込み")}
-            testID="hiroba-user-retry"
-          >
-            <Text tone="onPrimary" className="font-semibold">
-              {t("再読み込み")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
+      <DiscoverFeedContainer
+        isLoading={list.isLoading}
+        showError={list.isError && items.length === 0}
+        errorMessage={t("公開名刺を取得できませんでした")}
+        retryTestID="hiroba-user-retry"
+        onRetry={() => void list.refetch()}
+      >
         <FlatList
           // numColumns の途中変更は未対応なので、列数が変わるたびに再マウントする
           key={`public-users-${grid.numColumns}`}
@@ -181,22 +155,12 @@ export function DiscoverUsers({
               onPressReport={() => setReportTarget(item)}
             />
           )}
-          ListEmptyComponent={
-            <View className="items-center justify-center py-16">
-              <Text tone="muted" className="text-center">
-                {t("まだ公開されている名刺はありません")}
-              </Text>
-            </View>
-          }
+          ListEmptyComponent={emptyComponent}
           ListFooterComponent={
-            list.isFetchingNextPage ? (
-              <View className="py-4">
-                <ActivityIndicator color={colors.primaryText} />
-              </View>
-            ) : undefined
+            list.isFetchingNextPage ? <DiscoverListFooter /> : undefined
           }
         />
-      )}
+      </DiscoverFeedContainer>
 
       <DiscoverReportSheet
         visible={reportTarget !== null}

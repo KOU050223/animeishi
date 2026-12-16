@@ -1,20 +1,20 @@
 import { useMemo, useState } from "react";
-import {
-  ActivityIndicator,
-  FlatList,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { FlatList, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { Text } from "@mobile/components/ui";
 import {
   DiscoverHeader,
   type DiscoverSort,
 } from "@mobile/components/hiroba/DiscoverHeader";
 import { DiscoverReportSheet } from "@mobile/components/hiroba/DiscoverReportSheet";
+import {
+  DiscoverFeedContainer,
+  DiscoverListEmpty,
+  DiscoverListFooter,
+  showDiscoverLikeError,
+} from "@mobile/components/hiroba/DiscoverFeedContainer";
 import {
   mergeDiscoverItems,
   sumDiscoverTotalCounts,
@@ -43,41 +43,27 @@ import {
 } from "@mobile/features/users/usePublicUsers";
 import { useReportUserFlow } from "@mobile/features/users/useReportUserFlow";
 import type { ReportReason } from "@mobile/features/users/useModeration";
-import { alert } from "@mobile/lib/dialog";
-import { ApiRequestError } from "@mobile/lib/apiError";
-import { useThemeColors } from "@mobile/lib/theme";
 
 type ReportTarget =
   | { kind: "work-list"; item: PublicWorkListItem }
   | { kind: "tier-list"; item: PublicTierListItem }
   | { kind: "user"; item: PublicUserItem };
 
-export function DiscoverAll({
-  sort,
-  onChangeSort,
-}: {
-  sort: DiscoverSort;
-  onChangeSort: (next: DiscoverSort) => void;
-}) {
-  const { t } = useTranslation();
-  const colors = useThemeColors();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const { userId } = useAuth();
-  const [refreshing, setRefreshing] = useState(false);
-  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+function firstPageTotal(
+  pages:
+    | readonly { items: readonly unknown[]; totalCount?: number }[]
+    | undefined,
+  loadedCount: number,
+): number | null {
+  const first = pages?.[0];
+  if (!first) return null;
+  return first.totalCount ?? loadedCount;
+}
 
+function useDiscoverAllFeed(sort: DiscoverSort) {
   const workLists = usePublicWorkLists(sort);
   const tierLists = usePublicTierLists(sort);
   const users = usePublicUsers(sort);
-
-  const toggleWorkListLike = useToggleWorkListLike();
-  const toggleTierListLike = useToggleTierListLike();
-  const toggleUserLike = useToggleUserLike();
-
-  const workListReportFlow = useReportWorkListFlow();
-  const tierListReportFlow = useReportTierListFlow();
-  const userReportFlow = useReportUserFlow();
 
   const workListItems = useMemo(
     () => workLists.data?.pages.flatMap((page) => page.items) ?? [],
@@ -99,6 +85,8 @@ export function DiscoverAll({
 
   const isLoading =
     workLists.isLoading && tierLists.isLoading && users.isLoading;
+  const anyLoading =
+    workLists.isLoading || tierLists.isLoading || users.isLoading;
   const isError =
     workLists.isError &&
     tierLists.isError &&
@@ -109,189 +97,92 @@ export function DiscoverAll({
     tierLists.isFetchingNextPage ||
     users.isFetchingNextPage;
 
-  const workTotal = workLists.data?.pages[0]
-    ? (workLists.data.pages[0].totalCount ?? workListItems.length)
-    : null;
-  const tierTotal = tierLists.data?.pages[0]
-    ? (tierLists.data.pages[0].totalCount ?? tierListItems.length)
-    : null;
-  const userTotal = users.data?.pages[0]
-    ? (users.data.pages[0].totalCount ?? userItems.length)
-    : null;
-  const anyLoading =
-    workLists.isLoading || tierLists.isLoading || users.isLoading;
   const totalCount =
     anyLoading || isError
       ? null
-      : sumDiscoverTotalCounts([workTotal, tierTotal, userTotal]);
+      : sumDiscoverTotalCounts([
+          firstPageTotal(workLists.data?.pages, workListItems.length),
+          firstPageTotal(tierLists.data?.pages, tierListItems.length),
+          firstPageTotal(users.data?.pages, userItems.length),
+        ]);
 
-  function onRefresh() {
-    setRefreshing(true);
-    void Promise.all([
+  function refetchAll() {
+    return Promise.all([
       workLists.refetch(),
       tierLists.refetch(),
       users.refetch(),
-    ]).finally(() => setRefreshing(false));
+    ]);
   }
 
-  function onEndReached() {
-    if (workLists.hasNextPage && !workLists.isFetchingNextPage) {
-      void workLists.fetchNextPage();
-    }
-    if (tierLists.hasNextPage && !tierLists.isFetchingNextPage) {
-      void tierLists.fetchNextPage();
-    }
-    if (users.hasNextPage && !users.isFetchingNextPage) {
-      void users.fetchNextPage();
+  function fetchNextPages() {
+    for (const query of [workLists, tierLists, users]) {
+      if (query.hasNextPage && !query.isFetchingNextPage) {
+        void query.fetchNextPage();
+      }
     }
   }
 
-  const handleLikeError = (e: unknown) =>
-    alert(
-      t("いいねできませんでした"),
-      e instanceof ApiRequestError
-        ? t(e.message, { defaultValue: e.message })
-        : t("いいねの更新に失敗しました"),
-      { okLabel: "OK" },
-    );
-
-  function onSelectReason(reason: ReportReason) {
-    const target = reportTarget;
-    setReportTarget(null);
-    if (!target) return;
-    if (target.kind === "work-list") {
-      workListReportFlow.submit({
-        id: target.item.id,
-        ownerUserId: target.item.owner.userId,
-        ownerUsername: target.item.owner.username,
-        reason,
-      });
-    } else if (target.kind === "tier-list") {
-      tierListReportFlow.submit({
-        id: target.item.id,
-        ownerUserId: target.item.owner.userId,
-        ownerUsername: target.item.owner.username,
-        reason,
-      });
-    } else {
-      userReportFlow.submit({
-        userId: target.item.id,
-        username: target.item.username,
-        reason,
-      });
-    }
-  }
-
-  const renderEntry = ({ item: entry }: { item: DiscoverAllItem }) => {
-    if (entry.kind === "work-list") {
-      const item = entry.item;
-      return (
-        <PublicWorkListCard
-          item={item}
-          isOwn={item.owner.userId === userId}
-          likePending={toggleWorkListLike.isPending}
-          onPress={() =>
-            router.push({
-              pathname: "/public-work-list",
-              params: { id: String(item.id) },
-            })
-          }
-          onPressLike={() =>
-            toggleWorkListLike.mutate(
-              { id: item.id, like: !item.likedByMe },
-              { onError: handleLikeError },
-            )
-          }
-          onPressReport={() => setReportTarget({ kind: "work-list", item })}
-        />
-      );
-    }
-    if (entry.kind === "tier-list") {
-      const item = entry.item;
-      return (
-        <PublicTierListCard
-          item={item}
-          isOwn={item.owner.userId === userId}
-          likePending={toggleTierListLike.isPending}
-          onPress={() =>
-            router.push({
-              pathname: "/public-tier-list",
-              params: { id: String(item.id) },
-            })
-          }
-          onPressLike={() =>
-            toggleTierListLike.mutate(
-              { id: item.id, like: !item.likedByMe },
-              { onError: handleLikeError },
-            )
-          }
-          onPressReport={() => setReportTarget({ kind: "tier-list", item })}
-        />
-      );
-    }
-    const item = entry.item;
-    return (
-      <PublicUserCard
-        item={item}
-        isOwn={item.id === userId}
-        likePending={toggleUserLike.isPending}
-        onPress={() =>
-          router.push({
-            pathname: "/user/[uid]",
-            params: { uid: item.id },
-          })
-        }
-        onPressLike={() =>
-          toggleUserLike.mutate(
-            { id: item.id, like: !item.likedByMe },
-            { onError: handleLikeError },
-          )
-        }
-        onPressReport={() => setReportTarget({ kind: "user", item })}
-      />
-    );
+  return {
+    items,
+    totalCount,
+    isLoading,
+    isError,
+    isFetchingNextPage,
+    refetchAll,
+    fetchNextPages,
   };
+}
+
+export function DiscoverAll({
+  sort,
+  onChangeSort,
+}: {
+  sort: DiscoverSort;
+  onChangeSort: (next: DiscoverSort) => void;
+}) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { userId } = useAuth();
+  const insets = useSafeAreaInsets();
+  const [refreshing, setRefreshing] = useState(false);
+  const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+  const feed = useDiscoverAllFeed(sort);
+  const toggleWorkListLike = useToggleWorkListLike();
+  const toggleTierListLike = useToggleTierListLike();
+  const toggleUserLike = useToggleUserLike();
+
+  const onLikeError = (error: unknown) => showDiscoverLikeError(t, error);
+
+  function onRefresh() {
+    setRefreshing(true);
+    void feed.refetchAll().finally(() => setRefreshing(false));
+  }
+
+  const emptyComponent = (
+    <DiscoverListEmpty message={t("まだ公開されている投稿はありません")} />
+  );
 
   return (
     <View className="flex-1" testID="hiroba-discover-all">
       <DiscoverHeader
-        totalCount={totalCount}
+        totalCount={feed.totalCount}
         sort={sort}
         onChangeSort={onChangeSort}
         sortTestIdPrefix="hiroba-discover-sort"
       />
-      {isLoading ? (
-        <View className="flex-1 items-center justify-center">
-          <ActivityIndicator color={colors.textMuted} />
-        </View>
-      ) : isError ? (
-        <View className="flex-1 items-center justify-center px-8">
-          <Text tone="muted" className="mb-4 text-center">
-            {t("公開一覧を取得できませんでした")}
-          </Text>
-          <TouchableOpacity
-            className="rounded-control bg-primary px-6 py-3"
-            onPress={() => {
-              void workLists.refetch();
-              void tierLists.refetch();
-              void users.refetch();
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={t("再読み込み")}
-            testID="hiroba-discover-retry"
-          >
-            <Text tone="onPrimary" className="font-semibold">
-              {t("再読み込み")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
+      <DiscoverFeedContainer
+        isLoading={feed.isLoading}
+        showError={feed.isError}
+        errorMessage={t("公開一覧を取得できませんでした")}
+        retryTestID="hiroba-discover-retry"
+        onRetry={() => void feed.refetchAll()}
+      >
         <FlatList
-          data={items}
+          data={feed.items}
           keyExtractor={(entry) => entry.key}
           refreshing={refreshing}
           onRefresh={onRefresh}
-          onEndReached={onEndReached}
+          onEndReached={feed.fetchNextPages}
           onEndReachedThreshold={0.5}
           contentInsetAdjustmentBehavior="never"
           contentContainerStyle={{
@@ -302,46 +193,190 @@ export function DiscoverAll({
             paddingTop: 4,
           }}
           testID="hiroba-discover-all-list"
-          renderItem={renderEntry}
-          ListEmptyComponent={
-            <View className="items-center justify-center py-16">
-              <Text tone="muted" className="text-center">
-                {t("まだ公開されている投稿はありません")}
-              </Text>
-            </View>
-          }
+          renderItem={({ item }) => (
+            <DiscoverAllRow
+              entry={item}
+              userId={userId}
+              router={router}
+              workListLikePending={toggleWorkListLike.isPending}
+              tierListLikePending={toggleTierListLike.isPending}
+              userLikePending={toggleUserLike.isPending}
+              onLikeWorkList={(target) =>
+                toggleWorkListLike.mutate(
+                  { id: target.id, like: !target.likedByMe },
+                  { onError: onLikeError },
+                )
+              }
+              onLikeTierList={(target) =>
+                toggleTierListLike.mutate(
+                  { id: target.id, like: !target.likedByMe },
+                  { onError: onLikeError },
+                )
+              }
+              onLikeUser={(target) =>
+                toggleUserLike.mutate(
+                  { id: target.id, like: !target.likedByMe },
+                  { onError: onLikeError },
+                )
+              }
+              onReport={setReportTarget}
+            />
+          )}
+          ListEmptyComponent={emptyComponent}
           ListFooterComponent={
-            isFetchingNextPage ? (
-              <View className="py-4">
-                <ActivityIndicator color={colors.primaryText} />
-              </View>
-            ) : undefined
+            feed.isFetchingNextPage ? <DiscoverListFooter /> : undefined
           }
         />
-      )}
+      </DiscoverFeedContainer>
 
-      <WorkListReportSheet
-        visible={reportTarget?.kind === "work-list"}
-        pending={workListReportFlow.isPending}
-        onSelect={onSelectReason}
+      <DiscoverAllReportSheets
+        target={reportTarget}
         onClose={() => setReportTarget(null)}
       />
+    </View>
+  );
+}
+
+function DiscoverAllRow({
+  entry,
+  userId,
+  router,
+  workListLikePending,
+  tierListLikePending,
+  userLikePending,
+  onLikeWorkList,
+  onLikeTierList,
+  onLikeUser,
+  onReport,
+}: {
+  entry: DiscoverAllItem;
+  userId: string | null | undefined;
+  router: ReturnType<typeof useRouter>;
+  workListLikePending: boolean;
+  tierListLikePending: boolean;
+  userLikePending: boolean;
+  onLikeWorkList: (item: PublicWorkListItem) => void;
+  onLikeTierList: (item: PublicTierListItem) => void;
+  onLikeUser: (item: PublicUserItem) => void;
+  onReport: (target: ReportTarget) => void;
+}) {
+  if (entry.kind === "work-list") {
+    const item = entry.item;
+    return (
+      <PublicWorkListCard
+        item={item}
+        isOwn={item.owner.userId === userId}
+        likePending={workListLikePending}
+        onPress={() =>
+          router.push({
+            pathname: "/public-work-list",
+            params: { id: String(item.id) },
+          })
+        }
+        onPressLike={() => onLikeWorkList(item)}
+        onPressReport={() => onReport({ kind: "work-list", item })}
+      />
+    );
+  }
+  if (entry.kind === "tier-list") {
+    const item = entry.item;
+    return (
+      <PublicTierListCard
+        item={item}
+        isOwn={item.owner.userId === userId}
+        likePending={tierListLikePending}
+        onPress={() =>
+          router.push({
+            pathname: "/public-tier-list",
+            params: { id: String(item.id) },
+          })
+        }
+        onPressLike={() => onLikeTierList(item)}
+        onPressReport={() => onReport({ kind: "tier-list", item })}
+      />
+    );
+  }
+  const item = entry.item;
+  return (
+    <PublicUserCard
+      item={item}
+      isOwn={item.id === userId}
+      likePending={userLikePending}
+      onPress={() =>
+        router.push({
+          pathname: "/user/[uid]",
+          params: { uid: item.id },
+        })
+      }
+      onPressLike={() => onLikeUser(item)}
+      onPressReport={() => onReport({ kind: "user", item })}
+    />
+  );
+}
+
+function DiscoverAllReportSheets({
+  target,
+  onClose,
+}: {
+  target: ReportTarget | null;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const workListReportFlow = useReportWorkListFlow();
+  const tierListReportFlow = useReportTierListFlow();
+  const userReportFlow = useReportUserFlow();
+
+  function onSelectReason(reason: ReportReason) {
+    const current = target;
+    onClose();
+    if (!current) return;
+    if (current.kind === "work-list") {
+      workListReportFlow.submit({
+        id: current.item.id,
+        ownerUserId: current.item.owner.userId,
+        ownerUsername: current.item.owner.username,
+        reason,
+      });
+    } else if (current.kind === "tier-list") {
+      tierListReportFlow.submit({
+        id: current.item.id,
+        ownerUserId: current.item.owner.userId,
+        ownerUsername: current.item.owner.username,
+        reason,
+      });
+    } else {
+      userReportFlow.submit({
+        userId: current.item.id,
+        username: current.item.username,
+        reason,
+      });
+    }
+  }
+
+  return (
+    <>
+      <WorkListReportSheet
+        visible={target?.kind === "work-list"}
+        pending={workListReportFlow.isPending}
+        onSelect={onSelectReason}
+        onClose={onClose}
+      />
       <DiscoverReportSheet
-        visible={reportTarget?.kind === "tier-list"}
+        visible={target?.kind === "tier-list"}
         pending={tierListReportFlow.isPending}
         title={t("この Tier 表を通報")}
         testIdPrefix="tier-list-report"
         onSelect={onSelectReason}
-        onClose={() => setReportTarget(null)}
+        onClose={onClose}
       />
       <DiscoverReportSheet
-        visible={reportTarget?.kind === "user"}
+        visible={target?.kind === "user"}
         pending={userReportFlow.isPending}
         title={t("このユーザーを通報")}
         testIdPrefix="discover-user-report"
         onSelect={onSelectReason}
-        onClose={() => setReportTarget(null)}
+        onClose={onClose}
       />
-    </View>
+    </>
   );
 }
