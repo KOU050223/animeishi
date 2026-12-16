@@ -76,7 +76,29 @@ describe("redirectSystemPath", () => {
       (detail) => detail.components.map((component) => component["/"]),
     );
 
+    const components = appleAppSiteAssociation.applinks.details.flatMap(
+      (detail) => detail.components,
+    );
+    expect(
+      components.filter(
+        (component) =>
+          "exclude" in component &&
+          component.exclude === true &&
+          ["/welcome", "/privacy", "/terms", "/support"].includes(
+            component["/"],
+          ),
+      ),
+    ).toHaveLength(4);
+
+    const excludedPatterns = new Set(
+      components
+        .filter(
+          (component) => "exclude" in component && component.exclude === true,
+        )
+        .map((component) => component["/"]),
+    );
     for (const pattern of patterns) {
+      if (excludedPatterns.has(pattern)) continue;
       const samplePath = pattern.replaceAll("*", "value");
       const internalPath = redirectSystemPath({
         path: `https://animeishi.uomi.dev${samplePath}`,

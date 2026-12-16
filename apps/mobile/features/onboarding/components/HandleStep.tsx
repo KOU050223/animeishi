@@ -63,14 +63,7 @@ export function HandleStep(props: HandleStepProps) {
   );
 }
 
-function HandleStepForm({
-  stepIndex,
-  totalSteps,
-  initialHandle,
-  submitting,
-  submitError,
-  onNext,
-}: HandleStepProps) {
+function useHandleForm(initialHandle: string, submitting: boolean) {
   const { t } = useTranslation();
   const [handle, setHandle] = useState(initialHandle);
   const [touched, setTouched] = useState(false);
@@ -86,26 +79,47 @@ function HandleStepForm({
     validation.ok && debouncedHandle === handle ? handle : "",
   );
   const availabilityResult = availabilityResultOf(availability.data);
-
   const validationKey =
     touched && !validation.ok ? apiErrorMessageKey(validation.code) : undefined;
   const availabilityKey = availabilityResult?.available
     ? undefined
     : apiErrorMessageKey(availabilityResult?.reason ?? undefined);
+
+  return {
+    handle,
+    validation,
+    availability,
+    changeHandle: (value: string) => {
+      setTouched(true);
+      setHandle(value.trim().toLowerCase());
+    },
+    validationError: validationKey ? t(validationKey) : undefined,
+    availabilityError: availabilityKey ? t(availabilityKey) : undefined,
+    canSubmit:
+      validation.ok &&
+      availabilityResult?.available === true &&
+      debouncedHandle === handle &&
+      !submitting,
+  };
+}
+
+function HandleStepForm({
+  stepIndex,
+  totalSteps,
+  initialHandle,
+  submitting,
+  submitError,
+  onNext,
+}: HandleStepProps) {
+  const { t } = useTranslation();
+  const form = useHandleForm(initialHandle, submitting);
   const errorMessage =
-    (validationKey && t(validationKey)) ||
-    (availabilityKey && t(availabilityKey)) ||
-    submitError;
-  const canSubmit =
-    validation.ok &&
-    availabilityResult?.available === true &&
-    debouncedHandle === handle &&
-    !submitting;
+    form.validationError || form.availabilityError || submitError;
   const footer = (
     <Button
       label={t("次へ")}
-      onPress={() => onNext(handle)}
-      disabled={!canSubmit}
+      onPress={() => onNext(form.handle)}
+      disabled={!form.canSubmit}
       loading={submitting}
       testID="onboarding-handle-next"
     />
@@ -127,25 +141,22 @@ function HandleStepForm({
             {t("ハンドル")}
           </Text>
           <Input
-            value={handle}
-            onChangeText={(value) => {
-              setTouched(true);
-              setHandle(value.trim().toLowerCase());
-            }}
+            value={form.handle}
+            onChangeText={form.changeHandle}
             placeholder="uomi"
             autoCapitalize="none"
             autoCorrect={false}
             maxLength={HANDLE_MAX_LENGTH}
-            className="rounded-lg border border-slate-200 dark:border-slate-600 bg-background px-3 py-2.5 text-foreground"
+            className="rounded-lg border border-border bg-background px-3 py-2.5 text-foreground"
             accessibilityLabel={t("ハンドル入力")}
             testID="onboarding-handle-input"
           />
           <Text className="mt-2 text-xs text-muted">
             {t("公開 URL: animeishi.uomi.dev/{{handle}}", {
-              handle: handle || "...",
+              handle: form.handle || "...",
             })}
           </Text>
-          {availability.isLoading && validation.ok ? (
+          {form.availability.isLoading && form.validation.ok ? (
             <Text className="mt-2 text-xs text-muted">
               {t("ハンドルを確認しています")}
             </Text>

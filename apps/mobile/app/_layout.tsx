@@ -100,6 +100,7 @@ function AuthGuard() {
     } else if (
       profileMissingHandle &&
       !inHandleSetup &&
+      segments[0] !== "onboarding" &&
       postAuthFlow === "idle"
     ) {
       router.replace("/handle-setup");

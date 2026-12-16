@@ -1803,6 +1803,28 @@ describe("ハンドル", () => {
     expect(body.handle).toBe("uomi_123");
   });
 
+  it("PUT /me/profile: ハンドルだけの更新は既存のプロフィールを残す", async () => {
+    const now = new Date();
+    await db.insert(users).values({
+      id: USER_ID,
+      username: "既存の表示名",
+      bio: "既存の自己紹介",
+      favoriteQuote: "既存のセリフ",
+      isPublic: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const res = await putProfile({ handle: "uomi_123" });
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({
+      username: "既存の表示名",
+      handle: "uomi_123",
+      bio: "既存の自己紹介",
+      favoriteQuote: "既存のセリフ",
+    });
+  });
+
   it("PUT /me/profile: 不正なハンドルは理由別の code を返す", async () => {
     const res = await putProfile({ handle: "user" });
     expect(res.status).toBe(400);

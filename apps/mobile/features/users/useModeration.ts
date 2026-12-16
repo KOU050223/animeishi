@@ -91,7 +91,7 @@ export function useBlockUser() {
       );
       return res.json();
     },
-    onSuccess: (_data, targetUserId) => {
+    onSuccess: () => {
       queryClient.removeQueries({ queryKey: COMMON_POINTS_QUERY_KEY });
       void queryClient.invalidateQueries({
         queryKey: userId ? blocksQueryKey(userId) : BLOCKS_QUERY_KEY,
@@ -101,7 +101,7 @@ export function useBlockUser() {
         queryKey: FRIEND_REQUESTS_QUERY_KEY,
       });
       void queryClient.invalidateQueries({
-        queryKey: publicProfileKeys.user(targetUserId),
+        queryKey: publicProfileKeys.all,
       });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_WORK_LISTS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_TIER_LISTS_KEY });
@@ -129,13 +129,13 @@ export function useUnblockUser() {
       );
       return res.json();
     },
-    onSuccess: (_data, targetUserId) => {
+    onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: userId ? blocksQueryKey(userId) : BLOCKS_QUERY_KEY,
       });
       void queryClient.invalidateQueries({ queryKey: FRIENDS_QUERY_KEY });
       void queryClient.invalidateQueries({
-        queryKey: publicProfileKeys.user(targetUserId),
+        queryKey: publicProfileKeys.all,
       });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_WORK_LISTS_KEY });
       void queryClient.invalidateQueries({ queryKey: PUBLIC_TIER_LISTS_KEY });

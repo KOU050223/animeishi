@@ -241,10 +241,13 @@ const me = app
     let profile;
     try {
       profile = await repo.upsertMyProfile({
-        username: data.username ?? c.var.clerkUserId,
+        username: data.username ?? existing?.username ?? c.var.clerkUserId,
         handle: data.handle,
-        bio: data.bio ?? null,
-        favoriteQuote: data.favoriteQuote ?? null,
+        bio: data.bio !== undefined ? data.bio : (existing?.bio ?? null),
+        favoriteQuote:
+          data.favoriteQuote !== undefined
+            ? data.favoriteQuote
+            : (existing?.favoriteQuote ?? null),
         isPublic: data.isPublic ?? existing?.isPublic ?? true,
         profileImageUrl: existing?.profileImageUrl ?? null,
       });
