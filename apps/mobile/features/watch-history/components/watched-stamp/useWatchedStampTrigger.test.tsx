@@ -158,6 +158,13 @@ describe("useWatchedStampTrigger", () => {
       resetKey: null,
     });
     expect(result.current.trigger).toBe(0);
+
+    await rerender({
+      currentState: "WATCHED",
+      feedback: null,
+      resetKey: 42,
+    });
+    expect(result.current.trigger).toBe(0);
   });
 
   it("保存途中で resetKey が変わると未完了の予約を破棄する", async () => {

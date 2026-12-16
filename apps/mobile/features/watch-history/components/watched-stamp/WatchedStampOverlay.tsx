@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { StyleSheet } from "react-native";
 import Animated, {
   cancelAnimation,
@@ -28,6 +28,10 @@ export function WatchedStampOverlay({
   const progress = useSharedValue(0);
   const [visible, setVisible] = useState(true);
 
+  const handleDone = useEffectEvent(() => {
+    onDone?.();
+  });
+
   useEffect(() => {
     if (reduceMotion) {
       progress.set(1);
@@ -43,14 +47,14 @@ export function WatchedStampOverlay({
     );
     const hideTimer = setTimeout(() => {
       setVisible(false);
-      onDone?.();
+      handleDone();
     }, STAMP_MS);
     return () => {
       clearTimeout(impactTimer);
       clearTimeout(hideTimer);
       cancelAnimation(progress);
     };
-  }, [onDone, progress, reduceMotion]);
+  }, [progress, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => {
     const opacity = interpolate(
