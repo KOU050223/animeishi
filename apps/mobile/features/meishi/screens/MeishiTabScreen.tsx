@@ -390,10 +390,7 @@ function FriendPreviewSection({
       </View>
       <View className="mt-3 overflow-hidden rounded-sheet border border-border bg-surface">
         {visible.map((friend, index) => {
-          const date = new Intl.DateTimeFormat(i18n.language, {
-            month: "long",
-            day: "numeric",
-          }).format(new Date(friend.createdAt));
+          const date = formatExchangeMonthDay(friend.createdAt, i18n.language);
           return (
             <Pressable
               key={friend.friendId}
@@ -452,6 +449,22 @@ function FriendPreviewSection({
       </View>
     </View>
   );
+}
+
+const monthDayFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function formatExchangeMonthDay(iso: string, language: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  let formatter = monthDayFormatters.get(language);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(language, {
+      month: "long",
+      day: "numeric",
+    });
+    monthDayFormatters.set(language, formatter);
+  }
+  return formatter.format(date);
 }
 
 function isToday(iso: string): boolean {
