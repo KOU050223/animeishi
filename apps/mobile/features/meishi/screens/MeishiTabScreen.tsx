@@ -273,7 +273,10 @@ function MeishiHomeSection() {
           ) : null}
 
           <FriendPreviewSection
-            friends={friends.data ?? []}
+            friends={friends.data}
+            isLoading={friends.isLoading}
+            isError={friends.isError}
+            onRetry={() => void friends.refetch()}
             requestCount={friendRequests.data?.received.length ?? 0}
           />
         </View>
@@ -343,21 +346,29 @@ function RecentAchievementEmblems({
 
 function FriendPreviewSection({
   friends,
+  isLoading,
+  isError,
+  onRetry,
   requestCount,
 }: {
-  friends: NonNullable<ReturnType<typeof useFriends>["data"]>;
+  friends: ReturnType<typeof useFriends>["data"];
+  isLoading: boolean;
+  isError: boolean;
+  onRetry: () => void;
   requestCount: number;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const colors = useThemeColors();
-  const visible = friends.slice(0, 3);
+  const visible = friends ? friends.slice(0, 3) : null;
   return (
     <View className="mt-7" testID="meishi-friends-preview">
       <View className="flex-row items-end justify-between">
         <View className="flex-row items-center gap-2">
           <Text className="text-title font-bold text-foreground">
-            {t("フレンド {{count}} 人", { count: friends.length })}
+            {friends != null
+              ? t("フレンド {{count}} 人", { count: friends.length })
+              : t("フレンド")}
           </Text>
           {requestCount > 0 ? (
             <Pressable
@@ -389,63 +400,95 @@ function FriendPreviewSection({
         </Pressable>
       </View>
       <View className="mt-3 overflow-hidden rounded-sheet border border-border bg-surface">
-        {visible.map((friend, index) => {
-          const date = formatExchangeMonthDay(friend.createdAt, i18n.language);
-          return (
-            <Pressable
-              key={friend.friendId}
-              className={`flex-row items-center px-4 py-3${
-                index === visible.length - 1
-                  ? ""
-                  : " border-b border-border-muted"
-              }`}
-              onPress={() =>
-                router.push({
-                  pathname: "/user/[uid]",
-                  params: { uid: friend.friendId },
-                })
-              }
-              accessibilityRole="button"
-              accessibilityLabel={t("「{{name}}」の名刺を開く", {
-                name: friend.username,
-              })}
-              testID={`meishi-friend-item-${friend.friendId}`}
-            >
-              {friend.profileImageUrl ? (
-                <Image
-                  source={{ uri: friend.profileImageUrl }}
-                  className="h-10 w-10 rounded-full bg-surface-muted"
-                />
-              ) : (
-                <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
-                  <Text className="text-subtitle font-bold text-primary-text">
-                    {friend.username.slice(0, 1)}
-                  </Text>
-                </View>
-              )}
-              <View className="ml-3 flex-1">
-                <Text className="text-subtitle font-semibold text-foreground">
-                  {friend.username}
+        {visible === null ? (
+          isLoading ? (
+            <Text className="px-4 py-6 text-center text-sm text-muted">
+              {t("読み込み中...")}
+            </Text>
+          ) : isError ? (
+            <View className="items-center px-4 py-6">
+              <Text className="mb-3 text-center text-sm text-danger">
+                {t("フレンド一覧の取得に失敗しました")}
+              </Text>
+              <Pressable
+                className="rounded-control bg-primary px-4 py-2"
+                onPress={onRetry}
+                accessibilityRole="button"
+                accessibilityLabel={t("フレンド一覧を再取得")}
+                testID="meishi-friends-retry-button"
+              >
+                <Text className="text-sm font-semibold text-on-primary">
+                  {t("再試行")}
                 </Text>
-                <Text className="text-subhead text-muted">
-                  {isToday(friend.createdAt)
-                    ? t("今日 名刺を交換")
-                    : t("{{date}}に交換", { date })}
-                </Text>
-              </View>
-              <Ionicons
-                name="chevron-forward"
-                size={18}
-                color={colors.textMuted}
-              />
-            </Pressable>
-          );
-        })}
-        {visible.length === 0 ? (
-          <Text className="px-4 py-6 text-center text-sm text-muted">
-            {t("フレンドがいません。QR コードをスキャンして追加してください。")}
-          </Text>
-        ) : null}
+              </Pressable>
+            </View>
+          ) : null
+        ) : (
+          <>
+            {visible.map((friend, index) => {
+              const date = formatExchangeMonthDay(
+                friend.createdAt,
+                i18n.language,
+              );
+              return (
+                <Pressable
+                  key={friend.friendId}
+                  className={`flex-row items-center px-4 py-3${
+                    index === visible.length - 1
+                      ? ""
+                      : " border-b border-border-muted"
+                  }`}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/user/[uid]",
+                      params: { uid: friend.friendId },
+                    })
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={t("「{{name}}」の名刺を開く", {
+                    name: friend.username,
+                  })}
+                  testID={`meishi-friend-item-${friend.friendId}`}
+                >
+                  {friend.profileImageUrl ? (
+                    <Image
+                      source={{ uri: friend.profileImageUrl }}
+                      className="h-10 w-10 rounded-full bg-surface-muted"
+                    />
+                  ) : (
+                    <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
+                      <Text className="text-subtitle font-bold text-primary-text">
+                        {friend.username.slice(0, 1)}
+                      </Text>
+                    </View>
+                  )}
+                  <View className="ml-3 flex-1">
+                    <Text className="text-subtitle font-semibold text-foreground">
+                      {friend.username}
+                    </Text>
+                    <Text className="text-subhead text-muted">
+                      {isToday(friend.createdAt)
+                        ? t("今日 名刺を交換")
+                        : t("{{date}}に交換", { date })}
+                    </Text>
+                  </View>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color={colors.textMuted}
+                  />
+                </Pressable>
+              );
+            })}
+            {visible.length === 0 ? (
+              <Text className="px-4 py-6 text-center text-sm text-muted">
+                {t(
+                  "フレンドがいません。QR コードをスキャンして追加してください。",
+                )}
+              </Text>
+            ) : null}
+          </>
+        )}
       </View>
     </View>
   );

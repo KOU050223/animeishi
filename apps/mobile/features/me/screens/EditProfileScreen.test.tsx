@@ -4,6 +4,34 @@ import EditProfileRoute from "@mobile/app/profile-edit";
 
 const mockMutateProfile = jest.fn();
 const mockPush = jest.fn();
+const mockRefetchProfile = jest.fn();
+let mockProfileState: {
+  data:
+    | {
+        id: string;
+        username: string;
+        handle: string;
+        bio: string;
+        favoriteQuote: string;
+        profileImageUrl: string | null;
+        isPublic: boolean;
+      }
+    | undefined;
+  isLoading: boolean;
+  isError: boolean;
+} = {
+  data: {
+    id: "user_1",
+    username: "テストユーザー",
+    handle: "test_user",
+    bio: "自己紹介",
+    favoriteQuote: "セリフ",
+    profileImageUrl: null,
+    isPublic: true,
+  },
+  isLoading: false,
+  isError: false,
+};
 
 jest.mock("expo-router", () => ({
   Stack: { Screen: () => null },
@@ -21,18 +49,8 @@ jest.mock("expo-router", () => ({
 
 jest.mock("@mobile/features/me/useProfile", () => ({
   useProfile: () => ({
-    data: {
-      id: "user_1",
-      username: "テストユーザー",
-      handle: "test_user",
-      bio: "自己紹介",
-      favoriteQuote: "セリフ",
-      profileImageUrl: null,
-      isPublic: true,
-    },
-    isLoading: false,
-    isError: false,
-    refetch: jest.fn(),
+    ...mockProfileState,
+    refetch: mockRefetchProfile,
   }),
   useUpdateProfile: () => ({
     isPending: false,
@@ -87,6 +105,19 @@ jest.mock("@mobile/features/me/components/PublicSettingsSection", () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  mockProfileState = {
+    data: {
+      id: "user_1",
+      username: "テストユーザー",
+      handle: "test_user",
+      bio: "自己紹介",
+      favoriteQuote: "セリフ",
+      profileImageUrl: null,
+      isPublic: true,
+    },
+    isLoading: false,
+    isError: false,
+  };
   mockMutateProfile.mockImplementation((_input, options) => {
     options?.onSuccess?.();
   });
@@ -137,5 +168,15 @@ describe("EditProfileScreen", () => {
 
     await fireEvent.press(screen.getByTestId("profile-social-links-button"));
     expect(mockPush).toHaveBeenCalledWith("/social-links");
+  });
+
+  it("初回取得に失敗したときは再試行ボタンから再取得できる", async () => {
+    mockProfileState = { data: undefined, isLoading: false, isError: true };
+    await render(<EditProfileRoute />);
+
+    expect(screen.getByText("プロフィールの取得に失敗しました")).toBeTruthy();
+    mockRefetchProfile.mockClear();
+    await fireEvent.press(screen.getByTestId("edit-profile-retry-button"));
+    expect(mockRefetchProfile).toHaveBeenCalledTimes(1);
   });
 });

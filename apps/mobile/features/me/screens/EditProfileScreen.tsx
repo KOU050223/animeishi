@@ -127,9 +127,20 @@ export function EditProfileScreen() {
           <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />
         ) : !profile.data ? (
           <View className="flex-1 items-center justify-center px-6">
-            <Text className="text-base text-secondary">
+            <Text className="mb-4 text-center text-base text-danger">
               {t("プロフィールの取得に失敗しました")}
             </Text>
+            <TouchableOpacity
+              className="rounded-control bg-primary px-6 py-3"
+              onPress={() => void profile.refetch()}
+              accessibilityRole="button"
+              accessibilityLabel={t("プロフィールを再取得")}
+              testID="edit-profile-retry-button"
+            >
+              <Text className="font-semibold text-on-primary">
+                {t("再試行")}
+              </Text>
+            </TouchableOpacity>
           </View>
         ) : (
           <ScrollView
