@@ -1,4 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
+import { validateHandle } from "@animeishi/shared";
 import { bearerAuth, errorResponseSchema } from "@api/lib/openapi";
 import { requireAuth, requireAuthAllowDeleted } from "@api/middleware/auth";
 
@@ -49,6 +50,23 @@ const usernameSchema = z
     params: { code: "username_reserved" },
   });
 
+const handleSchema = z
+  .string()
+  .trim()
+  .superRefine((value, ctx) => {
+    const result = validateHandle(value);
+    if (result.ok) return;
+    ctx.addIssue({
+      code: "custom",
+      error: `Invalid handle (${result.code})`,
+      params: { code: result.code },
+    });
+  });
+
+const handleAvailabilityQuerySchema = z.object({
+  handle: z.string().trim().min(1),
+});
+
 export const VALID_GENRES = [
   "アクション",
   "コメディ",
@@ -75,6 +93,7 @@ const genreSchema = z.enum(VALID_GENRES, {
 
 export const profileUpdateSchema = z.object({
   username: usernameSchema.optional(),
+  handle: handleSchema.optional(),
   selectedGenres: z
     .array(genreSchema)
     .max(15)
@@ -91,6 +110,7 @@ export const profileUpdateSchema = z.object({
 const userProfileSchema = z.object({
   id: z.string(),
   username: z.string(),
+  handle: z.string().nullable(),
   bio: z.string().nullable(),
   favoriteQuote: z.string().nullable(),
   isPublic: z.boolean(),
@@ -158,6 +178,40 @@ export const getProfileRoute = createRoute({
   },
 });
 
+export const getHandleAvailabilityRoute = createRoute({
+  method: "get",
+  path: "/handle-availability",
+  tags: ["me"],
+  summary: "ハンドルの形式と空きを確認する",
+  security: bearerAuth,
+  middleware: [requireAuth] as const,
+  request: { query: handleAvailabilityQuerySchema },
+  responses: {
+    200: {
+      content: {
+        "application/json": {
+          schema: z.object({
+            available: z.boolean(),
+            reason: z
+              .enum([
+                "handle_required",
+                "handle_too_short",
+                "handle_too_long",
+                "handle_invalid_chars",
+                "handle_reserved",
+                "handle_taken",
+              ])
+              .nullable(),
+          }),
+        },
+      },
+      description: "ハンドルの利用可否",
+    },
+    400: jsonError("入力エラー"),
+    401: jsonError("未認証"),
+  },
+});
+
 export const updateProfileRoute = createRoute({
   method: "put",
   path: "/profile",
@@ -178,6 +232,7 @@ export const updateProfileRoute = createRoute({
     },
     400: jsonError("入力エラー"),
     401: jsonError("未認証"),
+    409: jsonError("ハンドルがすでに使われている"),
   },
 });
 

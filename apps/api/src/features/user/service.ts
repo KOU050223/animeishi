@@ -41,8 +41,10 @@ export function buildWebProfileUrl(
   publicWebUrl: string | undefined,
   requestUrl: string,
   userId: string,
+  handle?: string | null,
 ): string {
   const base = (publicWebUrl ?? new URL(requestUrl).origin).replace(/\/+$/, "");
+  if (handle) return `${base}/${encodeURIComponent(handle)}`;
   return `${base}/user/${encodeURIComponent(userId)}`;
 }
 

@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { useFocusEffect, useRouter, type Href } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { HANDLE_MAX_LENGTH } from "@animeishi/shared";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -82,12 +83,14 @@ function useToast() {
 
 function useProfileDraft(profile: Profile | undefined) {
   const [username, setUsername] = useState("");
+  const [handle, setHandle] = useState("");
   const [bio, setBio] = useState("");
   const [favoriteQuote, setFavoriteQuote] = useState("");
   const initialized = useRef(false);
   useEffect(() => {
     if (!profile || initialized.current) return;
     setUsername(profile.username ?? "");
+    setHandle(profile.handle ?? "");
     setBio(profile.bio ?? "");
     setFavoriteQuote(profile.favoriteQuote ?? "");
     initialized.current = true;
@@ -95,6 +98,8 @@ function useProfileDraft(profile: Profile | undefined) {
   return {
     username,
     setUsername,
+    handle,
+    setHandle,
     bio,
     setBio,
     favoriteQuote,
@@ -451,6 +456,7 @@ function ProfileEditForm({
     updateProfile.mutate(
       {
         username: draft.username.trim(),
+        handle: draft.handle.trim().toLowerCase(),
         bio: draft.bio.trim() || undefined,
         favoriteQuote: draft.favoriteQuote.trim() || undefined,
       },
@@ -488,6 +494,25 @@ function ProfileEditForm({
           maxLength={20}
           accessibilityLabel={t("ユーザー名入力")}
         />
+      </View>
+
+      <View>
+        <Text className="mb-1 text-sm font-medium text-secondary">
+          {t("ハンドル")}
+        </Text>
+        <Input
+          value={draft.handle}
+          onChangeText={(value) => draft.setHandle(value.toLowerCase())}
+          placeholder="uomi"
+          autoCapitalize="none"
+          autoCorrect={false}
+          className="rounded-lg border border-slate-200 dark:border-slate-600 bg-background px-3 py-2.5 text-foreground"
+          maxLength={HANDLE_MAX_LENGTH}
+          accessibilityLabel={t("ハンドル入力")}
+        />
+        <Text className="mt-1 text-xs text-muted">
+          {t("公開プロフィールの短い URL に使われます")}
+        </Text>
       </View>
 
       <View>

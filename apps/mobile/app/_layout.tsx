@@ -35,6 +35,7 @@ import { useStackHeaderOptions } from "@mobile/lib/theme/stackHeaderOptions";
 import { useEventTrackingContext } from "@mobile/lib/useEventTrackingContext";
 import { useAppOpenTracking } from "@mobile/lib/useAppOpenTracking";
 import { useGuestCtaReturn } from "@mobile/features/auth/guestCta";
+import { useProfile } from "@mobile/features/me/useProfile";
 import { useExchangeQueueSync } from "@mobile/features/friends/useExchangeQueueSync";
 import { guestLandingPath } from "@mobile/features/auth/guestLandingRoute";
 import { WorkDetailProvider } from "@mobile/features/works/components/WorkDetailProvider";
@@ -62,6 +63,7 @@ function AuthGuard() {
   const colors = useThemeColors();
   const headerOptions = useStackHeaderOptions();
   const postAuthFlow = usePostAuthFlowStore((s) => s.state);
+  const profileQuery = useProfile();
   useEventTrackingContext();
   useAppOpenTracking();
   useGuestCtaReturn();
@@ -75,6 +77,7 @@ function AuthGuard() {
     const inPublicGroup =
       segments[0] === "welcome" ||
       segments[0] === "user" ||
+      segments[0] === "[handle]" ||
       segments[0] === "annict" ||
       segments[0] === "privacy" ||
       segments[0] === "terms" ||
@@ -86,14 +89,33 @@ function AuthGuard() {
 
     const guestLanding = guestLandingPath(segments);
 
+    const profileMissingHandle =
+      isSignedIn && profileQuery.isSuccess && !profileQuery.data?.handle;
+    const inHandleSetup = segments[0] === "handle-setup";
+
     if (!isSignedIn && guestLanding) {
       router.replace(guestLanding);
     } else if (!isSignedIn && !inAuthGroup && !inPublicGroup) {
       router.replace("/(auth)/sign-in");
+    } else if (
+      profileMissingHandle &&
+      !inHandleSetup &&
+      segments[0] !== "onboarding" &&
+      postAuthFlow === "idle"
+    ) {
+      router.replace("/handle-setup");
     } else if (isSignedIn && inAuthGroup && postAuthFlow === "idle") {
       router.replace("/");
     }
-  }, [isLoaded, isSignedIn, segments, router, postAuthFlow]);
+  }, [
+    isLoaded,
+    isSignedIn,
+    segments,
+    router,
+    postAuthFlow,
+    profileQuery.isSuccess,
+    profileQuery.data?.handle,
+  ]);
 
   if (shouldDeferRouteRender(segments[0], isLoaded)) return null;
 
@@ -117,6 +139,7 @@ function AuthGuard() {
       <Stack.Screen name="(auth)" options={{ headerShown: false }} />
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="user/[uid]" />
+      <Stack.Screen name="[handle]" />
       <Stack.Screen name="work/[id]" />
       <Stack.Screen name="season/[season]" />
       <Stack.Screen name="incoming-share" options={{ headerShown: false }} />
@@ -127,6 +150,7 @@ function AuthGuard() {
       <Stack.Screen name="feedback" />
       <Stack.Screen name="passkey-prompt" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+      <Stack.Screen name="handle-setup" options={{ headerShown: false }} />
       <Stack.Screen name="meishi/edit" options={{ headerShown: false }} />
       <Stack.Screen name="meishi/index" options={{ headerShown: false }} />
       <Stack.Screen name="meishi/[id]" options={{ headerShown: false }} />

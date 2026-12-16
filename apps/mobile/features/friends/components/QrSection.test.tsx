@@ -179,6 +179,15 @@ jest.mock("expo-clipboard", () => ({
 jest.mock("@mobile/lib/profileUrl", () => ({
   buildProfileUrl: (userId: string | null | undefined) =>
     userId ? `https://animeishi.uomi.dev/user/${userId}` : null,
+  buildShareProfileUrl: (
+    userId: string | null | undefined,
+    handle?: string | null,
+  ) =>
+    userId
+      ? handle
+        ? `https://animeishi.uomi.dev/${handle}`
+        : `https://animeishi.uomi.dev/user/${userId}`
+      : null,
 }));
 
 const mockMeishiCardProps = jest.fn();
@@ -194,6 +203,7 @@ jest.mock("@mobile/features/meishi/components/MeishiCard", () => ({
 let mockProfile:
   | {
       username: string;
+      handle?: string | undefined;
       isPublic?: boolean | undefined;
     }
   | undefined = {
@@ -461,6 +471,24 @@ describe("マイQR（QR コード生成）", () => {
     await waitFor(() =>
       expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
         `https://animeishi.uomi.dev/user/${USER_ID}`,
+      ),
+    );
+  });
+
+  it("ハンドルがあるときコピー用 URL は短縮形、QR は恒久 URL のままにする", async () => {
+    mockProfile = { username: "テストユーザー", handle: "test_handle" };
+    loggedInUser({ userId: USER_ID });
+    await render(<QrSection />, { wrapper });
+
+    const qr = screen.getByTestId("qr-code");
+    expect(qr.props.children).toContain(`/user/${USER_ID}`);
+    expect(qr.props.children).not.toContain("/test_handle");
+
+    await fireEvent.press(screen.getByTestId("qr-copy-link"));
+
+    await waitFor(() =>
+      expect(Clipboard.setStringAsync).toHaveBeenCalledWith(
+        "https://animeishi.uomi.dev/test_handle",
       ),
     );
   });

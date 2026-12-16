@@ -17,4 +17,16 @@ export const publicProfileKeys = {
   /** 閲覧者ごとに内容（友達だけに見える項目）が変わるので閲覧者で分ける */
   detail: (uid: string, viewerId: string | null | undefined) =>
     [...publicProfileKeys.user(uid), viewerId ?? "guest"] as const,
+  lookup: (
+    kind: "uid" | "handle",
+    value: string,
+    viewerId: string | null | undefined,
+  ) =>
+    [
+      ...publicProfileKeys.all,
+      "lookup",
+      kind,
+      value,
+      viewerId ?? "guest",
+    ] as const,
 };

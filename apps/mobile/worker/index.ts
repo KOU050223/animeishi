@@ -1,3 +1,4 @@
+import { validateHandle } from "@animeishi/shared";
 import { appleAppSiteAssociation } from "./appleAppSiteAssociation";
 import {
   type SecurityHeadersEnv,
@@ -43,6 +44,17 @@ function hasClerkSession(request: Request): boolean {
 
 function isUserProfilePath(pathname: string): boolean {
   return /^\/user\/[^/]+\/?$/.test(pathname);
+}
+
+function handleFromProfilePath(pathname: string): string | null {
+  const segment = pathname.replace(/^\//, "").replace(/\/$/, "");
+  if (segment.includes("/")) return null;
+  try {
+    const handle = decodeURIComponent(segment);
+    return validateHandle(handle).ok ? handle : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -198,6 +210,20 @@ async function route(request: Request, env: Env): Promise<Response> {
       isCrawler(request)
     ) {
       url.pathname = pathname.replace(/\/$/, "");
+      const res = await forwardToApi(request, url, env, { crawler: true });
+      return withVary(res, "User-Agent");
+    }
+    const res = await env.ASSETS.fetch(request);
+    return withVary(res, "User-Agent");
+  }
+
+  const handle = handleFromProfilePath(pathname);
+  if (handle) {
+    if (
+      (request.method === "GET" || request.method === "HEAD") &&
+      isCrawler(request)
+    ) {
+      url.pathname = `/user/by-handle/${encodeURIComponent(handle)}`;
       const res = await forwardToApi(request, url, env, { crawler: true });
       return withVary(res, "User-Agent");
     }

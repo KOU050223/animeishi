@@ -28,6 +28,7 @@ const nowWatchingSchema = z.object({
 const publicUserCardSchema = z.object({
   id: z.string(),
   username: z.string(),
+  handle: z.string().nullable(),
   bio: z.string().nullable(),
   favoriteQuote: z.string().nullable(),
   profileImageUrl: z.string().nullable(),
@@ -47,6 +48,40 @@ const publicUserCardSchema = z.object({
 
 const htmlPage = z.string().openapi({ format: "html" });
 
+const publicUserResponses = {
+  200: {
+    content: {
+      "application/json": { schema: publicUserCardSchema },
+      "text/html": { schema: htmlPage },
+    },
+    description: "公開名刺",
+  },
+  404: {
+    content: {
+      "application/json": { schema: errorResponseSchema },
+      "text/html": { schema: htmlPage },
+    },
+    description: "存在しない・非公開・ブロック関係にある",
+  },
+} as const;
+
+export const getPublicUserByHandleRoute = createRoute({
+  method: "get",
+  path: "/by-handle/{handle}",
+  tags: ["user"],
+  summary:
+    "ハンドルから公開名刺を取得する（Accept で JSON / OGP HTML を出し分け）",
+  description:
+    "認証は任意。サインイン済みならブロック関係にある相手を 404 にする。",
+  security: [...bearerAuth, {}],
+  request: {
+    params: z.object({
+      handle: z.string().min(1).openapi({ example: "uomi" }),
+    }),
+  },
+  responses: publicUserResponses,
+});
+
 export const getPublicUserRoute = createRoute({
   method: "get",
   path: "/{uid}",
@@ -60,20 +95,5 @@ export const getPublicUserRoute = createRoute({
       uid: z.string().min(1).openapi({ example: "user_xxxxxxxxxxxx" }),
     }),
   },
-  responses: {
-    200: {
-      content: {
-        "application/json": { schema: publicUserCardSchema },
-        "text/html": { schema: htmlPage },
-      },
-      description: "公開名刺",
-    },
-    404: {
-      content: {
-        "application/json": { schema: errorResponseSchema },
-        "text/html": { schema: htmlPage },
-      },
-      description: "存在しない・非公開・ブロック関係にある",
-    },
-  },
+  responses: publicUserResponses,
 });

@@ -1765,3 +1765,135 @@ describe("POST /me/deletion-feedback（退会理由の記録）", () => {
     expect((await postFeedback({ reasons: [] })).status).toBe(400);
   });
 });
+
+describe("ハンドル", () => {
+  let db: Awaited<ReturnType<typeof setupTestDb>>;
+
+  beforeEach(async () => {
+    db = await setupTestDb(env.DB);
+    vi.mocked(getAuth).mockReset();
+    clerkUsers.getUser.mockReset();
+    clerkUsers.getUser.mockResolvedValue({
+      username: null,
+      firstName: null,
+      lastName: null,
+    });
+    vi.mocked(getAuth).mockReturnValue({
+      userId: USER_ID,
+    } as ReturnType<typeof getAuth>);
+  });
+
+  function putProfile(body: unknown) {
+    const app = buildApp();
+    return app.request(
+      "/me/profile",
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+      },
+      testBindings(),
+    );
+  }
+
+  it("PUT /me/profile: ハンドルを設定できる", async () => {
+    const res = await putProfile({ handle: "uomi_123" });
+    expect(res.status).toBe(200);
+    const body = await res.json<{ handle: string | null }>();
+    expect(body.handle).toBe("uomi_123");
+  });
+
+  it("PUT /me/profile: ハンドルだけの更新は既存のプロフィールを残す", async () => {
+    const now = new Date();
+    await db.insert(users).values({
+      id: USER_ID,
+      username: "既存の表示名",
+      bio: "既存の自己紹介",
+      favoriteQuote: "既存のセリフ",
+      isPublic: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const res = await putProfile({ handle: "uomi_123" });
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({
+      username: "既存の表示名",
+      handle: "uomi_123",
+      bio: "既存の自己紹介",
+      favoriteQuote: "既存のセリフ",
+    });
+  });
+
+  it("PUT /me/profile: 不正なハンドルは理由別の code を返す", async () => {
+    const res = await putProfile({ handle: "user" });
+    expect(res.status).toBe(400);
+    await expect(res.json<{ code: string }>()).resolves.toMatchObject({
+      code: "handle_reserved",
+    });
+  });
+
+  it("PUT /me/profile: 大文字小文字を区別せず重複したハンドルは 409 を返す", async () => {
+    const now = new Date();
+    await db.insert(users).values({
+      id: "user_other_handle",
+      username: "別ユーザー",
+      handle: "taken_handle",
+      isPublic: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const res = await putProfile({ handle: "taken_handle" });
+    expect(res.status).toBe(409);
+    await expect(res.json<{ code: string }>()).resolves.toMatchObject({
+      code: "handle_taken",
+    });
+  });
+
+  it("GET /me/handle-availability: 形式・予約語・重複を返し、自分のハンドルは使える", async () => {
+    const now = new Date();
+    await db.insert(users).values([
+      {
+        id: USER_ID,
+        username: "自分",
+        handle: "my_handle",
+        isPublic: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "user_other_availability",
+        username: "別ユーザー",
+        handle: "taken_handle",
+        isPublic: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ]);
+    const app = buildApp();
+    const get = (handle: string) =>
+      app.request(
+        `/me/handle-availability?handle=${encodeURIComponent(handle)}`,
+        {},
+        testBindings(),
+      );
+
+    await expect((await get("my_handle")).json()).resolves.toMatchObject({
+      available: true,
+      reason: null,
+    });
+    await expect((await get("taken_handle")).json()).resolves.toMatchObject({
+      available: false,
+      reason: "handle_taken",
+    });
+    await expect((await get("user")).json()).resolves.toMatchObject({
+      available: false,
+      reason: "handle_reserved",
+    });
+    await expect((await get("ab")).json()).resolves.toMatchObject({
+      available: false,
+      reason: "handle_too_short",
+    });
+  });
+});

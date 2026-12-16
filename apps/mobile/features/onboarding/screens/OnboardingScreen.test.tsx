@@ -27,6 +27,10 @@ const mockMutateAsync = jest.fn().mockResolvedValue({});
 jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useAddFavorite: () => ({ mutateAsync: mockMutateAsync }),
 }));
+const mockUpdateProfileAsync = jest.fn().mockResolvedValue({});
+jest.mock("@mobile/features/me/useProfile", () => ({
+  useUpdateProfile: () => ({ mutateAsync: mockUpdateProfileAsync }),
+}));
 
 function fakeWork(annictWorkId: number) {
   return {
@@ -47,6 +51,20 @@ function fakeWork(annictWorkId: number) {
   };
 }
 const mockFakeWorks = [fakeWork(101), fakeWork(102), fakeWork(103)];
+
+jest.mock("@mobile/features/onboarding/components/HandleStep", () => ({
+  HandleStep: (props: { onNext: (handle: string) => void }) => {
+    const { Pressable, View } = require("react-native");
+    return (
+      <View testID="step-handle">
+        <Pressable
+          testID="mock-handle-next"
+          onPress={() => props.onNext("test_handle")}
+        />
+      </View>
+    );
+  },
+}));
 
 jest.mock("@mobile/features/onboarding/components/FavoriteWorksStep", () => ({
   ONBOARDING_FAVORITE_COUNT: 3,
@@ -129,7 +147,16 @@ jest.mock("@mobile/features/onboarding/components/AnnictStep", () => ({
 const STATUS_KEY = "onboarding:status:v1:user_test";
 const LIBRARY_KEY = "meishi-library:v1";
 
+async function completeHandleStep() {
+  await fireEvent.press(screen.getByTestId("mock-handle-next"));
+  expect(await screen.findByTestId("step-favorites")).toBeTruthy();
+  expect(mockUpdateProfileAsync).toHaveBeenCalledWith({
+    handle: "test_handle",
+  });
+}
+
 async function selectThreeWorksAndNext() {
+  await completeHandleStep();
   for (const id of [101, 102, 103]) {
     await fireEvent.press(screen.getByTestId(`mock-toggle-${id}`));
   }
@@ -155,13 +182,13 @@ describe("OnboardingScreen エントリ判定", () => {
   it("postAuthFlow が onboarding なら 1 問目を表示する", async () => {
     usePostAuthFlowStore.getState().enter("onboarding");
     await render(<OnboardingScreen />);
-    expect(screen.getByTestId("step-favorites")).toBeTruthy();
+    expect(screen.getByTestId("step-handle")).toBeTruthy();
   });
 
   it("fresh=1（Web OAuth 着地）でも pending 無しで表示する", async () => {
     mockParams = { fresh: "1" };
     await render(<OnboardingScreen />);
-    expect(screen.getByTestId("step-favorites")).toBeTruthy();
+    expect(screen.getByTestId("step-handle")).toBeTruthy();
   });
 
   it("完了/スキップ記録済みのユーザーはホームへ戻す", async () => {
@@ -256,6 +283,7 @@ describe("OnboardingScreen フロー", () => {
 
   it("途中のスキップは skipped を記録してホームへ戻る", async () => {
     await render(<OnboardingScreen />);
+    await completeHandleStep();
     await fireEvent.press(screen.getByTestId("mock-skip"));
 
     await waitFor(() => {
@@ -268,6 +296,7 @@ describe("OnboardingScreen フロー", () => {
   it("推しの保存に失敗したらエラーを表示して 1 問目に留まる", async () => {
     mockMutateAsync.mockRejectedValueOnce(new Error("network"));
     await render(<OnboardingScreen />);
+    await completeHandleStep();
 
     for (const id of [101, 102, 103]) {
       await fireEvent.press(screen.getByTestId(`mock-toggle-${id}`));
