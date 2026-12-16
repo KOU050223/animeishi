@@ -55,6 +55,10 @@ import {
   WATCH_STATUS_LABELS,
   type WatchState,
 } from "@mobile/features/watch-history/watchStatusLabels";
+import {
+  useWatchedStampTrigger,
+  WatchedStampOverlay,
+} from "@mobile/features/watch-history/components/watched-stamp";
 import { useAnimeListPalette, useAnimeListStyles } from "./animeListStyles";
 import {
   adjacentSeasonParams,
@@ -419,6 +423,10 @@ function AnimeCard({
     serverStateKnown: watchStateKnown,
     onTokenError: onWatchStatusTokenError,
   });
+  const watchedStamp = useWatchedStampTrigger({
+    currentState: status.currentState,
+    feedback: status.feedback,
+  });
   const pillAnchorRef = useRef<ViewInstance>(null);
   const openDetailsAfterPickerClose = useRef(false);
   const [pickerMounted, setPickerMounted] = useState(false);
@@ -451,11 +459,13 @@ function AnimeCard({
   }
 
   function selectStatus(state: WatchState) {
+    watchedStamp.markStatusSelection(state);
     closeStatusPicker();
     status.changeStatus(state);
   }
 
   function clearStatus() {
+    watchedStamp.markStatusSelection(null);
     closeStatusPicker();
     status.changeStatus(null);
   }
@@ -548,6 +558,12 @@ function AnimeCard({
               </View>
             </View>
           </View>
+          {watchedStamp.trigger > 0 ? (
+            <WatchedStampOverlay
+              key={watchedStamp.trigger}
+              testID={`anime-item-watched-stamp-${item.annictWorkId}`}
+            />
+          ) : null}
         </View>
       </View>
       {pickerMounted ? (

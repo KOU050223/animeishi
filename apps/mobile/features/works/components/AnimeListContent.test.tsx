@@ -269,6 +269,57 @@ describe("AnimeListContent", () => {
     ).toBeTruthy();
   });
 
+  it("視聴済の保存に成功したときだけカードの中央に判子を出す", async () => {
+    jest.useFakeTimers();
+    try {
+      let resolveUpsert: (value: unknown) => void = () => {};
+      mockMutateAsync.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveUpsert = resolve;
+          }),
+      );
+      mockWatchHistory = [{ annictWorkId: 42, state: "WATCHING" }];
+      await render(contentElement());
+
+      await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+      await fireEvent.press(
+        screen.getByTestId("anime-status-picker-42-option-WATCHED"),
+      );
+      expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+
+      await act(async () => {
+        resolveUpsert({});
+      });
+      expect(screen.getByTestId("anime-item-watched-stamp-42")).toBeTruthy();
+
+      await act(async () => jest.advanceTimersByTime(600));
+      expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("視聴済以外の保存成功と保存失敗では判子を出さない", async () => {
+    mockWatchHistory = [{ annictWorkId: 42, state: "WATCHING" }];
+    await render(contentElement());
+
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(
+      screen.getByTestId("anime-status-picker-42-option-ON_HOLD"),
+    );
+    await act(async () => {});
+    expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+
+    mockMutateAsync.mockRejectedValueOnce(new Error("save failed"));
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(
+      screen.getByTestId("anime-status-picker-42-option-WATCHED"),
+    );
+    await act(async () => {});
+    expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+  });
+
   it("ピルの選択 UI からステータスを外すと削除が呼ばれる", async () => {
     let resolveDelete: (value: unknown) => void = () => {};
     mockDeleteAsync.mockImplementationOnce(

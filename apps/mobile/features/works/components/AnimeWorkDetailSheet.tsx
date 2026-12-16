@@ -29,6 +29,10 @@ import {
   useUnrecordEpisode,
   useWorkEpisodes,
 } from "@mobile/features/works/useWorkEpisodes";
+import {
+  useWatchedStampTrigger,
+  WatchedStampOverlay,
+} from "@mobile/features/watch-history/components/watched-stamp";
 import type {
   EpisodeRecordError,
   WorkEpisode,
@@ -121,6 +125,16 @@ export function AnimeWorkDetailSheet({
     serverStateKnown: detail.data != null,
     onTokenError: promptAnnictTokenError,
   });
+  const watchedStamp = useWatchedStampTrigger({
+    currentState: status.currentState,
+    feedback: status.feedback,
+  });
+
+  function selectStatus(state: WatchState) {
+    const nextState = state === status.currentState ? null : state;
+    watchedStamp.markStatusSelection(nextState);
+    status.selectStatus(state);
+  }
 
   function openCharacterTierList() {
     if (!work) return;
@@ -186,54 +200,62 @@ export function AnimeWorkDetailSheet({
             </View>
           </ScrollView>
         ) : work ? (
-          <ScrollView style={{ maxHeight: height * 0.8 }}>
-            <View className="px-6 pt-6 pb-10 gap-5">
-              <WorkDetailHeader
-                work={work}
-                mediaLabel={mediaLabel}
-                onOpenSeasonList={openSeasonList}
-              />
-              {work.annictWorkId ? (
-                <WorkPageLink work={work} onOpen={openWorkPage} />
-              ) : null}
-              <WorkStatusArea
-                isConnectionLoading={isConnectionLoading}
-                isConnected={isConnected}
-                currentState={status.currentState}
-                disabled={status.isSaving}
-                onSelect={status.selectStatus}
-                feedback={status.feedback}
-              />
-              <RatingSection
-                work={work}
-                isWatched={status.currentState === "WATCHED"}
-              />
-
-              {isConnected ? (
-                <EpisodeSection
+          <View>
+            <ScrollView style={{ maxHeight: height * 0.8 }}>
+              <View className="px-6 pt-6 pb-10 gap-5">
+                <WorkDetailHeader
+                  work={work}
+                  mediaLabel={mediaLabel}
+                  onOpenSeasonList={openSeasonList}
+                />
+                {work.annictWorkId ? (
+                  <WorkPageLink work={work} onOpen={openWorkPage} />
+                ) : null}
+                <WorkStatusArea
+                  isConnectionLoading={isConnectionLoading}
+                  isConnected={isConnected}
+                  currentState={status.currentState}
+                  disabled={status.isSaving}
+                  onSelect={selectStatus}
+                  feedback={status.feedback}
+                />
+                <RatingSection
                   work={work}
                   isWatched={status.currentState === "WATCHED"}
-                  onTokenError={promptAnnictTokenError}
-                  onEpisodesRecorded={status.handleEpisodesRecorded}
                 />
-              ) : null}
-              <ActionRow
-                title={work.title}
-                isFavorite={isFavorite}
-                isTogglingFavorite={isTogglingFavorite}
-                onToggleFavorite={onToggleFavorite}
-                onOpenCharacterTierList={openCharacterTierList}
+
+                {isConnected ? (
+                  <EpisodeSection
+                    work={work}
+                    isWatched={status.currentState === "WATCHED"}
+                    onTokenError={promptAnnictTokenError}
+                    onEpisodesRecorded={status.handleEpisodesRecorded}
+                  />
+                ) : null}
+                <ActionRow
+                  title={work.title}
+                  isFavorite={isFavorite}
+                  isTogglingFavorite={isTogglingFavorite}
+                  onToggleFavorite={onToggleFavorite}
+                  onOpenCharacterTierList={openCharacterTierList}
+                />
+                <WorkLinkRow
+                  title={work.title}
+                  onAddToList={() => {
+                    pendingListTarget.current = work;
+                    onClose();
+                  }}
+                />
+                <WorkDetailInfo detail={detail} onOpenCredit={openCredit} />
+              </View>
+            </ScrollView>
+            {watchedStamp.trigger > 0 ? (
+              <WatchedStampOverlay
+                key={watchedStamp.trigger}
+                testID="work-detail-watched-stamp"
               />
-              <WorkLinkRow
-                title={work.title}
-                onAddToList={() => {
-                  pendingListTarget.current = work;
-                  onClose();
-                }}
-              />
-              <WorkDetailInfo detail={detail} onOpenCredit={openCredit} />
-            </View>
-          </ScrollView>
+            ) : null}
+          </View>
         ) : null}
       </BottomSheet>
       {listTarget ? (

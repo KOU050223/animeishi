@@ -361,6 +361,46 @@ describe("AnimeWorkDetailSheet", () => {
     expect(screen.getByText("保存しました")).toBeTruthy();
   });
 
+  it("視聴済の保存に成功したとき詳細シートに判子を出す", async () => {
+    jest.useFakeTimers();
+    try {
+      let finish: (value: unknown) => void = () => {};
+      mockMutateAsync.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            finish = resolve;
+          }),
+      );
+      await render(sheetElement());
+
+      await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
+      expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
+
+      await act(async () => {
+        finish({});
+      });
+      expect(screen.getByTestId("work-detail-watched-stamp")).toBeTruthy();
+
+      await act(async () => jest.advanceTimersByTime(600));
+      expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("詳細シートで視聴済以外への変更や保存失敗では判子を出さない", async () => {
+    await render(sheetElement());
+
+    await fireEvent.press(screen.getByTestId("work-detail-status-ON_HOLD"));
+    await act(async () => {});
+    expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
+
+    mockMutateAsync.mockRejectedValueOnce(new Error("save failed"));
+    await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
+    await act(async () => {});
+    expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
+  });
+
   it("評価と話数の保存中と完了をそれぞれの操作欄に表示する", async () => {
     mockUseWorkDetail.mockReturnValue(watchedDetail());
     let finishRating: (value: unknown) => void = () => {};
