@@ -93,7 +93,7 @@ export function renderSharePage(input: SharePageInput): string {
   <!-- ダーク閲覧時にスクロールバー等の UI クロームも追従させる -->
   <meta name="color-scheme" content="light dark" />
   <title>${input.title}</title>
-  <meta property="og:site_name" content="Animeishi" />
+  <meta property="og:site_name" content="アニ名刺" />
   <meta property="og:locale" content="ja_JP" />${
     input.metaDescription
       ? html`
@@ -140,7 +140,7 @@ export function renderSharePage(input: SharePageInput): string {
   ${input.bodyHtml}
   </main>
   <footer class="site-footer container">
-    <p><strong>Animeishi</strong> で共有されたページです</p>
+    <p><strong>アニ名刺</strong>で共有されたページです</p>
   </footer>
   ${ctaHtml}
 </body>

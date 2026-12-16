@@ -347,7 +347,7 @@ describe("tier 表の共有", () => {
     expect(html).toContain(
       'name="twitter:image" content="https://example.com/a.png"',
     );
-    expect(html).toContain('property="og:site_name" content="Animeishi"');
+    expect(html).toContain('property="og:site_name" content="アニ名刺"');
     expect(html).toContain('property="og:locale" content="ja_JP"');
     expect(html).toContain('rel="icon" href="http://localhost/favicon.ico"');
     expect(html).toContain("アニメA");
