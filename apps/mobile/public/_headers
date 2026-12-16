@@ -5,3 +5,7 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+
+# 日本語の本文を文字化けさせないよう文字コードを明示する。
+/llms.txt
+  Content-Type: text/plain; charset=utf-8

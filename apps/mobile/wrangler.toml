@@ -24,7 +24,8 @@ not_found_handling = "single-page-application"
 #   公開ページ … プリレンダ HTML をそのまま配信（CSP を付けるため Worker を通す。issue #714）
 #   その他の HTML ルート … SPA フォールバックに noindex メタを注入
 # 新しいページ（app/ 以下のルート）を追加したらここにも登録する。
-# 登録漏れでも従来どおり SPA として動くだけで、壊れはしない。
+# 登録漏れは worker/index.unit.test.ts が検出する（漏れたルートは noindex なしの
+# 空 SPA としてクロールされる）。
 run_worker_first = [
   "/.well-known/apple-app-site-association",
   "/share/*",
@@ -70,6 +71,14 @@ run_worker_first = [
   "/season-best",
   "/onboarding",
   "/passkey-prompt",
+  "/notification-settings",
+  "/social-links",
+  "/thanks",
+  "/dev/*",
+  "/organizations/*",
+  "/people/*",
+  "/season/*",
+  "/work/*",
 ]
 
 [vars]

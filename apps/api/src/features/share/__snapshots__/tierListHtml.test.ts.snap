@@ -8,11 +8,11 @@ exports[`tier 表共有ページ HTML の固定 > キャラクター tier 表の
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- ダーク閲覧時にスクロールバー等の UI クロームも追従させる -->
   <meta name="color-scheme" content="light dark" />
-  <title>作品Aのキャラ Tier - Animeishi</title>
-  <meta property="og:site_name" content="Animeishi" />
+  <title>作品Aのキャラ Tier - アニ名刺</title>
+  <meta property="og:site_name" content="アニ名刺" />
   <meta property="og:locale" content="ja_JP" />
   <meta name="description" content="tier-owner の作品A キャラクター Tier 表" />
-  <meta property="og:title" content="作品Aのキャラ Tier - Animeishi" />
+  <meta property="og:title" content="作品Aのキャラ Tier - アニ名刺" />
   <meta property="og:description" content="tier-owner の作品A キャラクター Tier 表" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="http://localhost/share/tier-lists/character-share-token" />
@@ -21,7 +21,7 @@ exports[`tier 表共有ページ HTML の固定 > キャラクター tier 表の
   <meta property="og:image" content="https://images.example.com/chara-a.png" />
   <meta name="twitter:image" content="https://images.example.com/chara-a.png" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="作品Aのキャラ Tier - Animeishi" />
+  <meta name="twitter:title" content="作品Aのキャラ Tier - アニ名刺" />
   <meta name="twitter:description" content="tier-owner の作品A キャラクター Tier 表" />
   <style>
     :root {
@@ -120,7 +120,7 @@ exports[`tier 表共有ページ HTML の固定 > キャラクター tier 表の
   </div>
   </main>
   <footer class="site-footer container">
-    <p><strong>Animeishi</strong> で共有されたページです</p>
+    <p><strong>アニ名刺</strong>で共有されたページです</p>
   </footer>
   <div class="guest-cta"><a href="http://localhost/sign-up?from=share_character_tier_list" data-source="share_character_tier_list">あなたも Tier 表を作る</a></div>
 </body>
@@ -135,11 +135,11 @@ exports[`tier 表共有ページ HTML の固定 > シーズン tier 表の共有
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- ダーク閲覧時にスクロールバー等の UI クロームも追従させる -->
   <meta name="color-scheme" content="light dark" />
-  <title>2026春アニメ Tier - Animeishi</title>
-  <meta property="og:site_name" content="Animeishi" />
+  <title>2026春アニメ Tier - アニ名刺</title>
+  <meta property="og:site_name" content="アニ名刺" />
   <meta property="og:locale" content="ja_JP" />
   <meta name="description" content="tier-owner のアニメ Tier 表" />
-  <meta property="og:title" content="2026春アニメ Tier - Animeishi" />
+  <meta property="og:title" content="2026春アニメ Tier - アニ名刺" />
   <meta property="og:description" content="tier-owner のアニメ Tier 表" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="http://localhost/share/tier-lists/season-share-token" />
@@ -148,7 +148,7 @@ exports[`tier 表共有ページ HTML の固定 > シーズン tier 表の共有
   <meta property="og:image" content="https://images.example.com/work-a-resolved.jpg" />
   <meta name="twitter:image" content="https://images.example.com/work-a-resolved.jpg" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="2026春アニメ Tier - Animeishi" />
+  <meta name="twitter:title" content="2026春アニメ Tier - アニ名刺" />
   <meta name="twitter:description" content="tier-owner のアニメ Tier 表" />
   <style>
     :root {
@@ -247,7 +247,7 @@ exports[`tier 表共有ページ HTML の固定 > シーズン tier 表の共有
   </div>
   </main>
   <footer class="site-footer container">
-    <p><strong>Animeishi</strong> で共有されたページです</p>
+    <p><strong>アニ名刺</strong>で共有されたページです</p>
   </footer>
   <div class="guest-cta"><a href="http://localhost/sign-up?from=share_tier_list" data-source="share_tier_list">あなたも Tier 表を作る</a></div>
 </body>
@@ -262,11 +262,11 @@ exports[`tier 表共有ページ HTML の固定 > 自由作成 tier 表の共有
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <!-- ダーク閲覧時にスクロールバー等の UI クロームも追従させる -->
   <meta name="color-scheme" content="light dark" />
-  <title>歴代で好きなアニメ - Animeishi</title>
-  <meta property="og:site_name" content="Animeishi" />
+  <title>歴代で好きなアニメ - アニ名刺</title>
+  <meta property="og:site_name" content="アニ名刺" />
   <meta property="og:locale" content="ja_JP" />
   <meta name="description" content="tier-owner のアニメ Tier 表" />
-  <meta property="og:title" content="歴代で好きなアニメ - Animeishi" />
+  <meta property="og:title" content="歴代で好きなアニメ - アニ名刺" />
   <meta property="og:description" content="tier-owner のアニメ Tier 表" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="http://localhost/share/tier-lists/custom-share-token" />
@@ -275,7 +275,7 @@ exports[`tier 表共有ページ HTML の固定 > 自由作成 tier 表の共有
   <meta property="og:image" content="https://images.example.com/work-a-resolved.jpg" />
   <meta name="twitter:image" content="https://images.example.com/work-a-resolved.jpg" />
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="歴代で好きなアニメ - Animeishi" />
+  <meta name="twitter:title" content="歴代で好きなアニメ - アニ名刺" />
   <meta name="twitter:description" content="tier-owner のアニメ Tier 表" />
   <style>
     :root {
@@ -374,7 +374,7 @@ exports[`tier 表共有ページ HTML の固定 > 自由作成 tier 表の共有
   </div>
   </main>
   <footer class="site-footer container">
-    <p><strong>Animeishi</strong> で共有されたページです</p>
+    <p><strong>アニ名刺</strong>で共有されたページです</p>
   </footer>
   <div class="guest-cta"><a href="http://localhost/sign-up?from=share_custom_tier_list" data-source="share_custom_tier_list">あなたも Tier 表を作る</a></div>
 </body>
