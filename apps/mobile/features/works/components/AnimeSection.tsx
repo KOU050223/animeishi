@@ -11,10 +11,12 @@ export function AnimeSection({
   initialQuery,
   initialSeason,
   listResetKey,
+  externalQuery,
 }: {
   initialQuery?: string | undefined;
   initialSeason?: string | undefined;
   listResetKey: string;
+  externalQuery?: string | undefined;
 }) {
   const { t } = useTranslation();
   const favoriteIds = useFavoriteIds();
@@ -34,6 +36,7 @@ export function AnimeSection({
       key={listResetKey}
       initialQuery={initialQuery}
       initialSeason={initialSeason}
+      externalQuery={externalQuery}
       favoriteIds={favoriteIds}
       toggleFavorite={toggle}
       isToggling={isToggling}

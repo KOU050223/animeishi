@@ -41,6 +41,7 @@ import { guestLandingPath } from "@mobile/features/auth/guestLandingRoute";
 import { WorkDetailProvider } from "@mobile/features/works/components/WorkDetailProvider";
 import { ForceUpdateGate } from "@mobile/features/force-update";
 import { shouldDeferRouteRender } from "@mobile/lib/staticRendering/shouldDeferRouteRender";
+import { WebAppShell } from "@mobile/components/layout/web-shell";
 
 initObservability();
 // EAS Observe の設定も画面マウント前に済ませる（integrations の変更は
@@ -120,60 +121,62 @@ function AuthGuard() {
   if (shouldDeferRouteRender(segments[0], isLoaded)) return null;
 
   return (
-    <Stack
-      screenOptions={{
-        ...headerOptions,
-        // Web の画面モジュールは遅延読み込みされ、解決前は画面側の
-        // <Stack.Screen options> がまだ効かない。title 未指定だと
-        // React Navigation が route.name（"event/[slug]" 等）を
-        // ヘッダーに出してしまうため、既定のタイトルを持たせる
-        // （issue #525）。各画面の options が読み込み後に上書きする。
-        title: t("読み込み中..."),
-        // ルート Stack は小タイトル画面のみ。バーの背景を画面背景に揃える
-        // （ネスト Stack の large title は ThemeProvider のスキームに
-        // 追従する純正ブラーを活かすため headerStyle なし）。
-        headerStyle: { backgroundColor: colors.background },
-        contentStyle: { backgroundColor: colors.background },
-      }}
-    >
-      <Stack.Screen name="(auth)" options={{ headerShown: false }} />
-      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      <Stack.Screen name="user/[uid]" />
-      <Stack.Screen name="[handle]" />
-      <Stack.Screen name="work/[id]" />
-      <Stack.Screen name="season/[season]" />
-      <Stack.Screen name="incoming-share" options={{ headerShown: false }} />
-      <Stack.Screen name="annict" options={{ headerShown: false }} />
-      <Stack.Screen name="privacy" />
-      <Stack.Screen name="terms" />
-      <Stack.Screen name="support" />
-      <Stack.Screen name="feedback" />
-      <Stack.Screen name="settings" />
-      <Stack.Screen name="profile-edit" />
-      <Stack.Screen name="qr-exchange" />
-      <Stack.Screen name="friends" />
-      <Stack.Screen name="activity" />
-      <Stack.Screen name="passkey-prompt" options={{ headerShown: false }} />
-      <Stack.Screen name="onboarding" options={{ headerShown: false }} />
-      <Stack.Screen name="handle-setup" options={{ headerShown: false }} />
-      <Stack.Screen name="meishi/edit" options={{ headerShown: false }} />
-      <Stack.Screen name="meishi/index" options={{ headerShown: false }} />
-      <Stack.Screen name="meishi/[id]" options={{ headerShown: false }} />
-      <Stack.Screen name="tier-lists" />
-      <Stack.Screen name="tier-list" options={{ headerShown: false }} />
-      <Stack.Screen name="work-lists" />
-      <Stack.Screen name="work-list" />
-      <Stack.Screen name="season-best" />
-      <Stack.Screen name="danime-import" options={{ headerShown: false }} />
-      <Stack.Screen
-        name="danime-import-review"
-        options={{ headerShown: false }}
-      />
-      <Stack.Screen name="changelog" />
-      <Stack.Screen name="notification-settings" />
-      <Stack.Screen name="analysis" />
-      <Stack.Screen name="achievements" />
-    </Stack>
+    <WebAppShell>
+      <Stack
+        screenOptions={{
+          ...headerOptions,
+          // Web の画面モジュールは遅延読み込みされ、解決前は画面側の
+          // <Stack.Screen options> がまだ効かない。title 未指定だと
+          // React Navigation が route.name（"event/[slug]" 等）を
+          // ヘッダーに出してしまうため、既定のタイトルを持たせる
+          // （issue #525）。各画面の options が読み込み後に上書きする。
+          title: t("読み込み中..."),
+          // ルート Stack は小タイトル画面のみ。バーの背景を画面背景に揃える
+          // （ネスト Stack の large title は ThemeProvider のスキームに
+          // 追従する純正ブラーを活かすため headerStyle なし）。
+          headerStyle: { backgroundColor: colors.background },
+          contentStyle: { backgroundColor: colors.background },
+        }}
+      >
+        <Stack.Screen name="(auth)" options={{ headerShown: false }} />
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="user/[uid]" />
+        <Stack.Screen name="[handle]" />
+        <Stack.Screen name="work/[id]" />
+        <Stack.Screen name="season/[season]" />
+        <Stack.Screen name="incoming-share" options={{ headerShown: false }} />
+        <Stack.Screen name="annict" options={{ headerShown: false }} />
+        <Stack.Screen name="privacy" />
+        <Stack.Screen name="terms" />
+        <Stack.Screen name="support" />
+        <Stack.Screen name="feedback" />
+        <Stack.Screen name="settings" />
+        <Stack.Screen name="profile-edit" />
+        <Stack.Screen name="qr-exchange" />
+        <Stack.Screen name="friends" />
+        <Stack.Screen name="activity" />
+        <Stack.Screen name="passkey-prompt" options={{ headerShown: false }} />
+        <Stack.Screen name="onboarding" options={{ headerShown: false }} />
+        <Stack.Screen name="handle-setup" options={{ headerShown: false }} />
+        <Stack.Screen name="meishi/edit" options={{ headerShown: false }} />
+        <Stack.Screen name="meishi/index" options={{ headerShown: false }} />
+        <Stack.Screen name="meishi/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="tier-lists" />
+        <Stack.Screen name="tier-list" options={{ headerShown: false }} />
+        <Stack.Screen name="work-lists" />
+        <Stack.Screen name="work-list" />
+        <Stack.Screen name="season-best" />
+        <Stack.Screen name="danime-import" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="danime-import-review"
+          options={{ headerShown: false }}
+        />
+        <Stack.Screen name="changelog" />
+        <Stack.Screen name="notification-settings" />
+        <Stack.Screen name="analysis" />
+        <Stack.Screen name="achievements" />
+      </Stack>
+    </WebAppShell>
   );
 }
 

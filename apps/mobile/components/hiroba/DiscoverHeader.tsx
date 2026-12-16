@@ -6,6 +6,8 @@ import { Text } from "@mobile/components/ui";
 import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
 import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
 import { haptics } from "@mobile/lib/haptics";
+import { PcPageContainer } from "@mobile/components/layout/PageContainer";
+import { useResponsiveLayout } from "@mobile/lib/responsive";
 import { useThemeColors } from "@mobile/lib/theme";
 
 export type DiscoverSort = "likes" | "new";
@@ -23,6 +25,7 @@ export function DiscoverHeader({
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
+  const { showSidebar } = useResponsiveLayout();
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const currentLabel = sort === "likes" ? t("いいね順") : t("新着順");
@@ -35,28 +38,36 @@ export function DiscoverHeader({
     }
   };
 
+  const headerRow = (
+    <View
+      className={`flex-row items-center justify-between pb-2 pt-1${
+        showSidebar ? "" : " px-4"
+      }`}
+    >
+      <Text variant="subhead" tone="muted" testID="hiroba-discover-count">
+        {totalCount !== null ? t("{{count}} 件", { count: totalCount }) : ""}
+      </Text>
+      <Pressable
+        className="flex-row items-center gap-1"
+        onPress={() => setSheetOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={t("並び順を変更（現在：{{label}}）", {
+          label: currentLabel,
+        })}
+        hitSlop={8}
+        testID={`${sortTestIdPrefix}-button`}
+      >
+        <Text variant="label" tone="primary" className="font-medium">
+          {currentLabel}
+        </Text>
+        <Ionicons name="chevron-down" size={14} color={colors.primary} />
+      </Pressable>
+    </View>
+  );
+
   return (
     <>
-      <View className="flex-row items-center justify-between px-4 pb-2 pt-1">
-        <Text variant="subhead" tone="muted" testID="hiroba-discover-count">
-          {totalCount !== null ? t("{{count}} 件", { count: totalCount }) : ""}
-        </Text>
-        <Pressable
-          className="flex-row items-center gap-1"
-          onPress={() => setSheetOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={t("並び順を変更（現在：{{label}}）", {
-            label: currentLabel,
-          })}
-          hitSlop={8}
-          testID={`${sortTestIdPrefix}-button`}
-        >
-          <Text variant="label" tone="primary" className="font-medium">
-            {currentLabel}
-          </Text>
-          <Ionicons name="chevron-down" size={14} color={colors.primary} />
-        </Pressable>
-      </View>
+      {showSidebar ? <PcPageContainer>{headerRow}</PcPageContainer> : headerRow}
 
       <BottomSheet
         visible={sheetOpen}

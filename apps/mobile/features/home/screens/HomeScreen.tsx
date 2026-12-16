@@ -14,8 +14,13 @@ import {
 } from "react-native";
 import { Text } from "@mobile/components/ui";
 import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
+import {
+  PcPageContainer,
+  PcPageHeader,
+} from "@mobile/components/layout/PageContainer";
 import { FriendStoryRail } from "@mobile/features/feed/components/FriendStoryRail";
 import { HomeActivityPreview } from "@mobile/features/feed/components/HomeActivityPreview";
+import { HomeDesktopRail } from "@mobile/features/home/components/HomeDesktopRail";
 import { CurrentSeasonWatchingRail } from "@mobile/features/watch-history/components/CurrentSeasonWatchingRail";
 import { MeishiCompletionCard } from "@mobile/features/meishi/components/MeishiCompletionCard";
 import { SeasonBestHomeCard } from "@mobile/features/season-best/components/SeasonBestHomeCard";
@@ -25,6 +30,7 @@ import { WATCH_HISTORY_QUERY_KEY } from "@mobile/features/watch-history/useWatch
 import { SEASON_WATCHING_PROGRESS_QUERY_KEY } from "@mobile/features/watch-history/useSeasonWatchingProgress";
 import { ANIME_LIST_QUERY_KEY } from "@mobile/features/works/useAnimeList";
 import { featureFlags } from "@mobile/lib/featureFlags";
+import { useResponsiveLayout } from "@mobile/lib/responsive";
 import { useThemeColors } from "@mobile/lib/theme";
 import { alert } from "@mobile/lib/dialog";
 import { useMarkScreenInteractive } from "@mobile/lib/observe";
@@ -46,6 +52,7 @@ export function HomeScreen() {
   const queryClient = useQueryClient();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
+  const { showSidebar, isDesktop } = useResponsiveLayout();
 
   useRefetchOnRefocus(() => {
     void queryClient.invalidateQueries({ queryKey: ACTIVITY_FEED_QUERY_KEY });
@@ -100,45 +107,87 @@ export function HomeScreen() {
         />
         testID="home-scroll"
       >
-        <View className="w-full max-w-2xl self-center gap-7 px-4 pt-2">
-          <FriendStoryRail />
-          <MeishiCompletionCard />
-          <SeasonBestHomeCard />
-          <CurrentSeasonWatchingRail />
-          <HomeActivityPreview />
+        {showSidebar ? (
+          <PcPageContainer className={isDesktop ? "gap-6 pt-8" : "gap-6 pt-6"}>
+            <PcPageHeader title={t("ホーム")} />
+            {isDesktop ? (
+              <View className="flex-row items-start gap-8">
+                <View className="min-w-0 flex-1 gap-8">
+                  <FriendStoryRail fullBleed={false} />
+                  <SeasonBestHomeCard />
+                  <CurrentSeasonWatchingRail fullBleed={false} desktopLayout />
+                  <HomeActivityPreview />
+                  {featureFlags.debugPanel && (
+                    <View className="rounded-card border border-border bg-surface p-4">
+                      <Text variant="label" className="mb-2">
+                        Debug Panel
+                      </Text>
+                      <TouchableOpacity
+                        className="items-center rounded-control bg-primary px-4 py-2.5"
+                        onPress={clearCache}
+                        accessibilityRole="button"
+                        accessibilityLabel={t("クエリキャッシュをクリア")}
+                      >
+                        <Text variant="label" tone="onPrimary">
+                          {t("QueryCache クリア")}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
+                  )}
+                </View>
+                <HomeDesktopRail />
+              </View>
+            ) : (
+              <View className="gap-7">
+                <FriendStoryRail fullBleed={false} />
+                <MeishiCompletionCard />
+                <SeasonBestHomeCard />
+                <CurrentSeasonWatchingRail fullBleed={false} />
+                <HomeActivityPreview />
+              </View>
+            )}
+          </PcPageContainer>
+        ) : (
+          <View className="w-full max-w-2xl self-center gap-7 px-4 pt-2">
+            <FriendStoryRail />
+            <MeishiCompletionCard />
+            <SeasonBestHomeCard />
+            <CurrentSeasonWatchingRail />
+            <HomeActivityPreview />
 
-          {featureFlags.debugPanel && (
-            <View className="rounded-card border border-border bg-surface p-4">
-              <Text variant="label" className="mb-2">
-                Debug Panel
-              </Text>
+            {featureFlags.debugPanel && (
+              <View className="rounded-card border border-border bg-surface p-4">
+                <Text variant="label" className="mb-2">
+                  Debug Panel
+                </Text>
+                <TouchableOpacity
+                  className="items-center rounded-control bg-primary px-4 py-2.5"
+                  onPress={clearCache}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("クエリキャッシュをクリア")}
+                >
+                  <Text variant="label" tone="onPrimary">
+                    {t("QueryCache クリア")}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            <View className="items-center pt-1">
               <TouchableOpacity
-                className="items-center rounded-control bg-primary px-4 py-2.5"
-                onPress={clearCache}
+                className="min-h-11 items-center justify-center px-4"
+                onPress={() => router.push("/changelog")}
                 accessibilityRole="button"
-                accessibilityLabel={t("クエリキャッシュをクリア")}
+                accessibilityLabel={t("機能一覧・更新情報を開く")}
+                testID="home-open-changelog"
               >
-                <Text variant="label" tone="onPrimary">
-                  {t("QueryCache クリア")}
+                <Text variant="subhead" tone="muted">
+                  {t("機能一覧・更新情報")}
                 </Text>
               </TouchableOpacity>
             </View>
-          )}
-
-          <View className="items-center pt-1">
-            <TouchableOpacity
-              className="min-h-11 items-center justify-center px-4"
-              onPress={() => router.push("/changelog")}
-              accessibilityRole="button"
-              accessibilityLabel={t("機能一覧・更新情報を開く")}
-              testID="home-open-changelog"
-            >
-              <Text variant="subhead" tone="muted">
-                {t("機能一覧・更新情報")}
-              </Text>
-            </TouchableOpacity>
           </View>
-        </View>
+        )}
       </ScrollView>
     </SafeAreaView>
   );

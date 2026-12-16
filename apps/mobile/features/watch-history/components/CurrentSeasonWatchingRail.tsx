@@ -32,7 +32,13 @@ const SEASON_I18N_KEYS: Record<SeasonKey, TranslationKey> = {
   autumn: "秋",
 };
 
-export function CurrentSeasonWatchingRail() {
+export function CurrentSeasonWatchingRail({
+  fullBleed = true,
+  desktopLayout = false,
+}: {
+  fullBleed?: boolean;
+  desktopLayout?: boolean;
+} = {}) {
   const { t } = useTranslation();
   const router = useRouter();
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
@@ -82,6 +88,8 @@ export function CurrentSeasonWatchingRail() {
         works={works}
         progressByWorkId={progressByWorkId}
         seasonLabel={seasonLabel}
+        fullBleed={fullBleed}
+        desktopLayout={desktopLayout}
         onRetry={() => void refetch()}
       />
     </View>
@@ -100,6 +108,8 @@ function WatchingRailBody({
   works,
   progressByWorkId,
   seasonLabel,
+  fullBleed,
+  desktopLayout,
   onRetry,
 }: {
   isConnectionLoading: boolean;
@@ -109,6 +119,8 @@ function WatchingRailBody({
   works: WatchingWork[];
   progressByWorkId: ReadonlyMap<number, SeasonWatchingProgressItem>;
   seasonLabel: string;
+  fullBleed: boolean;
+  desktopLayout: boolean;
   onRetry: () => void;
 }) {
   if (isConnectionLoading) return <WatchingRailSkeleton />;
@@ -125,27 +137,29 @@ function WatchingRailBody({
   if (isError) return <WatchingRailError onRetry={onRetry} />;
   if (works.length === 0)
     return <WatchingRailEmpty seasonLabel={seasonLabel} />;
+  const posterWidth = desktopLayout ? 116 : 96;
+  const posterHeight = desktopLayout ? 162 : 134;
   return (
     <FlatList
       horizontal
       data={works}
       keyExtractor={(work) => String(work.annictWorkId)}
-      className="-mx-4"
-      contentContainerStyle={styles.railContent}
+      className={fullBleed ? "-mx-4" : ""}
+      contentContainerStyle={fullBleed ? styles.railContent : undefined}
       renderItem={({ item: work }) => {
         const progress = progressByWorkId.get(work.annictWorkId);
         return (
           <WorkDetailPressable
             work={work}
-            className="w-24"
+            className={desktopLayout ? "w-[116px]" : "w-24"}
             testID={`home-watching-work-${work.annictWorkId}`}
           >
             <View className="relative overflow-hidden rounded-media">
               <WorkThumbnail
                 uri={work.hostedImageUrl}
                 title={work.title}
-                width={96}
-                height={134}
+                width={posterWidth}
+                height={posterHeight}
                 radius={radius.media}
               />
               {progress && progress.episodesCount > 0 ? (
@@ -159,14 +173,16 @@ function WatchingRailBody({
             <Text
               variant="subhead"
               className="mt-2 font-semibold"
-              numberOfLines={3}
+              numberOfLines={desktopLayout ? 2 : 3}
             >
               {work.title}
             </Text>
           </WorkDetailPressable>
         );
       }}
-      ItemSeparatorComponent={() => <View className="w-3" />}
+      ItemSeparatorComponent={() => (
+        <View className={desktopLayout ? "w-4" : "w-3"} />
+      )}
       showsHorizontalScrollIndicator={false}
       testID="home-current-season-rail"
     />

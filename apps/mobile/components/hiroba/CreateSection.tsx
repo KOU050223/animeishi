@@ -11,6 +11,8 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Text } from "@mobile/components/ui";
+import { PcPageContainer } from "@mobile/components/layout/PageContainer";
+import { useResponsiveLayout } from "@mobile/lib/responsive";
 import { useThemeColors } from "@mobile/lib/theme";
 import { featureFlags } from "@mobile/lib/featureFlags";
 import {
@@ -36,6 +38,7 @@ export function CreateSection() {
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { showSidebar } = useResponsiveLayout();
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const mergedTierLists = useMergedTierLists();
@@ -110,17 +113,8 @@ export function CreateSection() {
     tileRows.push(tiles.slice(i, i + 2));
   }
 
-  return (
-    <ScrollView
-      className="flex-1"
-      contentInsetAdjustmentBehavior="never"
-      contentContainerStyle={{
-        paddingHorizontal: 16,
-        // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
-        paddingBottom: 32 + insets.bottom,
-        paddingTop: 12,
-      }}
-    >
+  const content = (
+    <>
       <View className="gap-3">
         {tileRows.map((row) => (
           <View
@@ -200,6 +194,21 @@ export function CreateSection() {
           />
         ))}
       </SectionListCard>
+    </>
+  );
+
+  return (
+    <ScrollView
+      className="flex-1"
+      contentInsetAdjustmentBehavior="never"
+      contentContainerStyle={{
+        paddingHorizontal: showSidebar ? 0 : 16,
+        // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
+        paddingBottom: 32 + insets.bottom,
+        paddingTop: showSidebar ? 8 : 12,
+      }}
+    >
+      {showSidebar ? <PcPageContainer>{content}</PcPageContainer> : content}
 
       <CharacterTierWorkPicker
         visible={pickerOpen}

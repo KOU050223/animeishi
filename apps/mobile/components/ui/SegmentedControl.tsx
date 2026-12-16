@@ -10,9 +10,19 @@ export type SegmentItem = {
   testID?: string;
 };
 
-export function SegmentedControl({ items }: { items: SegmentItem[] }) {
+export function SegmentedControl({
+  items,
+  className,
+}: {
+  items: SegmentItem[];
+  className?: string;
+}) {
   return (
-    <View className="mx-4 my-2 flex-row rounded-xl bg-surface-strong p-0.5">
+    <View
+      className={
+        className ?? "mx-4 my-2 flex-row rounded-xl bg-surface-strong p-0.5"
+      }
+    >
       {items.map((item) => (
         <TouchableOpacity
           key={item.label}

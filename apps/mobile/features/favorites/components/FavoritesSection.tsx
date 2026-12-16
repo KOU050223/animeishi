@@ -29,12 +29,22 @@ import { trackEventAttributes } from "@animeishi/observability";
 import { Text } from "@mobile/components/ui/Text";
 import { LibraryOptionSheet } from "@mobile/features/library/components/LibraryOptionSheet";
 import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
+import { useWorkLists } from "@mobile/features/work-lists/useWorkLists";
+import { matchesWorkSearchQuery } from "@mobile/features/watch-history/watchHistoryStats";
+import {
+  getPosterGridColumns,
+  useResponsiveLayout,
+} from "@mobile/lib/responsive";
 import { useThemeColors } from "@mobile/lib/theme";
 import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
 
 const PAGE_SIZE = 30;
 
-export function FavoritesSection() {
+export function FavoritesSection({
+  externalQuery,
+}: {
+  externalQuery?: string | undefined;
+} = {}) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const router = useRouter();
@@ -44,16 +54,40 @@ export function FavoritesSection() {
   const [sortSheetOpen, setSortSheetOpen] = useState(false);
   const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
   const { width } = useWindowDimensions();
-  const grid = getFavoritesPosterGridLayout(width);
+  const responsive = useResponsiveLayout();
+  const mobileGrid = getFavoritesPosterGridLayout(width);
+  const grid = responsive.showSidebar
+    ? (() => {
+        const numColumns = getPosterGridColumns(
+          responsive.breakpoint,
+          responsive.contentWidth,
+        );
+        const gap = responsive.isDesktop ? 20 : 14;
+        const cellWidth = Math.floor(
+          (responsive.contentWidth - gap * (numColumns - 1)) / numColumns,
+        );
+        return {
+          numColumns,
+          gap,
+          contentWidth: responsive.contentWidth,
+          cellWidth,
+          posterHeight: Math.round(cellWidth * 1.4),
+        };
+      })()
+    : mobileGrid;
 
   const { data: favorites, isLoading, isError, refetch } = useFavorites();
   const remove = useRemoveFavorite();
   const insets = useSafeAreaInsets();
 
-  const sorted = useMemo(
-    () => sortFavorites(favorites ?? [], sortKey),
-    [favorites, sortKey],
-  );
+  const sorted = useMemo(() => {
+    const base = externalQuery?.trim()
+      ? (favorites ?? []).filter((item) =>
+          matchesWorkSearchQuery(item, externalQuery),
+        )
+      : (favorites ?? []);
+    return sortFavorites(base, sortKey);
+  }, [favorites, externalQuery, sortKey]);
   const displayed = sorted.slice(0, displayCount);
 
   async function onRefresh() {
@@ -161,7 +195,11 @@ export function FavoritesSection() {
         onEndReachedThreshold={0.4}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent={
-          <View className="gap-3 pb-4" style={{ width: grid.contentWidth }}>
+          <View className="gap-4 pb-4" style={{ width: grid.contentWidth }}>
+            {responsive.showSidebar ? (
+              <FavoriteWorkListsStrip isDesktop={responsive.isDesktop} />
+            ) : null}
+
             <View className="flex-row items-center justify-between">
               <Text
                 variant="body"
@@ -193,28 +231,34 @@ export function FavoritesSection() {
               </TouchableOpacity>
             </View>
 
-            <Pressable
-              className="flex-row items-center gap-3 rounded-control border border-border bg-surface px-3.5 py-3"
-              onPress={() => router.push("/work-lists")}
-              accessibilityRole="button"
-              accessibilityLabel={t("作品リストを開く")}
-              testID="favorites-open-work-lists"
-            >
-              <Ionicons name="list-outline" size={20} color={colors.primary} />
-              <View className="min-w-0 flex-1 gap-0.5">
-                <Text variant="body" className="font-semibold">
-                  {t("作品リスト")}
-                </Text>
-                <Text variant="caption" tone="secondary">
-                  {t("推しをテーマごとにまとめて名刺に載せる")}
-                </Text>
-              </View>
-              <Ionicons
-                name="chevron-forward"
-                size={18}
-                color={colors.textMuted}
-              />
-            </Pressable>
+            {!responsive.showSidebar ? (
+              <Pressable
+                className="flex-row items-center gap-3 rounded-control border border-border bg-surface px-3.5 py-3"
+                onPress={() => router.push("/work-lists")}
+                accessibilityRole="button"
+                accessibilityLabel={t("作品リストを開く")}
+                testID="favorites-open-work-lists"
+              >
+                <Ionicons
+                  name="list-outline"
+                  size={20}
+                  color={colors.primary}
+                />
+                <View className="min-w-0 flex-1 gap-0.5">
+                  <Text variant="body" className="font-semibold">
+                    {t("作品リスト")}
+                  </Text>
+                  <Text variant="caption" tone="secondary">
+                    {t("推しをテーマごとにまとめて名刺に載せる")}
+                  </Text>
+                </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={18}
+                  color={colors.textMuted}
+                />
+              </Pressable>
+            ) : null}
           </View>
         }
         renderItem={({ item }) => (
@@ -248,6 +292,128 @@ export function FavoritesSection() {
           onClose={() => setSortSheetOpen(false)}
         />
       ) : null}
+    </View>
+  );
+}
+
+function FavoriteWorkListsStrip({ isDesktop }: { isDesktop: boolean }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useThemeColors();
+  const { data: workLists } = useWorkLists();
+  const items = (workLists ?? []).slice(0, isDesktop ? 3 : 2);
+  const totalCount = workLists?.length ?? 0;
+
+  return (
+    <View className="gap-3" testID="favorites-work-lists-strip">
+      <View className="flex-row items-center justify-between gap-4">
+        <View className="min-w-0 flex-1 gap-0.5">
+          <Text variant="headline">{t("作品リスト")}</Text>
+          <Text variant="caption" tone="muted">
+            {t("推しをテーマごとにまとめて名刺に載せる")}
+          </Text>
+        </View>
+        <View className="flex-row items-center gap-3">
+          {totalCount > items.length ? (
+            <Pressable
+              onPress={() => router.push("/work-lists")}
+              accessibilityRole="button"
+              accessibilityLabel={t("作品リストを開く")}
+              hitSlop={8}
+            >
+              <Text variant="subhead" tone="primary" className="font-medium">
+                {t("すべて")}
+              </Text>
+            </Pressable>
+          ) : null}
+          <Pressable
+            onPress={() => router.push("/work-list")}
+            accessibilityRole="button"
+            accessibilityLabel={t("新しいリストを作る")}
+            testID="favorites-new-work-list"
+            className="h-9 flex-row items-center gap-1 rounded-control border border-border bg-surface px-3"
+          >
+            <Ionicons name="add" size={16} color={colors.primary} />
+            <Text variant="subhead" tone="primary" className="font-semibold">
+              {t("新しいリスト")}
+            </Text>
+          </Pressable>
+        </View>
+      </View>
+
+      {items.length > 0 ? (
+        <View className="flex-row gap-4">
+          {items.map((list) => (
+            <Pressable
+              key={list.id}
+              onPress={() =>
+                router.push({
+                  pathname: "/work-list",
+                  params: { id: String(list.id) },
+                })
+              }
+              accessibilityRole="button"
+              accessibilityLabel={t("作品リスト「{{title}}」を開く", {
+                title: list.title,
+              })}
+              testID={`favorites-work-list-card-${list.id}`}
+              className="min-w-0 flex-1 flex-row items-center gap-3 rounded-card border border-border bg-surface p-3"
+            >
+              <View className="h-12 w-12 shrink-0 items-center justify-center rounded-media bg-primary-soft">
+                <Ionicons
+                  name="list-outline"
+                  size={20}
+                  color={colors.primary}
+                />
+              </View>
+              <View className="min-w-0 flex-1 gap-1">
+                <Text
+                  variant="label"
+                  className="font-semibold"
+                  numberOfLines={1}
+                >
+                  {list.title}
+                </Text>
+                <View className="flex-row items-center gap-2">
+                  <Text variant="caption" tone="muted">
+                    {t("{{count}} 作品", { count: list.itemCount })}
+                  </Text>
+                  {list.isPublic ? (
+                    <View className="rounded-pill bg-primary-soft px-2 py-0.5">
+                      <Text
+                        variant="caption2"
+                        tone="primary"
+                        className="font-medium"
+                      >
+                        {t("公開")}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      ) : (
+        <Pressable
+          className="flex-row items-center gap-3 rounded-control border border-border bg-surface px-3.5 py-3"
+          onPress={() => router.push("/work-lists")}
+          accessibilityRole="button"
+          accessibilityLabel={t("作品リストを開く")}
+          testID="favorites-open-work-lists"
+        >
+          <Ionicons name="list-outline" size={20} color={colors.primary} />
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text variant="body" className="font-semibold">
+              {t("作品リスト")}
+            </Text>
+            <Text variant="caption" tone="secondary">
+              {t("推しをテーマごとにまとめて名刺に載せる")}
+            </Text>
+          </View>
+          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+        </Pressable>
+      )}
     </View>
   );
 }

@@ -14,6 +14,7 @@ import {
   DiscoverListEmpty,
   DiscoverListFooter,
 } from "@mobile/components/hiroba/DiscoverFeedContainer";
+import { useDiscoverGridLayout } from "@mobile/components/hiroba/discoverGrid";
 import { showDiscoverLikeError } from "@mobile/components/hiroba/discoverFeedUtils";
 import {
   mergeDiscoverItems,
@@ -146,6 +147,7 @@ export function DiscoverAll({
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
   const [reportTarget, setReportTarget] = useState<ReportTarget | null>(null);
+  const grid = useDiscoverGridLayout();
   const feed = useDiscoverAllFeed(sort);
   const toggleWorkListLike = useToggleWorkListLike();
   const toggleTierListLike = useToggleTierListLike();
@@ -178,7 +180,9 @@ export function DiscoverAll({
         onRetry={() => void feed.refetchAll()}
       >
         <FlatList
+          key={`discover-all-${grid.numColumns}`}
           data={feed.items}
+          numColumns={grid.numColumns}
           keyExtractor={(entry) => entry.key}
           refreshing={refreshing}
           onRefresh={onRefresh}
@@ -186,15 +190,27 @@ export function DiscoverAll({
           onEndReachedThreshold={0.5}
           contentInsetAdjustmentBehavior="never"
           contentContainerStyle={{
-            gap: 12,
-            paddingHorizontal: 16,
+            gap: grid.isGrid ? grid.gap : 12,
+            paddingHorizontal: grid.showSidebar ? 0 : 16,
             // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
             paddingBottom: 32 + insets.bottom,
             paddingTop: 4,
+            ...(grid.showSidebar ? { alignItems: "center" as const } : null),
           }}
+          columnWrapperStyle={
+            grid.isGrid
+              ? {
+                  width: grid.contentWidth,
+                  gap: grid.gap,
+                  justifyContent: "flex-start",
+                  alignItems: "flex-start",
+                }
+              : undefined
+          }
           testID="hiroba-discover-all-list"
           renderItem={({ item }) => (
             <DiscoverAllRow
+              width={grid.columnWidth}
               entry={item}
               userId={userId}
               router={router}
@@ -238,6 +254,7 @@ export function DiscoverAll({
 }
 
 function DiscoverAllRow({
+  width,
   entry,
   userId,
   router,
@@ -249,6 +266,7 @@ function DiscoverAllRow({
   onLikeUser,
   onReport,
 }: {
+  width?: number | undefined;
   entry: DiscoverAllItem;
   userId: string | null | undefined;
   router: ReturnType<typeof useRouter>;
@@ -264,6 +282,7 @@ function DiscoverAllRow({
     const item = entry.item;
     return (
       <PublicWorkListCard
+        width={width}
         item={item}
         isOwn={item.owner.userId === userId}
         likePending={workListLikePending}
@@ -282,6 +301,7 @@ function DiscoverAllRow({
     const item = entry.item;
     return (
       <PublicTierListCard
+        width={width}
         item={item}
         isOwn={item.owner.userId === userId}
         likePending={tierListLikePending}
@@ -299,6 +319,7 @@ function DiscoverAllRow({
   const item = entry.item;
   return (
     <PublicUserCard
+      width={width}
       item={item}
       isOwn={item.id === userId}
       likePending={userLikePending}

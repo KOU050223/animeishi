@@ -7,6 +7,7 @@ import { useThemeColors } from "@mobile/lib/theme";
 import { useReceivedFriendRequestCount } from "@mobile/features/friend-requests/useFriendRequests";
 import { useTranslation } from "react-i18next";
 import { AnnouncementHost } from "@mobile/features/announcements";
+import { useResponsiveLayout } from "@mobile/lib/responsive";
 
 // tabBarIcon の color は型上 ColorValue（null | number | NativeColorValue を
 // 含みうる）だが、タブバーが実際に渡すのは tint の文字列のみ。Ionicons は
@@ -23,6 +24,7 @@ export default function TabsLayout() {
   const colors = useThemeColors();
   const bottomInset = insets.bottom;
   const friendRequestCount = useReceivedFriendRequestCount();
+  const { showSidebar } = useResponsiveLayout();
 
   return (
     <>
@@ -34,13 +36,15 @@ export default function TabsLayout() {
           lazy: false,
           tabBarActiveTintColor: colors.primaryText,
           tabBarInactiveTintColor: colors.textMuted,
-          tabBarStyle: {
-            height: 64 + bottomInset,
-            paddingTop: 8,
-            paddingBottom: bottomInset + 8,
-            backgroundColor: colors.background,
-            borderTopColor: colors.border,
-          },
+          tabBarStyle: showSidebar
+            ? { display: "none" }
+            : {
+                height: 64 + bottomInset,
+                paddingTop: 8,
+                paddingBottom: bottomInset + 8,
+                backgroundColor: colors.background,
+                borderTopColor: colors.border,
+              },
           tabBarLabelStyle: {
             fontSize: 11,
             marginTop: 2,

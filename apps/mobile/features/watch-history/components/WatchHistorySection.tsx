@@ -53,8 +53,16 @@ import {
 } from "@mobile/features/watch-history/components/watched-stamp";
 import {
   GRID_GAP,
+  formatWorkSeason,
   getRowListGridLayout,
 } from "@mobile/components/anime-list/animeListUtils";
+import { PcPageContainer } from "@mobile/components/layout/PageContainer";
+import { useResponsiveLayout } from "@mobile/lib/responsive";
+import { WatchHistoryDesktopRail } from "@mobile/features/watch-history/components/WatchHistoryDesktopRail";
+import {
+  computeWatchHistorySummary,
+  matchesWorkSearchQuery,
+} from "@mobile/features/watch-history/watchHistoryStats";
 import {
   NO_WATCH_HISTORY_FILTERS,
   WATCH_HISTORY_SORT_KEYS,
@@ -306,7 +314,11 @@ function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
   return { statusToast, changeStatus, confirmDelete, undoStatusChange };
 }
 
-export function WatchHistorySection() {
+export function WatchHistorySection({
+  externalQuery,
+}: {
+  externalQuery?: string | undefined;
+} = {}) {
   const { t } = useTranslation();
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
   const { data: histories, isLoading, isError, refetch } = useWatchHistory();
@@ -357,6 +369,7 @@ export function WatchHistorySection() {
       histories={histories ?? []}
       refetch={refetch}
       view={view}
+      externalQuery={externalQuery}
     />
   );
 }
@@ -373,14 +386,18 @@ function WatchHistoryList({
   histories,
   refetch,
   view,
+  externalQuery,
 }: {
   histories: WatchHistoryItem[];
   refetch: () => Promise<unknown>;
   view: ReturnType<typeof useWatchHistoryView>;
+  externalQuery?: string | undefined;
 }) {
   const router = useRouter();
   const { t } = useTranslation();
+  const colors = useThemeColors();
   const insets = useSafeAreaInsets();
+  const { showSidebar, isDesktop } = useResponsiveLayout();
   const [refreshing, setRefreshing] = useState(false);
   const [detailWork, setDetailWork] = useState<WatchHistoryItem | null>(null);
   const { sortKey, setSortKey, filters, setFilters } = view;
@@ -405,12 +422,17 @@ function WatchHistoryList({
         ),
     });
 
-  const filterActive = isWatchHistoryFilterActive(filters);
+  const searchActive = Boolean(externalQuery?.trim());
+  const filterActive = isWatchHistoryFilterActive(filters) || searchActive;
+  const searchFiltered = searchActive
+    ? histories.filter((item) => matchesWorkSearchQuery(item, externalQuery!))
+    : histories;
   const visible = sortWatchHistory(
-    filterWatchHistory(histories, filters),
+    filterWatchHistory(searchFiltered, filters),
     sortKey,
   );
   const displayed = visible.slice(0, displayCount);
+  const summary = showSidebar ? computeWatchHistorySummary(histories) : null;
 
   function updateSort(next: WatchHistorySortKey) {
     setSortKey(next);
@@ -439,6 +461,243 @@ function WatchHistoryList({
       },
     });
   };
+
+  if (showSidebar && summary) {
+    const allStatesSelected = filters.states.length === 0;
+    const toggleStatus = (state: WatchStatus) => {
+      const nextStates = filters.states.includes(state)
+        ? filters.states.filter((s) => s !== state)
+        : [...filters.states, state];
+      updateFilters({ ...filters, states: nextStates });
+    };
+    const decadeLabel =
+      filters.decade === null
+        ? t("放送年代")
+        : filters.decade === "unknown"
+          ? t("年不明")
+          : t("{{decade}}年代", { decade: filters.decade });
+    const decadeActive = filters.decade !== null;
+
+    const listColumn = (
+      <View className="min-w-0 flex-1 gap-4">
+        <View className="flex-row flex-wrap items-center justify-between gap-2">
+          <View
+            className="flex-row flex-wrap items-center gap-2"
+            testID="watch-history-status-chips"
+          >
+            <StatusFilterChip
+              label={`${t("すべて")} ${summary.totalCount}`}
+              selected={allStatesSelected}
+              onPress={() => updateFilters({ ...filters, states: [] })}
+              accessibilityLabel={t("すべてのステータスを表示")}
+              testID="watch-history-status-chip-all"
+            />
+            {WATCH_STATUSES.map((status) => (
+              <StatusFilterChip
+                key={status}
+                label={`${t(WATCH_STATUS_LABELS[status])} ${summary.statusCounts[status]}`}
+                selected={filters.states.includes(status)}
+                onPress={() => toggleStatus(status)}
+                accessibilityLabel={t("{{label}}で絞り込む", {
+                  label: t(WATCH_STATUS_LABELS[status]),
+                })}
+                testID={`watch-history-status-chip-${status}`}
+              />
+            ))}
+          </View>
+
+          <View className="flex-row items-center gap-2">
+            <TouchableOpacity
+              className="h-[34px] flex-row items-center gap-1 rounded-pill border border-border bg-surface px-3"
+              onPress={() => setSortSheetOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t("並べ替え（現在：{{label}}）", {
+                label: t(WATCH_HISTORY_SORT_LABELS[sortKey]),
+              })}
+              testID="watch-history-sort-button"
+            >
+              <Text variant="subhead" tone="secondary" className="font-medium">
+                {t(WATCH_HISTORY_SORT_LABELS[sortKey])}
+              </Text>
+              <Ionicons
+                name="swap-vertical"
+                size={14}
+                color={colors.textMuted}
+              />
+            </TouchableOpacity>
+            <TouchableOpacity
+              className={`h-[34px] flex-row items-center gap-1 rounded-pill px-3 ${
+                decadeActive
+                  ? "bg-foreground"
+                  : "border border-border bg-surface"
+              }`}
+              onPress={() => setDecadeSheetOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={
+                decadeActive
+                  ? t("放送年代で絞り込む（現在：{{label}}）", {
+                      label: decadeLabel,
+                    })
+                  : t("放送年代で絞り込む")
+              }
+              testID="watch-history-decade-button"
+            >
+              <Text
+                variant="subhead"
+                tone={decadeActive ? "onPrimary" : "secondary"}
+                className={
+                  decadeActive
+                    ? "font-semibold text-on-foreground"
+                    : "font-medium"
+                }
+              >
+                {decadeLabel}
+              </Text>
+              <Ionicons
+                name="chevron-down"
+                size={14}
+                color={decadeActive ? colors.onForeground : colors.textMuted}
+              />
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        <View
+          className="overflow-hidden rounded-card border border-border bg-surface"
+          testID="watch-history-list"
+        >
+          <View className="flex-row items-center gap-4 border-b border-border-muted bg-surface-muted px-4 py-2">
+            <Text variant="caption" tone="muted" className="flex-1 font-medium">
+              {t("作品")}
+            </Text>
+            <Text
+              variant="caption"
+              tone="muted"
+              className="w-[88px] font-medium"
+            >
+              {t("放送")}
+            </Text>
+            <Text
+              variant="caption"
+              tone="muted"
+              className="w-[116px] text-right font-medium"
+            >
+              {t("状態")}
+            </Text>
+          </View>
+          {displayed.length === 0 ? (
+            <View className="items-center justify-center py-16">
+              <Text tone="muted" className="text-center">
+                {histories.length > 0 && filterActive
+                  ? t("絞り込み条件に一致する履歴がありません。")
+                  : t(
+                      "視聴履歴がありません。\nアニメ一覧から追加してください。",
+                    )}
+              </Text>
+            </View>
+          ) : (
+            displayed.map((item, index) => (
+              <WatchHistoryRow
+                key={item.annictWorkId}
+                history={item}
+                isGrid={false}
+                isTableRow
+                columnWidth={0}
+                isFirst={index === 0}
+                isLast={index === displayed.length - 1}
+                onStatusChange={(next, onSaved) =>
+                  mutations.changeStatus(item, next, onSaved)
+                }
+                onDelete={() => mutations.confirmDelete(item.annictWorkId)}
+                onOpenDetail={() => setDetailWork(item)}
+              />
+            ))
+          )}
+        </View>
+
+        {displayCount < visible.length ? (
+          <View className="items-center pt-1">
+            <TouchableOpacity
+              onPress={handleEndReached}
+              accessibilityRole="button"
+              accessibilityLabel={t("さらに読み込む")}
+              className="rounded-control border border-border bg-surface px-5 py-2.5"
+            >
+              <Text variant="subhead" tone="primary" className="font-semibold">
+                {t("さらに読み込む")}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
+      </View>
+    );
+
+    return (
+      <View className="flex-1 bg-background">
+        <ScrollView
+          className="flex-1"
+          contentContainerStyle={{ paddingBottom: 48 }}
+          showsVerticalScrollIndicator={false}
+        >
+          <PcPageContainer className="pt-2">
+            {isDesktop ? (
+              <View className="flex-row items-start gap-6">
+                {listColumn}
+                <WatchHistoryDesktopRail histories={histories} />
+              </View>
+            ) : (
+              <View className="gap-4">
+                <WatchHistoryDesktopRail histories={histories} horizontal />
+                {listColumn}
+              </View>
+            )}
+          </PcPageContainer>
+        </ScrollView>
+
+        {sortSheetOpen ? (
+          <WatchHistorySortSheet
+            sortKey={sortKey}
+            onSelect={(key) => {
+              updateSort(key);
+              setSortSheetOpen(false);
+            }}
+            onClose={() => setSortSheetOpen(false)}
+          />
+        ) : null}
+
+        {decadeSheetOpen ? (
+          <DecadeFilterSheet
+            decades={collectWatchHistoryDecades(histories)}
+            selectedDecade={filters.decade}
+            onSelect={(decade) => {
+              updateFilters({ ...filters, decade });
+              setDecadeSheetOpen(false);
+            }}
+            onClose={() => setDecadeSheetOpen(false)}
+          />
+        ) : null}
+
+        <AnimeWorkDetailSheet
+          work={detailWork}
+          onClose={() => setDetailWork(null)}
+          isFavorite={
+            detailWork != null && favoriteIds.has(detailWork.annictWorkId)
+          }
+          isTogglingFavorite={isTogglingFavorite}
+          onToggleFavorite={() => {
+            if (detailWork) toggleFavorite(detailWork.annictWorkId);
+          }}
+          onOpenCharacterTierList={openCharacterTierList}
+        />
+
+        <StatusUndoToastLayer
+          toast={mutations.statusToast}
+          bottom={insets.bottom}
+          onUndo={mutations.undoStatusChange}
+        />
+      </View>
+    );
+  }
 
   return (
     <View className="flex-1 bg-background">
@@ -914,6 +1173,7 @@ function StatusUndoToastLayer({
 function WatchHistoryRow({
   history,
   isGrid,
+  isTableRow = false,
   columnWidth,
   isFirst,
   isLast,
@@ -923,6 +1183,7 @@ function WatchHistoryRow({
 }: {
   history: WatchHistoryItem;
   isGrid: boolean;
+  isTableRow?: boolean;
   columnWidth: number;
   isFirst: boolean;
   isLast: boolean;
@@ -989,15 +1250,21 @@ function WatchHistoryRow({
     closeStatusPicker();
   }
 
-  const containerClassName = isGrid
-    ? "overflow-hidden rounded-card border border-border bg-surface"
-    : [
-        "overflow-hidden border-x border-border bg-surface",
-        isFirst ? "rounded-t-media border-t" : "",
-        isLast ? "rounded-b-media border-b" : "border-b border-border-muted",
-      ]
-        .filter(Boolean)
-        .join(" ");
+  const broadcastSeason = formatWorkSeason(history, t);
+
+  const containerClassName = isTableRow
+    ? isLast
+      ? "overflow-hidden bg-surface"
+      : "overflow-hidden border-b border-border-muted bg-surface"
+    : isGrid
+      ? "overflow-hidden rounded-card border border-border bg-surface"
+      : [
+          "overflow-hidden border-x border-border bg-surface",
+          isFirst ? "rounded-t-media border-t" : "",
+          isLast ? "rounded-b-media border-b" : "border-b border-border-muted",
+        ]
+          .filter(Boolean)
+          .join(" ");
 
   return (
     <>
@@ -1017,43 +1284,96 @@ function WatchHistoryRow({
             })}
             testID={`watch-history-detail-${history.annictWorkId}`}
           />
-          <View
-            pointerEvents="box-none"
-            className="flex-row items-center gap-3 px-3.5 py-2.5"
-            style={cardPressed ? rowStyles.pressed : undefined}
-          >
-            <View pointerEvents="none">
-              <WorkThumbnail
-                uri={history.hostedImageUrl}
-                title={history.title}
-                width={40}
-                height={56}
-                radius={6}
-              />
-            </View>
-
-            <View pointerEvents="none" className="min-w-0 flex-1 gap-0.5">
-              <Text variant="body" className="font-semibold" numberOfLines={2}>
-                {history.title}
-              </Text>
-              {meta ? (
-                <Text variant="caption" tone="muted" numberOfLines={1}>
-                  {meta}
-                </Text>
-              ) : null}
-            </View>
-
-            <CardPressableAction>
-              <View ref={pillAnchorRef} collapsable={false}>
-                <WatchStatusPill
-                  state={history.state}
+          {isTableRow ? (
+            <View
+              pointerEvents="box-none"
+              className="flex-row items-center gap-4 px-4 py-2.5"
+              style={cardPressed ? rowStyles.pressed : undefined}
+            >
+              <View
+                pointerEvents="none"
+                className="min-w-0 flex-1 flex-row items-center gap-3"
+              >
+                <WorkThumbnail
+                  uri={history.hostedImageUrl}
                   title={history.title}
-                  onPress={openStatusPicker}
-                  testID={`watch-history-status-${history.annictWorkId}`}
+                  width={40}
+                  height={56}
+                  radius={6}
+                />
+                <Text
+                  variant="body"
+                  className="min-w-0 flex-1 font-semibold"
+                  numberOfLines={2}
+                >
+                  {history.title}
+                </Text>
+              </View>
+              <Text
+                pointerEvents="none"
+                variant="subhead"
+                tone="muted"
+                className="w-[88px]"
+                numberOfLines={1}
+              >
+                {broadcastSeason || "—"}
+              </Text>
+              <View className="w-[116px] items-end">
+                <CardPressableAction>
+                  <View ref={pillAnchorRef} collapsable={false}>
+                    <WatchStatusPill
+                      state={history.state}
+                      title={history.title}
+                      onPress={openStatusPicker}
+                      testID={`watch-history-status-${history.annictWorkId}`}
+                    />
+                  </View>
+                </CardPressableAction>
+              </View>
+            </View>
+          ) : (
+            <View
+              pointerEvents="box-none"
+              className="flex-row items-center gap-3 px-3.5 py-2.5"
+              style={cardPressed ? rowStyles.pressed : undefined}
+            >
+              <View pointerEvents="none">
+                <WorkThumbnail
+                  uri={history.hostedImageUrl}
+                  title={history.title}
+                  width={40}
+                  height={56}
+                  radius={6}
                 />
               </View>
-            </CardPressableAction>
-          </View>
+
+              <View pointerEvents="none" className="min-w-0 flex-1 gap-0.5">
+                <Text
+                  variant="body"
+                  className="font-semibold"
+                  numberOfLines={2}
+                >
+                  {history.title}
+                </Text>
+                {meta ? (
+                  <Text variant="caption" tone="muted" numberOfLines={1}>
+                    {meta}
+                  </Text>
+                ) : null}
+              </View>
+
+              <CardPressableAction>
+                <View ref={pillAnchorRef} collapsable={false}>
+                  <WatchStatusPill
+                    state={history.state}
+                    title={history.title}
+                    onPress={openStatusPicker}
+                    testID={`watch-history-status-${history.annictWorkId}`}
+                  />
+                </View>
+              </CardPressableAction>
+            </View>
+          )}
           {watchedStamp.trigger > 0 ? (
             <WatchedStampOverlay
               key={watchedStamp.trigger}

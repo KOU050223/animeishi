@@ -17,12 +17,14 @@ export function WatchStatusPill({
   state,
   title,
   disabled = false,
+  onImage = false,
   onPress,
   testID,
 }: {
   state: WatchState | null;
   title: string;
   disabled?: boolean;
+  onImage?: boolean;
   onPress: () => void;
   testID?: string;
 }) {
@@ -31,7 +33,9 @@ export function WatchStatusPill({
   const label = state ? t(WATCH_STATUS_LABELS[state]) : t("未設定");
   const backgroundColor = state
     ? watchStatusColor(colors, state)
-    : colors.surfaceMuted;
+    : onImage
+      ? colors.surfaceTranslucent
+      : colors.surfaceMuted;
   const contentColor = state ? colors.onPrimary : colors.textSecondary;
   const icon = state ? WATCH_STATUS_PRESENTATION[state].icon : "add";
 

@@ -21,7 +21,11 @@ import { useThemeColors } from "@mobile/lib/theme";
 import { FriendStoryViewer } from "@mobile/features/feed/components/FriendStoryViewer";
 import { useRefetchOnRefocus } from "@mobile/lib/useRefetchOnRefocus";
 
-export function FriendStoryRail() {
+export function FriendStoryRail({
+  fullBleed = true,
+}: {
+  fullBleed?: boolean;
+} = {}) {
   const { userId } = useAuth();
   const { data, refetch } = useFriendWatchStories();
   const [seenMap, setSeenMap] = useState<StorySeenMap>({});
@@ -50,8 +54,10 @@ export function FriendStoryRail() {
       <FlatList
         horizontal
         showsHorizontalScrollIndicator={false}
-        className="-mx-4"
-        contentContainerStyle={styles.railContent}
+        className={fullBleed ? "-mx-4" : ""}
+        contentContainerStyle={
+          fullBleed ? styles.railContent : styles.railContentFlush
+        }
         data={friends}
         keyExtractor={(friend) => friend.actor.userId}
         extraData={seenMap}
@@ -125,6 +131,9 @@ function StoryRing({
 const styles = StyleSheet.create({
   railContent: {
     paddingHorizontal: 16,
+    gap: 14,
+  },
+  railContentFlush: {
     gap: 14,
   },
   ring: {
