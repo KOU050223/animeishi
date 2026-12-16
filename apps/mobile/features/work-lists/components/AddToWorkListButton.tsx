@@ -4,6 +4,8 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { useThemeColors } from "@mobile/lib/theme";
 
+const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 } as const;
+
 export function AddToWorkListButton({
   onPress,
   disabled,
@@ -23,16 +25,13 @@ export function AddToWorkListButton({
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
+      hitSlop={HIT_SLOP}
       style={[
         {
           width: 36,
           height: 36,
           alignItems: "center",
           justifyContent: "center",
-          borderRadius: 18,
-          backgroundColor: colors.surfaceMuted,
-          borderWidth: 1,
-          borderColor: colors.border,
         },
         style,
       ]}
@@ -41,7 +40,7 @@ export function AddToWorkListButton({
       accessibilityLabel={t("{{title}}をリストに追加", { title })}
       testID={testID}
     >
-      <Ionicons name="bookmark-outline" size={18} color={colors.primaryText} />
+      <Ionicons name="bookmark-outline" size={20} color={colors.textMuted} />
     </TouchableOpacity>
   );
 }
