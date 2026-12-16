@@ -28,8 +28,6 @@ import { alert } from "@mobile/lib/dialog";
 import { useMarkScreenInteractive } from "@mobile/lib/observe";
 import { useRefetchOnRefocus } from "@mobile/lib/useRefetchOnRefocus";
 
-const HOME_FEED_MAX_ITEMS = 5;
-
 export function HomeScreen() {
   useMarkScreenInteractive();
   const { t } = useTranslation();
@@ -106,7 +104,6 @@ export function HomeScreen() {
             </Text>
           </View>
         }
-        maxItems={HOME_FEED_MAX_ITEMS}
         ListFooterComponent={
           <View className="items-center pt-8">
             <TouchableOpacity

@@ -2,6 +2,15 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import SettingsRoute from "@mobile/app/settings";
 
+let mockPushNotificationsSupported = true;
+jest.mock("@mobile/lib/pushNotifications", () => ({
+  pushNotifications: {
+    get isSupported() {
+      return mockPushNotificationsSupported;
+    },
+  },
+}));
+
 const mockPush = jest.fn();
 const mockBack = jest.fn();
 const mockSignOut = jest.fn();
@@ -90,18 +99,34 @@ jest.mock("@mobile/components/ui/grouped-list", () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   mockCanGoBack = true;
+  mockPushNotificationsSupported = true;
 });
 
 describe("SettingsScreen", () => {
   it("設定項目と Annict 連携を表示する", async () => {
     await render(<SettingsRoute />);
 
+    expect(screen.getByText("プロフィールを編集")).toBeTruthy();
     expect(screen.getByText("Annict連携カード")).toBeTruthy();
     expect(screen.getByText("通知設定")).toBeTruthy();
     expect(screen.getByText("ブロック中のユーザー")).toBeTruthy();
     expect(screen.getByText("フィードバック・不具合報告")).toBeTruthy();
     expect(screen.getByText("機能一覧・更新情報")).toBeTruthy();
     expect(screen.getByText("アカウント削除")).toBeTruthy();
+  });
+
+  it("プロフィール編集画面へ遷移する", async () => {
+    await render(<SettingsRoute />);
+
+    await fireEvent.press(screen.getByTestId("settings-profile-edit-link"));
+    expect(mockPush).toHaveBeenCalledWith("/profile-edit");
+  });
+
+  it("プッシュ通知に非対応のプラットフォームでは通知設定を出さない", async () => {
+    mockPushNotificationsSupported = false;
+    await render(<SettingsRoute />);
+
+    expect(screen.queryByText("通知設定")).toBeNull();
   });
 
   it("サインアウトできる", async () => {
@@ -116,5 +141,27 @@ describe("SettingsScreen", () => {
 
     await fireEvent.press(screen.getByTestId("settings-blocked-users-link"));
     expect(mockPush).toHaveBeenCalledWith("/blocked-users");
+  });
+
+  it("Release ビルドでも EXPO_PUBLIC_NEARBY_SPIKE が有効なら近接交換の試作リンクを出す", async () => {
+    const g = globalThis as { __DEV__?: boolean | undefined };
+    const prevDev = g.__DEV__;
+    const prevSpike = process.env.EXPO_PUBLIC_NEARBY_SPIKE;
+    g.__DEV__ = false;
+    process.env.EXPO_PUBLIC_NEARBY_SPIKE = "true";
+    try {
+      await render(<SettingsRoute />);
+
+      expect(screen.queryByText("デザインシステム")).toBeNull();
+      expect(screen.getByText("近づけて交換（試作）")).toBeTruthy();
+      expect(screen.getByText("近づけて交換の演出（試作）")).toBeTruthy();
+    } finally {
+      g.__DEV__ = prevDev;
+      if (prevSpike === undefined) {
+        delete process.env.EXPO_PUBLIC_NEARBY_SPIKE;
+      } else {
+        process.env.EXPO_PUBLIC_NEARBY_SPIKE = prevSpike;
+      }
+    }
   });
 });

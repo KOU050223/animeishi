@@ -37,7 +37,7 @@ let mockRequestsData: {
   sent: MockRequestItem[];
 } = { received: [], sent: [] };
 
-let mockParams: { requests?: string } = {};
+let mockParams: { requests?: string; openedAt?: string } = {};
 let mockFocusCallback: (() => void) | undefined;
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: (...args: unknown[]) => mockPush(...args) }),
@@ -428,6 +428,38 @@ describe("通知からの遷移", () => {
       sent: [],
     };
     await render(<FriendsSection />);
+
+    expect(
+      screen.getByTestId("friend-request-item-user_requester"),
+    ).toBeTruthy();
+  });
+
+  it("畳んだあと新しい通知の openedAt で開き直す", async () => {
+    mockParams = { requests: "open", openedAt: "1" };
+    mockRequestsData = {
+      received: [
+        {
+          id: 1,
+          userId: "user_requester",
+          username: "申請者",
+          bio: null,
+          favoriteQuote: null,
+          profileImageUrl: null,
+        },
+      ],
+      sent: [],
+    };
+    const view = await render(<FriendsSection />);
+
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
+    expect(
+      screen.queryByTestId("friend-request-item-user_requester"),
+    ).toBeNull();
+
+    mockParams = { requests: "open", openedAt: "2" };
+    await act(async () => {
+      await view.rerender(<FriendsSection />);
+    });
 
     expect(
       screen.getByTestId("friend-request-item-user_requester"),

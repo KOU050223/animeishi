@@ -108,6 +108,25 @@ describe("usePushNotificationSetup", () => {
         },
       },
     });
-    expect(mockPush).toHaveBeenCalledWith("/friends?requests=open");
+    expect(mockPush).toHaveBeenCalledWith(
+      expect.stringMatching(/^\/friends\?requests=open&openedAt=\d+$/),
+    );
+  });
+
+  it("フレンド以外の通知 path には開封キーを足さない", async () => {
+    const listen =
+      Notifications.addNotificationResponseReceivedListener as jest.Mock;
+    await renderHook(() => usePushNotificationSetup());
+    const listener = listen.mock.calls.at(-1)?.[0] as (r: unknown) => void;
+    listener({
+      notification: {
+        request: {
+          content: {
+            data: { path: "/thanks" },
+          },
+        },
+      },
+    });
+    expect(mockPush).toHaveBeenCalledWith("/thanks");
   });
 });

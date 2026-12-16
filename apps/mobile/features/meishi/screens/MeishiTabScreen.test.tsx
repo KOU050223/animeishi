@@ -178,13 +178,17 @@ describe("MeishiTabScreen", () => {
     expect(screen.getByText("申請 2")).toBeTruthy();
     expect(screen.getByText("友達A")).toBeTruthy();
 
+    await fireEvent.press(screen.getByTestId("meishi-friend-request-pill"));
+    expect(mockPush).toHaveBeenCalledWith("/friends?requests=open");
+
     await fireEvent.press(screen.getByTestId("meishi-friends-show-all"));
     expect(mockPush).toHaveBeenCalledWith("/friends");
   });
 
-  it("実績件数と最近の達成実績を出す", async () => {
+  it("実績件数・最近の達成実績・エンブレムを出す", async () => {
     await render(<MeishiTabRoute />);
 
+    expect(screen.getByTestId("meishi-achievement-emblems")).toBeTruthy();
     expect(screen.getByText("実績 2 / 3")).toBeTruthy();
     expect(screen.getByText("最近：視聴 10 作品")).toBeTruthy();
   });

@@ -20,7 +20,11 @@ import { useThemeColors } from "@mobile/lib/theme";
 import { alert } from "@mobile/lib/dialog";
 import { trackEvent } from "@mobile/lib/events";
 import { buildProfileUrl } from "@mobile/lib/profileUrl";
-import { achievementName } from "@mobile/features/achievements/definitions";
+import {
+  achievementIconName,
+  achievementName,
+} from "@mobile/features/achievements/definitions";
+import type { Achievement } from "@mobile/features/achievements/types";
 import { useAchievements } from "@mobile/features/achievements/useAchievements";
 import {
   useFavoriteIds,
@@ -73,7 +77,7 @@ export function MeishiTabScreen() {
               <Ionicons
                 name="settings-outline"
                 size={20}
-                color={colors.primaryText}
+                color={colors.textSecondary}
               />
             </Pressable>
           ),
@@ -121,7 +125,7 @@ function MeishiHomeSection() {
     return <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />;
   }
 
-  if (profile.isError || !profile.data) {
+  if (!profile.data) {
     return (
       <View className="flex-1 items-center justify-center px-6">
         <Text className="mb-4 text-center text-danger">
@@ -143,12 +147,10 @@ function MeishiHomeSection() {
   const meishiDoc = defaultCard?.document ?? null;
   const achievementItems = achievements.data?.achievements ?? [];
   const totalAchievements = achievementItems.length;
-  const earnedAchievements = achievementItems.filter(
-    (item) => item.earned,
-  ).length;
-  const latestAchievement = [...achievementItems]
-    .reverse()
-    .find((item) => item.earned);
+  const earnedList = achievementItems.filter((item) => item.earned);
+  const earnedAchievements = earnedList.length;
+  const recentEarned = earnedList.slice(-3).reverse();
+  const latestAchievement = recentEarned[0];
   const nowWatching = data.nowWatching ?? null;
 
   return (
@@ -193,7 +195,7 @@ function MeishiHomeSection() {
             ) : null}
           </View>
 
-          <View className="mt-4 flex-row gap-3">
+          <View className="mt-3 flex-row gap-2.5">
             <View className="flex-1">
               <Button
                 label={t("QR を見せる")}
@@ -213,14 +215,15 @@ function MeishiHomeSection() {
             </View>
           </View>
 
-          <View className="mt-4 flex-row justify-center gap-8">
+          <View className="mt-3 flex-row justify-center gap-6">
             <Pressable
               onPress={() => router.push("/meishi/edit")}
               accessibilityRole="button"
               accessibilityLabel={t("名刺を編集")}
+              hitSlop={8}
               testID="meishi-edit-button"
             >
-              <Text className="text-sm font-semibold text-primary-text">
+              <Text className="text-body font-medium text-primary-text">
                 {t("名刺を編集")}
               </Text>
             </Pressable>
@@ -228,9 +231,10 @@ function MeishiHomeSection() {
               onPress={() => router.push("/meishi")}
               accessibilityRole="button"
               accessibilityLabel={t("名刺一覧を開く")}
+              hitSlop={8}
               testID="meishi-list-button"
             >
-              <Text className="text-sm font-semibold text-primary-text">
+              <Text className="text-body font-medium text-primary-text">
                 {t("名刺一覧（{{count}} 枚）", { count: cards.length })}
               </Text>
             </Pressable>
@@ -238,21 +242,22 @@ function MeishiHomeSection() {
 
           {totalAchievements > 0 ? (
             <Pressable
-              className="mt-6 flex-row items-center justify-between rounded-control border border-border bg-surface px-4 py-3"
+              className="mt-6 flex-row items-center gap-3 rounded-control border border-border bg-surface px-4 py-3"
               onPress={() => router.push("/achievements")}
               accessibilityRole="button"
               accessibilityLabel={t("実績一覧を開く")}
               testID="meishi-achievements-summary"
             >
+              <RecentAchievementEmblems items={recentEarned} />
               <View className="flex-1">
-                <Text className="text-base font-semibold text-foreground">
+                <Text className="text-body font-semibold text-foreground">
                   {t("実績 {{earned}} / {{total}}", {
                     earned: earnedAchievements,
                     total: totalAchievements,
                   })}
                 </Text>
                 {latestAchievement ? (
-                  <Text className="mt-0.5 text-xs text-muted">
+                  <Text className="mt-0.5 text-caption text-muted">
                     {t("最近：{{title}}", {
                       title: achievementName(t, latestAchievement),
                     })}
@@ -261,7 +266,7 @@ function MeishiHomeSection() {
               </View>
               <Ionicons
                 name="chevron-forward"
-                size={16}
+                size={18}
                 color={colors.textMuted}
               />
             </Pressable>
@@ -281,6 +286,61 @@ function MeishiHomeSection() {
   );
 }
 
+function RecentAchievementEmblems({
+  items,
+}: {
+  items: readonly Achievement[];
+}) {
+  const colors = useThemeColors();
+  if (items.length === 0) {
+    return (
+      <View
+        className="items-center justify-center rounded-full border border-border bg-surface-muted"
+        style={styles.emblemOuter}
+        testID="meishi-achievement-emblem-empty"
+      >
+        <Ionicons name="medal-outline" size={15} color={colors.textMuted} />
+      </View>
+    );
+  }
+  return (
+    <View className="flex-row items-center" testID="meishi-achievement-emblems">
+      {items.map((item, index) => (
+        <View
+          key={item.id}
+          className="items-center justify-center rounded-full"
+          style={[
+            styles.emblemOuter,
+            index > 0 ? styles.emblemOverlap : undefined,
+            {
+              backgroundColor: colors.achievementWatchSoft,
+              borderColor: colors.achievementWatch,
+              borderWidth: 1,
+            },
+          ]}
+        >
+          <View
+            className="items-center justify-center rounded-full"
+            style={[
+              styles.emblemInner,
+              {
+                borderColor: colors.achievementWatch,
+                borderWidth: 1,
+              },
+            ]}
+          >
+            <Ionicons
+              name={achievementIconName(item.kind)}
+              size={15}
+              color={colors.achievementWatch}
+            />
+          </View>
+        </View>
+      ))}
+    </View>
+  );
+}
+
 function FriendPreviewSection({
   friends,
   requestCount,
@@ -293,35 +353,42 @@ function FriendPreviewSection({
   const colors = useThemeColors();
   const visible = friends.slice(0, 3);
   return (
-    <View className="mt-8" testID="meishi-friends-preview">
-      <View className="flex-row items-center justify-between">
+    <View className="mt-7" testID="meishi-friends-preview">
+      <View className="flex-row items-end justify-between">
         <View className="flex-row items-center gap-2">
-          <Text className="text-2xl font-bold text-foreground">
+          <Text className="text-title font-bold text-foreground">
             {t("フレンド {{count}} 人", { count: friends.length })}
           </Text>
           {requestCount > 0 ? (
-            <View
+            <Pressable
+              onPress={() => router.push("/friends?requests=open")}
+              accessibilityRole="button"
+              accessibilityLabel={t("フレンド申請 {{count}} 件を確認する", {
+                count: requestCount,
+              })}
+              hitSlop={8}
               className="min-w-5 items-center rounded-full bg-badge px-2 py-0.5"
               testID="meishi-friend-request-pill"
             >
-              <Text className="text-[10px] font-semibold text-on-foreground">
+              <Text className="text-caption font-bold text-on-primary">
                 {t("申請 {{count}}", { count: requestCount })}
               </Text>
-            </View>
+            </Pressable>
           ) : null}
         </View>
         <Pressable
           onPress={() => router.push("/friends")}
           accessibilityRole="button"
           accessibilityLabel={t("フレンド一覧を開く")}
+          hitSlop={8}
           testID="meishi-friends-show-all"
         >
-          <Text className="text-sm font-semibold text-primary-text">
+          <Text className="text-body font-medium text-primary-text">
             {t("すべて")}
           </Text>
         </Pressable>
       </View>
-      <View className="mt-4 overflow-hidden rounded-xl border border-border bg-surface">
+      <View className="mt-3 overflow-hidden rounded-sheet border border-border bg-surface">
         {visible.map((friend, index) => {
           const date = new Intl.DateTimeFormat(i18n.language, {
             month: "long",
@@ -350,20 +417,20 @@ function FriendPreviewSection({
               {friend.profileImageUrl ? (
                 <Image
                   source={{ uri: friend.profileImageUrl }}
-                  className="h-11 w-11 rounded-full bg-surface-muted"
+                  className="h-10 w-10 rounded-full bg-surface-muted"
                 />
               ) : (
-                <View className="h-11 w-11 items-center justify-center rounded-full bg-primary-soft">
-                  <Text className="font-semibold text-primary-text">
+                <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
+                  <Text className="text-subtitle font-bold text-primary-text">
                     {friend.username.slice(0, 1)}
                   </Text>
                 </View>
               )}
               <View className="ml-3 flex-1">
-                <Text className="text-base font-semibold text-foreground">
+                <Text className="text-subtitle font-semibold text-foreground">
                   {friend.username}
                 </Text>
-                <Text className="text-xs text-muted">
+                <Text className="text-subhead text-muted">
                   {isToday(friend.createdAt)
                     ? t("今日 名刺を交換")
                     : t("{{date}}に交換", { date })}
@@ -467,5 +534,16 @@ const styles = StyleSheet.create({
     position: "absolute",
     transform: [{ translateX: "-50%" }],
     alignItems: "center",
+  },
+  emblemOuter: {
+    width: 34,
+    height: 34,
+  },
+  emblemOverlap: {
+    marginLeft: -8,
+  },
+  emblemInner: {
+    width: 24,
+    height: 24,
   },
 });

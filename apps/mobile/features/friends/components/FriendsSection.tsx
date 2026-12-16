@@ -43,13 +43,18 @@ export function FriendsSection() {
   const { t } = useTranslation();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
-  const params = useLocalSearchParams<{ requests?: string }>();
+  const params = useLocalSearchParams<{
+    requests?: string;
+    openedAt?: string;
+  }>();
   const [requestVisibility, setRequestVisibility] = useState<{
     param: string | undefined;
     open: boolean;
   } | null>(null);
+  const requestsOpenKey =
+    params.requests === "open" ? (params.openedAt ?? "initial") : undefined;
   const showRequests =
-    requestVisibility !== null && requestVisibility.param === params.requests
+    requestVisibility !== null && requestVisibility.param === requestsOpenKey
       ? requestVisibility.open
       : params.requests === "open";
 
@@ -160,7 +165,7 @@ export function FriendsSection() {
         requestsExpanded={showRequests}
         onToggleRequests={() =>
           setRequestVisibility({
-            param: params.requests,
+            param: requestsOpenKey,
             open: !showRequests,
           })
         }
@@ -297,7 +302,7 @@ function FriendsListHeader({
           </Text>
           {friendRequestCount > 0 ? (
             <View className="min-w-5 items-center rounded-full bg-badge px-1.5 py-0.5">
-              <Text className="text-[10px] font-semibold text-on-foreground">
+              <Text className="text-[10px] font-semibold text-on-primary">
                 {friendRequestCount}
               </Text>
             </View>
@@ -396,7 +401,7 @@ function EventFilterChip({
       accessibilityState={{ selected }}
       {...selectionAccessibilityProps(selected)}
       className={`rounded-full border px-3 py-1.5 ${
-        selected ? "border-indigo-600 bg-primary" : "border-border"
+        selected ? "border-primary bg-primary" : "border-border"
       }`}
     >
       <Text
@@ -504,10 +509,7 @@ function FriendRequestGroup({
       {requests.map((request, index) => (
         <View key={request.id}>
           {index > 0 ? (
-            <View
-              style={styles.separator}
-              className="bg-slate-100 dark:bg-slate-800"
-            />
+            <View style={styles.separator} className="bg-border-muted" />
           ) : null}
           <FriendRequestRow
             request={request}
@@ -553,9 +555,9 @@ function FriendRequestRow({
       ) : (
         <View
           style={styles.avatarPlaceholder}
-          className="bg-indigo-100 dark:bg-indigo-900 items-center justify-center"
+          className="bg-primary-soft items-center justify-center"
         >
-          <Text className="text-indigo-700 dark:text-indigo-300 font-semibold">
+          <Text className="text-primary-text font-semibold">
             {request.username.charAt(0)}
           </Text>
         </View>

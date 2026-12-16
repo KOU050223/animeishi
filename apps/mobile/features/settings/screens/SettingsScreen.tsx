@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Pressable, ScrollView, Text, View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Stack, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { featureFlags } from "@mobile/lib/featureFlags";
+import { pushNotifications } from "@mobile/lib/pushNotifications";
 import { useDanimeImportEnabled } from "@mobile/lib/featureFlags/useDanimeImportEnabled";
+import { useThemeColors } from "@mobile/lib/theme";
 import { useSignOut } from "@mobile/features/auth/useSignOut";
 import { useDanimeEpisodeJob } from "@mobile/features/import/useDanimeImport";
 import { episodeJobStatusText } from "@mobile/features/import/episodeJobStatus";
@@ -19,6 +22,7 @@ import { PasskeySection } from "@mobile/features/me/components/PasskeySection";
 export function SettingsScreen() {
   const { t } = useTranslation();
   const router = useRouter();
+  const colors = useThemeColors();
   const signOut = useSignOut();
   const danimeImportEnabled = useDanimeImportEnabled();
   const { data: episodeJob } = useDanimeEpisodeJob(danimeImportEnabled);
@@ -64,19 +68,23 @@ export function SettingsScreen() {
           },
         ]
       : []),
-    {
-      key: "notifications",
-      title: t("通知"),
-      rows: [
-        {
-          key: "notification-settings",
-          label: t("通知設定"),
-          onPress: () => router.push("/notification-settings"),
-          accessibilityLabel: t("通知設定を開く"),
-          testID: "settings-notification-link",
-        },
-      ],
-    },
+    ...(pushNotifications.isSupported
+      ? [
+          {
+            key: "notifications",
+            title: t("通知"),
+            rows: [
+              {
+                key: "notification-settings",
+                label: t("通知設定"),
+                onPress: () => router.push("/notification-settings"),
+                accessibilityLabel: t("通知設定を開く"),
+                testID: "settings-notification-link",
+              },
+            ],
+          },
+        ]
+      : []),
     {
       key: "privacy",
       title: t("プライバシーと安全"),
@@ -137,19 +145,23 @@ export function SettingsScreen() {
         },
       ],
     },
-    ...(__DEV__
+    ...(__DEV__ || process.env.EXPO_PUBLIC_NEARBY_SPIKE === "true"
       ? [
           {
             key: "dev",
             title: t("開発"),
             rows: [
-              {
-                key: "design-system",
-                label: t("デザインシステム"),
-                onPress: () => router.push("/dev/design-system"),
-                accessibilityLabel: t("デザインシステムを開く"),
-                testID: "settings-design-system-link",
-              },
+              ...(__DEV__
+                ? [
+                    {
+                      key: "design-system",
+                      label: t("デザインシステム"),
+                      onPress: () => router.push("/dev/design-system"),
+                      accessibilityLabel: t("デザインシステムを開く"),
+                      testID: "settings-design-system-link",
+                    },
+                  ]
+                : []),
               ...(process.env.EXPO_PUBLIC_NEARBY_SPIKE === "true"
                 ? [
                     {
@@ -194,6 +206,35 @@ export function SettingsScreen() {
       <ScrollView className="flex-1" testID="settings-screen">
         <View className="w-full max-w-2xl self-center pb-16 pt-4">
           <View className="px-6">
+            <Text className="text-xs font-semibold uppercase tracking-wide text-muted">
+              {t("プロフィール")}
+            </Text>
+            <Pressable
+              onPress={() => router.push("/profile-edit")}
+              accessibilityRole="button"
+              accessibilityLabel={t("プロフィールを編集")}
+              testID="settings-profile-edit-link"
+              className="mt-2 flex-row items-center justify-between rounded-card border border-border bg-surface px-4 py-3.5"
+            >
+              <View className="flex-row items-center gap-3">
+                <Ionicons
+                  name="person-outline"
+                  size={18}
+                  color={colors.textSecondary}
+                />
+                <Text className="text-headline text-foreground">
+                  {t("プロフィールを編集")}
+                </Text>
+              </View>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.iconMuted}
+              />
+            </Pressable>
+          </View>
+
+          <View className="mt-6 px-6">
             <Text className="text-xs font-semibold uppercase tracking-wide text-muted">
               {t("Annict連携")}
             </Text>

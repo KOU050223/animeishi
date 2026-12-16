@@ -120,7 +120,7 @@ export function EditProfileScreen() {
       >
         {profile.isLoading ? (
           <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />
-        ) : profile.isError || !profile.data ? (
+        ) : !profile.data ? (
           <View className="flex-1 items-center justify-center px-6">
             <Text className="text-base text-secondary">
               {t("プロフィールの取得に失敗しました")}
@@ -351,7 +351,7 @@ function ProfileToast({ toast }: { toast: ToastMessage | null }) {
       {toast ? (
         <View
           className={`mx-4 mt-2 rounded-lg px-4 py-3 shadow-md ${
-            success ? "bg-green-50 dark:bg-green-950" : "bg-danger-soft"
+            success ? "bg-success-soft" : "bg-danger-soft"
           }`}
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"

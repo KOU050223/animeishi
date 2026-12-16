@@ -29,7 +29,7 @@ appId: dev.uomi.animeishi
     direction: DOWN
     speed: 40
     visibilityPercentage: 100
-    timeout: 20000
+    timeout: 90000
 - tapOn:
     text: アカウントを削除
     retryTapIfNoChange: false
