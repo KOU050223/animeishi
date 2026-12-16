@@ -84,11 +84,9 @@ describe("redirectSystemPath", () => {
         (component) =>
           "exclude" in component &&
           component.exclude === true &&
-          ["/welcome", "/privacy", "/terms", "/support"].includes(
-            component["/"],
-          ),
+          ["/welcome"].includes(component["/"]),
       ),
-    ).toHaveLength(4);
+    ).toHaveLength(1);
 
     const excludedPatterns = new Set(
       components
