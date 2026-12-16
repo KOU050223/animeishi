@@ -537,7 +537,7 @@
                     {
                       "type": "frame",
                       "id": "d2TAD",
-                      "name": "Work 薬屋のひとりごと",
+                      "name": "Work 氷の城壁 第2期",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -551,7 +551,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17025-v2.png",
+                            "url": "posters/17864-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -589,7 +589,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "信者ゼロの女神サマと始める異世界攻略",
+                          "content": "氷の城壁 第2期",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -600,7 +600,7 @@
                     {
                       "type": "frame",
                       "id": "T6Bjl",
-                      "name": "Work 葬送のフリーレン",
+                      "name": "Work 僕の心のヤバイやつ",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -614,7 +614,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17600-v2.png",
+                            "url": "posters/9767-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -652,7 +652,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "人付き合いが苦手な未亡人の雪女さんと呪いの指輪",
+                          "content": "僕の心のヤバイやつ",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -663,7 +663,7 @@
                     {
                       "type": "frame",
                       "id": "vpO8m",
-                      "name": "Work 青春ブタ野郎",
+                      "name": "Work 弱気MAX令嬢なのに、辣腕婚約者様の賭けに乗ってしまった",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -726,7 +726,7 @@
                     {
                       "type": "frame",
                       "id": "KXRXL",
-                      "name": "Work ヤニねこ",
+                      "name": "Work 生徒会にも穴はある！",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -740,7 +740,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17088-v2.png",
+                            "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -778,7 +778,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "ヤニねこ",
+                          "content": "生徒会にも穴はある！",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -789,7 +789,7 @@
                     {
                       "type": "frame",
                       "id": "exXJK",
-                      "name": "Work ガーリッシュ ナンバー",
+                      "name": "Work 彼女の友達",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -803,7 +803,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/4614-v2.png",
+                            "url": "posters/17547-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -841,7 +841,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "ガーリッシュ ナンバー",
+                          "content": "彼女の友達",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -852,7 +852,10 @@
                     {
                       "type": "frame",
                       "id": "HC2Cb",
-                      "name": "Work マジカル★エクスプローラー",
+                      "x": 540,
+                      "y": 0,
+                      "name": "Work 生徒会にも穴はある！",
+                      "enabled": false,
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -866,7 +869,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/11196-v2.png",
+                            "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -904,7 +907,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "マジカル★エクスプローラー",
+                          "content": "生徒会にも穴はある！",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -915,7 +918,10 @@
                     {
                       "type": "frame",
                       "id": "nt9lC",
-                      "name": "Work 涼宮ハルヒの消失",
+                      "x": 648,
+                      "y": 0,
+                      "name": "Work 彼女の友達",
+                      "enabled": false,
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -929,7 +935,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/3371-v2.png",
+                            "url": "posters/17547-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -967,7 +973,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "涼宮ハルヒの消失",
+                          "content": "彼女の友達",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -4505,7 +4511,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -4515,7 +4521,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -4625,7 +4631,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -4740,7 +4746,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -4750,7 +4756,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -4855,7 +4861,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -4865,7 +4871,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -4967,7 +4973,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -4977,7 +4983,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -5079,7 +5085,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -5089,7 +5095,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -5196,7 +5202,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -5206,7 +5212,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -5308,7 +5314,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -5318,7 +5324,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 }
@@ -7981,7 +7987,6 @@
                   "name": "Seg アニメ",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "fill": "#00000000",
                   "cornerRadius": "$radius-lg",
                   "justifyContent": "center",
                   "alignItems": "center",
@@ -7994,7 +7999,7 @@
                       "content": "アニメ",
                       "fontFamily": "$font-sans",
                       "fontSize": "$font-size-label",
-                      "fontWeight": "600"
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -8006,6 +8011,16 @@
                   "height": "fill_container",
                   "fill": "$surface",
                   "cornerRadius": "$radius-lg",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow-raised",
+                    "offset": {
+                      "x": 0,
+                      "y": 1
+                    },
+                    "blur": 3
+                  },
                   "justifyContent": "center",
                   "alignItems": "center",
                   "children": [
@@ -9313,7 +9328,6 @@
                   "name": "Seg アニメ",
                   "width": "fill_container",
                   "height": "fill_container",
-                  "fill": "#00000000",
                   "cornerRadius": "$radius-lg",
                   "justifyContent": "center",
                   "alignItems": "center",
@@ -9326,7 +9340,7 @@
                       "content": "アニメ",
                       "fontFamily": "$font-sans",
                       "fontSize": "$font-size-label",
-                      "fontWeight": "600"
+                      "fontWeight": "normal"
                     }
                   ]
                 },
@@ -9360,6 +9374,16 @@
                   "height": "fill_container",
                   "fill": "$surface",
                   "cornerRadius": "$radius-lg",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow-raised",
+                    "offset": {
+                      "x": 0,
+                      "y": 1
+                    },
+                    "blur": 3
+                  },
                   "justifyContent": "center",
                   "alignItems": "center",
                   "children": [
@@ -10583,7 +10607,7 @@
                     {
                       "type": "frame",
                       "id": "yMS9c",
-                      "name": "Work 薬屋のひとりごと",
+                      "name": "Work 氷の城壁 第2期",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -10597,7 +10621,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17025-v2.png",
+                            "url": "posters/17864-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -10635,7 +10659,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "信者ゼロの女神サマと始める異世界攻略",
+                          "content": "氷の城壁 第2期",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -10646,7 +10670,7 @@
                     {
                       "type": "frame",
                       "id": "wMNrT",
-                      "name": "Work 葬送のフリーレン",
+                      "name": "Work 僕の心のヤバイやつ",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -10660,7 +10684,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17600-v2.png",
+                            "url": "posters/9767-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -10698,7 +10722,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "人付き合いが苦手な未亡人の雪女さんと呪いの指輪",
+                          "content": "僕の心のヤバイやつ",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -10709,7 +10733,7 @@
                     {
                       "type": "frame",
                       "id": "QdcoM",
-                      "name": "Work 青春ブタ野郎",
+                      "name": "Work 弱気MAX令嬢なのに、辣腕婚約者様の賭けに乗ってしまった",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -10772,7 +10796,7 @@
                     {
                       "type": "frame",
                       "id": "XN946",
-                      "name": "Work ヤニねこ",
+                      "name": "Work 生徒会にも穴はある！",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -10786,7 +10810,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/17088-v2.png",
+                            "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -10824,7 +10848,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "ヤニねこ",
+                          "content": "生徒会にも穴はある！",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -10835,7 +10859,7 @@
                     {
                       "type": "frame",
                       "id": "iEGdZ",
-                      "name": "Work ガーリッシュ ナンバー",
+                      "name": "Work 彼女の友達",
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -10849,7 +10873,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/4614-v2.png",
+                            "url": "posters/17547-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -10887,7 +10911,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "ガーリッシュ ナンバー",
+                          "content": "彼女の友達",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -10898,7 +10922,10 @@
                     {
                       "type": "frame",
                       "id": "Ytqfp",
-                      "name": "Work マジカル★エクスプローラー",
+                      "x": 540,
+                      "y": 0,
+                      "name": "Work 生徒会にも穴はある！",
+                      "enabled": false,
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -10912,7 +10939,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/11196-v2.png",
+                            "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -10950,7 +10977,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "マジカル★エクスプローラー",
+                          "content": "生徒会にも穴はある！",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -10961,7 +10988,10 @@
                     {
                       "type": "frame",
                       "id": "n8si0D",
-                      "name": "Work 涼宮ハルヒの消失",
+                      "x": 648,
+                      "y": 0,
+                      "name": "Work 彼女の友達",
+                      "enabled": false,
                       "width": 96,
                       "layout": "vertical",
                       "gap": "$space-2",
@@ -10975,7 +11005,7 @@
                           "fill": {
                             "type": "image",
                             "enabled": true,
-                            "url": "posters/3371-v2.png",
+                            "url": "posters/17547-v2.png",
                             "mode": "cover"
                           },
                           "cornerRadius": "$radius-control",
@@ -11013,7 +11043,7 @@
                           "fill": "$foreground",
                           "textGrowth": "fixed-width",
                           "width": "fill_container",
-                          "content": "涼宮ハルヒの消失",
+                          "content": "彼女の友達",
                           "lineHeight": 1.3,
                           "fontFamily": "$font-sans",
                           "fontSize": "$font-size-subhead",
@@ -21473,14 +21503,14 @@
                               "id": "MS39t",
                               "type": "ref",
                               "ref": "EUI6b",
-                              "name": "Work 信者ゼロの女神サマと始める異世界攻略",
+                              "name": "Work 氷の城壁 第2期",
                               "width": "fill_container",
                               "descendants": {
                                 "KWa33": {
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "posters/17025-v2.png",
+                                    "url": "posters/17864-v2.png",
                                     "mode": "cover"
                                   },
                                   "height": 170
@@ -21489,10 +21519,10 @@
                                   "enabled": true
                                 },
                                 "EZzG6": {
-                                  "width": 60
+                                  "width": 35
                                 },
                                 "TJdPf": {
-                                  "content": "信者ゼロの女神サマと始め…"
+                                  "content": "氷の城壁 第2期"
                                 },
                                 "t45oB": {
                                   "enabled": false
@@ -21503,14 +21533,14 @@
                               "id": "yl2uS",
                               "type": "ref",
                               "ref": "EUI6b",
-                              "name": "Work 人付き合いが苦手な未亡人の雪女さんと呪いの指輪",
+                              "name": "Work 僕の心のヤバイやつ",
                               "width": "fill_container",
                               "descendants": {
                                 "KWa33": {
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "posters/17600-v2.png",
+                                    "url": "posters/9767-v2.png",
                                     "mode": "cover"
                                   },
                                   "height": 170
@@ -21519,10 +21549,10 @@
                                   "enabled": true
                                 },
                                 "EZzG6": {
-                                  "width": 40
+                                  "width": 87
                                 },
                                 "TJdPf": {
-                                  "content": "人付き合いが苦手な未亡人…"
+                                  "content": "僕の心のヤバイやつ"
                                 },
                                 "t45oB": {
                                   "enabled": false
@@ -21533,7 +21563,7 @@
                               "id": "EAvkB",
                               "type": "ref",
                               "ref": "EUI6b",
-                              "name": "Work 弱気MAX令嬢なのに、辣腕婚約者様の賭けに乗ってしまった",
+                              "name": "Work 弱気MAX令嬢なのに、辣腕…",
                               "width": "fill_container",
                               "descendants": {
                                 "KWa33": {
@@ -21563,14 +21593,14 @@
                               "id": "AqHJ2",
                               "type": "ref",
                               "ref": "EUI6b",
-                              "name": "Work ヤニねこ",
+                              "name": "Work 生徒会にも穴はある！",
                               "width": "fill_container",
                               "descendants": {
                                 "KWa33": {
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "posters/17088-v2.png",
+                                    "url": "posters/15941-v2.png",
                                     "mode": "cover"
                                   },
                                   "height": 170
@@ -21579,10 +21609,10 @@
                                   "enabled": true
                                 },
                                 "EZzG6": {
-                                  "width": 40
+                                  "width": 52
                                 },
                                 "TJdPf": {
-                                  "content": "ヤニねこ"
+                                  "content": "生徒会にも穴はある！"
                                 },
                                 "t45oB": {
                                   "enabled": false
@@ -21593,14 +21623,14 @@
                               "id": "WBzCe",
                               "type": "ref",
                               "ref": "EUI6b",
-                              "name": "Work ガーリッシュ ナンバー",
+                              "name": "Work 彼女の友達",
                               "width": "fill_container",
                               "descendants": {
                                 "KWa33": {
                                   "fill": {
                                     "type": "image",
                                     "enabled": true,
-                                    "url": "posters/4614-v2.png",
+                                    "url": "posters/17547-v2.png",
                                     "mode": "cover"
                                   },
                                   "height": 170
@@ -21609,10 +21639,10 @@
                                   "enabled": true
                                 },
                                 "EZzG6": {
-                                  "width": 74
+                                  "width": 17
                                 },
                                 "TJdPf": {
-                                  "content": "ガーリッシュ ナンバー"
+                                  "content": "彼女の友達"
                                 },
                                 "t45oB": {
                                   "enabled": false
@@ -22171,7 +22201,7 @@
                         {
                           "type": "frame",
                           "id": "plWZ5",
-                          "name": "Request そら",
+                          "name": "Request かえで",
                           "width": "fill_container",
                           "gap": "$space-2.5",
                           "alignItems": "center",
@@ -22192,7 +22222,7 @@
                                   "id": "oPOsK",
                                   "name": "Initial",
                                   "fill": "$on-achievement",
-                                  "content": "そ",
+                                  "content": "か",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-label",
                                   "fontWeight": "700"
@@ -22212,7 +22242,7 @@
                                   "id": "DaKaw",
                                   "name": "Name",
                                   "fill": "$foreground",
-                                  "content": "そら",
+                                  "content": "かえで",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-label",
                                   "fontWeight": "600"
@@ -22285,7 +22315,7 @@
                         {
                           "type": "frame",
                           "id": "TDBdZ",
-                          "name": "Request りん",
+                          "name": "Request つむぎ",
                           "width": "fill_container",
                           "gap": "$space-2.5",
                           "alignItems": "center",
@@ -22306,7 +22336,7 @@
                                   "id": "YGU5p",
                                   "name": "Initial",
                                   "fill": "$on-achievement",
-                                  "content": "り",
+                                  "content": "つ",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-label",
                                   "fontWeight": "700"
@@ -22326,7 +22356,7 @@
                                   "id": "xme5Y",
                                   "name": "Name",
                                   "fill": "$foreground",
-                                  "content": "りん",
+                                  "content": "つむぎ",
                                   "fontFamily": "$font-sans",
                                   "fontSize": "$font-size-label",
                                   "fontWeight": "600"
@@ -22455,7 +22485,7 @@
                               "type": "frame",
                               "id": "r1B6y",
                               "name": "Done",
-                              "width": 179,
+                              "width": 134,
                               "height": 6,
                               "fill": "$primary",
                               "cornerRadius": "$radius-full"
@@ -22465,7 +22495,7 @@
                         {
                           "type": "frame",
                           "id": "YjEBL",
-                          "name": "Check アイコンと名前",
+                          "name": "Check アイコン",
                           "gap": "$space-2",
                           "alignItems": "center",
                           "children": [
@@ -22484,7 +22514,7 @@
                               "id": "nDhXU",
                               "name": "Label",
                               "fill": "$muted",
-                              "content": "アイコンと名前",
+                              "content": "アイコン",
                               "fontFamily": "$font-sans",
                               "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
@@ -22494,7 +22524,7 @@
                         {
                           "type": "frame",
                           "id": "tVLDj",
-                          "name": "Check 推し作品を 3 つ",
+                          "name": "Check 表示名",
                           "gap": "$space-2",
                           "alignItems": "center",
                           "children": [
@@ -22513,7 +22543,7 @@
                               "id": "GM8Pb",
                               "name": "Label",
                               "fill": "$muted",
-                              "content": "推し作品を 3 つ",
+                              "content": "表示名",
                               "fontFamily": "$font-sans",
                               "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
@@ -22523,7 +22553,7 @@
                         {
                           "type": "frame",
                           "id": "rZHWh",
-                          "name": "Check ひとこと",
+                          "name": "Check 推し作品 3 件",
                           "gap": "$space-2",
                           "alignItems": "center",
                           "children": [
@@ -22542,7 +22572,7 @@
                               "id": "B6HGdU",
                               "name": "Label",
                               "fill": "$foreground",
-                              "content": "ひとこと",
+                              "content": "推し作品 3 件",
                               "fontFamily": "$font-sans",
                               "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
@@ -22552,7 +22582,7 @@
                         {
                           "type": "frame",
                           "id": "l5UHq",
-                          "name": "Check 作品リストを載せる",
+                          "name": "Check テンプレート",
                           "gap": "$space-2",
                           "alignItems": "center",
                           "children": [
@@ -22571,7 +22601,7 @@
                               "id": "mVS5M",
                               "name": "Label",
                               "fill": "$foreground",
-                              "content": "作品リストを載せる",
+                              "content": "テンプレート",
                               "fontFamily": "$font-sans",
                               "fontSize": "$font-size-subhead",
                               "fontWeight": "normal"
@@ -22763,7 +22793,7 @@
                                   "height": 12,
                                   "icon": "heart",
                                   "library": "lucide",
-                                  "fill": "$icon-muted"
+                                  "fill": "$muted"
                                 },
                                 {
                                   "type": "text",
@@ -22886,7 +22916,7 @@
                                   "height": 12,
                                   "icon": "heart",
                                   "library": "lucide",
-                                  "fill": "$icon-muted"
+                                  "fill": "$muted"
                                 },
                                 {
                                   "type": "text",
@@ -23009,7 +23039,7 @@
                                   "height": 12,
                                   "icon": "heart",
                                   "library": "lucide",
-                                  "fill": "$icon-muted"
+                                  "fill": "$muted"
                                 },
                                 {
                                   "type": "text",
@@ -26594,18 +26624,7 @@
                       "name": "Seg アニメ",
                       "width": "fill_container",
                       "height": "fill_container",
-                      "fill": "$surface",
                       "cornerRadius": "$radius-lg",
-                      "effect": {
-                        "type": "shadow",
-                        "shadowType": "outer",
-                        "color": "$shadow-raised",
-                        "offset": {
-                          "x": 0,
-                          "y": 1
-                        },
-                        "blur": 3
-                      },
                       "justifyContent": "center",
                       "alignItems": "center",
                       "children": [
@@ -28745,18 +28764,7 @@
                       "name": "Seg アニメ",
                       "width": "fill_container",
                       "height": "fill_container",
-                      "fill": "$surface",
                       "cornerRadius": "$radius-lg",
-                      "effect": {
-                        "type": "shadow",
-                        "shadowType": "outer",
-                        "color": "$shadow-raised",
-                        "offset": {
-                          "x": 0,
-                          "y": 1
-                        },
-                        "blur": 3
-                      },
                       "justifyContent": "center",
                       "alignItems": "center",
                       "children": [
@@ -33641,7 +33649,7 @@
                                   "height": 12,
                                   "icon": "heart",
                                   "library": "lucide",
-                                  "fill": "$icon-muted"
+                                  "fill": "$muted"
                                 },
                                 {
                                   "type": "text",
@@ -33764,7 +33772,7 @@
                                   "height": 12,
                                   "icon": "heart",
                                   "library": "lucide",
-                                  "fill": "$icon-muted"
+                                  "fill": "$muted"
                                 },
                                 {
                                   "type": "text",
@@ -33887,7 +33895,7 @@
                                   "height": 12,
                                   "icon": "heart",
                                   "library": "lucide",
-                                  "fill": "$icon-muted"
+                                  "fill": "$muted"
                                 },
                                 {
                                   "type": "text",
@@ -33993,18 +34001,7 @@
                       "name": "Seg つくる",
                       "width": "fill_container",
                       "height": "fill_container",
-                      "fill": "$surface",
                       "cornerRadius": "$radius-lg",
-                      "effect": {
-                        "type": "shadow",
-                        "shadowType": "outer",
-                        "color": "$shadow-raised",
-                        "offset": {
-                          "x": 0,
-                          "y": 1
-                        },
-                        "blur": 3
-                      },
                       "justifyContent": "center",
                       "alignItems": "center",
                       "children": [
@@ -34277,8 +34274,8 @@
                               "type": "frame",
                               "id": "zFkDY",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": "#F87171",
                               "cornerRadius": "$radius-md"
                             },
@@ -34286,8 +34283,8 @@
                               "type": "frame",
                               "id": "U7MBr",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": "#FBBF24",
                               "cornerRadius": "$radius-md"
                             },
@@ -34295,8 +34292,8 @@
                               "type": "frame",
                               "id": "xKG8X",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": "#34D399",
                               "cornerRadius": "$radius-md"
                             }
@@ -34425,8 +34422,8 @@
                               "type": "frame",
                               "id": "mMIrf",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": "#D9C7B8",
                               "cornerRadius": "$radius-md"
                             },
@@ -34434,8 +34431,8 @@
                               "type": "frame",
                               "id": "f65SUI",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
@@ -34448,8 +34445,8 @@
                               "type": "frame",
                               "id": "a5gAcx",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": "#BCD3DF",
                               "cornerRadius": "$radius-md"
                             },
@@ -34457,8 +34454,8 @@
                               "type": "frame",
                               "id": "JrjcA",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
@@ -34471,8 +34468,8 @@
                               "type": "frame",
                               "id": "loX0f",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
@@ -34595,8 +34592,8 @@
                           "type": "frame",
                           "id": "tI3ky",
                           "name": "Mini Meishi（名刺の比率 1.6:1）",
-                          "width": 300,
-                          "height": 188,
+                          "width": "fill_container",
+                          "height": 178,
                           "fill": "$surface",
                           "cornerRadius": "$radius-sheet",
                           "stroke": "$border",
@@ -34915,8 +34912,8 @@
                           "type": "frame",
                           "id": "T1tu4E",
                           "name": "Mini Meishi（名刺の比率 1.6:1）",
-                          "width": 300,
-                          "height": 188,
+                          "width": "fill_container",
+                          "height": 178,
                           "fill": "$surface",
                           "cornerRadius": "$radius-sheet",
                           "stroke": "$border",
@@ -35237,8 +35234,8 @@
                               "type": "frame",
                               "id": "vbwTy",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": "#F87171",
                               "cornerRadius": "$radius-md"
                             },
@@ -35246,8 +35243,8 @@
                               "type": "frame",
                               "id": "Zs45S",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": "#FBBF24",
                               "cornerRadius": "$radius-md"
                             },
@@ -35255,8 +35252,8 @@
                               "type": "frame",
                               "id": "gTdNe",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": "#34D399",
                               "cornerRadius": "$radius-md"
                             }
@@ -35385,8 +35382,8 @@
                               "type": "frame",
                               "id": "SLS0Y",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": "#D9C7B8",
                               "cornerRadius": "$radius-md"
                             },
@@ -35394,8 +35391,8 @@
                               "type": "frame",
                               "id": "A21PJ6",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
@@ -35408,8 +35405,8 @@
                               "type": "frame",
                               "id": "q80RNe",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": "#BCD3DF",
                               "cornerRadius": "$radius-md"
                             },
@@ -35417,8 +35414,8 @@
                               "type": "frame",
                               "id": "R5a5G",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
@@ -35431,8 +35428,8 @@
                               "type": "frame",
                               "id": "ivHVI",
                               "name": "Thumb",
-                              "width": 52,
-                              "height": 72,
+                              "width": "fill_container",
+                              "height": 68,
                               "fill": {
                                 "type": "image",
                                 "enabled": true,
@@ -35603,7 +35600,7 @@
                       "height": 16,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -35626,7 +35623,7 @@
                       "height": 16,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 }
@@ -36483,7 +36480,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -36493,7 +36490,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -36603,7 +36600,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -36718,7 +36715,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -36728,7 +36725,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -36833,7 +36830,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -36843,7 +36840,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -36945,7 +36942,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -36955,7 +36952,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -37057,7 +37054,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -37067,7 +37064,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -37174,7 +37171,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -37184,7 +37181,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 },
@@ -37286,7 +37283,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     },
                     {
                       "type": "icon",
@@ -37296,7 +37293,7 @@
                       "height": 20,
                       "icon": "heart",
                       "library": "lucide",
-                      "fill": "$icon-muted"
+                      "fill": "$muted"
                     }
                   ]
                 }
