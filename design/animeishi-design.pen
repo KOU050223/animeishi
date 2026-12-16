@@ -4456,14 +4456,44 @@
                           "fontWeight": "600"
                         },
                         {
-                          "type": "text",
-                          "id": "EkDWf",
-                          "name": "Meta",
-                          "fill": "$primary-text",
-                          "content": "見たい",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-subhead",
-                          "fontWeight": "normal"
+                          "type": "frame",
+                          "id": "TF3Cx",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "iSWYv",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-wanna-watch",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "calendar-clock"
+                                },
+                                "wsqOm": {
+                                  "content": "視聴予定"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "EkDWf",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -4475,7 +4505,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$primary"
+                      "fill": "$icon-muted"
                     },
                     {
                       "type": "icon",
@@ -4541,14 +4571,49 @@
                           "fontWeight": "600"
                         },
                         {
-                          "type": "text",
-                          "id": "vSwuY",
-                          "name": "Meta",
-                          "fill": "$muted",
-                          "content": "2026 年 秋",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-subhead",
-                          "fontWeight": "normal"
+                          "type": "frame",
+                          "id": "pySus",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "Mu09O",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$surface-muted",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "plus",
+                                  "fill": "$secondary"
+                                },
+                                "wsqOm": {
+                                  "content": "未設定",
+                                  "fill": "$secondary"
+                                },
+                                "NAOrU": {
+                                  "fill": "$secondary"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "vSwuY",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -4626,14 +4691,44 @@
                           "fontWeight": "600"
                         },
                         {
-                          "type": "text",
-                          "id": "QOI7D",
-                          "name": "Meta",
-                          "fill": "$muted",
-                          "content": "2026 年 秋",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-subhead",
-                          "fontWeight": "normal"
+                          "type": "frame",
+                          "id": "aV2HO",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "A9tD3P",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-watched",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "check"
+                                },
+                                "wsqOm": {
+                                  "content": "視聴済"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "QOI7D",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -4711,14 +4806,44 @@
                           "fontWeight": "600"
                         },
                         {
-                          "type": "text",
-                          "id": "ZBD5X",
-                          "name": "Meta",
-                          "fill": "$primary-text",
-                          "content": "見たい",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-subhead",
-                          "fontWeight": "normal"
+                          "type": "frame",
+                          "id": "y8XLXM",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "fnamj",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-wanna-watch",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "calendar-clock"
+                                },
+                                "wsqOm": {
+                                  "content": "視聴予定"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "ZBD5X",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -4730,7 +4855,7 @@
                       "height": 20,
                       "icon": "bookmark",
                       "library": "lucide",
-                      "fill": "$primary"
+                      "fill": "$icon-muted"
                     },
                     {
                       "type": "icon",
@@ -4793,14 +4918,44 @@
                           "fontWeight": "600"
                         },
                         {
-                          "type": "text",
-                          "id": "nNbbQ",
-                          "name": "Meta",
-                          "fill": "$muted",
-                          "content": "2026 年 秋",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-subhead",
-                          "fontWeight": "normal"
+                          "type": "frame",
+                          "id": "XkVoA",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "HXSPN",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-watching",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "play"
+                                },
+                                "wsqOm": {
+                                  "content": "視聴中"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "nNbbQ",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -4875,14 +5030,44 @@
                           "fontWeight": "600"
                         },
                         {
-                          "type": "text",
-                          "id": "l5baCL",
-                          "name": "Meta",
-                          "fill": "$muted",
-                          "content": "2026 年 秋",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-subhead",
-                          "fontWeight": "normal"
+                          "type": "frame",
+                          "id": "K08TT",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "bxFuA",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-on-hold",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "pause"
+                                },
+                                "wsqOm": {
+                                  "content": "一時停止"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "l5baCL",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -4957,14 +5142,49 @@
                           "fontWeight": "600"
                         },
                         {
-                          "type": "text",
-                          "id": "CUAlz",
-                          "name": "Meta",
-                          "fill": "$muted",
-                          "content": "2026 年 秋",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-subhead",
-                          "fontWeight": "normal"
+                          "type": "frame",
+                          "id": "X7tGOu",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "GJUR2",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$surface-muted",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "plus",
+                                  "fill": "$secondary"
+                                },
+                                "wsqOm": {
+                                  "content": "未設定",
+                                  "fill": "$secondary"
+                                },
+                                "NAOrU": {
+                                  "fill": "$secondary"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "CUAlz",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -5039,14 +5259,44 @@
                           "fontWeight": "600"
                         },
                         {
-                          "type": "text",
-                          "id": "L6IsE",
-                          "name": "Meta",
-                          "fill": "$muted",
-                          "content": "2026 年 秋",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-subhead",
-                          "fontWeight": "normal"
+                          "type": "frame",
+                          "id": "cAVHD",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "z6was",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-stop-watching",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "x"
+                                },
+                                "wsqOm": {
+                                  "content": "断念"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "L6IsE",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
                         }
                       ]
                     },
@@ -21235,9 +21485,6 @@
                                   },
                                   "height": 170
                                 },
-                                "jzn8c": {
-                                  "enabled": false
-                                },
                                 "CkBqq": {
                                   "enabled": true
                                 },
@@ -21267,9 +21514,6 @@
                                     "mode": "cover"
                                   },
                                   "height": 170
-                                },
-                                "jzn8c": {
-                                  "enabled": false
                                 },
                                 "CkBqq": {
                                   "enabled": true
@@ -21301,9 +21545,6 @@
                                   },
                                   "height": 170
                                 },
-                                "jzn8c": {
-                                  "enabled": false
-                                },
                                 "CkBqq": {
                                   "enabled": true
                                 },
@@ -21334,9 +21575,6 @@
                                   },
                                   "height": 170
                                 },
-                                "jzn8c": {
-                                  "enabled": false
-                                },
                                 "CkBqq": {
                                   "enabled": true
                                 },
@@ -21366,9 +21604,6 @@
                                     "mode": "cover"
                                   },
                                   "height": 170
-                                },
-                                "jzn8c": {
-                                  "enabled": false
                                 },
                                 "CkBqq": {
                                   "enabled": true
@@ -23223,7 +23458,7 @@
                   "gap": "$space-5",
                   "children": [
                     {
-                      "id": "fNGbf",
+                      "id": "WQvGw",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 氷の城壁 第2期",
@@ -23237,27 +23472,38 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$primary"
+                        "FX0eK": {
+                          "enabled": true
                         },
-                        "b3uyU6": {
-                          "fill": "$icon-muted"
+                        "APCmP": {
+                          "fill": "$status-wanna-watch"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "calendar-clock",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴予定",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
                         },
                         "TJdPf": {
                           "content": "氷の城壁 第2期"
                         },
                         "zqwR8": {
-                          "enabled": true,
+                          "enabled": false,
                           "fill": "$primary"
                         },
                         "P9H5Q": {
-                          "content": "見たい",
-                          "fill": "$secondary"
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
                         }
                       }
                     },
                     {
-                      "id": "VggaD",
+                      "id": "Bd12a",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 彼女の友達",
@@ -23271,14 +23517,14 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$icon-muted"
-                        },
-                        "b3uyU6": {
-                          "fill": "$icon-muted"
+                        "FX0eK": {
+                          "enabled": true
                         },
                         "TJdPf": {
                           "content": "彼女の友達"
+                        },
+                        "zqwR8": {
+                          "enabled": false
                         },
                         "P9H5Q": {
                           "content": "2026 年 秋",
@@ -23287,7 +23533,7 @@
                       }
                     },
                     {
-                      "id": "AGeFZ",
+                      "id": "Vv4dT",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 涼宮ハルヒの消失",
@@ -23301,27 +23547,38 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$primary"
+                        "FX0eK": {
+                          "enabled": true
                         },
-                        "b3uyU6": {
-                          "fill": "$favorite"
+                        "APCmP": {
+                          "fill": "$status-watched"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "check",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴済",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
                         },
                         "TJdPf": {
                           "content": "涼宮ハルヒの消失"
                         },
                         "zqwR8": {
-                          "enabled": true,
+                          "enabled": false,
                           "fill": "$secondary"
                         },
                         "P9H5Q": {
-                          "content": "見た",
-                          "fill": "$secondary"
+                          "content": "2010 年 冬",
+                          "fill": "$muted"
                         }
                       }
                     },
                     {
-                      "id": "skVw7",
+                      "id": "SBgx4",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work ヤニねこ",
@@ -23335,27 +23592,38 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$primary"
+                        "FX0eK": {
+                          "enabled": true
                         },
-                        "b3uyU6": {
-                          "fill": "$icon-muted"
+                        "APCmP": {
+                          "fill": "$status-watching"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "play",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴中",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
                         },
                         "TJdPf": {
                           "content": "ヤニねこ"
                         },
                         "zqwR8": {
-                          "enabled": true,
+                          "enabled": false,
                           "fill": "$success"
                         },
                         "P9H5Q": {
-                          "content": "見てる",
-                          "fill": "$secondary"
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
                         }
                       }
                     },
                     {
-                      "id": "zg3hx",
+                      "id": "H2LEup",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 生徒会にも穴はある！",
@@ -23369,14 +23637,14 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$icon-muted"
-                        },
-                        "b3uyU6": {
-                          "fill": "$favorite"
+                        "FX0eK": {
+                          "enabled": true
                         },
                         "TJdPf": {
                           "content": "生徒会にも穴はある！"
+                        },
+                        "zqwR8": {
+                          "enabled": false
                         },
                         "P9H5Q": {
                           "content": "2026 年 秋",
@@ -23385,7 +23653,7 @@
                       }
                     },
                     {
-                      "id": "ML6ZO",
+                      "id": "y4N34",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work コードギアス 反逆のルルーシュ R2",
@@ -23399,22 +23667,33 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$primary"
+                        "FX0eK": {
+                          "enabled": true
                         },
-                        "b3uyU6": {
-                          "fill": "$icon-muted"
+                        "APCmP": {
+                          "fill": "$status-wanna-watch"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "calendar-clock",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴予定",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
                         },
                         "TJdPf": {
                           "content": "コードギアス 反逆のルルーシュ R2"
                         },
                         "zqwR8": {
-                          "enabled": true,
+                          "enabled": false,
                           "fill": "$primary"
                         },
                         "P9H5Q": {
-                          "content": "見たい",
-                          "fill": "$secondary"
+                          "content": "2008 年 春",
+                          "fill": "$muted"
                         }
                       }
                     }
@@ -23428,7 +23707,7 @@
                   "gap": "$space-5",
                   "children": [
                     {
-                      "id": "hE5fJ",
+                      "id": "jDPnk",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 僕の心のヤバイやつ",
@@ -23442,27 +23721,38 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$primary"
+                        "FX0eK": {
+                          "enabled": true
                         },
-                        "b3uyU6": {
-                          "fill": "$favorite"
+                        "APCmP": {
+                          "fill": "$status-watching"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "play",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴中",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
                         },
                         "TJdPf": {
                           "content": "僕の心のヤバイやつ"
                         },
                         "zqwR8": {
-                          "enabled": true,
+                          "enabled": false,
                           "fill": "$success"
                         },
                         "P9H5Q": {
-                          "content": "見てる",
-                          "fill": "$secondary"
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
                         }
                       }
                     },
                     {
-                      "id": "dnChh",
+                      "id": "u6lVQr",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work ガーリッシュ ナンバー",
@@ -23476,23 +23766,37 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$icon-muted"
+                        "FX0eK": {
+                          "enabled": true
                         },
-                        "b3uyU6": {
-                          "fill": "$icon-muted"
+                        "APCmP": {
+                          "fill": "$status-on-hold"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "pause",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "一時停止",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
                         },
                         "TJdPf": {
                           "content": "ガーリッシュ ナンバー"
                         },
+                        "zqwR8": {
+                          "enabled": false
+                        },
                         "P9H5Q": {
-                          "content": "2026 年 秋",
+                          "content": "2016 年 冬",
                           "fill": "$muted"
                         }
                       }
                     },
                     {
-                      "id": "BRV5v",
+                      "id": "liNuQ",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 信者ゼロの女神サマと始める異世界…",
@@ -23506,14 +23810,14 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$icon-muted"
-                        },
-                        "b3uyU6": {
-                          "fill": "$icon-muted"
+                        "FX0eK": {
+                          "enabled": true
                         },
                         "TJdPf": {
                           "content": "信者ゼロの女神サマと始める異世界…"
+                        },
+                        "zqwR8": {
+                          "enabled": false
                         },
                         "P9H5Q": {
                           "content": "2026 年 秋",
@@ -23522,7 +23826,7 @@
                       }
                     },
                     {
-                      "id": "hDZiC",
+                      "id": "gnENf",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 人付き合いが苦手な未亡人の雪女さ…",
@@ -23536,27 +23840,38 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$primary"
+                        "FX0eK": {
+                          "enabled": true
                         },
-                        "b3uyU6": {
-                          "fill": "$icon-muted"
+                        "APCmP": {
+                          "fill": "$status-stop-watching"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "x",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "断念",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
                         },
                         "TJdPf": {
                           "content": "人付き合いが苦手な未亡人の雪女さ…"
                         },
                         "zqwR8": {
-                          "enabled": true,
+                          "enabled": false,
                           "fill": "$primary"
                         },
                         "P9H5Q": {
-                          "content": "見たい",
-                          "fill": "$secondary"
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
                         }
                       }
                     },
                     {
-                      "id": "LB1za",
+                      "id": "dgM6r",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 弱気MAX令嬢なのに、辣腕婚約者様…",
@@ -23570,14 +23885,14 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$icon-muted"
-                        },
-                        "b3uyU6": {
-                          "fill": "$icon-muted"
+                        "FX0eK": {
+                          "enabled": true
                         },
                         "TJdPf": {
                           "content": "弱気MAX令嬢なのに、辣腕婚約者様…"
+                        },
+                        "zqwR8": {
+                          "enabled": false
                         },
                         "P9H5Q": {
                           "content": "2026 年 秋",
@@ -23586,7 +23901,7 @@
                       }
                     },
                     {
-                      "id": "yy7aV",
+                      "id": "bCsTW",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work マジカル★エクスプローラー",
@@ -23600,22 +23915,33 @@
                             "mode": "cover"
                           }
                         },
-                        "p37Rj6": {
-                          "fill": "$primary"
+                        "FX0eK": {
+                          "enabled": true
                         },
-                        "b3uyU6": {
-                          "fill": "$icon-muted"
+                        "APCmP": {
+                          "fill": "$status-watched"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "check",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴済",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
                         },
                         "TJdPf": {
                           "content": "マジカル★エクスプローラー"
                         },
                         "zqwR8": {
-                          "enabled": true,
+                          "enabled": false,
                           "fill": "$secondary"
                         },
                         "P9H5Q": {
-                          "content": "見た",
-                          "fill": "$secondary"
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
                         }
                       }
                     }
@@ -29141,9 +29467,6 @@
                             "mode": "cover"
                           }
                         },
-                        "jzn8c": {
-                          "enabled": false
-                        },
                         "TJdPf": {
                           "content": "氷の城壁 第2期"
                         },
@@ -29166,9 +29489,6 @@
                             "url": "posters/17547-v2.png",
                             "mode": "cover"
                           }
-                        },
-                        "jzn8c": {
-                          "enabled": false
                         },
                         "TJdPf": {
                           "content": "彼女の友達"
@@ -29193,9 +29513,6 @@
                             "mode": "cover"
                           }
                         },
-                        "jzn8c": {
-                          "enabled": false
-                        },
                         "TJdPf": {
                           "content": "涼宮ハルヒの消失"
                         },
@@ -29218,9 +29535,6 @@
                             "url": "posters/17088-v2.png",
                             "mode": "cover"
                           }
-                        },
-                        "jzn8c": {
-                          "enabled": false
                         },
                         "TJdPf": {
                           "content": "ヤニねこ"
@@ -29245,9 +29559,6 @@
                             "mode": "cover"
                           }
                         },
-                        "jzn8c": {
-                          "enabled": false
-                        },
                         "TJdPf": {
                           "content": "生徒会にも穴はある！"
                         },
@@ -29270,9 +29581,6 @@
                             "url": "posters/752-v2.png",
                             "mode": "cover"
                           }
-                        },
-                        "jzn8c": {
-                          "enabled": false
                         },
                         "TJdPf": {
                           "content": "コードギアス 反逆のルルーシュ R2"
@@ -29306,9 +29614,6 @@
                             "mode": "cover"
                           }
                         },
-                        "jzn8c": {
-                          "enabled": false
-                        },
                         "TJdPf": {
                           "content": "僕の心のヤバイやつ"
                         },
@@ -29331,9 +29636,6 @@
                             "url": "posters/4614-v2.png",
                             "mode": "cover"
                           }
-                        },
-                        "jzn8c": {
-                          "enabled": false
                         },
                         "TJdPf": {
                           "content": "ガーリッシュ ナンバー"
@@ -29358,9 +29660,6 @@
                             "mode": "cover"
                           }
                         },
-                        "jzn8c": {
-                          "enabled": false
-                        },
                         "TJdPf": {
                           "content": "信者ゼロの女神サマと始める異世界…"
                         },
@@ -29383,9 +29682,6 @@
                             "url": "posters/17600-v2.png",
                             "mode": "cover"
                           }
-                        },
-                        "jzn8c": {
-                          "enabled": false
                         },
                         "TJdPf": {
                           "content": "人付き合いが苦手な未亡人の雪女さ…"
@@ -29410,9 +29706,6 @@
                             "mode": "cover"
                           }
                         },
-                        "jzn8c": {
-                          "enabled": false
-                        },
                         "TJdPf": {
                           "content": "弱気MAX令嬢なのに、辣腕婚約者様…"
                         },
@@ -29435,9 +29728,6 @@
                             "url": "posters/11196-v2.png",
                             "mode": "cover"
                           }
-                        },
-                        "jzn8c": {
-                          "enabled": false
                         },
                         "TJdPf": {
                           "content": "マジカル★エクスプローラー"
@@ -35365,6 +35655,38 @@
                   "cornerRadius": "$radius-xs"
                 }
               ]
+            },
+            {
+              "type": "frame",
+              "id": "FX0eK",
+              "x": 8,
+              "y": 174,
+              "name": "Bottom Row",
+              "enabled": false,
+              "width": "fill_container(130)",
+              "alignItems": "center",
+              "children": [
+                {
+                  "id": "APCmP",
+                  "type": "ref",
+                  "ref": "jMioS",
+                  "name": "Status Pill",
+                  "fill": "$surface-translucent",
+                  "descendants": {
+                    "nNUku": {
+                      "icon": "plus",
+                      "fill": "$secondary"
+                    },
+                    "wsqOm": {
+                      "content": "未設定",
+                      "fill": "$secondary"
+                    },
+                    "NAOrU": {
+                      "fill": "$secondary"
+                    }
+                  }
+                }
+              ]
             }
           ]
         },
@@ -35549,6 +35871,3292 @@
                       "fontWeight": "600"
                     }
                   ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "jMioS",
+      "x": 200,
+      "y": 6990,
+      "name": "Status Pill",
+      "theme": {
+        "mode": "light"
+      },
+      "reusable": true,
+      "height": 24,
+      "fill": "$status-wanna-watch",
+      "cornerRadius": "$radius-full",
+      "gap": "$space-1",
+      "padding": [
+        0,
+        "$space-2"
+      ],
+      "alignItems": "center",
+      "children": [
+        {
+          "type": "icon",
+          "id": "nNUku",
+          "name": "State Icon",
+          "width": 12,
+          "height": 12,
+          "icon": "calendar-clock",
+          "library": "lucide",
+          "fill": "$on-image"
+        },
+        {
+          "type": "text",
+          "id": "wsqOm",
+          "name": "State Label",
+          "fill": "$on-image",
+          "content": "視聴予定",
+          "fontFamily": "$font-sans",
+          "fontSize": "$font-size-caption2",
+          "fontWeight": "700"
+        },
+        {
+          "type": "icon",
+          "id": "NAOrU",
+          "name": "Chevron",
+          "width": 12,
+          "height": 12,
+          "icon": "chevron-down",
+          "library": "lucide",
+          "fill": "$on-image"
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "CAcHX",
+      "x": 4230,
+      "y": 3587,
+      "name": "新構成 2d ライブラリ ステータス変更シート（ピルをタップ）",
+      "theme": {
+        "mode": "light"
+      },
+      "clip": true,
+      "width": 390,
+      "height": 844,
+      "fill": "$background",
+      "layout": "vertical",
+      "children": [
+        {
+          "type": "frame",
+          "id": "K4MB6",
+          "name": "Status Bar",
+          "width": "fill_container",
+          "height": 54,
+          "padding": [
+            0,
+            "$space-7"
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "center",
+          "children": [
+            {
+              "type": "text",
+              "id": "TNsqi",
+              "name": "Time",
+              "fill": "$foreground",
+              "content": "9:41",
+              "fontFamily": "Inter",
+              "fontSize": "$font-size-headline",
+              "fontWeight": "600"
+            },
+            {
+              "type": "frame",
+              "id": "qpURN",
+              "name": "Indicators",
+              "gap": "$space-1.5",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "k4zQ29",
+                  "name": "signal",
+                  "width": 17,
+                  "height": 17,
+                  "icon": "signal",
+                  "library": "lucide",
+                  "fill": "$foreground"
+                },
+                {
+                  "type": "icon",
+                  "id": "xneSr",
+                  "name": "wifi",
+                  "width": 17,
+                  "height": 17,
+                  "icon": "wifi",
+                  "library": "lucide",
+                  "fill": "$foreground"
+                },
+                {
+                  "type": "icon",
+                  "id": "MBHRj",
+                  "name": "battery-full",
+                  "width": 17,
+                  "height": 17,
+                  "icon": "battery-full",
+                  "library": "lucide",
+                  "fill": "$foreground"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "fiAeM",
+          "name": "Header",
+          "width": "fill_container",
+          "padding": [
+            "$space-1",
+            "$space-5",
+            "$space-2",
+            "$space-5"
+          ],
+          "justifyContent": "space_between",
+          "alignItems": "end",
+          "children": [
+            {
+              "type": "text",
+              "id": "PnDNz",
+              "name": "Large Title",
+              "fill": "$foreground",
+              "content": "ライブラリ",
+              "fontFamily": "$font-sans",
+              "fontSize": "$font-size-large-title",
+              "fontWeight": "700"
+            },
+            {
+              "type": "frame",
+              "id": "Q1qdR",
+              "name": "More Menu（dアニメ取り込み・AI 共有 URL）",
+              "width": 40,
+              "height": 40,
+              "fill": "$surface",
+              "cornerRadius": "$radius-full",
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "justifyContent": "center",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "Xy77D",
+                  "name": "ellipsis",
+                  "width": 20,
+                  "height": 20,
+                  "icon": "ellipsis",
+                  "library": "lucide",
+                  "fill": "$secondary"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "TjmWz",
+          "name": "Content",
+          "width": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-4",
+          "padding": [
+            "$space-2",
+            "$space-5",
+            "$space-7",
+            "$space-5"
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "lKPVf",
+              "name": "Segmented",
+              "width": "fill_container",
+              "height": 36,
+              "fill": "$surface-muted",
+              "cornerRadius": "$radius-xl",
+              "padding": 3,
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "D6EMfa",
+                  "name": "Seg アニメ",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-lg",
+                  "effect": {
+                    "type": "shadow",
+                    "shadowType": "outer",
+                    "color": "$shadow-raised",
+                    "offset": {
+                      "x": 0,
+                      "y": 1
+                    },
+                    "blur": 3
+                  },
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "FrLid",
+                      "name": "Label",
+                      "fill": "$foreground",
+                      "content": "アニメ",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "e7k99",
+                  "name": "Seg 視聴履歴",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "cornerRadius": "$radius-lg",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "dIWWr",
+                      "name": "Label",
+                      "fill": "$secondary",
+                      "content": "視聴履歴",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "J4sUX",
+                  "name": "Seg 推し",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "cornerRadius": "$radius-lg",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "kEGIw",
+                      "name": "Label",
+                      "fill": "$secondary",
+                      "content": "推し",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "wYaWr",
+              "name": "Search",
+              "width": "fill_container",
+              "height": 44,
+              "fill": "$surface-muted",
+              "cornerRadius": "$radius-control",
+              "gap": "$space-2",
+              "padding": [
+                0,
+                "$space-3"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "icon",
+                  "id": "AAmRy",
+                  "name": "search",
+                  "width": 18,
+                  "height": 18,
+                  "icon": "search",
+                  "library": "lucide",
+                  "fill": "$muted"
+                },
+                {
+                  "type": "text",
+                  "id": "LuxdP",
+                  "name": "Placeholder",
+                  "fill": "$muted",
+                  "content": "タイトル・よみがな・英語名で検索",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-subtitle",
+                  "fontWeight": "normal"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ZRR2z",
+              "name": "Filters（シーズン・並べ替えを 1 行に）",
+              "width": "fill_container",
+              "gap": "$space-2",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "qJ3Vo",
+                  "name": "Chip 2026 年 秋",
+                  "height": 34,
+                  "fill": "$foreground",
+                  "cornerRadius": "$radius-full",
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-3"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "Z5qw7",
+                      "name": "Label",
+                      "fill": "$on-foreground",
+                      "content": "2026 年 秋",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "i3Cly",
+                      "name": "chevron-down",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "chevron-down",
+                      "library": "lucide",
+                      "fill": "$on-foreground"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "EAkC5",
+                  "name": "Chip 人気順",
+                  "height": 34,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-full",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-3"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "IhI0f",
+                      "name": "Label",
+                      "fill": "$foreground",
+                      "content": "人気順",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "PaPiB",
+                      "name": "arrow-down-up",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "arrow-down-up",
+                      "library": "lucide",
+                      "fill": "$secondary"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "YiR9k",
+                  "name": "Chip 絞り込み",
+                  "height": 34,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-full",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "gap": "$space-1",
+                  "padding": [
+                    0,
+                    "$space-3"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "enpQ0",
+                      "name": "Label",
+                      "fill": "$foreground",
+                      "content": "絞り込み",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "XkQwn",
+                      "name": "sliders-horizontal",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "sliders-horizontal",
+                      "library": "lucide",
+                      "fill": "$secondary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "MZzOQ",
+              "name": "List Head",
+              "width": "fill_container",
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "U1SKB",
+                  "name": "Count",
+                  "fill": "$muted",
+                  "content": "203 作品",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-subhead",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "frame",
+                  "id": "uLNkA",
+                  "name": "Tier Link",
+                  "gap": "$space-1",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "MQEnO",
+                      "name": "trophy",
+                      "width": 14,
+                      "height": 14,
+                      "icon": "trophy",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "h0vKo",
+                      "name": "Label",
+                      "fill": "$primary-text",
+                      "content": "今期の Tier 表",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-label",
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "RDiv9",
+              "name": "Works",
+              "clip": true,
+              "width": "fill_container",
+              "fill": "$surface",
+              "cornerRadius": "$radius-sheet",
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Q1ipPL",
+                  "name": "Work 薬屋のひとりごと 第3期",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": "$space-3",
+                  "padding": [
+                    "$space-2.5",
+                    "$space-3.5"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "s58lr",
+                      "name": "Poster",
+                      "width": 48,
+                      "height": 68,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "posters/17864-v2.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-lg"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "kdywD",
+                      "name": "Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-0.5",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "XzIqe",
+                          "name": "Title",
+                          "fill": "$foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "氷の城壁 第2期",
+                          "lineHeight": 1.35,
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-subtitle",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "gCI24",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "I3mjHv",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-wanna-watch",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "calendar-clock"
+                                },
+                                "wsqOm": {
+                                  "content": "視聴予定"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "HQkFv",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "RNJmd",
+                      "name": "bookmark",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "bookmark",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "O7haE",
+                      "name": "heart",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "heart",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "aqB2Q",
+                  "name": "Work 生徒会にも穴はある！",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": "$space-3",
+                  "padding": [
+                    "$space-2.5",
+                    "$space-3.5"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "f8JAR",
+                      "name": "Poster",
+                      "width": 48,
+                      "height": 68,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "posters/15941-v2.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-lg"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "uWKI3",
+                      "name": "Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-0.5",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "c4pmq",
+                          "name": "Title",
+                          "fill": "$foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "生徒会にも穴はある！",
+                          "lineHeight": 1.35,
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-subtitle",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "y9nrEo",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "e25o0O",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$surface-muted",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "plus",
+                                  "fill": "$secondary"
+                                },
+                                "wsqOm": {
+                                  "content": "未設定",
+                                  "fill": "$secondary"
+                                },
+                                "NAOrU": {
+                                  "fill": "$secondary"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "zbjtq",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "hQ4cA",
+                      "name": "bookmark",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "bookmark",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "h85YD",
+                      "name": "heart",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "heart",
+                      "library": "lucide",
+                      "fill": "$favorite"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "SjB6E",
+                  "name": "Work FX戦士くるみちゃん",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": "$space-3",
+                  "padding": [
+                    "$space-2.5",
+                    "$space-3.5"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "w9AyV",
+                      "name": "Poster",
+                      "width": 48,
+                      "height": 68,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "posters/17547-v2.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-lg"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OKZSC",
+                      "name": "Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-0.5",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "cyZEl",
+                          "name": "Title",
+                          "fill": "$foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "彼女の友達",
+                          "lineHeight": 1.35,
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-subtitle",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZUipB",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "H63rV7",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-watched",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "check"
+                                },
+                                "wsqOm": {
+                                  "content": "視聴済"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "At1kP",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "lZW9n",
+                      "name": "bookmark",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "bookmark",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "XhxjE",
+                      "name": "heart",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "heart",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "m7HLsX",
+                  "name": "Work 青春ブタ野郎はディアフレンドの夢を見ない",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": "$space-3",
+                  "padding": [
+                    "$space-2.5",
+                    "$space-3.5"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "dq8RB",
+                      "name": "Poster",
+                      "width": 48,
+                      "height": 68,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "posters/752-v2.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-lg"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "QE3oR",
+                      "name": "Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-0.5",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "l1qLHO",
+                          "name": "Title",
+                          "fill": "$foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "コードギアス 反逆のルルーシュ R2",
+                          "lineHeight": 1.35,
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-subtitle",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "ZAMZq",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "uHWV2",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-wanna-watch",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "calendar-clock"
+                                },
+                                "wsqOm": {
+                                  "content": "視聴予定"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "DMnhN",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "giMDs",
+                      "name": "bookmark",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "bookmark",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "WO01R",
+                      "name": "heart",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "heart",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "sDA26",
+                  "name": "Work とある暗部の少女共棲",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "gap": "$space-3",
+                  "padding": [
+                    "$space-2.5",
+                    "$space-3.5"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "z65wo",
+                      "name": "Poster",
+                      "width": 48,
+                      "height": 68,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "posters/3371-v2.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-lg"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "OhJyM",
+                      "name": "Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-0.5",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "h5Aqn",
+                          "name": "Title",
+                          "fill": "$foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "涼宮ハルヒの消失",
+                          "lineHeight": 1.35,
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-subtitle",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "J47DKp",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "ZCmV5",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-watching",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "play"
+                                },
+                                "wsqOm": {
+                                  "content": "視聴中"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "RwASt",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "K2coz",
+                      "name": "bookmark",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "bookmark",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "eVnT5",
+                      "name": "heart",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "heart",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "yHEiy",
+                  "name": "Work 僕の心のヤバイやつ",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "gap": "$space-3",
+                  "padding": [
+                    "$space-2.5",
+                    "$space-3.5"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "u3jns",
+                      "name": "Poster",
+                      "width": 48,
+                      "height": 68,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "posters/9767-v2.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-lg"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "BBfQC",
+                      "name": "Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-0.5",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "GKjyV",
+                          "name": "Title",
+                          "fill": "$foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "僕の心のヤバイやつ",
+                          "lineHeight": 1.35,
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-subtitle",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "f7lqcK",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "sLV1C",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-on-hold",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "pause"
+                                },
+                                "wsqOm": {
+                                  "content": "一時停止"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "lpJ00",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "rVPzE",
+                      "name": "bookmark",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "bookmark",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "uYxmU",
+                      "name": "heart",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "heart",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "L1iIg1",
+                  "name": "Work ヤニねこ",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "gap": "$space-3",
+                  "padding": [
+                    "$space-2.5",
+                    "$space-3.5"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "wE0iD",
+                      "name": "Poster",
+                      "width": 48,
+                      "height": 68,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "posters/17088-v2.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-lg"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "Wo2Nl",
+                      "name": "Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-0.5",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "XCceb",
+                          "name": "Title",
+                          "fill": "$foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "ヤニねこ",
+                          "lineHeight": 1.35,
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-subtitle",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "pMFzm",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "sNhnA",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$surface-muted",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "plus",
+                                  "fill": "$secondary"
+                                },
+                                "wsqOm": {
+                                  "content": "未設定",
+                                  "fill": "$secondary"
+                                },
+                                "NAOrU": {
+                                  "fill": "$secondary"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "nlyPF",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "rZuVM",
+                      "name": "bookmark",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "bookmark",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "WZZUK",
+                      "name": "heart",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "heart",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "GH8dW",
+                  "name": "Work ガーリッシュ ナンバー",
+                  "width": "fill_container",
+                  "stroke": "$border",
+                  "gap": "$space-3",
+                  "padding": [
+                    "$space-2.5",
+                    "$space-3.5"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "BBtgK",
+                      "name": "Poster",
+                      "width": 48,
+                      "height": 68,
+                      "fill": {
+                        "type": "image",
+                        "enabled": true,
+                        "url": "posters/4614-v2.png",
+                        "mode": "cover"
+                      },
+                      "cornerRadius": "$radius-lg"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "SOPGj",
+                      "name": "Text",
+                      "width": "fill_container",
+                      "layout": "vertical",
+                      "gap": "$space-0.5",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "os20O",
+                          "name": "Title",
+                          "fill": "$foreground",
+                          "textGrowth": "fixed-width",
+                          "width": "fill_container",
+                          "content": "ガーリッシュ ナンバー",
+                          "lineHeight": 1.35,
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-subtitle",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "frame",
+                          "id": "px2Ya",
+                          "name": "Meta Row",
+                          "gap": "$space-2",
+                          "padding": [
+                            "$space-1",
+                            0,
+                            0,
+                            0
+                          ],
+                          "alignItems": "center",
+                          "children": [
+                            {
+                              "id": "T5UOn",
+                              "type": "ref",
+                              "ref": "jMioS",
+                              "name": "Status Pill",
+                              "fill": "$status-stop-watching",
+                              "descendants": {
+                                "nNUku": {
+                                  "icon": "x"
+                                },
+                                "wsqOm": {
+                                  "content": "断念"
+                                }
+                              }
+                            },
+                            {
+                              "type": "text",
+                              "id": "Bhc3u",
+                              "name": "Meta",
+                              "fill": "$muted",
+                              "content": "2026 年 秋",
+                              "fontFamily": "$font-sans",
+                              "fontSize": "$font-size-caption",
+                              "fontWeight": "normal"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "icon",
+                      "id": "eJBXt",
+                      "name": "bookmark",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "bookmark",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "Q6mvt",
+                      "name": "heart",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "heart",
+                      "library": "lucide",
+                      "fill": "$icon-muted"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "VVQO3",
+          "layoutPosition": "absolute",
+          "x": 0,
+          "y": 772,
+          "name": "Tab Bar Wrap",
+          "width": 390,
+          "padding": [
+            0,
+            "$space-4",
+            "$space-3",
+            "$space-4"
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "KjT6x",
+              "name": "Tab Bar",
+              "width": "fill_container",
+              "height": 60,
+              "fill": "$surface-translucent",
+              "cornerRadius": "$radius-full",
+              "stroke": "$border",
+              "strokeWidth": 1,
+              "effect": {
+                "type": "shadow",
+                "shadowType": "outer",
+                "color": "$shadow-floating",
+                "offset": {
+                  "x": 0,
+                  "y": 6
+                },
+                "blur": 20
+              },
+              "padding": "$space-1.5",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "VclpK",
+                  "name": "Tab ホーム",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "cornerRadius": "$radius-2xl",
+                  "layout": "vertical",
+                  "gap": "$space-0.5",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "z23dA",
+                      "name": "house",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "house",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "b5CbU",
+                      "name": "Label",
+                      "fill": "$muted",
+                      "content": "ホーム",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "xtvkO",
+                  "name": "Tab ライブラリ",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "fill": "#00000000",
+                  "cornerRadius": "$radius-2xl",
+                  "layout": "vertical",
+                  "gap": "$space-0.5",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "ywVXH",
+                      "name": "library",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "library",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Y0nhJ0",
+                      "name": "Label",
+                      "fill": "$primary-text",
+                      "content": "ライブラリ",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "600"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "t7UemJ",
+                  "name": "Tab ひろば",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "cornerRadius": "$radius-2xl",
+                  "layout": "vertical",
+                  "gap": "$space-0.5",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "z5iiNt",
+                      "name": "compass",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "compass",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "spNBQ",
+                      "name": "Label",
+                      "fill": "$muted",
+                      "content": "ひろば",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "o1iMJC",
+                  "name": "Tab 名刺",
+                  "width": "fill_container",
+                  "height": "fill_container",
+                  "cornerRadius": "$radius-2xl",
+                  "layout": "vertical",
+                  "gap": "$space-0.5",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "Nhqi1",
+                      "name": "id-card",
+                      "width": 22,
+                      "height": 22,
+                      "icon": "id-card",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "Qpu6H",
+                      "name": "Label",
+                      "fill": "$muted",
+                      "content": "名刺",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-micro",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "w5daTy",
+          "layoutPosition": "absolute",
+          "x": 0,
+          "y": 0,
+          "name": "Scrim",
+          "width": 390,
+          "height": 844,
+          "fill": "#0F172A66"
+        },
+        {
+          "type": "frame",
+          "id": "laQBH",
+          "layoutPosition": "absolute",
+          "x": 0,
+          "y": 433,
+          "name": "Status Sheet",
+          "width": 390,
+          "fill": "$surface",
+          "cornerRadius": [
+            "$radius-sheet",
+            "$radius-sheet",
+            0,
+            0
+          ],
+          "layout": "vertical",
+          "gap": "$space-3",
+          "padding": [
+            "$space-2",
+            "$space-4",
+            "$space-8",
+            "$space-4"
+          ],
+          "children": [
+            {
+              "type": "frame",
+              "id": "RfXaG",
+              "name": "Grabber Wrap",
+              "width": "fill_container",
+              "justifyContent": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "WNiRF",
+                  "name": "Grabber",
+                  "width": 36,
+                  "height": 5,
+                  "fill": "$border",
+                  "cornerRadius": "$radius-full"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "C4MljC",
+              "name": "Work Head",
+              "width": "fill_container",
+              "gap": "$space-3",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Tjj8e",
+                  "name": "Poster",
+                  "width": 36,
+                  "height": 50,
+                  "fill": {
+                    "type": "image",
+                    "enabled": true,
+                    "url": "posters/17864-v2.png",
+                    "mode": "cover"
+                  },
+                  "cornerRadius": "$radius-md"
+                },
+                {
+                  "type": "frame",
+                  "id": "buFQ6",
+                  "name": "Text",
+                  "width": "fill_container",
+                  "layout": "vertical",
+                  "gap": 2,
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "f2rMxx",
+                      "name": "Title",
+                      "fill": "$foreground",
+                      "content": "氷の城壁 第2期",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-subtitle",
+                      "fontWeight": "600"
+                    },
+                    {
+                      "type": "text",
+                      "id": "d0RrT",
+                      "name": "Sub",
+                      "fill": "$muted",
+                      "content": "視聴ステータスを変更",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-caption",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ZfrUX",
+              "name": "Options",
+              "clip": true,
+              "width": "fill_container",
+              "fill": "$background-muted",
+              "cornerRadius": "$radius-card",
+              "layout": "vertical",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "j8PtG",
+                  "name": "Option 視聴中",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$surface",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": "$space-3",
+                  "padding": [
+                    0,
+                    "$space-4"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "v6vwPz",
+                      "name": "Icon",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$status-watching",
+                      "cornerRadius": "$radius-full",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "CMM9b",
+                          "name": "icon",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "play",
+                          "library": "lucide",
+                          "fill": "$on-image"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "ww8Zo",
+                      "name": "Label",
+                      "fill": "$foreground",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "視聴中",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-body",
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "pvDvc",
+                  "name": "Option 視聴予定",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$primary-soft",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": "$space-3",
+                  "padding": [
+                    0,
+                    "$space-4"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "SGrQ2",
+                      "name": "Icon",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$status-wanna-watch",
+                      "cornerRadius": "$radius-full",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "fgmpa",
+                          "name": "icon",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "calendar-clock",
+                          "library": "lucide",
+                          "fill": "$on-image"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "WSMFG",
+                      "name": "Label",
+                      "fill": "$foreground",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "視聴予定",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-body",
+                      "fontWeight": "700"
+                    },
+                    {
+                      "type": "icon",
+                      "id": "SNsUV",
+                      "name": "check",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "check",
+                      "library": "lucide",
+                      "fill": "$primary"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "B6K1ph",
+                  "name": "Option 視聴済",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$surface",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": "$space-3",
+                  "padding": [
+                    0,
+                    "$space-4"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "rDood",
+                      "name": "Icon",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$status-watched",
+                      "cornerRadius": "$radius-full",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "HJTL5",
+                          "name": "icon",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "check",
+                          "library": "lucide",
+                          "fill": "$on-image"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "KgzVD",
+                      "name": "Label",
+                      "fill": "$foreground",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "視聴済",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-body",
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "OICq7",
+                  "name": "Option 一時停止",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$surface",
+                  "stroke": "$border",
+                  "strokeWidth": {
+                    "bottom": 1
+                  },
+                  "gap": "$space-3",
+                  "padding": [
+                    0,
+                    "$space-4"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "nIkJw",
+                      "name": "Icon",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$status-on-hold",
+                      "cornerRadius": "$radius-full",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "SHJAk",
+                          "name": "icon",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "pause",
+                          "library": "lucide",
+                          "fill": "$on-image"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "G5lYd",
+                      "name": "Label",
+                      "fill": "$foreground",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "一時停止",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-body",
+                      "fontWeight": "500"
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "VZRYT",
+                  "name": "Option 断念",
+                  "width": "fill_container",
+                  "height": 52,
+                  "fill": "$surface",
+                  "stroke": "$border",
+                  "gap": "$space-3",
+                  "padding": [
+                    0,
+                    "$space-4"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "rwaY2",
+                      "name": "Icon",
+                      "width": 28,
+                      "height": 28,
+                      "fill": "$status-stop-watching",
+                      "cornerRadius": "$radius-full",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "r7LV5J",
+                          "name": "icon",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "x",
+                          "library": "lucide",
+                          "fill": "$on-image"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "id": "MAaqT",
+                      "name": "Label",
+                      "fill": "$foreground",
+                      "textGrowth": "fixed-width",
+                      "width": "fill_container",
+                      "content": "断念",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-body",
+                      "fontWeight": "500"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "ZUFN1",
+              "name": "Footer",
+              "width": "fill_container",
+              "padding": [
+                0,
+                "$space-1"
+              ],
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "rftcR",
+                  "name": "Clear",
+                  "fill": "$danger",
+                  "content": "ステータスを外す",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-label",
+                  "fontWeight": "normal"
+                },
+                {
+                  "type": "text",
+                  "id": "Xu0wk",
+                  "name": "Open Detail",
+                  "fill": "$primary-text",
+                  "content": "作品の詳細を開く",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-label",
+                  "fontWeight": "600"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "frame",
+      "id": "BmMfS",
+      "x": 1880,
+      "y": 6990,
+      "name": "PC 2d ライブラリ ステータス変更メニュー（1280）",
+      "theme": {
+        "mode": "light"
+      },
+      "clip": true,
+      "width": 1280,
+      "height": 900,
+      "fill": "$background",
+      "children": [
+        {
+          "id": "Lor2B",
+          "type": "ref",
+          "ref": "RAGV5",
+          "name": "Sidebar",
+          "height": "fill_container",
+          "descendants": {
+            "gdhLn": {
+              "content": "アニ名刺"
+            },
+            "i2khaM": {
+              "fill": "$primary-soft"
+            },
+            "SM6oD": {
+              "fill": "$primary"
+            },
+            "Yc6Ea": {
+              "fill": "$primary-text",
+              "fontWeight": "600"
+            }
+          }
+        },
+        {
+          "type": "frame",
+          "id": "kVK1U",
+          "name": "Main",
+          "width": "fill_container",
+          "height": "fill_container",
+          "layout": "vertical",
+          "gap": "$space-6",
+          "padding": "$space-8",
+          "children": [
+            {
+              "type": "frame",
+              "id": "GkoNl",
+              "name": "Page Header",
+              "width": "fill_container",
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "Sp5Hz",
+                  "name": "Page Title",
+                  "fill": "$foreground",
+                  "content": "ライブラリ",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-large-title",
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "frame",
+                  "id": "w0fhV",
+                  "name": "More Menu（dアニメ取り込み・AI 共有 URL）",
+                  "width": 40,
+                  "height": 40,
+                  "fill": "$surface",
+                  "cornerRadius": "$radius-full",
+                  "stroke": "$border",
+                  "strokeWidth": 1,
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "iKnik",
+                      "name": "ellipsis",
+                      "width": 20,
+                      "height": 20,
+                      "icon": "ellipsis",
+                      "library": "lucide",
+                      "fill": "$secondary"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "oaJUQ",
+              "name": "Toolbar（セグメントと検索を 1 行に）",
+              "width": "fill_container",
+              "gap": "$space-4",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "VDPCm",
+                  "name": "Segmented",
+                  "width": 360,
+                  "height": 36,
+                  "fill": "$surface-muted",
+                  "cornerRadius": "$radius-xl",
+                  "padding": 3,
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "kqxBQ",
+                      "name": "Seg アニメ",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "fill": "$surface",
+                      "cornerRadius": "$radius-lg",
+                      "effect": {
+                        "type": "shadow",
+                        "shadowType": "outer",
+                        "color": "$shadow-raised",
+                        "offset": {
+                          "x": 0,
+                          "y": 1
+                        },
+                        "blur": 3
+                      },
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "SHj3b",
+                          "name": "Label",
+                          "fill": "$foreground",
+                          "content": "アニメ",
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-label",
+                          "fontWeight": "600"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "O3emm",
+                      "name": "Seg 視聴履歴",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "cornerRadius": "$radius-lg",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "mBNgL",
+                          "name": "Label",
+                          "fill": "$secondary",
+                          "content": "視聴履歴",
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-label",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "a5tXF",
+                      "name": "Seg 推し",
+                      "width": "fill_container",
+                      "height": "fill_container",
+                      "cornerRadius": "$radius-lg",
+                      "justifyContent": "center",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "S5HKN",
+                          "name": "Label",
+                          "fill": "$secondary",
+                          "content": "推し",
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-label",
+                          "fontWeight": "normal"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "Qmmxi",
+                  "name": "Search",
+                  "width": "fill_container",
+                  "height": 44,
+                  "fill": "$surface-muted",
+                  "cornerRadius": "$radius-control",
+                  "gap": "$space-2",
+                  "padding": [
+                    0,
+                    "$space-3"
+                  ],
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "KNiVH",
+                      "name": "search",
+                      "width": 18,
+                      "height": 18,
+                      "icon": "search",
+                      "library": "lucide",
+                      "fill": "$muted"
+                    },
+                    {
+                      "type": "text",
+                      "id": "K2DURU",
+                      "name": "Placeholder",
+                      "fill": "$muted",
+                      "content": "タイトル・よみがな・英語名で検索",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-subtitle",
+                      "fontWeight": "normal"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "i5I3GK",
+              "name": "Filters Row",
+              "width": "fill_container",
+              "justifyContent": "space_between",
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "DrUt9",
+                  "name": "Filters（シーズン・並べ替えを 1 行に）",
+                  "gap": "$space-2",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "frame",
+                      "id": "a7BSB",
+                      "name": "Chip 2026 年 秋",
+                      "height": 34,
+                      "fill": "$foreground",
+                      "cornerRadius": "$radius-full",
+                      "gap": "$space-1",
+                      "padding": [
+                        0,
+                        "$space-3"
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "nbled",
+                          "name": "Label",
+                          "fill": "$on-foreground",
+                          "content": "2026 年 秋",
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-label",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "db1qK",
+                          "name": "chevron-down",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "chevron-down",
+                          "library": "lucide",
+                          "fill": "$on-foreground"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "gBuS7",
+                      "name": "Chip 人気順",
+                      "height": 34,
+                      "fill": "$surface",
+                      "cornerRadius": "$radius-full",
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": "$space-1",
+                      "padding": [
+                        0,
+                        "$space-3"
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "OX5y4",
+                          "name": "Label",
+                          "fill": "$foreground",
+                          "content": "人気順",
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-label",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "X6num",
+                          "name": "arrow-down-up",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "arrow-down-up",
+                          "library": "lucide",
+                          "fill": "$secondary"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "frame",
+                      "id": "wgCT8",
+                      "name": "Chip 絞り込み",
+                      "height": 34,
+                      "fill": "$surface",
+                      "cornerRadius": "$radius-full",
+                      "stroke": "$border",
+                      "strokeWidth": 1,
+                      "gap": "$space-1",
+                      "padding": [
+                        0,
+                        "$space-3"
+                      ],
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "text",
+                          "id": "PDK3J",
+                          "name": "Label",
+                          "fill": "$foreground",
+                          "content": "絞り込み",
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-label",
+                          "fontWeight": "600"
+                        },
+                        {
+                          "type": "icon",
+                          "id": "fIe2Q",
+                          "name": "sliders-horizontal",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "sliders-horizontal",
+                          "library": "lucide",
+                          "fill": "$secondary"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "K2AmT",
+                  "name": "List Head",
+                  "gap": "$space-4",
+                  "justifyContent": "space_between",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "text",
+                      "id": "U4ZgA",
+                      "name": "Count",
+                      "fill": "$muted",
+                      "content": "203 作品",
+                      "fontFamily": "$font-sans",
+                      "fontSize": "$font-size-subhead",
+                      "fontWeight": "normal"
+                    },
+                    {
+                      "type": "frame",
+                      "id": "g6bzq",
+                      "name": "Tier Link",
+                      "gap": "$space-1",
+                      "alignItems": "center",
+                      "children": [
+                        {
+                          "type": "icon",
+                          "id": "s3LxI",
+                          "name": "trophy",
+                          "width": 14,
+                          "height": 14,
+                          "icon": "trophy",
+                          "library": "lucide",
+                          "fill": "$primary"
+                        },
+                        {
+                          "type": "text",
+                          "id": "EQjXL",
+                          "name": "Label",
+                          "fill": "$primary-text",
+                          "content": "今期の Tier 表",
+                          "fontFamily": "$font-sans",
+                          "fontSize": "$font-size-label",
+                          "fontWeight": "500"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "f3JJG",
+              "name": "Works（PC はポスター 6 列）",
+              "width": "fill_container",
+              "layout": "vertical",
+              "gap": "$space-6",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "PXHIb",
+                  "name": "Row 1",
+                  "width": "fill_container",
+                  "gap": "$space-5",
+                  "children": [
+                    {
+                      "id": "R23EAg",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work 氷の城壁 第2期",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/17864-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "APCmP": {
+                          "fill": "$status-wanna-watch"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "calendar-clock",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴予定",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
+                        },
+                        "TJdPf": {
+                          "content": "氷の城壁 第2期"
+                        },
+                        "zqwR8": {
+                          "enabled": false,
+                          "fill": "$primary"
+                        },
+                        "P9H5Q": {
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
+                        }
+                      }
+                    },
+                    {
+                      "id": "W3IUp",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work 彼女の友達",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/17547-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "TJdPf": {
+                          "content": "彼女の友達"
+                        },
+                        "zqwR8": {
+                          "enabled": false
+                        },
+                        "P9H5Q": {
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
+                        }
+                      }
+                    },
+                    {
+                      "id": "N1f8xf",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work 涼宮ハルヒの消失",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/3371-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "APCmP": {
+                          "fill": "$status-watched"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "check",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴済",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
+                        },
+                        "TJdPf": {
+                          "content": "涼宮ハルヒの消失"
+                        },
+                        "zqwR8": {
+                          "enabled": false,
+                          "fill": "$secondary"
+                        },
+                        "P9H5Q": {
+                          "content": "2010 年 冬",
+                          "fill": "$muted"
+                        }
+                      }
+                    },
+                    {
+                      "id": "lgifV",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work ヤニねこ",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/17088-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "APCmP": {
+                          "fill": "$status-watching"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "play",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴中",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
+                        },
+                        "TJdPf": {
+                          "content": "ヤニねこ"
+                        },
+                        "zqwR8": {
+                          "enabled": false,
+                          "fill": "$success"
+                        },
+                        "P9H5Q": {
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
+                        }
+                      }
+                    },
+                    {
+                      "id": "ga5Zo",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work 生徒会にも穴はある！",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/15941-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "TJdPf": {
+                          "content": "生徒会にも穴はある！"
+                        },
+                        "zqwR8": {
+                          "enabled": false
+                        },
+                        "P9H5Q": {
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
+                        }
+                      }
+                    },
+                    {
+                      "id": "bIMZM",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work コードギアス 反逆のルルーシュ R2",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/752-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "APCmP": {
+                          "fill": "$status-wanna-watch"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "calendar-clock",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴予定",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
+                        },
+                        "TJdPf": {
+                          "content": "コードギアス 反逆のルルーシュ R2"
+                        },
+                        "zqwR8": {
+                          "enabled": false,
+                          "fill": "$primary"
+                        },
+                        "P9H5Q": {
+                          "content": "2008 年 春",
+                          "fill": "$muted"
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "frame",
+                  "id": "q4qBB",
+                  "name": "Row 2",
+                  "width": "fill_container",
+                  "gap": "$space-5",
+                  "children": [
+                    {
+                      "id": "M9tBpG",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work 僕の心のヤバイやつ",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/9767-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "APCmP": {
+                          "fill": "$status-watching"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "play",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴中",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
+                        },
+                        "TJdPf": {
+                          "content": "僕の心のヤバイやつ"
+                        },
+                        "zqwR8": {
+                          "enabled": false,
+                          "fill": "$success"
+                        },
+                        "P9H5Q": {
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
+                        }
+                      }
+                    },
+                    {
+                      "id": "omYfH",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work ガーリッシュ ナンバー",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/4614-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "APCmP": {
+                          "fill": "$status-on-hold"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "pause",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "一時停止",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
+                        },
+                        "TJdPf": {
+                          "content": "ガーリッシュ ナンバー"
+                        },
+                        "zqwR8": {
+                          "enabled": false
+                        },
+                        "P9H5Q": {
+                          "content": "2016 年 冬",
+                          "fill": "$muted"
+                        }
+                      }
+                    },
+                    {
+                      "id": "P30kJ2",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work 信者ゼロの女神サマと始める異世界…",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/17025-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "TJdPf": {
+                          "content": "信者ゼロの女神サマと始める異世界…"
+                        },
+                        "zqwR8": {
+                          "enabled": false
+                        },
+                        "P9H5Q": {
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
+                        }
+                      }
+                    },
+                    {
+                      "id": "MwjE5",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work 人付き合いが苦手な未亡人の雪女さ…",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/17600-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "APCmP": {
+                          "fill": "$status-stop-watching"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "x",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "断念",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
+                        },
+                        "TJdPf": {
+                          "content": "人付き合いが苦手な未亡人の雪女さ…"
+                        },
+                        "zqwR8": {
+                          "enabled": false,
+                          "fill": "$primary"
+                        },
+                        "P9H5Q": {
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
+                        }
+                      }
+                    },
+                    {
+                      "id": "YN5Nt",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work 弱気MAX令嬢なのに、辣腕婚約者様…",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/16646-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "TJdPf": {
+                          "content": "弱気MAX令嬢なのに、辣腕婚約者様…"
+                        },
+                        "zqwR8": {
+                          "enabled": false
+                        },
+                        "P9H5Q": {
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
+                        }
+                      }
+                    },
+                    {
+                      "id": "WQyja",
+                      "type": "ref",
+                      "ref": "EUI6b",
+                      "name": "Work マジカル★エクスプローラー",
+                      "width": "fill_container",
+                      "descendants": {
+                        "KWa33": {
+                          "fill": {
+                            "type": "image",
+                            "enabled": true,
+                            "url": "posters/11196-v2.png",
+                            "mode": "cover"
+                          }
+                        },
+                        "FX0eK": {
+                          "enabled": true
+                        },
+                        "APCmP": {
+                          "fill": "$status-watched"
+                        },
+                        "APCmP/nNUku": {
+                          "icon": "check",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/wsqOm": {
+                          "content": "視聴済",
+                          "fill": "$on-image"
+                        },
+                        "APCmP/NAOrU": {
+                          "fill": "$on-image"
+                        },
+                        "TJdPf": {
+                          "content": "マジカル★エクスプローラー"
+                        },
+                        "zqwR8": {
+                          "enabled": false,
+                          "fill": "$secondary"
+                        },
+                        "P9H5Q": {
+                          "content": "2026 年 秋",
+                          "fill": "$muted"
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "frame",
+          "id": "I3XhY",
+          "layoutPosition": "absolute",
+          "x": 280,
+          "y": 435,
+          "name": "Status Menu（ピルの直下に出す）",
+          "width": 220,
+          "fill": "$surface",
+          "cornerRadius": "$radius-lg",
+          "stroke": "$border",
+          "strokeWidth": 1,
+          "effect": {
+            "type": "shadow",
+            "shadowType": "outer",
+            "color": "#0F172A29",
+            "offset": {
+              "x": 0,
+              "y": 8
+            },
+            "blur": 24
+          },
+          "layout": "vertical",
+          "padding": "$space-1",
+          "children": [
+            {
+              "type": "frame",
+              "id": "RQKbu",
+              "name": "Item 視聴中",
+              "width": "fill_container",
+              "height": 36,
+              "cornerRadius": "$radius-md",
+              "gap": "$space-2",
+              "padding": [
+                0,
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Knggy",
+                  "name": "Icon",
+                  "width": 22,
+                  "height": 22,
+                  "fill": "$status-watching",
+                  "cornerRadius": "$radius-full",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "BG7te",
+                      "name": "icon",
+                      "width": 12,
+                      "height": 12,
+                      "icon": "play",
+                      "library": "lucide",
+                      "fill": "$on-image"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "zdtiI",
+                  "name": "Label",
+                  "fill": "$foreground",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "視聴中",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-label",
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "v4AQW",
+              "name": "Item 視聴予定",
+              "width": "fill_container",
+              "height": 36,
+              "fill": "$primary-soft",
+              "cornerRadius": "$radius-md",
+              "gap": "$space-2",
+              "padding": [
+                0,
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "YfV44",
+                  "name": "Icon",
+                  "width": 22,
+                  "height": 22,
+                  "fill": "$status-wanna-watch",
+                  "cornerRadius": "$radius-full",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "LxScV",
+                      "name": "icon",
+                      "width": 12,
+                      "height": 12,
+                      "icon": "calendar-clock",
+                      "library": "lucide",
+                      "fill": "$on-image"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "i80veM",
+                  "name": "Label",
+                  "fill": "$foreground",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "視聴予定",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-label",
+                  "fontWeight": "700"
+                },
+                {
+                  "type": "icon",
+                  "id": "A9fzR",
+                  "name": "check",
+                  "width": 16,
+                  "height": 16,
+                  "icon": "check",
+                  "library": "lucide",
+                  "fill": "$primary"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "y1E9h",
+              "name": "Item 視聴済",
+              "width": "fill_container",
+              "height": 36,
+              "cornerRadius": "$radius-md",
+              "gap": "$space-2",
+              "padding": [
+                0,
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "d7Zv1X",
+                  "name": "Icon",
+                  "width": 22,
+                  "height": 22,
+                  "fill": "$status-watched",
+                  "cornerRadius": "$radius-full",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "hb5p0",
+                      "name": "icon",
+                      "width": 12,
+                      "height": 12,
+                      "icon": "check",
+                      "library": "lucide",
+                      "fill": "$on-image"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "iDclY",
+                  "name": "Label",
+                  "fill": "$foreground",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "視聴済",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-label",
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "mcrsI",
+              "name": "Item 一時停止",
+              "width": "fill_container",
+              "height": 36,
+              "cornerRadius": "$radius-md",
+              "gap": "$space-2",
+              "padding": [
+                0,
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "Q2x93l",
+                  "name": "Icon",
+                  "width": 22,
+                  "height": 22,
+                  "fill": "$status-on-hold",
+                  "cornerRadius": "$radius-full",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "k6BMw",
+                      "name": "icon",
+                      "width": 12,
+                      "height": 12,
+                      "icon": "pause",
+                      "library": "lucide",
+                      "fill": "$on-image"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "VaoLu",
+                  "name": "Label",
+                  "fill": "$foreground",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "一時停止",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-label",
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "Eu5WO",
+              "name": "Item 断念",
+              "width": "fill_container",
+              "height": 36,
+              "cornerRadius": "$radius-md",
+              "gap": "$space-2",
+              "padding": [
+                0,
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "frame",
+                  "id": "ay8F0",
+                  "name": "Icon",
+                  "width": 22,
+                  "height": 22,
+                  "fill": "$status-stop-watching",
+                  "cornerRadius": "$radius-full",
+                  "justifyContent": "center",
+                  "alignItems": "center",
+                  "children": [
+                    {
+                      "type": "icon",
+                      "id": "acY1d",
+                      "name": "icon",
+                      "width": 12,
+                      "height": 12,
+                      "icon": "x",
+                      "library": "lucide",
+                      "fill": "$on-image"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "id": "B3iGY",
+                  "name": "Label",
+                  "fill": "$foreground",
+                  "textGrowth": "fixed-width",
+                  "width": "fill_container",
+                  "content": "断念",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-label",
+                  "fontWeight": "500"
+                }
+              ]
+            },
+            {
+              "type": "frame",
+              "id": "mfVbd",
+              "name": "Divider",
+              "width": "fill_container",
+              "height": 1,
+              "fill": "$border"
+            },
+            {
+              "type": "frame",
+              "id": "Y8Bt9",
+              "name": "Item 外す",
+              "width": "fill_container",
+              "height": 36,
+              "padding": [
+                0,
+                "$space-2"
+              ],
+              "alignItems": "center",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "jonPa",
+                  "name": "Label",
+                  "fill": "$danger",
+                  "content": "ステータスを外す",
+                  "fontFamily": "$font-sans",
+                  "fontSize": "$font-size-label",
+                  "fontWeight": "normal"
                 }
               ]
             }
@@ -36370,6 +39978,91 @@
         },
         {
           "value": "#0F172A",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "status-watching": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#4F46E5",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#4F46E5",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "status-wanna-watch": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B45309",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#B45309",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "status-watched": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#15803D",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#15803D",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "status-on-hold": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#64748B",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#64748B",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "status-stop-watching": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#3F3F46",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#52525B",
           "theme": {
             "mode": "dark"
           }
