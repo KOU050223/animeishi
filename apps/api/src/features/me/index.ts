@@ -1,4 +1,4 @@
-import { AVATAR_PATH_PREFIX } from "@animeishi/shared";
+import { AVATAR_PATH_PREFIX, validateHandle } from "@animeishi/shared";
 import { Hono } from "hono";
 import type { Context } from "hono";
 import {
@@ -6,6 +6,7 @@ import {
   deleteMeishiSnapshotRoute,
   getBlocksRoute,
   getDeletionSummaryRoute,
+  getHandleAvailabilityRoute,
   getProfileRoute,
   postDeletionFeedbackRoute,
   updateProfileRoute,
@@ -20,6 +21,7 @@ import {
   findUserById,
   recordAnonymousDeletionFeedback,
   DeletedUserError,
+  HandleTakenError,
 } from "../users/repository";
 import { listCardSnapshotKeysForUserDeletion } from "../exchange-records/repository";
 import { EXCHANGE_CARD_SNAPSHOT_KEY_PREFIX } from "../exchange-records/cardSnapshot";
@@ -215,6 +217,20 @@ const me = app
       200,
     );
   })
+  .openapi(getHandleAvailabilityRoute, async (c) => {
+    const { handle } = c.req.valid("query");
+    const validation = validateHandle(handle);
+    if (!validation.ok) {
+      return c.json({ available: false, reason: validation.code }, 200);
+    }
+    const db = createDb(getBindings(c).DB);
+    const repo = usersRepository(db, c.var.clerkUserId);
+    const taken = await repo.isHandleTaken(handle);
+    return c.json(
+      { available: !taken, reason: taken ? ("handle_taken" as const) : null },
+      200,
+    );
+  })
   .openapi(updateProfileRoute, async (c) => {
     const data = c.req.valid("json");
     const db = createDb(getBindings(c).DB);
@@ -222,13 +238,25 @@ const me = app
 
     const existing = await repo.getMyProfile();
 
-    const profile = await repo.upsertMyProfile({
-      username: data.username ?? c.var.clerkUserId,
-      bio: data.bio ?? null,
-      favoriteQuote: data.favoriteQuote ?? null,
-      isPublic: data.isPublic ?? existing?.isPublic ?? true,
-      profileImageUrl: existing?.profileImageUrl ?? null,
-    });
+    let profile;
+    try {
+      profile = await repo.upsertMyProfile({
+        username: data.username ?? c.var.clerkUserId,
+        handle: data.handle,
+        bio: data.bio ?? null,
+        favoriteQuote: data.favoriteQuote ?? null,
+        isPublic: data.isPublic ?? existing?.isPublic ?? true,
+        profileImageUrl: existing?.profileImageUrl ?? null,
+      });
+    } catch (e) {
+      if (e instanceof HandleTakenError) {
+        return c.json(
+          { error: "Handle is already taken", code: "handle_taken" },
+          409,
+        );
+      }
+      throw e;
+    }
 
     if (data.selectedGenres !== undefined) {
       await repo.setMyGenres(data.selectedGenres);

@@ -33,6 +33,23 @@ import { deleteFriendThanksBetween } from "../friend-thanks/repository";
 import { notBlockedBetween } from "./blockConditions";
 import { toUnixSeconds } from "@api/db/unixSeconds";
 
+export class HandleTakenError extends Error {
+  constructor(handle: string) {
+    super(`ハンドルがすでに使われています: ${handle}`);
+    this.name = "HandleTakenError";
+  }
+}
+
+function isHandleUniqueViolation(e: unknown): boolean {
+  const texts = [
+    e instanceof Error ? e.message : "",
+    e instanceof Error && e.cause instanceof Error ? e.cause.message : "",
+  ];
+  return texts.some(
+    (t) => t.includes("UNIQUE constraint") && t.includes("handle"),
+  );
+}
+
 export class UserNotFoundError extends Error {
   constructor(userId: string) {
     super(`ユーザーが見つかりません: ${userId}`);
@@ -224,6 +241,15 @@ export async function findUserById(
   });
 }
 
+export async function findUserByHandle(
+  db: DrizzleDb,
+  handle: string,
+): Promise<User | undefined> {
+  return db.query.users.findFirst({
+    where: sql`lower(${users.handle}) = ${handle.toLowerCase()}`,
+  });
+}
+
 export async function findUserGenres(
   db: DrizzleDb,
   userId: string,
@@ -271,6 +297,17 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
       });
     },
 
+    async isHandleTaken(handle: string): Promise<boolean> {
+      const row = await db.query.users.findFirst({
+        where: and(
+          sql`lower(${users.handle}) = ${handle}`,
+          sql`${users.id} <> ${currentUserId}`,
+        ),
+        columns: { id: true },
+      });
+      return row !== undefined;
+    },
+
     async upsertMyProfile(
       data: Omit<NewUser, "id" | "createdAt" | "updatedAt">,
     ): Promise<User> {
@@ -278,6 +315,9 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
       const updateFragments = [sql`updated_at = excluded.updated_at`];
       if (data.username !== undefined) {
         updateFragments.push(sql`username = excluded.username`);
+      }
+      if (data.handle !== undefined) {
+        updateFragments.push(sql`handle = excluded.handle`);
       }
       if (data.bio !== undefined) {
         updateFragments.push(sql`bio = excluded.bio`);
@@ -293,22 +333,31 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
           sql`profile_image_url = excluded.profile_image_url`,
         );
       }
-      await db.run(sql`
-        INSERT INTO ${users} (
-          id, username, bio, favorite_quote, is_public,
-          profile_image_url, created_at, updated_at
-        )
-        SELECT
-          ${currentUserId}, ${data.username ?? null}, ${data.bio ?? null},
-          ${data.favoriteQuote ?? null}, ${data.isPublic === false ? 0 : 1},
-          ${data.profileImageUrl ?? null}, ${now}, ${now}
-        WHERE NOT EXISTS (
-          SELECT 1 FROM ${deletedUsers}
-          WHERE ${deletedUsers.userId} = ${currentUserId}
-        )
-        ON CONFLICT(id) DO UPDATE SET
-          ${sql.join(updateFragments, sql`, `)}
-      `);
+      try {
+        await db.run(sql`
+          INSERT INTO ${users} (
+            id, username, handle, bio, favorite_quote, is_public,
+            profile_image_url, created_at, updated_at
+          )
+          SELECT
+            ${currentUserId}, ${data.username ?? null}, ${data.handle ?? null},
+            ${data.bio ?? null}, ${data.favoriteQuote ?? null},
+            ${data.isPublic === false ? 0 : 1},
+            ${data.profileImageUrl ?? null}, ${now}, ${now}
+          WHERE NOT EXISTS (
+            SELECT 1 FROM ${deletedUsers}
+            WHERE ${deletedUsers.userId} = ${currentUserId}
+          )
+          ON CONFLICT(id) DO UPDATE SET
+            ${sql.join(updateFragments, sql`, `)}
+        `);
+      } catch (e) {
+        const handle = data.handle;
+        if (typeof handle === "string" && isHandleUniqueViolation(e)) {
+          throw new HandleTakenError(handle);
+        }
+        throw e;
+      }
       return readMyProfileOrThrow();
     },
 

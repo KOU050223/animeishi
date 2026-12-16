@@ -96,4 +96,28 @@ describe("profileUpdateSchema", () => {
       }).success,
     ).toBe(false);
   });
+
+  describe("handle", () => {
+    it("英小文字・数字・アンダースコア 3〜20 文字を受け入れる", () => {
+      expect(
+        profileUpdateSchema.safeParse({ handle: "uomi_050223" }).success,
+      ).toBe(true);
+    });
+
+    it.each([
+      ["ab", "handle_too_short"],
+      ["a".repeat(21), "handle_too_long"],
+      ["Upper", "handle_invalid_chars"],
+      ["user!", "handle_invalid_chars"],
+      ["user", "handle_reserved"],
+    ])("%s は %s を返す", (handle, code) => {
+      const result = profileUpdateSchema.safeParse({ handle });
+      expect(result.success).toBe(false);
+      if (!result.success) {
+        expect(result.error.issues[0]).toMatchObject({
+          params: { code },
+        });
+      }
+    });
+  });
 });
