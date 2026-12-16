@@ -8,8 +8,7 @@ const REDIRECTS: Record<string, string> = {
   "anime-list.tsx": "/(tabs)/library?section=anime",
   "watch-history.tsx": "/(tabs)/library?section=history",
   "favorites.tsx": "/(tabs)/library?section=favorites",
-  "qr.tsx": "/(tabs)/card?section=qr",
-  "friends.tsx": "/(tabs)/card?section=friends&requests=open",
+  "qr.tsx": "/qr-exchange",
   "profile.tsx": "/(tabs)/card",
 };
 
@@ -23,11 +22,17 @@ describe("旧タブパスのリダイレクト", () => {
     },
   );
 
+  test("friends.tsx はフレンド一覧画面を出す", () => {
+    const source = fs.readFileSync(path.join(appDir, "friends.tsx"), "utf8");
+
+    expect(source).toContain("<FriendsSection />");
+  });
+
   test("social.tsx は旧 section ごと新しい場所へ Redirect する", () => {
     const source = fs.readFileSync(path.join(appDir, "social.tsx"), "utf8");
 
-    expect(source).toContain('"/(tabs)/card?section=qr"');
-    expect(source).toContain('"/(tabs)/card?section=friends&requests=open"');
+    expect(source).toContain('"/qr-exchange"');
+    expect(source).toContain('"/friends?requests=open"');
     expect(source).toContain(
       'if (section === "activity") return <Redirect href="/"',
     );

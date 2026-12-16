@@ -142,7 +142,7 @@ function HomeHeaderButtons() {
         testID="home-open-qr"
         icon="qr-code-outline"
         label={t("QR 交換")}
-        onPress={() => router.push("/(tabs)/card?section=qr")}
+        onPress={() => router.push("/qr-exchange")}
       />
       <HeaderIconButton
         testID="home-open-feedback"

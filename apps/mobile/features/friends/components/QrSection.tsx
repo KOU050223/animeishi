@@ -46,16 +46,21 @@ const COPIED_LABEL_MS = 2000;
 
 type Mode = "nearby" | "generate" | "scan";
 
-export function QrSection() {
+export function QrSection({
+  initialMode,
+}: {
+  initialMode?: "generate" | "scan" | undefined;
+}) {
   const { t } = useTranslation();
-  const [mode, setMode] = useState<Mode>(() =>
-    nearbyExchange.platformAvailable ? "nearby" : "generate",
+  const [mode, setMode] = useState<Mode>(
+    () =>
+      initialMode ?? (nearbyExchange.platformAvailable ? "nearby" : "generate"),
   );
   const isFocused = useIsFocused();
 
   useEffect(() => {
     if (isFocused) {
-      trackEvent("qr_exchange_start", undefined, { screen: "social" });
+      trackEvent("qr_exchange_start", undefined, { screen: "qr_exchange" });
     }
   }, [isFocused]);
 
@@ -133,7 +138,7 @@ function GenerateView() {
 
   useEffect(() => {
     if (isFocused && isSignedIn && userId) {
-      trackEvent("meishi_share", undefined, { screen: "social" });
+      trackEvent("meishi_share", undefined, { screen: "qr_exchange" });
     }
   }, [isFocused, isSignedIn, userId]);
 
@@ -290,7 +295,7 @@ function MeishiPickerChip({
       testID={testID}
     >
       <Text
-        className={`text-xs font-medium ${active ? "text-white" : "text-secondary"}`}
+        className={`text-xs font-medium ${active ? "text-on-primary" : "text-secondary"}`}
       >
         {name}
         {isDefault ? `（${t("既定")}）` : ""}
@@ -456,7 +461,7 @@ function ScanView({ onShowMyQr }: { onShowMyQr: () => void }) {
 
   useEffect(() => {
     if (isFocused) {
-      trackEvent("qr_scan_start", undefined, { screen: "social" });
+      trackEvent("qr_scan_start", undefined, { screen: "qr_exchange" });
     }
   }, [isFocused]);
   const [exchangeResult, setExchangeResult] = useState<ExchangeResult | null>(

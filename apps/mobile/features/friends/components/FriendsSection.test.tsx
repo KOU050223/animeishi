@@ -37,10 +37,11 @@ let mockRequestsData: {
   sent: MockRequestItem[];
 } = { received: [], sent: [] };
 
+let mockParams: { requests?: string } = {};
 let mockFocusCallback: (() => void) | undefined;
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: (...args: unknown[]) => mockPush(...args) }),
-  useLocalSearchParams: () => ({}),
+  useLocalSearchParams: () => mockParams,
   useFocusEffect: (cb: () => void) => {
     mockFocusCallback = cb;
   },
@@ -407,5 +408,29 @@ describe("FriendsSection", () => {
       mockFocusCallback?.();
     });
     expect(mockThanksRefetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("通知からの遷移", () => {
+  it("requests=open では申請確認を開いた状態で表示する", async () => {
+    mockParams = { requests: "open" };
+    mockRequestsData = {
+      received: [
+        {
+          id: 1,
+          userId: "user_requester",
+          username: "申請者",
+          bio: null,
+          favoriteQuote: null,
+          profileImageUrl: null,
+        },
+      ],
+      sent: [],
+    };
+    await render(<FriendsSection />);
+
+    expect(
+      screen.getByTestId("friend-request-item-user_requester"),
+    ).toBeTruthy();
   });
 });

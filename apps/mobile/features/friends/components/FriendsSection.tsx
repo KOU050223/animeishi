@@ -44,7 +44,14 @@ export function FriendsSection() {
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
   const params = useLocalSearchParams<{ requests?: string }>();
-  const [showRequests, setShowRequests] = useState(params.requests === "open");
+  const [requestVisibility, setRequestVisibility] = useState<{
+    param: string | undefined;
+    open: boolean;
+  } | null>(null);
+  const showRequests =
+    requestVisibility !== null && requestVisibility.param === params.requests
+      ? requestVisibility.open
+      : params.requests === "open";
 
   const { data: friends, isLoading, isError, refetch } = useFriends();
   const { data: exchangeRecords, refetch: refetchRecords } =
@@ -129,7 +136,7 @@ export function FriendsSection() {
           accessibilityRole="button"
           accessibilityLabel={t("フレンド一覧を再取得")}
         >
-          <Text className="text-white font-semibold">{t("再試行")}</Text>
+          <Text className="text-on-primary font-semibold">{t("再試行")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -151,7 +158,12 @@ export function FriendsSection() {
         visibleCount={visibleList.length}
         friendRequestCount={received.length}
         requestsExpanded={showRequests}
-        onToggleRequests={() => setShowRequests((current) => !current)}
+        onToggleRequests={() =>
+          setRequestVisibility({
+            param: params.requests,
+            open: !showRequests,
+          })
+        }
         eventNames={eventNames}
         effectiveFilter={effectiveFilter}
         onChangeFilter={setEventFilter}
@@ -284,8 +296,8 @@ function FriendsListHeader({
             {t("フレンド {{count}} 人", { count: friendCount })}
           </Text>
           {friendRequestCount > 0 ? (
-            <View className="min-w-5 items-center rounded-full bg-red-600 px-1.5 py-0.5">
-              <Text className="text-[10px] font-semibold text-white">
+            <View className="min-w-5 items-center rounded-full bg-badge px-1.5 py-0.5">
+              <Text className="text-[10px] font-semibold text-on-foreground">
                 {friendRequestCount}
               </Text>
             </View>
@@ -387,7 +399,9 @@ function EventFilterChip({
         selected ? "border-indigo-600 bg-primary" : "border-border"
       }`}
     >
-      <Text className={`text-xs ${selected ? "text-white" : "text-secondary"}`}>
+      <Text
+        className={`text-xs ${selected ? "text-on-primary" : "text-secondary"}`}
+      >
         {label}
       </Text>
     </TouchableOpacity>

@@ -43,6 +43,7 @@ run_worker_first = [
   "/meishi",
   "/meishi/*",
   "/qr",
+  "/qr-exchange",
   "/hiroba",
   "/library",
   "/card",

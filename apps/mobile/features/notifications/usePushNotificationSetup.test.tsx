@@ -103,13 +103,11 @@ describe("usePushNotificationSetup", () => {
       notification: {
         request: {
           content: {
-            data: { path: "/(tabs)/card?section=friends&requests=open" },
+            data: { path: "/friends?requests=open" },
           },
         },
       },
     });
-    expect(mockPush).toHaveBeenCalledWith(
-      "/(tabs)/card?section=friends&requests=open",
-    );
+    expect(mockPush).toHaveBeenCalledWith("/friends?requests=open");
   });
 });

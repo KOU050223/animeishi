@@ -46,7 +46,7 @@ export function ThanksScreen() {
       router.back();
       return;
     }
-    router.replace("/(tabs)/card?section=friends");
+    router.replace("/friends");
   };
 
   const screenOptions = (

@@ -54,7 +54,7 @@ appId: dev.uomi.animeishi
     id: card-tab-button
 - extendedWaitUntil:
     visible:
-      id: meishi-tab-section-meishi
+      id: meishi-show-qr-button
     timeout: 15000
 - takeScreenshot: phase2-card-${THEME}
 

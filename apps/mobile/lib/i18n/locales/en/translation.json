@@ -524,7 +524,6 @@
   "プロフィールを再取得": "Reload profile",
   "名刺プレビュー": "Business card preview",
   "名刺一覧で「既定」にした名刺がここに表示されます。まだ名刺が無いときは既定のデザインで表示され、公開プロフィールにも同じ名刺が出ます": "The card you set as default in your card list is shown here. If you haven't created one, the default design is shown — and the same card appears on your public profile.",
-  "2本指を広げると拡大できます": "Pinch to zoom in",
   "クリックすると名刺を拡大表示できます": "Click to enlarge your card",
   "名刺を拡大": "Zoom in on card",
   "名刺を閉じる": "Close enlarged card",
@@ -1603,12 +1602,18 @@
   "取り込み": "Import",
   "名刺タブ": "Card tab",
   "実績 {{earned}} / {{total}}": "Achievements {{earned}} / {{total}}",
-  "実績 {{earned}} / {{total}}・{{title}}": "Achievements {{earned}} / {{total}} · {{title}}",
   "実績一覧を開く": "Open achievements",
   "時間をおいて再度お試しください": "Please try again later",
   "機能一覧・法務": "Features & legal",
   "設定": "Settings",
   "通知設定": "Notification settings",
   "通知設定を開く": "Open notification settings",
-  "開発": "Development"
+  "開発": "Development",
+  "QR を見せる": "Show QR code",
+  "読み取る": "Scan",
+  "名刺一覧（{{count}} 枚）": "Card list ({{count}})",
+  "申請 {{count}}": "Requests {{count}}",
+  "フレンド一覧を開く": "Open friends list",
+  "最近：{{title}}": "Latest: {{title}}",
+  "今日 名刺を交換": "Exchanged cards today"
 }

@@ -49,7 +49,7 @@ export async function sendFriendRequestPush(
       sound: "default" as const,
       data: {
         type: `friend_request_${event.kind}`,
-        path: "/(tabs)/card?section=friends&requests=open",
+        path: "/friends?requests=open",
       },
     })),
   );

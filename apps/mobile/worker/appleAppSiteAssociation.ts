@@ -21,6 +21,7 @@ export const appleAppSiteAssociation = {
           { "/": "/favorites", comment: "お気に入り" },
           { "/": "/friends", comment: "フレンド" },
           { "/": "/qr", comment: "名刺交換 QR" },
+          { "/": "/qr-exchange", comment: "QR交換" },
           { "/": "/achievements", comment: "実績" },
           { "/": "/analysis", comment: "視聴傾向分析" },
           { "/": "/changelog", comment: "更新情報" },
