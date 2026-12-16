@@ -15,6 +15,26 @@ describe("root router layout", () => {
     expect(source).not.toContain('<Stack.Screen name="user" />');
   });
 
+  test("declares the public handle profile route", () => {
+    const source = fs.readFileSync(
+      path.join(rootDir, "app/_layout.tsx"),
+      "utf8",
+    );
+
+    expect(source).toContain('<Stack.Screen name="[handle]" />');
+    expect(source).toContain('segments[0] === "[handle]"');
+  });
+
+  test("does not redirect to handle setup during onboarding", () => {
+    const source = fs.readFileSync(
+      path.join(rootDir, "app/_layout.tsx"),
+      "utf8",
+    );
+
+    expect(source).toContain('segments[0] !== "onboarding"');
+    expect(source).toContain('postAuthFlow === "idle"');
+  });
+
   test("declares the public legal document routes", () => {
     const source = fs.readFileSync(
       path.join(rootDir, "app/_layout.tsx"),

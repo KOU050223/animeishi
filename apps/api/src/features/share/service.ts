@@ -479,7 +479,7 @@ export function buildSharedTierListHtml(
         : `${list.ownerUsername} の Tier 表`;
 
   return renderSharePage({
-    title: `${list.title} - Animeishi`,
+    title: `${list.title} - アニ名刺`,
     metaDescription:
       list.kind === "character"
         ? ownerLine
@@ -541,7 +541,7 @@ export function buildSharedWorkListHtml(
   );
 
   return renderSharePage({
-    title: `${list.title} - Animeishi`,
+    title: `${list.title} - アニ名刺`,
     metaDescription: `${list.ownerUsername} の作品リスト`,
     canonicalUrl,
     ogImage: pickWorkOgImage(list.items, requestUrl),
@@ -594,7 +594,7 @@ export function notFoundHtml(): string {
 function notFoundPage(kind: string): string {
   const heading = `${kind}が見つかりません`;
   return renderSharePage({
-    title: `${heading} - Animeishi`,
+    title: `${heading} - アニ名刺`,
     kind,
     heading,
     bodyHtml: html`<p class="empty">この共有リンクは無効になったか、存在しません。</p>`,
@@ -838,7 +838,7 @@ export function buildSharedWatchHistoryHtml(
       : "条件に合う作品はありません。";
 
   return renderSharePage({
-    title: `${history.ownerUsername} の視聴履歴 - Animeishi`,
+    title: `${history.ownerUsername} の視聴履歴 - アニ名刺`,
     metaDescription: `${history.ownerUsername} のアニメ視聴履歴`,
     canonicalUrl,
     ogImage: history.items
@@ -853,7 +853,7 @@ export function buildSharedWatchHistoryHtml(
       label: "あなたも視聴履歴を記録する",
     },
     heading: `${history.ownerUsername} の視聴履歴`,
-    ownerLine: "Animeishi で共有された視聴履歴",
+    ownerLine: "アニ名刺で共有された視聴履歴",
     statsHtml: statsHtml([
       { label: "作品", value: history.items.length },
       { label: "視聴済", value: counts.get("WATCHED") ?? 0 },
@@ -943,7 +943,7 @@ export function buildSharedSeasonBestHtml(
   );
 
   return renderSharePage({
-    title: `${best.ownerUsername} の${heading} - Animeishi`,
+    title: `${best.ownerUsername} の${heading} - アニ名刺`,
     metaDescription: `${best.ownerUsername} が選んだ${seasonLabel}アニメのベスト ${best.items.length} 本 ${SEASON_BEST_HASHTAG}`,
     canonicalUrl,
     ogImage: pickWorkOgImage(best.items, requestUrl),

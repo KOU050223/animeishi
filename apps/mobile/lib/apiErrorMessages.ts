@@ -20,6 +20,13 @@ const API_ERROR_MESSAGE_KEYS = {
   comment_too_long: "コメントは500文字以内で入力してください",
   inappropriate_content: "不適切な内容が含まれています",
   duplicate_genre: "ジャンルが重複しています",
+  handle_required: "ハンドルを入力してください",
+  handle_too_short: "ハンドルは3文字以上で入力してください",
+  handle_too_long: "ハンドルは20文字以内で入力してください",
+  handle_invalid_chars:
+    "ハンドルには英小文字・数字・アンダースコアだけを使えます",
+  handle_reserved: "このハンドルは使用できません",
+  handle_taken: "このハンドルはすでに使われています",
 } satisfies Record<string, TranslationKey>;
 
 export function apiErrorMessageKey(

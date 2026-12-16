@@ -55,6 +55,10 @@ import {
   WATCH_STATUS_LABELS,
   type WatchState,
 } from "@mobile/features/watch-history/watchStatusLabels";
+import {
+  useWatchedStampTrigger,
+  WatchedStampOverlay,
+} from "@mobile/features/watch-history/components/watched-stamp";
 import { useAnimeListPalette, useAnimeListStyles } from "./animeListStyles";
 import {
   adjacentSeasonParams,
@@ -237,7 +241,8 @@ export function AnimeListContent({
     sort.sortKey,
     sort.sortOrder,
   );
-  const { data: watchHistory } = useWatchHistory();
+  const { data: watchHistory, dataUpdatedAt: watchStateUpdatedAt } =
+    useWatchHistory();
   const {
     isConnected: isAnnictConnected,
     isLoading: isAnnictConnectionLoading,
@@ -282,6 +287,7 @@ export function AnimeListContent({
       cardWidth={cardWidth}
       watchState={watchStateByWorkId.get(item.annictWorkId) ?? null}
       watchStateKnown={watchHistory !== undefined}
+      watchStateUpdatedAt={watchStateUpdatedAt}
       isAnnictConnected={isAnnictConnected}
       isAnnictConnectionLoading={isAnnictConnectionLoading}
       onWatchStatusTokenError={promptAnnictTokenError}
@@ -389,6 +395,7 @@ function AnimeCard({
   cardWidth,
   watchState,
   watchStateKnown,
+  watchStateUpdatedAt,
   isAnnictConnected,
   isAnnictConnectionLoading,
   onWatchStatusTokenError,
@@ -402,6 +409,7 @@ function AnimeCard({
   cardWidth: number;
   watchState: WatchState | null;
   watchStateKnown: boolean;
+  watchStateUpdatedAt: number;
   isAnnictConnected: boolean;
   isAnnictConnectionLoading: boolean;
   onWatchStatusTokenError: (error: unknown) => boolean;
@@ -417,7 +425,13 @@ function AnimeCard({
     workId: item.annictWorkId,
     serverState: watchState,
     serverStateKnown: watchStateKnown,
+    serverStateUpdatedAt: watchStateUpdatedAt,
     onTokenError: onWatchStatusTokenError,
+  });
+  const watchedStamp = useWatchedStampTrigger({
+    currentState: status.currentState,
+    feedback: status.feedback,
+    resetKey: item.annictWorkId,
   });
   const pillAnchorRef = useRef<ViewInstance>(null);
   const openDetailsAfterPickerClose = useRef(false);
@@ -451,11 +465,13 @@ function AnimeCard({
   }
 
   function selectStatus(state: WatchState) {
+    watchedStamp.markStatusSelection(state, status.currentState);
     closeStatusPicker();
     status.changeStatus(state);
   }
 
   function clearStatus() {
+    watchedStamp.markStatusSelection(null, status.currentState);
     closeStatusPicker();
     status.changeStatus(null);
   }
@@ -548,6 +564,13 @@ function AnimeCard({
               </View>
             </View>
           </View>
+          {watchedStamp.trigger > 0 ? (
+            <WatchedStampOverlay
+              key={watchedStamp.trigger}
+              onDone={watchedStamp.complete}
+              testID={`anime-item-watched-stamp-${item.annictWorkId}`}
+            />
+          ) : null}
         </View>
       </View>
       {pickerMounted ? (

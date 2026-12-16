@@ -107,6 +107,72 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
     client = createTestQueryClient();
   });
 
+  it("作品 ID を含む mutationKey を付ける", async () => {
+    mockPut.mockResolvedValue({ ok: true, json: async () => ({}) });
+    mockDelete.mockResolvedValue({ ok: true, headers: { get: () => "" } });
+
+    const { result } = await renderHook(
+      () => ({
+        upsert: useUpsertWatchHistory(1),
+        remove: useDeleteWatchHistory(1),
+      }),
+      { wrapper: createWrapper(client) },
+    );
+
+    await act(() => {
+      result.current.upsert.mutate({
+        annictWorkId: 1,
+        data: { state: "WATCHED" },
+      });
+      result.current.remove.mutate(1);
+    });
+
+    const keys = client
+      .getMutationCache()
+      .getAll()
+      .map((mutation) => mutation.options.mutationKey);
+    expect(keys).toContainEqual([
+      "watch-history",
+      "write",
+      userId,
+      1,
+      "upsert",
+    ]);
+    expect(keys).toContainEqual([
+      "watch-history",
+      "write",
+      userId,
+      1,
+      "delete",
+    ]);
+  });
+
+  it("upsert が成功すると完了時刻を mutation context に記録する", async () => {
+    client.setQueryData(queryKey, seedHistory());
+    mockPut.mockResolvedValue({
+      ok: true,
+      json: async () => ({ annictWorkId: 1, state: "WATCHED" }),
+    });
+
+    const { result } = await renderHook(() => useUpsertWatchHistory(), {
+      wrapper: createWrapper(client),
+    });
+
+    await act(() => {
+      result.current.mutate({
+        annictWorkId: 1,
+        data: { state: "WATCHED" },
+      });
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const [mutation] = client.getMutationCache().getAll();
+    const context = mutation?.state.context as
+      | { completedAt?: number }
+      | undefined;
+    expect(context?.completedAt).toBeGreaterThan(0);
+  });
+
   it("API 応答を待たずキャッシュのステータスを先に書き換える", async () => {
     client.setQueryData(queryKey, seedHistory());
     let resolvePut: (v: unknown) => void = () => {};
@@ -406,6 +472,30 @@ describe("useDeleteWatchHistory の楽観的更新", () => {
     loggedInUser({ userId });
     setMockClerkState({ getToken: async () => "test-token" });
     client = createTestQueryClient();
+  });
+
+  it("delete が成功すると完了時刻を mutation context に記録する", async () => {
+    client.setQueryData(queryKey, seedHistory());
+    mockDelete.mockResolvedValue({
+      ok: true,
+      headers: { get: () => "application/json" },
+      json: async () => ({ success: true }),
+    });
+
+    const { result } = await renderHook(() => useDeleteWatchHistory(), {
+      wrapper: createWrapper(client),
+    });
+
+    await act(() => {
+      result.current.mutate(1);
+    });
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    const [mutation] = client.getMutationCache().getAll();
+    const context = mutation?.state.context as
+      | { completedAt?: number }
+      | undefined;
+    expect(context?.completedAt).toBeGreaterThan(0);
   });
 
   it("API 応答を待たずキャッシュから行を先に消す", async () => {

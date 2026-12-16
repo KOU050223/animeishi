@@ -211,7 +211,7 @@ describe("GET /user/:uid", () => {
     expect(html).toContain(
       'rel="canonical" href="http://localhost/user/user_ogp001"',
     );
-    expect(html).toContain('property="og:site_name" content="Animeishi"');
+    expect(html).toContain('property="og:site_name" content="アニ名刺"');
   });
 
   it("PUBLIC_WEB_URL 設定時は og:url / canonical が Web ドメインを指す", async () => {
@@ -692,5 +692,80 @@ describe("GET /user/:uid", () => {
       expect(res.status).toBe(200);
       expect(res.headers.get("content-type") ?? "").toContain("text/html");
     });
+  });
+});
+
+describe("GET /user/by-handle/:handle", () => {
+  let db: Awaited<ReturnType<typeof setupTestDb>>;
+
+  beforeEach(async () => {
+    db = await setupTestDb(env.DB);
+    clerkMock.behavior = "handshake";
+  });
+
+  it("ハンドルから公開プロフィール JSON を返す", async () => {
+    const now = new Date();
+    await db.insert(users).values({
+      id: "user_handle_json",
+      username: "ハンドルユーザー",
+      handle: "public_handle",
+      isPublic: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const app = buildApp();
+    const res = await app.request(
+      "/user/by-handle/public_handle",
+      { method: "GET" },
+      TEST_BINDINGS,
+    );
+
+    expect(res.status).toBe(200);
+    await expect(
+      res.json<{ id: string; handle: string | null }>(),
+    ).resolves.toMatchObject({
+      id: "user_handle_json",
+      handle: "public_handle",
+    });
+  });
+
+  it("OGP HTML の og:url と canonical はハンドル URL になる", async () => {
+    const now = new Date();
+    await db.insert(users).values({
+      id: "user_handle_ogp",
+      username: "ハンドルユーザー",
+      handle: "ogp_handle",
+      isPublic: true,
+      createdAt: now,
+      updatedAt: now,
+    });
+
+    const app = buildApp();
+    const res = await app.request(
+      "/user/user_handle_ogp",
+      { method: "GET", headers: { Accept: "text/html" } },
+      { ...TEST_BINDINGS, PUBLIC_WEB_URL: "https://animeishi.uomi.dev" },
+    );
+
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain(
+      'property="og:url" content="https://animeishi.uomi.dev/ogp_handle"',
+    );
+    expect(html).toContain(
+      'rel="canonical" href="https://animeishi.uomi.dev/ogp_handle"',
+    );
+    expect(html).toContain('href="animeishi://user/user_handle_ogp"');
+  });
+
+  it("存在しないハンドルは 404 を返す", async () => {
+    const app = buildApp();
+    const res = await app.request(
+      "/user/by-handle/not_exists",
+      { method: "GET" },
+      TEST_BINDINGS,
+    );
+    expect(res.status).toBe(404);
   });
 });

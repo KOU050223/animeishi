@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "./index";
 
@@ -150,6 +150,17 @@ describe("AASA（apple-app-site-association）", () => {
       "/share/tier-lists/*",
       "/share/work-lists/*",
       "/share/watch-history/*",
+      "/welcome",
+      "/_expo/*",
+      "/assets/*",
+      "/icons/*",
+      "/apple-touch-icon.png",
+      "/favicon.ico",
+      "/manifest.webmanifest",
+      "/ogp.png",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/*",
     ]);
   });
 });
@@ -449,6 +460,38 @@ describe("/user/:uid のクローラ転送", () => {
       "user-agent",
     );
   });
+
+  it("ハンドル URL のクローラ UA は /user/by-handle/:handle へ転送する", async () => {
+    const env = makeEnv();
+    await worker.fetch(
+      req("https://animeishi.uomi.dev/uomi_123", {
+        headers: { "user-agent": BOT_UA, accept: "*/*" },
+      }),
+      env,
+    );
+    const forwarded = env.API?.fetch.mock.calls[0]?.[0];
+    expect(env.API?.fetch).toHaveBeenCalledTimes(1);
+    expect(forwarded?.headers.get("accept")).toBe("text/html");
+    expect(forwarded?.url).toBe(
+      "https://api.example.com/user/by-handle/uomi_123",
+    );
+  });
+
+  it("予約語・2 文字以下・2 セグメントのパスはハンドル転送しない", async () => {
+    const env = makeEnv();
+    for (const path of ["/user", "/ab", "/abc/def"]) {
+      env.API?.fetch.mockClear();
+      env.ASSETS.fetch.mockClear();
+      await worker.fetch(
+        req(`https://animeishi.uomi.dev${path}`, {
+          headers: { "user-agent": BOT_UA },
+        }),
+        env,
+      );
+      expect(env.API?.fetch).not.toHaveBeenCalled();
+      expect(env.ASSETS.fetch).toHaveBeenCalledTimes(1);
+    }
+  });
 });
 
 describe("プリレンダ HTML と SPA フォールバック", () => {
@@ -494,30 +537,40 @@ describe("プリレンダ HTML と SPA フォールバック", () => {
 });
 
 describe("wrangler.toml の run_worker_first", () => {
-  // 一覧ルート（app/<name>/index.tsx）の裸パスは /<name>/* には
-  // マッチせず静的アセットが直配信されるため noindex が付かない。
-  // Worker を通すには裸パスも個別に登録が必要（issue #652）。
+  // public/ のファイルが増えたときに negative pattern の登録漏れを
+  // 検出する。HTML ルートは "/*" で Worker を通す。
   const wranglerToml = readFileSync(
     new URL("../wrangler.toml", import.meta.url),
     "utf8",
   );
 
-  it("AASA が Worker 経由になる", () => {
-    expect(wranglerToml).toContain('"/.well-known/apple-app-site-association"');
+  it("AASA も広い HTML ルート指定で Worker 経由になる", () => {
+    expect(wranglerToml).toContain('"/*"');
   });
 
-  it.each(["/meishi"])("一覧パス %s が Worker 経由になる", (path) => {
-    expect(wranglerToml).toContain(`"${path}"`);
+  it("HTML ルートは広い指定で Worker を通し、public/ の静的ファイルは直配信する", () => {
+    expect(wranglerToml).toContain('"/*"');
+    const patterns = [
+      ...(
+        wranglerToml.match(/run_worker_first = \[([\s\S]*?)\]/)?.[1] ?? ""
+      ).matchAll(/"([^"]+)"/g),
+    ].map((m) => m[1] ?? "");
+    const excluded = (path: string) =>
+      patterns.some(
+        (pattern) =>
+          pattern.startsWith("!/") &&
+          (pattern.endsWith("/*")
+            ? path.startsWith(pattern.slice(1, -1))
+            : path === pattern.slice(1)),
+      );
+    const publicDir = new URL("../public/", import.meta.url);
+    const files = readdirSync(publicDir, {
+      recursive: true,
+      encoding: "utf8",
+    }).filter((file) => file !== "_headers" && file.includes("."));
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((file) => !excluded(`/${file}`))).toEqual([]);
   });
-
-  // Workers の _headers では CSP の許可先（Clerk・Sentry）を環境ごとに
-  // 組み立てられないため、公開ページも Worker を通す（issue #714）。
-  it.each(["/welcome", "/privacy", "/terms", "/support"])(
-    "公開ページ %s が Worker 経由になる",
-    (path) => {
-      expect(wranglerToml).toContain(`"${path}"`);
-    },
-  );
 });
 
 describe("セキュリティヘッダ", () => {

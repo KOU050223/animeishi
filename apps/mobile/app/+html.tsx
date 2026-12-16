@@ -5,6 +5,10 @@ import {
 import type { PropsWithChildren } from "react";
 import { smartAppBanner } from "@mobile/lib/featureFlags/smartAppBanner";
 
+const ORIGIN = "https://animeishi.uomi.dev";
+const DESCRIPTION =
+  "アニメの視聴記録がそのまま名刺に。好きな作品や推しを共有して、アニメ好きとつながろう。";
+
 export default function Html({ children }: PropsWithChildren) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } =
     useServerDocumentContext();
@@ -17,7 +21,9 @@ export default function Html({ children }: PropsWithChildren) {
           name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no"
         />
+        <title>アニ名刺</title>
         <ScrollViewStyleReset />
+        <meta name="theme-color" content="#4F46E5" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="mobile-web-app-capable" content="yes" />
@@ -33,12 +39,43 @@ export default function Html({ children }: PropsWithChildren) {
             // script 要素を抜けられないよう \u003c に置き換える。
             __html: JSON.stringify({
               "@context": "https://schema.org",
-              "@type": "WebSite",
-              name: "アニ名刺",
-              alternateName: "Animeishi",
-              url: "https://animeishi.uomi.dev/",
-              description:
-                "アニメの視聴記録がそのまま名刺に。好きな作品や推しを共有して、アニメ好きとつながろう。",
+              "@graph": [
+                {
+                  "@type": "WebSite",
+                  "@id": `${ORIGIN}/#website`,
+                  name: "アニ名刺",
+                  alternateName: "Animeishi",
+                  url: `${ORIGIN}/`,
+                  inLanguage: "ja",
+                  description: DESCRIPTION,
+                  publisher: { "@id": `${ORIGIN}/#organization` },
+                },
+                {
+                  "@type": "Organization",
+                  "@id": `${ORIGIN}/#organization`,
+                  name: "アニ名刺",
+                  alternateName: "Animeishi",
+                  url: `${ORIGIN}/`,
+                  logo: `${ORIGIN}/icons/icon-512.png`,
+                  email: "support@uomi.dev",
+                },
+                {
+                  "@type": "WebApplication",
+                  name: "アニ名刺",
+                  alternateName: "Animeishi",
+                  url: `${ORIGIN}/`,
+                  description: DESCRIPTION,
+                  applicationCategory: "EntertainmentApplication",
+                  operatingSystem: "Web",
+                  inLanguage: "ja",
+                  offers: {
+                    "@type": "Offer",
+                    price: "0",
+                    priceCurrency: "JPY",
+                  },
+                  publisher: { "@id": `${ORIGIN}/#organization` },
+                },
+              ],
             }).replace(/</g, "\\u003c"),
           }}
         />

@@ -1,9 +1,11 @@
+import { sql } from "drizzle-orm";
 import {
   integer,
   sqliteTable,
   text,
   index,
   unique,
+  uniqueIndex,
 } from "drizzle-orm/sqlite-core";
 
 export const users = sqliteTable(
@@ -11,6 +13,7 @@ export const users = sqliteTable(
   {
     id: text("id").primaryKey(),
     username: text("username").notNull(),
+    handle: text("handle"),
     bio: text("bio"),
     favoriteQuote: text("favorite_quote"),
     isPublic: integer("is_public", { mode: "boolean" }).notNull().default(true),
@@ -24,6 +27,7 @@ export const users = sqliteTable(
     unique("users_watch_history_share_token_unique").on(
       t.watchHistoryShareToken,
     ),
+    uniqueIndex("users_handle_lower_unique").on(sql`lower(${t.handle})`),
   ],
 );
 

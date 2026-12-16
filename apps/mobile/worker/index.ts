@@ -1,3 +1,4 @@
+import { validateHandle } from "@animeishi/shared";
 import { appleAppSiteAssociation } from "./appleAppSiteAssociation";
 import {
   type SecurityHeadersEnv,
@@ -45,6 +46,17 @@ function isUserProfilePath(pathname: string): boolean {
   return /^\/user\/[^/]+\/?$/.test(pathname);
 }
 
+function handleFromProfilePath(pathname: string): string | null {
+  const segment = pathname.replace(/^\//, "").replace(/\/$/, "");
+  if (segment.includes("/")) return null;
+  try {
+    const handle = decodeURIComponent(segment);
+    return validateHandle(handle).ok ? handle : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * OGP・検索目的で HTML を読みに来る既知の bot。SPA は JS なしでは
  * ユーザー固有のメタを返せないため、これらの UA には API の OGP HTML を
@@ -80,6 +92,14 @@ const CRAWLER_UA_TOKENS = [
   "bluesky",
   "embedly",
   "redditbot",
+  // AI 検索がページを引用するときのクローラ。学習用クローラ（GPTBot・ClaudeBot 等）は
+  // 引用元として表示されないため入れない。
+  "oai-searchbot",
+  "chatgpt-user",
+  "perplexitybot",
+  "perplexity-user",
+  "claude-searchbot",
+  "claude-user",
 ];
 
 function isCrawler(request: Request): boolean {
@@ -190,6 +210,20 @@ async function route(request: Request, env: Env): Promise<Response> {
       isCrawler(request)
     ) {
       url.pathname = pathname.replace(/\/$/, "");
+      const res = await forwardToApi(request, url, env, { crawler: true });
+      return withVary(res, "User-Agent");
+    }
+    const res = await env.ASSETS.fetch(request);
+    return withVary(res, "User-Agent");
+  }
+
+  const handle = handleFromProfilePath(pathname);
+  if (handle) {
+    if (
+      (request.method === "GET" || request.method === "HEAD") &&
+      isCrawler(request)
+    ) {
+      url.pathname = `/user/by-handle/${encodeURIComponent(handle)}`;
       const res = await forwardToApi(request, url, env, { crawler: true });
       return withVary(res, "User-Agent");
     }

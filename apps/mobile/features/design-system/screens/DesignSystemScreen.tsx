@@ -24,6 +24,8 @@ const RADIUS_CLASS: Record<RadiusToken, string> = {
   control: "rounded-control",
   card: "rounded-card",
   sheet: "rounded-sheet",
+  media: "rounded-media",
+  pill: "rounded-pill",
 };
 
 function Section({
@@ -113,7 +115,7 @@ export function DesignSystemScreen() {
       </Section>
 
       <Section title="角丸" source="lib/theme/radius.ts">
-        <View className="flex-row gap-4">
+        <View className="flex-row flex-wrap gap-4">
           {(Object.keys(radius) as RadiusToken[]).map((name) => (
             <View key={name} className="items-center gap-1">
               <View

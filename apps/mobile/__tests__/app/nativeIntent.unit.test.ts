@@ -1,6 +1,7 @@
 import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { RESERVED_HANDLES } from "@animeishi/shared";
 import { redirectSystemPath } from "@mobile/app/+native-intent";
 import { appleAppSiteAssociation } from "@mobile/worker/appleAppSiteAssociation";
 
@@ -64,6 +65,9 @@ describe("redirectSystemPath", () => {
         path: "https://animeishi.uomi.dev/user/user_abc?qt=token",
       }),
     ).toBe("/user/user_abc?qt=token");
+    expect(
+      redirectSystemPath({ path: "https://animeishi.uomi.dev/uomi_123" }),
+    ).toBe("/uomi_123");
   });
 
   it("AASA の対象パスは既存の expo-router ルートへ解決される", () => {
@@ -72,7 +76,27 @@ describe("redirectSystemPath", () => {
       (detail) => detail.components.map((component) => component["/"]),
     );
 
+    const components = appleAppSiteAssociation.applinks.details.flatMap(
+      (detail) => detail.components,
+    );
+    expect(
+      components.filter(
+        (component) =>
+          "exclude" in component &&
+          component.exclude === true &&
+          ["/welcome"].includes(component["/"]),
+      ),
+    ).toHaveLength(1);
+
+    const excludedPatterns = new Set(
+      components
+        .filter(
+          (component) => "exclude" in component && component.exclude === true,
+        )
+        .map((component) => component["/"]),
+    );
     for (const pattern of patterns) {
+      if (excludedPatterns.has(pattern)) continue;
       const samplePath = pattern.replaceAll("*", "value");
       const internalPath = redirectSystemPath({
         path: `https://animeishi.uomi.dev${samplePath}`,
@@ -80,6 +104,23 @@ describe("redirectSystemPath", () => {
       expect(
         routes.some((route) => routeMatches(internalPath, route)),
         `${pattern} -> ${internalPath}`,
+      ).toBe(true);
+    }
+  });
+
+  it("トップレベルの静的ルートはハンドル予約語に含まれる", () => {
+    const reserved = new Set<string>(RESERVED_HANDLES);
+    const staticTopLevelRoutes = collectRoutes()
+      .map((route) => route.replace(/^\//, ""))
+      .filter(
+        (route) =>
+          route.length > 0 && !route.includes("/") && !/^\[.+\]$/.test(route),
+      );
+
+    for (const route of staticTopLevelRoutes) {
+      expect(
+        reserved.has(route),
+        `${route} を RESERVED_HANDLES に追加する`,
       ).toBe(true);
     }
   });

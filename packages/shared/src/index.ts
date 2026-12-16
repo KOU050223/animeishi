@@ -19,6 +19,14 @@ export { tierLabelTextColor } from "./tierLabel";
 export { WATCH_STATE_LABELS } from "./watchState";
 export type { WatchState } from "./watchState";
 export {
+  HANDLE_MAX_LENGTH,
+  HANDLE_MIN_LENGTH,
+  HANDLE_PATTERN,
+  RESERVED_HANDLES,
+  validateHandle,
+} from "./handle";
+export type { HandleValidationErrorCode } from "./handle";
+export {
   asciiToFullwidth,
   hiraganaToKatakana,
   katakanaToHiragana,

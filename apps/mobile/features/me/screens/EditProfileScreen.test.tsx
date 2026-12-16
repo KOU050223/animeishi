@@ -24,6 +24,7 @@ jest.mock("@mobile/features/me/useProfile", () => ({
     data: {
       id: "user_1",
       username: "テストユーザー",
+      handle: "test_user",
       bio: "自己紹介",
       favoriteQuote: "セリフ",
       profileImageUrl: null,
@@ -98,6 +99,9 @@ describe("EditProfileScreen", () => {
     expect(screen.getByTestId("profile-username-input").props.value).toBe(
       "テストユーザー",
     );
+    expect(screen.getByTestId("profile-handle-input").props.value).toBe(
+      "test_user",
+    );
     expect(screen.getByText("公開設定")).toBeTruthy();
   });
 
@@ -108,11 +112,16 @@ describe("EditProfileScreen", () => {
       screen.getByTestId("profile-username-input"),
       "新しい名前",
     );
+    await fireEvent.changeText(
+      screen.getByTestId("profile-handle-input"),
+      "New_Handle",
+    );
     await fireEvent.press(screen.getByTestId("profile-save-button"));
 
     expect(mockMutateProfile).toHaveBeenCalledWith(
       {
         username: "新しい名前",
+        handle: "new_handle",
         bio: "自己紹介",
         favoriteQuote: "セリフ",
       },

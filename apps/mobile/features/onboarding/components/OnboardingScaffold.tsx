@@ -18,7 +18,7 @@ export function OnboardingScaffold({
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
-  onSkip: () => void;
+  onSkip?: () => void;
 }) {
   const { t } = useTranslation();
 
@@ -32,13 +32,17 @@ export function OnboardingScaffold({
               total: totalSteps,
             })}
           </Text>
-          <TouchableOpacity
-            onPress={onSkip}
-            testID="onboarding-skip"
-            accessibilityRole="button"
-          >
-            <Text className="text-sm text-muted">{t("スキップ")}</Text>
-          </TouchableOpacity>
+          {onSkip ? (
+            <TouchableOpacity
+              onPress={onSkip}
+              testID="onboarding-skip"
+              accessibilityRole="button"
+            >
+              <Text className="text-sm text-muted">{t("スキップ")}</Text>
+            </TouchableOpacity>
+          ) : (
+            <View />
+          )}
         </View>
         <View className="h-1.5 overflow-hidden rounded-full bg-surface-strong">
           <View

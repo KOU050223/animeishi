@@ -3,6 +3,8 @@ import { ScrollView, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { useTranslation } from "react-i18next";
 import { MalAttribution } from "@mobile/components/profile/MalAttribution";
+import { FaqJsonLd } from "./FaqJsonLd";
+import { landingFaq } from "./landingFaq";
 
 const sampleWorks = [
   "星屑のアトリエ",
@@ -18,6 +20,7 @@ const sampleTiers = [
 
 export default function LandingPage() {
   const { t } = useTranslation();
+  const faq = landingFaq(t);
 
   return (
     <ScrollView
@@ -233,6 +236,34 @@ export default function LandingPage() {
           </View>
         </View>
 
+        <View className="py-12 md:py-16" testID="landing-faq">
+          <Text
+            role="heading"
+            aria-level={2}
+            className="text-center text-3xl font-extrabold text-foreground md:text-4xl"
+          >
+            {t("よくある質問")}
+          </Text>
+          <View className="mx-auto mt-8 w-full max-w-3xl gap-4">
+            {faq.map(({ question, answer }) => (
+              <View
+                key={question}
+                className="rounded-2xl border border-slate-200 bg-background p-5 dark:border-slate-800"
+              >
+                <Text
+                  role="heading"
+                  aria-level={3}
+                  className="text-lg font-bold text-foreground"
+                >
+                  {question}
+                </Text>
+                <Text className="mt-2 leading-7 text-secondary">{answer}</Text>
+              </View>
+            ))}
+          </View>
+          <FaqJsonLd items={faq} />
+        </View>
+
         <View className="my-8 rounded-3xl bg-primary px-6 py-10 md:my-14 md:px-12 md:py-14">
           <Text className="text-center text-3xl font-extrabold text-white md:text-4xl">
             {t("あなたの「好き」を、名刺にしよう。")}
@@ -296,7 +327,7 @@ export default function LandingPage() {
           </Link>
           <MalAttribution />
           <Text className="w-full pt-3 text-center text-xs text-muted">
-            © Animeishi
+            © アニ名刺
           </Text>
         </View>
       </View>

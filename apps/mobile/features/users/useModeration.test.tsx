@@ -180,5 +180,8 @@ describe("useBlockUser", () => {
     expect(invalidateSpy).toHaveBeenCalledWith({
       queryKey: ["work-list", "public"],
     });
+    expect(invalidateSpy).toHaveBeenCalledWith({
+      queryKey: ["public-profile"],
+    });
   });
 });

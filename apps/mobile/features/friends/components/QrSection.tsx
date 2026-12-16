@@ -32,7 +32,7 @@ import {
 import { ScanFallback } from "@mobile/features/friends/components/ScanFallback";
 import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
 import { MeishiSnapshotImage } from "@mobile/features/meishi/components/MeishiSnapshotImage";
-import { buildProfileUrl } from "@mobile/lib/profileUrl";
+import { buildProfileUrl, buildShareProfileUrl } from "@mobile/lib/profileUrl";
 import { publicProfileQueries } from "@mobile/lib/queries/publicProfile";
 import { shareTierListUrl } from "@mobile/features/tier-lists/share";
 import { saveQrImage } from "@mobile/features/friends/qrImage";
@@ -152,7 +152,9 @@ function GenerateView() {
     );
   }
 
-  const shareUrl = buildProfileUrl(userId) ?? userId;
+  const permanentProfileUrl = buildProfileUrl(userId) ?? userId;
+  const shareUrl =
+    buildShareProfileUrl(userId, profile?.handle) ?? permanentProfileUrl;
   const displayCard =
     meishiCards.find((card) => card.id === selectedCardId) ?? meishiDefaultCard;
   const snapshotUrl =
@@ -165,7 +167,7 @@ function GenerateView() {
       bio={profile?.bio}
       favoriteQuote={profile?.favoriteQuote}
       profileImageUrl={profile?.profileImageUrl}
-      profileUrl={shareUrl}
+      profileUrl={permanentProfileUrl}
       document={displayCard?.document ?? null}
     />
   );
@@ -217,7 +219,7 @@ function GenerateView() {
         style={styles.qrCard}
         testID="qr-code-container"
       >
-        <QRCode value={qrValue ?? shareUrl} size={240} />
+        <QRCode value={qrValue ?? permanentProfileUrl} size={240} />
       </View>
       {profile?.isPublic === false ? <PrivateProfileWarning /> : null}
       <Text className="text-muted text-sm mt-6 text-center">
@@ -225,7 +227,7 @@ function GenerateView() {
         {"\n"}
         {t("名刺を交換できます")}
       </Text>
-      <QrShareActions shareUrl={shareUrl} />
+      <QrShareActions shareUrl={shareUrl} qrValue={permanentProfileUrl} />
     </ScrollView>
   );
 }
@@ -334,7 +336,13 @@ function PrivateProfileWarning() {
   );
 }
 
-function QrShareActions({ shareUrl }: { shareUrl: string }) {
+function QrShareActions({
+  shareUrl,
+  qrValue,
+}: {
+  shareUrl: string;
+  qrValue: string;
+}) {
   const { t } = useTranslation();
   const qrSaveCardRef = useRef<ViewInstance>(null);
   const [copied, setCopied] = useState(false);
@@ -446,7 +454,7 @@ function QrShareActions({ shareUrl }: { shareUrl: string }) {
         style={[styles.offscreenCard, styles.qrCard]}
         testID="qr-save-card"
       >
-        <QRCode value={shareUrl} size={240} testID="qr-code-save" />
+        <QRCode value={qrValue} size={240} testID="qr-code-save" />
       </View>
     </>
   );
