@@ -38,7 +38,7 @@ import { trackEvent } from "@mobile/lib/events";
 import { trackEventAttributes } from "@animeishi/observability";
 import { useAnnictConnection } from "@mobile/features/annict";
 import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
-import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
+import { LibraryOptionSheet } from "@mobile/features/library/components/LibraryOptionSheet";
 import { CardPressableAction } from "@mobile/components/ui/card-pressable";
 import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
 import { AnimeWorkDetailSheet } from "@mobile/features/works/components/AnimeWorkDetailSheet";
@@ -793,52 +793,24 @@ function WatchHistorySortSheet({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const colors = useThemeColors();
   return (
-    <BottomSheet
-      visible
-      onClose={onClose}
-      scrimAccessibilityLabel={t("並べ替えを閉じる")}
-      closeButtonAccessibilityLabel={t("並べ替えを閉じる")}
+    <LibraryOptionSheet
+      title={t("並べ替え")}
+      closeAccessibilityLabel={t("並べ替えを閉じる")}
       testID="watch-history-sort-sheet"
-    >
-      <View className="gap-2 px-5 pt-4 pb-8">
-        <Text variant="headline" className="mb-1">
-          {t("並べ替え")}
-        </Text>
-        <View className="overflow-hidden rounded-card border border-border bg-surface">
-          {WATCH_HISTORY_SORT_KEYS.map((key, index) => {
-            const active = sortKey === key;
-            return (
-              <TouchableOpacity
-                key={key}
-                className={`min-h-[50px] flex-row items-center justify-between px-4 ${
-                  active ? "bg-primary-soft" : "bg-surface"
-                }${index < WATCH_HISTORY_SORT_KEYS.length - 1 ? " border-b border-border-muted" : ""}`}
-                onPress={() => onSelect(key)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                {...selectionAccessibilityProps(active)}
-                accessibilityLabel={t("{{label}}で並べ替え", {
-                  label: t(WATCH_HISTORY_SORT_LABELS[key]),
-                })}
-                testID={`watch-history-sort-${key}`}
-              >
-                <Text
-                  variant="body"
-                  className={active ? "font-bold" : "font-medium"}
-                >
-                  {t(WATCH_HISTORY_SORT_LABELS[key])}
-                </Text>
-                {active ? (
-                  <Ionicons name="checkmark" size={18} color={colors.primary} />
-                ) : null}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </View>
-    </BottomSheet>
+      selectedValue={sortKey}
+      options={WATCH_HISTORY_SORT_KEYS.map((key) => ({
+        key,
+        value: key,
+        label: t(WATCH_HISTORY_SORT_LABELS[key]),
+        accessibilityLabel: t("{{label}}で並べ替え", {
+          label: t(WATCH_HISTORY_SORT_LABELS[key]),
+        }),
+        testID: `watch-history-sort-${key}`,
+      }))}
+      onSelect={onSelect}
+      onClose={onClose}
+    />
   );
 }
 
@@ -854,71 +826,37 @@ function DecadeFilterSheet({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const colors = useThemeColors();
-  const options: {
-    value: WatchHistoryDecade | null;
-    label: string;
-    a11y: string;
-  }[] = [
-    {
-      value: null,
-      label: t("すべて"),
-      a11y: t("すべての放送年代"),
-    },
-    ...decades.map((decade) => ({
-      value: decade,
-      label:
-        decade === "unknown" ? t("年不明") : t("{{decade}}年代", { decade }),
-      a11y:
-        decade === "unknown"
-          ? t("放送年が未設定の作品")
-          : t("{{decade}}年代で絞り込む", { decade }),
-    })),
-  ];
-
   return (
-    <BottomSheet
-      visible
-      onClose={onClose}
-      scrimAccessibilityLabel={t("放送年代の選択を閉じる")}
-      closeButtonAccessibilityLabel={t("放送年代の選択を閉じる")}
+    <LibraryOptionSheet
+      title={t("放送年代")}
+      closeAccessibilityLabel={t("放送年代の選択を閉じる")}
       testID="watch-history-decade-sheet"
-    >
-      <View className="gap-2 px-5 pt-4 pb-8">
-        <Text variant="headline" className="mb-1">
-          {t("放送年代")}
-        </Text>
-        <View className="overflow-hidden rounded-card border border-border bg-surface">
-          {options.map((option, index) => {
-            const active = selectedDecade === option.value;
-            return (
-              <TouchableOpacity
-                key={String(option.value)}
-                className={`min-h-[48px] flex-row items-center justify-between px-4 ${
-                  active ? "bg-primary-soft" : "bg-surface"
-                }${index < options.length - 1 ? " border-b border-border-muted" : ""}`}
-                onPress={() => onSelect(option.value)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                {...selectionAccessibilityProps(active)}
-                accessibilityLabel={option.a11y}
-                testID={`watch-history-decade-option-${String(option.value ?? "all")}`}
-              >
-                <Text
-                  variant="body"
-                  className={active ? "font-bold" : "font-medium"}
-                >
-                  {option.label}
-                </Text>
-                {active ? (
-                  <Ionicons name="checkmark" size={18} color={colors.primary} />
-                ) : null}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </View>
-    </BottomSheet>
+      selectedValue={selectedDecade}
+      options={[
+        {
+          key: "all",
+          value: null,
+          label: t("すべて"),
+          accessibilityLabel: t("すべての放送年代"),
+          testID: "watch-history-decade-option-all",
+        },
+        ...decades.map((decade) => ({
+          key: String(decade),
+          value: decade,
+          label:
+            decade === "unknown"
+              ? t("年不明")
+              : t("{{decade}}年代", { decade }),
+          accessibilityLabel:
+            decade === "unknown"
+              ? t("放送年が未設定の作品")
+              : t("{{decade}}年代で絞り込む", { decade }),
+          testID: `watch-history-decade-option-${String(decade)}`,
+        })),
+      ]}
+      onSelect={onSelect}
+      onClose={onClose}
+    />
   );
 }
 

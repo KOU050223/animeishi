@@ -26,9 +26,8 @@ import { useOpenWorkDetail } from "@mobile/features/works/workDetailContext";
 import { alert, confirm } from "@mobile/lib/dialog";
 import { trackEvent } from "@mobile/lib/events";
 import { trackEventAttributes } from "@animeishi/observability";
-import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
 import { Text } from "@mobile/components/ui/Text";
-import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
+import { LibraryOptionSheet } from "@mobile/features/library/components/LibraryOptionSheet";
 import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
 import { useThemeColors } from "@mobile/lib/theme";
 import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
@@ -304,51 +303,23 @@ function FavoritesSortSheet({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const colors = useThemeColors();
   return (
-    <BottomSheet
-      visible
-      onClose={onClose}
-      scrimAccessibilityLabel={t("並べ替えを閉じる")}
-      closeButtonAccessibilityLabel={t("並べ替えを閉じる")}
+    <LibraryOptionSheet
+      title={t("並べ替え")}
+      closeAccessibilityLabel={t("並べ替えを閉じる")}
       testID="favorites-sort-sheet"
-    >
-      <View className="gap-2 px-5 pt-4 pb-8">
-        <Text variant="headline" className="mb-1">
-          {t("並べ替え")}
-        </Text>
-        <View className="overflow-hidden rounded-card border border-border bg-surface">
-          {FAVORITES_SORT_KEYS.map((key, index) => {
-            const active = sortKey === key;
-            return (
-              <TouchableOpacity
-                key={key}
-                className={`min-h-[50px] flex-row items-center justify-between px-4 ${
-                  active ? "bg-primary-soft" : "bg-surface"
-                }${index < FAVORITES_SORT_KEYS.length - 1 ? " border-b border-border-muted" : ""}`}
-                onPress={() => onSelect(key)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                {...selectionAccessibilityProps(active)}
-                accessibilityLabel={t("{{label}}で並べ替え", {
-                  label: t(FAVORITES_SORT_LABELS[key]),
-                })}
-                testID={`favorites-sort-${key}`}
-              >
-                <Text
-                  variant="body"
-                  className={active ? "font-bold" : "font-medium"}
-                >
-                  {t(FAVORITES_SORT_LABELS[key])}
-                </Text>
-                {active ? (
-                  <Ionicons name="checkmark" size={18} color={colors.primary} />
-                ) : null}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-      </View>
-    </BottomSheet>
+      selectedValue={sortKey}
+      options={FAVORITES_SORT_KEYS.map((key) => ({
+        key,
+        value: key,
+        label: t(FAVORITES_SORT_LABELS[key]),
+        accessibilityLabel: t("{{label}}で並べ替え", {
+          label: t(FAVORITES_SORT_LABELS[key]),
+        }),
+        testID: `favorites-sort-${key}`,
+      }))}
+      onSelect={onSelect}
+      onClose={onClose}
+    />
   );
 }
