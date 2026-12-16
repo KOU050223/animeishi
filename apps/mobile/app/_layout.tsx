@@ -148,6 +148,10 @@ function AuthGuard() {
       <Stack.Screen name="terms" />
       <Stack.Screen name="support" />
       <Stack.Screen name="feedback" />
+      <Stack.Screen name="settings" />
+      <Stack.Screen name="profile-edit" />
+      <Stack.Screen name="qr-exchange" />
+      <Stack.Screen name="friends" />
       <Stack.Screen name="passkey-prompt" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       <Stack.Screen name="handle-setup" options={{ headerShown: false }} />

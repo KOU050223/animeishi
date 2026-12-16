@@ -7,7 +7,7 @@ import {
   Image,
   StyleSheet,
 } from "react-native";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
@@ -43,6 +43,20 @@ export function FriendsSection() {
   const { t } = useTranslation();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
+  const params = useLocalSearchParams<{
+    requests?: string;
+    openedAt?: string;
+  }>();
+  const [requestVisibility, setRequestVisibility] = useState<{
+    param: string | undefined;
+    open: boolean;
+  } | null>(null);
+  const requestsOpenKey =
+    params.requests === "open" ? (params.openedAt ?? "initial") : undefined;
+  const showRequests =
+    requestVisibility !== null && requestVisibility.param === requestsOpenKey
+      ? requestVisibility.open
+      : params.requests === "open";
 
   const { data: friends, isLoading, isError, refetch } = useFriends();
   const { data: exchangeRecords, refetch: refetchRecords } =
@@ -127,7 +141,7 @@ export function FriendsSection() {
           accessibilityRole="button"
           accessibilityLabel={t("フレンド一覧を再取得")}
         >
-          <Text className="text-white font-semibold">{t("再試行")}</Text>
+          <Text className="text-on-primary font-semibold">{t("再試行")}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -145,7 +159,16 @@ export function FriendsSection() {
     <View className="flex-1 bg-background">
       <FriendsListHeader
         unreadThanksCount={unreadThanksCount}
+        friendCount={list.length}
         visibleCount={visibleList.length}
+        friendRequestCount={received.length}
+        requestsExpanded={showRequests}
+        onToggleRequests={() =>
+          setRequestVisibility({
+            param: requestsOpenKey,
+            open: !showRequests,
+          })
+        }
         eventNames={eventNames}
         effectiveFilter={effectiveFilter}
         onChangeFilter={setEventFilter}
@@ -162,8 +185,8 @@ export function FriendsSection() {
         refreshing={refreshing}
         onRefresh={onRefresh}
         ListHeaderComponent=<FriendRequestsHeader
-          received={received}
-          sent={sent}
+          received={showRequests ? received : []}
+          sent={showRequests ? sent : []}
           onPressRequest={openProfile}
         />
         renderItem={({ item }) => (
@@ -221,13 +244,21 @@ function filterFriendsByEvent(
 
 function FriendsListHeader({
   unreadThanksCount,
+  friendCount,
   visibleCount,
+  friendRequestCount,
+  requestsExpanded,
+  onToggleRequests,
   eventNames,
   effectiveFilter,
   onChangeFilter,
 }: {
   unreadThanksCount: number;
+  friendCount: number;
   visibleCount: number;
+  friendRequestCount: number;
+  requestsExpanded: boolean;
+  onToggleRequests: () => void;
   eventNames: string[];
   effectiveFilter: string | null;
   onChangeFilter: (filter: string | null) => void;
@@ -251,9 +282,38 @@ function FriendsListHeader({
           </Text>
         </TouchableOpacity>
       ) : null}
-      <Text className="text-xs text-muted">
-        {t("{{count}} 人のフレンド", { count: visibleCount })}
-      </Text>
+      <View className="flex-row items-center justify-between">
+        <TouchableOpacity
+          onPress={onToggleRequests}
+          accessibilityRole="button"
+          accessibilityLabel={
+            friendRequestCount > 0
+              ? t("フレンド申請 {{count}} 件を確認する", {
+                  count: friendRequestCount,
+                })
+              : t("フレンド申請を確認する")
+          }
+          accessibilityState={{ expanded: requestsExpanded }}
+          testID="friend-requests-toggle"
+          className="flex-row items-center gap-2"
+        >
+          <Text className="text-xs font-semibold uppercase tracking-wide text-muted">
+            {t("フレンド {{count}} 人", { count: friendCount })}
+          </Text>
+          {friendRequestCount > 0 ? (
+            <View className="min-w-5 items-center rounded-full bg-badge px-1.5 py-0.5">
+              <Text className="text-[10px] font-semibold text-on-primary">
+                {friendRequestCount}
+              </Text>
+            </View>
+          ) : null}
+        </TouchableOpacity>
+        {effectiveFilter ? (
+          <Text className="text-xs text-muted">
+            {t("{{count}} 人のフレンド", { count: visibleCount })}
+          </Text>
+        ) : null}
+      </View>
       {eventNames.length > 0 ? (
         <View className="flex-row flex-wrap gap-2 mt-2">
           <EventFilterChip
@@ -341,10 +401,12 @@ function EventFilterChip({
       accessibilityState={{ selected }}
       {...selectionAccessibilityProps(selected)}
       className={`rounded-full border px-3 py-1.5 ${
-        selected ? "border-indigo-600 bg-primary" : "border-border"
+        selected ? "border-primary bg-primary" : "border-border"
       }`}
     >
-      <Text className={`text-xs ${selected ? "text-white" : "text-secondary"}`}>
+      <Text
+        className={`text-xs ${selected ? "text-on-primary" : "text-secondary"}`}
+      >
         {label}
       </Text>
     </TouchableOpacity>
@@ -447,10 +509,7 @@ function FriendRequestGroup({
       {requests.map((request, index) => (
         <View key={request.id}>
           {index > 0 ? (
-            <View
-              style={styles.separator}
-              className="bg-slate-100 dark:bg-slate-800"
-            />
+            <View style={styles.separator} className="bg-border-muted" />
           ) : null}
           <FriendRequestRow
             request={request}
@@ -496,9 +555,9 @@ function FriendRequestRow({
       ) : (
         <View
           style={styles.avatarPlaceholder}
-          className="bg-indigo-100 dark:bg-indigo-900 items-center justify-center"
+          className="bg-primary-soft items-center justify-center"
         >
-          <Text className="text-indigo-700 dark:text-indigo-300 font-semibold">
+          <Text className="text-primary-text font-semibold">
             {request.username.charAt(0)}
           </Text>
         </View>

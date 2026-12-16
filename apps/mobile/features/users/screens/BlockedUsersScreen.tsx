@@ -30,7 +30,7 @@ export function BlockedUsersScreen() {
       router.back();
       return;
     }
-    router.replace("/(tabs)/profile");
+    router.replace("/settings");
   };
 
   const screenOptions = (

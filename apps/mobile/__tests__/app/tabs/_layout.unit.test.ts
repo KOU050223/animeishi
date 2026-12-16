@@ -16,17 +16,15 @@ describe("(tabs) layout", () => {
     expect(layoutSource("_layout.web.tsx")).toContain("<Tabs.Screen");
   });
 
-  test("profile tab exposes a stable testID for Maestro E2E", () => {
-    expect(layoutSource("_layout.tsx")).toContain(
-      'testID="profile-tab-button"',
-    );
+  test("card tab exposes a stable testID for Maestro E2E", () => {
+    expect(layoutSource("_layout.tsx")).toContain('testID="card-tab-button"');
     expect(layoutSource("_layout.web.tsx")).toContain(
-      'tabBarButtonTestID: "profile-tab-button"',
+      'tabBarButtonTestID: "card-tab-button"',
     );
   });
 
   test.each(["_layout.tsx", "_layout.web.tsx"] as const)(
-    "%s のタブは ホーム / ライブラリ / ひろば / QR・フレンド / プロフ の 5 つだけ",
+    "%s のタブは ホーム / ライブラリ / ひろば / 名刺 の 4 つだけ",
     (file) => {
       const names = [
         ...layoutSource(file).matchAll(
@@ -34,31 +32,23 @@ describe("(tabs) layout", () => {
         ),
       ].map((m) => m[1]);
 
-      expect(names).toEqual([
-        "(home)",
-        "library",
-        "hiroba",
-        "social",
-        "profile",
-      ]);
+      expect(names).toEqual(["(home)", "library", "hiroba", "card"]);
     },
   );
 
-  test.each([
-    "ライブラリタブ",
-    "ひろばタブ",
-    "QR・フレンドタブ",
-    "プロフィールタブ",
-  ] as const)("%s のアクセシビリティラベルが両レイアウトにある", (label) => {
-    expect(layoutSource("_layout.tsx")).toContain(
-      `accessibilityLabel={t("${label}")}`,
-    );
-    expect(layoutSource("_layout.web.tsx")).toContain(
-      `tabBarAccessibilityLabel: t("${label}")`,
-    );
-  });
+  test.each(["ライブラリタブ", "ひろばタブ", "名刺タブ"] as const)(
+    "%s のアクセシビリティラベルが両レイアウトにある",
+    (label) => {
+      expect(layoutSource("_layout.tsx")).toContain(
+        `accessibilityLabel={t("${label}")}`,
+      );
+      expect(layoutSource("_layout.web.tsx")).toContain(
+        `tabBarAccessibilityLabel: t("${label}")`,
+      );
+    },
+  );
 
-  test("ネイティブの QR・フレンドタブのバッジは常に描画し 0 件で children を渡さない", () => {
+  test("ネイティブの名刺タブのバッジは常に描画し 0 件で children を渡さない", () => {
     const source = layoutSource("_layout.tsx");
     expect(source).toContain("<NativeTabs.Trigger.Badge");
     expect(source).toContain("hidden={friendRequestCount === 0}");

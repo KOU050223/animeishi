@@ -39,7 +39,12 @@ export function usePushNotificationSetup(): void {
   useEffect(() => {
     if (!pushNotifications.isSupported) return;
     return pushNotifications.subscribeToOpenedPath((path) => {
-      router.push(path);
+      if (path !== "/friends" && !path.startsWith("/friends?")) {
+        router.push(path);
+        return;
+      }
+      const separator = path.includes("?") ? "&" : "?";
+      router.push(`${path}${separator}openedAt=${Date.now()}`);
     });
   }, [router]);
 }

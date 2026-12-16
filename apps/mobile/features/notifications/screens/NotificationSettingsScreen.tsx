@@ -89,7 +89,7 @@ export function NotificationSettingsScreen() {
       router.back();
       return;
     }
-    router.replace("/(tabs)/profile");
+    router.replace("/settings");
   };
 
   async function allowNotifications() {

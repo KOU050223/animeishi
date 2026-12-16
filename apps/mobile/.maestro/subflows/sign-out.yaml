@@ -1,5 +1,4 @@
-# ホーム → プロフィールタブ → サインアウト → サインイン画面、までの部品。
-# サインアウトは issue #395 Phase 4 でプロフィールの設定群末尾へ移動した。
+# ホーム → 名刺タブ → 設定 → サインアウト → サインイン画面、までの部品。
 appId: dev.uomi.animeishi
 ---
 # サインイン直後に iOS の「パスワードを保存しますか？」シートが
@@ -9,30 +8,26 @@ appId: dev.uomi.animeishi
     optional: true
     retryTapIfNoChange: false
 - tapOn:
-    id: profile-tab-button
+    id: card-tab-button
     retryTapIfNoChange: false
 - extendedWaitUntil:
     visible:
-      text: ユーザー名入力
+      id: meishi-open-settings
     timeout: 30000
-# scrollUntilVisible はここでは動かない: zoomable な名刺プレビューが画面中央で
-# RNGH の pan ジェスチャを掴むため、Maestro の "swipe from center" がそれに
-# 食われてリストが全くスクロールしない（要素がヒエラルキーに出ない）。
-# カードより下（画面高さの 65%）からの座標スワイプでスクロールしてから
-# ボタンを待つ。カードは画面の ~57% までなので 65% は安全にその下。
-# 回数は「公開設定」等のセクション追加で画面が伸びても届くよう余裕を持たせる。
-# ボタンより下の要素（アカウント削除・バージョン表示）は 1 画面分未満なので、
-# リスト末尾まで行きすぎてもボタンは画面内に留まる。
-- repeat:
-    times: 6
-    commands:
-      - swipe:
-          start: "50%, 65%"
-          end: "50%, 20%"
+- tapOn:
+    id: meishi-open-settings
+    retryTapIfNoChange: false
 - extendedWaitUntil:
     visible:
-      id: sign-out-button
+      id: settings-screen
     timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: sign-out-button
+    direction: DOWN
+    speed: 40
+    visibilityPercentage: 100
+    timeout: 60000
 - tapOn:
     id: sign-out-button
     retryTapIfNoChange: false

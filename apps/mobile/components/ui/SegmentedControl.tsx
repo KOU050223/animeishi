@@ -8,7 +8,6 @@ export type SegmentItem = {
   onPress: () => void;
   accessibilityLabel?: string;
   testID?: string;
-  badgeCount?: number;
 };
 
 export function SegmentedControl({ items }: { items: SegmentItem[] }) {
@@ -25,12 +24,7 @@ export function SegmentedControl({ items }: { items: SegmentItem[] }) {
             item.onPress();
           }}
           accessibilityRole="button"
-          accessibilityLabel={
-            item.accessibilityLabel ??
-            (item.badgeCount
-              ? `${item.label}、${item.badgeCount}件の通知`
-              : item.label)
-          }
+          accessibilityLabel={item.accessibilityLabel ?? item.label}
           accessibilityState={{ selected: item.active }}
           {...selectionAccessibilityProps(item.active)}
           testID={item.testID}
@@ -41,13 +35,6 @@ export function SegmentedControl({ items }: { items: SegmentItem[] }) {
             >
               {item.label}
             </Text>
-            {item.badgeCount ? (
-              <View className="min-w-4 items-center rounded-full bg-red-600 px-1">
-                <Text className="text-[10px] font-semibold text-white">
-                  {item.badgeCount}
-                </Text>
-              </View>
-            ) : null}
           </View>
         </TouchableOpacity>
       ))}

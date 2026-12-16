@@ -28,8 +28,6 @@ import { alert } from "@mobile/lib/dialog";
 import { useMarkScreenInteractive } from "@mobile/lib/observe";
 import { useRefetchOnRefocus } from "@mobile/lib/useRefetchOnRefocus";
 
-const HOME_FEED_MAX_ITEMS = 5;
-
 export function HomeScreen() {
   useMarkScreenInteractive();
   const { t } = useTranslation();
@@ -106,8 +104,6 @@ export function HomeScreen() {
             </Text>
           </View>
         }
-        maxItems={HOME_FEED_MAX_ITEMS}
-        onShowAll={() => router.push("/(tabs)/social?section=activity")}
         ListFooterComponent={
           <View className="items-center pt-8">
             <TouchableOpacity
@@ -143,7 +139,7 @@ function HomeHeaderButtons() {
         testID="home-open-qr"
         icon="qr-code-outline"
         label={t("QR 交換")}
-        onPress={() => router.push("/(tabs)/social?section=qr")}
+        onPress={() => router.push("/qr-exchange")}
       />
       <HeaderIconButton
         testID="home-open-feedback"

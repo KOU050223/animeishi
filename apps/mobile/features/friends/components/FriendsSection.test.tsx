@@ -37,9 +37,11 @@ let mockRequestsData: {
   sent: MockRequestItem[];
 } = { received: [], sent: [] };
 
+let mockParams: { requests?: string; openedAt?: string } = {};
 let mockFocusCallback: (() => void) | undefined;
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: (...args: unknown[]) => mockPush(...args) }),
+  useLocalSearchParams: () => mockParams,
   useFocusEffect: (cb: () => void) => {
     mockFocusCallback = cb;
   },
@@ -232,6 +234,7 @@ describe("FriendsSection", () => {
       ],
     };
     await render(<FriendsSection />);
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
 
     expect(screen.getByText("送ったフレンド申請")).toBeTruthy();
     expect(screen.getByText("フレンド申請中")).toBeTruthy();
@@ -270,6 +273,7 @@ describe("FriendsSection", () => {
       ],
     };
     await render(<FriendsSection />);
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
 
     expect(screen.getByText("届いたフレンド申請")).toBeTruthy();
     expect(screen.getByText("送ったフレンド申請")).toBeTruthy();
@@ -290,6 +294,7 @@ describe("FriendsSection", () => {
       sent: [],
     };
     await render(<FriendsSection />);
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
 
     const row = screen.getByTestId("friend-request-item-requester_1");
     await fireEvent.press(row);
@@ -298,6 +303,29 @@ describe("FriendsSection", () => {
       pathname: "/user/[uid]",
       params: { uid: "requester_1" },
     });
+  });
+
+  it("届いた申請は見出しの赤い件数に畳み、タップすると開く", async () => {
+    mockRequestsData = {
+      received: [
+        {
+          id: 3,
+          userId: "requester_1",
+          username: "申請者B",
+          bio: null,
+          favoriteQuote: null,
+          profileImageUrl: null,
+        },
+      ],
+      sent: [],
+    };
+    await render(<FriendsSection />);
+
+    expect(screen.getByText("フレンド 1 人")).toBeTruthy();
+    expect(screen.queryByText("届いたフレンド申請")).toBeNull();
+
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
+    expect(screen.getByText("届いたフレンド申請")).toBeTruthy();
   });
 
   it("申請が無ければ申請一覧は出さない", async () => {
@@ -380,5 +408,61 @@ describe("FriendsSection", () => {
       mockFocusCallback?.();
     });
     expect(mockThanksRefetch).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("通知からの遷移", () => {
+  it("requests=open では申請確認を開いた状態で表示する", async () => {
+    mockParams = { requests: "open" };
+    mockRequestsData = {
+      received: [
+        {
+          id: 1,
+          userId: "user_requester",
+          username: "申請者",
+          bio: null,
+          favoriteQuote: null,
+          profileImageUrl: null,
+        },
+      ],
+      sent: [],
+    };
+    await render(<FriendsSection />);
+
+    expect(
+      screen.getByTestId("friend-request-item-user_requester"),
+    ).toBeTruthy();
+  });
+
+  it("畳んだあと新しい通知の openedAt で開き直す", async () => {
+    mockParams = { requests: "open", openedAt: "1" };
+    mockRequestsData = {
+      received: [
+        {
+          id: 1,
+          userId: "user_requester",
+          username: "申請者",
+          bio: null,
+          favoriteQuote: null,
+          profileImageUrl: null,
+        },
+      ],
+      sent: [],
+    };
+    const view = await render(<FriendsSection />);
+
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
+    expect(
+      screen.queryByTestId("friend-request-item-user_requester"),
+    ).toBeNull();
+
+    mockParams = { requests: "open", openedAt: "2" };
+    await act(async () => {
+      await view.rerender(<FriendsSection />);
+    });
+
+    expect(
+      screen.getByTestId("friend-request-item-user_requester"),
+    ).toBeTruthy();
   });
 });

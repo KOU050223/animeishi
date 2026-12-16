@@ -1,5 +1,4 @@
-# ホーム → プロフィールタブ → アカウント削除（段階フロー）までの部品。
-# 削除ボタンは画面下部のため scrollUntilVisible で出す。
+# ホーム → 名刺タブ → 設定 → アカウント削除（段階フロー）までの部品。
 # フローは /delete-account 画面の 3 ステップ（理由 → 消えるデータ → 最終確認）。
 # 理由は任意入力なので E2E では「スキップ」で通過する。
 appId: dev.uomi.animeishi
@@ -11,28 +10,26 @@ appId: dev.uomi.animeishi
     optional: true
     retryTapIfNoChange: false
 - tapOn:
-    id: profile-tab-button
+    id: card-tab-button
     retryTapIfNoChange: false
 - extendedWaitUntil:
     visible:
-      text: ユーザー名入力
+      id: meishi-open-settings
     timeout: 30000
-# scrollUntilVisible はここでは動かない: zoomable な名刺プレビューが画面中央で
-# RNGH の pan ジェスチャを掴み、Maestro の "swipe from center" がリストを
-# 動かせない（sign-out.yaml と同じ問題）。カードより下（65%）からの座標
-# スワイプでリスト末尾までスクロールしてからボタンを待つ。
-# 回数はセクション追加で画面が伸びても届くよう余裕を持たせる。末尾で
-# 余分にスワイプしても害はない（sign-out.yaml と同じ理由）。
-- repeat:
-    times: 6
-    commands:
-      - swipe:
-          start: "50%, 65%"
-          end: "50%, 20%"
+- tapOn:
+    id: meishi-open-settings
+    retryTapIfNoChange: false
 - extendedWaitUntil:
     visible:
-      text: アカウントを削除
+      id: settings-screen
     timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: アカウントを削除
+    direction: DOWN
+    speed: 40
+    visibilityPercentage: 100
+    timeout: 90000
 - tapOn:
     text: アカウントを削除
     retryTapIfNoChange: false

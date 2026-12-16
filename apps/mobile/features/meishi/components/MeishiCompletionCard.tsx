@@ -14,8 +14,8 @@ import { useThemeColors } from "@mobile/lib/theme";
 import { useRefetchOnRefocus } from "@mobile/lib/useRefetchOnRefocus";
 
 const STEP_DESTINATIONS: Record<MeishiCompletionStep, Href> = {
-  avatar: "/(tabs)/profile",
-  displayName: "/(tabs)/profile",
+  avatar: "/profile-edit",
+  displayName: "/profile-edit",
   favorites: "/(tabs)/library?section=anime",
   template: "/meishi/edit",
 };

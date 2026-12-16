@@ -1,5 +1,5 @@
 # Phase 2 ネイティブヘッダー化の目視確認用フロー（一時検証用）。
-# サインアップ → 5タブ + analysis のスクリーンショットを撮る。
+# サインアップ → 4タブ + 設定のスクリーンショットを撮る。
 # 実行前に `xcrun simctl ui <UDID> appearance light|dark` でテーマを切り替え、
 # `maestro test -e THEME=light` のようにテーマ名を渡す。
 #
@@ -50,43 +50,26 @@ appId: dev.uomi.animeishi
     timeout: 15000
 - takeScreenshot: phase2-hiroba-${THEME}
 
-- tapOn: QR・フレンドタブ
+- tapOn:
+    id: card-tab-button
 - extendedWaitUntil:
     visible:
-      id: social-section-qr
+      id: meishi-show-qr-button
     timeout: 15000
-- takeScreenshot: phase2-social-${THEME}
+- takeScreenshot: phase2-card-${THEME}
 
 - tapOn:
-    id: profile-tab-button
-- extendedWaitUntil:
-    visible: 名刺プレビュー
-    timeout: 15000
-- takeScreenshot: phase2-profile-${THEME}
-
-# 名刺プレビューが中央からのスワイプを掴むため、先にカードの下から動かす。
-- swipe:
-    start: "50%, 65%"
-    end: "50%, 20%"
-- scrollUntilVisible:
-    element:
-      text: AI 視聴傾向分析を開く
-    direction: DOWN
-    speed: 40
-    visibilityPercentage: 100
-    timeout: 20000
-- tapOn: AI 視聴傾向分析を開く
+    id: meishi-open-settings
 - extendedWaitUntil:
     visible:
-      id: analysis-back-button
+      id: settings-screen
     timeout: 15000
-- takeScreenshot: phase2-analysis-${THEME}
+- takeScreenshot: phase2-settings-${THEME}
 
-# ルート Stack の analysis からタブへ戻り、サインアップした
-# テストユーザーを削除して後片付けする（Maestro の back は
-# iOS のネイティブナビゲーションを戻れないためボタンをタップする）。
+# 設定から名刺タブへ戻り、サインアップしたテストユーザーを削除して
+# 後片付けする。
 - tapOn:
-    id: analysis-back-button
+    id: settings-back-button
     retryTapIfNoChange: false
 - runFlow:
     file: ../subflows/delete-account.yaml

@@ -705,7 +705,7 @@ describe("マイQR（QR コード生成）", () => {
     );
   });
 
-  it("プロフィールが非公開のとき警告を出し、「公開設定を開く」でプロフィールタブへ遷移する（issue #676）", async () => {
+  it("プロフィールが非公開のとき警告を出し、「公開設定を開く」でプロフィール編集へ遷移する（issue #676）", async () => {
     mockProfile = { username: "テストユーザー", isPublic: false };
     loggedInUser({ userId: USER_ID });
     await render(<QrSection />, { wrapper });
@@ -721,7 +721,7 @@ describe("マイQR（QR コード生成）", () => {
       screen.getByTestId("qr-private-warning-open-settings"),
     );
 
-    expect(mockPush).toHaveBeenCalledWith("/(tabs)/profile");
+    expect(mockPush).toHaveBeenCalledWith("/profile-edit");
   });
 
   it.each([true, undefined])(
@@ -1129,5 +1129,24 @@ describe("近づける（issue #693）", () => {
 
     expect(screen.queryByTestId("qr-mode-nearby")).toBeNull();
     expect(screen.getByTestId("qr-generate-scroll")).toBeTruthy();
+  });
+});
+
+describe("QR 交換画面からの初期モード", () => {
+  it("scan 指定では最初からカメラを開く", async () => {
+    loggedInUser({ userId: USER_ID });
+    await render(<QrSection initialMode="scan" />, { wrapper });
+
+    expect(screen.getByTestId("qr-camera-view")).toBeTruthy();
+    expect(screen.queryByTestId("qr-generate-scroll")).toBeNull();
+  });
+
+  it("generate 指定では近づけて交換が使える端末でもマイ QR を開く", async () => {
+    mockNearbyPlatformAvailable = true;
+    loggedInUser({ userId: USER_ID });
+    await render(<QrSection initialMode="generate" />, { wrapper });
+
+    expect(screen.getByTestId("qr-generate-scroll")).toBeTruthy();
+    expect(screen.queryByTestId("nearby-exchange-view-stub")).toBeNull();
   });
 });
