@@ -1,6 +1,6 @@
 # サインアップ直後の初回オンボーディング（issue #412）を通過する部品。
 # 先頭のハンドル設定だけは必須なので、Clerk username を初期値にした入力が
-# 利用可能になるのを待って次へ進み、その後は右上の「スキップ」で最速脱出する。
+# 入力し直して利用可能になるのを待って次へ進み、その後は右上の「スキップ」で最速脱出する。
 # オンボーディングが表示されていなければ何もしない
 # （sign-in 等の他経路から誤用されても無害にする）。
 appId: dev.uomi.animeishi
@@ -11,8 +11,14 @@ appId: dev.uomi.animeishi
     timeout: 15000
     optional: true
 - tapOn:
+    id: onboarding-handle-input
+    optional: true
+    retryTapIfNoChange: false
+- inputText: ${USERNAME}
+- tapOn:
     id: onboarding-handle-next
     optional: true
+    retryTapIfNoChange: true
 - extendedWaitUntil:
     visible:
       id: onboarding-skip
