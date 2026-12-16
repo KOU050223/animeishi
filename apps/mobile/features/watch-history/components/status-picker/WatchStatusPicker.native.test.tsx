@@ -1,5 +1,4 @@
-import type { ReactNode } from "react";
-import { render, screen } from "@testing-library/react-native";
+import { render, screen, within } from "@testing-library/react-native";
 import { WatchStatusPicker } from "./WatchStatusPicker.native";
 
 jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
@@ -12,19 +11,8 @@ jest.mock("react-native/Libraries/Utilities/useWindowDimensions", () => ({
   }),
 }));
 
-jest.mock("@mobile/components/ui/bottom-sheet", () => {
-  const ActualReact = require("react");
-  const { View: ActualView } = require("react-native");
-  return {
-    BottomSheet: (props: { visible: boolean; children: ReactNode }) =>
-      props.visible
-        ? ActualReact.createElement(ActualView, null, props.children)
-        : null,
-  };
-});
-
 describe("WatchStatusPicker.native", () => {
-  it("短い表示領域では内容を画面高さに制限した ScrollView に入れる", async () => {
+  it("短い表示領域では BottomSheet 内の操作を画面高さに制限した ScrollView に入れる", async () => {
     await render(
       <WatchStatusPicker
         visible
@@ -44,7 +32,8 @@ describe("WatchStatusPicker.native", () => {
     );
     expect(scrolls).toHaveLength(1);
     expect(scrolls[0]?.props.style).toEqual({ maxHeight: 210 });
-    expect(screen.getByTestId("status-picker-clear")).toBeTruthy();
-    expect(screen.getByTestId("status-picker-open-details")).toBeTruthy();
+    const sheet = within(screen.getByTestId("expo-ui-rn-host"));
+    expect(sheet.getByTestId("status-picker-clear")).toBeTruthy();
+    expect(sheet.getByTestId("status-picker-open-details")).toBeTruthy();
   });
 });
