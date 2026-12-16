@@ -63,7 +63,7 @@ import type { FriendRequestItem } from "@mobile/features/friend-requests/useFrie
 import { useThemeColors } from "@mobile/lib/theme";
 import { SocialLinksList } from "@mobile/features/social-links/components/SocialLinksList";
 
-export type PublicProfileScreenParams = { uid: string };
+export type PublicProfileScreenParams = { uid?: string; handle?: string };
 
 export function PublicProfileScreen({
   params,
@@ -71,15 +71,20 @@ export function PublicProfileScreen({
   params: PublicProfileScreenParams;
 }) {
   const { t } = useTranslation();
-  const { uid } = params;
   const router = useRouter();
   const { isSignedIn, userId } = useAuth();
   const colors = useThemeColors();
+  const handle = params.handle;
 
   const { data, isLoading, error } = useQuery({
-    ...publicProfileQueries.detail.query({ uid, viewerId: userId }),
-    enabled: !!uid,
+    ...publicProfileQueries.lookup.query({
+      uid: params.uid,
+      handle,
+      viewerId: userId,
+    }),
+    enabled: Boolean(handle || params.uid),
   });
+  const uid = data?.id ?? params.uid ?? "";
 
   const relation = useFriendRelation(uid);
   const friendActions = useFriendActions({

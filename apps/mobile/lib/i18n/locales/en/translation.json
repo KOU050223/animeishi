@@ -1585,5 +1585,19 @@
   "作品を読み込めませんでした": "Couldn't load works",
   "お知らせ": "Announcement",
   "詳しく見る": "Learn more",
-  "お知らせを取得できませんでした": "Couldn't load announcements"
+  "お知らせを取得できませんでした": "Couldn't load announcements",
+  "ハンドルを入力してください": "Enter a handle.",
+  "ハンドルは3文字以上で入力してください": "Use at least 3 characters for the handle.",
+  "ハンドルは20文字以内で入力してください": "Use up to 20 characters for the handle.",
+  "ハンドルには英小文字・数字・アンダースコアだけを使えます": "Handles can use lowercase letters, numbers, and underscores only.",
+  "このハンドルは使用できません": "This handle cannot be used.",
+  "このハンドルはすでに使われています": "This handle is already taken.",
+  "ハンドルの確認に失敗しました": "Could not check the handle.",
+  "公開プロフィールのハンドルを決めましょう": "Choose a handle for your public profile",
+  "ハンドルは公開プロフィールの短い URL に使われます。英小文字・数字・アンダースコアで 3〜20 文字です。": "Your handle is used in your short public profile URL. Use 3–20 lowercase letters, numbers, or underscores.",
+  "ハンドル": "Handle",
+  "ハンドル入力": "Handle input",
+  "公開 URL: animeishi.uomi.dev/{{handle}}": "Public URL: animeishi.uomi.dev/{{handle}}",
+  "ハンドルを確認しています": "Checking handle availability",
+  "公開プロフィールの短い URL に使われます": "Used in your short public profile URL"
 }

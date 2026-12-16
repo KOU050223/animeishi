@@ -5,6 +5,7 @@ import { apiClient, apiFetch } from "@mobile/lib/api";
 import { ApiRequestError, readApiErrorCode } from "@mobile/lib/apiError";
 import { apiErrorMessage } from "@mobile/lib/apiErrorMessages";
 import { profileQueries } from "@mobile/lib/queries/profile";
+import { publicProfileKeys } from "@mobile/features/user/publicProfile";
 
 export type ProfileUpdateInput = InferRequestType<
   (typeof apiClient.me.profile)["$put"]
@@ -20,6 +21,26 @@ export function useProfile() {
   return useQuery({
     ...profileQueries.me.query({ userId: userId ?? null }),
     enabled: !!isSignedIn && !!userId,
+  });
+}
+
+export function useHandleAvailability(handle: string) {
+  const { isSignedIn, userId } = useAuth();
+  return useQuery({
+    queryKey: ["handle-availability", userId, handle],
+    queryFn: async () => {
+      const res = await apiClient.me["handle-availability"].$get(
+        { query: { handle } },
+        {
+          fetch: apiFetch({
+            errorMessage: "ハンドルの確認に失敗しました",
+          }),
+        },
+      );
+      return res.json();
+    },
+    enabled: !!isSignedIn && !!userId && handle.length > 0,
+    retry: false,
   });
 }
 
@@ -107,10 +128,16 @@ export function useUpdateProfile() {
       );
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      queryClient.setQueryData(
+        userId ? profileQueryKey(userId) : PROFILE_QUERY_KEY,
+        data,
+      );
       void queryClient.invalidateQueries({
         queryKey: userId ? profileQueryKey(userId) : PROFILE_QUERY_KEY,
       });
+      void queryClient.invalidateQueries({ queryKey: publicProfileKeys.all });
+      void queryClient.invalidateQueries({ queryKey: ["handle-availability"] });
     },
   });
 }

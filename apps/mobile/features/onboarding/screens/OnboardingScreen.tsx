@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Redirect, useRouter } from "expo-router";
-import { useAuth } from "@clerk/expo";
+import { useAuth, useUser } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
 import {
   buildOnboardingDocument,
@@ -14,6 +14,8 @@ import { addCard } from "@mobile/features/meishi/library";
 import { updateMeishiLibrary } from "@mobile/features/meishi/storage";
 import type { MeishiDocument } from "@mobile/features/meishi/types";
 import { useAddFavorite } from "@mobile/features/favorites/useFavorites";
+import { useUpdateProfile } from "@mobile/features/me/useProfile";
+import { validateHandle } from "@animeishi/shared";
 import type { WorkCandidate } from "@mobile/features/works/useWorkCandidates";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { trackEvent } from "@mobile/lib/events";
@@ -24,8 +26,9 @@ import {
 import { TemplateStep } from "@mobile/features/onboarding/components/TemplateStep";
 import { CompletionStep } from "@mobile/features/onboarding/components/CompletionStep";
 import { AnnictStep } from "@mobile/features/onboarding/components/AnnictStep";
+import { HandleStep } from "@mobile/features/onboarding/components/HandleStep";
 
-const TOTAL_STEPS = 4;
+const TOTAL_STEPS = 5;
 
 export type OnboardingScreenParams = { fresh?: string };
 
@@ -37,6 +40,7 @@ export function OnboardingScreen({
   const { t } = useTranslation();
   const router = useRouter();
   const { userId } = useAuth();
+  const { user } = useUser();
   const { fresh } = params;
 
   const [allowedOnMount] = useState(
@@ -51,6 +55,9 @@ export function OnboardingScreen({
   const [saveError, setSaveError] = useState<string | null>(null);
 
   const addFavorite = useAddFavorite();
+  const updateProfile = useUpdateProfile();
+  const clerkHandle = user?.username?.trim().toLowerCase() ?? "";
+  const initialHandle = validateHandle(clerkHandle).ok ? clerkHandle : "";
 
   useEffect(() => {
     usePostAuthFlowStore.getState().leave("onboarding");
@@ -73,6 +80,23 @@ export function OnboardingScreen({
     void finish("skipped");
   };
 
+  const saveHandleAndContinue = async (handle: string) => {
+    if (saving) return;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await updateProfile.mutateAsync({ handle });
+      setStepIndex(1);
+    } catch (err) {
+      setSaveError(
+        err instanceof ApiRequestError
+          ? t(err.message, { defaultValue: err.message })
+          : t("予期しないエラーが発生しました"),
+      );
+    }
+    setSaving(false);
+  };
+
   const handleToggleWork = (work: WorkCandidate) => {
     setSelectedWorks((prev) =>
       prev.some((w) => w.annictWorkId === work.annictWorkId)
@@ -91,7 +115,7 @@ export function OnboardingScreen({
       await Promise.all(
         selectedWorks.map((w) => addFavorite.mutateAsync(w.annictWorkId)),
       );
-      setStepIndex(1);
+      setStepIndex(2);
     } catch (err) {
       setSaveError(
         err instanceof ApiRequestError
@@ -128,7 +152,7 @@ export function OnboardingScreen({
     if (saved) {
       if (isFirst) trackEvent("meishi_create");
       setDocument(doc);
-      setStepIndex(2);
+      setStepIndex(3);
     } else {
       setSaveError(t("名刺の保存に失敗しました。もう一度お試しください。"));
     }
@@ -142,8 +166,22 @@ export function OnboardingScreen({
   switch (stepIndex) {
     case 0:
       return (
-        <FavoriteWorksStep
+        <HandleStep
+          key={initialHandle || "empty"}
           stepIndex={0}
+          totalSteps={TOTAL_STEPS}
+          initialHandle={initialHandle}
+          submitting={saving}
+          submitError={saveError}
+          onNext={(handle) => {
+            void saveHandleAndContinue(handle);
+          }}
+        />
+      );
+    case 1:
+      return (
+        <FavoriteWorksStep
+          stepIndex={1}
           totalSteps={TOTAL_STEPS}
           selected={selectedWorks}
           onToggle={handleToggleWork}
@@ -155,10 +193,10 @@ export function OnboardingScreen({
           onSkip={handleSkip}
         />
       );
-    case 1:
+    case 2:
       return (
         <TemplateStep
-          stepIndex={1}
+          stepIndex={2}
           totalSteps={TOTAL_STEPS}
           selectedTemplateId={templateId}
           onSelect={setTemplateId}
@@ -170,20 +208,20 @@ export function OnboardingScreen({
           onSkip={handleSkip}
         />
       );
-    case 2:
+    case 3:
       return document ? (
         <CompletionStep
-          stepIndex={2}
+          stepIndex={3}
           totalSteps={TOTAL_STEPS}
           document={document}
-          onNext={() => setStepIndex(3)}
+          onNext={() => setStepIndex(4)}
           onSkip={handleSkip}
         />
       ) : null;
     default:
       return (
         <AnnictStep
-          stepIndex={3}
+          stepIndex={4}
           totalSteps={TOTAL_STEPS}
           onNext={() => {
             void finish("completed");
