@@ -554,7 +554,7 @@
                             "url": "posters/17864-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -617,7 +617,7 @@
                             "url": "posters/9767-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -680,7 +680,7 @@
                             "url": "posters/16646-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -743,7 +743,7 @@
                             "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -806,7 +806,7 @@
                             "url": "posters/17547-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -872,7 +872,7 @@
                             "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -938,7 +938,7 @@
                             "url": "posters/17547-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -1854,7 +1854,7 @@
                           "width": 56,
                           "height": 56,
                           "fill": "#334155",
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
@@ -4241,7 +4241,7 @@
                   "name": "Chip 2026 年 秋",
                   "height": 34,
                   "fill": "$foreground",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "gap": "$space-1",
                   "padding": [
                     0,
@@ -4277,7 +4277,7 @@
                   "name": "Chip 人気順",
                   "height": 34,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "gap": "$space-1",
@@ -4315,7 +4315,7 @@
                   "name": "Chip 絞り込み",
                   "height": 34,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "gap": "$space-1",
@@ -5929,7 +5929,7 @@
                   "clip": true,
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-control",
+                  "cornerRadius": "$radius-media",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -6845,7 +6845,7 @@
                   "name": "Chip すべて",
                   "height": 32,
                   "fill": "$foreground",
-                  "cornerRadius": "$radius-sheet",
+                  "cornerRadius": "$radius-pill",
                   "padding": [
                     0,
                     "$space-3"
@@ -6870,7 +6870,7 @@
                   "name": "Chip 作品リスト",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-sheet",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -6897,7 +6897,7 @@
                   "name": "Chip Tier 表",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-sheet",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -6924,7 +6924,7 @@
                   "name": "Chip 名刺",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-sheet",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -7386,7 +7386,7 @@
                               "width": 56,
                               "height": 56,
                               "fill": "#059669",
-                              "cornerRadius": "$radius-control",
+                              "cornerRadius": "$radius-media",
                               "justifyContent": "center",
                               "alignItems": "center",
                               "children": [
@@ -8173,7 +8173,7 @@
                   "id": "jfRZU",
                   "name": "Chip すべて",
                   "fill": "$foreground",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "gap": "$space-1",
                   "padding": [
                     7,
@@ -8198,7 +8198,7 @@
                   "id": "v5CM8",
                   "name": "Chip 視聴中",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "gap": "$space-1",
@@ -8225,7 +8225,7 @@
                   "id": "Aw2UV",
                   "name": "Chip 視聴済",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "gap": "$space-1",
@@ -8252,7 +8252,7 @@
                   "id": "V9OtL",
                   "name": "Chip 視聴予定",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "gap": "$space-1",
@@ -8279,7 +8279,7 @@
                   "id": "AGT2d",
                   "name": "Chip 断念",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "gap": "$space-1",
@@ -8378,7 +8378,7 @@
               "clip": true,
               "width": "fill_container",
               "fill": "$surface",
-              "cornerRadius": "$radius-control",
+              "cornerRadius": "$radius-media",
               "stroke": "$border",
               "strokeWidth": 1,
               "layout": "vertical",
@@ -10624,7 +10624,7 @@
                             "url": "posters/17864-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10687,7 +10687,7 @@
                             "url": "posters/9767-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10750,7 +10750,7 @@
                             "url": "posters/16646-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10813,7 +10813,7 @@
                             "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10876,7 +10876,7 @@
                             "url": "posters/17547-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -10942,7 +10942,7 @@
                             "url": "posters/15941-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -11008,7 +11008,7 @@
                             "url": "posters/17547-v2.png",
                             "mode": "cover"
                           },
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "layout": "vertical",
                           "padding": "$space-2",
                           "justifyContent": "end",
@@ -12145,7 +12145,7 @@
                   "clip": true,
                   "width": "fill_container",
                   "fill": "$surface",
-                  "cornerRadius": "$radius-control",
+                  "cornerRadius": "$radius-media",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "layout": "vertical",
@@ -13056,7 +13056,7 @@
                   "name": "Chip すべて",
                   "height": 32,
                   "fill": "$foreground",
-                  "cornerRadius": "$radius-sheet",
+                  "cornerRadius": "$radius-pill",
                   "padding": [
                     0,
                     "$space-3"
@@ -13081,7 +13081,7 @@
                   "name": "Chip 作品リスト",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-sheet",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -13108,7 +13108,7 @@
                   "name": "Chip Tier 表",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-sheet",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -13135,7 +13135,7 @@
                   "name": "Chip 名刺",
                   "height": 32,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-sheet",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "padding": [
@@ -13597,7 +13597,7 @@
                               "width": 56,
                               "height": 56,
                               "fill": "#059669",
-                              "cornerRadius": "$radius-control",
+                              "cornerRadius": "$radius-media",
                               "justifyContent": "center",
                               "alignItems": "center",
                               "children": [
@@ -14225,7 +14225,7 @@
                           "width": 56,
                           "height": 56,
                           "fill": "#334155",
-                          "cornerRadius": "$radius-control",
+                          "cornerRadius": "$radius-media",
                           "justifyContent": "center",
                           "alignItems": "center",
                           "children": [
@@ -23313,7 +23313,7 @@
                       "name": "Chip 2026 年 秋",
                       "height": 34,
                       "fill": "$foreground",
-                      "cornerRadius": "$radius-full",
+                      "cornerRadius": "$radius-pill",
                       "gap": "$space-1",
                       "padding": [
                         0,
@@ -23349,7 +23349,7 @@
                       "name": "Chip 人気順",
                       "height": 34,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-full",
+                      "cornerRadius": "$radius-pill",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "gap": "$space-1",
@@ -23387,7 +23387,7 @@
                       "name": "Chip 絞り込み",
                       "height": 34,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-full",
+                      "cornerRadius": "$radius-pill",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "gap": "$space-1",
@@ -24101,7 +24101,7 @@
                                   "width": 56,
                                   "height": 56,
                                   "fill": "#334155",
-                                  "cornerRadius": "$radius-control",
+                                  "cornerRadius": "$radius-media",
                                   "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
@@ -26772,7 +26772,7 @@
                               "name": "Chip すべて",
                               "height": 34,
                               "fill": "$foreground",
-                              "cornerRadius": "$radius-full",
+                              "cornerRadius": "$radius-pill",
                               "gap": "$space-1.5",
                               "padding": [
                                 0,
@@ -26808,7 +26808,7 @@
                               "name": "Chip 視聴中",
                               "height": 34,
                               "fill": "$surface",
-                              "cornerRadius": "$radius-full",
+                              "cornerRadius": "$radius-pill",
                               "stroke": "$border",
                               "strokeWidth": 1,
                               "gap": "$space-1.5",
@@ -26846,7 +26846,7 @@
                               "name": "Chip 視聴済",
                               "height": 34,
                               "fill": "$surface",
-                              "cornerRadius": "$radius-full",
+                              "cornerRadius": "$radius-pill",
                               "stroke": "$border",
                               "strokeWidth": 1,
                               "gap": "$space-1.5",
@@ -26884,7 +26884,7 @@
                               "name": "Chip 視聴予定",
                               "height": 34,
                               "fill": "$surface",
-                              "cornerRadius": "$radius-full",
+                              "cornerRadius": "$radius-pill",
                               "stroke": "$border",
                               "strokeWidth": 1,
                               "gap": "$space-1.5",
@@ -26922,7 +26922,7 @@
                               "name": "Chip 断念",
                               "height": 34,
                               "fill": "$surface",
-                              "cornerRadius": "$radius-full",
+                              "cornerRadius": "$radius-pill",
                               "stroke": "$border",
                               "strokeWidth": 1,
                               "gap": "$space-1.5",
@@ -26968,7 +26968,7 @@
                               "name": "Chip 更新日順",
                               "height": 34,
                               "fill": "$surface",
-                              "cornerRadius": "$radius-full",
+                              "cornerRadius": "$radius-pill",
                               "stroke": "$border",
                               "strokeWidth": 1,
                               "gap": "$space-1",
@@ -32801,7 +32801,7 @@
                               "clip": true,
                               "width": "fill_container",
                               "fill": "$surface",
-                              "cornerRadius": "$radius-control",
+                              "cornerRadius": "$radius-media",
                               "stroke": "$border",
                               "strokeWidth": 1,
                               "layout": "vertical",
@@ -34076,7 +34076,7 @@
                       "name": "Chip すべて",
                       "height": 32,
                       "fill": "$foreground",
-                      "cornerRadius": "$radius-sheet",
+                      "cornerRadius": "$radius-pill",
                       "padding": [
                         0,
                         "$space-3"
@@ -34101,7 +34101,7 @@
                       "name": "Chip 作品リスト",
                       "height": 32,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-sheet",
+                      "cornerRadius": "$radius-pill",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "padding": [
@@ -34128,7 +34128,7 @@
                       "name": "Chip Tier 表",
                       "height": 32,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-sheet",
+                      "cornerRadius": "$radius-pill",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "padding": [
@@ -34155,7 +34155,7 @@
                       "name": "Chip 名刺",
                       "height": 32,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-sheet",
+                      "cornerRadius": "$radius-pill",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "padding": [
@@ -34627,7 +34627,7 @@
                                   "width": 56,
                                   "height": 56,
                                   "fill": "#059669",
-                                  "cornerRadius": "$radius-control",
+                                  "cornerRadius": "$radius-media",
                                   "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
@@ -34947,7 +34947,7 @@
                                   "width": 56,
                                   "height": 56,
                                   "fill": "#059669",
-                                  "cornerRadius": "$radius-control",
+                                  "cornerRadius": "$radius-media",
                                   "justifyContent": "center",
                                   "alignItems": "center",
                                   "children": [
@@ -36210,7 +36210,7 @@
                   "name": "Chip 2026 年 秋",
                   "height": 34,
                   "fill": "$foreground",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "gap": "$space-1",
                   "padding": [
                     0,
@@ -36246,7 +36246,7 @@
                   "name": "Chip 人気順",
                   "height": 34,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "gap": "$space-1",
@@ -36284,7 +36284,7 @@
                   "name": "Chip 絞り込み",
                   "height": 34,
                   "fill": "$surface",
-                  "cornerRadius": "$radius-full",
+                  "cornerRadius": "$radius-pill",
                   "stroke": "$border",
                   "strokeWidth": 1,
                   "gap": "$space-1",
@@ -38166,7 +38166,7 @@
                       "name": "Chip 2026 年 秋",
                       "height": 34,
                       "fill": "$foreground",
-                      "cornerRadius": "$radius-full",
+                      "cornerRadius": "$radius-pill",
                       "gap": "$space-1",
                       "padding": [
                         0,
@@ -38202,7 +38202,7 @@
                       "name": "Chip 人気順",
                       "height": 34,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-full",
+                      "cornerRadius": "$radius-pill",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "gap": "$space-1",
@@ -38240,7 +38240,7 @@
                       "name": "Chip 絞り込み",
                       "height": 34,
                       "fill": "$surface",
-                      "cornerRadius": "$radius-full",
+                      "cornerRadius": "$radius-pill",
                       "stroke": "$border",
                       "strokeWidth": 1,
                       "gap": "$space-1",
@@ -40065,6 +40065,14 @@
           }
         }
       ]
+    },
+    "radius-media": {
+      "type": "number",
+      "value": 12
+    },
+    "radius-pill": {
+      "type": "number",
+      "value": 999
     }
   },
   "fileToken": "c57d442c-1a4b-41d4-91ab-19b14e7d1de9",
