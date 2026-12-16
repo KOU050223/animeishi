@@ -1,4 +1,4 @@
-import { useMemo, useState, type ComponentProps } from "react";
+import { useMemo, useRef, useState, type ComponentProps } from "react";
 import type { TFunction } from "i18next";
 import {
   FlatList,
@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   useWindowDimensions,
   View,
+  type ViewInstance,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
@@ -25,8 +26,11 @@ import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGat
 import {
   isAnnictRateLimitedError,
   isAnnictTokenError,
+  useAnnictConnection,
+  useAnnictTokenErrorPrompt,
 } from "@mobile/features/annict";
 import { Input } from "@mobile/components/ui";
+import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
 import {
   CardPressable,
   CardPressableAction,
@@ -41,11 +45,13 @@ import {
   AddToWorkListSheet,
 } from "@mobile/features/work-lists/components";
 import { FavoriteButton } from "@mobile/features/favorites/components/FavoriteButton";
-import { WatchedStamp } from "./WatchedStamp";
 import { SeasonFilter } from "./SeasonFilter";
 import { SortButton } from "./SortButton";
 import { trackEvent } from "@mobile/lib/events";
 import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
+import { useWorkStatus } from "@mobile/features/watch-history/useWorkStatus";
+import { WatchStatusPill } from "@mobile/features/watch-history/components/WatchStatusPill";
+import { WatchStatusPicker } from "@mobile/features/watch-history/components/status-picker";
 import {
   WATCH_STATUS_LABELS,
   type WatchState,
@@ -232,6 +238,11 @@ export function AnimeListContent({
     sort.sortOrder,
   );
   const { data: watchHistory } = useWatchHistory();
+  const {
+    isConnected: isAnnictConnected,
+    isLoading: isAnnictConnectionLoading,
+  } = useAnnictConnection();
+  const promptAnnictTokenError = useAnnictTokenErrorPrompt("anime_list");
   const watchStateByWorkId = useMemo(
     () =>
       new Map<number, WatchState>(
@@ -269,7 +280,11 @@ export function AnimeListContent({
     <AnimeCard
       item={item}
       cardWidth={cardWidth}
-      watched={watchStateByWorkId.get(item.annictWorkId) === "WATCHED"}
+      watchState={watchStateByWorkId.get(item.annictWorkId) ?? null}
+      watchStateKnown={watchHistory !== undefined}
+      isAnnictConnected={isAnnictConnected}
+      isAnnictConnectionLoading={isAnnictConnectionLoading}
+      onWatchStatusTokenError={promptAnnictTokenError}
       isFavorite={favoriteIds.has(item.annictWorkId)}
       favoriteDisabled={isToggling}
       onOpen={setSelectedWork}
@@ -372,7 +387,11 @@ export function AnimeListContent({
 function AnimeCard({
   item,
   cardWidth,
-  watched,
+  watchState,
+  watchStateKnown,
+  isAnnictConnected,
+  isAnnictConnectionLoading,
+  onWatchStatusTokenError,
   isFavorite,
   favoriteDisabled,
   onOpen,
@@ -381,7 +400,11 @@ function AnimeCard({
 }: {
   item: AnimeTitle;
   cardWidth: number;
-  watched: boolean;
+  watchState: WatchState | null;
+  watchStateKnown: boolean;
+  isAnnictConnected: boolean;
+  isAnnictConnectionLoading: boolean;
+  onWatchStatusTokenError: (error: unknown) => boolean;
   isFavorite: boolean;
   favoriteDisabled: boolean;
   onOpen: (item: AnimeTitle) => void;
@@ -390,47 +413,141 @@ function AnimeCard({
 }) {
   const { t } = useTranslation();
   const styles = useAnimeListStyles();
+  const status = useWorkStatus({
+    workId: item.annictWorkId,
+    serverState: watchState,
+    serverStateKnown: watchStateKnown,
+    onTokenError: onWatchStatusTokenError,
+  });
+  const pillAnchorRef = useRef<ViewInstance>(null);
+  const openDetailsAfterPickerClose = useRef(false);
+  const [pickerMounted, setPickerMounted] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [gateMounted, setGateMounted] = useState(false);
+  const [gateOpen, setGateOpen] = useState(false);
+
+  function openStatusPicker() {
+    if (isAnnictConnectionLoading) return;
+    if (!isAnnictConnected) {
+      setGateMounted(true);
+      setGateOpen(true);
+      return;
+    }
+    setPickerMounted(true);
+    setPickerOpen((open) => !open);
+  }
+
+  function closeStatusPicker() {
+    setPickerOpen(false);
+  }
+
+  function handlePickerClosed() {
+    if (!openDetailsAfterPickerClose.current) return;
+    openDetailsAfterPickerClose.current = false;
+    onOpen(item);
+  }
+
+  function selectStatus(state: WatchState) {
+    closeStatusPicker();
+    status.changeStatus(state);
+  }
+
+  function clearStatus() {
+    closeStatusPicker();
+    status.changeStatus(null);
+  }
+
+  function openDetails() {
+    openDetailsAfterPickerClose.current = true;
+    closeStatusPicker();
+  }
+
   return (
-    <CardPressable
-      style={[styles.card, { width: cardWidth }]}
-      testID={`anime-item-${item.annictWorkId}`}
-      onPress={() => onOpen(item)}
-      accessibilityLabel={
-        watched
-          ? t("{{title}}（{{state}}）の詳細を開く", {
-              title: item.title,
-              state: t(WATCH_STATUS_LABELS.WATCHED),
-            })
-          : t("{{title}}の詳細を開く", { title: item.title })
-      }
-    >
-      <AnimePoster uri={item.hostedImageUrl} title={item.title} />
-      <View style={styles.cardBody}>
-        <View style={styles.cardTitleRow}>
-          <Text style={styles.cardTitle} numberOfLines={2}>
-            {item.title}
-          </Text>
-          <CardPressableAction style={styles.cardActions}>
-            <AddToWorkListButton
-              onPress={() => onAddToList(item)}
-              title={item.title}
-              testID={`anime-item-add-to-list-${item.annictWorkId}`}
-            />
-            <FavoriteButton
-              isFavorite={isFavorite}
-              disabled={favoriteDisabled}
-              onPress={() => onToggleFavorite(item.annictWorkId)}
-              title={item.title}
-            />
+    <>
+      <CardPressable
+        style={[styles.card, { width: cardWidth }]}
+        testID={`anime-item-${item.annictWorkId}`}
+        onPress={() => onOpen(item)}
+        accessibilityLabel={
+          status.currentState
+            ? t("{{title}}（{{state}}）の詳細を開く", {
+                title: item.title,
+                state: t(WATCH_STATUS_LABELS[status.currentState]),
+              })
+            : t("{{title}}の詳細を開く", { title: item.title })
+        }
+      >
+        <View style={styles.posterContainer}>
+          <AnimePoster uri={item.hostedImageUrl} title={item.title} />
+          <CardPressableAction style={styles.statusPillOverlay}>
+            <View ref={pillAnchorRef} collapsable={false}>
+              <WatchStatusPill
+                state={status.currentState}
+                title={item.title}
+                disabled={status.isSaving}
+                onPress={openStatusPicker}
+                testID={`anime-item-status-${item.annictWorkId}`}
+              />
+            </View>
           </CardPressableAction>
         </View>
-      </View>
-      {watched ? (
-        <WatchedStamp
-          testID={`anime-item-watched-stamp-${item.annictWorkId}`}
+        <View style={styles.cardBody}>
+          <View style={styles.cardTitleRow}>
+            <Text style={styles.cardTitle} numberOfLines={2}>
+              {item.title}
+            </Text>
+            <CardPressableAction style={styles.cardActions}>
+              <AddToWorkListButton
+                onPress={() => onAddToList(item)}
+                title={item.title}
+                testID={`anime-item-add-to-list-${item.annictWorkId}`}
+              />
+              <FavoriteButton
+                isFavorite={isFavorite}
+                disabled={favoriteDisabled}
+                onPress={() => onToggleFavorite(item.annictWorkId)}
+                title={item.title}
+              />
+            </CardPressableAction>
+          </View>
+        </View>
+      </CardPressable>
+      {pickerMounted ? (
+        <WatchStatusPicker
+          visible={pickerOpen}
+          anchorRef={pillAnchorRef}
+          work={item}
+          currentState={status.currentState}
+          onClose={closeStatusPicker}
+          onClosed={handlePickerClosed}
+          onSelect={selectStatus}
+          onClear={clearStatus}
+          onOpenDetails={openDetails}
+          testID={`anime-status-picker-${item.annictWorkId}`}
         />
       ) : null}
-    </CardPressable>
+      {gateMounted ? (
+        <BottomSheet
+          visible={gateOpen}
+          onClose={() => setGateOpen(false)}
+          scrimAccessibilityLabel={t("Annict 連携の案内を閉じる")}
+          closeButtonAccessibilityLabel={t("Annict 連携の案内を閉じる")}
+          testID={`anime-status-gate-sheet-${item.annictWorkId}`}
+        >
+          <View className="gap-4 px-5 pt-5 pb-8">
+            <Text className="text-base font-bold text-foreground">
+              {item.title}
+            </Text>
+            <AnnictSoftGate
+              variant="compact"
+              description="視聴ステータスの変更には Annict との連携が必要です。連携すると視聴記録を残せます。"
+              surface="anime_list"
+              testID={`anime-status-soft-gate-${item.annictWorkId}`}
+            />
+          </View>
+        </BottomSheet>
+      ) : null}
+    </>
   );
 }
 

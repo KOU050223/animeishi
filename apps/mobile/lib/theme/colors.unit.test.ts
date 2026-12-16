@@ -224,6 +224,20 @@ function combos(c: ThemeColors): Combo[] {
       bg: c.successSoft,
       min: WCAG_AA_NORMAL_TEXT,
     },
+    ...(
+      [
+        ["視聴中", c.statusWatching],
+        ["視聴予定", c.statusWannaWatch],
+        ["視聴済", c.statusWatched],
+        ["一時停止", c.statusOnHold],
+        ["断念", c.statusStopWatching],
+      ] as const
+    ).map(([state, bg]) => ({
+      usage: `視聴ステータスピルの白文字: ${state}`,
+      fg: "#ffffff",
+      bg,
+      min: WCAG_AA_NORMAL_TEXT,
+    })),
     {
       usage: "選択枠・吹き出し輪郭: 画面背景",
       fg: c.primaryBorder,

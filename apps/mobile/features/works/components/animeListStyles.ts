@@ -307,6 +307,16 @@ function createStyles(p: AnimeListPalette) {
       padding: 10,
       boxShadow: p.cardShadow,
     },
+    posterContainer: {
+      width: 68,
+      height: 92,
+    },
+    statusPillOverlay: {
+      position: "absolute",
+      left: 6,
+      bottom: 6,
+      zIndex: 2,
+    },
     poster: {
       width: 68,
       height: 92,
