@@ -4,16 +4,15 @@ const ORIGIN = "https://animeishi.uomi.dev";
 
 export function publicMetadata(
   path: string,
-  title: string,
+  socialTitle: string,
   description: string,
 ): Metadata {
   const url = `${ORIGIN}${path}`;
   return {
-    title,
     description,
     alternates: { canonical: url },
     openGraph: {
-      title,
+      title: socialTitle,
       description,
       type: "website",
       url,
@@ -23,7 +22,7 @@ export function publicMetadata(
     },
     twitter: {
       card: "summary_large_image",
-      title,
+      title: socialTitle,
       description,
       images: `${ORIGIN}/ogp.png`,
     },
