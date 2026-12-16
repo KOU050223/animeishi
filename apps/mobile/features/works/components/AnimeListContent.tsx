@@ -433,6 +433,7 @@ function AnimeCard({
       setGateOpen(true);
       return;
     }
+    openDetailsAfterPickerClose.current = false;
     setPickerMounted(true);
     setPickerOpen((open) => !open);
   }
@@ -464,54 +465,60 @@ function AnimeCard({
 
   return (
     <>
-      <CardPressable
-        style={[styles.card, { width: cardWidth }]}
-        testID={`anime-item-${item.annictWorkId}`}
-        onPress={() => onOpen(item)}
-        accessibilityLabel={
-          status.currentState
-            ? t("{{title}}（{{state}}）の詳細を開く", {
-                title: item.title,
-                state: t(WATCH_STATUS_LABELS[status.currentState]),
-              })
-            : t("{{title}}の詳細を開く", { title: item.title })
-        }
-      >
-        <View style={styles.posterContainer}>
-          <AnimePoster uri={item.hostedImageUrl} title={item.title} />
-          <CardPressableAction style={styles.statusPillOverlay}>
-            <View ref={pillAnchorRef} collapsable={false}>
-              <WatchStatusPill
-                state={status.currentState}
-                title={item.title}
-                disabled={status.isSaving}
-                onPress={openStatusPicker}
-                testID={`anime-item-status-${item.annictWorkId}`}
-              />
-            </View>
-          </CardPressableAction>
-        </View>
-        <View style={styles.cardBody}>
-          <View style={styles.cardTitleRow}>
-            <Text style={styles.cardTitle} numberOfLines={2}>
-              {item.title}
-            </Text>
-            <CardPressableAction style={styles.cardActions}>
-              <AddToWorkListButton
-                onPress={() => onAddToList(item)}
-                title={item.title}
-                testID={`anime-item-add-to-list-${item.annictWorkId}`}
-              />
-              <FavoriteButton
-                isFavorite={isFavorite}
-                disabled={favoriteDisabled}
-                onPress={() => onToggleFavorite(item.annictWorkId)}
-                title={item.title}
-              />
-            </CardPressableAction>
+      <View style={{ width: cardWidth }}>
+        <CardPressable
+          style={[styles.card, { width: cardWidth }]}
+          testID={`anime-item-${item.annictWorkId}`}
+          onPress={() => onOpen(item)}
+          accessibilityLabel={
+            status.currentState
+              ? t("{{title}}（{{state}}）の詳細を開く", {
+                  title: item.title,
+                  state: t(WATCH_STATUS_LABELS[status.currentState]),
+                })
+              : t("{{title}}の詳細を開く", { title: item.title })
+          }
+        >
+          <View style={styles.posterContainer}>
+            <AnimePoster uri={item.hostedImageUrl} title={item.title} />
           </View>
+          <View style={styles.cardBody}>
+            <View style={styles.cardTitleRow}>
+              <Text style={styles.cardTitle} numberOfLines={2}>
+                {item.title}
+              </Text>
+              <CardPressableAction style={styles.cardActions}>
+                <AddToWorkListButton
+                  onPress={() => onAddToList(item)}
+                  title={item.title}
+                  testID={`anime-item-add-to-list-${item.annictWorkId}`}
+                />
+                <FavoriteButton
+                  isFavorite={isFavorite}
+                  disabled={favoriteDisabled}
+                  onPress={() => onToggleFavorite(item.annictWorkId)}
+                  title={item.title}
+                />
+              </CardPressableAction>
+            </View>
+          </View>
+        </CardPressable>
+        {/* iOS VoiceOver は TouchableOpacity の内側のボタンを親と一括りにする。
+            ピルだけは詳細ボタンと兄弟にし、個別にフォーカスできるようにする。 */}
+        <View
+          ref={pillAnchorRef}
+          collapsable={false}
+          style={styles.statusPillOverlay}
+        >
+          <WatchStatusPill
+            state={status.currentState}
+            title={item.title}
+            disabled={status.isSaving}
+            onPress={openStatusPicker}
+            testID={`anime-item-status-${item.annictWorkId}`}
+          />
         </View>
-      </CardPressable>
+      </View>
       {pickerMounted ? (
         <WatchStatusPicker
           visible={pickerOpen}

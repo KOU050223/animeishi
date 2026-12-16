@@ -2,6 +2,12 @@ import { useMemo } from "react";
 import { StyleSheet, useColorScheme } from "react-native";
 import { GRID_GAP } from "@mobile/components/anime-list/animeListUtils";
 
+const CARD_PADDING = 10;
+const POSTER_WIDTH = 68;
+const POSTER_HEIGHT = 92;
+const STATUS_PILL_HEIGHT = 24;
+const STATUS_PILL_INSET = 6;
+
 export type AnimeListPalette = {
   accent: string;
   title: string;
@@ -304,28 +310,29 @@ function createStyles(p: AnimeListPalette) {
       backgroundColor: p.cardBg,
       borderWidth: 1,
       borderColor: p.cardBorder,
-      padding: 10,
+      padding: CARD_PADDING,
       boxShadow: p.cardShadow,
     },
     posterContainer: {
-      width: 68,
-      height: 92,
+      width: POSTER_WIDTH,
+      height: POSTER_HEIGHT,
     },
     statusPillOverlay: {
       position: "absolute",
-      left: 6,
-      bottom: 6,
+      left: CARD_PADDING + STATUS_PILL_INSET,
+      top:
+        CARD_PADDING + POSTER_HEIGHT - STATUS_PILL_HEIGHT - STATUS_PILL_INSET,
       zIndex: 2,
     },
     poster: {
-      width: 68,
-      height: 92,
+      width: POSTER_WIDTH,
+      height: POSTER_HEIGHT,
       borderRadius: 6,
       backgroundColor: p.skeleton,
     },
     posterPlaceholder: {
-      width: 68,
-      height: 92,
+      width: POSTER_WIDTH,
+      height: POSTER_HEIGHT,
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",

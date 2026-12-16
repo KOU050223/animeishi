@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   Modal,
   Pressable,
+  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -10,18 +11,11 @@ import { useTranslation } from "react-i18next";
 import { useThemeColors } from "@mobile/lib/theme";
 import type { WatchStatusPickerProps } from "./types";
 import { WatchStatusRows } from "./WatchStatusRows";
-
-const MENU_WIDTH = 220;
-const MENU_ESTIMATED_HEIGHT = 246;
-const MENU_GAP = 4;
-const SCREEN_PADDING = 8;
-
-type AnchorRect = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-};
+import {
+  WATCH_STATUS_MENU_WIDTH,
+  watchStatusMenuLayout,
+  type WatchStatusMenuAnchor,
+} from "./watchStatusMenuLayout";
 
 export function WatchStatusPicker({
   visible,
@@ -37,7 +31,7 @@ export function WatchStatusPicker({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  const [anchor, setAnchor] = useState<AnchorRect | null>(null);
+  const [anchor, setAnchor] = useState<WatchStatusMenuAnchor | null>(null);
   const wasVisible = useRef(false);
 
   useEffect(() => {
@@ -66,17 +60,9 @@ export function WatchStatusPicker({
 
   if (!visible) return null;
 
-  const left = anchor
-    ? Math.max(
-        SCREEN_PADDING,
-        Math.min(anchor.x, windowWidth - MENU_WIDTH - SCREEN_PADDING),
-      )
-    : SCREEN_PADDING;
-  const belowTop = anchor ? anchor.y + anchor.height + MENU_GAP : 0;
-  const aboveTop = anchor ? anchor.y - MENU_ESTIMATED_HEIGHT - MENU_GAP : 0;
-  const fitsBelow = belowTop + MENU_ESTIMATED_HEIGHT <= windowHeight;
-  const top =
-    anchor == null ? 0 : fitsBelow || aboveTop < 0 ? belowTop : aboveTop;
+  const layout = anchor
+    ? watchStatusMenuLayout({ anchor, windowWidth, windowHeight })
+    : null;
 
   return (
     <Modal transparent visible animationType="fade" onRequestClose={onClose}>
@@ -92,27 +78,31 @@ export function WatchStatusPicker({
             className="shadow-floating"
             style={{
               position: "absolute",
-              left,
-              top,
-              width: MENU_WIDTH,
+              left: layout?.left ?? 0,
+              top: layout?.top ?? 0,
+              width: WATCH_STATUS_MENU_WIDTH,
               borderRadius: 12,
               borderWidth: 1,
               borderColor: colors.border,
               backgroundColor: colors.surface,
-              paddingVertical: 6,
             }}
             testID={testID}
           >
-            <WatchStatusRows
-              currentState={currentState}
-              rowHeight={36}
-              compact
-              showDetails={false}
-              testID={testID}
-              onSelect={onSelect}
-              onClear={onClear}
-              onOpenDetails={() => {}}
-            />
+            <ScrollView
+              style={{ maxHeight: layout?.maxHeight }}
+              contentContainerStyle={{ paddingVertical: 6 }}
+            >
+              <WatchStatusRows
+                currentState={currentState}
+                rowHeight={36}
+                compact
+                showDetails={false}
+                testID={testID}
+                onSelect={onSelect}
+                onClear={onClear}
+                onOpenDetails={() => {}}
+              />
+            </ScrollView>
           </View>
         ) : null}
       </View>
