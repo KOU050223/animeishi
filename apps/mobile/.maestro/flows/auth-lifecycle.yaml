@@ -39,7 +39,7 @@ appId: dev.uomi.animeishi
 # ホーム到達を確認
 - extendedWaitUntil:
     visible:
-      id: home-open-qr
+      id: home-current-season-show-all
     timeout: 30000
 
 - runFlow:
@@ -54,7 +54,7 @@ appId: dev.uomi.animeishi
 
 - extendedWaitUntil:
     visible:
-      id: home-open-qr
+      id: home-current-season-show-all
     timeout: 30000
 
 # プロフィールからアカウント削除（後片付けを兼ねる）

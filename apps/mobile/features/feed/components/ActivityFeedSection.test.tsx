@@ -110,12 +110,22 @@ describe("ActivityFeedSection", () => {
     expect(screen.queryByText("まだフレンドの活動はありません")).toBeNull();
   });
 
-  it("活動があるとユーザー名つきで内容を表示する", async () => {
-    mockFeed = loadedFeed([feedItem()]);
+  it("活動があるとユーザー名つきで内容と作品サムネイルを表示する", async () => {
+    mockFeed = loadedFeed([
+      feedItem({
+        work: {
+          annictWorkId: 1,
+          title: "テストアニメ",
+          titleEn: null,
+          hostedImageUrl: "https://example.com/poster.png",
+        },
+      }),
+    ]);
     await render(<ActivityFeedSection />);
     expect(screen.getByText(/たろう/)).toBeTruthy();
     expect(screen.getByText(/視聴ステータスを/)).toBeTruthy();
     expect(screen.getByTestId("activity-item-1")).toBeTruthy();
+    expect(screen.getByLabelText("テストアニメのサムネイル")).toBeTruthy();
   });
 
   it("複数ページの活動を続けて表示する", async () => {

@@ -10,6 +10,7 @@ export const RESERVED_HANDLES = [
   "_sitemap",
   "about",
   "achievements",
+  "activity",
   "admin",
   "api",
   "analysis",

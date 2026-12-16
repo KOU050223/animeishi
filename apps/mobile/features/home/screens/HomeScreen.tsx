@@ -1,26 +1,28 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { Stack, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Platform,
-  Pressable,
-  Text,
+  RefreshControl,
+  ScrollView,
   TouchableOpacity,
   View,
 } from "react-native";
-import { Icon } from "@mobile/components/ui";
-import type { IconName } from "@mobile/components/ui";
+import { Text } from "@mobile/components/ui";
 import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { FriendStoryRail } from "@mobile/features/feed/components/FriendStoryRail";
+import { HomeActivityPreview } from "@mobile/features/feed/components/HomeActivityPreview";
 import { CurrentSeasonWatchingRail } from "@mobile/features/watch-history/components/CurrentSeasonWatchingRail";
 import { MeishiCompletionCard } from "@mobile/features/meishi/components/MeishiCompletionCard";
 import { SeasonBestHomeCard } from "@mobile/features/season-best/components/SeasonBestHomeCard";
-import { ActivityFeedSection } from "@mobile/features/feed/components/ActivityFeedSection";
 import { ACTIVITY_FEED_QUERY_KEY } from "@mobile/features/feed/useActivityFeed";
 import { FRIEND_WATCH_STORIES_QUERY_KEY } from "@mobile/features/feed/useFriendWatchStories";
 import { WATCH_HISTORY_QUERY_KEY } from "@mobile/features/watch-history/useWatchHistory";
+import { SEASON_WATCHING_PROGRESS_QUERY_KEY } from "@mobile/features/watch-history/useSeasonWatchingProgress";
 import { ANIME_LIST_QUERY_KEY } from "@mobile/features/works/useAnimeList";
 import { featureFlags } from "@mobile/lib/featureFlags";
 import { useThemeColors } from "@mobile/lib/theme";
@@ -31,16 +33,19 @@ import { useRefetchOnRefocus } from "@mobile/lib/useRefetchOnRefocus";
 export function HomeScreen() {
   useMarkScreenInteractive();
   const { t } = useTranslation();
-  // iOS のネイティブヘッダーは large title 指定で透過になり、FlatList が
+  // iOS のネイティブヘッダーは large title 指定で透過になり、ScrollView が
   // ヘッダーの下に潜り込む。scroll inset の自動調整はトップの ScrollView に
-  // 効かないケースがあるため、library / profile と同じくヘッダー高さ分だけ
+  // 効かないケースがあるため、library / card と同じくヘッダー高さ分だけ
   // 全体を下げる（large title が畳まれると値も変わる）。Android/Web は
   // ヘッダーが不透明でコンテンツがバー下から始まるため、同じ余白を取ると
   // ヘッダー下に空白ができてしまう（issue #469、#496）。
   const headerHeight = useHeaderHeight();
   const contentTopPadding = Platform.OS === "ios" ? headerHeight : 0;
+  const insets = useSafeAreaInsets();
+  const colors = useThemeColors();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
 
   useRefetchOnRefocus(() => {
     void queryClient.invalidateQueries({ queryKey: ACTIVITY_FEED_QUERY_KEY });
@@ -51,9 +56,19 @@ export function HomeScreen() {
       queryClient.invalidateQueries({ queryKey: ACTIVITY_FEED_QUERY_KEY }),
       queryClient.invalidateQueries({ queryKey: WATCH_HISTORY_QUERY_KEY }),
       queryClient.invalidateQueries({
+        queryKey: SEASON_WATCHING_PROGRESS_QUERY_KEY,
+      }),
+      queryClient.invalidateQueries({
         queryKey: FRIEND_WATCH_STORIES_QUERY_KEY,
       }),
     ]);
+  }
+
+  // try/finally（catch 無しの try）は React Compiler が未対応で最適化を
+  // 外れるため、Promise.finally で書く
+  function handleRefresh() {
+    setRefreshing(true);
+    void refreshAll().finally(() => setRefreshing(false));
   }
 
   async function clearCache() {
@@ -66,46 +81,51 @@ export function HomeScreen() {
 
   return (
     <SafeAreaView
-      className="flex-1 bg-background-muted"
+      className="flex-1 bg-background"
       edges={[]}
       style={{ paddingTop: contentTopPadding }}
       testID="home-screen"
     >
-      <Stack.Screen options={{ headerRight: () => <HomeHeaderButtons /> }} />
-      <ActivityFeedSection
-        onRefresh={refreshAll}
-        ListHeaderComponent={
-          <View>
-            <FriendStoryRail />
-            <SeasonBestHomeCard />
-            <CurrentSeasonWatchingRail />
-            <MeishiCompletionCard />
+      <ScrollView
+        className="flex-1"
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{
+          // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
+          paddingBottom: 32 + insets.bottom,
+        }}
+        refreshControl=<RefreshControl
+          refreshing={refreshing}
+          onRefresh={handleRefresh}
+          tintColor={colors.primaryText}
+        />
+        testID="home-scroll"
+      >
+        <View className="w-full max-w-2xl self-center gap-7 px-4 pt-2">
+          <FriendStoryRail />
+          <MeishiCompletionCard />
+          <SeasonBestHomeCard />
+          <CurrentSeasonWatchingRail />
+          <HomeActivityPreview />
 
-            {featureFlags.debugPanel && (
-              <View className="mt-8 p-4 border border-yellow-400 dark:border-yellow-600 rounded-xl bg-yellow-50 dark:bg-yellow-950">
-                <Text className="text-yellow-700 dark:text-yellow-300 font-bold mb-2">
-                  Debug Panel
+          {featureFlags.debugPanel && (
+            <View className="rounded-card border border-border bg-surface p-4">
+              <Text variant="label" className="mb-2">
+                Debug Panel
+              </Text>
+              <TouchableOpacity
+                className="items-center rounded-control bg-primary px-4 py-2.5"
+                onPress={clearCache}
+                accessibilityRole="button"
+                accessibilityLabel={t("クエリキャッシュをクリア")}
+              >
+                <Text variant="label" tone="onPrimary">
+                  {t("QueryCache クリア")}
                 </Text>
-                <TouchableOpacity
-                  className="bg-yellow-400 rounded-lg px-4 py-2"
-                  onPress={clearCache}
-                  accessibilityRole="button"
-                  accessibilityLabel={t("クエリキャッシュをクリア")}
-                >
-                  <Text className="text-yellow-900 font-semibold">
-                    {t("QueryCache クリア")}
-                  </Text>
-                </TouchableOpacity>
-              </View>
-            )}
+              </TouchableOpacity>
+            </View>
+          )}
 
-            <Text className="mb-1 mt-6 text-base font-semibold text-foreground">
-              {t("フレンドの動き")}
-            </Text>
-          </View>
-        }
-        ListFooterComponent={
-          <View className="items-center pt-8">
+          <View className="items-center pt-1">
             <TouchableOpacity
               className="min-h-11 items-center justify-center px-4"
               onPress={() => router.push("/changelog")}
@@ -113,75 +133,13 @@ export function HomeScreen() {
               accessibilityLabel={t("機能一覧・更新情報を開く")}
               testID="home-open-changelog"
             >
-              <Text className="text-xs text-muted">
+              <Text variant="subhead" tone="muted">
                 {t("機能一覧・更新情報")}
               </Text>
             </TouchableOpacity>
           </View>
-        }
-      />
+        </View>
+      </ScrollView>
     </SafeAreaView>
-  );
-}
-
-function HomeHeaderButtons() {
-  const router = useRouter();
-  const { t } = useTranslation();
-  return (
-    <View className="flex-row items-center">
-      <HeaderIconButton
-        testID="home-open-meishi-edit"
-        icon="id-card-outline"
-        label={t("名刺を作る")}
-        onPress={() => router.push("/meishi/edit")}
-      />
-      <HeaderIconButton
-        testID="home-open-qr"
-        icon="qr-code-outline"
-        label={t("QR 交換")}
-        onPress={() => router.push("/qr-exchange")}
-      />
-      <HeaderIconButton
-        testID="home-open-feedback"
-        icon="chatbubble-ellipses-outline"
-        label={t("不具合報告")}
-        onPress={() => router.push("/feedback")}
-      />
-    </View>
-  );
-}
-
-// accessibilityLabel は表示ラベルと揃える（音声操作は見えている文言でボタンを
-// 指定するため、別名を置くと呼び出せなくなる）。
-function HeaderIconButton({
-  testID,
-  icon,
-  label,
-  onPress,
-}: {
-  testID: string;
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-}) {
-  const colors = useThemeColors();
-  return (
-    <Pressable
-      onPress={onPress}
-      className="h-11 min-w-11 items-center justify-center px-1"
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      testID={testID}
-    >
-      <Icon name={icon} size={22} color={colors.primaryText} />
-      <Text
-        className="mt-0.5 text-[10px] leading-3"
-        style={{ color: colors.primaryText }}
-        numberOfLines={1}
-        maxFontSizeMultiplier={1.3}
-      >
-        {label}
-      </Text>
-    </Pressable>
   );
 }

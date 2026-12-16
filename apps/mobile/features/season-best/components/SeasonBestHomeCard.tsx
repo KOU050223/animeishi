@@ -1,8 +1,9 @@
-import { Pressable, Text, View } from "react-native";
+import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { recentlyEndedSeason } from "@animeishi/shared";
+import { Text } from "@mobile/components/ui";
 import { useSeasonBest } from "@mobile/features/season-best/useSeasonBest";
 import { seasonBestLabel } from "@mobile/features/season-best/seasonLabel";
 import { useThemeColors } from "@mobile/lib/theme";
@@ -20,16 +21,18 @@ export function SeasonBestHomeCard({ now }: { now?: Date } = {}) {
   const seasonLabel = seasonBestLabel(season, t);
   return (
     <Pressable
-      className="mt-6 flex-row items-center rounded-xl border border-indigo-200 bg-primary-soft p-4 dark:border-indigo-800"
+      className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-3"
       onPress={() =>
         router.push({ pathname: "/season-best", params: { season } })
       }
       accessibilityRole="button"
       testID="season-best-home-card"
     >
-      <Ionicons name="trophy-outline" size={24} color={colors.primaryText} />
-      <View className="ml-3 flex-1">
-        <Text className="text-sm font-semibold text-foreground">
+      <View className="h-8 w-8 items-center justify-center">
+        <Ionicons name="trophy-outline" size={20} color={colors.primary} />
+      </View>
+      <View className="flex-1">
+        <Text variant="label">
           {data.saved
             ? t("{{season}}アニメのマイベストを見直す", {
                 season: seasonLabel,
@@ -38,11 +41,11 @@ export function SeasonBestHomeCard({ now }: { now?: Date } = {}) {
                 season: seasonLabel,
               })}
         </Text>
-        <Text className="mt-0.5 text-xs text-secondary">
+        <Text variant="caption" tone="secondary" className="mt-0.5">
           {t("観た作品から 3 本選んで共有できます")}
         </Text>
       </View>
-      <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
     </Pressable>
   );
 }
