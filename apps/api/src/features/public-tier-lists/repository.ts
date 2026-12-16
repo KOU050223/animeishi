@@ -1,4 +1,14 @@
-import { and, desc, eq, inArray, isNull, lt, or, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  lt,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { DrizzleDb } from "@api/db/client";
 import {
   users,
@@ -143,6 +153,20 @@ export function publicTierListsRepository(
   }
 
   return {
+    async countPublicTierLists(): Promise<number> {
+      const [row] = await db
+        .select({ total: count() })
+        .from(tierLists)
+        .innerJoin(users, eq(tierLists.userId, users.id))
+        .where(
+          and(
+            visibilityCondition(db, currentUserId),
+            isNull(users.publicListExclusion),
+          ),
+        );
+      return row?.total ?? 0;
+    },
+
     async getPublicTierLists(input: {
       sort: PublicTierListsSort;
       cursor?: ParsedCursor | undefined;

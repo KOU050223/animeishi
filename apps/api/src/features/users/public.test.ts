@@ -137,7 +137,9 @@ describe("公開名刺 API", () => {
       expect(res.status).toBe(200);
       const body = await res.json<{
         items: Array<{ id: string; meishiSnapshotUrl: string | null }>;
+        totalCount: number;
       }>();
+      expect(body.totalCount).toBe(3);
       expect(
         body.items.find((item) => item.id === OTHER_USER_ID)?.meishiSnapshotUrl,
       ).toContain("v=test-version");

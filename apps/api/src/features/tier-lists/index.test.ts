@@ -60,6 +60,7 @@ type TierListBody = {
   description: string | null;
   isPublic: boolean;
   shareToken: string | null;
+  itemCount?: number;
   items: {
     kind: string;
     tierKey: string;
@@ -390,6 +391,7 @@ describe("tier 表 API", () => {
       const customBody = await customOnly.json<TierListBody[]>();
       expect(customBody).toHaveLength(1);
       expect(customBody[0]?.kind).toBe("custom");
+      expect(customBody[0]?.itemCount).toBe(0);
 
       const bySeason = await app.request(
         `/me/tier-lists?kind=season&season=${SEASON}`,
@@ -399,6 +401,7 @@ describe("tier 表 API", () => {
       const seasonLists = await bySeason.json<TierListBody[]>();
       expect(seasonLists).toHaveLength(1);
       expect(seasonLists[0]?.season).toBe(SEASON);
+      expect(seasonLists[0]?.itemCount).toBe(2);
     });
 
     it("GET /:id: 保存済みの表を配置ごと取得できる。未作成は 404", async () => {

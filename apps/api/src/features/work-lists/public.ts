@@ -48,11 +48,14 @@ const publicWorkListsRoute = app
 
     const db = createDb(getBindings(c).DB);
     const repo = workListsRepository(db, c.var.clerkUserId);
-    const rows = await repo.getPublicWorkLists({
-      sort,
-      cursor: parsedCursor,
-      limit,
-    });
+    const [rows, totalCount] = await Promise.all([
+      repo.getPublicWorkLists({
+        sort,
+        cursor: parsedCursor,
+        limit,
+      }),
+      repo.countPublicWorkLists(),
+    ]);
 
     const hasMore = rows.length > limit;
     const items = rows.slice(0, limit);
@@ -75,6 +78,7 @@ const publicWorkListsRoute = app
           })),
         })),
         nextCursor: hasMore && last ? encodeCursor(last, sort) : null,
+        totalCount,
       },
       200,
     );

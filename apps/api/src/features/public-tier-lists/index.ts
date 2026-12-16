@@ -72,11 +72,14 @@ const publicTierListsRoute = app
         400,
       );
     }
-    const { items, hasMore } = await repo.getPublicTierLists({
-      sort,
-      cursor: parsedCursor,
-      limit: Math.min(limit ?? LIST_LIMIT_DEFAULT, LIST_LIMIT_MAX),
-    });
+    const [{ items, hasMore }, totalCount] = await Promise.all([
+      repo.getPublicTierLists({
+        sort,
+        cursor: parsedCursor,
+        limit: Math.min(limit ?? LIST_LIMIT_DEFAULT, LIST_LIMIT_MAX),
+      }),
+      repo.countPublicTierLists(),
+    ]);
     const thumbnails = await repo.fetchThumbnails(items);
     const requestUrl = c.req.url;
     const lastItem = items[items.length - 1];
@@ -117,6 +120,7 @@ const publicTierListsRoute = app
             ),
         })),
         nextCursor,
+        totalCount,
       },
       200,
     );

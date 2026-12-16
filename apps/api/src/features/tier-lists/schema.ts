@@ -224,7 +224,12 @@ export const listMyTierListsRoute = createRoute({
     200: {
       content: {
         "application/json": {
-          schema: z.array(z.object(tierListResponseFields)),
+          schema: z.array(
+            z.object({
+              ...tierListResponseFields,
+              itemCount: z.number(),
+            }),
+          ),
         },
       },
       description: "tier 表（内容は含まない）",

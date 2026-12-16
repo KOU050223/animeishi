@@ -12495,6 +12495,9 @@
                       },
                       "updatedAt": {
                         "type": "string"
+                      },
+                      "itemCount": {
+                        "type": "number"
                       }
                     },
                     "required": [
@@ -12509,7 +12512,8 @@
                       "shareToken",
                       "isPublic",
                       "createdAt",
-                      "updatedAt"
+                      "updatedAt",
+                      "itemCount"
                     ]
                   }
                 }
@@ -16187,11 +16191,15 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "totalCount": {
+                      "type": "number"
                     }
                   },
                   "required": [
                     "items",
-                    "nextCursor"
+                    "nextCursor",
+                    "totalCount"
                   ]
                 }
               }
@@ -17123,11 +17131,15 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "totalCount": {
+                      "type": "number"
                     }
                   },
                   "required": [
                     "items",
-                    "nextCursor"
+                    "nextCursor",
+                    "totalCount"
                   ]
                 }
               }
@@ -18659,11 +18671,15 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "totalCount": {
+                      "type": "number"
                     }
                   },
                   "required": [
                     "items",
-                    "nextCursor"
+                    "nextCursor",
+                    "totalCount"
                   ]
                 }
               }

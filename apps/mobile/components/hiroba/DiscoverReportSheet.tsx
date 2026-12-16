@@ -37,7 +37,7 @@ export function DiscoverReportSheet({
           {REPORT_REASONS.map((reason) => (
             <TouchableOpacity
               key={reason}
-              className="rounded-lg border border-slate-200 px-4 py-3 dark:border-slate-600"
+              className="rounded-control border border-border px-4 py-3"
               onPress={() => onSelect(reason)}
               disabled={pending}
               accessibilityRole="button"
