@@ -45,70 +45,43 @@ beforeEach(() => {
 });
 
 describe("MeishiCompletionCard", () => {
-  it("残り 1 ステップなら未達ステップの内容を件数つきで表示する", async () => {
-    mockCompletion = completion(["template"]);
-    await render(<MeishiCompletionCard />);
-    expect(
-      screen.getByText(
-        "名刺を完成させよう（残り 1 ステップ：テンプレートを選ぶ）",
-      ),
-    ).toBeTruthy();
-  });
-
-  it("複数残っていれば未達ステップをすべて中点で列挙する", async () => {
-    await render(<MeishiCompletionCard />);
-    expect(
-      screen.getByText(
-        "名刺を完成させよう（残り 4 ステップ：アイコンを設定する・表示名を設定する・推し作品を登録する・テンプレートを選ぶ）",
-      ),
-    ).toBeTruthy();
-
+  it("未達の残り項目数を 1 行カードで表示する", async () => {
     mockCompletion = completion(["displayName", "favorites"]);
     await render(<MeishiCompletionCard />);
-    expect(
-      screen.getByText(
-        "名刺を完成させよう（残り 2 ステップ：表示名を設定する・推し作品を登録する）",
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText("名刺の完成まであと 2 項目")).toBeTruthy();
   });
 
-  it("未達の項目をタップすると該当画面へ遷移する", async () => {
+  it("残り 1 項目のときも残り件数を表示する", async () => {
+    mockCompletion = completion(["template"]);
+    await render(<MeishiCompletionCard />);
+    expect(screen.getByText("名刺の完成まであと 1 項目")).toBeTruthy();
+  });
+
+  it("カードをタップするとシートが開き、未達項目から該当画面へ遷移する", async () => {
     await render(<MeishiCompletionCard />);
 
+    await fireEvent.press(screen.getByTestId("meishi-completion-card"));
     await fireEvent.press(screen.getByTestId("meishi-completion-step-avatar"));
     expect(mockPush).toHaveBeenCalledWith("/profile-edit");
 
+    await fireEvent.press(screen.getByTestId("meishi-completion-card"));
     await fireEvent.press(
       screen.getByTestId("meishi-completion-step-favorites"),
     );
     expect(mockPush).toHaveBeenCalledWith("/(tabs)/library?section=anime");
 
+    await fireEvent.press(screen.getByTestId("meishi-completion-card"));
     await fireEvent.press(
       screen.getByTestId("meishi-completion-step-template"),
     );
     expect(mockPush).toHaveBeenCalledWith("/meishi/edit");
   });
 
-  it("達成済みの項目はタップ導線を出さない", async () => {
+  it("達成済みの項目はシート内で完了表示となりタップ導線を出さない", async () => {
     mockCompletion = completion(["template"]);
     await render(<MeishiCompletionCard />);
 
-    expect(screen.queryByTestId("meishi-completion-step-avatar")).toBeNull();
-    expect(
-      screen.queryByTestId("meishi-completion-step-displayName"),
-    ).toBeNull();
-    expect(screen.queryByTestId("meishi-completion-step-favorites")).toBeNull();
-    expect(screen.getByText("アイコン")).toBeTruthy();
-    expect(
-      screen.getByText(
-        "名刺を完成させよう（残り 1 ステップ：テンプレートを選ぶ）",
-      ),
-    ).toBeTruthy();
-  });
-
-  it("各ステップの完了表示が「残り N ステップ」の件数と一致する", async () => {
-    mockCompletion = completion(["template"]);
-    await render(<MeishiCompletionCard />);
+    await fireEvent.press(screen.getByTestId("meishi-completion-card"));
 
     for (const step of ["avatar", "displayName", "favorites"]) {
       expect(

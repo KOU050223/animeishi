@@ -7,6 +7,7 @@ import { ACHIEVEMENTS_QUERY_KEY } from "@mobile/features/achievements/useAchieve
 import { useAnnictConnection } from "@mobile/features/annict";
 import { PROFILE_QUERY_KEY } from "@mobile/features/me/useProfile";
 import { publicProfileKeys } from "@mobile/features/user/publicProfile";
+import { watchHistoryQueries } from "@mobile/lib/queries/watchHistories";
 
 export type { WorkEpisode } from "@mobile/lib/queries/works";
 
@@ -100,6 +101,9 @@ function optimisticWatchedHandlers(
         void queryClient.invalidateQueries({ queryKey });
         void queryClient.invalidateQueries({
           queryKey: ACHIEVEMENTS_QUERY_KEY,
+        });
+        void queryClient.invalidateQueries({
+          queryKey: watchHistoryQueries.progress.all,
         });
         void queryClient.invalidateQueries({ queryKey: PROFILE_QUERY_KEY });
         if (userId) {

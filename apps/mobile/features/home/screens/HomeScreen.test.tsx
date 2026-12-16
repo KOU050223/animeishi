@@ -1,13 +1,7 @@
 import React from "react";
 import { Platform } from "react-native";
 import { WorkDetailContext } from "@mobile/features/works/workDetailContext";
-import {
-  act,
-  render,
-  screen,
-  fireEvent,
-  within,
-} from "@testing-library/react-native";
+import { act, render, screen, fireEvent } from "@testing-library/react-native";
 import HomeScreen from "@mobile/app/(tabs)/(home)/index";
 import { featureFlags } from "@mobile/lib/featureFlags";
 
@@ -16,6 +10,7 @@ import {
   SEASONS,
 } from "@mobile/components/anime-list/animeListUtils";
 import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
+import type { SeasonWatchingProgressItem } from "@mobile/features/watch-history/useSeasonWatchingProgress";
 import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 
 const mockFocusListeners = new Set<() => void>();
@@ -46,22 +41,15 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
   // 実機と同じく、マウント時に 1 回と、mockRefocus() で戻ってきたときに呼ぶ。
   useFocusEffect: (effect: () => void | (() => void)) => {
-    const React = require("react");
-    const latest = React.useRef(effect);
+    const ActualReact = require("react");
+    const latest = ActualReact.useRef(effect);
     latest.current = effect;
-    React.useEffect(() => {
+    ActualReact.useEffect(() => {
       const run = () => latest.current();
       mockFocusListeners.add(run);
       run();
       return () => mockFocusListeners.delete(run);
     }, []);
-  },
-  Stack: {
-    Screen: ({
-      options,
-    }: {
-      options?: { headerRight?: () => React.ReactNode };
-    }) => options?.headerRight?.() ?? null,
   },
 }));
 
@@ -110,6 +98,15 @@ jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
   WATCH_HISTORY_QUERY_KEY: ["watch-history"],
 }));
 
+let mockProgressMap: Map<number, SeasonWatchingProgressItem>;
+jest.mock("@mobile/features/watch-history/useSeasonWatchingProgress", () => ({
+  useSeasonWatchingProgress: () => ({
+    byWorkId: mockProgressMap,
+    refetch: jest.fn(),
+  }),
+  SEASON_WATCHING_PROGRESS_QUERY_KEY: ["watch-history-progress"],
+}));
+
 let mockFeed: {
   data?: { pages: { items: unknown[]; nextCursor: number | null }[] };
   isLoading: boolean;
@@ -150,15 +147,33 @@ const historyItem = (
   ...overrides,
 });
 
-const loadedFeed = {
-  data: { pages: [{ items: [], nextCursor: null }] },
+const feedItem = (id: number, overrides: Record<string, unknown> = {}) => ({
+  id,
+  type: "watch_status" as const,
+  createdAt: new Date(Date.now() - id * 60_000).toISOString(),
+  actor: { userId: `u${id}`, username: `ユーザー${id}`, profileImageUrl: null },
+  work: {
+    annictWorkId: id,
+    title: `作品${id}`,
+    titleEn: null,
+    hostedImageUrl: null,
+  },
+  meta: { state: "WATCHING" },
+  ...overrides,
+});
+
+const loadedFeed = (
+  items: unknown[] = [],
+  nextCursor: number | null = null,
+) => ({
+  data: { pages: [{ items, nextCursor }] },
   isLoading: false,
   isError: false,
   refetch: jest.fn(),
-  hasNextPage: false,
+  hasNextPage: nextCursor !== null,
   fetchNextPage: jest.fn(),
   isFetchingNextPage: false,
-};
+});
 
 beforeEach(async () => {
   jest.clearAllMocks();
@@ -171,7 +186,8 @@ beforeEach(async () => {
     isError: false,
     refetch: jest.fn(),
   };
-  mockFeed = loadedFeed;
+  mockProgressMap = new Map();
+  mockFeed = loadedFeed();
 });
 
 describe("HomeScreen", () => {
@@ -194,19 +210,34 @@ describe("HomeScreen", () => {
     }
   });
 
-  it("今期視聴中とフレンドの動きが主役として表示される", async () => {
+  it("フレンドのストーリー・名刺の案内・今期視聴中・フレンドの動きをこの順で表示する", async () => {
     loggedInUser();
     await render(<HomeScreen />);
-    expect(screen.getByTestId("friend-story-rail")).toBeTruthy();
-    expect(screen.getByText("今期視聴中")).toBeTruthy();
-    expect(screen.getByText("フレンドの動き")).toBeTruthy();
-    expect(screen.getByTestId("activity-feed-section")).toBeTruthy();
+    const scroll = screen.getByTestId("home-scroll");
+    const ids = scroll
+      .queryAll((node) =>
+        [
+          "friend-story-rail",
+          "meishi-completion-card",
+          "home-current-season",
+          "activity-feed-section",
+        ].includes(String(node.props?.testID)),
+      )
+      .map((node) => node.props.testID);
+    expect(ids).toEqual([
+      "friend-story-rail",
+      "meishi-completion-card",
+      "home-current-season",
+      "activity-feed-section",
+    ]);
   });
 
-  it("名刺完成度カードをヘッダーに含める（未完成かの分岐はカード側）", async () => {
+  it("ヘッダーボタン（名刺・QR・不具合報告）を出さない", async () => {
     loggedInUser();
     await render(<HomeScreen />);
-    expect(screen.getByTestId("meishi-completion-card")).toBeTruthy();
+    expect(screen.queryByTestId("home-open-meishi-edit")).toBeNull();
+    expect(screen.queryByTestId("home-open-qr")).toBeNull();
+    expect(screen.queryByTestId("home-open-feedback")).toBeNull();
   });
 
   it("名刺の見出し・プレビュー・画像共有ボタンは出さない", async () => {
@@ -217,38 +248,57 @@ describe("HomeScreen", () => {
     expect(screen.queryByTestId("home-share-meishi-image")).toBeNull();
   });
 
-  it.each([
-    ["home-open-meishi-edit", "名刺を作る"],
-    ["home-open-qr", "QR 交換"],
-    ["home-open-feedback", "不具合報告"],
-  ])(
-    "ヘッダーアイコン（%s）に行き先が分かるラベルを併記する",
-    async (testID, label) => {
-      loggedInUser();
-      await render(<HomeScreen />);
-      expect(within(screen.getByTestId(testID)).getByText(label)).toBeTruthy();
-    },
-  );
-
-  it("ヘッダーの名刺アイコンで名刺エディタへ遷移する", async () => {
+  it("今期視聴中の「すべて」からライブラリの視聴履歴へ遷移する", async () => {
     loggedInUser();
     await render(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("home-open-meishi-edit"));
-    expect(mockPush).toHaveBeenCalledWith("/meishi/edit");
+    await fireEvent.press(screen.getByTestId("home-current-season-show-all"));
+    expect(mockPush).toHaveBeenCalledWith("/(tabs)/library?section=history");
   });
 
-  it("ヘッダーの QR アイコンで QR 画面へ遷移する", async () => {
+  it("フレンドの動きは新しい 5 件だけ表示し、「すべて」から全件画面へ遷移する", async () => {
+    mockFeed = loadedFeed([
+      feedItem(1),
+      feedItem(2),
+      feedItem(3),
+      feedItem(4),
+      feedItem(5),
+      feedItem(6),
+    ]);
     loggedInUser();
     await render(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("home-open-qr"));
-    expect(mockPush).toHaveBeenCalledWith("/qr-exchange");
+
+    expect(screen.getByTestId("activity-item-1")).toBeTruthy();
+    expect(screen.getByTestId("activity-item-5")).toBeTruthy();
+    expect(screen.queryByTestId("activity-item-6")).toBeNull();
+
+    await fireEvent.press(screen.getByTestId("home-activity-show-all"));
+    expect(mockPush).toHaveBeenCalledWith("/activity");
   });
 
-  it("ヘッダーの吹き出しアイコンで不具合報告・ご意見フォームを開く", async () => {
+  it("同じユーザーの連続したステータス変更を 1 行にまとめて表示する", async () => {
+    const now = Date.now();
+    mockFeed = loadedFeed([
+      feedItem(1, {
+        actor: { userId: "u1", username: "ゆき", profileImageUrl: null },
+        createdAt: new Date(now).toISOString(),
+        meta: { state: "WATCHING" },
+      }),
+      feedItem(2, {
+        actor: { userId: "u1", username: "ゆき", profileImageUrl: null },
+        createdAt: new Date(now - 10_000).toISOString(),
+        meta: { state: "WATCHING" },
+      }),
+      feedItem(3, {
+        actor: { userId: "u1", username: "ゆき", profileImageUrl: null },
+        createdAt: new Date(now - 20_000).toISOString(),
+        meta: { state: "WATCHING" },
+      }),
+    ]);
     loggedInUser();
     await render(<HomeScreen />);
-    await fireEvent.press(screen.getByTestId("home-open-feedback"));
-    expect(mockPush).toHaveBeenCalledWith("/feedback");
+
+    expect(screen.getByTestId("activity-group-1")).toBeTruthy();
+    expect(screen.queryByTestId("activity-item-1")).toBeNull();
   });
 
   it("フィード末尾のリンクで機能一覧・更新情報を開く", async () => {
@@ -257,21 +307,6 @@ describe("HomeScreen", () => {
     await fireEvent.press(screen.getByTestId("home-open-changelog"));
     expect(mockPush).toHaveBeenCalledWith("/changelog");
   });
-
-  // Web ではアイコンフォントの読み込みに失敗した環境で @expo/vector-icons が
-  // 空の <Text> を描画し、ボタンが DOM に残ったまま不可視になる（issue #519）。
-  it.each(["home-open-meishi-edit", "home-open-qr", "home-open-feedback"])(
-    "ヘッダーアイコン（%s）は SVG で描画される",
-    async (testID) => {
-      loggedInUser();
-      await render(<HomeScreen />);
-      const button = screen.getByTestId(testID);
-      const types = button.children.map((child) =>
-        typeof child === "object" ? child.type : child,
-      );
-      expect(types).toContain("RNSVGSvgView");
-    },
-  );
 
   it("今期視聴中の作品をタップすると詳細シートを開く", async () => {
     const openWork = jest.fn();
@@ -289,6 +324,29 @@ describe("HomeScreen", () => {
     expect(openWork).toHaveBeenCalledWith(
       expect.objectContaining({ annictWorkId: 1, title: "テスト アニメ" }),
     );
+  });
+
+  it("今期視聴中の作品に見た話数の進捗バーをポスター下端へ表示する", async () => {
+    mockWatchHistory = {
+      ...mockWatchHistory,
+      data: [
+        historyItem({ annictWorkId: 1, title: "12話アニメ" }),
+        historyItem({ annictWorkId: 2, title: "劇場版" }),
+      ],
+    };
+    mockProgressMap = new Map([
+      [1, { annictWorkId: 1, watchedEpisodesCount: 6, episodesCount: 12 }],
+      [2, { annictWorkId: 2, watchedEpisodesCount: 0, episodesCount: 0 }],
+    ]);
+    loggedInUser();
+    await render(<HomeScreen />);
+
+    const bar = screen.getByTestId("home-watching-progress-1");
+    expect(bar.props.accessibilityValue).toEqual({ min: 0, max: 12, now: 6 });
+    expect(screen.getByTestId("home-watching-progress-fill-1")).toHaveStyle({
+      width: "50%",
+    });
+    expect(screen.queryByTestId("home-watching-progress-2")).toBeNull();
   });
 
   it("今期以外・視聴中でない作品はレールに出さない", async () => {
@@ -322,14 +380,6 @@ describe("HomeScreen", () => {
     expect(screen.queryByText("Annict連携")).toBeNull();
   });
 
-  it("今期視聴中は対象範囲（シーズン名）を明記する", async () => {
-    loggedInUser();
-    await render(<HomeScreen />);
-    expect(
-      screen.getByText(`${SEASON_LABEL}アニメのうち「視聴中」`),
-    ).toBeTruthy();
-  });
-
   it("連携済みで今期視聴中が空なら、対象範囲とライブラリへの導線を出す", async () => {
     loggedInUser();
     await render(<HomeScreen />);
@@ -357,7 +407,7 @@ describe("HomeScreen", () => {
     });
   });
 
-  it("サインアウトはホームに出さない（プロフィールの設定群に集約）", async () => {
+  it("サインアウトはホームに出さない（設定画面に集約）", async () => {
     loggedInUser();
     await render(<HomeScreen />);
     expect(screen.queryByTestId("sign-out-button")).toBeNull();

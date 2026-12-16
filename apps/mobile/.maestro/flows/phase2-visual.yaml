@@ -32,7 +32,7 @@ appId: dev.uomi.animeishi
 
 - extendedWaitUntil:
     visible:
-      id: home-open-qr
+      id: home-current-season-show-all
     timeout: 30000
 - takeScreenshot: phase2-home-${THEME}
 

@@ -21,6 +21,7 @@ import {
   deleteAnnictRecord,
   expandSeasonQuery,
   fetchAnnictEpisodeByAnnictId,
+  fetchAnnictSeasonWatchingProgress,
   fetchAnnictViewerRecords,
   fetchAnnictWorkDetail,
   fetchAnnictWorkEpisodes,
@@ -1558,5 +1559,126 @@ describe("fetchAnnictWorkDetail のスタッフ役職", () => {
     )?.[1];
     expect(staffsBlock).toBeDefined();
     expect(staffsBlock).not.toContain("roleOther");
+  });
+});
+
+describe("fetchAnnictSeasonWatchingProgress", () => {
+  it("指定シーズンで視聴中の作品ごとに視聴話数と全話数を集計する", async () => {
+    const fetchMock = vi.fn(async () =>
+      jsonResponse({
+        data: {
+          viewer: {
+            libraryEntries: {
+              pageInfo: { hasNextPage: false, endCursor: null },
+              nodes: [
+                {
+                  work: {
+                    annictId: 10,
+                    episodesCount: 12,
+                    noEpisodes: false,
+                    episodes: {
+                      nodes: [
+                        { viewerDidTrack: true },
+                        { viewerDidTrack: true },
+                        { viewerDidTrack: false },
+                      ],
+                    },
+                  },
+                },
+                {
+                  work: {
+                    annictId: 20,
+                    episodesCount: 1,
+                    noEpisodes: true,
+                    episodes: { nodes: [] },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      }),
+    ) as unknown as typeof fetch;
+
+    const items = await fetchAnnictSeasonWatchingProgress(
+      "tok",
+      "2026-autumn",
+      fetchMock,
+    );
+
+    expect(items).toEqual([
+      { annictWorkId: 10, watchedEpisodesCount: 2, episodesCount: 12 },
+      { annictWorkId: 20, watchedEpisodesCount: 0, episodesCount: 0 },
+    ]);
+    const body = JSON.parse(
+      (vi.mocked(fetchMock).mock.calls[0]![1] as RequestInit).body as string,
+    ) as { variables: { seasons: string[]; after: string | null } };
+    expect(body.variables).toEqual({
+      seasons: ["2026-autumn"],
+      after: null,
+    });
+  });
+
+  it("ページングが続くときはカーソルを辿って結合する", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            viewer: {
+              libraryEntries: {
+                pageInfo: { hasNextPage: true, endCursor: "c1" },
+                nodes: [
+                  {
+                    work: {
+                      annictId: 1,
+                      episodesCount: 12,
+                      noEpisodes: false,
+                      episodes: { nodes: [{ viewerDidTrack: true }] },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            viewer: {
+              libraryEntries: {
+                pageInfo: { hasNextPage: false, endCursor: null },
+                nodes: [
+                  {
+                    work: {
+                      annictId: 2,
+                      episodesCount: 24,
+                      noEpisodes: false,
+                      episodes: {
+                        nodes: [
+                          { viewerDidTrack: true },
+                          { viewerDidTrack: true },
+                        ],
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      ) as unknown as typeof fetch;
+
+    const items = await fetchAnnictSeasonWatchingProgress(
+      "tok",
+      "2026-autumn",
+      fetchMock,
+    );
+
+    expect(items).toEqual([
+      { annictWorkId: 1, watchedEpisodesCount: 1, episodesCount: 12 },
+      { annictWorkId: 2, watchedEpisodesCount: 2, episodesCount: 24 },
+    ]);
   });
 });

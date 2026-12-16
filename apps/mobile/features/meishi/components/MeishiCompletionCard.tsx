@@ -1,8 +1,11 @@
-import { Pressable, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import type { Href } from "expo-router";
 import { useTranslation } from "react-i18next";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { Text } from "@mobile/components/ui";
+import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
 import {
   MEISHI_COMPLETION_STEPS,
   MEISHI_COMPLETION_STEP_LABELS,
@@ -31,6 +34,7 @@ export function MeishiCompletionCard() {
   const { t } = useTranslation();
   const router = useRouter();
   const colors = useThemeColors();
+  const [sheetOpen, setSheetOpen] = useState(false);
   const { missing, isComplete, isLoading, isError, reload } =
     useMeishiCompletion();
 
@@ -40,69 +44,106 @@ export function MeishiCompletionCard() {
 
   if (isLoading || isComplete || isError) return null;
 
-  const remaining = missing
-    .map((step) => t(STEP_ACTION_LABELS[step]))
-    .join("・");
+  const summary = t("名刺の完成まであと {{count}} 項目", {
+    count: missing.length,
+  });
+
+  const navigateToStep = (step: MeishiCompletionStep) => {
+    setSheetOpen(false);
+    router.push(STEP_DESTINATIONS[step]);
+  };
 
   return (
-    <View
-      className="mt-6 rounded-xl border border-indigo-200 bg-primary-soft p-4 dark:border-indigo-800"
-      testID="meishi-completion-card"
-    >
-      <Text className="text-sm font-semibold text-foreground">
-        {t("名刺を完成させよう（残り {{count}} ステップ：{{steps}}）", {
-          count: missing.length,
-          steps: remaining,
-        })}
-      </Text>
-      {MEISHI_COMPLETION_STEPS.map((step) => {
-        const done = !missing.includes(step);
-        const label = t(MEISHI_COMPLETION_STEP_LABELS[step]);
-        if (done) {
-          return (
-            <View
-              key={step}
-              className="flex-row items-center py-1.5"
-              accessible
-              accessibilityLabel={t("{{label}} 完了", { label })}
-              testID={`meishi-completion-step-done-${step}`}
-            >
-              <Ionicons
-                name="checkmark-circle"
-                size={18}
-                color={colors.success}
-              />
-              <Text className="ml-2 text-sm text-secondary line-through">
-                {label}
-              </Text>
-            </View>
-          );
-        }
-        return (
-          <Pressable
-            key={step}
-            className="flex-row items-center py-1.5"
-            onPress={() => router.push(STEP_DESTINATIONS[step])}
-            accessibilityRole="button"
-            accessibilityLabel={t(STEP_ACTION_LABELS[step])}
-            testID={`meishi-completion-step-${step}`}
-          >
-            <Ionicons
-              name="ellipse-outline"
-              size={18}
-              color={colors.textMuted}
-            />
-            <Text className="ml-2 flex-1 text-sm font-medium text-indigo-700 dark:text-indigo-300">
-              {label}
+    <>
+      <Pressable
+        className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-3"
+        onPress={() => setSheetOpen(true)}
+        accessibilityRole="button"
+        accessibilityLabel={summary}
+        testID="meishi-completion-card"
+      >
+        <View className="h-8 w-8 items-center justify-center">
+          <Ionicons name="id-card-outline" size={18} color={colors.primary} />
+        </View>
+        <Text variant="body" className="flex-1">
+          {summary}
+        </Text>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      </Pressable>
+
+      {sheetOpen && (
+        <BottomSheet
+          visible
+          onClose={() => setSheetOpen(false)}
+          scrimAccessibilityLabel={t("名刺の完成案内を閉じる")}
+          testID="meishi-completion-sheet"
+        >
+          <View className="px-6 pb-10 pt-6">
+            <Text variant="headline" className="mb-1">
+              {t("名刺を完成させよう")}
             </Text>
-            <Ionicons
-              name="chevron-forward"
-              size={16}
-              color={colors.primaryText}
-            />
-          </Pressable>
-        );
-      })}
-    </View>
+            <Text variant="subhead" tone="muted" className="mb-4">
+              {summary}
+            </Text>
+            {MEISHI_COMPLETION_STEPS.map((step) => {
+              const done = !missing.includes(step);
+              const label = t(MEISHI_COMPLETION_STEP_LABELS[step]);
+              if (done) {
+                return (
+                  <View
+                    key={step}
+                    className="flex-row items-center py-2.5"
+                    accessible
+                    accessibilityLabel={t("{{label}} 完了", { label })}
+                    testID={`meishi-completion-step-done-${step}`}
+                  >
+                    <Ionicons
+                      name="checkmark-circle"
+                      size={20}
+                      color={colors.success}
+                    />
+                    <Text
+                      variant="body"
+                      tone="secondary"
+                      className="ml-2.5 line-through"
+                    >
+                      {label}
+                    </Text>
+                  </View>
+                );
+              }
+              return (
+                <Pressable
+                  key={step}
+                  className="flex-row items-center py-2.5"
+                  onPress={() => navigateToStep(step)}
+                  accessibilityRole="button"
+                  accessibilityLabel={t(STEP_ACTION_LABELS[step])}
+                  testID={`meishi-completion-step-${step}`}
+                >
+                  <Ionicons
+                    name="ellipse-outline"
+                    size={20}
+                    color={colors.textMuted}
+                  />
+                  <Text
+                    variant="body"
+                    tone="primary"
+                    className="ml-2.5 flex-1 font-medium"
+                  >
+                    {label}
+                  </Text>
+                  <Ionicons
+                    name="chevron-forward"
+                    size={18}
+                    color={colors.primaryText}
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
+        </BottomSheet>
+      )}
+    </>
   );
 }

@@ -10,6 +10,7 @@ function persistableStateOrNull(
   return isPersistableState(state) ? state : null;
 }
 import { AnnictApiError, annictGraphQL, requireAnnictNodes } from "./graphql";
+import { expandSeasonQuery } from "./seasons";
 import type { AnnictResult } from "./tada";
 import {
   normalizeAnnictSeasonName,
@@ -195,4 +196,95 @@ export async function fetchAnnictViewerStatusStates(
     }
   }
   return states;
+}
+
+const SEASON_WATCHING_PROGRESS_QUERY = `
+query SeasonWatchingProgress($seasons: [String!], $after: String) {
+  viewer {
+    libraryEntries(seasons: $seasons, states: [WATCHING], first: 50, after: $after) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        work {
+          annictId
+          episodesCount
+          noEpisodes
+          episodes(first: 100) {
+            nodes {
+              viewerDidTrack
+            }
+          }
+        }
+      }
+    }
+  }
+}`;
+
+type SeasonWatchingProgressResponse = AnnictResult<
+  typeof SEASON_WATCHING_PROGRESS_QUERY
+>;
+
+export type AnnictSeasonWatchingProgressItem = {
+  annictWorkId: number;
+  watchedEpisodesCount: number;
+  episodesCount: number;
+};
+
+const MAX_PROGRESS_PAGES = 10;
+
+export async function fetchAnnictSeasonWatchingProgress(
+  accessToken: string,
+  season: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<AnnictSeasonWatchingProgressItem[]> {
+  const items: AnnictSeasonWatchingProgressItem[] = [];
+  let after: string | null = null;
+  const seenCursors = new Set<string>();
+  const seasons = expandSeasonQuery(season);
+
+  for (let page = 0; page < MAX_PROGRESS_PAGES; page++) {
+    const data: SeasonWatchingProgressResponse = await withAnnictRetry(() =>
+      annictGraphQL<SeasonWatchingProgressResponse>(
+        accessToken,
+        SEASON_WATCHING_PROGRESS_QUERY,
+        { seasons, after },
+        fetchImpl,
+      ),
+    );
+
+    const connection = data.viewer?.libraryEntries;
+    if (!connection) {
+      throw new AnnictApiError("Annict libraryEntries missing", 502);
+    }
+
+    for (const node of connection.nodes ?? []) {
+      const work = node?.work;
+      if (!work) continue;
+      if (work.noEpisodes || work.episodesCount <= 0) {
+        items.push({
+          annictWorkId: work.annictId,
+          watchedEpisodesCount: 0,
+          episodesCount: 0,
+        });
+        continue;
+      }
+      const episodeNodes = work.episodes?.nodes ?? [];
+      let trackedCount = 0;
+      for (const ep of episodeNodes) {
+        if (ep?.viewerDidTrack) trackedCount += 1;
+      }
+      items.push({
+        annictWorkId: work.annictId,
+        watchedEpisodesCount: Math.min(trackedCount, work.episodesCount),
+        episodesCount: work.episodesCount,
+      });
+    }
+
+    const { hasNextPage, endCursor } = connection.pageInfo;
+    if (!hasNextPage) break;
+    if (!endCursor || seenCursors.has(endCursor)) break;
+    seenCursors.add(endCursor);
+    after = endCursor;
+  }
+
+  return items;
 }
