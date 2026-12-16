@@ -337,6 +337,71 @@ describe("AnimeListContent", () => {
     ).toBeTruthy();
   });
 
+  it("視聴済の保存に成功したときだけカードの中央に判子を出す", async () => {
+    jest.useFakeTimers();
+    try {
+      let resolveUpsert: (value: unknown) => void = () => {};
+      mockMutateAsync.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveUpsert = resolve;
+          }),
+      );
+      mockWatchHistory = [{ annictWorkId: 42, state: "WATCHING" }];
+      await render(contentElement());
+
+      await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+      await fireEvent.press(
+        screen.getByTestId("anime-status-picker-42-option-WATCHED"),
+      );
+      expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+
+      await act(async () => {
+        resolveUpsert({});
+      });
+      expect(screen.getByTestId("anime-item-watched-stamp-42")).toBeTruthy();
+
+      await act(async () => jest.advanceTimersByTime(600));
+      expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("すでに視聴済の作品で視聴済を選び直しても判子を出さない", async () => {
+    mockWatchHistory = [{ annictWorkId: 42, state: "WATCHED" }];
+    await render(contentElement());
+
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(
+      screen.getByTestId("anime-status-picker-42-option-WATCHED"),
+    );
+    await act(async () => {});
+
+    expect(mockMutateAsync).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+  });
+
+  it("視聴済以外の保存成功と保存失敗では判子を出さない", async () => {
+    mockWatchHistory = [{ annictWorkId: 42, state: "WATCHING" }];
+    await render(contentElement());
+
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(
+      screen.getByTestId("anime-status-picker-42-option-ON_HOLD"),
+    );
+    await act(async () => {});
+    expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+
+    mockMutateAsync.mockRejectedValueOnce(new Error("save failed"));
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(
+      screen.getByTestId("anime-status-picker-42-option-WATCHED"),
+    );
+    await act(async () => {});
+    expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+  });
+
   it("保存中に作品詳細シートを開いても一覧と同じステータスを表示する", async () => {
     let resolveUpsert: (value: unknown) => void = () => {};
     mockMutateAsync.mockImplementationOnce(
@@ -376,6 +441,74 @@ describe("AnimeListContent", () => {
     await act(async () => {
       resolveUpsert({});
     });
+  });
+
+  it("一覧で視聴済を保存中に詳細シートを開いても、詳細シートには判子を出さず一覧側だけに出す", async () => {
+    jest.useFakeTimers();
+    try {
+      let resolveUpsert: (value: unknown) => void = () => {};
+      mockMutateAsync.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveUpsert = resolve;
+          }),
+      );
+      mockWatchHistory = [{ annictWorkId: 42, state: "WATCHING" }];
+      mockDetailState = "WATCHING";
+      await render(contentElement());
+
+      await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+      await fireEvent.press(
+        screen.getByTestId("anime-status-picker-42-option-WATCHED"),
+      );
+      await fireEvent.press(screen.getByTestId("anime-item-42"));
+      expect(screen.getByTestId("status-save-feedback").props.children).toBe(
+        "保存中…",
+      );
+
+      await act(async () => {
+        resolveUpsert({});
+      });
+      expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
+      expect(screen.getByTestId("anime-item-watched-stamp-42")).toBeTruthy();
+
+      await act(async () => jest.advanceTimersByTime(600));
+      expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
+  it("詳細シートで視聴済を保存しても一覧カードには判子を出さない", async () => {
+    jest.useFakeTimers();
+    try {
+      let resolveUpsert: (value: unknown) => void = () => {};
+      mockMutateAsync.mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveUpsert = resolve;
+          }),
+      );
+      mockWatchHistory = [{ annictWorkId: 42, state: "WATCHING" }];
+      mockDetailState = "WATCHING";
+      await render(contentElement());
+
+      await fireEvent.press(screen.getByTestId("anime-item-42"));
+      await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
+      expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
+      expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+
+      await act(async () => {
+        resolveUpsert({});
+      });
+      expect(screen.getByTestId("work-detail-watched-stamp")).toBeTruthy();
+      expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+
+      await act(async () => jest.advanceTimersByTime(600));
+      expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("詳細で元に戻して閉じたあとは一覧に古い楽観値を出さない", async () => {
