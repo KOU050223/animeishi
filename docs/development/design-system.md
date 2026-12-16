@@ -11,7 +11,7 @@
 | 変えたいもの | 正本 | className での書き方 |
 | --- | --- | --- |
 | 色（light / dark） | `packages/shared/src/themeColors.ts` | `bg-surface`・`text-muted`・`border-border-strong` など |
-| 角丸 | `apps/mobile/lib/theme/radius.ts` | `rounded-control`・`rounded-card`・`rounded-sheet` |
+| 角丸 | `apps/mobile/lib/theme/radius.ts` | `rounded-control`・`rounded-card`・`rounded-sheet`・`rounded-media`・`rounded-pill` |
 | 文字のサイズ | `apps/mobile/lib/theme/typography.ts` | `<Text variant="title">`（`text-title` でも書ける） |
 | 文字の太さ | `apps/mobile/components/ui/Text.tsx` の `TEXT_VARIANTS` | `<Text variant="title">` |
 | 影 | `apps/mobile/lib/theme/shadow.ts`（色は `themeColors.ts` の `shadowFloating` など） | `shadow-floating`・`shadow-raised` |
