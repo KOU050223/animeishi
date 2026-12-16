@@ -119,6 +119,7 @@ export function AnimeWorkDetailSheet({
     workId: work?.annictWorkId ?? null,
     serverState: detail.data?.work?.state,
     serverStateKnown: detail.data != null,
+    serverStateUpdatedAt: detail.dataUpdatedAt,
     onTokenError: promptAnnictTokenError,
   });
 
