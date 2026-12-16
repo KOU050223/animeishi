@@ -431,6 +431,7 @@ function AnimeCard({
   const watchedStamp = useWatchedStampTrigger({
     currentState: status.currentState,
     feedback: status.feedback,
+    resetKey: item.annictWorkId,
   });
   const pillAnchorRef = useRef<ViewInstance>(null);
   const openDetailsAfterPickerClose = useRef(false);

@@ -1,4 +1,4 @@
-import { renderHook } from "@testing-library/react-native";
+import { act, renderHook } from "@testing-library/react-native";
 import type { SaveFeedbackState } from "@mobile/features/watch-history/useWorkStatus";
 import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
 import { useWatchedStampTrigger } from "./useWatchedStampTrigger";
@@ -6,12 +6,12 @@ import { useWatchedStampTrigger } from "./useWatchedStampTrigger";
 type Props = {
   currentState: WatchState | null;
   feedback: SaveFeedbackState | null;
+  resetKey?: number | null;
 };
 
 const renderTrigger = (initialProps: Props) =>
   renderHook<ReturnType<typeof useWatchedStampTrigger>, Props>(
-    ({ currentState, feedback }) =>
-      useWatchedStampTrigger({ currentState, feedback }),
+    (props) => useWatchedStampTrigger(props),
     { initialProps },
   );
 
@@ -91,6 +91,98 @@ describe("useWatchedStampTrigger", () => {
       feedback: "saved",
     });
 
+    expect(result.current.trigger).toBe(0);
+  });
+
+  it("別画面の保存（saving から null に戻る）では視聴済になっても再生しない", async () => {
+    const { result, rerender } = await renderTrigger({
+      currentState: "WATCHING",
+      feedback: null,
+    });
+
+    await rerender({ currentState: "WATCHED", feedback: "saving" });
+    await rerender({ currentState: "WATCHED", feedback: null });
+
+    expect(result.current.trigger).toBe(0);
+  });
+
+  it("complete で再生状態を戻す", async () => {
+    const { result, rerender } = await renderTrigger({
+      currentState: "WATCHING",
+      feedback: null,
+      resetKey: 42,
+    });
+
+    result.current.markStatusSelection("WATCHED", "WATCHING");
+    await rerender({
+      currentState: "WATCHED",
+      feedback: "saving",
+      resetKey: 42,
+    });
+    await rerender({
+      currentState: "WATCHED",
+      feedback: "saved",
+      resetKey: 42,
+    });
+    expect(result.current.trigger).toBe(1);
+
+    await act(async () => {
+      result.current.complete();
+    });
+    expect(result.current.trigger).toBe(0);
+  });
+
+  it("再生中に resetKey が変わると再生状態を戻す", async () => {
+    const { result, rerender } = await renderTrigger({
+      currentState: "WATCHING",
+      feedback: null,
+      resetKey: 42,
+    });
+
+    result.current.markStatusSelection("WATCHED", "WATCHING");
+    await rerender({
+      currentState: "WATCHED",
+      feedback: "saving",
+      resetKey: 42,
+    });
+    await rerender({
+      currentState: "WATCHED",
+      feedback: "saved",
+      resetKey: 42,
+    });
+    expect(result.current.trigger).toBe(1);
+
+    await rerender({
+      currentState: null,
+      feedback: null,
+      resetKey: null,
+    });
+    expect(result.current.trigger).toBe(0);
+  });
+
+  it("保存途中で resetKey が変わると未完了の予約を破棄する", async () => {
+    const { result, rerender } = await renderTrigger({
+      currentState: "WATCHING",
+      feedback: null,
+      resetKey: 42,
+    });
+
+    result.current.markStatusSelection("WATCHED", "WATCHING");
+    await rerender({
+      currentState: "WATCHED",
+      feedback: "saving",
+      resetKey: 42,
+    });
+    await rerender({
+      currentState: "WATCHING",
+      feedback: null,
+      resetKey: 43,
+    });
+    await rerender({
+      currentState: "WATCHED",
+      feedback: "saved",
+      resetKey: 43,
+    });
     expect(result.current.trigger).toBe(0);
   });
 });

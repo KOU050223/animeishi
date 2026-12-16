@@ -1393,6 +1393,7 @@ describe("AnimeWorkDetailSheet", () => {
         data: { state: "WATCHED" },
       }),
     );
+    expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
   });
 
   it("「視聴中」のまま途中までの記録ではステータスを変えない", async () => {
