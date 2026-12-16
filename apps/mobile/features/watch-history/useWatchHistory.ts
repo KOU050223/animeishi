@@ -7,6 +7,7 @@ import { workDetailQueryKey } from "@mobile/features/works/useWorkDetail";
 import {
   WATCH_HISTORY_QUERY_KEY,
   WATCH_HISTORY_WRITE_SCOPE,
+  watchHistoryUserMutationKey,
 } from "@mobile/features/watch-history/watchHistoryKey";
 import { WATCH_STATUS_LABELS } from "@mobile/features/watch-history/watchStatusLabels";
 import { invalidateCommonPoints } from "@mobile/features/users/useCommonPoints";
@@ -23,6 +24,17 @@ type UpsertRequest = InferRequestType<
 >["json"];
 
 export { WATCH_HISTORY_QUERY_KEY };
+
+const watchHistoryMutationKey = (
+  userId: string | null,
+  annictWorkId: number | null,
+  action: "upsert" | "delete",
+) =>
+  [
+    ...watchHistoryUserMutationKey(userId),
+    annictWorkId ?? "unbound",
+    action,
+  ] as const;
 
 const watchHistoryQueryKey = (userId: string) =>
   watchHistoryQueries.key(userId);
@@ -43,7 +55,7 @@ export function useWatchHistory() {
   });
 }
 
-export function useUpsertWatchHistory() {
+export function useUpsertWatchHistory(mutationKeyWorkId?: number | null) {
   const { userId } = useAuth();
   const queryClient = useQueryClient();
   const queryKey = userId
@@ -55,6 +67,11 @@ export function useUpsertWatchHistory() {
     // 古い選択が最終状態になるのを防ぐ）。スコープ待ちの間も onMutate は
     // 先に走るため、楽観反映は即時のまま保たれる。
     scope: { id: WATCH_HISTORY_WRITE_SCOPE },
+    mutationKey: watchHistoryMutationKey(
+      userId ?? null,
+      mutationKeyWorkId ?? null,
+      "upsert",
+    ),
     mutationFn: async ({
       annictWorkId,
       data,
@@ -85,7 +102,7 @@ export function useUpsertWatchHistory() {
             : item,
         ),
       );
-      return { previousState };
+      return { previousState, completedAt: 0 };
     },
     onError: (error, { annictWorkId, data }, context) => {
       if (context?.previousState === undefined) return;
@@ -120,7 +137,8 @@ export function useUpsertWatchHistory() {
       });
       invalidateCommonPoints(queryClient);
     },
-    onSettled: (_data, _error, { annictWorkId }) => {
+    onSettled: (_data, _error, { annictWorkId }, context) => {
+      if (context) context.completedAt = Date.now();
       // 他の upsert が残っている間は再取得しない。残っている間に refetch
       // するとまだ PUT 未反映のサーバー状態でキャッシュ全体が上書きされ、
       // 別作品の楽観値が一瞬巻き戻る。onSettled は自身の status が
@@ -145,7 +163,7 @@ export function useUpsertWatchHistory() {
   });
 }
 
-export function useDeleteWatchHistory() {
+export function useDeleteWatchHistory(mutationKeyWorkId?: number | null) {
   const { userId } = useAuth();
   const queryClient = useQueryClient();
   const queryKey = userId
@@ -154,6 +172,11 @@ export function useDeleteWatchHistory() {
 
   return useMutation({
     scope: { id: WATCH_HISTORY_WRITE_SCOPE },
+    mutationKey: watchHistoryMutationKey(
+      userId ?? null,
+      mutationKeyWorkId ?? null,
+      "delete",
+    ),
     mutationFn: async (annictWorkId: number) => {
       const res = await apiClient.me["watch-histories"][
         ":annictWorkId"
@@ -180,7 +203,7 @@ export function useDeleteWatchHistory() {
           cur?.filter((item) => item.annictWorkId !== annictWorkId),
         );
       }
-      return { previousItem, index };
+      return { previousItem, index, completedAt: 0 };
     },
     onError: (error, annictWorkId, context) => {
       const stillMissing = !queryClient
@@ -200,7 +223,8 @@ export function useDeleteWatchHistory() {
       }
     },
     onSuccess: () => invalidateCommonPoints(queryClient),
-    onSettled: (_data, _error, annictWorkId) => {
+    onSettled: (_data, _error, annictWorkId, context) => {
+      if (context) context.completedAt = Date.now();
       const pendingWrites = queryClient.isMutating({
         predicate: (mutation) =>
           mutation.options.scope?.id === WATCH_HISTORY_WRITE_SCOPE,

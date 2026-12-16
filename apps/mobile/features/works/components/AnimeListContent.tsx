@@ -241,7 +241,8 @@ export function AnimeListContent({
     sort.sortKey,
     sort.sortOrder,
   );
-  const { data: watchHistory } = useWatchHistory();
+  const { data: watchHistory, dataUpdatedAt: watchStateUpdatedAt } =
+    useWatchHistory();
   const {
     isConnected: isAnnictConnected,
     isLoading: isAnnictConnectionLoading,
@@ -286,6 +287,7 @@ export function AnimeListContent({
       cardWidth={cardWidth}
       watchState={watchStateByWorkId.get(item.annictWorkId) ?? null}
       watchStateKnown={watchHistory !== undefined}
+      watchStateUpdatedAt={watchStateUpdatedAt}
       isAnnictConnected={isAnnictConnected}
       isAnnictConnectionLoading={isAnnictConnectionLoading}
       onWatchStatusTokenError={promptAnnictTokenError}
@@ -393,6 +395,7 @@ function AnimeCard({
   cardWidth,
   watchState,
   watchStateKnown,
+  watchStateUpdatedAt,
   isAnnictConnected,
   isAnnictConnectionLoading,
   onWatchStatusTokenError,
@@ -406,6 +409,7 @@ function AnimeCard({
   cardWidth: number;
   watchState: WatchState | null;
   watchStateKnown: boolean;
+  watchStateUpdatedAt: number;
   isAnnictConnected: boolean;
   isAnnictConnectionLoading: boolean;
   onWatchStatusTokenError: (error: unknown) => boolean;
@@ -421,6 +425,7 @@ function AnimeCard({
     workId: item.annictWorkId,
     serverState: watchState,
     serverStateKnown: watchStateKnown,
+    serverStateUpdatedAt: watchStateUpdatedAt,
     onTokenError: onWatchStatusTokenError,
   });
   const watchedStamp = useWatchedStampTrigger({

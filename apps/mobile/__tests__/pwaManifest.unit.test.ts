@@ -47,9 +47,10 @@ describe("PWA manifest", () => {
 describe("+html.tsx テンプレート", () => {
   const html = readFileSync(join(__dirname, "../app/+html.tsx"), "utf8");
 
-  it("日本語のアプリ名を持つ", () => {
+  it("日本語のアプリ名を持ち、ブラウザタブの共通タイトルを置く", () => {
     expect(html).toContain('lang="ja"');
     expect(html).toContain("アニ名刺");
+    expect(html).toContain("<title>アニ名刺</title>");
   });
 
   it("Smart App Banner はフラグ参照つきでテンプレートに保持する", () => {

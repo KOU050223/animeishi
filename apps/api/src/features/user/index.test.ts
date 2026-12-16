@@ -211,7 +211,7 @@ describe("GET /user/:uid", () => {
     expect(html).toContain(
       'rel="canonical" href="http://localhost/user/user_ogp001"',
     );
-    expect(html).toContain('property="og:site_name" content="Animeishi"');
+    expect(html).toContain('property="og:site_name" content="アニ名刺"');
   });
 
   it("PUBLIC_WEB_URL 設定時は og:url / canonical が Web ドメインを指す", async () => {

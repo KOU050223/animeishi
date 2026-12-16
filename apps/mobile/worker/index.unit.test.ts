@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "./index";
 
@@ -500,6 +500,36 @@ describe("wrangler.toml の run_worker_first", () => {
 
   it("AASA が Worker 経由になる", () => {
     expect(wranglerToml).toContain('"/.well-known/apple-app-site-association"');
+  });
+
+  // 登録漏れのルートは noindex なしの空 SPA としてクロールされる（issue #1018）。
+  it("app/ 以下のすべてのルートが Worker 経由になる", () => {
+    const patterns = [
+      ...(
+        wranglerToml.match(/run_worker_first = \[([\s\S]*?)\]/)?.[1] ?? ""
+      ).matchAll(/"([^"]+)"/g),
+    ].map((m) => m[1] ?? "");
+    const covered = (route: string) =>
+      patterns.some((pattern) =>
+        pattern.endsWith("/*")
+          ? route.startsWith(pattern.slice(0, -1))
+          : route === pattern,
+      );
+    const appDir = new URL("../app/", import.meta.url);
+    const routes = new Set(
+      readdirSync(appDir, { recursive: true, encoding: "utf8" })
+        .filter((file) => file.endsWith(".tsx"))
+        .map((file) =>
+          `/${file}`
+            .replace(/(\.(web|native))?\.tsx$/, "")
+            .replace(/\/\([^)]*\)/g, "")
+            .replace(/\/index$/, "")
+            .replace(/\[[^\]]+\]/g, "x"),
+        )
+        .filter((route) => !/\/(_layout|\+[^/]*)$/.test(route))
+        .map((route) => route || "/"),
+    );
+    expect([...routes].filter((route) => !covered(route))).toEqual([]);
   });
 
   it.each(["/meishi"])("一覧パス %s が Worker 経由になる", (path) => {
