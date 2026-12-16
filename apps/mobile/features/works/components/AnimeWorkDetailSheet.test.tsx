@@ -10,6 +10,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { featureFlags } from "@mobile/lib/featureFlags";
 import { loggedInUser, signedOutUser } from "@mobile/test-utils/auth";
+import { resetWatchMutations } from "@mobile/test-utils/mockWatchHistoryMutations";
 import { AnimeWorkDetailSheet } from "./AnimeWorkDetailSheet";
 import type { WorkDetailSheetTarget } from "./AnimeWorkDetailSheet";
 
@@ -73,28 +74,56 @@ jest.mock("@mobile/features/work-ratings/useWorkRating", () => ({
   WORK_RATING_LABELS: { bad: "イマイチ", good: "良い", great: "最高" },
 }));
 
-jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
-  useUpsertWatchHistory: () => ({
-    mutateAsync: mockMutateAsync,
-    isPending: false,
-  }),
-  useDeleteWatchHistory: () => ({
-    mutateAsync: mockDeleteAsync,
-    isPending: false,
-  }),
-  WATCH_STATUS_LABELS: {
-    WATCHING: "視聴中",
-    WATCHED: "視聴済",
-    ON_HOLD: "一時停止",
-    STOP_WATCHING: "断念",
-    WANNA_WATCH: "視聴予定",
-  },
-}));
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => {
+  const mutations = jest.requireActual(
+    "@mobile/test-utils/mockWatchHistoryMutations",
+  );
+  const serverState = () =>
+    mockUseWorkDetail.mock.results.at(-1)?.value?.data?.work?.state;
+  return {
+    useUpsertWatchHistory: () => ({
+      mutateAsync: (variables: { annictWorkId: number; data: unknown }) =>
+        mutations.registerWatchMutation({
+          variables,
+          context: { previousState: serverState() },
+          request: mockMutateAsync(variables),
+        }),
+      isPending: false,
+    }),
+    useDeleteWatchHistory: () => ({
+      mutateAsync: (annictWorkId: number) => {
+        const state = serverState();
+        return mutations.registerWatchMutation({
+          variables: annictWorkId,
+          context: {
+            previousItem: state == null ? undefined : { state },
+            index: 0,
+          },
+          request: mockDeleteAsync(annictWorkId),
+        });
+      },
+      isPending: false,
+    }),
+    WATCH_STATUS_LABELS: {
+      WATCHING: "視聴中",
+      WATCHED: "視聴済",
+      ON_HOLD: "一時停止",
+      STOP_WATCHING: "断念",
+      WANNA_WATCH: "視聴予定",
+    },
+  };
+});
 
-jest.mock("@tanstack/react-query", () => ({
-  ...jest.requireActual("@tanstack/react-query"),
-  useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
-}));
+jest.mock("@tanstack/react-query", () => {
+  const mutations = jest.requireActual(
+    "@mobile/test-utils/mockWatchHistoryMutations",
+  );
+  return {
+    ...jest.requireActual("@tanstack/react-query"),
+    useQueryClient: () => ({ invalidateQueries: mockInvalidateQueries }),
+    useMutationState: mutations.selectWatchMutations,
+  };
+});
 
 jest.mock("@mobile/lib/events", () => ({
   trackEvent: (...args: unknown[]) => mockTrackEvent(...args),
@@ -328,6 +357,7 @@ describe("AnimeWorkDetailSheet", () => {
     mockUseWorkRating.mockReturnValue(ratingState());
     mockRatingUpsertAsync.mockResolvedValue({});
     mockRatingDeleteAsync.mockResolvedValue({});
+    resetWatchMutations();
     await AsyncStorage.clear();
   });
 

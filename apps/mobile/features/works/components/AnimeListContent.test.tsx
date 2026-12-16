@@ -10,6 +10,7 @@ import { AnimeListContent } from "./AnimeListContent";
 import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { featureFlags } from "@mobile/lib/featureFlags";
+import { resetWatchMutations } from "@mobile/test-utils/mockWatchHistoryMutations";
 
 const mockPush = jest.fn();
 const mockMutateAsync = jest.fn();
@@ -86,31 +87,61 @@ jest.mock("@mobile/features/works/useWorkEpisodes", () => ({
 
 let mockWatchHistory: { annictWorkId: number; state: string }[] | undefined;
 
-jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
-  useWatchHistory: () => ({ data: mockWatchHistory }),
-  useUpsertWatchHistory: () => ({
-    mutateAsync: mockMutateAsync,
-    isPending: false,
-  }),
-  useDeleteWatchHistory: () => ({
-    mutateAsync: mockDeleteAsync,
-    isPending: false,
-  }),
-  WATCH_STATUS_LABELS: {
-    WATCHING: "視聴中",
-    WATCHED: "視聴済",
-    ON_HOLD: "一時停止",
-    STOP_WATCHING: "断念",
-    WANNA_WATCH: "視聴予定",
-  },
-}));
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => {
+  const mutations = jest.requireActual(
+    "@mobile/test-utils/mockWatchHistoryMutations",
+  );
+  return {
+    useWatchHistory: () => ({ data: mockWatchHistory }),
+    useUpsertWatchHistory: () => ({
+      mutateAsync: (variables: { annictWorkId: number; data: unknown }) =>
+        mutations.registerWatchMutation({
+          variables,
+          context: {
+            previousState: mockWatchHistory?.find(
+              (item) => item.annictWorkId === variables.annictWorkId,
+            )?.state,
+          },
+          request: mockMutateAsync(variables),
+        }),
+      isPending: false,
+    }),
+    useDeleteWatchHistory: () => ({
+      mutateAsync: (annictWorkId: number) =>
+        mutations.registerWatchMutation({
+          variables: annictWorkId,
+          context: {
+            previousItem: mockWatchHistory?.find(
+              (item) => item.annictWorkId === annictWorkId,
+            ),
+            index: 0,
+          },
+          request: mockDeleteAsync(annictWorkId),
+        }),
+      isPending: false,
+    }),
+    WATCH_STATUS_LABELS: {
+      WATCHING: "視聴中",
+      WATCHED: "視聴済",
+      ON_HOLD: "一時停止",
+      STOP_WATCHING: "断念",
+      WANNA_WATCH: "視聴予定",
+    },
+  };
+});
 
-jest.mock("@tanstack/react-query", () => ({
-  ...jest.requireActual("@tanstack/react-query"),
-  useQueryClient: () => ({
-    invalidateQueries: jest.fn(() => Promise.resolve()),
-  }),
-}));
+jest.mock("@tanstack/react-query", () => {
+  const mutations = jest.requireActual(
+    "@mobile/test-utils/mockWatchHistoryMutations",
+  );
+  return {
+    ...jest.requireActual("@tanstack/react-query"),
+    useQueryClient: () => ({
+      invalidateQueries: jest.fn(() => Promise.resolve()),
+    }),
+    useMutationState: mutations.selectWatchMutations,
+  };
+});
 
 jest.mock("@mobile/lib/events", () => ({
   trackEvent: jest.fn(),
@@ -189,6 +220,7 @@ describe("AnimeListContent", () => {
     mockAnnictConnection = { isConnected: true, isLoading: false };
     mockDeleteAsync.mockResolvedValue({});
     mockPromptAnnictTokenError.mockReturnValue(false);
+    resetWatchMutations();
   });
 
   it.each([
@@ -267,6 +299,47 @@ describe("AnimeListContent", () => {
         "テストアニメの視聴ステータス：視聴済。タップで変更",
       ),
     ).toBeTruthy();
+  });
+
+  it("保存中に作品詳細シートを開いても一覧と同じステータスを表示する", async () => {
+    let resolveUpsert: (value: unknown) => void = () => {};
+    mockMutateAsync.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveUpsert = resolve;
+        }),
+    );
+    mockWatchHistory = [{ annictWorkId: 42, state: "WATCHING" }];
+    await render(contentElement());
+
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(
+      screen.getByTestId("anime-status-picker-42-option-WATCHED"),
+    );
+    expect(
+      screen.getByLabelText(
+        "テストアニメの視聴ステータス：視聴済。タップで変更",
+      ),
+    ).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId("anime-item-42"));
+
+    expect(screen.getByTestId("anime-work-detail-sheet")).toBeTruthy();
+    expect(
+      screen.getByTestId("work-detail-status-WATCHED").props.accessibilityState
+        ?.selected,
+    ).toBe(true);
+    expect(
+      screen.getByTestId("work-detail-status-WATCHING").props.accessibilityState
+        ?.selected,
+    ).toBe(false);
+    expect(screen.getByTestId("status-save-feedback").props.children).toBe(
+      "保存中…",
+    );
+
+    await act(async () => {
+      resolveUpsert({});
+    });
   });
 
   it("ピルの選択 UI からステータスを外すと削除が呼ばれる", async () => {

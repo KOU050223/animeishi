@@ -167,6 +167,7 @@ jest.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({
     invalidateQueries: jest.fn(() => Promise.resolve()),
   }),
+  useMutationState: () => [],
 }));
 
 jest.mock("@mobile/lib/events", () => ({

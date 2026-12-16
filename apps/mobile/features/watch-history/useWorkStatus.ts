@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@clerk/expo";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutationState, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useLatestOperation } from "@mobile/lib/useLatestOperation";
 import {
@@ -11,6 +11,7 @@ import {
   useDeleteWatchHistory,
   useUpsertWatchHistory,
 } from "@mobile/features/watch-history/useWatchHistory";
+import { watchHistoryUserMutationKey } from "@mobile/features/watch-history/watchHistoryKey";
 import type { UpsertWatchHistoryError } from "@mobile/features/watch-history/useWatchHistory";
 import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
 import { WATCH_STATUS_LABELS } from "@mobile/features/watch-history/watchStatusLabels";
@@ -20,10 +21,69 @@ import { trackEventAttributes } from "@animeishi/observability";
 
 export type SaveFeedbackState = "saving" | "saved" | "error";
 
+type MutationStatus = "pending" | "success" | "error" | "idle";
+
+type WorkStatusMutation = {
+  mutationId: number;
+  targetState: WatchState | null;
+  serverStateAtStart: WatchState | null;
+  status: MutationStatus;
+};
+
 function normalizeWatchState(
   state: string | null | undefined,
 ): WatchState | null {
   return state && state in WATCH_STATUS_LABELS ? (state as WatchState) : null;
+}
+
+function mutationWorkId(variables: unknown): number | null {
+  if (typeof variables === "number") return variables;
+  if (typeof variables !== "object" || variables === null) return null;
+  const annictWorkId = (variables as { annictWorkId?: unknown }).annictWorkId;
+  return typeof annictWorkId === "number" ? annictWorkId : null;
+}
+
+function mutationTargetState(
+  variables: unknown,
+): WatchState | null | undefined {
+  if (typeof variables === "number") return null;
+  if (typeof variables !== "object" || variables === null) return undefined;
+  const data = (variables as { data?: { state?: string | null } }).data;
+  return normalizeWatchState(data?.state);
+}
+
+function mutationServerStateAtStart(context: unknown): WatchState | null {
+  if (typeof context !== "object" || context === null) return null;
+  if ("previousState" in context) {
+    return normalizeWatchState(
+      (context as { previousState?: string | null }).previousState,
+    );
+  }
+  if ("previousItem" in context) {
+    return normalizeWatchState(
+      (context as { previousItem?: { state?: string | null } }).previousItem
+        ?.state,
+    );
+  }
+  return null;
+}
+
+function readWorkStatusMutation(mutation: {
+  mutationId: number;
+  state: {
+    context: unknown;
+    status: MutationStatus;
+    variables: unknown;
+  };
+}): WorkStatusMutation | null {
+  const targetState = mutationTargetState(mutation.state.variables);
+  if (targetState === undefined) return null;
+  return {
+    mutationId: mutation.mutationId,
+    targetState,
+    serverStateAtStart: mutationServerStateAtStart(mutation.state.context),
+    status: mutation.state.status,
+  };
 }
 
 export function useWorkStatus({
@@ -40,15 +100,9 @@ export function useWorkStatus({
   const queryClient = useQueryClient();
   const { userId } = useAuth();
   const { t } = useTranslation();
-  const upsert = useUpsertWatchHistory();
-  const remove = useDeleteWatchHistory();
+  const upsert = useUpsertWatchHistory(workId);
+  const remove = useDeleteWatchHistory(workId);
   const promptAnnictTokenError = onTokenError;
-  const [optimistic, setOptimistic] = useState<{
-    workId: number;
-    state: WatchState | null;
-    saveSettled: boolean;
-    serverStateAtStart: WatchState | null;
-  } | null>(null);
   const [statusFeedback, setStatusFeedback] = useState<{
     workId: number;
     session: number;
@@ -66,23 +120,45 @@ export function useWorkStatus({
   }
   const beginStatusSave = useLatestOperation();
   const normalizedServerState = normalizeWatchState(serverState);
-  const hasOptimistic = workId != null && optimistic?.workId === workId;
-  const currentState = hasOptimistic
-    ? (optimistic?.state ?? null)
+  const workMutations = useMutationState({
+    filters: {
+      mutationKey: watchHistoryUserMutationKey(userId ?? null),
+      predicate: (mutation) =>
+        workId != null && mutationWorkId(mutation.state.variables) === workId,
+    },
+    select: readWorkStatusMutation,
+  }).filter((mutation): mutation is WorkStatusMutation => mutation != null);
+  const isSaving = workMutations.some(
+    (mutation) => mutation.status === "pending",
+  );
+  const latestMutation = workMutations
+    .filter((mutation) => mutation.status !== "error")
+    .sort((a, b) => a.mutationId - b.mutationId)
+    .at(-1);
+  const [confirmedMutationId, setConfirmedMutationId] = useState<number | null>(
+    null,
+  );
+  if (
+    latestMutation?.status === "success" &&
+    serverStateKnown &&
+    normalizedServerState === latestMutation.targetState &&
+    confirmedMutationId !== latestMutation.mutationId
+  ) {
+    setConfirmedMutationId(latestMutation.mutationId);
+  }
+  const mutationConfirmed =
+    latestMutation != null && confirmedMutationId === latestMutation.mutationId;
+  const useMutationValue =
+    latestMutation != null &&
+    !mutationConfirmed &&
+    (latestMutation.status === "pending" ||
+      !serverStateKnown ||
+      normalizedServerState === latestMutation.serverStateAtStart);
+  const currentState = useMutationValue
+    ? latestMutation.targetState
     : normalizedServerState;
   const currentStateKnown =
-    workId != null && (hasOptimistic || serverStateKnown);
-
-  if (
-    workId != null &&
-    optimistic?.workId === workId &&
-    serverStateKnown &&
-    (normalizedServerState === optimistic.state ||
-      (optimistic.saveSettled &&
-        normalizedServerState !== optimistic.serverStateAtStart))
-  ) {
-    setOptimistic(null);
-  }
+    workId != null && (useMutationValue || serverStateKnown);
 
   const detailQueryKey =
     userId && workId != null
@@ -94,12 +170,6 @@ export function useWorkStatus({
     const session = statusSession.revision;
     const isLatest = beginStatusSave();
     setStatusFeedback({ workId, session, state: "saving" });
-    setOptimistic({
-      workId,
-      state: next,
-      saveSettled: false,
-      serverStateAtStart: normalizedServerState,
-    });
     const request =
       next === null
         ? remove.mutateAsync(workId)
@@ -109,11 +179,6 @@ export function useWorkStatus({
           });
     void request
       .then(() => {
-        setOptimistic((current) =>
-          current?.workId === workId && current.state === next
-            ? { ...current, saveSettled: true }
-            : current,
-        );
         if (isLatest()) {
           setStatusFeedback({ workId, session, state: "saved" });
         }
@@ -121,7 +186,6 @@ export function useWorkStatus({
       .catch((e: unknown) => {
         if (isLatest()) {
           setStatusFeedback({ workId, session, state: "error" });
-          setOptimistic(null);
         }
         if (promptAnnictTokenError(e)) return;
         const rolledBack = (e as UpsertWatchHistoryError).rolledBack === true;
@@ -187,15 +251,17 @@ export function useWorkStatus({
     }
   }
 
+  const feedback =
+    workId != null &&
+    statusFeedback?.workId === workId &&
+    statusFeedback.session === statusSession.revision
+      ? statusFeedback.state
+      : null;
+
   return {
     currentState,
-    isSaving: upsert.isPending || remove.isPending,
-    feedback:
-      workId != null &&
-      statusFeedback?.workId === workId &&
-      statusFeedback.session === statusSession.revision
-        ? statusFeedback.state
-        : null,
+    isSaving,
+    feedback: feedback ?? (isSaving ? "saving" : null),
     changeStatus,
     selectStatus,
     handleEpisodesRecorded,

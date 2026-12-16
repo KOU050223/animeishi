@@ -107,6 +107,46 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
     client = createTestQueryClient();
   });
 
+  it("作品 ID を含む mutationKey を付ける", async () => {
+    mockPut.mockResolvedValue({ ok: true, json: async () => ({}) });
+    mockDelete.mockResolvedValue({ ok: true, headers: { get: () => "" } });
+
+    const { result } = await renderHook(
+      () => ({
+        upsert: useUpsertWatchHistory(1),
+        remove: useDeleteWatchHistory(1),
+      }),
+      { wrapper: createWrapper(client) },
+    );
+
+    await act(() => {
+      result.current.upsert.mutate({
+        annictWorkId: 1,
+        data: { state: "WATCHED" },
+      });
+      result.current.remove.mutate(1);
+    });
+
+    const keys = client
+      .getMutationCache()
+      .getAll()
+      .map((mutation) => mutation.options.mutationKey);
+    expect(keys).toContainEqual([
+      "watch-history",
+      "write",
+      userId,
+      1,
+      "upsert",
+    ]);
+    expect(keys).toContainEqual([
+      "watch-history",
+      "write",
+      userId,
+      1,
+      "delete",
+    ]);
+  });
+
   it("API 応答を待たずキャッシュのステータスを先に書き換える", async () => {
     client.setQueryData(queryKey, seedHistory());
     let resolvePut: (v: unknown) => void = () => {};
