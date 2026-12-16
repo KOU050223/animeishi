@@ -2,6 +2,10 @@ import { useMemo } from "react";
 import { StyleSheet, useColorScheme } from "react-native";
 import { GRID_GAP } from "@mobile/components/anime-list/animeListUtils";
 
+const CARD_PADDING = 10;
+const POSTER_WIDTH = 68;
+const POSTER_HEIGHT = 92;
+
 export type AnimeListPalette = {
   accent: string;
   title: string;
@@ -304,18 +308,22 @@ function createStyles(p: AnimeListPalette) {
       backgroundColor: p.cardBg,
       borderWidth: 1,
       borderColor: p.cardBorder,
-      padding: 10,
+      padding: CARD_PADDING,
       boxShadow: p.cardShadow,
     },
+    posterContainer: {
+      width: POSTER_WIDTH,
+      height: POSTER_HEIGHT,
+    },
     poster: {
-      width: 68,
-      height: 92,
+      width: POSTER_WIDTH,
+      height: POSTER_HEIGHT,
       borderRadius: 6,
       backgroundColor: p.skeleton,
     },
     posterPlaceholder: {
-      width: 68,
-      height: 92,
+      width: POSTER_WIDTH,
+      height: POSTER_HEIGHT,
       alignItems: "center",
       justifyContent: "center",
       overflow: "hidden",
@@ -339,6 +347,15 @@ function createStyles(p: AnimeListPalette) {
       fontSize: 8,
       fontWeight: "900",
     },
+    cardContent: {
+      flex: 1,
+      minWidth: 0,
+      flexDirection: "row",
+      gap: 13,
+    },
+    cardContentPressed: {
+      opacity: 0.72,
+    },
     cardBody: {
       flex: 1,
       minWidth: 0,
@@ -361,6 +378,21 @@ function createStyles(p: AnimeListPalette) {
     cardActions: {
       flexDirection: "row",
       gap: 8,
+    },
+    cardStatusRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginTop: 2,
+      minHeight: 24,
+    },
+    cardMeta: {
+      flexShrink: 1,
+      minWidth: 0,
+      color: p.cardSubtitle,
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: "600",
     },
     genreChip: {
       maxWidth: 92,

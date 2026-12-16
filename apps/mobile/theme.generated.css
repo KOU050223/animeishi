@@ -24,6 +24,11 @@
   --color-success: #15803d;
   --color-success-soft: #ecfdf5;
   --color-success-text: #047857;
+  --color-status-watching: #4F46E5;
+  --color-status-wanna-watch: #B45309;
+  --color-status-watched: #15803D;
+  --color-status-on-hold: #64748B;
+  --color-status-stop-watching: #3F3F46;
   --color-scrim: rgba(0,0,0,0.4);
   --color-canvas-backdrop: #e2e8f0;
   --color-placeholder: #475569;
@@ -102,6 +107,11 @@
     --color-success: #4ade80;
     --color-success-soft: #064e3b;
     --color-success-text: #6ee7b7;
+    --color-status-watching: #4F46E5;
+    --color-status-wanna-watch: #B45309;
+    --color-status-watched: #15803D;
+    --color-status-on-hold: #64748B;
+    --color-status-stop-watching: #52525B;
     --color-scrim: rgba(0,0,0,0.6);
     --color-canvas-backdrop: #020617;
     --color-placeholder: #cbd5e1;

@@ -174,7 +174,24 @@ const watchHistory = app
       });
     }
 
-    return c.json(entry, 200);
+    return c.json(
+      {
+        ...entry,
+        title: work.title,
+        titleKana: work.titleKana,
+        titleEn: work.titleEn,
+        seasonName: work.seasonName,
+        seasonYear: work.seasonYear,
+        imageUrl: work.imageUrl,
+        resolvedImageUrl: work.resolvedImageUrl,
+        imageSource: work.imageSource,
+        imageR2Key: work.imageR2Key,
+        watchersCount: work.watchersCount,
+        genres: work.genres ?? null,
+        hostedImageUrl: workImageUrl(c.req.url, annictWorkId),
+      },
+      200,
+    );
   })
   .openapi(bulkWatchHistoryRoute, async (c) => {
     const { entries } = c.req.valid("json");

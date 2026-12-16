@@ -3512,6 +3512,78 @@
                     },
                     "updatedAt": {
                       "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "titleKana": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "titleEn": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "seasonName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "seasonYear": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "imageUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "resolvedImageUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "imageSource": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "imageR2Key": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "watchersCount": {
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "genres": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "hostedImageUrl": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -3519,7 +3591,19 @@
                     "userId",
                     "annictWorkId",
                     "state",
-                    "updatedAt"
+                    "updatedAt",
+                    "title",
+                    "titleKana",
+                    "titleEn",
+                    "seasonName",
+                    "seasonYear",
+                    "imageUrl",
+                    "resolvedImageUrl",
+                    "imageSource",
+                    "imageR2Key",
+                    "watchersCount",
+                    "genres",
+                    "hostedImageUrl"
                   ]
                 }
               }

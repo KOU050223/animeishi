@@ -52,12 +52,7 @@ const watchHistoryEntrySchema = z.object({
   updatedAt: z.string(),
 });
 
-const watchHistoryWithWorkSchema = z.object({
-  id: z.number(),
-  userId: z.string(),
-  annictWorkId: z.number(),
-  state: z.enum(WATCH_STATES),
-  updatedAt: z.string(),
+const watchHistoryWithWorkSchema = watchHistoryEntrySchema.extend({
   title: z.string(),
   titleKana: z.string().nullable(),
   titleEn: z.string().nullable(),
@@ -117,7 +112,7 @@ export const upsertWatchHistoryRoute = createRoute({
   },
   responses: {
     200: {
-      content: { "application/json": { schema: watchHistoryEntrySchema } },
+      content: { "application/json": { schema: watchHistoryWithWorkSchema } },
       description: "保存した視聴記録",
     },
     400: jsonError("入力エラー"),

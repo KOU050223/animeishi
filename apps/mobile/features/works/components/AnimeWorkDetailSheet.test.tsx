@@ -425,9 +425,8 @@ describe("AnimeWorkDetailSheet", () => {
   });
 
   it("別作品へ切り替えたら前の作品の保存結果を表示しない", async () => {
-    mockUseWorkDetail.mockReturnValue(watchedDetail());
     const { rerender } = await render(sheetElement());
-    await fireEvent.press(screen.getByTestId("work-detail-status-WANNA_WATCH"));
+    await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
     await fireEvent.press(screen.getByTestId("work-detail-rating-good"));
     await fireEvent.press(screen.getByTestId("episode-record-next"));
     await act(async () => {});
@@ -690,14 +689,64 @@ describe("AnimeWorkDetailSheet", () => {
     });
   });
 
-  it("更新成功後は楽観値を下ろし、再取得したサーバー値の選択に戻る", async () => {
-    await render(sheetElement());
+  it("サーバー値で保存値を確認できるまで楽観値を保持する", async () => {
+    const { rerender } = await render(sheetElement());
 
     await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
-
     expect(mockInvalidateQueries).toHaveBeenCalled();
-    const chip = screen.getByTestId("work-detail-status-WATCHING");
-    expect(chip.props.accessibilityState?.selected).toBe(true);
+
+    // 再取得前は保存した WATCHED を保持する。確認できた時点で楽観値を下ろし、
+    // その後はサーバー値に従う。
+    expect(
+      screen.getByTestId("work-detail-status-WATCHED").props.accessibilityState
+        ?.selected,
+    ).toBe(true);
+    mockUseWorkDetail.mockReturnValue(
+      detailState({ data: { work: { ...DETAIL.work, state: "WATCHED" } } }),
+    );
+    await rerender(sheetElement());
+    mockUseWorkDetail.mockReturnValue(detailState());
+    await rerender(sheetElement());
+    expect(
+      screen.getByTestId("work-detail-status-WATCHING").props.accessibilityState
+        ?.selected,
+    ).toBe(true);
+  });
+
+  it("保存完了後に別の確定値が来たら古い楽観値を解除する", async () => {
+    let resolveUpsert: (value: unknown) => void = () => {};
+    mockMutateAsync.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveUpsert = resolve;
+        }),
+    );
+    const { rerender } = await render(sheetElement());
+
+    await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
+    await act(async () => {
+      resolveUpsert({});
+    });
+
+    // 再取得前は古いサーバー値 WATCHING に巻き戻さない。
+    expect(
+      screen.getByTestId("work-detail-status-WATCHED").props.accessibilityState
+        ?.selected,
+    ).toBe(true);
+
+    mockUseWorkDetail.mockReturnValue(
+      detailState({ data: { work: { ...DETAIL.work, state: "ON_HOLD" } } }),
+    );
+    await rerender(sheetElement());
+
+    expect(
+      screen.getByTestId("work-detail-status-ON_HOLD").props.accessibilityState
+        ?.selected,
+    ).toBe(true);
+    expect(
+      screen.getByTestId("work-detail-status-WATCHED").props.accessibilityState
+        ?.selected,
+    ).toBe(false);
   });
 
   it("選択中のチップを再タップするとステータスを解除する", async () => {

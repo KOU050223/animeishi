@@ -332,9 +332,28 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
     );
   });
 
-  it("キャッシュに無い作品を更新しても既存データを壊さない", async () => {
+  it("キャッシュに無い作品は保存成功時の応答から行を追加する", async () => {
     client.setQueryData(queryKey, seedHistory());
-    mockPut.mockResolvedValue({ ok: true, json: async () => ({}) });
+    const saved = {
+      id: 3,
+      userId,
+      annictWorkId: 999,
+      state: "WATCHED",
+      updatedAt: "2026-12-16T00:00:00.000Z",
+      title: "作品C",
+      titleKana: null,
+      titleEn: null,
+      seasonName: null,
+      seasonYear: null,
+      imageUrl: null,
+      resolvedImageUrl: null,
+      imageSource: null,
+      imageR2Key: null,
+      watchersCount: null,
+      genres: null,
+      hostedImageUrl: null,
+    };
+    mockPut.mockResolvedValue({ ok: true, json: async () => saved });
 
     const { result } = await renderHook(() => useUpsertWatchHistory(), {
       wrapper: createWrapper(client),
@@ -348,7 +367,12 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
     });
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(getStates(client)).toEqual(seedHistory());
+    expect(getStates(client)?.map((item) => item.annictWorkId)).toEqual([
+      999, 1, 2,
+    ]);
+    expect(getStates(client)?.[0]).toEqual(
+      expect.objectContaining({ title: "作品C", state: "WATCHED" }),
+    );
   });
 });
 

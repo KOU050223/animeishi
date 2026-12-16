@@ -1,4 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react-native";
 import { loggedInUser } from "@mobile/test-utils/auth";
 import { AnimeListContent } from "./AnimeListContent";
 import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
@@ -7,6 +13,8 @@ import { featureFlags } from "@mobile/lib/featureFlags";
 
 const mockPush = jest.fn();
 const mockMutateAsync = jest.fn();
+const mockDeleteAsync = jest.fn();
+let mockAnnictConnection = { isConnected: true, isLoading: false };
 const mockUseSortedAnimeList = jest.fn(
   (data: unknown, _sortKey: unknown, _sortOrder: unknown) => data ?? [],
 );
@@ -85,7 +93,7 @@ jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
     isPending: false,
   }),
   useDeleteWatchHistory: () => ({
-    mutateAsync: jest.fn(() => Promise.resolve({})),
+    mutateAsync: mockDeleteAsync,
     isPending: false,
   }),
   WATCH_STATUS_LABELS: {
@@ -110,7 +118,7 @@ jest.mock("@mobile/lib/events", () => ({
 
 const mockPromptAnnictTokenError = jest.fn();
 jest.mock("@mobile/features/annict", () => ({
-  useAnnictConnection: () => ({ isConnected: true, isLoading: false }),
+  useAnnictConnection: () => mockAnnictConnection,
   useAnnictConnect: () => ({
     connect: jest.fn(),
     disconnect: jest.fn(),
@@ -178,34 +186,140 @@ describe("AnimeListContent", () => {
     jest.clearAllMocks();
     mockMutateAsync.mockResolvedValue({});
     mockWatchHistory = undefined;
+    mockAnnictConnection = { isConnected: true, isLoading: false };
+    mockDeleteAsync.mockResolvedValue({});
     mockPromptAnnictTokenError.mockReturnValue(false);
   });
 
-  it("視聴済みの作品のカードには「済」スタンプを押し、読み上げにも状態を含める（issue #421）", async () => {
-    mockWatchHistory = [{ annictWorkId: 42, state: "WATCHED" }];
+  it.each([
+    ["WATCHING", "視聴中"],
+    ["WANNA_WATCH", "視聴予定"],
+    ["WATCHED", "視聴済"],
+    ["ON_HOLD", "一時停止"],
+    ["STOP_WATCHING", "断念"],
+  ] as const)("%s のカードには状態つきのピルを出す", async (state, label) => {
+    mockWatchHistory = [{ annictWorkId: 42, state }];
     await render(contentElement());
 
-    expect(screen.getByTestId("anime-item-watched-stamp-42")).toBeTruthy();
     expect(
-      screen.getByLabelText("テストアニメ（視聴済）の詳細を開く"),
+      screen.getByLabelText(
+        `テストアニメの視聴ステータス：${label}。タップで変更`,
+      ),
+    ).toBeTruthy();
+    expect(
+      screen.getByLabelText(`テストアニメ（${label}）の詳細を開く`),
+    ).toBeTruthy();
+    expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+  });
+
+  it("視聴履歴が無いカードには未設定ピルを出す", async () => {
+    await render(contentElement());
+
+    expect(
+      screen.getByLabelText(
+        "テストアニメの視聴ステータス：未設定。タップで変更",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByLabelText("テストアニメの詳細を開く")).toBeTruthy();
+  });
+  it("ピルは本文のメタ行に置き、放送時期を右に並べてラベルを省略しない", async () => {
+    mockWatchHistory = [{ annictWorkId: 42, state: "WANNA_WATCH" }];
+    await render(contentElement());
+
+    const row = screen.getByTestId("anime-item-status-row-42");
+    expect(within(row).getByTestId("anime-item-status-42")).toBeTruthy();
+    expect(within(row).getByText("2026年春")).toBeTruthy();
+    expect(
+      within(row).getByText("視聴予定").props.numberOfLines,
+    ).toBeUndefined();
+  });
+
+  it("ピルから選んだステータスを保存し、選んだ時点でピルが変わる", async () => {
+    let resolveUpsert: (value: unknown) => void = () => {};
+    mockMutateAsync.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveUpsert = resolve;
+        }),
+    );
+    mockWatchHistory = [{ annictWorkId: 42, state: "WATCHING" }];
+    await render(contentElement());
+
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(
+      screen.getByTestId("anime-status-picker-42-option-WATCHED"),
+    );
+
+    expect(mockMutateAsync).toHaveBeenCalledWith({
+      annictWorkId: 42,
+      data: { state: "WATCHED" },
+    });
+    expect(
+      screen.getByLabelText(
+        "テストアニメの視聴ステータス：視聴済。タップで変更",
+      ),
+    ).toBeTruthy();
+    await act(async () => {
+      resolveUpsert({});
+    });
+    expect(
+      screen.getByLabelText(
+        "テストアニメの視聴ステータス：視聴済。タップで変更",
+      ),
     ).toBeTruthy();
   });
 
-  it.each(["WATCHING", "WANNA_WATCH", "ON_HOLD", "STOP_WATCHING"])(
-    "視聴済み以外（%s）のカードにはスタンプを出さない",
-    async (state) => {
-      mockWatchHistory = [{ annictWorkId: 42, state }];
-      await render(contentElement());
-
-      expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
-    },
-  );
-
-  it("視聴履歴が無い（Annict 未連携など）ときはスタンプを出さない", async () => {
+  it("ピルの選択 UI からステータスを外すと削除が呼ばれる", async () => {
+    let resolveDelete: (value: unknown) => void = () => {};
+    mockDeleteAsync.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveDelete = resolve;
+        }),
+    );
+    mockWatchHistory = [{ annictWorkId: 42, state: "WATCHING" }];
     await render(contentElement());
 
-    expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
-    expect(screen.getByLabelText("テストアニメの詳細を開く")).toBeTruthy();
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(screen.getByTestId("anime-status-picker-42-clear"));
+
+    expect(mockDeleteAsync).toHaveBeenCalledWith(42);
+    expect(mockMutateAsync).not.toHaveBeenCalled();
+    expect(
+      screen.getByLabelText(
+        "テストアニメの視聴ステータス：未設定。タップで変更",
+      ),
+    ).toBeTruthy();
+    await act(async () => {
+      resolveDelete({});
+    });
+    expect(
+      screen.getByLabelText(
+        "テストアニメの視聴ステータス：未設定。タップで変更",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("履歴の読み込み前でもステータスを外す操作を送る", async () => {
+    mockWatchHistory = undefined;
+    await render(contentElement());
+
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(screen.getByTestId("anime-status-picker-42-clear"));
+
+    expect(mockDeleteAsync).toHaveBeenCalledWith(42);
+  });
+
+  it("Annict 未連携ではピルのタップで連携案内を出し、選択 UI を開かない", async () => {
+    mockAnnictConnection = { isConnected: false, isLoading: false };
+    await render(contentElement());
+
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+
+    expect(screen.getByTestId("anime-status-soft-gate-42")).toBeTruthy();
+    expect(
+      screen.queryByTestId("anime-status-picker-42-option-WATCHED"),
+    ).toBeNull();
   });
 
   it("初期表示は人気順（watchersCount 降順）で並べる（issue #376）", async () => {
@@ -346,11 +460,11 @@ describe("AnimeListContent", () => {
     );
   });
 
-  it("カードには日本語タイトルだけを出し、放送年や英語タイトルは出さない", async () => {
+  it("カードには日本語タイトルと放送時期を出し、英語タイトルは出さない", async () => {
     await render(contentElement());
 
     expect(screen.getByText("テストアニメ")).toBeTruthy();
-    expect(screen.queryByText("2026年春")).toBeNull();
+    expect(screen.getByText("2026年春")).toBeTruthy();
     expect(screen.queryByText("Hidden English Title")).toBeNull();
   });
 

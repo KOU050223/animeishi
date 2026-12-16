@@ -11,22 +11,19 @@ import { useAuth } from "@clerk/expo";
 import { useLatestOperation } from "@mobile/lib/useLatestOperation";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { usePathname, useRouter } from "expo-router";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
 import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
 import { useThemeColors } from "@mobile/lib/theme";
+import { useWorkDetail } from "@mobile/features/works/useWorkDetail";
 import {
-  useWorkDetail,
-  WORK_DETAIL_QUERY_KEY,
-  workDetailQueryKey,
-} from "@mobile/features/works/useWorkDetail";
+  useWorkStatus,
+  type SaveFeedbackState,
+} from "@mobile/features/watch-history/useWorkStatus";
 import {
-  useDeleteWatchHistory,
-  useUpsertWatchHistory,
   WATCH_STATUS_LABELS,
-} from "@mobile/features/watch-history/useWatchHistory";
-import type { UpsertWatchHistoryError } from "@mobile/features/watch-history/useWatchHistory";
+  type WatchState,
+} from "@mobile/features/watch-history/watchStatusLabels";
 import {
   useRecordEpisode,
   useUnrecordEpisode,
@@ -51,7 +48,6 @@ import {
   loadWorkRatingHintSeen,
   markWorkRatingHintSeen,
 } from "@mobile/features/work-ratings/workRatingHint";
-import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
 import { alert } from "@mobile/lib/dialog";
 import {
   useAnnictConnection,
@@ -85,13 +81,7 @@ import { useAnimeListPalette } from "./animeListStyles";
 
 const WATCH_STATUSES = Object.keys(WATCH_STATUS_LABELS) as WatchState[];
 
-type SaveFeedbackState = "saving" | "saved" | "error";
-
 const WORK_RATINGS: WorkRating[] = ["bad", "good", "great"];
-
-function normalizeState(state: string | null | undefined): WatchState | null {
-  return state && state in WATCH_STATUS_LABELS ? (state as WatchState) : null;
-}
 
 export type { WorkDetailSheetTarget } from "./workDetailFormat";
 
@@ -126,8 +116,9 @@ export function AnimeWorkDetailSheet({
     if (work != null) pendingListTarget.current = null;
   }, [work]);
   const status = useWorkStatus({
-    work,
-    detail,
+    workId: work?.annictWorkId ?? null,
+    serverState: detail.data?.work?.state,
+    serverStateKnown: detail.data != null,
     onTokenError: promptAnnictTokenError,
   });
 
@@ -256,151 +247,6 @@ export function AnimeWorkDetailSheet({
       ) : null}
     </>
   );
-}
-
-type WorkDetailQuery = ReturnType<typeof useWorkDetail>;
-
-function useWorkStatus({
-  work,
-  detail,
-  onTokenError,
-}: {
-  work: WorkDetailSheetTarget | null;
-  detail: WorkDetailQuery;
-  onTokenError: (error: unknown) => boolean;
-}) {
-  const queryClient = useQueryClient();
-  const { userId } = useAuth();
-  const { t } = useTranslation();
-  const upsert = useUpsertWatchHistory();
-  const remove = useDeleteWatchHistory();
-  const promptAnnictTokenError = onTokenError;
-  const [optimistic, setOptimistic] = useState<{
-    workId: number;
-    state: WatchState | null;
-  } | null>(null);
-  const [statusFeedback, setStatusFeedback] = useState<{
-    workId: number;
-    session: number;
-    state: SaveFeedbackState;
-  } | null>(null);
-  const [statusSession, setStatusSession] = useState({
-    workId: work?.annictWorkId ?? null,
-    revision: 0,
-  });
-  if (statusSession.workId !== (work?.annictWorkId ?? null)) {
-    setStatusSession({
-      workId: work?.annictWorkId ?? null,
-      revision: statusSession.revision + 1,
-    });
-  }
-  const beginStatusSave = useLatestOperation();
-  const serverState = normalizeState(detail.data?.work?.state);
-  const currentState =
-    work && optimistic?.workId === work.annictWorkId
-      ? optimistic.state
-      : serverState;
-
-  const detailQueryKey =
-    userId && work
-      ? workDetailQueryKey(userId, work.annictWorkId)
-      : WORK_DETAIL_QUERY_KEY;
-
-  function applyStatus(next: WatchState | null) {
-    if (!work) return;
-    const workId = work.annictWorkId;
-    const session = statusSession.revision;
-    const isLatest = beginStatusSave();
-    setStatusFeedback({ workId, session, state: "saving" });
-    setOptimistic({ workId: work.annictWorkId, state: next });
-    const request =
-      next === null
-        ? remove.mutateAsync(work.annictWorkId)
-        : upsert.mutateAsync({
-            annictWorkId: work.annictWorkId,
-            data: { state: next },
-          });
-    void request
-      .then(() => {
-        if (isLatest()) {
-          setStatusFeedback({ workId, session, state: "saved" });
-        }
-      })
-      .catch((e: unknown) => {
-        if (isLatest()) {
-          setStatusFeedback({ workId, session, state: "error" });
-          setOptimistic(null);
-        }
-        if (promptAnnictTokenError(e)) return;
-        const rolledBack = (e as UpsertWatchHistoryError).rolledBack === true;
-        alert(
-          t("更新できませんでした"),
-          rolledBack
-            ? t("視聴ステータスを更新できませんでした。元の状態に戻しました。")
-            : t("一部の更新に失敗しました。"),
-          { okLabel: t("OK") },
-        );
-      })
-      .finally(() => {
-        void queryClient
-          .invalidateQueries({ queryKey: detailQueryKey })
-          .then(() => {
-            if (isLatest()) setOptimistic(null);
-          });
-      });
-  }
-
-  function selectStatus(state: WatchState) {
-    const next: WatchState | null = state === currentState ? null : state;
-    trackEvent(
-      "watch_status_change",
-      trackEventAttributes({
-        from: currentState ?? "NO_STATE",
-        to: next ?? "NO_STATE",
-      }),
-    );
-    applyStatus(next);
-  }
-
-  const latestStatus = useRef<{
-    workId: number | null;
-    stateKnown: boolean;
-    state: WatchState | null;
-    apply: (next: WatchState | null) => void;
-  }>({ workId: null, stateKnown: false, state: null, apply: () => {} });
-  useEffect(() => {
-    latestStatus.current = {
-      workId: work?.annictWorkId ?? null,
-      stateKnown:
-        work != null &&
-        (optimistic?.workId === work.annictWorkId || detail.data != null),
-      state: currentState,
-      apply: applyStatus,
-    };
-  });
-
-  function handleEpisodesRecorded(annictWorkId: number, allWatched: boolean) {
-    const { workId, stateKnown, state, apply } = latestStatus.current;
-    if (workId !== annictWorkId || !stateKnown) return;
-    if (allWatched) {
-      if (state === null || state === "WATCHING") apply("WATCHED");
-    } else if (state === null) {
-      apply("WATCHING");
-    }
-  }
-
-  return {
-    currentState,
-    isSaving: upsert.isPending || remove.isPending,
-    feedback:
-      work &&
-      statusFeedback?.workId === work.annictWorkId &&
-      statusFeedback.session === statusSession.revision
-        ? statusFeedback.state
-        : null,
-    selectStatus,
-    handleEpisodesRecorded,
-  };
 }
 
 function GuestWorkDetailActions({

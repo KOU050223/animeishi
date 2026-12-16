@@ -512,6 +512,14 @@ describe("視聴履歴 API", () => {
       }>();
       expect(body.annictWorkId).toBe(ANNICT_WORK_ID);
       expect(body.state).toBe("WATCHING");
+      expect(body).toEqual(
+        expect.objectContaining({
+          title: "テストアニメ",
+          hostedImageUrl: expect.stringContaining(
+            `/images/works/${ANNICT_WORK_ID}`,
+          ),
+        }),
+      );
 
       const updateCall = fetchMock.mock.calls.find((call) => {
         const init = call[1] as RequestInit;

@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@clerk/expo";
 import type { InferRequestType } from "hono/client";
-import { apiClient, apiFetch } from "@mobile/lib/api";
+import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
 import { useAnnictConnection } from "@mobile/features/annict";
 import { workDetailQueryKey } from "@mobile/features/works/useWorkDetail";
 import {
@@ -71,7 +71,7 @@ export function useUpsertWatchHistory() {
           }),
         },
       );
-      return res.json();
+      return readOkJson(res);
     },
     onMutate: async ({ annictWorkId, data }) => {
       await queryClient.cancelQueries({ queryKey });
@@ -108,7 +108,18 @@ export function useUpsertWatchHistory() {
         (error as UpsertWatchHistoryError).rolledBack = rolledBack;
       }
     },
-    onSuccess: () => invalidateCommonPoints(queryClient),
+    onSuccess: (saved, { annictWorkId }) => {
+      queryClient.setQueryData<WatchHistoriesResponse>(queryKey, (old) => {
+        if (!old) return old;
+        const current = old.find((item) => item.annictWorkId === annictWorkId);
+        if (current && current.state !== saved.state) return old;
+        return [
+          saved,
+          ...old.filter((item) => item.annictWorkId !== annictWorkId),
+        ];
+      });
+      invalidateCommonPoints(queryClient);
+    },
     onSettled: (_data, _error, { annictWorkId }) => {
       // 他の upsert が残っている間は再取得しない。残っている間に refetch
       // するとまだ PUT 未反映のサーバー状態でキャッシュ全体が上書きされ、
