@@ -713,6 +713,42 @@ describe("AnimeWorkDetailSheet", () => {
     ).toBe(true);
   });
 
+  it("保存完了後に別の確定値が来たら古い楽観値を解除する", async () => {
+    let resolveUpsert: (value: unknown) => void = () => {};
+    mockMutateAsync.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveUpsert = resolve;
+        }),
+    );
+    const { rerender } = await render(sheetElement());
+
+    await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
+    await act(async () => {
+      resolveUpsert({});
+    });
+
+    // 再取得前は古いサーバー値 WATCHING に巻き戻さない。
+    expect(
+      screen.getByTestId("work-detail-status-WATCHED").props.accessibilityState
+        ?.selected,
+    ).toBe(true);
+
+    mockUseWorkDetail.mockReturnValue(
+      detailState({ data: { work: { ...DETAIL.work, state: "ON_HOLD" } } }),
+    );
+    await rerender(sheetElement());
+
+    expect(
+      screen.getByTestId("work-detail-status-ON_HOLD").props.accessibilityState
+        ?.selected,
+    ).toBe(true);
+    expect(
+      screen.getByTestId("work-detail-status-WATCHED").props.accessibilityState
+        ?.selected,
+    ).toBe(false);
+  });
+
   it("選択中のチップを再タップするとステータスを解除する", async () => {
     await render(sheetElement());
 

@@ -46,6 +46,8 @@ export function useWorkStatus({
   const [optimistic, setOptimistic] = useState<{
     workId: number;
     state: WatchState | null;
+    saveSettled: boolean;
+    serverStateAtStart: WatchState | null;
   } | null>(null);
   const [statusFeedback, setStatusFeedback] = useState<{
     workId: number;
@@ -75,7 +77,9 @@ export function useWorkStatus({
     workId != null &&
     optimistic?.workId === workId &&
     serverStateKnown &&
-    normalizedServerState === optimistic.state
+    (normalizedServerState === optimistic.state ||
+      (optimistic.saveSettled &&
+        normalizedServerState !== optimistic.serverStateAtStart))
   ) {
     setOptimistic(null);
   }
@@ -90,7 +94,12 @@ export function useWorkStatus({
     const session = statusSession.revision;
     const isLatest = beginStatusSave();
     setStatusFeedback({ workId, session, state: "saving" });
-    setOptimistic({ workId, state: next });
+    setOptimistic({
+      workId,
+      state: next,
+      saveSettled: false,
+      serverStateAtStart: normalizedServerState,
+    });
     const request =
       next === null
         ? remove.mutateAsync(workId)
@@ -100,6 +109,11 @@ export function useWorkStatus({
           });
     void request
       .then(() => {
+        setOptimistic((current) =>
+          current?.workId === workId && current.state === next
+            ? { ...current, saveSettled: true }
+            : current,
+        );
         if (isLatest()) {
           setStatusFeedback({ workId, session, state: "saved" });
         }

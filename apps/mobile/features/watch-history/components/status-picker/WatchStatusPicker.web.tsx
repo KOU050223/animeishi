@@ -20,7 +20,7 @@ import {
 export function WatchStatusPicker({
   visible,
   anchorRef,
-  work: _work,
+  work,
   currentState,
   onClose,
   onClosed,
@@ -65,7 +65,15 @@ export function WatchStatusPicker({
     : null;
 
   return (
-    <Modal transparent visible animationType="fade" onRequestClose={onClose}>
+    <Modal
+      transparent
+      visible
+      animationType="fade"
+      onRequestClose={onClose}
+      accessibilityLabel={t("{{title}}の視聴ステータスの選択", {
+        title: work.title,
+      })}
+    >
       <View style={styles.root}>
         <Pressable
           style={StyleSheet.absoluteFill}
