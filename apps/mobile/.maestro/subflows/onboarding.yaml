@@ -12,12 +12,18 @@ appId: dev.uomi.animeishi
     optional: true
 - tapOn:
     id: onboarding-handle-input
-    optional: true
     retryTapIfNoChange: false
+# 初期値が入っていることがあるため、いったん消してからテスト用の
+# username を入れ直す（inputText は末尾へ追記する）。
+- eraseText
 - inputText: ${USERNAME}
+# キーボードが「次へ」に重なるとタップできない。空き確認の debounce も
+# 待てるよう、キーボードを閉じて画面が静止してから進む。
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 3000
 - tapOn:
     id: onboarding-handle-next
-    optional: true
     retryTapIfNoChange: true
 - extendedWaitUntil:
     visible:
