@@ -13,8 +13,8 @@ import {
   DiscoverFeedContainer,
   DiscoverListEmpty,
   DiscoverListFooter,
-  showDiscoverLikeError,
 } from "@mobile/components/hiroba/DiscoverFeedContainer";
+import { showDiscoverLikeError } from "@mobile/components/hiroba/discoverFeedUtils";
 import {
   mergeDiscoverItems,
   sumDiscoverTotalCounts,

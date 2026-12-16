@@ -16,9 +16,11 @@ import {
   DiscoverFeedContainer,
   DiscoverListEmpty,
   DiscoverListFooter,
+} from "@mobile/components/hiroba/DiscoverFeedContainer";
+import {
   resolveDiscoverTotalCount,
   showDiscoverLikeError,
-} from "@mobile/components/hiroba/DiscoverFeedContainer";
+} from "@mobile/components/hiroba/discoverFeedUtils";
 import {
   usePublicTierLists,
   useToggleTierListLike,

@@ -1,38 +1,8 @@
 import type { ReactNode } from "react";
 import { ActivityIndicator, TouchableOpacity, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
 import { Text } from "@mobile/components/ui";
-import { ApiRequestError } from "@mobile/lib/apiError";
-import { alert } from "@mobile/lib/dialog";
 import { useThemeColors } from "@mobile/lib/theme";
-
-export function resolveDiscoverTotalCount({
-  isLoading,
-  isError,
-  itemCount,
-  firstPageTotal,
-  hasData,
-}: {
-  isLoading: boolean;
-  isError: boolean;
-  itemCount: number;
-  firstPageTotal: number | undefined;
-  hasData: boolean;
-}): number | null {
-  if (isLoading || (isError && itemCount === 0) || !hasData) return null;
-  return firstPageTotal ?? itemCount;
-}
-
-export function showDiscoverLikeError(t: TFunction, error: unknown): void {
-  alert(
-    t("いいねできませんでした"),
-    error instanceof ApiRequestError
-      ? t(error.message, { defaultValue: error.message })
-      : t("いいねの更新に失敗しました"),
-    { okLabel: "OK" },
-  );
-}
 
 export function DiscoverFeedContainer({
   isLoading,
