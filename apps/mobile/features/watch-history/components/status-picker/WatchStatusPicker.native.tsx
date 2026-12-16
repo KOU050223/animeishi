@@ -1,4 +1,9 @@
-import { View, useColorScheme } from "react-native";
+import {
+  ScrollView,
+  useColorScheme,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
 import { Text } from "@mobile/components/ui/Text";
@@ -67,6 +72,7 @@ export function WatchStatusPicker({
   testID,
 }: WatchStatusPickerProps) {
   const { t } = useTranslation();
+  const { height } = useWindowDimensions();
   return (
     <BottomSheet
       visible={visible}
@@ -76,7 +82,10 @@ export function WatchStatusPicker({
       closeButtonAccessibilityLabel={t("視聴ステータスの選択を閉じる")}
       {...(testID !== undefined ? { testID } : {})}
     >
-      <View className="px-5 pt-4 pb-8">
+      <ScrollView
+        style={{ maxHeight: height * 0.7 }}
+        contentContainerClassName="px-5 pt-4 pb-8"
+      >
         <View className="flex-row items-center gap-3">
           <SmallPoster uri={work.hostedImageUrl} title={work.title} />
           <Text variant="headline" className="flex-1" numberOfLines={2}>
@@ -96,7 +105,7 @@ export function WatchStatusPicker({
           onClear={onClear}
           onOpenDetails={onOpenDetails}
         />
-      </View>
+      </ScrollView>
     </BottomSheet>
   );
 }

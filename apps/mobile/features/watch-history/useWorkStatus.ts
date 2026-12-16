@@ -12,7 +12,6 @@ import {
   useUpsertWatchHistory,
 } from "@mobile/features/watch-history/useWatchHistory";
 import type { UpsertWatchHistoryError } from "@mobile/features/watch-history/useWatchHistory";
-import { WATCH_HISTORY_QUERY_KEY } from "@mobile/features/watch-history/watchHistoryKey";
 import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
 import { WATCH_STATUS_LABELS } from "@mobile/features/watch-history/watchStatusLabels";
 import { alert } from "@mobile/lib/dialog";
@@ -65,10 +64,21 @@ export function useWorkStatus({
   }
   const beginStatusSave = useLatestOperation();
   const normalizedServerState = normalizeWatchState(serverState);
-  const currentState =
-    workId != null && optimistic?.workId === workId
-      ? optimistic.state
-      : normalizedServerState;
+  const hasOptimistic = workId != null && optimistic?.workId === workId;
+  const currentState = hasOptimistic
+    ? (optimistic?.state ?? null)
+    : normalizedServerState;
+  const currentStateKnown =
+    workId != null && (hasOptimistic || serverStateKnown);
+
+  if (
+    workId != null &&
+    optimistic?.workId === workId &&
+    serverStateKnown &&
+    normalizedServerState === optimistic.state
+  ) {
+    setOptimistic(null);
+  }
 
   const detailQueryKey =
     userId && workId != null
@@ -110,17 +120,15 @@ export function useWorkStatus({
         );
       })
       .finally(() => {
-        void Promise.all([
-          queryClient.invalidateQueries({ queryKey: detailQueryKey }),
-          queryClient.invalidateQueries({ queryKey: WATCH_HISTORY_QUERY_KEY }),
-        ]).then(() => {
-          if (isLatest()) setOptimistic(null);
-        });
+        // 履歴一覧の再取得は mutation 側が他の保留中書き込みを見て行う。
+        // ここで無条件に invalidation すると、未送信の別作品の楽観値を
+        // 古い取得結果で上書きすることがある。
+        void queryClient.invalidateQueries({ queryKey: detailQueryKey });
       });
   }
 
   function changeStatus(next: WatchState | null) {
-    if (next === currentState) return;
+    if (currentStateKnown && next === currentState) return;
     trackEvent(
       "watch_status_change",
       trackEventAttributes({
@@ -144,8 +152,7 @@ export function useWorkStatus({
   useEffect(() => {
     latestStatus.current = {
       workId,
-      stateKnown:
-        workId != null && (optimistic?.workId === workId || serverStateKnown),
+      stateKnown: currentStateKnown,
       state: currentState,
       apply: applyStatus,
     };

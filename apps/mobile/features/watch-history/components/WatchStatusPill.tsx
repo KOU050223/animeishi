@@ -63,7 +63,7 @@ export function WatchStatusPill({
 
 const styles = StyleSheet.create({
   pill: {
-    height: 24,
+    minHeight: 24,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,

@@ -245,6 +245,11 @@ describe("AnimeListContent", () => {
     await act(async () => {
       resolveUpsert({});
     });
+    expect(
+      screen.getByLabelText(
+        "テストアニメの視聴ステータス：視聴済。タップで変更",
+      ),
+    ).toBeTruthy();
   });
 
   it("ピルの選択 UI からステータスを外すと削除が呼ばれる", async () => {
@@ -271,6 +276,21 @@ describe("AnimeListContent", () => {
     await act(async () => {
       resolveDelete({});
     });
+    expect(
+      screen.getByLabelText(
+        "テストアニメの視聴ステータス：未設定。タップで変更",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("履歴の読み込み前でもステータスを外す操作を送る", async () => {
+    mockWatchHistory = undefined;
+    await render(contentElement());
+
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(screen.getByTestId("anime-status-picker-42-clear"));
+
+    expect(mockDeleteAsync).toHaveBeenCalledWith(42);
   });
 
   it("Annict 未連携ではピルのタップで連携案内を出し、選択 UI を開かない", async () => {

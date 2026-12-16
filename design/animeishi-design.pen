@@ -20928,6 +20928,91 @@
         }
       ]
     },
+    "status-watching": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#4F46E5",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#4F46E5",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "status-wanna-watch": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#B45309",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#B45309",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "status-watched": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#15803D",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#15803D",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "status-on-hold": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#64748B",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#64748B",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
+    "status-stop-watching": {
+      "type": "color",
+      "value": [
+        {
+          "value": "#3F3F46",
+          "theme": {
+            "mode": "light"
+          }
+        },
+        {
+          "value": "#52525B",
+          "theme": {
+            "mode": "dark"
+          }
+        }
+      ]
+    },
     "font-sans": {
       "type": "string",
       "value": "Noto Sans JP"
