@@ -13,7 +13,20 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
+const mockOpenWork = jest.fn();
+jest.mock("@mobile/features/works/workDetailContext", () => ({
+  useOpenWorkDetail: () => mockOpenWork,
+}));
+
 const mockRemoveMutateAsync = jest.fn();
+let mockFavoritesData: {
+  annictWorkId: number;
+  title: string;
+  titleKana: string | null;
+  titleEn: string | null;
+  seasonYear?: number | null;
+  watchersCount?: number | null;
+}[] = [];
 let mockFavoritesLoading = false;
 let mockFavoritesError = false;
 const mockAlert = jest.fn();
@@ -28,14 +41,7 @@ const mockConfirm = jest.fn(
 
 jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useFavorites: () => ({
-    data: [
-      {
-        annictWorkId: 1,
-        title: "テスト作品",
-        titleKana: null,
-        titleEn: null,
-      },
-    ],
+    data: mockFavoritesData,
     isLoading: mockFavoritesLoading,
     isError: mockFavoritesError,
     refetch: jest.fn(),
@@ -43,7 +49,6 @@ jest.mock("@mobile/features/favorites/useFavorites", () => ({
   useRemoveFavorite: () => ({
     mutateAsync: (...args: unknown[]) => mockRemoveMutateAsync(...args),
   }),
-  matchesFavoriteQuery: () => true,
 }));
 
 jest.mock("@mobile/lib/dialog", () => ({
@@ -64,6 +69,16 @@ beforeEach(async () => {
   jest.clearAllMocks();
   mockFavoritesLoading = false;
   mockFavoritesError = false;
+  mockFavoritesData = [
+    {
+      annictWorkId: 1,
+      title: "テスト作品",
+      titleKana: null,
+      titleEn: null,
+      seasonYear: 2024,
+      watchersCount: 100,
+    },
+  ];
   mockRemoveMutateAsync.mockReset();
   mockRemoveMutateAsync.mockResolvedValue(null);
 });
@@ -82,16 +97,27 @@ describe("FavoritesSection", () => {
 
     expect(screen.getByTestId("favorite-item-1")).toBeTruthy();
   });
-  it("作品リストの入口から作品リスト一覧へ遷移する（issue #349）", async () => {
+
+  it("件数と作品リストへの入口を一覧先頭に出し、押すと作品リスト一覧へ遷移する（issue #349）", async () => {
     await render(<FavoritesSection />);
+    expect(screen.getByTestId("favorites-count")).toHaveTextContent(
+      "推し 1 作品",
+    );
     await fireEvent.press(screen.getByTestId("favorites-open-work-lists"));
 
     expect(mockPush).toHaveBeenCalledWith("/work-lists");
   });
 
-  it("解除ボタンを押すと確認ダイアログ経由で remove が呼ばれる", async () => {
+  it("ポスターを押すと作品詳細を開く", async () => {
     await render(<FavoritesSection />);
-    await fireEvent.press(screen.getByLabelText("テスト作品を推しから解除"));
+    await fireEvent.press(screen.getByTestId("favorite-item-1"));
+
+    expect(mockOpenWork).toHaveBeenCalledWith(mockFavoritesData[0]);
+  });
+
+  it("ポスターを長押しすると確認ダイアログ経由で remove が呼ばれる", async () => {
+    await render(<FavoritesSection />);
+    await fireEvent(screen.getByTestId("favorite-item-1"), "longPress");
 
     expect(mockRemoveMutateAsync).toHaveBeenCalledWith(1);
   });
@@ -101,7 +127,7 @@ describe("FavoritesSection", () => {
       new ApiRequestError(500, "推しの解除に失敗しました"),
     );
     await render(<FavoritesSection />);
-    await fireEvent.press(screen.getByLabelText("テスト作品を推しから解除"));
+    await fireEvent(screen.getByTestId("favorite-item-1"), "longPress");
 
     await waitFor(() =>
       expect(mockAlert).toHaveBeenCalledWith(
@@ -117,7 +143,7 @@ describe("FavoritesSection", () => {
       new Error("Network request failed"),
     );
     await render(<FavoritesSection />);
-    await fireEvent.press(screen.getByLabelText("テスト作品を推しから解除"));
+    await fireEvent(screen.getByTestId("favorite-item-1"), "longPress");
 
     await waitFor(() =>
       expect(mockAlert).toHaveBeenCalledWith(
@@ -126,5 +152,60 @@ describe("FavoritesSection", () => {
         expect.objectContaining({ okLabel: "OK" }),
       ),
     );
+  });
+
+  it("並べ替えシートから放送年順・人気順に切り替えられる", async () => {
+    mockFavoritesData = [
+      {
+        annictWorkId: 1,
+        title: "旧作",
+        titleKana: null,
+        titleEn: null,
+        seasonYear: 2008,
+        watchersCount: 5000,
+      },
+      {
+        annictWorkId: 2,
+        title: "新作",
+        titleKana: null,
+        titleEn: null,
+        seasonYear: 2026,
+        watchersCount: 200,
+      },
+    ];
+    await render(<FavoritesSection />);
+
+    const renderedOrder = () =>
+      screen
+        .getAllByTestId(/^favorite-item-\d+$/)
+        .map((node) => node.props.testID.replace("favorite-item-", ""));
+
+    expect(renderedOrder()).toEqual(["1", "2"]);
+
+    await fireEvent.press(screen.getByTestId("favorites-sort-button"));
+    await fireEvent.press(screen.getByTestId("favorites-sort-seasonYear"));
+    expect(renderedOrder()).toEqual(["2", "1"]);
+
+    await fireEvent.press(screen.getByTestId("favorites-sort-button"));
+    await fireEvent.press(screen.getByTestId("favorites-sort-watchersCount"));
+    expect(renderedOrder()).toEqual(["1", "2"]);
+  });
+
+  it("30 件を超える推しは無限スクロールで段階的に追加表示する", async () => {
+    mockFavoritesData = Array.from({ length: 45 }, (_, i) => ({
+      annictWorkId: i + 1,
+      title: `推し作品 ${i + 1}`,
+      titleKana: null,
+      titleEn: null,
+    }));
+    await render(<FavoritesSection />);
+
+    expect(screen.getByTestId("favorites-count")).toHaveTextContent(
+      "推し 45 作品",
+    );
+    expect(screen.getByTestId("favorites-list").props.data).toHaveLength(30);
+
+    await fireEvent(screen.getByTestId("favorites-list"), "endReached");
+    expect(screen.getByTestId("favorites-list").props.data).toHaveLength(45);
   });
 });

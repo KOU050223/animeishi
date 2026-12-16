@@ -1,62 +1,78 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   View,
-  Text,
   FlatList,
+  Pressable,
   TouchableOpacity,
-  StyleSheet,
   useWindowDimensions,
 } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { useRouter } from "expo-router";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   useFavorites,
   useRemoveFavorite,
-  matchesFavoriteQuery,
 } from "@mobile/features/favorites/useFavorites";
 import type { FavoriteItem } from "@mobile/features/favorites/useFavorites";
+import {
+  FAVORITES_SORT_KEYS,
+  FAVORITES_SORT_LABELS,
+  getFavoritesPosterGridLayout,
+  sortFavorites,
+  type FavoritesSortKey,
+} from "@mobile/features/favorites/favoritesSort";
+import { useOpenWorkDetail } from "@mobile/features/works/workDetailContext";
 import { alert, confirm } from "@mobile/lib/dialog";
 import { trackEvent } from "@mobile/lib/events";
 import { trackEventAttributes } from "@animeishi/observability";
-import { useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Input } from "@mobile/components/ui";
+import { Text } from "@mobile/components/ui/Text";
+import { LibraryOptionSheet } from "@mobile/features/library/components/LibraryOptionSheet";
 import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
-import { WorkDetailPressable } from "@mobile/components/anime-list/WorkDetailPressable";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useThemeColors } from "@mobile/lib/theme";
 import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
-import {
-  GRID_GAP,
-  getRowListGridLayout,
-} from "@mobile/components/anime-list/animeListUtils";
+
+const PAGE_SIZE = 30;
 
 export function FavoritesSection() {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const router = useRouter();
+  const openWork = useOpenWorkDetail();
   const [refreshing, setRefreshing] = useState(false);
-  const [query, setQuery] = useState("");
+  const [sortKey, setSortKey] = useState<FavoritesSortKey>("addedAt");
+  const [sortSheetOpen, setSortSheetOpen] = useState(false);
+  const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
   const { width } = useWindowDimensions();
-  const grid = getRowListGridLayout(width);
-  const isGrid = grid.numColumns > 1;
+  const grid = getFavoritesPosterGridLayout(width);
 
   const { data: favorites, isLoading, isError, refetch } = useFavorites();
   const remove = useRemoveFavorite();
   const insets = useSafeAreaInsets();
 
-  const trimmed = query.trim();
-  const filtered = !trimmed
-    ? (favorites ?? [])
-    : (favorites ?? []).filter((f) => matchesFavoriteQuery(f, trimmed));
-
-  const enriched = filtered.map((f) => ({ favorite: f }));
+  const sorted = useMemo(
+    () => sortFavorites(favorites ?? [], sortKey),
+    [favorites, sortKey],
+  );
+  const displayed = sorted.slice(0, displayCount);
 
   async function onRefresh() {
     setRefreshing(true);
     await refetch().finally(() => setRefreshing(false));
   }
 
-  function confirmRemove(annictWorkId: number) {
+  function updateSort(next: FavoritesSortKey) {
+    setSortKey(next);
+    setDisplayCount(PAGE_SIZE);
+  }
+
+  function handleEndReached() {
+    if (displayCount < sorted.length) {
+      setDisplayCount((c) => Math.min(c + PAGE_SIZE, sorted.length));
+    }
+  }
+
+  function confirmRemove(favorite: FavoriteItem) {
     confirm(
       t("推し登録を解除"),
       t("このアニメを推しから外しますか？"),
@@ -70,7 +86,7 @@ export function FavoritesSection() {
         // 呼び出し別コールバックは連続 mutate で前の呼び出し分が発火しない
         // ため、mutateAsync の promise で失敗を個別に拾う。
         void remove
-          .mutateAsync(annictWorkId)
+          .mutateAsync(favorite.annictWorkId)
           .catch(() =>
             alert(
               t("推しを解除できませんでした"),
@@ -98,16 +114,18 @@ export function FavoritesSection() {
   if (isError && !favorites) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-8">
-        <Text className="text-danger text-center mb-4">
+        <Text tone="danger" className="mb-4 text-center">
           {t("推しの取得に失敗しました")}
         </Text>
         <TouchableOpacity
-          className="bg-primary rounded-lg px-6 py-3"
+          className="rounded-control bg-primary px-6 py-3"
           onPress={() => refetch()}
           accessibilityRole="button"
           accessibilityLabel={t("推しを再取得")}
         >
-          <Text className="text-white font-semibold">{t("再試行")}</Text>
+          <Text variant="label" tone="onPrimary">
+            {t("再試行")}
+          </Text>
         </TouchableOpacity>
       </View>
     );
@@ -115,151 +133,193 @@ export function FavoritesSection() {
 
   return (
     <View className="flex-1 bg-background">
-      <View
-        className="px-4 pt-1 pb-3"
-        style={
-          isGrid
-            ? { width: grid.contentWidth + 32, alignSelf: "center" }
-            : undefined
-        }
-      >
-        <TouchableOpacity
-          className="mb-3 flex-row items-center justify-between rounded-lg border border-indigo-200 bg-primary-soft px-3 py-2.5 dark:border-indigo-800"
-          onPress={() => router.push("/work-lists")}
-          accessibilityRole="button"
-          accessibilityLabel={t("作品リストを開く")}
-          testID="favorites-open-work-lists"
-        >
-          <View className="flex-row items-center gap-1.5">
-            <Ionicons
-              name="list-outline"
-              size={16}
-              color={colors.primaryText}
-            />
-            <Text className="text-sm font-semibold text-indigo-700 dark:text-indigo-300">
-              {t("作品リスト")}
-            </Text>
-          </View>
-          <Text className="text-xs text-primary-text">
-            {t("テーマ別のリストを作って共有")}
-          </Text>
-        </TouchableOpacity>
-        <Text className="text-xs text-muted">
-          {t("{{count}} 件", { count: enriched.length })}
-        </Text>
-        <Input
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t("作品名で検索")}
-          className="mt-2 bg-slate-100 dark:bg-slate-800 rounded-lg px-3 py-2 text-foreground"
-          accessibilityLabel={t("推しを検索")}
-          clearButtonMode="while-editing"
-        />
-      </View>
-
       <FlatList
+        testID="favorites-list"
         // numColumns の途中変更は未対応なので、列数が変わるたびに再マウントする
         key={`favorites-${grid.numColumns}`}
-        data={enriched}
+        data={displayed}
         numColumns={grid.numColumns}
-        keyExtractor={(item) => String(item.favorite.annictWorkId)}
+        keyExtractor={(item) => String(item.annictWorkId)}
         // 下端はネイティブのタブバーに潜り込むため、最後の行がその下に
         // 隠れないようタブバー分の inset を余白へ足す（issue #462）。
         contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={[
-          styles.listContent,
-          { paddingBottom: 32 + insets.bottom },
-          isGrid && { paddingHorizontal: 0, alignItems: "center" },
-        ]}
-        columnWrapperStyle={
-          isGrid
-            ? {
-                width: grid.contentWidth,
-                gap: GRID_GAP,
-                justifyContent: "flex-start",
-              }
-            : undefined
-        }
+        contentContainerStyle={{
+          alignItems: "center",
+          paddingTop: 8,
+          // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
+          paddingBottom: 32 + insets.bottom,
+        }}
+        columnWrapperStyle={{
+          width: grid.contentWidth,
+          gap: grid.gap,
+          justifyContent: "flex-start",
+          marginBottom: 16,
+        }}
         refreshing={refreshing}
         onRefresh={onRefresh}
-        ItemSeparatorComponent={
-          isGrid
-            ? undefined
-            : () => (
-                <View
-                  style={styles.separator}
-                  className="bg-slate-100 dark:bg-slate-800"
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.4}
+        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <View className="gap-3 pb-4" style={{ width: grid.contentWidth }}>
+            <View className="flex-row items-center justify-between">
+              <Text
+                variant="body"
+                className="font-semibold"
+                testID="favorites-count"
+              >
+                {t("推し {{count}} 作品", { count: sorted.length })}
+              </Text>
+              <TouchableOpacity
+                className="flex-row items-center gap-1 py-1"
+                hitSlop={8}
+                onPress={() => setSortSheetOpen(true)}
+                accessibilityRole="button"
+                accessibilityLabel={t("推しを並べ替え（現在：{{label}}）", {
+                  label: t(FAVORITES_SORT_LABELS[sortKey]),
+                })}
+                testID="favorites-sort-button"
+              >
+                <Ionicons
+                  name="swap-vertical"
+                  size={14}
+                  color={colors.primary}
                 />
-              )
+                <Text variant="subhead" tone="primary">
+                  {sortKey === "addedAt"
+                    ? t("並べ替え")
+                    : t(FAVORITES_SORT_LABELS[sortKey])}
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <Pressable
+              className="flex-row items-center gap-3 rounded-control border border-border bg-surface px-3.5 py-3"
+              onPress={() => router.push("/work-lists")}
+              accessibilityRole="button"
+              accessibilityLabel={t("作品リストを開く")}
+              testID="favorites-open-work-lists"
+            >
+              <Ionicons name="list-outline" size={20} color={colors.primary} />
+              <View className="min-w-0 flex-1 gap-0.5">
+                <Text variant="body" className="font-semibold">
+                  {t("作品リスト")}
+                </Text>
+                <Text variant="caption" tone="secondary">
+                  {t("推しをテーマごとにまとめて名刺に載せる")}
+                </Text>
+              </View>
+              <Ionicons
+                name="chevron-forward"
+                size={18}
+                color={colors.textMuted}
+              />
+            </Pressable>
+          </View>
         }
         renderItem={({ item }) => (
-          <View style={isGrid ? { width: grid.columnWidth } : undefined}>
-            <FavoriteRow
-              favorite={item.favorite}
-              onRemove={() => confirmRemove(item.favorite.annictWorkId)}
-            />
-            {isGrid ? (
-              <View
-                style={styles.separator}
-                className="bg-slate-100 dark:bg-slate-800"
-              />
-            ) : null}
-          </View>
+          <FavoritePosterCard
+            favorite={item}
+            width={grid.cellWidth}
+            posterHeight={grid.posterHeight}
+            onPress={() => openWork(item)}
+            onLongPress={() => confirmRemove(item)}
+          />
         )}
         ListEmptyComponent={
-          <View className="items-center justify-center py-16">
-            <Text className="text-muted text-center">
-              {query.trim()
-                ? t("該当する推しが見つかりません。")
-                : t("推しがありません。\nアニメ一覧から登録してください。")}
+          <View
+            className="items-center justify-center py-16"
+            style={{ width: grid.contentWidth }}
+          >
+            <Text tone="muted" className="text-center">
+              {t("推しがありません。\nアニメ一覧から登録してください。")}
             </Text>
           </View>
         }
       />
+
+      {sortSheetOpen ? (
+        <FavoritesSortSheet
+          sortKey={sortKey}
+          onSelect={(key) => {
+            updateSort(key);
+            setSortSheetOpen(false);
+          }}
+          onClose={() => setSortSheetOpen(false)}
+        />
+      ) : null}
     </View>
   );
 }
 
-function FavoriteRow({
+function FavoritePosterCard({
   favorite,
-  onRemove,
+  width,
+  posterHeight,
+  onPress,
+  onLongPress,
 }: {
   favorite: FavoriteItem;
-  onRemove: () => void;
+  width: number;
+  posterHeight: number;
+  onPress: () => void;
+  onLongPress: () => void;
 }) {
   const { t } = useTranslation();
   return (
-    <View
-      className="flex-row items-center py-3 gap-3"
+    <TouchableOpacity
+      style={{ width }}
+      className="gap-1.5"
+      onPress={onPress}
+      onLongPress={onLongPress}
+      accessibilityRole="button"
+      accessibilityLabel={t("{{title}} の詳細を開く", {
+        title: favorite.title,
+      })}
+      accessibilityHint={t("長押しで推しから解除")}
       testID={`favorite-item-${favorite.annictWorkId}`}
     >
-      <WorkDetailPressable
-        work={favorite}
-        className="flex-1 flex-row items-center gap-3"
-      >
-        <WorkThumbnail uri={favorite.hostedImageUrl} title={favorite.title} />
-        <View className="flex-1">
-          <Text className="text-foreground font-medium" numberOfLines={2}>
-            {favorite.title}
-          </Text>
-        </View>
-      </WorkDetailPressable>
-
-      <TouchableOpacity
-        onPress={onRemove}
-        className="bg-danger-soft rounded-lg px-3 py-1.5"
-        accessibilityRole="button"
-        accessibilityLabel={t("{{title}}を推しから解除", {
-          title: favorite.title,
-        })}
-      >
-        <Text className="text-xs text-danger">{t("解除")}</Text>
-      </TouchableOpacity>
-    </View>
+      <WorkThumbnail
+        uri={favorite.hostedImageUrl}
+        title={favorite.title}
+        width={width}
+        height={posterHeight}
+        radius={12}
+      />
+      <Text variant="subhead" className="font-semibold" numberOfLines={3}>
+        {favorite.title}
+      </Text>
+    </TouchableOpacity>
   );
 }
 
-const styles = StyleSheet.create({
-  listContent: { paddingHorizontal: 16, paddingBottom: 32 },
-  separator: { height: 1 },
-});
+function FavoritesSortSheet({
+  sortKey,
+  onSelect,
+  onClose,
+}: {
+  sortKey: FavoritesSortKey;
+  onSelect: (key: FavoritesSortKey) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <LibraryOptionSheet
+      title={t("並べ替え")}
+      closeAccessibilityLabel={t("並べ替えを閉じる")}
+      testID="favorites-sort-sheet"
+      selectedValue={sortKey}
+      options={FAVORITES_SORT_KEYS.map((key) => ({
+        key,
+        value: key,
+        label: t(FAVORITES_SORT_LABELS[key]),
+        accessibilityLabel: t("{{label}}で並べ替え", {
+          label: t(FAVORITES_SORT_LABELS[key]),
+        }),
+        testID: `favorites-sort-${key}`,
+      }))}
+      onSelect={onSelect}
+      onClose={onClose}
+    />
+  );
+}

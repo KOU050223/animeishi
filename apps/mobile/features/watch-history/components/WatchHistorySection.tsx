@@ -1,17 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import {
   View,
-  Text,
   FlatList,
+  Pressable,
   TouchableOpacity,
   ScrollView,
+  StyleSheet,
   useWindowDimensions,
+  type ViewInstance,
 } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import { Text } from "@mobile/components/ui/Text";
+import { useThemeColors } from "@mobile/lib/theme";
 import {
   useWatchHistory,
   useUpsertWatchHistory,
@@ -26,25 +31,26 @@ import {
   useFavoriteIds,
   useToggleFavorite,
 } from "@mobile/features/favorites/useFavorites";
+import { useAnalysis } from "@mobile/features/analysis/useAnalysis";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { alert, confirm } from "@mobile/lib/dialog";
 import { trackEvent } from "@mobile/lib/events";
 import { trackEventAttributes } from "@animeishi/observability";
-import { useDanimeImportEnabled } from "@mobile/lib/featureFlags/useDanimeImportEnabled";
 import { useAnnictConnection } from "@mobile/features/annict";
 import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
-import { WatchHistoryShareSection } from "@mobile/features/watch-history/components/WatchHistoryShareSection";
-import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
-import { MenuPicker } from "@mobile/components/ui/menu-picker";
+import { LibraryOptionSheet } from "@mobile/features/library/components/LibraryOptionSheet";
+import { CardPressableAction } from "@mobile/components/ui/card-pressable";
 import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
-import { FavoriteButton } from "@mobile/features/favorites/components/FavoriteButton";
 import { AnimeWorkDetailSheet } from "@mobile/features/works/components/AnimeWorkDetailSheet";
 import type { WorkDetailSheetTarget } from "@mobile/features/works/components/AnimeWorkDetailSheet";
-import {
-  AddToWorkListButton,
-  AddToWorkListSheet,
-} from "@mobile/features/work-lists/components";
 import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
+import { WatchStatusPill } from "@mobile/features/watch-history/components/WatchStatusPill";
+import { WatchStatusPicker } from "@mobile/features/watch-history/components/status-picker";
+import type { SaveFeedbackState } from "@mobile/features/watch-history/useWorkStatus";
+import {
+  useWatchedStampTrigger,
+  WatchedStampOverlay,
+} from "@mobile/features/watch-history/components/watched-stamp";
 import {
   GRID_GAP,
   getRowListGridLayout,
@@ -67,12 +73,14 @@ import type {
 const WATCH_STATUSES = [
   "WATCHING",
   "WATCHED",
+  "WANNA_WATCH",
   "ON_HOLD",
   "STOP_WATCHING",
-  "WANNA_WATCH",
 ] as const;
 
 type WatchStatus = (typeof WATCH_STATUSES)[number];
+
+const PAGE_SIZE = 30;
 
 type FailureKind = "update" | "delete";
 type FailureNotice = { kind: FailureKind; title: string; message: string };
@@ -129,6 +137,22 @@ async function refreshWatchHistory(
   } finally {
     setRefreshing(false);
   }
+}
+
+function formatCompactWatchers(
+  count: number,
+  language: string,
+  t: TFunction,
+): string {
+  if (language.startsWith("ja") && count >= 10000) {
+    const man = (count / 10000).toFixed(1).replace(/\.0$/, "");
+    return t("{{count}}万人", { count: man });
+  }
+  if (!language.startsWith("ja") && count >= 1000) {
+    const k = (count / 1000).toFixed(1).replace(/\.0$/, "");
+    return `${k}K`;
+  }
+  return t("{{count}}人", { count: count.toLocaleString(language) });
 }
 
 type StatusUndoToast = {
@@ -221,7 +245,11 @@ function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
     setStatusToast(null);
   }
 
-  function changeStatus(item: WatchHistoryItem, next: WatchStatus) {
+  function changeStatus(
+    item: WatchHistoryItem,
+    next: WatchStatus,
+    onSaved?: () => void,
+  ) {
     if (next === item.state) return;
     const previous = item.state;
     trackEvent(
@@ -233,6 +261,9 @@ function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
     );
     void upsert
       .mutateAsync({ annictWorkId: item.annictWorkId, data: { state: next } })
+      .then(() => {
+        onSaved?.();
+      })
       .catch((e) => {
         if ((e as UpsertWatchHistoryError).rolledBack === true) {
           setStatusToast((cur) =>
@@ -304,16 +335,18 @@ export function WatchHistorySection() {
   if (isError && !histories) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-8">
-        <Text className="text-danger text-center mb-4">
+        <Text tone="danger" className="mb-4 text-center">
           {t("視聴履歴の取得に失敗しました")}
         </Text>
         <TouchableOpacity
-          className="bg-primary rounded-lg px-6 py-3"
+          className="rounded-control bg-primary px-6 py-3"
           onPress={() => refetch()}
           accessibilityRole="button"
           accessibilityLabel={t("視聴履歴を再取得")}
         >
-          <Text className="text-white font-semibold">{t("再試行")}</Text>
+          <Text variant="label" tone="onPrimary">
+            {t("再試行")}
+          </Text>
         </TouchableOpacity>
       </View>
     );
@@ -349,10 +382,11 @@ function WatchHistoryList({
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
-  const [listTarget, setListTarget] = useState<WatchHistoryItem | null>(null);
   const [detailWork, setDetailWork] = useState<WatchHistoryItem | null>(null);
   const { sortKey, setSortKey, filters, setFilters } = view;
-  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [sortSheetOpen, setSortSheetOpen] = useState(false);
+  const [decadeSheetOpen, setDecadeSheetOpen] = useState(false);
+  const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
   const mutations = useWatchHistoryMutations(histories);
   const { width } = useWindowDimensions();
   const grid = getRowListGridLayout(width);
@@ -376,6 +410,23 @@ function WatchHistoryList({
     filterWatchHistory(histories, filters),
     sortKey,
   );
+  const displayed = visible.slice(0, displayCount);
+
+  function updateSort(next: WatchHistorySortKey) {
+    setSortKey(next);
+    setDisplayCount(PAGE_SIZE);
+  }
+
+  function updateFilters(next: WatchHistoryFilters) {
+    setFilters(next);
+    setDisplayCount(PAGE_SIZE);
+  }
+
+  function handleEndReached() {
+    if (displayCount < visible.length) {
+      setDisplayCount((c) => Math.min(c + PAGE_SIZE, visible.length));
+    }
+  }
 
   const openCharacterTierList = (work: WorkDetailSheetTarget) => {
     trackEvent("character_tier_open");
@@ -389,13 +440,6 @@ function WatchHistoryList({
     });
   };
 
-  const separator = (
-    <View
-      style={{ height: 1 }}
-      className="mx-4 bg-slate-100 dark:bg-slate-800"
-    />
-  );
-
   return (
     <View className="flex-1 bg-background">
       <FlatList
@@ -403,13 +447,15 @@ function WatchHistoryList({
         // numColumns の途中変更は未対応なので、列数が変わるたびに再マウントする
         // （アニメ一覧と同じ対処）。
         key={`watch-history-${grid.numColumns}`}
-        data={visible}
+        data={displayed}
         numColumns={grid.numColumns}
         keyExtractor={(item) => String(item.annictWorkId)}
         // 下端はネイティブのタブバーに潜り込むため、最後の行がその下に
         // 隠れないようタブバー分の inset を余白へ足す（issue #462）。
         contentInsetAdjustmentBehavior="never"
         contentContainerStyle={{
+          paddingHorizontal: isGrid ? 0 : 16,
+          paddingTop: 8,
           // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
           paddingBottom: 32 + insets.bottom,
           ...(isGrid ? { alignItems: "center" as const } : null),
@@ -420,42 +466,45 @@ function WatchHistoryList({
                 width: grid.contentWidth,
                 gap: GRID_GAP,
                 justifyContent: "flex-start",
+                marginBottom: GRID_GAP,
               }
             : undefined
         }
         refreshing={refreshing}
         onRefresh={() => refreshWatchHistory(setRefreshing, refetch)}
-        // 件数・共有 URL・ソート/絞り込みはヘッダーとして一覧と一緒に流す
-        // （issue #470）。要素として渡し、コンポーネント関数の再生成による
-        // リマウント（スクロール位置リセット）を避ける。
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.4}
+        showsVerticalScrollIndicator={false}
+        // AI 視聴傾向分析・件数・ステータスチップ・並べ替え/放送年代はヘッダーとして
+        // 一覧と一緒に流す（issue #470）。要素として渡し、リマウントを避ける。
         ListHeaderComponent=<WatchHistoryListHeader
           contentWidth={isGrid ? grid.contentWidth : undefined}
           visibleCount={visible.length}
           totalCount={histories.length}
           filterActive={filterActive}
+          filters={filters}
           sortKey={sortKey}
-          onChangeSort={setSortKey}
-          onOpenFilter={() => setFilterSheetOpen(true)}
+          onChangeFilters={updateFilters}
+          onOpenSort={() => setSortSheetOpen(true)}
+          onOpenDecade={() => setDecadeSheetOpen(true)}
         />
-        ItemSeparatorComponent={isGrid ? undefined : () => separator}
-        renderItem={({ item }) => (
-          <View style={isGrid ? { width: grid.columnWidth } : undefined}>
-            <WatchHistoryRow
-              history={item}
-              onStatusChange={(next) => mutations.changeStatus(item, next)}
-              onDelete={() => mutations.confirmDelete(item.annictWorkId)}
-              isFavorite={favoriteIds.has(item.annictWorkId)}
-              favoriteDisabled={isTogglingFavorite}
-              onToggleFavorite={() => toggleFavorite(item.annictWorkId)}
-              onAddToList={() => setListTarget(item)}
-              onOpenDetail={() => setDetailWork(item)}
-            />
-            {isGrid ? separator : null}
-          </View>
+        renderItem={({ item, index }) => (
+          <WatchHistoryRow
+            history={item}
+            isGrid={isGrid}
+            columnWidth={grid.columnWidth}
+            isFirst={index === 0}
+            isLast={index === displayed.length - 1}
+            onStatusChange={(next, onSaved) =>
+              mutations.changeStatus(item, next, onSaved)
+            }
+            onDelete={() => mutations.confirmDelete(item.annictWorkId)}
+            onOpenDetail={() => setDetailWork(item)}
+          />
         )}
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
-            <Text className="text-muted text-center">
+            <Text tone="muted" className="text-center">
               {histories.length > 0 && filterActive
                 ? t("絞り込み条件に一致する履歴がありません。")
                 : t("視聴履歴がありません。\nアニメ一覧から追加してください。")}
@@ -464,26 +513,28 @@ function WatchHistoryList({
         }
       />
 
-      {filterSheetOpen && (
-        <FilterSheet
-          decades={collectWatchHistoryDecades(histories)}
-          filters={filters}
-          onChange={setFilters}
-          onClose={() => setFilterSheetOpen(false)}
+      {sortSheetOpen ? (
+        <WatchHistorySortSheet
+          sortKey={sortKey}
+          onSelect={(key) => {
+            updateSort(key);
+            setSortSheetOpen(false);
+          }}
+          onClose={() => setSortSheetOpen(false)}
         />
-      )}
+      ) : null}
 
-      <AddToWorkListSheet
-        work={
-          listTarget
-            ? {
-                annictWorkId: listTarget.annictWorkId,
-                title: listTarget.title,
-              }
-            : null
-        }
-        onClose={() => setListTarget(null)}
-      />
+      {decadeSheetOpen ? (
+        <DecadeFilterSheet
+          decades={collectWatchHistoryDecades(histories)}
+          selectedDecade={filters.decade}
+          onSelect={(decade) => {
+            updateFilters({ ...filters, decade });
+            setDecadeSheetOpen(false);
+          }}
+          onClose={() => setDecadeSheetOpen(false)}
+        />
+      ) : null}
 
       <AnimeWorkDetailSheet
         work={detailWork}
@@ -507,98 +558,305 @@ function WatchHistoryList({
   );
 }
 
+function ViewingAnalysisCard() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useThemeColors();
+  const { data } = useAnalysis();
+  const analysis = data?.analysis ?? null;
+
+  const subtitle = (() => {
+    if (!analysis) {
+      return t("視聴履歴をもとに AI が好みを分析");
+    }
+    const epithet = analysis.epithet?.trim();
+    const genres = analysis.recommendedGenres.slice(0, 2).join(" / ");
+    if (epithet && genres) {
+      return `${epithet}・${genres}`;
+    }
+    if (epithet) return epithet;
+    if (analysis.summary.trim()) return analysis.summary.trim();
+    return t("視聴履歴をもとに AI が好みを分析");
+  })();
+
+  return (
+    <Pressable
+      onPress={() => router.push("/analysis")}
+      accessibilityRole="button"
+      accessibilityLabel={t("AI 視聴傾向分析を開く")}
+      testID="watch-history-analysis-card"
+      className="flex-row items-center gap-3 rounded-card border border-border bg-surface px-3.5 py-3"
+    >
+      <View className="h-9 w-9 items-center justify-center">
+        <Ionicons name="pie-chart-outline" size={20} color={colors.primary} />
+      </View>
+      <View className="min-w-0 flex-1 gap-0.5">
+        <Text variant="subtitle">{t("あなたの視聴傾向")}</Text>
+        <Text variant="subhead" tone="muted" numberOfLines={1}>
+          {subtitle}
+        </Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+    </Pressable>
+  );
+}
+
 function WatchHistoryListHeader({
   contentWidth,
   visibleCount,
   totalCount,
   filterActive,
+  filters,
   sortKey,
-  onChangeSort,
-  onOpenFilter,
+  onChangeFilters,
+  onOpenSort,
+  onOpenDecade,
 }: {
   contentWidth: number | undefined;
   visibleCount: number;
   totalCount: number;
   filterActive: boolean;
+  filters: WatchHistoryFilters;
   sortKey: WatchHistorySortKey;
-  onChangeSort: (key: WatchHistorySortKey) => void;
-  onOpenFilter: () => void;
+  onChangeFilters: (next: WatchHistoryFilters) => void;
+  onOpenSort: () => void;
+  onOpenDecade: () => void;
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
-  const danimeImportEnabled = useDanimeImportEnabled();
+  const colors = useThemeColors();
+  const allStatesSelected = filters.states.length === 0;
+
+  function toggleStatus(state: WatchStatus) {
+    const nextStates = filters.states.includes(state)
+      ? filters.states.filter((s) => s !== state)
+      : [...filters.states, state];
+    onChangeFilters({ ...filters, states: nextStates });
+  }
+
+  const decadeLabel =
+    filters.decade === null
+      ? t("放送年代")
+      : filters.decade === "unknown"
+        ? t("年不明")
+        : t("{{decade}}年代", { decade: filters.decade });
+  const decadeActive = filters.decade !== null;
+
   return (
     <View
+      className="gap-3 pb-3"
       style={
         contentWidth !== undefined
           ? { width: contentWidth, alignSelf: "center" }
           : undefined
       }
     >
-      <View className="px-4 pt-1 pb-3 flex-row items-center justify-between">
-        <Text className="text-xs text-muted">
-          {filterActive
-            ? t("{{visible}} / {{total}} 件", {
-                visible: visibleCount,
-                total: totalCount,
-              })
-            : t("{{count}} 件", { count: totalCount })}
-        </Text>
-        {danimeImportEnabled && (
-          <TouchableOpacity
-            className="bg-primary-soft border border-indigo-200 dark:border-indigo-800 rounded-lg px-3 py-1.5"
-            onPress={() => router.push("/danime-import")}
-            accessibilityRole="button"
-            accessibilityLabel={t("dアニメストアからインポート")}
-            testID="danime-import-button"
-          >
-            <Text className="text-xs text-primary-text font-medium">
-              {t("dアニメからインポート")}
-            </Text>
-          </TouchableOpacity>
-        )}
-      </View>
+      <ViewingAnalysisCard />
 
-      <WatchHistoryShareSection />
+      <Text
+        variant="body"
+        className="pt-1 font-semibold"
+        testID="watch-history-count"
+      >
+        {filterActive
+          ? t("{{visible}} / {{total}} 作品を記録", {
+              visible: visibleCount,
+              total: totalCount,
+            })
+          : t("{{count}} 作品を記録", { count: totalCount })}
+      </Text>
 
-      {/* ソート切り替えチップ + 絞り込み導線（issue #345）。
-          絞り込みの選択自体は下のボトムシートで行う。
-          react-native-web の ScrollView は flexGrow/flexShrink が 1 既定で、
+      {/* react-native-web の ScrollView は flexGrow/flexShrink が 1 既定で、
           兄弟要素に押されて高さが潰れうるため明示的に無効化する（#371）。 */}
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         style={{ flexGrow: 0, flexShrink: 0 }}
-        className="px-4 pb-2"
-        contentContainerStyle={{ gap: 8 }}
-        testID="watch-history-sort-row"
+        contentContainerStyle={{ gap: 6 }}
+        testID="watch-history-status-chips"
       >
-        {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- 並び替えキーは数件の固定値 */}
-        {WATCH_HISTORY_SORT_KEYS.map((key) => (
-          <SelectChip
-            key={key}
-            label={t(WATCH_HISTORY_SORT_LABELS[key])}
-            selected={sortKey === key}
-            onPress={() => onChangeSort(key)}
-            accessibilityLabel={t("{{label}}で並べ替え", {
-              label: t(WATCH_HISTORY_SORT_LABELS[key]),
+        <StatusFilterChip
+          label={t("すべて")}
+          selected={allStatesSelected}
+          onPress={() => onChangeFilters({ ...filters, states: [] })}
+          accessibilityLabel={t("すべてのステータスを表示")}
+          testID="watch-history-status-chip-all"
+        />
+        {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- 視聴ステータスは 5 件の固定値 */}
+        {WATCH_STATUSES.map((status) => (
+          <StatusFilterChip
+            key={status}
+            label={t(WATCH_STATUS_LABELS[status])}
+            selected={filters.states.includes(status)}
+            onPress={() => toggleStatus(status)}
+            accessibilityLabel={t("{{label}}で絞り込む", {
+              label: t(WATCH_STATUS_LABELS[status]),
             })}
-            testID={`watch-history-sort-${key}`}
+            testID={`watch-history-status-chip-${status}`}
           />
         ))}
-        <FilterOpenChip
-          label={t("絞り込み")}
-          active={filterActive}
-          onPress={onOpenFilter}
-          accessibilityLabel={
-            filterActive
-              ? t("視聴履歴を絞り込む（適用中）")
-              : t("視聴履歴を絞り込む")
-          }
-          testID="watch-history-filter-button"
-        />
       </ScrollView>
+
+      <View className="flex-row items-center justify-between">
+        <TouchableOpacity
+          className="flex-row items-center gap-1 py-1"
+          hitSlop={8}
+          onPress={onOpenSort}
+          accessibilityRole="button"
+          accessibilityLabel={t("並べ替え（現在：{{label}}）", {
+            label: t(WATCH_HISTORY_SORT_LABELS[sortKey]),
+          })}
+          testID="watch-history-sort-button"
+        >
+          <Text variant="subhead" tone="secondary" className="font-medium">
+            {t(WATCH_HISTORY_SORT_LABELS[sortKey])}
+          </Text>
+          <Ionicons name="swap-vertical" size={14} color={colors.textMuted} />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className="flex-row items-center gap-1 py-1"
+          hitSlop={8}
+          onPress={onOpenDecade}
+          accessibilityRole="button"
+          accessibilityLabel={
+            decadeActive
+              ? t("放送年代で絞り込む（現在：{{label}}）", {
+                  label: decadeLabel,
+                })
+              : t("放送年代で絞り込む")
+          }
+          testID="watch-history-decade-button"
+        >
+          <Text
+            variant="subhead"
+            tone={decadeActive ? "primary" : "secondary"}
+            className={decadeActive ? "font-semibold" : "font-medium"}
+          >
+            {decadeLabel}
+          </Text>
+          <Ionicons
+            name="chevron-down"
+            size={14}
+            color={decadeActive ? colors.primary : colors.textMuted}
+          />
+        </TouchableOpacity>
+      </View>
     </View>
+  );
+}
+
+function StatusFilterChip({
+  label,
+  selected,
+  onPress,
+  accessibilityLabel,
+  testID,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+  accessibilityLabel: string;
+  testID: string;
+}) {
+  return (
+    <TouchableOpacity
+      onPress={onPress}
+      className={`rounded-pill px-3 py-[7px] ${
+        selected ? "bg-foreground" : "border border-border bg-surface"
+      }`}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      {...selectionAccessibilityProps(selected)}
+      accessibilityLabel={accessibilityLabel}
+      testID={testID}
+    >
+      {selected ? (
+        <Text variant="subhead" className="font-semibold text-on-foreground">
+          {label}
+        </Text>
+      ) : (
+        <Text variant="subhead" tone="secondary" className="font-medium">
+          {label}
+        </Text>
+      )}
+    </TouchableOpacity>
+  );
+}
+
+function WatchHistorySortSheet({
+  sortKey,
+  onSelect,
+  onClose,
+}: {
+  sortKey: WatchHistorySortKey;
+  onSelect: (key: WatchHistorySortKey) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <LibraryOptionSheet
+      title={t("並べ替え")}
+      closeAccessibilityLabel={t("並べ替えを閉じる")}
+      testID="watch-history-sort-sheet"
+      selectedValue={sortKey}
+      options={WATCH_HISTORY_SORT_KEYS.map((key) => ({
+        key,
+        value: key,
+        label: t(WATCH_HISTORY_SORT_LABELS[key]),
+        accessibilityLabel: t("{{label}}で並べ替え", {
+          label: t(WATCH_HISTORY_SORT_LABELS[key]),
+        }),
+        testID: `watch-history-sort-${key}`,
+      }))}
+      onSelect={onSelect}
+      onClose={onClose}
+    />
+  );
+}
+
+function DecadeFilterSheet({
+  decades,
+  selectedDecade,
+  onSelect,
+  onClose,
+}: {
+  decades: WatchHistoryDecade[];
+  selectedDecade: WatchHistoryDecade | null;
+  onSelect: (decade: WatchHistoryDecade | null) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <LibraryOptionSheet
+      title={t("放送年代")}
+      closeAccessibilityLabel={t("放送年代の選択を閉じる")}
+      testID="watch-history-decade-sheet"
+      selectedValue={selectedDecade}
+      options={[
+        {
+          key: "all",
+          value: null,
+          label: t("すべて"),
+          accessibilityLabel: t("すべての放送年代"),
+          testID: "watch-history-decade-option-all",
+        },
+        ...decades.map((decade) => ({
+          key: String(decade),
+          value: decade,
+          label:
+            decade === "unknown"
+              ? t("年不明")
+              : t("{{decade}}年代", { decade }),
+          accessibilityLabel:
+            decade === "unknown"
+              ? t("放送年が未設定の作品")
+              : t("{{decade}}年代で絞り込む", { decade }),
+          testID: `watch-history-decade-option-${String(decade)}`,
+        })),
+      ]}
+      onSelect={onSelect}
+      onClose={onClose}
+    />
   );
 }
 
@@ -626,11 +884,11 @@ function StatusUndoToastLayer({
     >
       {toast ? (
         <View
-          className="mx-4 mb-4 flex-row items-center rounded-lg bg-slate-800 px-4 py-3 shadow-md dark:bg-slate-700"
+          className="mx-4 mb-4 flex-row items-center rounded-card border border-border bg-surface px-4 py-3 shadow-floating"
           accessibilityRole="alert"
           accessibilityLiveRegion="polite"
         >
-          <Text className="flex-1 text-sm text-white">
+          <Text variant="subhead" className="flex-1">
             {t("{{title}}を「{{state}}」に変更しました", {
               title: toast.title,
               state: toast.toLabel,
@@ -643,7 +901,7 @@ function StatusUndoToastLayer({
             accessibilityLabel={t("元に戻す")}
             testID="watch-history-status-undo"
           >
-            <Text className="text-sm font-semibold text-indigo-300">
+            <Text variant="label" tone="primary">
               {t("元に戻す")}
             </Text>
           </TouchableOpacity>
@@ -653,294 +911,180 @@ function StatusUndoToastLayer({
   );
 }
 
-function SelectChip({
-  label,
-  selected,
-  onPress,
-  accessibilityLabel,
-  testID,
-}: {
-  label: string;
-  selected: boolean;
-  onPress: () => void;
-  accessibilityLabel?: string;
-  testID?: string;
-}) {
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      className={`px-3 py-1.5 rounded-full border ${
-        selected
-          ? "border-indigo-500 bg-primary-soft dark:border-indigo-400"
-          : "border-slate-200 bg-surface dark:border-slate-600"
-      }`}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      {...selectionAccessibilityProps(selected)}
-      accessibilityLabel={accessibilityLabel ?? label}
-      testID={testID}
-    >
-      <Text
-        className={`text-xs font-medium ${
-          selected ? "text-primary-text" : "text-muted"
-        }`}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
-  );
-}
-
-function FilterOpenChip({
-  label,
-  active,
-  onPress,
-  accessibilityLabel,
-  testID,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-  accessibilityLabel?: string;
-  testID?: string;
-}) {
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      className={`px-3 py-1.5 rounded-full border ${
-        active
-          ? "border-indigo-500 bg-primary-soft dark:border-indigo-400"
-          : "border-slate-200 bg-surface dark:border-slate-600"
-      }`}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
-      testID={testID}
-    >
-      <Text
-        className={`text-xs font-medium ${
-          active ? "text-primary-text" : "text-muted"
-        }`}
-      >
-        {label}
-      </Text>
-    </TouchableOpacity>
-  );
-}
-
-function FilterSheet({
-  decades,
-  filters,
-  onChange,
-  onClose,
-}: {
-  decades: WatchHistoryDecade[];
-  filters: WatchHistoryFilters;
-  onChange: (next: WatchHistoryFilters) => void;
-  onClose: () => void;
-}) {
-  const { t } = useTranslation();
-  const toggleState = (state: WatchStatus) =>
-    onChange({
-      ...filters,
-      states: filters.states.includes(state)
-        ? filters.states.filter((s) => s !== state)
-        : [...filters.states, state],
-    });
-
-  return (
-    <BottomSheet
-      visible
-      onClose={onClose}
-      scrimAccessibilityLabel={t("絞り込みを閉じる")}
-      testID="watch-history-filter-sheet"
-    >
-      <View className="px-6 pt-6 pb-10">
-        <Text className="text-lg font-bold text-foreground mb-5">
-          {t("絞り込み")}
-        </Text>
-
-        <Text className="text-sm font-medium text-secondary mb-2">
-          {t("放送年代")}
-        </Text>
-        <View className="flex-row flex-wrap gap-2 mb-5">
-          <SelectChip
-            label={t("すべて")}
-            selected={filters.decade === null}
-            onPress={() => onChange({ ...filters, decade: null })}
-            accessibilityLabel={t("すべての放送年代")}
-          />
-          {decades.map((decade) => (
-            <SelectChip
-              key={String(decade)}
-              label={
-                decade === "unknown"
-                  ? t("年不明")
-                  : t("{{decade}}年代", { decade })
-              }
-              selected={filters.decade === decade}
-              onPress={() => onChange({ ...filters, decade })}
-              accessibilityLabel={
-                decade === "unknown"
-                  ? t("放送年が未設定の作品")
-                  : t("{{decade}}年代で絞り込む", { decade })
-              }
-            />
-          ))}
-        </View>
-
-        <Text className="text-sm font-medium text-secondary mb-2">
-          {t("視聴状態")}
-        </Text>
-        <View className="flex-row flex-wrap gap-2 mb-6">
-          {WATCH_STATUSES.map((s) => (
-            <SelectChip
-              key={s}
-              label={t(WATCH_STATUS_LABELS[s])}
-              selected={filters.states.includes(s)}
-              onPress={() => toggleState(s)}
-              accessibilityLabel={t("{{label}}で絞り込む", {
-                label: t(WATCH_STATUS_LABELS[s]),
-              })}
-            />
-          ))}
-        </View>
-        <Text className="text-xs text-muted mb-5">
-          {t("視聴状態を未選択にするとすべての状態を表示します")}
-        </Text>
-
-        <View className="flex-row gap-3">
-          <TouchableOpacity
-            className="flex-1 border border-slate-200 dark:border-slate-600 rounded-xl py-3 items-center"
-            onPress={() => onChange(NO_WATCH_HISTORY_FILTERS)}
-            accessibilityRole="button"
-            accessibilityLabel={t("絞り込みをリセット")}
-          >
-            <Text className="text-secondary font-medium">{t("リセット")}</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            className="flex-1 bg-primary rounded-xl py-3 items-center"
-            onPress={onClose}
-            accessibilityRole="button"
-            accessibilityLabel={t("絞り込みを適用")}
-          >
-            <Text className="text-white font-semibold">
-              {t("絞り込みを適用")}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-    </BottomSheet>
-  );
-}
-
 function WatchHistoryRow({
   history,
+  isGrid,
+  columnWidth,
+  isFirst,
+  isLast,
   onStatusChange,
   onDelete,
-  isFavorite,
-  favoriteDisabled,
-  onToggleFavorite,
-  onAddToList,
   onOpenDetail,
 }: {
   history: WatchHistoryItem;
-  onStatusChange: (next: WatchStatus) => void;
+  isGrid: boolean;
+  columnWidth: number;
+  isFirst: boolean;
+  isLast: boolean;
+  onStatusChange: (next: WatchStatus, onSaved?: () => void) => void;
   onDelete: () => void;
-  isFavorite: boolean;
-  favoriteDisabled: boolean;
-  onToggleFavorite: () => void;
-  onAddToList: () => void;
   onOpenDetail: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const pillAnchorRef = useRef<ViewInstance>(null);
+  const openDetailsAfterPickerClose = useRef(false);
+  const [pickerMounted, setPickerMounted] = useState(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const [cardPressed, setCardPressed] = useState(false);
+  const [savedFeedback, setSavedFeedback] = useState<SaveFeedbackState | null>(
+    null,
+  );
+
+  const watchedStamp = useWatchedStampTrigger({
+    currentState: history.state,
+    feedback: savedFeedback,
+    resetKey: history.annictWorkId,
+  });
 
   const meta = [
-    history.seasonYear != null
-      ? t("{{year}}年", { year: history.seasonYear })
-      : null,
+    history.seasonYear != null ? String(history.seasonYear) : null,
     history.watchersCount != null
-      ? t("視聴者 {{countText}}人", {
-          count: history.watchersCount,
-          countText: history.watchersCount.toLocaleString(i18n.language),
-        })
+      ? formatCompactWatchers(history.watchersCount, i18n.language, t)
       : null,
   ]
     .filter((part): part is string => part != null)
-    .join(" ・ ");
+    .join(" · ");
+
+  function openStatusPicker() {
+    openDetailsAfterPickerClose.current = false;
+    setPickerMounted(true);
+    setPickerOpen((open) => !open);
+  }
+
+  function closeStatusPicker() {
+    setPickerOpen(false);
+  }
+
+  function handlePickerClosed() {
+    if (!openDetailsAfterPickerClose.current) return;
+    openDetailsAfterPickerClose.current = false;
+    onOpenDetail();
+  }
+
+  function selectStatus(state: WatchStatus) {
+    watchedStamp.markStatusSelection(state, history.state);
+    closeStatusPicker();
+    setSavedFeedback(null);
+    onStatusChange(state, () => setSavedFeedback("saved"));
+  }
+
+  function clearStatus() {
+    watchedStamp.markStatusSelection(null, history.state);
+    closeStatusPicker();
+    onDelete();
+  }
+
+  function openDetailsFromPicker() {
+    openDetailsAfterPickerClose.current = true;
+    closeStatusPicker();
+  }
+
+  const containerClassName = isGrid
+    ? "overflow-hidden rounded-card border border-border bg-surface"
+    : [
+        "overflow-hidden border-x border-border bg-surface",
+        isFirst ? "rounded-t-media border-t" : "",
+        isLast ? "rounded-b-media border-b" : "border-b border-border-muted",
+      ]
+        .filter(Boolean)
+        .join(" ");
 
   return (
-    <View
-      className="flex-row px-4 py-3 gap-3"
-      testID={`watch-history-item-${history.annictWorkId}`}
-    >
-      <TouchableOpacity
-        onPress={onOpenDetail}
-        accessibilityRole="button"
-        accessibilityLabel={t("{{title}} の詳細を開く", {
-          title: history.title,
-        })}
-        testID={`watch-history-detail-thumb-${history.annictWorkId}`}
-      >
-        <WorkThumbnail uri={history.hostedImageUrl} title={history.title} />
-      </TouchableOpacity>
-
-      <View className="flex-1">
-        <TouchableOpacity
-          onPress={onOpenDetail}
-          accessibilityRole="button"
-          accessibilityLabel={t("{{title}} の詳細を開く", {
-            title: history.title,
-          })}
-          testID={`watch-history-detail-title-${history.annictWorkId}`}
+    <>
+      <View style={isGrid ? { width: columnWidth } : undefined}>
+        <View
+          className={containerClassName}
+          testID={`watch-history-item-${history.annictWorkId}`}
         >
-          <Text className="text-foreground font-medium" numberOfLines={2}>
-            {history.title}
-          </Text>
-        </TouchableOpacity>
-        <View className="flex-row items-center gap-2 mt-1 flex-wrap">
-          <MenuPicker
-            testID={`watch-history-status-${history.annictWorkId}`}
-            accessibilityLabel={t("{{title}}の視聴ステータスを変更", {
-              title: history.title,
-            })}
-            title={t("視聴ステータスを変更")}
-            closeAccessibilityLabel={t("視聴ステータスの選択を閉じる")}
-            selectedValue={history.state}
-            options={WATCH_STATUSES.map((s) => ({
-              label: t(WATCH_STATUS_LABELS[s]),
-              value: s,
-              accessibilityLabel: t("{{state}}に変更", {
-                state: t(WATCH_STATUS_LABELS[s]),
-              }),
-            }))}
-            onValueChange={onStatusChange}
-          />
-          {meta ? <Text className="text-xs text-muted">{meta}</Text> : null}
-        </View>
-        <View className="flex-row items-center gap-2 mt-2">
-          <FavoriteButton
-            isFavorite={isFavorite}
-            disabled={favoriteDisabled}
-            onPress={onToggleFavorite}
-            title={history.title}
-          />
-          <AddToWorkListButton
-            onPress={onAddToList}
-            title={history.title}
-            testID={`watch-history-add-to-list-${history.annictWorkId}`}
-          />
-          <TouchableOpacity
-            onPress={onDelete}
-            className="bg-danger-soft rounded-lg px-3 py-1.5"
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            onPress={onOpenDetail}
+            onPressIn={() => setCardPressed(true)}
+            onPressOut={() => setCardPressed(false)}
             accessibilityRole="button"
-            accessibilityLabel={t("{{title}} の視聴履歴を削除", {
+            accessibilityLabel={t("{{title}} の詳細を開く", {
               title: history.title,
             })}
+            testID={`watch-history-detail-${history.annictWorkId}`}
+          />
+          <View
+            pointerEvents="box-none"
+            className="flex-row items-center gap-3 px-3.5 py-2.5"
+            style={cardPressed ? rowStyles.pressed : undefined}
           >
-            <Text className="text-xs text-danger">{t("削除")}</Text>
-          </TouchableOpacity>
+            <View pointerEvents="none">
+              <WorkThumbnail
+                uri={history.hostedImageUrl}
+                title={history.title}
+                width={40}
+                height={56}
+                radius={6}
+              />
+            </View>
+
+            <View pointerEvents="none" className="min-w-0 flex-1 gap-0.5">
+              <Text variant="body" className="font-semibold" numberOfLines={2}>
+                {history.title}
+              </Text>
+              {meta ? (
+                <Text variant="caption" tone="muted" numberOfLines={1}>
+                  {meta}
+                </Text>
+              ) : null}
+            </View>
+
+            <CardPressableAction>
+              <View ref={pillAnchorRef} collapsable={false}>
+                <WatchStatusPill
+                  state={history.state}
+                  title={history.title}
+                  onPress={openStatusPicker}
+                  testID={`watch-history-status-${history.annictWorkId}`}
+                />
+              </View>
+            </CardPressableAction>
+          </View>
+          {watchedStamp.trigger > 0 ? (
+            <WatchedStampOverlay
+              key={watchedStamp.trigger}
+              onDone={() => {
+                watchedStamp.complete();
+                setSavedFeedback(null);
+              }}
+              testID={`watch-history-watched-stamp-${history.annictWorkId}`}
+            />
+          ) : null}
         </View>
       </View>
-    </View>
+
+      {pickerMounted ? (
+        <WatchStatusPicker
+          visible={pickerOpen}
+          anchorRef={pillAnchorRef}
+          work={history}
+          currentState={history.state}
+          onClose={closeStatusPicker}
+          onClosed={handlePickerClosed}
+          onSelect={selectStatus}
+          onClear={clearStatus}
+          onOpenDetails={openDetailsFromPicker}
+          testID={`watch-history-status-picker-${history.annictWorkId}`}
+        />
+      ) : null}
+    </>
   );
 }
+
+const rowStyles = StyleSheet.create({
+  pressed: { opacity: 0.72 },
+});

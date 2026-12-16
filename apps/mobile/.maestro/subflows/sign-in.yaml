@@ -24,7 +24,7 @@ appId: dev.uomi.animeishi
 - repeat:
     while:
       notVisible:
-        id: home-open-qr
+        id: home-current-season-show-all
     times: 10
     commands:
       - tapOn:
@@ -33,6 +33,6 @@ appId: dev.uomi.animeishi
           retryTapIfNoChange: false
       - extendedWaitUntil:
           visible:
-            id: home-open-qr
+            id: home-current-season-show-all
           timeout: 3000
           optional: true

@@ -20,6 +20,13 @@ export type WatchHistoriesResponse = InferResponseType<
 >;
 export type WatchHistoryItem = WatchHistoriesResponse[number];
 
+type SeasonWatchingProgressResponse = InferResponseType<
+  (typeof apiClient.me)["watch-histories"]["progress"]["$get"],
+  200
+>;
+export type SeasonWatchingProgressItem =
+  SeasonWatchingProgressResponse["items"][number];
+
 export const watchHistoryQueries = {
   all: WATCH_HISTORY_QUERY_KEY,
   key: (userId: string) => [...WATCH_HISTORY_QUERY_KEY, userId] as const,
@@ -61,6 +68,30 @@ export const watchHistoryQueries = {
             void client.invalidateQueries({ queryKey: key, exact: true });
           }
           return items;
+        },
+      }),
+  },
+
+  progress: {
+    all: ["watch-history-progress"] as const,
+    key: (userId: string, season: string) =>
+      [...watchHistoryQueries.progress.all, userId, season] as const,
+    query: (args: { userId: string | null; season: string }) =>
+      queryOptions({
+        queryKey: args.userId
+          ? watchHistoryQueries.progress.key(args.userId, args.season)
+          : watchHistoryQueries.progress.all,
+        queryFn: async () => {
+          const res = await apiClient.me["watch-histories"].progress.$get(
+            { query: { season: args.season } },
+            {
+              fetch: apiFetch({
+                annict: true,
+                errorMessage: "視聴進捗の取得に失敗しました",
+              }),
+            },
+          );
+          return readOkJson(res);
         },
       }),
   },

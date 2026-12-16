@@ -76,6 +76,45 @@ const shareTokenResponse = (description: string) => ({
   description,
 });
 
+const seasonQuerySchema = z.object({
+  season: z
+    .string()
+    .regex(/^\d{4}-(winter|spring|summer|autumn)$/, "Invalid season format")
+    .openapi({ example: "2026-autumn" }),
+});
+
+const watchHistoryProgressItemSchema = z.object({
+  annictWorkId: z.number().int(),
+  watchedEpisodesCount: z.number().int().nonnegative(),
+  episodesCount: z.number().int().nonnegative(),
+});
+
+export const getWatchHistoryProgressRoute = createRoute({
+  method: "get",
+  path: "/progress",
+  tags: ["watch-histories"],
+  summary: "指定シーズンで視聴中の作品の視聴話数と全話数を取得する",
+  security: bearerAuthWithAnnict,
+  middleware: [requireAnnictToken] as const,
+  request: { query: seasonQuerySchema },
+  responses: {
+    200: {
+      content: {
+        "application/json": {
+          schema: z.object({
+            items: z.array(watchHistoryProgressItemSchema),
+          }),
+        },
+      },
+      description: "視聴中作品ごとの話数進捗",
+    },
+    400: jsonError("クエリが不正"),
+    401: jsonError("未認証・Annict 未連携"),
+    429: annictRateLimitedResponse,
+    502: annictUpstreamErrorResponse,
+  },
+});
+
 export const listWatchHistoryRoute = createRoute({
   method: "get",
   path: "/",

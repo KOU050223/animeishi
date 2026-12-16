@@ -10,7 +10,7 @@ export default function HomeLayout() {
     <Stack
       screenOptions={{
         ...headerOptions,
-        contentStyle: { backgroundColor: colors.backgroundMuted },
+        contentStyle: { backgroundColor: colors.background },
       }}
     >
       <Stack.Screen

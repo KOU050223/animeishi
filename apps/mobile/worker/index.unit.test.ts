@@ -134,6 +134,7 @@ describe("AASA（apple-app-site-association）", () => {
       "/anime-list",
       "/favorites",
       "/friends",
+      "/activity",
       "/qr",
       "/qr-exchange",
       "/achievements",

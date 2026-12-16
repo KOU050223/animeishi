@@ -1,12 +1,15 @@
-import { Platform, View } from "react-native";
+import { useState } from "react";
+import { Platform, Pressable, View } from "react-native";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { SegmentedControl } from "@mobile/components/ui";
 import { AnimeSection } from "@mobile/features/works/components/AnimeSection";
 import { WatchHistorySection } from "@mobile/features/watch-history/components/WatchHistorySection";
 import { FavoritesSection } from "@mobile/features/favorites/components/FavoritesSection";
+import { LibraryMoreMenuSheet } from "@mobile/features/library/components/LibraryMoreMenuSheet";
 import { useThemeColors } from "@mobile/lib/theme";
 import { useMarkScreenInteractive } from "@mobile/lib/observe";
 
@@ -36,6 +39,7 @@ export function LibraryScreen({ params }: { params: LibraryScreenParams }) {
   const contentTopPadding = Platform.OS === "ios" ? headerHeight : 0;
   const colors = useThemeColors();
   const router = useRouter();
+  const [menuOpen, setMenuOpen] = useState(false);
   const section = isSection(params.section) ? params.section : "anime";
   const setSection = (next: Section) => router.setParams({ section: next });
 
@@ -63,6 +67,26 @@ export function LibraryScreen({ params }: { params: LibraryScreenParams }) {
       edges={[]}
       testID="library-screen"
     >
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <Pressable
+              onPress={() => setMenuOpen(true)}
+              accessibilityRole="button"
+              accessibilityLabel={t("ライブラリのメニューを開く")}
+              hitSlop={12}
+              testID="library-more-menu-button"
+              className="h-10 w-10 items-center justify-center rounded-full border border-border bg-surface"
+            >
+              <Ionicons
+                name="ellipsis-horizontal"
+                size={20}
+                color={colors.textSecondary}
+              />
+            </Pressable>
+          ),
+        }}
+      />
       <SegmentedControl
         items={[
           {
@@ -99,6 +123,10 @@ export function LibraryScreen({ params }: { params: LibraryScreenParams }) {
           <FavoritesSection />
         )}
       </View>
+      <LibraryMoreMenuSheet
+        visible={menuOpen}
+        onClose={() => setMenuOpen(false)}
+      />
     </SafeAreaView>
   );
 }

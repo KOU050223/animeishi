@@ -8,6 +8,7 @@ import { createDb } from "@api/db/client";
 import {
   bulkWatchHistoryRoute,
   deleteWatchHistoryRoute,
+  getWatchHistoryProgressRoute,
   getWatchHistoryShareRoute,
   listWatchHistoryRoute,
   shareWatchHistoryRoute,
@@ -18,6 +19,7 @@ import { createOpenApiApp } from "@api/lib/openapi";
 import {
   AnnictApiError,
   fetchAnnictLibraryEntries,
+  fetchAnnictSeasonWatchingProgress,
   fetchAnnictViewerStatusStates,
   fetchAnnictWorkByAnnictId,
   updateAnnictStatus,
@@ -128,6 +130,14 @@ const watchHistory = app
       })),
       200,
     );
+  })
+  .openapi(getWatchHistoryProgressRoute, async (c) => {
+    const { season } = c.req.valid("query");
+    const items = await fetchAnnictSeasonWatchingProgress(
+      c.var.annictToken,
+      season,
+    );
+    return c.json({ items }, 200);
   })
   .openapi(upsertWatchHistoryRoute, async (c) => {
     const annictWorkId = Number(c.req.valid("param").annictWorkId);

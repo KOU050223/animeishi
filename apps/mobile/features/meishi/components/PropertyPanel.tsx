@@ -9,7 +9,6 @@ import {
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { Image as ExpoImage } from "expo-image";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
-import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { FONT_FAMILY_OPTIONS } from "@mobile/features/meishi/defaults";
 import Ionicons from "@expo/vector-icons/Ionicons";
@@ -863,7 +862,6 @@ function AnalysisBadgeGuide({
   context: MeishiRenderContext | undefined;
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const colors = useThemeColors();
   const analysis = context?.analysis;
   if (analysis === undefined) return null;
@@ -871,9 +869,9 @@ function AnalysisBadgeGuide({
   const message =
     analysis === null
       ? t(
-          "AI 視聴傾向分析をすると、称号とおすすめジャンルがこのバッジに表示されます",
+          "ライブラリの「視聴履歴」で AI 視聴傾向分析をすると、称号とおすすめジャンルがこのバッジに表示されます",
         )
-      : t("称号は分析をやり直すと表示されます");
+      : t("称号はライブラリの「視聴履歴」から分析をやり直すと表示されます");
   return (
     <View
       style={{
@@ -884,10 +882,6 @@ function AnalysisBadgeGuide({
       }}
     >
       <Text style={{ fontSize: 12, color: colors.text }}>{message}</Text>
-      <ImagePickButton
-        label={analysis === null ? t("分析する") : t("分析をやり直す")}
-        onPress={() => router.push("/analysis")}
-      />
     </View>
   );
 }

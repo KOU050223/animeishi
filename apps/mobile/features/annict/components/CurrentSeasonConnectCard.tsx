@@ -46,7 +46,7 @@ export function CurrentSeasonConnectCard({
 
   return (
     <View
-      className="rounded-xl border border-border bg-surface p-4"
+      className="rounded-card border border-border bg-surface p-4"
       testID={testID ?? "current-season-connect-card"}
     >
       <View className="mb-3 flex-row items-center gap-3">
@@ -77,7 +77,7 @@ export function CurrentSeasonConnectCard({
       <TouchableOpacity
         onPress={onConnect}
         disabled={isConnecting}
-        className="items-center rounded-lg bg-primary py-2.5"
+        className="items-center rounded-control bg-primary py-2.5"
         accessibilityRole="button"
         accessibilityLabel={isConnecting ? t("連携中...") : t(connectLabel)}
         accessibilityState={{ disabled: isConnecting, busy: isConnecting }}
@@ -85,7 +85,9 @@ export function CurrentSeasonConnectCard({
         {isConnecting ? (
           <ActivityIndicator color={colors.onPrimary} />
         ) : (
-          <Text className="font-semibold text-white">{t(connectLabel)}</Text>
+          <Text className="font-semibold text-on-primary">
+            {t(connectLabel)}
+          </Text>
         )}
       </TouchableOpacity>
     </View>

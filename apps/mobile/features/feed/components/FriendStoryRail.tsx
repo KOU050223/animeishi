@@ -46,11 +46,12 @@ export function FriendStoryRail() {
   };
 
   return (
-    <View className="mt-3" testID="friend-story-rail">
+    <View testID="friend-story-rail">
       <FlatList
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerClassName="gap-3 px-1"
+        className="-mx-4"
+        contentContainerStyle={styles.railContent}
         data={friends}
         keyExtractor={(friend) => friend.actor.userId}
         extraData={seenMap}
@@ -106,15 +107,15 @@ function StoryRing({
         ) : (
           <View
             style={styles.avatar}
-            className="items-center justify-center bg-indigo-100 dark:bg-indigo-900"
+            className="items-center justify-center bg-primary-soft"
           >
-            <Text className="font-semibold text-indigo-700 dark:text-indigo-300">
+            <Text className="text-title font-bold text-primary-text">
               {friend.actor.username.charAt(0)}
             </Text>
           </View>
         )}
       </View>
-      <Text className="mt-1 text-xs text-muted" numberOfLines={1}>
+      <Text className="mt-1.5 text-caption text-secondary" numberOfLines={1}>
         {friend.actor.username}
       </Text>
     </TouchableOpacity>
@@ -122,17 +123,21 @@ function StoryRing({
 }
 
 const styles = StyleSheet.create({
+  railContent: {
+    paddingHorizontal: 16,
+    gap: 14,
+  },
   ring: {
-    width: 60,
-    height: 60,
-    borderRadius: 30,
+    width: 62,
+    height: 62,
+    borderRadius: 31,
     borderWidth: 2.5,
     alignItems: "center",
     justifyContent: "center",
   },
   avatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
   },
 });

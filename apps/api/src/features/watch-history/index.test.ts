@@ -938,4 +938,78 @@ describe("視聴履歴 API", () => {
       expect(rows).toHaveLength(0);
     });
   });
+
+  describe("GET /me/watch-histories/progress", () => {
+    beforeEach(() => {
+      vi.mocked(getAuth).mockReturnValue({
+        userId: USER_ID,
+      } as ReturnType<typeof getAuth>);
+    });
+
+    it("指定シーズンの視聴中作品の話数進捗を返す", async () => {
+      vi.spyOn(globalThis, "fetch").mockResolvedValue(
+        new Response(
+          JSON.stringify({
+            data: {
+              viewer: {
+                libraryEntries: {
+                  pageInfo: { hasNextPage: false, endCursor: null },
+                  nodes: [
+                    {
+                      work: {
+                        annictId: 101,
+                        episodesCount: 12,
+                        noEpisodes: false,
+                        episodes: {
+                          nodes: [
+                            { viewerDidTrack: true },
+                            { viewerDidTrack: true },
+                            { viewerDidTrack: true },
+                          ],
+                        },
+                      },
+                    },
+                  ],
+                },
+              },
+            },
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        ),
+      );
+      const app = buildApp();
+      const res = await app.request(
+        "/me/watch-histories/progress?season=2026-autumn",
+        { method: "GET", headers: ANNICT_HEADER },
+        TEST_BINDINGS,
+      );
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({
+        items: [
+          { annictWorkId: 101, watchedEpisodesCount: 3, episodesCount: 12 },
+        ],
+      });
+    });
+
+    it("season が不正な形式なら 400", async () => {
+      const app = buildApp();
+      const res = await app.request(
+        "/me/watch-histories/progress?season=invalid",
+        { method: "GET", headers: ANNICT_HEADER },
+        TEST_BINDINGS,
+      );
+      expect(res.status).toBe(400);
+    });
+
+    it("X-Annict-Token が無ければ 401", async () => {
+      const app = buildApp();
+      const res = await app.request(
+        "/me/watch-histories/progress?season=2026-autumn",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(res.status).toBe(401);
+    });
+  });
 });

@@ -1,10 +1,11 @@
-import { useMemo, useRef, useState, type ComponentProps } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { TFunction } from "i18next";
 import {
+  ActivityIndicator,
   FlatList,
   Pressable,
+  ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   useWindowDimensions,
   View,
@@ -31,12 +32,13 @@ import {
   useAnnictConnection,
   useAnnictTokenErrorPrompt,
 } from "@mobile/features/annict";
-import { Input } from "@mobile/components/ui";
+import { Input, Text } from "@mobile/components/ui";
 import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
 import { CardPressableAction } from "@mobile/components/ui/card-pressable";
+import { LibraryOptionSheet } from "@mobile/features/library/components/LibraryOptionSheet";
+import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
 import { AnimeListSkeleton } from "./AnimeListSkeleton";
 import { AnimeListFilterSheet } from "./AnimeListFilterSheet";
-import { AnimePoster } from "./AnimePoster";
 import { AnimeWorkDetailSheet } from "./AnimeWorkDetailSheet";
 import type { WorkDetailSheetTarget } from "./AnimeWorkDetailSheet";
 import {
@@ -45,8 +47,8 @@ import {
 } from "@mobile/features/work-lists/components";
 import { FavoriteButton } from "@mobile/features/favorites/components/FavoriteButton";
 import { SeasonFilter } from "./SeasonFilter";
-import { SortButton } from "./SortButton";
 import { trackEvent } from "@mobile/lib/events";
+import { useThemeColors } from "@mobile/lib/theme";
 import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
 import { useWorkStatus } from "@mobile/features/watch-history/useWorkStatus";
 import { WatchStatusPill } from "@mobile/features/watch-history/components/WatchStatusPill";
@@ -59,8 +61,8 @@ import {
   useWatchedStampTrigger,
   WatchedStampOverlay,
 } from "@mobile/features/watch-history/components/watched-stamp";
-import { useAnimeListPalette, useAnimeListStyles } from "./animeListStyles";
 import {
+  GRID_GAP,
   adjacentSeasonParams,
   currentSeason,
   formatSeasonLabel,
@@ -81,6 +83,19 @@ import {
   isAnimeListFilterActive,
   type AnimeListFilters,
 } from "@mobile/features/works/animeListSortFilter";
+import type { TranslationKey } from "@mobile/lib/i18n/keys";
+
+const SORT_OPTIONS: readonly { key: SortKey; label: TranslationKey }[] = [
+  { key: "watchersCount", label: "人気順" },
+  { key: "year", label: "年度順" },
+  { key: "title", label: "タイトル順" },
+];
+
+const SORT_KEY_LABEL: Record<SortKey, TranslationKey> = {
+  watchersCount: "人気順",
+  year: "年度順",
+  title: "タイトル順",
+};
 
 function useAnimeListSort() {
   const [sortKey, setSortKey] = useState<SortKey>(ANIME_LIST_DEFAULT_SORT_KEY);
@@ -116,59 +131,30 @@ function useSeasonFilterState(initialSeason: string | undefined) {
   };
 }
 
-function resultCountText(
+function workCountText(
   t: TFunction,
   {
-    hasQuery,
+    loading,
     filterActive,
     visible,
     total,
+    hasNextPage,
   }: {
-    hasQuery: boolean;
+    loading: boolean;
     filterActive: boolean;
     visible: number;
     total: number;
+    hasNextPage: boolean;
   },
 ): string {
+  if (loading) return t("読み込み中...");
   if (filterActive) {
-    return hasQuery
-      ? t("{{visible}} / {{total}} 件", { visible, total })
-      : t("{{visible}} / 全{{total}}件", { visible, total });
+    return t("{{visible}} / {{total}} 作品", { visible, total });
   }
-  return hasQuery
-    ? t("{{count}} 件", { count: visible })
-    : t("全{{count}}件", { count: visible });
-}
-
-function resultSummaryText(
-  t: TFunction,
-  {
-    query,
-    seasonLabel,
-    loading,
-    count,
-    countText,
-  }: {
-    query: string;
-    seasonLabel: string;
-    loading: boolean;
-    count: number;
-    countText: string;
-  },
-): string {
-  const trimmed = query.trim();
-  if (trimmed.length > 0) {
-    return loading
-      ? t("「{{query}}」を検索しています", { query: trimmed })
-      : t("「{{query}}」の検索結果・{{countText}}", {
-          query: trimmed,
-          count,
-          countText,
-        });
+  if (hasNextPage) {
+    return t("{{count}} 作品以上", { count: visible });
   }
-  return loading
-    ? t("{{season}}を読み込んでいます", { season: seasonLabel })
-    : t("{{season}}・{{countText}}", { season: seasonLabel, count, countText });
+  return t("{{count}} 作品", { count: visible });
 }
 
 function listDisplayState(
@@ -180,15 +166,6 @@ function listDisplayState(
   return {
     showLoading: list.canBrowseWorks && fetchingNew,
     hideForError: list.isError && visibleCount === 0,
-  };
-}
-
-function listContentStyle(isWide: boolean, bottomInset: number) {
-  return {
-    alignItems: isWide ? ("center" as const) : ("flex-start" as const),
-    paddingHorizontal: isWide ? 0 : 18,
-    paddingTop: isWide ? 26 : 12,
-    paddingBottom: bottomInset + 28,
   };
 }
 
@@ -207,23 +184,24 @@ export function AnimeListContent({
 }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const styles = useAnimeListStyles();
   const { width } = useWindowDimensions();
   const layout = getAnimeListLayout(width);
   const { contentWidth, cardWidth, numColumns, isWide } = layout;
+  const isGrid = numColumns > 1;
   const [query, setQuery] = useState(initialQuery ?? "");
   const sort = useAnimeListSort();
   const [filters, setFilters] = useState<AnimeListFilters>(
     NO_ANIME_LIST_FILTERS,
   );
-  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const [activeSheet, setActiveSheet] = useState<
+    "filter" | "season" | "sort" | null
+  >(null);
   const seasonFilter = useSeasonFilterState(initialSeason);
   const { filterYear, filterSeason } = seasonFilter;
   const filterActive = isAnimeListFilterActive(filters);
 
   const list = useAnimeList(query, toSeasonParam(filterYear, filterSeason), {
-    fetchAllPages: filterActive || filterSheetOpen,
+    fetchAllPages: filterActive || activeSheet === "filter",
   });
   const { data, isFetching, refetch, canBrowseWorks } = list;
   const allWorks = data ?? [];
@@ -267,24 +245,27 @@ export function AnimeListContent({
     await refetch().finally(() => setRefreshing(false));
   }
 
+  function handleEndReached() {
+    if (
+      list.hasNextPage &&
+      !list.isFetchingNextPage &&
+      !list.isFetchNextPageError
+    ) {
+      void list.fetchNextPage();
+    }
+  }
+
   const { showLoading, hideForError } = listDisplayState(list, sorted.length);
+  const visibleData = showLoading || hideForError ? [] : sorted;
+  const seasonLabel = formatSeasonLabel(filterYear, filterSeason, t);
 
-  const openCharacterTierList = (work: WorkDetailSheetTarget) => {
-    trackEvent("character_tier_open");
-    router.push({
-      pathname: "/tier-list",
-      params: {
-        kind: "character",
-        workId: String(work.annictWorkId),
-        workTitle: work.title,
-      },
-    });
-  };
-
-  const renderItem = ({ item }: { item: AnimeTitle }) => (
-    <AnimeCard
+  const renderItem = ({ item, index }: { item: AnimeTitle; index: number }) => (
+    <AnimeRow
       item={item}
+      isGrid={isGrid}
       cardWidth={cardWidth}
+      isFirst={index === 0}
+      isLast={index === visibleData.length - 1}
       watchState={watchStateByWorkId.get(item.annictWorkId) ?? null}
       watchStateKnown={watchHistory !== undefined}
       watchStateUpdatedAt={watchStateUpdatedAt}
@@ -302,45 +283,58 @@ export function AnimeListContent({
   return (
     <View className="flex-1 bg-background">
       <FlatList
+        testID="anime-list"
         key={`anime-list-${numColumns}`}
-        data={showLoading || hideForError ? [] : sorted}
+        data={visibleData}
         numColumns={numColumns}
         keyExtractor={(item) => String(item.annictWorkId)}
-        contentContainerStyle={[
-          styles.listContent,
-          listContentStyle(isWide, insets.bottom),
-        ]}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={{
+          paddingHorizontal: isGrid ? 0 : 16,
+          paddingTop: isWide ? 20 : 8,
+          // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
+          paddingBottom: insets.bottom + 32,
+          ...(isGrid ? { alignItems: "center" as const } : null),
+        }}
         columnWrapperStyle={
-          numColumns > 1
-            ? [styles.columnWrapper, { width: contentWidth }]
+          isGrid
+            ? {
+                width: contentWidth,
+                gap: GRID_GAP,
+                justifyContent: "flex-start",
+                marginBottom: GRID_GAP,
+              }
             : undefined
         }
         refreshing={refreshing}
         onRefresh={onRefresh}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.4}
         showsVerticalScrollIndicator={false}
         ListHeaderComponent=<AnimeListHeader
-          contentWidth={contentWidth}
-          isWide={isWide}
+          contentWidth={isGrid ? contentWidth : undefined}
           query={query}
           onChangeQuery={setQuery}
-          summary={resultSummaryText(t, {
-            query,
-            seasonLabel: formatSeasonLabel(filterYear, filterSeason, t),
+          countLabel={workCountText(t, {
             loading: showLoading,
-            count: sorted.length,
-            countText: resultCountText(t, {
-              hasQuery: query.trim().length > 0,
-              filterActive,
-              visible: sorted.length,
-              total: allWorks.length,
-            }),
+            filterActive,
+            visible: sorted.length,
+            total: allWorks.length,
+            hasNextPage: list.hasNextPage,
           })}
+          seasonLabel={seasonLabel}
+          onOpenSeason={() => setActiveSheet("season")}
           sort={sort}
+          onOpenSort={() => setActiveSheet("sort")}
           filterCount={animeListFilterCount(filters)}
-          onOpenFilter={() => setFilterSheetOpen(true)}
-          seasonFilter={seasonFilter}
+          onOpenFilter={() => setActiveSheet("filter")}
         />
         renderItem={renderItem}
+        ListFooterComponent=<AnimeListFooter
+          isFetchingNextPage={list.isFetchingNextPage}
+          isFetchNextPageError={list.isFetchNextPageError}
+          onRetry={() => void list.fetchNextPage()}
+        />
         ListEmptyComponent=<AnimeListEmpty
           layout={layout}
           list={list}
@@ -348,18 +342,122 @@ export function AnimeListContent({
           showLoading={showLoading}
           hideForError={hideForError}
           filteredOutAll={filterActive && allWorks.length > 0}
-          seasonLabel={formatSeasonLabel(filterYear, filterSeason, t)}
+          seasonLabel={seasonLabel}
         />
       />
+      <AnimeListSheets
+        selectedWork={selectedWork}
+        onCloseDetail={() => setSelectedWork(null)}
+        listTarget={listTarget}
+        onCloseListTarget={() => setListTarget(null)}
+        favoriteIds={favoriteIds}
+        isTogglingFavorite={isToggling}
+        onToggleFavorite={toggleFavorite}
+        activeSheet={activeSheet}
+        onCloseSheet={() => setActiveSheet(null)}
+        seasonFilter={seasonFilter}
+        sort={sort}
+        allWorks={allWorks}
+        filters={filters}
+        onChangeFilters={setFilters}
+      />
+    </View>
+  );
+}
+
+function AnimeListFooter({
+  isFetchingNextPage,
+  isFetchNextPageError,
+  onRetry,
+}: {
+  isFetchingNextPage: boolean;
+  isFetchNextPageError: boolean;
+  onRetry: () => void;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  if (isFetchingNextPage) {
+    return (
+      <View className="items-center py-4" testID="anime-list-loading-more">
+        <ActivityIndicator size="small" color={colors.primary} />
+      </View>
+    );
+  }
+  if (isFetchNextPageError) {
+    return (
+      <View className="items-center py-4">
+        <TouchableOpacity
+          className="rounded-control border border-border bg-surface px-4 py-2"
+          onPress={onRetry}
+          accessibilityRole="button"
+          accessibilityLabel={t("次のページを読み込む")}
+          testID="anime-list-retry-more"
+        >
+          <Text variant="subhead" tone="primary" className="font-medium">
+            {t("さらに読み込む")}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+  return null;
+}
+
+function AnimeListSheets({
+  selectedWork,
+  onCloseDetail,
+  listTarget,
+  onCloseListTarget,
+  favoriteIds,
+  isTogglingFavorite,
+  onToggleFavorite,
+  activeSheet,
+  onCloseSheet,
+  seasonFilter,
+  sort,
+  allWorks,
+  filters,
+  onChangeFilters,
+}: {
+  selectedWork: AnimeTitle | null;
+  onCloseDetail: () => void;
+  listTarget: AnimeTitle | null;
+  onCloseListTarget: () => void;
+  favoriteIds: Set<number>;
+  isTogglingFavorite: boolean;
+  onToggleFavorite: (annictWorkId: number) => void;
+  activeSheet: "filter" | "season" | "sort" | null;
+  onCloseSheet: () => void;
+  seasonFilter: ReturnType<typeof useSeasonFilterState>;
+  sort: ReturnType<typeof useAnimeListSort>;
+  allWorks: AnimeTitle[];
+  filters: AnimeListFilters;
+  onChangeFilters: (next: AnimeListFilters) => void;
+}) {
+  const router = useRouter();
+  const openCharacterTierList = (work: WorkDetailSheetTarget) => {
+    trackEvent("character_tier_open");
+    router.push({
+      pathname: "/tier-list",
+      params: {
+        kind: "character",
+        workId: String(work.annictWorkId),
+        workTitle: work.title,
+      },
+    });
+  };
+
+  return (
+    <>
       <AnimeWorkDetailSheet
         work={selectedWork}
-        onClose={() => setSelectedWork(null)}
+        onClose={onCloseDetail}
         isFavorite={
           selectedWork != null && favoriteIds.has(selectedWork.annictWorkId)
         }
-        isTogglingFavorite={isToggling}
+        isTogglingFavorite={isTogglingFavorite}
         onToggleFavorite={() => {
-          if (selectedWork) toggleFavorite(selectedWork.annictWorkId);
+          if (selectedWork) onToggleFavorite(selectedWork.annictWorkId);
         }}
         onOpenCharacterTierList={openCharacterTierList}
       />
@@ -372,9 +470,28 @@ export function AnimeListContent({
               }
             : null
         }
-        onClose={() => setListTarget(null)}
+        onClose={onCloseListTarget}
       />
-      {filterSheetOpen ? (
+      {activeSheet === "season" ? (
+        <SeasonPickerSheet
+          year={seasonFilter.filterYear}
+          season={seasonFilter.filterSeason}
+          onChange={seasonFilter.setSeason}
+          onClose={onCloseSheet}
+        />
+      ) : null}
+      {activeSheet === "sort" ? (
+        <AnimeSortSheet
+          sortKey={sort.sortKey}
+          sortOrder={sort.sortOrder}
+          onSelect={(key) => {
+            sort.toggleSort(key);
+            onCloseSheet();
+          }}
+          onClose={onCloseSheet}
+        />
+      ) : null}
+      {activeSheet === "filter" ? (
         <AnimeListFilterSheet
           genreOptions={collectAnimeGenres(
             allWorks,
@@ -382,17 +499,20 @@ export function AnimeListContent({
             filters.genres,
           )}
           filters={filters}
-          onChange={setFilters}
-          onClose={() => setFilterSheetOpen(false)}
+          onChange={onChangeFilters}
+          onClose={onCloseSheet}
         />
       ) : null}
-    </View>
+    </>
   );
 }
 
-function AnimeCard({
+function AnimeRow({
   item,
+  isGrid,
   cardWidth,
+  isFirst,
+  isLast,
   watchState,
   watchStateKnown,
   watchStateUpdatedAt,
@@ -406,7 +526,10 @@ function AnimeCard({
   onToggleFavorite,
 }: {
   item: AnimeTitle;
+  isGrid: boolean;
   cardWidth: number;
+  isFirst: boolean;
+  isLast: boolean;
   watchState: WatchState | null;
   watchStateKnown: boolean;
   watchStateUpdatedAt: number;
@@ -420,7 +543,6 @@ function AnimeCard({
   onToggleFavorite: (annictWorkId: number) => void;
 }) {
   const { t } = useTranslation();
-  const styles = useAnimeListStyles();
   const status = useWorkStatus({
     workId: item.annictWorkId,
     serverState: watchState,
@@ -481,10 +603,20 @@ function AnimeCard({
     closeStatusPicker();
   }
 
+  const containerClassName = isGrid
+    ? "overflow-hidden rounded-card border border-border bg-surface"
+    : [
+        "overflow-hidden border-x border-border bg-surface",
+        isFirst ? "rounded-t-sheet border-t" : "",
+        isLast ? "rounded-b-sheet border-b" : "border-b border-border-muted",
+      ]
+        .filter(Boolean)
+        .join(" ");
+
   return (
     <>
-      <View style={{ width: cardWidth }}>
-        <View style={[styles.card, { width: cardWidth }]}>
+      <View style={isGrid ? { width: cardWidth } : undefined}>
+        <View className={containerClassName}>
           {/* カード全体のボタンをコンテンツと兄弟にすると、本文内のピルも
               VoiceOver で個別にフォーカスできる。 */}
           <Pressable
@@ -505,40 +637,25 @@ function AnimeCard({
           />
           <View
             pointerEvents="box-none"
-            style={[
-              styles.cardContent,
-              cardPressed && styles.cardContentPressed,
-            ]}
+            className="flex-row items-center gap-3 px-3.5 py-2.5"
+            style={cardPressed ? rowStyles.pressed : undefined}
           >
-            <View pointerEvents="none" style={styles.posterContainer}>
-              <AnimePoster uri={item.hostedImageUrl} title={item.title} />
+            <View pointerEvents="none">
+              <WorkThumbnail
+                uri={item.hostedImageUrl}
+                title={item.title}
+                width={48}
+                height={68}
+                radius={8}
+              />
             </View>
-            <View pointerEvents="box-none" style={styles.cardBody}>
-              <View pointerEvents="box-none" style={styles.cardTitleRow}>
-                <Text
-                  pointerEvents="none"
-                  style={styles.cardTitle}
-                  numberOfLines={2}
-                >
-                  {item.title}
-                </Text>
-                <CardPressableAction style={styles.cardActions}>
-                  <AddToWorkListButton
-                    onPress={() => onAddToList(item)}
-                    title={item.title}
-                    testID={`anime-item-add-to-list-${item.annictWorkId}`}
-                  />
-                  <FavoriteButton
-                    isFavorite={isFavorite}
-                    disabled={favoriteDisabled}
-                    onPress={() => onToggleFavorite(item.annictWorkId)}
-                    title={item.title}
-                  />
-                </CardPressableAction>
-              </View>
+            <View pointerEvents="box-none" className="min-w-0 flex-1 gap-1">
+              <Text pointerEvents="none" variant="subtitle" numberOfLines={2}>
+                {item.title}
+              </Text>
               <View
                 pointerEvents="box-none"
-                style={styles.cardStatusRow}
+                className="min-h-6 flex-row items-center gap-2"
                 testID={`anime-item-status-row-${item.annictWorkId}`}
               >
                 <CardPressableAction>
@@ -555,7 +672,9 @@ function AnimeCard({
                 {broadcastSeason ? (
                   <Text
                     pointerEvents="none"
-                    style={styles.cardMeta}
+                    variant="caption"
+                    tone="muted"
+                    className="shrink"
                     numberOfLines={1}
                   >
                     {broadcastSeason}
@@ -563,6 +682,19 @@ function AnimeCard({
                 ) : null}
               </View>
             </View>
+            <CardPressableAction style={rowStyles.actions}>
+              <AddToWorkListButton
+                onPress={() => onAddToList(item)}
+                title={item.title}
+                testID={`anime-item-add-to-list-${item.annictWorkId}`}
+              />
+              <FavoriteButton
+                isFavorite={isFavorite}
+                disabled={favoriteDisabled}
+                onPress={() => onToggleFavorite(item.annictWorkId)}
+                title={item.title}
+              />
+            </CardPressableAction>
           </View>
           {watchedStamp.trigger > 0 ? (
             <WatchedStampOverlay
@@ -596,9 +728,7 @@ function AnimeCard({
           testID={`anime-status-gate-sheet-${item.annictWorkId}`}
         >
           <View className="gap-4 px-5 pt-5 pb-8">
-            <Text className="text-base font-bold text-foreground">
-              {item.title}
-            </Text>
+            <Text variant="subtitle">{item.title}</Text>
             <AnnictSoftGate
               variant="compact"
               description="視聴ステータスの変更には Annict との連携が必要です。連携すると視聴記録を残せます。"
@@ -614,49 +744,48 @@ function AnimeCard({
 
 function AnimeListHeader({
   contentWidth,
-  isWide,
   query,
   onChangeQuery,
-  summary,
+  countLabel,
+  seasonLabel,
+  onOpenSeason,
   sort,
+  onOpenSort,
   filterCount,
   onOpenFilter,
-  seasonFilter,
 }: {
-  contentWidth: number;
-  isWide: boolean;
+  contentWidth: number | undefined;
   query: string;
   onChangeQuery: (next: string) => void;
-  summary: string;
+  countLabel: string;
+  seasonLabel: string;
+  onOpenSeason: () => void;
   sort: ReturnType<typeof useAnimeListSort>;
+  onOpenSort: () => void;
   filterCount: number;
   onOpenFilter: () => void;
-  seasonFilter: ReturnType<typeof useSeasonFilterState>;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const styles = useAnimeListStyles();
-  const palette = useAnimeListPalette();
+  const colors = useThemeColors();
   const hasQuery = query.trim().length > 0;
-  const sortButton = (
-    key: SortKey,
-    label: string,
-    icon: ComponentProps<typeof SortButton>["icon"],
-  ) => (
-    <SortButton
-      label={label}
-      icon={icon}
-      active={sort.sortKey === key}
-      order={sort.sortKey === key ? sort.sortOrder : null}
-      onPress={() => sort.toggleSort(key)}
-    />
-  );
+  const filterActive = filterCount > 0;
+  const sortLabel = t(SORT_KEY_LABEL[sort.sortKey]);
+  const sortDirectionLabel = sort.sortOrder === "asc" ? t("昇順") : t("降順");
+
   return (
-    <View style={[styles.header, { width: contentWidth }]}>
-      <View style={styles.searchBar}>
-        <Ionicons name="search" size={20} color={palette.searchIcon} />
+    <View
+      className="gap-3 pb-3"
+      style={
+        contentWidth !== undefined
+          ? { width: contentWidth, alignSelf: "center" }
+          : undefined
+      }
+    >
+      <View className="h-11 flex-row items-center gap-2 rounded-control bg-surface-muted px-3">
+        <Ionicons name="search" size={18} color={colors.textMuted} />
         <Input
-          style={styles.searchInput}
+          className="min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-subtitle text-foreground"
           placeholder={t("タイトル・よみがな・英語名で検索")}
           value={query}
           onChangeText={onChangeQuery}
@@ -665,101 +794,194 @@ function AnimeListHeader({
         />
         {query ? (
           <TouchableOpacity
-            style={styles.clearButton}
+            className="h-7 w-7 items-center justify-center rounded-full bg-surface-strong"
             onPress={() => onChangeQuery("")}
             accessibilityRole="button"
             accessibilityLabel={t("検索語をクリア")}
           >
-            <Ionicons name="close" size={17} color={palette.clearIcon} />
+            <Ionicons name="close" size={15} color={colors.textSecondary} />
           </TouchableOpacity>
         ) : null}
       </View>
 
-      <View style={styles.toolbar}>
-        <View style={styles.toolbarTop}>
-          <View style={styles.toolbarCopy}>
-            <Text style={styles.sectionLabel}>
-              {hasQuery ? t("コレクション") : t("シーズンで探す")}
-            </Text>
-            <Text style={styles.resultText}>{summary}</Text>
-            {!hasQuery ? (
-              <Text style={styles.noteText}>
-                {t("件数は Annict から取得したそのシーズンの全作品数です")}
-              </Text>
-            ) : null}
-          </View>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ flexGrow: 0, flexShrink: 0 }}
+        contentContainerStyle={{ gap: 8 }}
+      >
+        {!hasQuery ? (
           <TouchableOpacity
-            className="items-center justify-center rounded-lg border border-indigo-200 bg-primary-soft px-3 py-2 dark:border-indigo-800"
-            onPress={() => router.push("/tier-lists")}
+            className="h-[34px] flex-row items-center gap-1 rounded-pill bg-foreground px-3"
+            onPress={onOpenSeason}
             accessibilityRole="button"
-            accessibilityLabel={t("Tier 表を作る")}
-            testID="open-tier-list"
+            accessibilityLabel={t("シーズンを選択（現在：{{season}}）", {
+              season: seasonLabel,
+            })}
+            testID="anime-season-button"
           >
-            <View className="flex-row items-center gap-1">
-              <Ionicons
-                name="trophy-outline"
-                size={13}
-                color={palette.seasonChipText}
-              />
-              <Text className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
-                {t("Tier 表")}
-              </Text>
-            </View>
+            <Text variant="label" className="text-on-foreground">
+              {seasonLabel}
+            </Text>
+            <Ionicons
+              name="chevron-down"
+              size={14}
+              color={colors.onForeground}
+            />
           </TouchableOpacity>
-        </View>
-        <View style={[styles.sortGroup, isWide && styles.sortGroupWide]}>
-          {sortButton("title", t("タイトル"), "text-outline")}
-          {sortButton("year", t("年度"), "calendar-clear-outline")}
-          {sortButton("watchersCount", t("人気"), "flame-outline")}
-        </View>
-        <Text style={styles.noteText}>
-          {t("「人気」は Annict の視聴者数順です")}
-        </Text>
-        <View style={styles.filterRow}>
-          <FilterChip count={filterCount} onPress={onOpenFilter} />
-        </View>
-      </View>
+        ) : null}
 
-      {!hasQuery ? (
-        <SeasonFilter
-          year={seasonFilter.filterYear}
-          season={seasonFilter.filterSeason}
-          allowAllYear
-          onChange={seasonFilter.setSeason}
-        />
-      ) : null}
+        <TouchableOpacity
+          className="h-[34px] flex-row items-center gap-1 rounded-pill border border-border bg-surface px-3"
+          onPress={onOpenSort}
+          accessibilityRole="button"
+          accessibilityLabel={t("並べ替え（現在：{{label}} {{order}}）", {
+            label: sortLabel,
+            order: sortDirectionLabel,
+          })}
+          testID="anime-sort-button"
+        >
+          <Text variant="label">{sortLabel}</Text>
+          <Ionicons
+            name="swap-vertical"
+            size={14}
+            color={colors.textSecondary}
+          />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          className={`h-[34px] flex-row items-center gap-1 rounded-pill px-3 ${
+            filterActive ? "bg-foreground" : "border border-border bg-surface"
+          }`}
+          onPress={onOpenFilter}
+          accessibilityRole="button"
+          accessibilityLabel={
+            filterActive
+              ? t("メディア・ジャンルで絞り込む（{{count}}件適用中）", {
+                  count: filterCount,
+                })
+              : t("メディア・ジャンルで絞り込む")
+          }
+          testID="anime-filter-button"
+        >
+          <Text
+            variant="label"
+            className={filterActive ? "text-on-foreground" : undefined}
+          >
+            {filterActive
+              ? t("絞り込み({{count}})", { count: filterCount })
+              : t("絞り込み")}
+          </Text>
+          <Ionicons
+            name="options-outline"
+            size={14}
+            color={filterActive ? colors.onForeground : colors.textSecondary}
+          />
+        </TouchableOpacity>
+      </ScrollView>
+
+      <View className="flex-row items-center justify-between pt-0.5">
+        <Text variant="subhead" tone="muted" testID="anime-list-count">
+          {countLabel}
+        </Text>
+        <Pressable
+          className="flex-row items-center gap-1"
+          hitSlop={8}
+          onPress={() => router.push("/tier-lists")}
+          accessibilityRole="button"
+          accessibilityLabel={t("Tier 表を作る")}
+          testID="open-tier-list"
+        >
+          <Ionicons name="trophy-outline" size={14} color={colors.primary} />
+          <Text variant="label" tone="primary" className="font-medium">
+            {hasQuery ? t("Tier 表") : t("今期の Tier 表")}
+          </Text>
+        </Pressable>
+      </View>
     </View>
   );
 }
 
-function FilterChip({
-  count,
-  onPress,
+function SeasonPickerSheet({
+  year,
+  season,
+  onChange,
+  onClose,
 }: {
-  count: number;
-  onPress: () => void;
+  year: number;
+  season: SeasonFilterKey;
+  onChange: (year: number, season: SeasonFilterKey) => void;
+  onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const styles = useAnimeListStyles();
-  const active = count > 0;
   return (
-    <TouchableOpacity
-      style={[styles.filterChip, active && styles.filterChipActive]}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={
-        active
-          ? t("メディア・ジャンルで絞り込む（{{count}}件適用中）", { count })
-          : t("メディア・ジャンルで絞り込む")
-      }
-      testID="anime-filter-button"
+    <BottomSheet
+      visible
+      onClose={onClose}
+      scrimAccessibilityLabel={t("シーズン選択を閉じる")}
+      closeButtonAccessibilityLabel={t("シーズン選択を閉じる")}
+      testID="anime-season-sheet"
     >
-      <Text
-        style={[styles.filterChipText, active && styles.filterChipTextActive]}
-      >
-        {active ? t("絞り込み({{count}})", { count }) : t("絞り込み")}
-      </Text>
-    </TouchableOpacity>
+      <View className="gap-4 px-5 pt-4 pb-8">
+        <Text variant="headline">{t("シーズンを選ぶ")}</Text>
+        <SeasonFilter
+          year={year}
+          season={season}
+          allowAllYear
+          onChange={onChange}
+        />
+        <TouchableOpacity
+          className="items-center rounded-control bg-primary py-3"
+          onPress={onClose}
+          accessibilityRole="button"
+          accessibilityLabel={t("閉じる")}
+        >
+          <Text variant="label" tone="onPrimary">
+            {t("完了")}
+          </Text>
+        </TouchableOpacity>
+      </View>
+    </BottomSheet>
+  );
+}
+
+function AnimeSortSheet({
+  sortKey,
+  sortOrder,
+  onSelect,
+  onClose,
+}: {
+  sortKey: SortKey;
+  sortOrder: SortOrder;
+  onSelect: (key: SortKey) => void;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+  const orderLabel = sortOrder === "asc" ? t("昇順") : t("降順");
+  return (
+    <LibraryOptionSheet
+      title={t("並べ替え")}
+      closeAccessibilityLabel={t("並べ替えを閉じる")}
+      testID="anime-sort-sheet"
+      selectedValue={sortKey}
+      footerNote={t("「人気」は Annict の視聴者数順です")}
+      options={SORT_OPTIONS.map((option) => ({
+        key: option.key,
+        value: option.key,
+        label: t(option.label),
+        activeSubtitle: orderLabel,
+        accessibilityLabel:
+          sortKey === option.key
+            ? t("{{label}}（{{order}}）", {
+                label: t(option.label),
+                order: orderLabel,
+              })
+            : t(option.label),
+        testID: `anime-sort-option-${option.key}`,
+      }))}
+      onSelect={onSelect}
+      onClose={onClose}
+    />
   );
 }
 
@@ -842,19 +1064,20 @@ function AnimeListError({
   onRetry: () => void;
 }) {
   const { t } = useTranslation();
-  const styles = useAnimeListStyles();
-  const palette = useAnimeListPalette();
+  const colors = useThemeColors();
   return (
-    <View style={styles.emptyState}>
-      <View style={[styles.stateIcon, styles.errorIcon]}>
+    <View className="items-center justify-center px-8 py-14">
+      <View className="h-14 w-14 items-center justify-center rounded-card border border-danger-border bg-danger-soft">
         <Ionicons
           name="cloud-offline-outline"
           size={24}
-          color={palette.errorIcon}
+          color={colors.danger}
         />
       </View>
-      <Text style={styles.emptyTitle}>{t("検索に失敗しました")}</Text>
-      <Text style={styles.emptyCopy}>
+      <Text variant="headline" className="mt-4 text-center">
+        {t("検索に失敗しました")}
+      </Text>
+      <Text variant="subhead" tone="muted" className="mt-2 text-center">
         {rateLimited
           ? t(
               "作品情報の取得が混み合っています。しばらく待ってからお試しください。",
@@ -862,28 +1085,42 @@ function AnimeListError({
           : t("通信状態を確認して、もう一度お試しください。")}
       </Text>
       <TouchableOpacity
-        style={styles.primaryButton}
+        className="mt-5 flex-row items-center gap-2 rounded-control bg-primary px-5 py-3"
         onPress={onRetry}
         accessibilityRole="button"
         accessibilityLabel={t("作品検索を再試行")}
       >
-        <Ionicons name="refresh" size={17} color={palette.primaryButtonText} />
-        <Text style={styles.primaryButtonText}>{t("再試行")}</Text>
+        <Ionicons name="refresh" size={17} color={colors.onPrimary} />
+        <Text variant="label" tone="onPrimary">
+          {t("再試行")}
+        </Text>
       </TouchableOpacity>
     </View>
   );
 }
 
 function EmptyMessage({ title, copy }: { title: string; copy: string }) {
-  const styles = useAnimeListStyles();
-  const palette = useAnimeListPalette();
+  const colors = useThemeColors();
   return (
-    <View style={styles.emptyState}>
-      <View style={styles.stateIcon}>
-        <Ionicons name="search-outline" size={24} color={palette.stateIcon} />
+    <View className="items-center justify-center px-8 py-14">
+      <View className="h-14 w-14 items-center justify-center rounded-card border border-border bg-surface">
+        <Ionicons
+          name="search-outline"
+          size={24}
+          color={colors.textSecondary}
+        />
       </View>
-      <Text style={styles.emptyTitle}>{title}</Text>
-      <Text style={styles.emptyCopy}>{copy}</Text>
+      <Text variant="headline" className="mt-4 text-center">
+        {title}
+      </Text>
+      <Text variant="subhead" tone="muted" className="mt-2 text-center">
+        {copy}
+      </Text>
     </View>
   );
 }
+
+const rowStyles = StyleSheet.create({
+  pressed: { opacity: 0.72 },
+  actions: { flexDirection: "row", alignItems: "center", gap: 4 },
+});
