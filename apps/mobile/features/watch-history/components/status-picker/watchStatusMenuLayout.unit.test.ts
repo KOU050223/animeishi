@@ -44,6 +44,18 @@ describe("watchStatusMenuLayout", () => {
     expect(layout.top + layout.maxHeight).toBeLessThanOrEqual(392);
   });
 
+  it("表示領域が最小高さより低いときも画面内に収める", () => {
+    const layout = watchStatusMenuLayout({
+      anchor: { ...anchor, y: 40 },
+      windowWidth: 400,
+      windowHeight: 100,
+    });
+
+    expect(layout.maxHeight).toBe(84);
+    expect(layout.top).toBe(8);
+    expect(layout.top + layout.maxHeight).toBeLessThanOrEqual(92);
+  });
+
   it("右端ではみ出すときは左位置を画面内に丸める", () => {
     const layout = watchStatusMenuLayout({
       anchor: { ...anchor, x: 390 },

@@ -35,13 +35,10 @@ export function watchStatusMenuLayout({
     belowSpace >= WATCH_STATUS_MENU_ESTIMATED_HEIGHT ||
     belowSpace >= aboveSpace;
   const availableSpace = Math.max(0, openBelow ? belowSpace : aboveSpace);
-  const viewportLimit = Math.max(
-    MIN_MENU_HEIGHT,
-    windowHeight - SCREEN_PADDING * 2,
-  );
+  const viewportLimit = Math.max(0, windowHeight - SCREEN_PADDING * 2);
   const maxHeight = Math.max(
     Math.min(MIN_MENU_HEIGHT, viewportLimit),
-    Math.min(WATCH_STATUS_MENU_ESTIMATED_HEIGHT, availableSpace),
+    Math.min(WATCH_STATUS_MENU_ESTIMATED_HEIGHT, availableSpace, viewportLimit),
   );
   const unclampedTop = openBelow ? belowTop : anchor.y - MENU_GAP - maxHeight;
   const maxTop = windowHeight - maxHeight - SCREEN_PADDING;
