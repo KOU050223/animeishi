@@ -61,7 +61,7 @@ export function buildOgpHtml(
   webProfileUrl: string,
   meishiSnapshotUrl: string | null,
 ): string {
-  const title = `${escapeHtml(profile.username)} - Animeishi`;
+  const title = `${escapeHtml(profile.username)} - アニ名刺`;
   const summaryText = buildWatchSummaryText(watchSummary);
   const baseDescription = profile.bio
     ? escapeHtml(profile.bio)
@@ -121,7 +121,7 @@ export function buildOgpHtml(
   <meta property="og:title" content="${title}" />
   <meta property="og:description" content="${description}" />
   <meta property="og:type" content="profile" />
-  <meta property="og:site_name" content="Animeishi" />
+  <meta property="og:site_name" content="アニ名刺" />
   <meta property="og:locale" content="ja_JP" />
   <meta property="og:url" content="${escapeHtml(webProfileUrl)}" />
   <link rel="canonical" href="${escapeHtml(webProfileUrl)}" />
@@ -173,7 +173,7 @@ export function notFoundHtml(): string {
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <title>ユーザーが見つかりません - Animeishi</title>
+  <title>ユーザーが見つかりません - アニ名刺</title>
 </head>
 <body>
   <h1>ユーザーが見つかりません</h1>

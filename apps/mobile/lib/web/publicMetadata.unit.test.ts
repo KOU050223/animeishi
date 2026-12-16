@@ -10,7 +10,12 @@ describe("公開ページのメタデータ", () => {
     );
   });
 
-  it("OGP と Twitter カードに同じ title/description を持つ", () => {
+  it("ブラウザタブ用の title は出さず +html.tsx の共通タイトルに任せる", () => {
+    expect(meta.title).toBeUndefined();
+  });
+
+  it("description は検索向けに残し、OGP と Twitter カードに同じ title/description を持つ", () => {
+    expect(meta.description).toBe("説明文");
     expect(meta.openGraph?.title).toBe("タイトル");
     expect(meta.openGraph?.description).toBe("説明文");
     expect(meta.twitter?.title).toBe("タイトル");

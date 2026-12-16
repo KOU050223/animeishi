@@ -92,6 +92,14 @@ const CRAWLER_UA_TOKENS = [
   "bluesky",
   "embedly",
   "redditbot",
+  // AI 検索がページを引用するときのクローラ。学習用クローラ（GPTBot・ClaudeBot 等）は
+  // 引用元として表示されないため入れない。
+  "oai-searchbot",
+  "chatgpt-user",
+  "perplexitybot",
+  "perplexity-user",
+  "claude-searchbot",
+  "claude-user",
 ];
 
 function isCrawler(request: Request): boolean {

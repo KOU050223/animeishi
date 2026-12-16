@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "./index";
 
@@ -533,9 +533,8 @@ describe("プリレンダ HTML と SPA フォールバック", () => {
 });
 
 describe("wrangler.toml の run_worker_first", () => {
-  // 一覧ルート（app/<name>/index.tsx）の裸パスは /<name>/* には
-  // マッチせず静的アセットが直配信されるため noindex が付かない。
-  // Worker を通すには裸パスも個別に登録が必要（issue #652）。
+  // public/ のファイルが増えたときに negative pattern の登録漏れを
+  // 検出する。HTML ルートは "/*" で Worker を通す。
   const wranglerToml = readFileSync(
     new URL("../wrangler.toml", import.meta.url),
     "utf8",
@@ -545,18 +544,28 @@ describe("wrangler.toml の run_worker_first", () => {
     expect(wranglerToml).toContain('"/*"');
   });
 
-  it("任意 1 セグメントのハンドルを拾うため HTML は広く Worker 経由にし、静的アセットを除外する", () => {
+  it("HTML ルートは広い指定で Worker を通し、public/ の静的ファイルは直配信する", () => {
     expect(wranglerToml).toContain('"/*"');
-    for (const pattern of [
-      "!/_expo/*",
-      "!/assets/*",
-      "!/icons/*",
-      "!/manifest.webmanifest",
-      "!/robots.txt",
-      "!/sitemap.xml",
-    ]) {
-      expect(wranglerToml).toContain(`"${pattern}"`);
-    }
+    const patterns = [
+      ...(
+        wranglerToml.match(/run_worker_first = \[([\s\S]*?)\]/)?.[1] ?? ""
+      ).matchAll(/"([^"]+)"/g),
+    ].map((m) => m[1] ?? "");
+    const excluded = (path: string) =>
+      patterns.some(
+        (pattern) =>
+          pattern.startsWith("!/") &&
+          (pattern.endsWith("/*")
+            ? path.startsWith(pattern.slice(1, -1))
+            : path === pattern.slice(1)),
+      );
+    const publicDir = new URL("../public/", import.meta.url);
+    const files = readdirSync(publicDir, {
+      recursive: true,
+      encoding: "utf8",
+    }).filter((file) => file !== "_headers" && file.includes("."));
+    expect(files.length).toBeGreaterThan(0);
+    expect(files.filter((file) => !excluded(`/${file}`))).toEqual([]);
   });
 });
 
