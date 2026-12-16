@@ -107,7 +107,6 @@ export function HomeScreen() {
           </View>
         }
         maxItems={HOME_FEED_MAX_ITEMS}
-        onShowAll={() => router.push("/(tabs)/social?section=activity")}
         ListFooterComponent={
           <View className="items-center pt-8">
             <TouchableOpacity
@@ -143,7 +142,7 @@ function HomeHeaderButtons() {
         testID="home-open-qr"
         icon="qr-code-outline"
         label={t("QR 交換")}
-        onPress={() => router.push("/(tabs)/social?section=qr")}
+        onPress={() => router.push("/(tabs)/card?section=qr")}
       />
       <HeaderIconButton
         testID="home-open-feedback"

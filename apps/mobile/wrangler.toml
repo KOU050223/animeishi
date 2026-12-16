@@ -45,7 +45,9 @@ run_worker_first = [
   "/qr",
   "/hiroba",
   "/library",
+  "/card",
   "/profile",
+  "/profile-edit",
   "/social",
   "/achievements",
   "/analysis",
@@ -68,6 +70,7 @@ run_worker_first = [
   "/work-list",
   "/work-lists",
   "/season-best",
+  "/settings",
   "/onboarding",
   "/passkey-prompt",
 ]

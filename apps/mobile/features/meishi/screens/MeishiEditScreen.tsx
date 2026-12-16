@@ -235,7 +235,7 @@ export function MeishiEditScreen({
       router.back();
       return;
     }
-    router.replace("/(tabs)/profile");
+    router.replace("/(tabs)/card");
   };
 
   return (

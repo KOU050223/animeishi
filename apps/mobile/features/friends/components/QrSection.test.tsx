@@ -677,7 +677,7 @@ describe("マイQR（QR コード生成）", () => {
     );
   });
 
-  it("プロフィールが非公開のとき警告を出し、「公開設定を開く」でプロフィールタブへ遷移する（issue #676）", async () => {
+  it("プロフィールが非公開のとき警告を出し、「公開設定を開く」でプロフィール編集へ遷移する（issue #676）", async () => {
     mockProfile = { username: "テストユーザー", isPublic: false };
     loggedInUser({ userId: USER_ID });
     await render(<QrSection />, { wrapper });
@@ -693,7 +693,7 @@ describe("マイQR（QR コード生成）", () => {
       screen.getByTestId("qr-private-warning-open-settings"),
     );
 
-    expect(mockPush).toHaveBeenCalledWith("/(tabs)/profile");
+    expect(mockPush).toHaveBeenCalledWith("/profile-edit");
   });
 
   it.each([true, undefined])(

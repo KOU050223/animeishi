@@ -149,13 +149,13 @@ describe("BlockedUsersScreen", () => {
     expect(mockReplace).not.toHaveBeenCalled();
   });
 
-  it("遷移履歴が無い場合、戻るボタンでプロフィールタブへ戻る", async () => {
+  it("遷移履歴が無い場合、戻るボタンで設定へ戻る", async () => {
     mockCanGoBack = false;
     await render(<BlockedUsersScreen />);
     await fireEvent.press(screen.getByTestId("blocked-users-back-button"));
 
     expect(mockBack).not.toHaveBeenCalled();
-    expect(mockReplace).toHaveBeenCalledWith("/(tabs)/profile");
+    expect(mockReplace).toHaveBeenCalledWith("/settings");
   });
 
   it("取得エラー画面でも戻るボタンが動く", async () => {
@@ -170,7 +170,7 @@ describe("BlockedUsersScreen", () => {
     await fireEvent.press(screen.getByTestId("blocked-users-back-button"));
 
     expect(mockBack).not.toHaveBeenCalled();
-    expect(mockReplace).toHaveBeenCalledWith("/(tabs)/profile");
+    expect(mockReplace).toHaveBeenCalledWith("/settings");
   });
 
   it("ブロック中のユーザーがいなければ空表示になる", async () => {

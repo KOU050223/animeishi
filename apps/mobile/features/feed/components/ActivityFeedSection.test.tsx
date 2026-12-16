@@ -174,7 +174,7 @@ describe("ActivityFeedSection", () => {
     await render(<ActivityFeedSection />);
 
     await fireEvent.press(screen.getByTestId("activity-feed-find-friends-qr"));
-    expect(mockPush).toHaveBeenCalledWith("/(tabs)/social?section=qr");
+    expect(mockPush).toHaveBeenCalledWith("/(tabs)/card?section=qr");
 
     await fireEvent.press(
       screen.getByTestId("activity-feed-find-friends-hiroba"),

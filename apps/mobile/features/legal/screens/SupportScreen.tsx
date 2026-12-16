@@ -10,7 +10,7 @@ const SECTIONS: LegalSection[] = [
   {
     heading: "Q. 視聴履歴や作品検索が使えません",
     paragraphs: [
-      "視聴履歴の表示・更新と作品検索には Annict との連携が必要です。サインイン後、プロフィールタブの「Annict 連携」カードから Annict アカウントと連携してください。",
+      "視聴履歴の表示・更新と作品検索には Annict との連携が必要です。サインイン後、設定の「Annict連携」カードから Annict アカウントと連携してください。",
     ],
   },
   {

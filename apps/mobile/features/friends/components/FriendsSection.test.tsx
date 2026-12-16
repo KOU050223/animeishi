@@ -40,6 +40,7 @@ let mockRequestsData: {
 let mockFocusCallback: (() => void) | undefined;
 jest.mock("expo-router", () => ({
   useRouter: () => ({ push: (...args: unknown[]) => mockPush(...args) }),
+  useLocalSearchParams: () => ({}),
   useFocusEffect: (cb: () => void) => {
     mockFocusCallback = cb;
   },
@@ -232,6 +233,7 @@ describe("FriendsSection", () => {
       ],
     };
     await render(<FriendsSection />);
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
 
     expect(screen.getByText("送ったフレンド申請")).toBeTruthy();
     expect(screen.getByText("フレンド申請中")).toBeTruthy();
@@ -270,6 +272,7 @@ describe("FriendsSection", () => {
       ],
     };
     await render(<FriendsSection />);
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
 
     expect(screen.getByText("届いたフレンド申請")).toBeTruthy();
     expect(screen.getByText("送ったフレンド申請")).toBeTruthy();
@@ -290,6 +293,7 @@ describe("FriendsSection", () => {
       sent: [],
     };
     await render(<FriendsSection />);
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
 
     const row = screen.getByTestId("friend-request-item-requester_1");
     await fireEvent.press(row);
@@ -298,6 +302,29 @@ describe("FriendsSection", () => {
       pathname: "/user/[uid]",
       params: { uid: "requester_1" },
     });
+  });
+
+  it("届いた申請は見出しの赤い件数に畳み、タップすると開く", async () => {
+    mockRequestsData = {
+      received: [
+        {
+          id: 3,
+          userId: "requester_1",
+          username: "申請者B",
+          bio: null,
+          favoriteQuote: null,
+          profileImageUrl: null,
+        },
+      ],
+      sent: [],
+    };
+    await render(<FriendsSection />);
+
+    expect(screen.getByText("フレンド 1 人")).toBeTruthy();
+    expect(screen.queryByText("届いたフレンド申請")).toBeNull();
+
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
+    expect(screen.getByText("届いたフレンド申請")).toBeTruthy();
   });
 
   it("申請が無ければ申請一覧は出さない", async () => {

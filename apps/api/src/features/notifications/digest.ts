@@ -165,7 +165,7 @@ export async function sendFriendActivityDigests(
         sound: "default",
         data: {
           type: "friend_activity_digest",
-          path: "/(tabs)/social?section=activity",
+          path: "/",
         },
       });
     }

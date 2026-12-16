@@ -316,7 +316,7 @@ function PrivateProfileWarning() {
       </Text>
       <TouchableOpacity
         className="ml-2 rounded-md border border-amber-300 bg-white px-2.5 py-1.5 dark:border-amber-700 dark:bg-amber-900"
-        onPress={() => router.push("/(tabs)/profile")}
+        onPress={() => router.push("/profile-edit")}
         accessibilityRole="button"
         accessibilityLabel={t("公開設定を開く")}
         testID="qr-private-warning-open-settings"

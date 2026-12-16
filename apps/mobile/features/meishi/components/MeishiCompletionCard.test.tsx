@@ -76,7 +76,7 @@ describe("MeishiCompletionCard", () => {
     await render(<MeishiCompletionCard />);
 
     await fireEvent.press(screen.getByTestId("meishi-completion-step-avatar"));
-    expect(mockPush).toHaveBeenCalledWith("/(tabs)/profile");
+    expect(mockPush).toHaveBeenCalledWith("/profile-edit");
 
     await fireEvent.press(
       screen.getByTestId("meishi-completion-step-favorites"),

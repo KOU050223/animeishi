@@ -241,7 +241,7 @@ describe("HomeScreen", () => {
     loggedInUser();
     await render(<HomeScreen />);
     await fireEvent.press(screen.getByTestId("home-open-qr"));
-    expect(mockPush).toHaveBeenCalledWith("/(tabs)/social?section=qr");
+    expect(mockPush).toHaveBeenCalledWith("/(tabs)/card?section=qr");
   });
 
   it("ヘッダーの吹き出しアイコンで不具合報告・ご意見フォームを開く", async () => {

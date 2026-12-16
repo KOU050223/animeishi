@@ -74,23 +74,15 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
-          name="social"
+          name="card"
           options={{
-            title: t("QR・フレンド"),
-            tabBarAccessibilityLabel: t("QR・フレンドタブ"),
+            title: t("名刺"),
+            tabBarAccessibilityLabel: t("名刺タブ"),
+            tabBarButtonTestID: "card-tab-button",
             ...(friendRequestCount > 0
               ? { tabBarBadge: friendRequestCount }
               : {}),
-            tabBarIcon: tabIcon("people-outline"),
-          }}
-        />
-        <Tabs.Screen
-          name="profile"
-          options={{
-            title: t("プロフ"),
-            tabBarAccessibilityLabel: t("プロフィールタブ"),
-            tabBarButtonTestID: "profile-tab-button",
-            tabBarIcon: tabIcon("person-outline"),
+            tabBarIcon: tabIcon("id-card-outline"),
           }}
         />
       </Tabs>

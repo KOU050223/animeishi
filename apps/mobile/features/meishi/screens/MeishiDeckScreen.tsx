@@ -91,7 +91,7 @@ export function MeishiDeckScreen() {
       router.back();
       return;
     }
-    router.replace("/(tabs)/profile");
+    router.replace("/(tabs)/card");
   };
 
   const openCard = (card: MeishiCardData) =>
@@ -181,7 +181,7 @@ export function MeishiDeckScreen() {
           ListHeaderComponent={
             <Text style={styles.defaultHelp}>
               {t(
-                "既定の名刺はプロフィールタブに表示されます。プロフィール用 QR は公開プロフィールを開き、画像共有は編集中の名刺を使います",
+                "既定の名刺は名刺タブに表示されます。プロフィール用 QR は公開プロフィールを開き、画像共有は編集中の名刺を使います",
               )}
             </Text>
           }

@@ -345,7 +345,7 @@ describe("MeishiEditScreen の戻るボタン", () => {
     await fireEvent.press(screen.getByLabelText("戻る"));
 
     expect(mockBack).not.toHaveBeenCalled();
-    expect(mockReplace).toHaveBeenCalledWith("/(tabs)/profile");
+    expect(mockReplace).toHaveBeenCalledWith("/(tabs)/card");
     expect(mockSaveDocument).not.toHaveBeenCalled();
   });
 });

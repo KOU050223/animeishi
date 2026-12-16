@@ -102,10 +102,14 @@ describe("usePushNotificationSetup", () => {
     listener({
       notification: {
         request: {
-          content: { data: { path: "/(tabs)/social?section=friends" } },
+          content: {
+            data: { path: "/(tabs)/card?section=friends&requests=open" },
+          },
         },
       },
     });
-    expect(mockPush).toHaveBeenCalledWith("/(tabs)/social?section=friends");
+    expect(mockPush).toHaveBeenCalledWith(
+      "/(tabs)/card?section=friends&requests=open",
+    );
   });
 });

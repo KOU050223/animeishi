@@ -205,7 +205,7 @@ function FeedEmptyState() {
       <View className="mt-6 gap-3 self-stretch">
         <TouchableOpacity
           className="items-center rounded-lg bg-primary px-6 py-3"
-          onPress={() => router.push("/(tabs)/social?section=qr")}
+          onPress={() => router.push("/(tabs)/card?section=qr")}
           accessibilityRole="button"
           accessibilityLabel={t("QR で名刺交換")}
           testID="activity-feed-find-friends-qr"
