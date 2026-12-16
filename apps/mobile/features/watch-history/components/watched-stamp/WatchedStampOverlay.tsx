@@ -17,7 +17,13 @@ const STAMP_SIZE = 120;
 const STAMP_MS = 600;
 const IMPACT_MS = 90;
 
-export function WatchedStampOverlay({ testID }: { testID?: string }) {
+export function WatchedStampOverlay({
+  testID,
+  onDone,
+}: {
+  testID?: string;
+  onDone?: () => void;
+}) {
   const reduceMotion = useReducedMotion();
   const progress = useSharedValue(0);
   const [visible, setVisible] = useState(true);
@@ -35,13 +41,16 @@ export function WatchedStampOverlay({ testID }: { testID?: string }) {
       () => stampImpact(),
       reduceMotion ? 0 : IMPACT_MS,
     );
-    const hideTimer = setTimeout(() => setVisible(false), STAMP_MS);
+    const hideTimer = setTimeout(() => {
+      setVisible(false);
+      onDone?.();
+    }, STAMP_MS);
     return () => {
       clearTimeout(impactTimer);
       clearTimeout(hideTimer);
       cancelAnimation(progress);
     };
-  }, [progress, reduceMotion]);
+  }, [onDone, progress, reduceMotion]);
 
   const animatedStyle = useAnimatedStyle(() => {
     const opacity = interpolate(

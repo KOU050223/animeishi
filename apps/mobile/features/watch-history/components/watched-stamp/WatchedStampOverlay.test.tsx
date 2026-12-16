@@ -19,7 +19,8 @@ describe("WatchedStampOverlay", () => {
   });
 
   it("接地のタイミングで触覚フィードバックを鳴らし、0.6 秒で消える", async () => {
-    await render(<WatchedStampOverlay testID="stamp" />);
+    const onDone = jest.fn();
+    await render(<WatchedStampOverlay testID="stamp" onDone={onDone} />);
 
     expect(screen.getByTestId("stamp")).toBeTruthy();
     await act(async () => jest.advanceTimersByTime(89));
@@ -29,8 +30,10 @@ describe("WatchedStampOverlay", () => {
 
     await act(async () => jest.advanceTimersByTime(509));
     expect(screen.getByTestId("stamp")).toBeTruthy();
+    expect(onDone).not.toHaveBeenCalled();
     await act(async () => jest.advanceTimersByTime(1));
     expect(screen.queryByTestId("stamp")).toBeNull();
+    expect(onDone).toHaveBeenCalledTimes(1);
   });
 
   it("通常時は 0.6 秒のタイミングアニメーションを使う", async () => {

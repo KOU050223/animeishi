@@ -300,6 +300,20 @@ describe("AnimeListContent", () => {
     }
   });
 
+  it("すでに視聴済の作品で視聴済を選び直しても判子を出さない", async () => {
+    mockWatchHistory = [{ annictWorkId: 42, state: "WATCHED" }];
+    await render(contentElement());
+
+    await fireEvent.press(screen.getByTestId("anime-item-status-42"));
+    await fireEvent.press(
+      screen.getByTestId("anime-status-picker-42-option-WATCHED"),
+    );
+    await act(async () => {});
+
+    expect(mockMutateAsync).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("anime-item-watched-stamp-42")).toBeNull();
+  });
+
   it("視聴済以外の保存成功と保存失敗では判子を出さない", async () => {
     mockWatchHistory = [{ annictWorkId: 42, state: "WATCHING" }];
     await render(contentElement());

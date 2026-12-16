@@ -128,11 +128,11 @@ export function AnimeWorkDetailSheet({
   const watchedStamp = useWatchedStampTrigger({
     currentState: status.currentState,
     feedback: status.feedback,
+    resetKey: work?.annictWorkId ?? null,
   });
 
   function selectStatus(state: WatchState) {
-    const nextState = state === status.currentState ? null : state;
-    watchedStamp.markStatusSelection(nextState);
+    watchedStamp.markStatusSelection(state, status.currentState);
     status.selectStatus(state);
   }
 
@@ -249,12 +249,10 @@ export function AnimeWorkDetailSheet({
                 <WorkDetailInfo detail={detail} onOpenCredit={openCredit} />
               </View>
             </ScrollView>
-            {watchedStamp.trigger > 0 ? (
-              <WatchedStampOverlay
-                key={watchedStamp.trigger}
-                testID="work-detail-watched-stamp"
-              />
-            ) : null}
+            <DetailWatchedStamp
+              trigger={watchedStamp.trigger}
+              onDone={watchedStamp.complete}
+            />
           </View>
         ) : null}
       </BottomSheet>
@@ -268,6 +266,23 @@ export function AnimeWorkDetailSheet({
         />
       ) : null}
     </>
+  );
+}
+
+function DetailWatchedStamp({
+  trigger,
+  onDone,
+}: {
+  trigger: number;
+  onDone: () => void;
+}) {
+  if (trigger === 0) return null;
+  return (
+    <WatchedStampOverlay
+      key={trigger}
+      onDone={onDone}
+      testID="work-detail-watched-stamp"
+    />
   );
 }
 

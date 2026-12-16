@@ -22,7 +22,7 @@ describe("useWatchedStampTrigger", () => {
       feedback: null,
     });
 
-    result.current.markStatusSelection("WATCHED");
+    result.current.markStatusSelection("WATCHED", "WATCHING");
     await rerender({ currentState: "WATCHED", feedback: "saving" });
     expect(result.current.trigger).toBe(0);
 
@@ -48,7 +48,7 @@ describe("useWatchedStampTrigger", () => {
       feedback: null,
     });
 
-    result.current.markStatusSelection("WATCHING");
+    result.current.markStatusSelection("WATCHING", "WATCHED");
     await rerender({ currentState: "WATCHING", feedback: "saving" });
     await rerender({ currentState: "WATCHING", feedback: "saved" });
 
@@ -61,15 +61,28 @@ describe("useWatchedStampTrigger", () => {
       feedback: null,
     });
 
-    result.current.markStatusSelection("WATCHED");
+    result.current.markStatusSelection("WATCHED", "WATCHING");
     await rerender({ currentState: "WATCHED", feedback: "saving" });
     await rerender({ currentState: "WATCHING", feedback: "error" });
     expect(result.current.trigger).toBe(0);
 
-    result.current.markStatusSelection("WATCHED");
+    result.current.markStatusSelection("WATCHED", "WATCHING");
     await rerender({ currentState: "WATCHED", feedback: "saving" });
     await rerender({ currentState: "WATCHED", feedback: "saved" });
     expect(result.current.trigger).toBe(1);
+  });
+
+  it("選ぶ前から視聴済なら視聴済の保存成功でも回数を進めない", async () => {
+    const { result, rerender } = await renderTrigger({
+      currentState: "WATCHED",
+      feedback: null,
+    });
+
+    result.current.markStatusSelection("WATCHED", "WATCHED");
+    await rerender({ currentState: "WATCHED", feedback: "saving" });
+    await rerender({ currentState: "WATCHED", feedback: "saved" });
+
+    expect(result.current.trigger).toBe(0);
   });
 
   it("最初から saved の状態を引き継いでも再生しない", async () => {

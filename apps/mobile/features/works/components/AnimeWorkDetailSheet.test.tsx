@@ -388,6 +388,42 @@ describe("AnimeWorkDetailSheet", () => {
     }
   });
 
+  it("開き直した詳細では前回の判子を再生せず、新しい保存では再生する", async () => {
+    jest.useFakeTimers();
+    try {
+      const resolvers: Array<(value: unknown) => void> = [];
+      mockMutateAsync.mockImplementation(
+        () =>
+          new Promise((resolve) => {
+            resolvers.push(resolve);
+          }),
+      );
+      const view = await render(sheetElement());
+
+      await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
+      await act(async () => {
+        resolvers[0]?.({});
+      });
+      expect(screen.getByTestId("work-detail-watched-stamp")).toBeTruthy();
+      await act(async () => jest.advanceTimersByTime(600));
+      expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
+
+      await view.rerender(sheetElement({ work: null }));
+      await view.rerender(
+        sheetElement({ work: { ...WORK, annictWorkId: 43 } }),
+      );
+      expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
+
+      await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
+      await act(async () => {
+        resolvers[1]?.({});
+      });
+      expect(screen.getByTestId("work-detail-watched-stamp")).toBeTruthy();
+    } finally {
+      jest.useRealTimers();
+    }
+  });
+
   it("詳細シートで視聴済以外への変更や保存失敗では判子を出さない", async () => {
     await render(sheetElement());
 

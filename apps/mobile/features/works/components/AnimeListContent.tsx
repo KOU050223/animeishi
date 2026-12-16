@@ -459,13 +459,13 @@ function AnimeCard({
   }
 
   function selectStatus(state: WatchState) {
-    watchedStamp.markStatusSelection(state);
+    watchedStamp.markStatusSelection(state, status.currentState);
     closeStatusPicker();
     status.changeStatus(state);
   }
 
   function clearStatus() {
-    watchedStamp.markStatusSelection(null);
+    watchedStamp.markStatusSelection(null, status.currentState);
     closeStatusPicker();
     status.changeStatus(null);
   }
@@ -561,6 +561,7 @@ function AnimeCard({
           {watchedStamp.trigger > 0 ? (
             <WatchedStampOverlay
               key={watchedStamp.trigger}
+              onDone={watchedStamp.complete}
               testID={`anime-item-watched-stamp-${item.annictWorkId}`}
             />
           ) : null}
