@@ -215,14 +215,31 @@ APP_BUNDLE_ID="dev.uomi.animeishi"
 DERIVED_DATA="ios/build/e2e-dd"
 SKIP_BUILD="${E2E_SKIP_BUILD:-0}"
 
+disable_simulator_password_autofill() {
+  # iOS 27.x では「パスワードを保存しますか？」シートが別プロセス描画になり、
+  # Maestro のビュー階層に「今はしない」が現れず閉じられないため、E2E 専用
+  # シミュレーターでは自動入力自体を無効化する。
+  local sim_data="$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data"
+  local plist
+  for plist in \
+    "$sim_data/Containers/Shared/SystemGroup/systemgroup.com.apple.configurationprofiles/Library/ConfigurationProfiles/UserSettings.plist" \
+    "$sim_data/Library/UserConfigurationProfiles/EffectiveUserSettings.plist" \
+    "$sim_data/Library/UserConfigurationProfiles/PublicInfo/PublicEffectiveUserSettings.plist"; do
+    if [ -f "$plist" ]; then
+      plutil -replace restrictedBool.allowPasswordAutoFill.value -bool NO "$plist" 2>/dev/null || true
+    fi
+  done
+}
+
 set_simulator_japanese_locale() {
   case "$SIM_NAME" in
     animeishi-e2e-*)
       # E2E 専用シミュレーターだけを日本語にする。指定名の開発用端末は変更しない。
       xcrun simctl spawn "$UDID" defaults write -g AppleLanguages -array ja
       xcrun simctl spawn "$UDID" defaults write -g AppleLocale -string ja_JP
-      # iOS は優先言語を起動時に読むため、変更を反映させてからアプリを起動する。
+      # iOS は優先言語と構成プロファイルを起動時に読むため、停止中に反映してから再起動する。
       xcrun simctl shutdown "$UDID" 2>/dev/null || true
+      disable_simulator_password_autofill
       xcrun simctl boot "$UDID"
       xcrun simctl bootstatus "$UDID" -b
       ;;
