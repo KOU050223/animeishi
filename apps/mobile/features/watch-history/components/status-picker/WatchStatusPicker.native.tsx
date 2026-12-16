@@ -86,15 +86,17 @@ export function WatchStatusPicker({
         style={{ maxHeight: height * 0.7 }}
         contentContainerClassName="px-5 pt-4 pb-8"
       >
-        <View className="flex-row items-center gap-3">
+        <View className="mb-3 flex-row items-center gap-3">
           <SmallPoster uri={work.hostedImageUrl} title={work.title} />
-          <Text variant="headline" className="flex-1" numberOfLines={2}>
-            {work.title}
-          </Text>
+          <View className="min-w-0 flex-1 gap-0.5">
+            <Text variant="subtitle" numberOfLines={2}>
+              {work.title}
+            </Text>
+            <Text variant="caption" tone="muted">
+              {t("視聴ステータスを変更")}
+            </Text>
+          </View>
         </View>
-        <Text variant="subhead" tone="muted" className="mb-2 mt-5">
-          {t("視聴ステータスを変更")}
-        </Text>
         <WatchStatusRows
           currentState={currentState}
           rowHeight={52}

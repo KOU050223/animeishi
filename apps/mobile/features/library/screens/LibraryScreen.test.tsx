@@ -13,24 +13,52 @@ let mockParams: {
 const mockSetParams = jest.fn((p: Record<string, string>) => {
   mockParams = { ...mockParams, ...p };
 });
+const mockPush = jest.fn();
 jest.mock("expo-router/react-navigation", () => ({
   useHeaderHeight: () => 96,
 }));
 jest.mock("expo-router", () => ({
   useLocalSearchParams: () => mockParams,
-  useRouter: () => ({ setParams: mockSetParams }),
+  useRouter: () => ({ setParams: mockSetParams, push: mockPush }),
+  Stack: {
+    Screen: ({
+      options,
+    }: {
+      options?: { headerRight?: () => React.ReactNode };
+    }) => {
+      return options?.headerRight ? options.headerRight() : null;
+    },
+  },
 }));
+
+let mockDanimeImportEnabled = true;
+jest.mock("@mobile/lib/featureFlags/useDanimeImportEnabled", () => ({
+  useDanimeImportEnabled: () => mockDanimeImportEnabled,
+}));
+
+jest.mock(
+  "@mobile/features/watch-history/components/WatchHistoryShareSection",
+  () => ({
+    WatchHistoryShareSection: () => {
+      const ActualReact = require("react");
+      const { Text } = require("react-native");
+      return ActualReact.createElement(Text, {
+        testID: "watch-history-share-section",
+      });
+    },
+  }),
+);
 
 const mockAnimeSectionCalls: {
   initialQuery?: string;
   initialSeason?: string;
-  navNonce?: string;
+  listResetKey?: string;
 }[] = [];
 jest.mock("@mobile/features/works/components/AnimeSection", () => ({
   AnimeSection: (props: {
     initialQuery?: string;
     initialSeason?: string;
-    navNonce?: string;
+    listResetKey?: string;
   }) => {
     mockAnimeSectionCalls.push(props);
     const ActualReact = require("react");
@@ -58,8 +86,10 @@ jest.mock("@mobile/features/favorites/components/FavoritesSection", () => ({
 
 beforeEach(() => {
   mockParams = {};
+  mockDanimeImportEnabled = true;
   mockAnimeSectionCalls.length = 0;
   mockSetParams.mockClear();
+  mockPush.mockClear();
   Object.defineProperty(Platform, "OS", { value: "ios" });
 });
 
@@ -132,6 +162,31 @@ describe("LibraryScreen", () => {
       });
     },
   );
+
+  it.each(["anime", "history", "favorites"] as const)(
+    "ヘッダー右の ⋯ メニューから dアニメ取り込みと AI 共有 URL を開ける（section=%s）",
+    async (section) => {
+      mockParams = { section };
+      await render(<LibraryScreen />);
+
+      await fireEvent.press(screen.getByTestId("library-more-menu-button"));
+
+      expect(screen.getByTestId("library-more-menu-sheet")).toBeTruthy();
+      expect(screen.getByTestId("watch-history-share-section")).toBeTruthy();
+      await fireEvent.press(screen.getByTestId("danime-import-button"));
+      expect(mockPush).toHaveBeenCalledWith("/danime-import");
+    },
+  );
+
+  it("dアニメ取り込みフラグが無効ならメニューに取り込み行を出さない", async () => {
+    mockDanimeImportEnabled = false;
+    await render(<LibraryScreen />);
+
+    await fireEvent.press(screen.getByTestId("library-more-menu-button"));
+
+    expect(screen.queryByTestId("danime-import-button")).toBeNull();
+    expect(screen.getByTestId("watch-history-share-section")).toBeTruthy();
+  });
 
   it("透過ヘッダー分の上端余白を取る（iOS）", async () => {
     await render(<LibraryScreen />);

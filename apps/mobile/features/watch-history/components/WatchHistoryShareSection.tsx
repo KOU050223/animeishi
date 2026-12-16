@@ -14,7 +14,11 @@ import { useThemeColors } from "@mobile/lib/theme";
 
 const COPIED_LABEL_MS = 2000;
 
-export function WatchHistoryShareSection() {
+export function WatchHistoryShareSection({
+  embedded = false,
+}: {
+  embedded?: boolean;
+} = {}) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { data, isLoading } = useWatchHistoryShareStatus();
@@ -93,10 +97,13 @@ export function WatchHistoryShareSection() {
   if (isLoading) return null;
 
   return (
-    <View className="px-4 pb-3" testID="watch-history-share-section">
+    <View
+      className={embedded ? undefined : "px-4 pb-3"}
+      testID="watch-history-share-section"
+    >
       {shareUrl === null ? (
         <TouchableOpacity
-          className="border border-indigo-200 dark:border-indigo-800 bg-primary-soft rounded-lg px-3 py-2 items-center"
+          className="items-center rounded-control border border-border bg-surface px-4 py-3"
           onPress={onCreate}
           disabled={busy}
           accessibilityRole="button"
@@ -106,18 +113,18 @@ export function WatchHistoryShareSection() {
           {busy ? (
             <ActivityIndicator size="small" color={colors.primaryText} />
           ) : (
-            <Text className="text-xs text-primary-text font-medium">
+            <Text className="text-label font-semibold text-primary-text">
               {t("AI に渡す URL を作る")}
             </Text>
           )}
         </TouchableOpacity>
       ) : (
-        <View className="border border-border rounded-lg p-3">
-          <Text className="text-xs text-muted mb-1">
+        <View className="rounded-control border border-border bg-surface p-3.5">
+          <Text className="mb-1 text-caption text-muted">
             {t("AI に渡す URL（知っている人は誰でも履歴を読めます）")}
           </Text>
           <Text
-            className="text-xs text-foreground mb-2"
+            className="mb-3 text-caption text-foreground"
             numberOfLines={1}
             testID="watch-history-share-url"
           >
@@ -125,25 +132,27 @@ export function WatchHistoryShareSection() {
           </Text>
           <View className="flex-row gap-2">
             <TouchableOpacity
-              className="flex-1 bg-primary-soft border border-indigo-200 dark:border-indigo-800 rounded-lg py-1.5 items-center"
+              className="flex-1 items-center rounded-control border border-border bg-surface-muted py-2"
               onPress={onCopy}
               accessibilityRole="button"
               accessibilityLabel={t("共有 URL をコピー")}
               testID="watch-history-share-copy"
             >
-              <Text className="text-xs text-primary-text font-medium">
+              <Text className="text-subhead font-semibold text-primary-text">
                 {copied ? t("コピーしました") : t("コピー")}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              className="flex-1 bg-danger-soft rounded-lg py-1.5 items-center"
+              className="flex-1 items-center rounded-control border border-danger-border bg-surface py-2"
               onPress={onRevoke}
               disabled={busy}
               accessibilityRole="button"
               accessibilityLabel={t("共有 URL を解除")}
               testID="watch-history-share-revoke"
             >
-              <Text className="text-xs text-danger">{t("解除")}</Text>
+              <Text className="text-subhead font-medium text-danger">
+                {t("解除")}
+              </Text>
             </TouchableOpacity>
           </View>
         </View>

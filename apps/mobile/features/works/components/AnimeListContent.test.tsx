@@ -22,6 +22,7 @@ let mockAnnictConnection = { isConnected: true, isLoading: false };
 const mockUseSortedAnimeList = jest.fn(
   (data: unknown, _sortKey: unknown, _sortOrder: unknown) => data ?? [],
 );
+const mockFetchNextPage = jest.fn();
 const mockUseAnimeList = jest.fn(
   (_query: unknown, _season: unknown, _options: unknown) => ({
     data: [WORK],
@@ -34,6 +35,10 @@ const mockUseAnimeList = jest.fn(
     canBrowseWorks: true,
     isAccessLoading: false,
     isSeason: true,
+    hasNextPage: false,
+    isFetchingNextPage: false,
+    isFetchNextPageError: false,
+    fetchNextPage: mockFetchNextPage,
   }),
 );
 
@@ -627,8 +632,7 @@ describe("AnimeListContent", () => {
     await render(contentElement());
 
     expect(lastSort()).toEqual({ sortKey: "watchersCount", sortOrder: "desc" });
-    const popularButton = screen.getByLabelText("人気 降順");
-    expect(popularButton.props.accessibilityState?.selected).toBe(true);
+    expect(screen.getByTestId("anime-sort-button")).toHaveTextContent("人気順");
   });
 
   it("検索遷移（?q= → initialQuery）で開いても既定ソートは人気順のまま", async () => {
@@ -643,11 +647,9 @@ describe("AnimeListContent", () => {
     expect(mockUseAnimeList).toHaveBeenCalledWith("", "2025-winter", {
       fetchAllPages: false,
     });
-    expect(
-      screen.getByTestId("season-filter-season-winter").props.accessibilityState
-        ?.selected,
-    ).toBe(true);
-    expect(screen.getByText(/2025年 冬・/)).toBeTruthy();
+    expect(screen.getByTestId("anime-season-button")).toHaveTextContent(
+      "2025年 冬",
+    );
   });
 
   it("initialSeason が年だけならその年の通年に絞って開く（issue #535）", async () => {
@@ -656,16 +658,15 @@ describe("AnimeListContent", () => {
     expect(mockUseAnimeList).toHaveBeenCalledWith("", "2025", {
       fetchAllPages: false,
     });
-    expect(
-      screen.getByTestId("season-filter-season-all").props.accessibilityState
-        ?.selected,
-    ).toBe(true);
-    expect(screen.getByText(/2025年・/)).toBeTruthy();
+    expect(screen.getByTestId("anime-season-button")).toHaveTextContent(
+      "2025年",
+    );
   });
 
-  it("initialSeason で開いたあともシーズン絞り込みを通常どおり変更できる", async () => {
+  it("initialSeason で開いたあともシーズン選択シートから変更できる", async () => {
     await render(contentElement({ initialSeason: "2025-winter" }));
 
+    await fireEvent.press(screen.getByTestId("anime-season-button"));
     await fireEvent.press(screen.getByTestId("season-filter-season-summer"));
 
     expect(mockUseAnimeList).toHaveBeenCalledWith("", "2025-summer", {
@@ -677,19 +678,20 @@ describe("AnimeListContent", () => {
     const { key: currentKey } = currentSeason();
     await render(contentElement({ initialSeason: "spring-2025" }));
 
+    await fireEvent.press(screen.getByTestId("anime-season-button"));
     expect(
       screen.getByTestId(`season-filter-season-${currentKey}`).props
         .accessibilityState?.selected,
     ).toBe(true);
   });
 
-  it("シーズン表示の件数は「全 N 件」で、Annict の全作品数である旨を注記する（issue #602）", async () => {
+  it("シーズン表示の件数と今期の Tier 表リンクを表示する", async () => {
     await render(contentElement({ initialSeason: "2025-winter" }));
 
-    expect(screen.getByText("2025年 冬・全1件")).toBeTruthy();
-    expect(
-      screen.getByText("件数は Annict から取得したそのシーズンの全作品数です"),
-    ).toBeTruthy();
+    expect(screen.getByTestId("anime-list-count")).toHaveTextContent("1 作品");
+    expect(screen.getByTestId("open-tier-list")).toHaveTextContent(
+      "今期の Tier 表",
+    );
   });
 
   it("絞り込みシートを開くボタンは選択状態ではなく適用件数を名前で伝える", async () => {
@@ -711,40 +713,104 @@ describe("AnimeListContent", () => {
     );
   });
 
-  it("シーズン表示の絞り込み中は「絞り込み後 / 全件」で出す（issue #602）", async () => {
+  it("絞り込み中は「絞り込み後 / 全件 作品」で出す", async () => {
     await render(contentElement({ initialSeason: "2025-winter" }));
 
     await fireEvent.press(screen.getByTestId("anime-filter-button"));
     await fireEvent.press(screen.getByTestId("anime-filter-media-TV"));
 
-    expect(screen.getByText("2025年 冬・0 / 全1件")).toBeTruthy();
+    expect(screen.getByTestId("anime-list-count")).toHaveTextContent(
+      "0 / 1 作品",
+    );
   });
 
-  it("検索結果の件数には「全」を付けず注記も出さない（issue #602）", async () => {
+  it("検索中はシーズンチップを隠し、Tier リンクは「Tier 表」になる", async () => {
     await render(contentElement({ initialQuery: "進撃" }));
 
-    expect(screen.getByText("「進撃」の検索結果・1 件")).toBeTruthy();
-    expect(
-      screen.queryByText(
-        "件数は Annict から取得したそのシーズンの全作品数です",
-      ),
-    ).toBeNull();
+    expect(screen.queryByTestId("anime-season-button")).toBeNull();
+    expect(screen.getByTestId("anime-list-count")).toHaveTextContent("1 作品");
+    expect(screen.getByTestId("open-tier-list")).toHaveTextContent("Tier 表");
   });
 
-  it("「人気」ソートが Annict の視聴者数順であることを注記する（issue #602）", async () => {
+  it("並べ替えシートに「人気」の注記を出し、キー選択で昇降順・ソートキーを切り替える", async () => {
     await render(contentElement());
 
+    await fireEvent.press(screen.getByTestId("anime-sort-button"));
     expect(screen.getByText("「人気」は Annict の視聴者数順です")).toBeTruthy();
-  });
 
-  it("ソートボタンで選んだキーは既定値に戻されず切り替わる", async () => {
-    await render(contentElement());
-
-    await fireEvent.press(screen.getByLabelText("人気 降順"));
+    await fireEvent.press(
+      screen.getByTestId("anime-sort-option-watchersCount"),
+    );
     expect(lastSort()).toEqual({ sortKey: "watchersCount", sortOrder: "asc" });
 
-    await fireEvent.press(screen.getByLabelText("タイトル"));
+    await fireEvent.press(screen.getByTestId("anime-sort-button"));
+    await fireEvent.press(screen.getByTestId("anime-sort-option-title"));
     expect(lastSort()).toEqual({ sortKey: "title", sortOrder: "asc" });
+  });
+
+  it("次ページがあるとき末尾到達で fetchNextPage を呼び、読み込み中・失敗時のフッターを表示する", async () => {
+    mockUseAnimeList.mockReturnValue({
+      data: [WORK],
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      isPlaceholderData: false,
+      refetch: jest.fn(),
+      error: null,
+      canBrowseWorks: true,
+      isAccessLoading: false,
+      isSeason: false,
+      hasNextPage: true,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      fetchNextPage: mockFetchNextPage,
+    });
+    const view = await render(contentElement({ initialQuery: "アニメ" }));
+
+    expect(screen.getByTestId("anime-list-count")).toHaveTextContent(
+      "1 作品以上",
+    );
+    await fireEvent(screen.getByTestId("anime-list"), "endReached");
+    expect(mockFetchNextPage).toHaveBeenCalledTimes(1);
+
+    mockUseAnimeList.mockReturnValue({
+      data: [WORK],
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      isPlaceholderData: false,
+      refetch: jest.fn(),
+      error: null,
+      canBrowseWorks: true,
+      isAccessLoading: false,
+      isSeason: false,
+      hasNextPage: true,
+      isFetchingNextPage: true,
+      isFetchNextPageError: false,
+      fetchNextPage: mockFetchNextPage,
+    });
+    await view.rerender(contentElement({ initialQuery: "アニメ" }));
+    expect(screen.getByTestId("anime-list-loading-more")).toBeTruthy();
+
+    mockUseAnimeList.mockReturnValue({
+      data: [WORK],
+      isLoading: false,
+      isError: false,
+      isFetching: false,
+      isPlaceholderData: false,
+      refetch: jest.fn(),
+      error: null,
+      canBrowseWorks: true,
+      isAccessLoading: false,
+      isSeason: false,
+      hasNextPage: true,
+      isFetchingNextPage: false,
+      isFetchNextPageError: true,
+      fetchNextPage: mockFetchNextPage,
+    });
+    await view.rerender(contentElement({ initialQuery: "アニメ" }));
+    await fireEvent.press(screen.getByTestId("anime-list-retry-more"));
+    expect(mockFetchNextPage).toHaveBeenCalledTimes(2);
   });
 
   it("検索結果のタグ件数を数える間は後続ページも取得する", async () => {
@@ -764,7 +830,9 @@ describe("AnimeListContent", () => {
   it("カードには日本語タイトルと放送時期を出し、英語タイトルは出さない", async () => {
     await render(contentElement());
 
-    expect(screen.getByText("テストアニメ")).toBeTruthy();
+    expect(screen.getAllByText("テストアニメ").length).toBeGreaterThanOrEqual(
+      1,
+    );
     expect(screen.getByText("2026年春")).toBeTruthy();
     expect(screen.queryByText("Hidden English Title")).toBeNull();
   });
@@ -799,7 +867,6 @@ describe("AnimeListContent", () => {
     await fireEvent.press(screen.getByTestId("anime-item-add-to-list-42"));
 
     expect(screen.getByText("リストに追加")).toBeTruthy();
-    expect(screen.getAllByText("テストアニメ")).toHaveLength(2);
   });
 
   describe("作品情報を使えないとき（issue #561）", () => {
@@ -814,6 +881,10 @@ describe("AnimeListContent", () => {
       canBrowseWorks: true,
       isAccessLoading: false,
       isSeason: true,
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      isFetchNextPageError: false,
+      fetchNextPage: mockFetchNextPage,
       ...overrides,
     });
 

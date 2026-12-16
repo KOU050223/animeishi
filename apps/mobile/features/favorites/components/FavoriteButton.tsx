@@ -2,10 +2,9 @@ import { useTranslation } from "react-i18next";
 import { TouchableOpacity } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
-import {
-  useAnimeListPalette,
-  useAnimeListStyles,
-} from "@mobile/features/works/components/animeListStyles";
+import { useThemeColors } from "@mobile/lib/theme";
+
+const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 } as const;
 
 export function FavoriteButton({
   isFavorite,
@@ -19,13 +18,13 @@ export function FavoriteButton({
   title: string;
 }) {
   const { t } = useTranslation();
-  const styles = useAnimeListStyles();
-  const palette = useAnimeListPalette();
+  const colors = useThemeColors();
   return (
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled}
-      style={[styles.favoriteButton, isFavorite && styles.favoriteButtonActive]}
+      hitSlop={HIT_SLOP}
+      className="h-9 w-9 items-center justify-center"
       accessibilityRole="button"
       accessibilityState={{ selected: isFavorite, disabled }}
       {...selectionAccessibilityProps(isFavorite)}
@@ -33,8 +32,8 @@ export function FavoriteButton({
     >
       <Ionicons
         name={isFavorite ? "heart" : "heart-outline"}
-        size={21}
-        color={isFavorite ? palette.favoriteIconActive : palette.favoriteIcon}
+        size={20}
+        color={isFavorite ? colors.favorite : colors.textMuted}
       />
     </TouchableOpacity>
   );

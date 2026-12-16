@@ -14,16 +14,15 @@ jest.mock("expo-router", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-let mockDanimeImport = false;
-jest.mock("@mobile/lib/featureFlags", () => ({
-  get featureFlags() {
-    return {
-      debugPanel: false,
-      danimeImport: mockDanimeImport,
-      characterTierList: true,
-      customTierList: true,
-    };
-  },
+let mockAnalysisResult: {
+  summary: string;
+  epithet: string | null;
+  recommendedGenres: string[];
+} | null = null;
+jest.mock("@mobile/features/analysis/useAnalysis", () => ({
+  useAnalysis: () => ({
+    data: { analysis: mockAnalysisResult },
+  }),
 }));
 
 const mockUpsertMutateAsync = jest.fn();
@@ -65,37 +64,6 @@ jest.mock("@mobile/features/favorites/useFavorites", () => ({
   }),
 }));
 
-jest.mock("@mobile/features/work-lists/components", () => {
-  const ActualReact = jest.requireActual<typeof import("react")>("react");
-  const { Pressable, Text } =
-    jest.requireActual<typeof import("react-native")>("react-native");
-  return {
-    AddToWorkListButton: ({
-      onPress,
-      title,
-      testID,
-    }: {
-      onPress: () => void;
-      title: string;
-      testID?: string;
-    }) =>
-      ActualReact.createElement(Pressable, {
-        onPress,
-        testID,
-        accessibilityRole: "button",
-        accessibilityLabel: `${title}をリストに追加`,
-      }),
-    AddToWorkListSheet: ({ work }: { work: { title: string } | null }) =>
-      work
-        ? ActualReact.createElement(
-            Text,
-            { testID: "add-to-work-list-sheet" },
-            work.title,
-          )
-        : null,
-  };
-});
-
 jest.mock("@mobile/features/works/components/AnimeWorkDetailSheet", () => {
   const ActualReact = jest.requireActual<typeof import("react")>("react");
   const { Pressable, Text } =
@@ -131,17 +99,6 @@ jest.mock("@mobile/features/works/components/AnimeWorkDetailSheet", () => {
 
 jest.mock("@mobile/features/annict", () => ({
   useAnnictConnection: () => ({ isConnected: true, isLoading: false }),
-}));
-
-jest.mock("@mobile/features/watch-history/useWatchHistoryShare", () => ({
-  useWatchHistoryShareStatus: () => ({
-    data: { shareToken: null },
-    isLoading: false,
-  }),
-  useShareWatchHistory: () => ({ mutateAsync: jest.fn(), isPending: false }),
-  useUnshareWatchHistory: () => ({ mutateAsync: jest.fn(), isPending: false }),
-  buildWatchHistoryShareUrl: (token: string, base: string) =>
-    `${base}/share/watch-history/${token}`,
 }));
 
 const mockAlert = jest.fn();
@@ -180,16 +137,18 @@ function rejectedUpsertError(rolledBack: boolean) {
 
 async function pickStatus(annictWorkId: number, state: string) {
   await fireEvent.press(
-    screen.getByTestId(`watch-history-status-${annictWorkId}-button`),
+    screen.getByTestId(`watch-history-status-${annictWorkId}`),
   );
   await fireEvent.press(
-    screen.getByTestId(`watch-history-status-${annictWorkId}-option-${state}`),
+    screen.getByTestId(
+      `watch-history-status-picker-${annictWorkId}-option-${state}`,
+    ),
   );
 }
 
 beforeEach(async () => {
   jest.clearAllMocks();
-  mockDanimeImport = false;
+  mockAnalysisResult = null;
   mockHistoryLoading = false;
   mockHistoryError = false;
   mockHistories = [{ annictWorkId: 1, title: "テスト作品", state: "WATCHED" }];
@@ -229,20 +188,29 @@ describe("WatchHistorySection", () => {
 
     expect(screen.getByTestId("watch-history-item-1")).toBeTruthy();
   });
-  it("フラグ無効（ネイティブ）では dアニメ取り込み導線を表示しない", async () => {
-    await render(<WatchHistorySection />);
 
-    expect(screen.getByTestId("watch-history-item-1")).toBeTruthy();
-    expect(screen.queryByTestId("danime-import-button")).toBeNull();
-  });
+  describe("AI 視聴傾向分析カード", () => {
+    it("一覧の先頭に AI 視聴傾向分析のカードを置き、押すと /analysis を開く", async () => {
+      await render(<WatchHistorySection />);
 
-  it("フラグ有効（Web 版）では導線を表示し取り込み画面へ遷移する", async () => {
-    mockDanimeImport = true;
-    await render(<WatchHistorySection />);
+      const list = within(screen.getByTestId("watch-history-list"));
+      expect(list.getByText("あなたの視聴傾向")).toBeTruthy();
+      expect(list.getByText("視聴履歴をもとに AI が好みを分析")).toBeTruthy();
 
-    await fireEvent.press(screen.getByTestId("danime-import-button"));
+      await fireEvent.press(list.getByTestId("watch-history-analysis-card"));
+      expect(mockPush).toHaveBeenCalledWith("/analysis");
+    });
 
-    expect(mockPush).toHaveBeenCalledWith("/danime-import");
+    it("分析済みの場合は称号とおすすめジャンルをカードの副題に出す", async () => {
+      mockAnalysisResult = {
+        summary: "ファンタジー多め",
+        epithet: "作画オタク",
+        recommendedGenres: ["ファンタジー", "SF", "日常"],
+      };
+      await render(<WatchHistorySection />);
+
+      expect(screen.getByText("作画オタク・ファンタジー / SF")).toBeTruthy();
+    });
   });
 
   it("ピッカーでステータスを選ぶとその時点で保存され「元に戻す」トーストが出る", async () => {
@@ -380,7 +348,10 @@ describe("WatchHistorySection", () => {
     await pickStatus(1, "WATCHING");
     await waitFor(() => expect(mockAlert).toHaveBeenCalledTimes(1));
 
-    await fireEvent.press(screen.getByLabelText("テスト作品 の視聴履歴を削除"));
+    await fireEvent.press(screen.getByTestId("watch-history-status-1"));
+    await fireEvent.press(
+      screen.getByTestId("watch-history-status-picker-1-clear"),
+    );
     await waitFor(() => expect(mockRemoveMutateAsync).toHaveBeenCalledWith(1));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mockAlert).toHaveBeenCalledTimes(1);
@@ -406,53 +377,12 @@ describe("WatchHistorySection", () => {
     );
   });
 
-  describe("行の操作（issue #379）", () => {
-    it("各行に推し・リスト追加のボタンがある", async () => {
-      mockFavoriteIds = new Set([1]);
-      await render(<WatchHistorySection />);
-
-      expect(
-        screen.getByLabelText("テスト作品の推し登録を切り替える"),
-      ).toBeTruthy();
-      expect(screen.getByTestId("watch-history-add-to-list-1")).toBeTruthy();
-    });
-
-    it("推しボタンを押すとその作品のトグルが呼ばれる", async () => {
-      await render(<WatchHistorySection />);
-
-      await fireEvent.press(
-        screen.getByLabelText("テスト作品の推し登録を切り替える"),
-      );
-
-      expect(mockToggleFavorite).toHaveBeenCalledWith(1);
-    });
-
-    it("「リストに追加」ボタンでその作品を対象にしたシートが開く", async () => {
-      await render(<WatchHistorySection />);
-      expect(screen.queryByTestId("add-to-work-list-sheet")).toBeNull();
-
-      await fireEvent.press(screen.getByTestId("watch-history-add-to-list-1"));
-
-      expect(screen.getByTestId("add-to-work-list-sheet")).toBeTruthy();
-    });
-  });
-
   describe("作品詳細シート（issue #471）", () => {
-    it("タイトルを押すと作品詳細シートが対象作品で開く", async () => {
+    it("行を押すと作品詳細シートが対象作品で開く", async () => {
       await render(<WatchHistorySection />);
       expect(screen.queryByTestId("work-detail-sheet")).toBeNull();
 
-      await fireEvent.press(screen.getByTestId("watch-history-detail-title-1"));
-
-      expect(screen.getByTestId("work-detail-sheet")).toHaveTextContent(
-        "テスト作品",
-      );
-    });
-
-    it("サムネイルを押しても作品詳細シートが開く", async () => {
-      await render(<WatchHistorySection />);
-
-      await fireEvent.press(screen.getByTestId("watch-history-detail-thumb-1"));
+      await fireEvent.press(screen.getByTestId("watch-history-detail-1"));
 
       expect(screen.getByTestId("work-detail-sheet")).toHaveTextContent(
         "テスト作品",
@@ -461,7 +391,7 @@ describe("WatchHistorySection", () => {
 
     it("詳細シートのキャラ Tier 表導線はアニメ一覧と同じ画面へ遷移する", async () => {
       await render(<WatchHistorySection />);
-      await fireEvent.press(screen.getByTestId("watch-history-detail-title-1"));
+      await fireEvent.press(screen.getByTestId("watch-history-detail-1"));
 
       await fireEvent.press(screen.getByTestId("work-detail-open-tier"));
 
@@ -473,13 +403,13 @@ describe("WatchHistorySection", () => {
   });
 
   describe("スクロール構成（issue #470）", () => {
-    it("件数・共有 URL 導線・ソート/絞り込み行は一覧のスクロール領域内にある", async () => {
+    it("AI 視聴傾向カード・件数・ステータスチップは一覧のスクロール領域内にある", async () => {
       await render(<WatchHistorySection />);
 
       const list = within(screen.getByTestId("watch-history-list"));
-      expect(list.getByText("1 件")).toBeTruthy();
-      expect(list.getByTestId("watch-history-share-section")).toBeTruthy();
-      expect(list.getByTestId("watch-history-sort-row")).toBeTruthy();
+      expect(list.getByTestId("watch-history-analysis-card")).toBeTruthy();
+      expect(list.getByText("1 作品を記録")).toBeTruthy();
+      expect(list.getByTestId("watch-history-status-chips")).toBeTruthy();
     });
 
     it("ソートを切り替えても一覧は再マウントされない", async () => {
@@ -490,6 +420,7 @@ describe("WatchHistorySection", () => {
       await render(<WatchHistorySection />);
       const list = screen.getByTestId("watch-history-list");
 
+      await fireEvent.press(screen.getByTestId("watch-history-sort-button"));
       await fireEvent.press(
         screen.getByTestId("watch-history-sort-seasonYear"),
       );
@@ -498,7 +429,7 @@ describe("WatchHistorySection", () => {
     });
   });
 
-  describe("ソート・絞り込み（issue #345）", () => {
+  describe("ソート・ステータスチップ・放送年代（issue #345, #1015）", () => {
     beforeEach(() => {
       mockHistories = [
         {
@@ -530,82 +461,58 @@ describe("WatchHistorySection", () => {
         .getAllByTestId(/^watch-history-item-\d+$/)
         .map((node) => node.props.testID.replace("watch-history-item-", ""));
 
-    it("ソートチップで放送年順・視聴者数順に並べ替わる", async () => {
+    it("並べ替えシートで放送年順・視聴者数順に並べ替わる", async () => {
       await render(<WatchHistorySection />);
 
       expect(renderedOrder()).toEqual(["1", "2", "3"]);
 
+      await fireEvent.press(screen.getByTestId("watch-history-sort-button"));
       await fireEvent.press(
         screen.getByTestId("watch-history-sort-seasonYear"),
       );
       expect(renderedOrder()).toEqual(["3", "2", "1"]);
 
+      await fireEvent.press(screen.getByTestId("watch-history-sort-button"));
       await fireEvent.press(
         screen.getByTestId("watch-history-sort-watchersCount"),
       );
       expect(renderedOrder()).toEqual(["2", "3", "1"]);
     });
 
-    it("ソートチップ行は Web で高さが潰れないよう flex の伸縮を無効にする", async () => {
+    it("ステータスチップ行は Web で高さが潰れないよう flex の伸縮を無効にする", async () => {
       await render(<WatchHistorySection />);
-      expect(screen.getByTestId("watch-history-sort-row")).toHaveStyle({
+      expect(screen.getByTestId("watch-history-status-chips")).toHaveStyle({
         flexGrow: 0,
         flexShrink: 0,
       });
     });
 
-    it("絞り込みシートを開くボタンは選択状態ではなく適用中であることを名前で伝える", async () => {
-      mockHistories = [
-        { annictWorkId: 1, title: "作品1", state: "WATCHED", seasonYear: 2024 },
-      ];
+    it("ステータスチップは複数選択でき、「すべて」で解除できる", async () => {
       await render(<WatchHistorySection />);
 
-      const inactiveButton = screen.getByTestId("watch-history-filter-button");
-      expect(inactiveButton.props.accessibilityState?.selected).toBeUndefined();
-      expect(inactiveButton.props.accessibilityLabel).toBe(
-        "視聴履歴を絞り込む",
+      await fireEvent.press(
+        screen.getByTestId("watch-history-status-chip-WATCHING"),
       );
-
-      await fireEvent.press(inactiveButton);
-      await fireEvent.press(screen.getByLabelText("視聴済で絞り込む"));
-
-      const activeButton = screen.getByTestId("watch-history-filter-button");
-      expect(activeButton.props.accessibilityState?.selected).toBeUndefined();
-      expect(activeButton.props.accessibilityLabel).toBe(
-        "視聴履歴を絞り込む（適用中）",
-      );
-    });
-
-    it("絞り込みシートで視聴状態を選ぶと該当作品だけになる", async () => {
-      await render(<WatchHistorySection />);
-
-      await fireEvent.press(screen.getByTestId("watch-history-filter-button"));
-      expect(screen.getByTestId("watch-history-filter-sheet")).toBeTruthy();
-
-      await fireEvent.press(screen.getByLabelText("視聴中で絞り込む"));
       expect(renderedOrder()).toEqual(["2"]);
+      expect(screen.getByText("1 / 3 作品を記録")).toBeTruthy();
 
-      expect(screen.getByText("1 / 3 件")).toBeTruthy();
+      await fireEvent.press(
+        screen.getByTestId("watch-history-status-chip-WANNA_WATCH"),
+      );
+      expect(renderedOrder()).toEqual(["2", "3"]);
+      expect(screen.getByText("2 / 3 作品を記録")).toBeTruthy();
 
-      await fireEvent.press(screen.getByLabelText("絞り込みをリセット"));
+      await fireEvent.press(
+        screen.getByTestId("watch-history-status-chip-all"),
+      );
       expect(renderedOrder()).toEqual(["1", "2", "3"]);
     });
 
-    it("確定ボタンは「絞り込みを適用」と表示し、押すとシートが閉じる", async () => {
-      await render(<WatchHistorySection />);
-      await fireEvent.press(screen.getByTestId("watch-history-filter-button"));
-
-      const applyButton = screen.getByLabelText("絞り込みを適用");
-      expect(screen.getByText("絞り込みを適用")).toBeTruthy();
-
-      await fireEvent.press(applyButton);
-      expect(screen.queryByTestId("watch-history-filter-sheet")).toBeNull();
-    });
-
-    it("絞り込みシートで放送年代を選ぶと該当年代だけになる", async () => {
+    it("放送年代シートで年代を選ぶと該当年代だけになる", async () => {
       await render(<WatchHistorySection />);
 
-      await fireEvent.press(screen.getByTestId("watch-history-filter-button"));
+      await fireEvent.press(screen.getByTestId("watch-history-decade-button"));
+      expect(screen.getByTestId("watch-history-decade-sheet")).toBeTruthy();
       await fireEvent.press(screen.getByLabelText("2020年代で絞り込む"));
 
       expect(renderedOrder()).toEqual(["2", "3"]);
@@ -614,8 +521,9 @@ describe("WatchHistorySection", () => {
     it("絞り込み結果が 0 件のときは条件不一致のメッセージを出し、履歴なし案内は出さない", async () => {
       await render(<WatchHistorySection />);
 
-      await fireEvent.press(screen.getByTestId("watch-history-filter-button"));
-      await fireEvent.press(screen.getByLabelText("断念で絞り込む"));
+      await fireEvent.press(
+        screen.getByTestId("watch-history-status-chip-STOP_WATCHING"),
+      );
 
       expect(screen.queryAllByTestId(/^watch-history-item-\d+$/)).toHaveLength(
         0,
@@ -624,6 +532,27 @@ describe("WatchHistorySection", () => {
         screen.getByText("絞り込み条件に一致する履歴がありません。"),
       ).toBeTruthy();
       expect(screen.queryByText(/アニメ一覧から追加してください/)).toBeNull();
+    });
+
+    it("30 件を超える履歴は無限スクロールで段階的に追加表示する", async () => {
+      mockHistories = Array.from({ length: 45 }, (_, i) => ({
+        annictWorkId: i + 1,
+        title: `作品 ${i + 1}`,
+        state: "WATCHED",
+      }));
+      await render(<WatchHistorySection />);
+
+      expect(screen.getByTestId("watch-history-count")).toHaveTextContent(
+        "45 作品を記録",
+      );
+      expect(screen.getByTestId("watch-history-list").props.data).toHaveLength(
+        30,
+      );
+
+      await fireEvent(screen.getByTestId("watch-history-list"), "endReached");
+      expect(screen.getByTestId("watch-history-list").props.data).toHaveLength(
+        45,
+      );
     });
   });
 });

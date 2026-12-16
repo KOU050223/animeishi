@@ -364,29 +364,30 @@ describe("PropertyPanel", () => {
 
     beforeEach(() => mockPush.mockClear());
 
-    it("分析をまだしていなければ分析画面への導線を出す", async () => {
+    it("分析をまだしていなければライブラリの視聴履歴を案内し、分析画面への遷移ボタンは出さない", async () => {
       await renderBadgePanel(null);
       expect(
         screen.getByText(
-          "AI 視聴傾向分析をすると、称号とおすすめジャンルがこのバッジに表示されます",
+          "ライブラリの「視聴履歴」で AI 視聴傾向分析をすると、称号とおすすめジャンルがこのバッジに表示されます",
         ),
       ).toBeTruthy();
-      await fireEvent.press(screen.getByLabelText("分析する"));
-      expect(mockPush).toHaveBeenCalledWith("/analysis");
+      expect(screen.queryByLabelText("分析する")).toBeNull();
+      expect(mockPush).not.toHaveBeenCalled();
     });
 
-    it("称号の無い古い分析結果なら分析のやり直しを案内する", async () => {
+    it("称号の無い古い分析結果ならライブラリの視聴履歴からの再分析を案内し、遷移ボタンは出さない", async () => {
       await renderBadgePanel({ epithet: null, recommendedGenres: ["SF"] });
       expect(
-        screen.getByText("称号は分析をやり直すと表示されます"),
+        screen.getByText(
+          "称号はライブラリの「視聴履歴」から分析をやり直すと表示されます",
+        ),
       ).toBeTruthy();
-      expect(screen.getByLabelText("分析をやり直す")).toBeTruthy();
+      expect(screen.queryByLabelText("分析をやり直す")).toBeNull();
     });
 
-    it("称号のある分析結果があれば導線を出さない", async () => {
+    it("称号のある分析結果があれば案内を出さない", async () => {
       await renderBadgePanel({ epithet: "作画オタク", recommendedGenres: [] });
-      expect(screen.queryByLabelText("分析する")).toBeNull();
-      expect(screen.queryByLabelText("分析をやり直す")).toBeNull();
+      expect(screen.queryByText(/ライブラリの「視聴履歴」/)).toBeNull();
     });
   });
 });

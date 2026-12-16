@@ -31,17 +31,13 @@ export function WatchStatusPill({
   const label = state ? t(WATCH_STATUS_LABELS[state]) : t("未設定");
   const backgroundColor = state
     ? watchStatusColor(colors, state)
-    : colors.surfaceTranslucent;
+    : colors.surfaceMuted;
   const contentColor = state ? colors.onPrimary : colors.textSecondary;
   const icon = state ? WATCH_STATUS_PRESENTATION[state].icon : "add";
 
   return (
     <TouchableOpacity
-      style={[
-        styles.pill,
-        { backgroundColor },
-        !state && { borderColor: colors.borderStrong, borderWidth: 1 },
-      ]}
+      style={[styles.pill, { backgroundColor }]}
       hitSlop={HIT_SLOP}
       disabled={disabled}
       onPress={onPress}
