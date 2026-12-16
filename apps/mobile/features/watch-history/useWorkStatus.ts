@@ -94,6 +94,73 @@ function readWorkStatusMutation(mutation: {
   };
 }
 
+function resolveWorkStatusMutations({
+  workId,
+  workMutations,
+  serverStateKnown,
+  serverStateUpdatedAt,
+  normalizedServerState,
+}: {
+  workId: number | null;
+  workMutations: WorkStatusMutation[];
+  serverStateKnown: boolean;
+  serverStateUpdatedAt: number;
+  normalizedServerState: WatchState | null;
+}) {
+  const isSaving = workMutations.some(
+    (mutation) => mutation.status === "pending",
+  );
+  const latestMutation = [...workMutations]
+    .sort((a, b) => a.mutationId - b.mutationId)
+    .at(-1);
+  // 楽観反映もクエリの dataUpdatedAt を進めるので、mutation の完了と
+  // 同時刻の値はサーバー確認済みとみなさない。
+  const mutationConfirmed =
+    latestMutation?.status === "success" &&
+    serverStateKnown &&
+    latestMutation.completedAt > 0 &&
+    serverStateUpdatedAt > latestMutation.completedAt;
+  const useMutationValue =
+    latestMutation != null &&
+    latestMutation.status !== "error" &&
+    !mutationConfirmed &&
+    (latestMutation.status === "pending" ||
+      !serverStateKnown ||
+      normalizedServerState === latestMutation.serverStateAtStart);
+  const currentState = useMutationValue
+    ? latestMutation.targetState
+    : normalizedServerState;
+  return {
+    isSaving,
+    currentState,
+    currentStateKnown: workId != null && (useMutationValue || serverStateKnown),
+  };
+}
+
+function resolveStatusFeedback({
+  workId,
+  statusFeedback,
+  revision,
+  isSaving,
+}: {
+  workId: number | null;
+  statusFeedback: {
+    workId: number;
+    session: number;
+    state: SaveFeedbackState;
+  } | null;
+  revision: number;
+  isSaving: boolean;
+}): SaveFeedbackState | null {
+  const feedback =
+    workId != null &&
+    statusFeedback?.workId === workId &&
+    statusFeedback.session === revision
+      ? statusFeedback.state
+      : null;
+  return feedback ?? (isSaving ? "saving" : null);
+}
+
 export function useWorkStatus({
   workId,
   serverState,
@@ -138,31 +205,14 @@ export function useWorkStatus({
     },
     select: readWorkStatusMutation,
   }).filter((mutation): mutation is WorkStatusMutation => mutation != null);
-  const isSaving = workMutations.some(
-    (mutation) => mutation.status === "pending",
-  );
-  const latestMutation = workMutations
-    .sort((a, b) => a.mutationId - b.mutationId)
-    .at(-1);
-  // 楽観反映もクエリの dataUpdatedAt を進めるので、mutation の完了と
-  // 同時刻の値はサーバー確認済みとみなさない。
-  const mutationConfirmed =
-    latestMutation?.status === "success" &&
-    serverStateKnown &&
-    latestMutation.completedAt > 0 &&
-    serverStateUpdatedAt > latestMutation.completedAt;
-  const useMutationValue =
-    latestMutation != null &&
-    latestMutation.status !== "error" &&
-    !mutationConfirmed &&
-    (latestMutation.status === "pending" ||
-      !serverStateKnown ||
-      normalizedServerState === latestMutation.serverStateAtStart);
-  const currentState = useMutationValue
-    ? latestMutation.targetState
-    : normalizedServerState;
-  const currentStateKnown =
-    workId != null && (useMutationValue || serverStateKnown);
+  const { isSaving, currentState, currentStateKnown } =
+    resolveWorkStatusMutations({
+      workId,
+      workMutations,
+      serverStateKnown,
+      serverStateUpdatedAt,
+      normalizedServerState,
+    });
 
   const detailQueryKey =
     userId && workId != null
@@ -255,17 +305,15 @@ export function useWorkStatus({
     }
   }
 
-  const feedback =
-    workId != null &&
-    statusFeedback?.workId === workId &&
-    statusFeedback.session === statusSession.revision
-      ? statusFeedback.state
-      : null;
-
   return {
     currentState,
     isSaving,
-    feedback: feedback ?? (isSaving ? "saving" : null),
+    feedback: resolveStatusFeedback({
+      workId,
+      statusFeedback,
+      revision: statusSession.revision,
+      isSaving,
+    }),
     changeStatus,
     selectStatus,
     handleEpisodesRecorded,
