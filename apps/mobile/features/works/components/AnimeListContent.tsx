@@ -2,6 +2,8 @@ import { useMemo, useRef, useState, type ComponentProps } from "react";
 import type { TFunction } from "i18next";
 import {
   FlatList,
+  Pressable,
+  StyleSheet,
   Text,
   TouchableOpacity,
   useWindowDimensions,
@@ -31,10 +33,7 @@ import {
 } from "@mobile/features/annict";
 import { Input } from "@mobile/components/ui";
 import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
-import {
-  CardPressable,
-  CardPressableAction,
-} from "@mobile/components/ui/card-pressable";
+import { CardPressableAction } from "@mobile/components/ui/card-pressable";
 import { AnimeListSkeleton } from "./AnimeListSkeleton";
 import { AnimeListFilterSheet } from "./AnimeListFilterSheet";
 import { AnimePoster } from "./AnimePoster";
@@ -61,6 +60,7 @@ import {
   adjacentSeasonParams,
   currentSeason,
   formatSeasonLabel,
+  formatWorkSeason,
   getAnimeListLayout,
   parseSeasonFilterParam,
   toSeasonParam,
@@ -425,6 +425,8 @@ function AnimeCard({
   const [pickerOpen, setPickerOpen] = useState(false);
   const [gateMounted, setGateMounted] = useState(false);
   const [gateOpen, setGateOpen] = useState(false);
+  const [cardPressed, setCardPressed] = useState(false);
+  const broadcastSeason = formatWorkSeason(item, t);
 
   function openStatusPicker() {
     if (isAnnictConnectionLoading) return;
@@ -466,57 +468,86 @@ function AnimeCard({
   return (
     <>
       <View style={{ width: cardWidth }}>
-        <CardPressable
-          style={[styles.card, { width: cardWidth }]}
-          testID={`anime-item-${item.annictWorkId}`}
-          onPress={() => onOpen(item)}
-          accessibilityLabel={
-            status.currentState
-              ? t("{{title}}（{{state}}）の詳細を開く", {
-                  title: item.title,
-                  state: t(WATCH_STATUS_LABELS[status.currentState]),
-                })
-              : t("{{title}}の詳細を開く", { title: item.title })
-          }
-        >
-          <View style={styles.posterContainer}>
-            <AnimePoster uri={item.hostedImageUrl} title={item.title} />
-          </View>
-          <View style={styles.cardBody}>
-            <View style={styles.cardTitleRow}>
-              <Text style={styles.cardTitle} numberOfLines={2}>
-                {item.title}
-              </Text>
-              <CardPressableAction style={styles.cardActions}>
-                <AddToWorkListButton
-                  onPress={() => onAddToList(item)}
-                  title={item.title}
-                  testID={`anime-item-add-to-list-${item.annictWorkId}`}
-                />
-                <FavoriteButton
-                  isFavorite={isFavorite}
-                  disabled={favoriteDisabled}
-                  onPress={() => onToggleFavorite(item.annictWorkId)}
-                  title={item.title}
-                />
-              </CardPressableAction>
+        <View style={[styles.card, { width: cardWidth }]}>
+          {/* カード全体のボタンをコンテンツと兄弟にすると、本文内のピルも
+              VoiceOver で個別にフォーカスできる。 */}
+          <Pressable
+            style={StyleSheet.absoluteFill}
+            testID={`anime-item-${item.annictWorkId}`}
+            onPress={() => onOpen(item)}
+            onPressIn={() => setCardPressed(true)}
+            onPressOut={() => setCardPressed(false)}
+            accessibilityRole="button"
+            accessibilityLabel={
+              status.currentState
+                ? t("{{title}}（{{state}}）の詳細を開く", {
+                    title: item.title,
+                    state: t(WATCH_STATUS_LABELS[status.currentState]),
+                  })
+                : t("{{title}}の詳細を開く", { title: item.title })
+            }
+          />
+          <View
+            pointerEvents="box-none"
+            style={[
+              styles.cardContent,
+              cardPressed && styles.cardContentPressed,
+            ]}
+          >
+            <View pointerEvents="none" style={styles.posterContainer}>
+              <AnimePoster uri={item.hostedImageUrl} title={item.title} />
+            </View>
+            <View pointerEvents="box-none" style={styles.cardBody}>
+              <View pointerEvents="box-none" style={styles.cardTitleRow}>
+                <Text
+                  pointerEvents="none"
+                  style={styles.cardTitle}
+                  numberOfLines={2}
+                >
+                  {item.title}
+                </Text>
+                <CardPressableAction style={styles.cardActions}>
+                  <AddToWorkListButton
+                    onPress={() => onAddToList(item)}
+                    title={item.title}
+                    testID={`anime-item-add-to-list-${item.annictWorkId}`}
+                  />
+                  <FavoriteButton
+                    isFavorite={isFavorite}
+                    disabled={favoriteDisabled}
+                    onPress={() => onToggleFavorite(item.annictWorkId)}
+                    title={item.title}
+                  />
+                </CardPressableAction>
+              </View>
+              <View
+                pointerEvents="box-none"
+                style={styles.cardStatusRow}
+                testID={`anime-item-status-row-${item.annictWorkId}`}
+              >
+                <CardPressableAction>
+                  <View ref={pillAnchorRef} collapsable={false}>
+                    <WatchStatusPill
+                      state={status.currentState}
+                      title={item.title}
+                      disabled={status.isSaving}
+                      onPress={openStatusPicker}
+                      testID={`anime-item-status-${item.annictWorkId}`}
+                    />
+                  </View>
+                </CardPressableAction>
+                {broadcastSeason ? (
+                  <Text
+                    pointerEvents="none"
+                    style={styles.cardMeta}
+                    numberOfLines={1}
+                  >
+                    {broadcastSeason}
+                  </Text>
+                ) : null}
+              </View>
             </View>
           </View>
-        </CardPressable>
-        {/* iOS VoiceOver は TouchableOpacity の内側のボタンを親と一括りにする。
-            ピルだけは詳細ボタンと兄弟にし、個別にフォーカスできるようにする。 */}
-        <View
-          ref={pillAnchorRef}
-          collapsable={false}
-          style={styles.statusPillOverlay}
-        >
-          <WatchStatusPill
-            state={status.currentState}
-            title={item.title}
-            disabled={status.isSaving}
-            onPress={openStatusPicker}
-            testID={`anime-item-status-${item.annictWorkId}`}
-          />
         </View>
       </View>
       {pickerMounted ? (

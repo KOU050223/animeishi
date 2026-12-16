@@ -1,4 +1,10 @@
-import { act, fireEvent, render, screen } from "@testing-library/react-native";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react-native";
 import { loggedInUser } from "@mobile/test-utils/auth";
 import { AnimeListContent } from "./AnimeListContent";
 import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
@@ -215,6 +221,17 @@ describe("AnimeListContent", () => {
       ),
     ).toBeTruthy();
     expect(screen.getByLabelText("テストアニメの詳細を開く")).toBeTruthy();
+  });
+  it("ピルは本文のメタ行に置き、放送時期を右に並べてラベルを省略しない", async () => {
+    mockWatchHistory = [{ annictWorkId: 42, state: "WANNA_WATCH" }];
+    await render(contentElement());
+
+    const row = screen.getByTestId("anime-item-status-row-42");
+    expect(within(row).getByTestId("anime-item-status-42")).toBeTruthy();
+    expect(within(row).getByText("2026年春")).toBeTruthy();
+    expect(
+      within(row).getByText("視聴予定").props.numberOfLines,
+    ).toBeUndefined();
   });
 
   it("ピルから選んだステータスを保存し、選んだ時点でピルが変わる", async () => {
@@ -443,11 +460,11 @@ describe("AnimeListContent", () => {
     );
   });
 
-  it("カードには日本語タイトルだけを出し、放送年や英語タイトルは出さない", async () => {
+  it("カードには日本語タイトルと放送時期を出し、英語タイトルは出さない", async () => {
     await render(contentElement());
 
     expect(screen.getByText("テストアニメ")).toBeTruthy();
-    expect(screen.queryByText("2026年春")).toBeNull();
+    expect(screen.getByText("2026年春")).toBeTruthy();
     expect(screen.queryByText("Hidden English Title")).toBeNull();
   });
 

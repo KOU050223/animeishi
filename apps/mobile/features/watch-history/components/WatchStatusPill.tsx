@@ -53,9 +53,7 @@ export function WatchStatusPill({
       testID={testID}
     >
       <Ionicons name={icon} size={12} color={contentColor} />
-      <Text style={[styles.label, { color: contentColor }]} numberOfLines={1}>
-        {label}
-      </Text>
+      <Text style={[styles.label, { color: contentColor }]}>{label}</Text>
       <Ionicons name="chevron-down" size={12} color={contentColor} />
     </TouchableOpacity>
   );
@@ -64,6 +62,7 @@ export function WatchStatusPill({
 const styles = StyleSheet.create({
   pill: {
     minHeight: 24,
+    flexShrink: 0,
     flexDirection: "row",
     alignItems: "center",
     gap: 4,

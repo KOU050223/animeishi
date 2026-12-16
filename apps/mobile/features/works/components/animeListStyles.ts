@@ -5,8 +5,6 @@ import { GRID_GAP } from "@mobile/components/anime-list/animeListUtils";
 const CARD_PADDING = 10;
 const POSTER_WIDTH = 68;
 const POSTER_HEIGHT = 92;
-const STATUS_PILL_HEIGHT = 24;
-const STATUS_PILL_INSET = 6;
 
 export type AnimeListPalette = {
   accent: string;
@@ -317,13 +315,6 @@ function createStyles(p: AnimeListPalette) {
       width: POSTER_WIDTH,
       height: POSTER_HEIGHT,
     },
-    statusPillOverlay: {
-      position: "absolute",
-      left: CARD_PADDING + STATUS_PILL_INSET,
-      top:
-        CARD_PADDING + POSTER_HEIGHT - STATUS_PILL_HEIGHT - STATUS_PILL_INSET,
-      zIndex: 2,
-    },
     poster: {
       width: POSTER_WIDTH,
       height: POSTER_HEIGHT,
@@ -356,6 +347,15 @@ function createStyles(p: AnimeListPalette) {
       fontSize: 8,
       fontWeight: "900",
     },
+    cardContent: {
+      flex: 1,
+      minWidth: 0,
+      flexDirection: "row",
+      gap: 13,
+    },
+    cardContentPressed: {
+      opacity: 0.72,
+    },
     cardBody: {
       flex: 1,
       minWidth: 0,
@@ -378,6 +378,21 @@ function createStyles(p: AnimeListPalette) {
     cardActions: {
       flexDirection: "row",
       gap: 8,
+    },
+    cardStatusRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginTop: 2,
+      minHeight: 24,
+    },
+    cardMeta: {
+      flexShrink: 1,
+      minWidth: 0,
+      color: p.cardSubtitle,
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: "600",
     },
     genreChip: {
       maxWidth: 92,
