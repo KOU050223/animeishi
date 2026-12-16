@@ -81,6 +81,7 @@ function item(
   return {
     season: null,
     annictWorkId: null,
+    itemCount: 0,
     shared: false,
     isPublic: false,
     updatedAt: "2026-03-01T00:00:00Z",

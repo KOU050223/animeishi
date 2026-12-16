@@ -642,6 +642,25 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
      * created_at の unix 秒）。user_id 自体が "_" を含むので
      * 先頭の "_" だけで区切る。
      */
+    async countPublicUsers(): Promise<number> {
+      const notBlockedCondition = notBlockedBetween(
+        db,
+        currentUserId,
+        users.id,
+      );
+      const [row] = await db
+        .select({ total: count() })
+        .from(users)
+        .where(
+          and(
+            eq(users.isPublic, true),
+            isNull(users.publicListExclusion),
+            notBlockedCondition,
+          ),
+        );
+      return row?.total ?? 0;
+    },
+
     async getPublicUsers(input: {
       sort: PublicUsersSort;
       cursor?: string | undefined;

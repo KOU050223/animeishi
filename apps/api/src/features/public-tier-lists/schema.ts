@@ -79,6 +79,7 @@ export const listPublicTierListsRoute = createRoute({
               }),
             ),
             nextCursor: z.string().nullable(),
+            totalCount: z.number(),
           }),
         },
       },

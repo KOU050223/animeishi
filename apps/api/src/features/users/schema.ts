@@ -153,6 +153,7 @@ export const listPublicUsersRoute = createRoute({
               }),
             ),
             nextCursor: z.string().nullable(),
+            totalCount: z.number(),
           }),
         },
       },

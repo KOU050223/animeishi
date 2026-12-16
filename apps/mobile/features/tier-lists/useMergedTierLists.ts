@@ -24,6 +24,7 @@ export type MergedTierListItem = {
   season: string | null;
   annictWorkId: number | null;
   title: string;
+  itemCount: number;
   shared: boolean;
   isPublic: boolean;
   updatedAt: string;
@@ -41,6 +42,7 @@ export function useMergedTierLists() {
       season: l.season,
       annictWorkId: l.annictWorkId,
       title: l.title,
+      itemCount: l.itemCount,
       shared: l.shareToken != null,
       isPublic: l.isPublic,
       updatedAt: String(l.updatedAt),

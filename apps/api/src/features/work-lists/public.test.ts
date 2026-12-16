@@ -170,7 +170,11 @@ describe("公開作品リスト API", () => {
 
       const res = await getPublic(app);
       expect(res.status).toBe(200);
-      const body = await res.json<{ items: PublicListItem[] }>();
+      const body = await res.json<{
+        items: PublicListItem[];
+        totalCount: number;
+      }>();
+      expect(body.totalCount).toBe(1);
       expect(body.items.map((i) => i.title)).toEqual(["公開リスト"]);
       expect(body.items[0]?.owner.username).toBe("リスト所有者");
       expect(body.items[0]?.likedByMe).toBe(false);

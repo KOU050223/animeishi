@@ -1,9 +1,8 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
 import {
   ActivityIndicator,
-  FlatList,
+  Pressable,
   ScrollView,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -11,6 +10,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { Text } from "@mobile/components/ui";
 import { useThemeColors } from "@mobile/lib/theme";
 import { featureFlags } from "@mobile/lib/featureFlags";
 import {
@@ -21,25 +21,28 @@ import { useWorkLists } from "@mobile/features/work-lists/useWorkLists";
 import { CharacterTierWorkPicker } from "@mobile/features/tier-lists/components/CharacterTierWorkPicker";
 import type { TierItem } from "@mobile/features/tier-lists/types";
 
-const RAIL_MAX_ITEMS = 10;
+const PREVIEW_MAX_ITEMS = 3;
 
-const KIND_BADGE_STYLES: Record<MergedTierListItem["kind"], string> = {
-  season:
-    "bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300",
-  character: "bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300",
-  custom: "bg-emerald-100 text-success-text dark:bg-emerald-950",
+type CreateTileConfig = {
+  key: string;
+  icon: ComponentProps<typeof Ionicons>["name"];
+  label: string;
+  sub: string;
+  onPress: () => void;
+  testID: string;
 };
 
 export function CreateSection() {
   const { t } = useTranslation();
   const router = useRouter();
-  const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const mergedTierLists = useMergedTierLists();
   const workLists = useWorkLists();
-  const tierItems = mergedTierLists.items.slice(0, RAIL_MAX_ITEMS);
+  const tierItems = mergedTierLists.items.slice(0, PREVIEW_MAX_ITEMS);
+  const allWorkLists = workLists.data ?? [];
+  const workListItems = allWorkLists.slice(0, PREVIEW_MAX_ITEMS);
 
   const openCharacterTierList = (work: TierItem) => {
     setPickerOpen(false);
@@ -53,6 +56,60 @@ export function CreateSection() {
     });
   };
 
+  const hasExtraTierKinds =
+    featureFlags.characterTierList || featureFlags.customTierList;
+  const tiles: CreateTileConfig[] = [
+    {
+      key: "work-tier",
+      icon: "trophy-outline",
+      label: hasExtraTierKinds ? t("作品 Tier") : t("Tier 表"),
+      sub: t("今期の作品をランク分け"),
+      onPress: () => router.push("/tier-list"),
+      testID: "hiroba-create-work-tier",
+    },
+    ...(featureFlags.characterTierList
+      ? [
+          {
+            key: "character-tier",
+            icon: "people-outline" as const,
+            label: t("キャラ Tier"),
+            sub: t("作品のキャラを並べる"),
+            onPress: () => setPickerOpen(true),
+            testID: "hiroba-create-character-tier",
+          },
+        ]
+      : []),
+    ...(featureFlags.customTierList
+      ? [
+          {
+            key: "custom-tier",
+            icon: "sparkles-outline" as const,
+            label: t("自由 Tier"),
+            sub: t("好きなテーマで作る"),
+            onPress: () =>
+              router.push({
+                pathname: "/tier-list",
+                params: { kind: "custom" },
+              }),
+            testID: "hiroba-create-custom-tier",
+          },
+        ]
+      : []),
+    {
+      key: "work-list",
+      icon: "list-outline",
+      label: t("作品リスト"),
+      sub: t("テーマで作品を集める"),
+      onPress: () => router.push("/work-list"),
+      testID: "hiroba-create-work-list",
+    },
+  ];
+
+  const tileRows: CreateTileConfig[][] = [];
+  for (let i = 0; i < tiles.length; i += 2) {
+    tileRows.push(tiles.slice(i, i + 2));
+  }
+
   return (
     <ScrollView
       className="flex-1"
@@ -61,140 +118,88 @@ export function CreateSection() {
         paddingHorizontal: 16,
         // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
         paddingBottom: 32 + insets.bottom,
-        paddingTop: 4,
+        paddingTop: 12,
       }}
     >
-      <Text className="text-base font-semibold text-foreground">
-        {t("新しく作る")}
-      </Text>
-      <View className="mt-3 flex-row gap-3">
-        <CreateTile
-          icon="trophy-outline"
-          tint="indigo"
-          label={t("作品 Tier")}
-          sub={t("シーズンの作品を振り分け")}
-          onPress={() => router.push("/tier-list")}
-          testID="hiroba-create-work-tier"
-        />
-        {featureFlags.characterTierList ? (
-          <CreateTile
-            icon="people-outline"
-            tint="rose"
-            label={t("キャラ Tier")}
-            sub={t("作品のキャラを並べる")}
-            onPress={() => setPickerOpen(true)}
-            testID="hiroba-create-character-tier"
-          />
-        ) : null}
-      </View>
-      <View className="mt-3 flex-row gap-3">
-        {featureFlags.customTierList ? (
-          <CreateTile
-            icon="sparkles-outline"
-            tint="emerald"
-            label={t("自由 Tier")}
-            sub={t("好きなテーマで作る")}
-            onPress={() =>
-              router.push({
-                pathname: "/tier-list",
-                params: { kind: "custom" },
-              })
-            }
-            testID="hiroba-create-custom-tier"
-          />
-        ) : null}
-        <CreateTile
-          icon="list-outline"
-          tint="amber"
-          label={t("作品リスト")}
-          sub={t("テーマ別リストを作る")}
-          onPress={() => router.push("/work-list")}
-          testID="hiroba-create-work-list"
-        />
+      <View className="gap-3">
+        {tileRows.map((row) => (
+          <View
+            key={row.map((tile) => tile.key).join("-")}
+            className="flex-row gap-3"
+          >
+            {row.map((tile) => (
+              <CreateTile
+                key={tile.key}
+                icon={tile.icon}
+                label={tile.label}
+                sub={tile.sub}
+                onPress={tile.onPress}
+                testID={tile.testID}
+              />
+            ))}
+            {row.length === 1 ? <View className="flex-1" /> : null}
+          </View>
+        ))}
       </View>
 
-      <TouchableOpacity
-        className="mt-6 rounded-xl border border-violet-200 bg-violet-50 p-4 dark:border-violet-800 dark:bg-violet-950"
-        onPress={() => router.push("/analysis")}
-        accessibilityRole="button"
-        accessibilityLabel={t("AI 視聴傾向分析を開く")}
-        testID="hiroba-analysis-card"
-      >
-        <View className="flex-row items-center gap-1.5">
-          <Ionicons
-            name="analytics-outline"
-            size={16}
-            color={colors.primaryText}
-          />
-          <Text className="text-base font-semibold text-violet-700 dark:text-violet-300">
-            {t("AI 視聴傾向分析")}
-          </Text>
-        </View>
-        <Text className="mt-1 text-sm text-violet-900/70 dark:text-violet-200/70">
-          {t("視聴履歴をもとに、AI が傾向とおすすめを分析します")}
-        </Text>
-      </TouchableOpacity>
-
-      <RailHeader
-        title={t("Tier 表")}
+      <SectionHeader
+        title={t("自分の Tier 表")}
+        totalCount={
+          mergedTierLists.isLoading || mergedTierLists.isError
+            ? null
+            : mergedTierLists.items.length
+        }
         onSeeAll={() => router.push("/tier-lists")}
         seeAllTestID="hiroba-tier-rail-see-all"
       />
-      <RailStatus
+      <SectionListCard
         isLoading={mergedTierLists.isLoading}
         isError={mergedTierLists.isError}
         isEmpty={tierItems.length === 0}
         emptyText={t("まだありません。上のボタンから作れます")}
+        testID="hiroba-tier-rail"
       >
-        <FlatList
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="mt-3"
-          contentContainerClassName="gap-3"
-          testID="hiroba-tier-rail"
-          data={tierItems}
-          keyExtractor={(item) => item.key}
-          renderItem={({ item }) => (
-            <TierRailCard
-              item={item}
-              onPress={() => router.push(tierItemHref(item))}
-            />
-          )}
-        />
-      </RailStatus>
+        {tierItems.map((item, index) => (
+          <TierListRow
+            key={item.key}
+            item={item}
+            isLast={index === tierItems.length - 1}
+            onPress={() => router.push(tierItemHref(item))}
+          />
+        ))}
+      </SectionListCard>
 
-      <RailHeader
-        title={t("作品リスト")}
+      <SectionHeader
+        title={t("自分の作品リスト")}
+        totalCount={
+          workLists.isLoading || workLists.isError || workLists.data == null
+            ? null
+            : allWorkLists.length
+        }
         onSeeAll={() => router.push("/work-lists")}
         seeAllTestID="hiroba-work-list-rail-see-all"
       />
-      <RailStatus
+      <SectionListCard
         isLoading={workLists.isLoading}
         isError={workLists.isError}
-        isEmpty={(workLists.data ?? []).length === 0}
+        isEmpty={workListItems.length === 0}
         emptyText={t("まだありません。「作品リスト」から作れます")}
+        testID="hiroba-work-list-rail"
       >
-        <FlatList
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          className="mt-3"
-          contentContainerClassName="gap-3"
-          testID="hiroba-work-list-rail"
-          data={(workLists.data ?? []).slice(0, RAIL_MAX_ITEMS)}
-          keyExtractor={(item) => String(item.id)}
-          renderItem={({ item }) => (
-            <WorkListRailCard
-              item={item}
-              onPress={() =>
-                router.push({
-                  pathname: "/work-list",
-                  params: { id: String(item.id) },
-                })
-              }
-            />
-          )}
-        />
-      </RailStatus>
+        {workListItems.map((item, index) => (
+          <WorkListRow
+            key={item.id}
+            item={item}
+            isLast={index === workListItems.length - 1}
+            onPress={() =>
+              router.push({
+                pathname: "/work-list",
+                params: { id: String(item.id) },
+              })
+            }
+          />
+        ))}
+      </SectionListCard>
 
       <CharacterTierWorkPicker
         visible={pickerOpen}
@@ -205,39 +210,45 @@ export function CreateSection() {
   );
 }
 
-function RailStatus({
+function SectionListCard({
   isLoading,
   isError,
   isEmpty,
   emptyText,
+  testID,
   children,
 }: {
   isLoading: boolean;
   isError: boolean;
   isEmpty: boolean;
   emptyText: string;
+  testID: string;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  if (isLoading) {
-    return (
-      <View className="items-center py-6">
-        <ActivityIndicator color={colors.textMuted} />
-      </View>
-    );
-  }
-  if (isError) {
-    return (
-      <Text className="mt-3 text-sm text-muted">
-        {t("一覧を取得できませんでした")}
-      </Text>
-    );
-  }
-  if (isEmpty) {
-    return <Text className="mt-3 text-sm text-muted">{emptyText}</Text>;
-  }
-  return children;
+  return (
+    <View
+      className="mt-3 overflow-hidden rounded-sheet border border-border bg-surface"
+      testID={testID}
+    >
+      {isLoading ? (
+        <View className="items-center py-6">
+          <ActivityIndicator color={colors.textMuted} />
+        </View>
+      ) : isError ? (
+        <Text variant="subhead" tone="muted" className="px-4 py-5 text-center">
+          {t("一覧を取得できませんでした")}
+        </Text>
+      ) : isEmpty ? (
+        <Text variant="subhead" tone="muted" className="px-4 py-5 text-center">
+          {emptyText}
+        </Text>
+      ) : (
+        children
+      )}
+    </View>
+  );
 }
 
 const KIND_LABELS = {
@@ -268,22 +279,54 @@ function tierItemHref(item: MergedTierListItem) {
   };
 }
 
-function TierRailCard({
+function VisibilityIndicator({
+  isPublic,
+  shared,
+}: {
+  isPublic: boolean;
+  shared: boolean;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const iconName: ComponentProps<typeof Ionicons>["name"] = isPublic
+    ? "globe-outline"
+    : shared
+      ? "link-outline"
+      : "lock-closed-outline";
+  const label = isPublic ? t("公開") : shared ? t("リンク共有") : t("非公開");
+
+  return (
+    <View className="flex-row items-center gap-1">
+      <Ionicons name={iconName} size={13} color={colors.textMuted} />
+      <Text variant="caption" tone="muted">
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+function TierListRow({
   item,
+  isLast,
   onPress,
 }: {
   item: MergedTierListItem;
+  isLast: boolean;
   onPress: () => void;
 }) {
   const { t } = useTranslation();
+  const colors = useThemeColors();
   const kindLabel = t(KIND_LABELS[item.kind]);
-  const status = [
-    item.shared ? t("リンク共有中") : null,
-    item.isPublic ? t("ひろばに公開中") : null,
-  ].filter(Boolean);
+  const countLabel =
+    item.kind === "character"
+      ? t("{{count}} キャラ", { count: item.itemCount })
+      : t("{{count}} 作品", { count: item.itemCount });
+
   return (
-    <TouchableOpacity
-      className="w-40 rounded-xl border border-border bg-surface p-3"
+    <Pressable
+      className={`flex-row items-center gap-3 px-4 py-3${
+        isLast ? "" : " border-b border-border-muted"
+      }`}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t("{{kind}}の Tier 表「{{title}}」を開く", {
@@ -292,25 +335,19 @@ function TierRailCard({
       })}
       testID={`hiroba-tier-item-${item.key}`}
     >
-      <View className="self-start">
-        <Text
-          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${KIND_BADGE_STYLES[item.kind]}`}
-        >
-          {kindLabel}
+      <View className="flex-1 gap-0.5">
+        <Text variant="subtitle" numberOfLines={1}>
+          {item.title}
         </Text>
+        <View className="flex-row items-center gap-2.5">
+          <Text variant="subhead" tone="muted">
+            {countLabel}
+          </Text>
+          <VisibilityIndicator isPublic={item.isPublic} shared={item.shared} />
+        </View>
       </View>
-      <Text
-        className="mt-2 text-sm font-medium text-foreground"
-        numberOfLines={2}
-      >
-        {item.title}
-      </Text>
-      {status.length > 0 ? (
-        <Text className="mt-1 text-[11px] text-muted">
-          {status.join(" ・ ")}
-        </Text>
-      ) : null}
-    </TouchableOpacity>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
@@ -318,17 +355,22 @@ type WorkListSummary = NonNullable<
   ReturnType<typeof useWorkLists>["data"]
 >[number];
 
-function WorkListRailCard({
+function WorkListRow({
   item,
+  isLast,
   onPress,
 }: {
   item: WorkListSummary;
+  isLast: boolean;
   onPress: () => void;
 }) {
   const { t } = useTranslation();
+  const colors = useThemeColors();
   return (
-    <TouchableOpacity
-      className="w-40 rounded-xl border border-border bg-surface p-3"
+    <Pressable
+      className={`flex-row items-center gap-3 px-4 py-3${
+        isLast ? "" : " border-b border-border-muted"
+      }`}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t("作品リスト「{{title}}」を開く", {
@@ -336,52 +378,33 @@ function WorkListRailCard({
       })}
       testID={`hiroba-work-list-item-${item.id}`}
     >
-      <Text className="text-sm font-medium text-foreground" numberOfLines={2}>
-        {item.title}
-      </Text>
-      <Text className="mt-1 text-[11px] text-muted">
-        {t("{{count}} 作品{{sharing}}", {
-          count: item.itemCount,
-          sharing: item.shareToken ? ` · ${t("共有中")}` : "",
-        })}
-      </Text>
-    </TouchableOpacity>
+      <View className="flex-1 gap-0.5">
+        <Text variant="subtitle" numberOfLines={1}>
+          {item.title}
+        </Text>
+        <View className="flex-row items-center gap-2.5">
+          <Text variant="subhead" tone="muted">
+            {t("{{count}} 作品", { count: item.itemCount })}
+          </Text>
+          <VisibilityIndicator
+            isPublic={item.isPublic}
+            shared={item.shareToken != null}
+          />
+        </View>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
-const TILE_TINTS = {
-  indigo: {
-    tile: "border-indigo-200 bg-primary-soft dark:border-indigo-800",
-    label: "text-indigo-700 dark:text-indigo-300",
-    sub: "text-indigo-900/70 dark:text-indigo-200/70",
-  },
-  rose: {
-    tile: "border-rose-200 bg-rose-50 dark:border-rose-800 dark:bg-rose-950",
-    label: "text-rose-700 dark:text-rose-300",
-    sub: "text-rose-900/70 dark:text-rose-200/70",
-  },
-  emerald: {
-    tile: "border-emerald-200 bg-emerald-50 dark:border-emerald-800 dark:bg-emerald-950",
-    label: "text-success-text",
-    sub: "text-success-text",
-  },
-  amber: {
-    tile: "border-amber-200 bg-amber-50 dark:border-amber-800 dark:bg-amber-950",
-    label: "text-amber-700 dark:text-amber-300",
-    sub: "text-amber-900/70 dark:text-amber-200/70",
-  },
-} as const;
-
 function CreateTile({
   icon,
-  tint,
   label,
   sub,
   onPress,
   testID,
 }: {
   icon: ComponentProps<typeof Ionicons>["name"];
-  tint: keyof typeof TILE_TINTS;
   label: string;
   sub: string;
   onPress: () => void;
@@ -389,47 +412,60 @@ function CreateTile({
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const styles = TILE_TINTS[tint];
   return (
     <TouchableOpacity
-      className={`flex-1 rounded-xl border p-3.5 ${styles.tile}`}
+      className="flex-1 gap-2.5 rounded-sheet border border-border bg-surface p-4"
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t("{{label}}を作る", { label })}
       testID={testID}
     >
-      <View className="flex-row items-center gap-1.5">
-        <Ionicons name={icon} size={15} color={colors.primaryText} />
-        <Text className={`text-sm font-semibold ${styles.label}`}>{label}</Text>
+      <View className="flex-row items-center justify-between">
+        <View className="h-9 w-9 items-center justify-center">
+          <Ionicons name={icon} size={20} color={colors.primary} />
+        </View>
+        <Ionicons name="add" size={20} color={colors.textMuted} />
       </View>
-      <Text className={`mt-1 text-xs ${styles.sub}`}>{sub}</Text>
+      <View className="gap-0.5">
+        <Text variant="subtitle">{label}</Text>
+        <Text variant="subhead" tone="muted">
+          {sub}
+        </Text>
+      </View>
     </TouchableOpacity>
   );
 }
 
-function RailHeader({
+function SectionHeader({
   title,
+  totalCount,
   onSeeAll,
   seeAllTestID,
 }: {
   title: string;
+  totalCount: number | null;
   onSeeAll: () => void;
   seeAllTestID: string;
 }) {
   const { t } = useTranslation();
+  const moreLabel =
+    totalCount != null && totalCount > 0
+      ? t("すべて（{{count}}）", { count: totalCount })
+      : t("すべて");
   return (
-    <View className="mt-8 flex-row items-baseline justify-between">
-      <Text className="text-base font-semibold text-foreground">{title}</Text>
-      <TouchableOpacity
+    <View className="mt-6 flex-row items-baseline justify-between">
+      <Text variant="title">{title}</Text>
+      <Pressable
         onPress={onSeeAll}
         accessibilityRole="button"
         accessibilityLabel={t("{{title}}をすべて見る", { title })}
+        hitSlop={8}
         testID={seeAllTestID}
       >
-        <Text className="text-sm font-medium text-primary-text">
-          {t("すべて見る")}
+        <Text variant="body" tone="primary" className="font-medium">
+          {moreLabel}
         </Text>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 }

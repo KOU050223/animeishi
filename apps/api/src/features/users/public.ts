@@ -37,11 +37,14 @@ const publicUsersRoute = app
     const { sort = "likes", cursor, limit } = c.req.valid("query");
     const db = createDb(getBindings(c).DB);
     const repo = usersRepository(db, c.var.clerkUserId);
-    const { items, hasMore } = await repo.getPublicUsers({
-      sort,
-      cursor,
-      limit: Math.min(Number(limit ?? LIST_LIMIT_DEFAULT), LIST_LIMIT_MAX),
-    });
+    const [{ items, hasMore }, totalCount] = await Promise.all([
+      repo.getPublicUsers({
+        sort,
+        cursor,
+        limit: Math.min(Number(limit ?? LIST_LIMIT_DEFAULT), LIST_LIMIT_MAX),
+      }),
+      repo.countPublicUsers(),
+    ]);
     const lastItem = items[items.length - 1];
     const nextCursor =
       hasMore && lastItem
@@ -65,7 +68,7 @@ const publicUsersRoute = app
         };
       }),
     );
-    return c.json({ items: responseItems, nextCursor }, 200);
+    return c.json({ items: responseItems, nextCursor, totalCount }, 200);
   })
   .openapi(likeUserRoute, async (c) => {
     const { id } = c.req.valid("param");

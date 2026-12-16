@@ -107,13 +107,17 @@ beforeEach(() => {
 });
 
 describe("DiscoverTierLists", () => {
-  it("ソート切り替えの 2 つのセグメントを出す", async () => {
+  it("ソートメニューを開くと 2 つの並び順を出す", async () => {
     await render(<DiscoverTierLists />);
+    expect(screen.getByTestId("hiroba-discover-count")).toHaveTextContent(
+      "1 件",
+    );
+    await fireEvent.press(screen.getByTestId("hiroba-tier-sort-button"));
     expect(screen.getByTestId("hiroba-tier-sort-likes")).toBeTruthy();
     expect(screen.getByTestId("hiroba-tier-sort-new")).toBeTruthy();
   });
 
-  it("公開 tier 表のカードにタイトル・種別・所有者・いいね数を出す", async () => {
+  it("公開 tier 表のカードにタイトル・種別と所有者・いいね数を出す", async () => {
     mockItems = [
       publicItem(5, { likeCount: 42 }),
       publicItem(6, {
@@ -128,9 +132,7 @@ describe("DiscoverTierLists", () => {
 
     expect(screen.getByTestId("public-tier-list-season-5")).toBeTruthy();
     expect(screen.getByText("公開Tier表5")).toBeTruthy();
-    expect(screen.getByText("シーズン ・ other ・ 5 アイテム")).toBeTruthy();
-    expect(screen.getByText("キャラ ・ other ・ 5 アイテム")).toBeTruthy();
-    expect(screen.getByText("自由 ・ other ・ 5 アイテム")).toBeTruthy();
+    expect(screen.getAllByText("Tier 表 · other")).toHaveLength(3);
     expect(screen.getByText("42")).toBeTruthy();
   });
 

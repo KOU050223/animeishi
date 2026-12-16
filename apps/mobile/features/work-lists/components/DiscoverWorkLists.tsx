@@ -2,22 +2,22 @@ import { useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useAuth } from "@clerk/expo";
 import { useTranslation } from "react-i18next";
-import { SegmentedControl } from "@mobile/components/ui";
+import { Text } from "@mobile/components/ui";
 import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
 import { WorkDetailPressable } from "@mobile/components/anime-list/WorkDetailPressable";
 import {
   CardPressable,
   CardPressableAction,
 } from "@mobile/components/ui/card-pressable";
+import { DiscoverHeader } from "@mobile/components/hiroba/DiscoverHeader";
+import { DiscoverCardMeta } from "@mobile/components/hiroba/DiscoverCardMeta";
 import { WorkListReportSheet } from "@mobile/features/work-lists/components/WorkListReportSheet";
 import { alert } from "@mobile/lib/dialog";
 import { ApiRequestError } from "@mobile/lib/apiError";
@@ -31,13 +31,21 @@ import {
 import { useReportWorkListFlow } from "@mobile/features/work-lists/useReportWorkListFlow";
 import type { ReportReason } from "@mobile/features/users/useModeration";
 
-export function DiscoverWorkLists() {
+export function DiscoverWorkLists({
+  sort: controlledSort,
+  onChangeSort,
+}: {
+  sort?: PublicWorkListSort;
+  onChangeSort?: (next: PublicWorkListSort) => void;
+} = {}) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { userId } = useAuth();
-  const [sort, setSort] = useState<PublicWorkListSort>("likes");
+  const [localSort, setLocalSort] = useState<PublicWorkListSort>("likes");
+  const sort = controlledSort ?? localSort;
+  const setSort = onChangeSort ?? setLocalSort;
   const [refreshing, setRefreshing] = useState(false);
   const [reportTarget, setReportTarget] = useState<PublicWorkListItem | null>(
     null,
@@ -48,6 +56,13 @@ export function DiscoverWorkLists() {
   const reportFlow = useReportWorkListFlow();
 
   const items = list.data?.pages.flatMap((page) => page.items) ?? [];
+  const firstPage = list.data?.pages[0];
+  const totalCount =
+    list.isLoading || (list.isError && items.length === 0)
+      ? null
+      : firstPage
+        ? (firstPage.totalCount ?? items.length)
+        : null;
 
   function onRefresh() {
     setRefreshing(true);
@@ -92,21 +107,11 @@ export function DiscoverWorkLists() {
 
   return (
     <View className="flex-1" testID="hiroba-discover-work-lists">
-      <SegmentedControl
-        items={[
-          {
-            label: t("いいね順"),
-            active: sort === "likes",
-            onPress: () => setSort("likes"),
-            testID: "hiroba-discover-sort-likes",
-          },
-          {
-            label: t("新着順"),
-            active: sort === "new",
-            onPress: () => setSort("new"),
-            testID: "hiroba-discover-sort-new",
-          },
-        ]}
+      <DiscoverHeader
+        totalCount={totalCount}
+        sort={sort}
+        onChangeSort={setSort}
+        sortTestIdPrefix="hiroba-discover-sort"
       />
       {list.isLoading ? (
         <View className="flex-1 items-center justify-center">
@@ -114,17 +119,19 @@ export function DiscoverWorkLists() {
         </View>
       ) : list.isError && items.length === 0 ? (
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="mb-4 text-center text-muted">
+          <Text tone="muted" className="mb-4 text-center">
             {t("公開作品リストを取得できませんでした")}
           </Text>
           <TouchableOpacity
-            className="rounded-lg bg-primary px-6 py-3"
+            className="rounded-control bg-primary px-6 py-3"
             onPress={() => void list.refetch()}
             accessibilityRole="button"
             accessibilityLabel={t("再読み込み")}
             testID="hiroba-discover-retry"
           >
-            <Text className="font-semibold text-white">{t("再読み込み")}</Text>
+            <Text tone="onPrimary" className="font-semibold">
+              {t("再読み込み")}
+            </Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -143,7 +150,7 @@ export function DiscoverWorkLists() {
             paddingHorizontal: 16,
             // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
             paddingBottom: 32 + insets.bottom,
-            paddingTop: 8,
+            paddingTop: 4,
           }}
           testID="hiroba-discover-list"
           renderItem={({ item }) => (
@@ -163,7 +170,7 @@ export function DiscoverWorkLists() {
           )}
           ListEmptyComponent={
             <View className="items-center justify-center py-16">
-              <Text className="text-center text-muted">
+              <Text tone="muted" className="text-center">
                 {t("まだ公開されている作品リストはありません")}
               </Text>
             </View>
@@ -188,7 +195,7 @@ export function DiscoverWorkLists() {
   );
 }
 
-function PublicWorkListCard({
+export function PublicWorkListCard({
   item,
   isOwn,
   likePending,
@@ -204,90 +211,60 @@ function PublicWorkListCard({
   onPressReport: () => void;
 }) {
   const { t } = useTranslation();
-  const colors = useThemeColors();
   return (
     <View
-      className="rounded-xl border border-border bg-surface p-3"
+      className="rounded-sheet border border-border bg-surface p-3.5"
       testID={`public-work-list-${item.id}`}
     >
-      {/* カード本体は詳細画面へ遷移。いいね・通報は内側の個別ボタン。
-          サムネイルも個別のボタン（作品詳細）なので、Web の <button>
-          入れ子を避ける CardPressable でカード側を作る。 */}
+      {/* カード本体は詳細画面へ遷移。サムネイル・いいね・通報は内側の
+          個別ボタンなので、Web の <button> 入れ子を避ける CardPressable を
+          使う。 */}
       <CardPressable
         onPress={onPress}
         accessibilityLabel={t("「{{title}}」を開く", { title: item.title })}
         testID={`public-work-list-open-${item.id}`}
       >
         {item.thumbnails.length > 0 ? (
-          <View className="mb-2 flex-row gap-1.5">
+          <View className="mb-3 flex-row gap-1.5 rounded-control bg-surface-muted p-2.5">
             {item.thumbnails.map((thumb) => (
               <CardPressableAction key={thumb.annictWorkId}>
                 <WorkDetailPressable work={thumb}>
                   <WorkThumbnail
                     uri={thumb.hostedImageUrl}
                     title={thumb.title}
-                    width={40}
-                    height={56}
+                    width={52}
+                    height={72}
                   />
                 </WorkDetailPressable>
               </CardPressableAction>
             ))}
           </View>
         ) : null}
-        <Text className="text-sm font-medium text-foreground" numberOfLines={2}>
-          {item.title}
-        </Text>
-        <Text className="mt-0.5 text-xs text-muted">
-          {item.owner.username} ・{" "}
-          {t("{{count}} 作品", { count: item.itemCount })}
-        </Text>
-      </CardPressable>
-      <View className="mt-2 flex-row items-center justify-between">
-        <TouchableOpacity
-          className="flex-row items-center gap-1 rounded-md px-1.5 py-1"
-          onPress={onPressLike}
-          disabled={isOwn || likePending}
-          accessibilityRole="button"
-          accessibilityLabel={
+        <DiscoverCardMeta
+          title={item.title}
+          subtitle={t("作品リスト · {{username}}", {
+            username: item.owner.username,
+          })}
+          ownerUsername={item.owner.username}
+          ownerProfileImageUrl={item.owner.profileImageUrl}
+          likeCount={item.likeCount}
+          likedByMe={item.likedByMe}
+          isOwn={isOwn}
+          likePending={likePending}
+          likeAccessibilityLabel={
             item.likedByMe
               ? t("「{{title}}」のいいねを取り消す", { title: item.title })
               : t("「{{title}}」にいいね", { title: item.title })
           }
-          accessibilityState={{ disabled: isOwn || likePending }}
-          testID={`work-list-like-${item.id}`}
-        >
-          <Ionicons
-            name={item.likedByMe ? "heart" : "heart-outline"}
-            size={18}
-            color={
-              isOwn
-                ? colors.border
-                : item.likedByMe
-                  ? colors.danger
-                  : colors.textMuted
-            }
-          />
-          <Text
-            className={`text-sm font-medium ${
-              item.likedByMe ? "text-danger" : "text-muted"
-            }`}
-          >
-            {item.likeCount}
-          </Text>
-        </TouchableOpacity>
-        {!isOwn ? (
-          <TouchableOpacity
-            className="flex-row items-center gap-1 rounded-md px-1.5 py-1"
-            onPress={onPressReport}
-            accessibilityRole="button"
-            accessibilityLabel={t("「{{name}}」を通報", { name: item.title })}
-            testID={`work-list-report-${item.id}`}
-          >
-            <Ionicons name="flag-outline" size={14} color={colors.textMuted} />
-            <Text className="text-xs text-muted">{t("通報")}</Text>
-          </TouchableOpacity>
-        ) : null}
-      </View>
+          likeTestID={`work-list-like-${item.id}`}
+          onPressLike={onPressLike}
+          reportAccessibilityLabel={t("「{{name}}」を通報", {
+            name: item.title,
+          })}
+          reportTestID={`work-list-report-${item.id}`}
+          onPressReport={onPressReport}
+        />
+      </CardPressable>
     </View>
   );
 }

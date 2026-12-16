@@ -348,6 +348,20 @@ export function workListsRepository(db: DrizzleDb, currentUserId: string) {
       return true;
     },
 
+    async countPublicWorkLists(): Promise<number> {
+      const [row] = await db
+        .select({ total: count() })
+        .from(workLists)
+        .innerJoin(users, eq(workLists.userId, users.id))
+        .where(
+          and(
+            publicListVisibility(db, currentUserId),
+            isNull(users.publicListExclusion),
+          ),
+        );
+      return row?.total ?? 0;
+    },
+
     async getPublicWorkLists(opts: {
       sort: PublicWorkListSort;
       cursor?: { id: number; likeCount?: number | undefined } | undefined;

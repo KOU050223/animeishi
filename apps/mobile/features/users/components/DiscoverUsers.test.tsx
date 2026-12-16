@@ -122,13 +122,17 @@ beforeEach(() => {
 });
 
 describe("DiscoverUsers", () => {
-  it("ソート切り替えの 2 つのセグメントを出す", async () => {
+  it("ソートメニューを開くと 2 つの並び順を出す", async () => {
     await render(<DiscoverUsers />);
+    expect(screen.getByTestId("hiroba-discover-count")).toHaveTextContent(
+      "1 件",
+    );
+    await fireEvent.press(screen.getByTestId("hiroba-user-sort-button"));
     expect(screen.getByTestId("hiroba-user-sort-likes")).toBeTruthy();
     expect(screen.getByTestId("hiroba-user-sort-new")).toBeTruthy();
   });
 
-  it("公開プロフィールから classic 名刺を描き、いいね数を出す", async () => {
+  it("公開プロフィールから 1.6:1 の名刺とメタ行を描き、いいね数を出す", async () => {
     mockItems = [
       publicItem("u-1", {
         username: "名刺の人",
@@ -139,6 +143,8 @@ describe("DiscoverUsers", () => {
     await render(<DiscoverUsers />);
 
     expect(screen.getByTestId("public-user-u-1")).toBeTruthy();
+    expect(screen.getByText("名刺の人の名刺")).toBeTruthy();
+    expect(screen.getByText("名刺 · 名刺の人")).toBeTruthy();
     expect(mockMeishiCard).toHaveBeenCalledWith(
       expect.objectContaining({
         username: "名刺の人",
@@ -200,17 +206,6 @@ describe("DiscoverUsers", () => {
     expect(screen.getByTestId("meishi-card-fallback")).toBeTruthy();
     expect(findExpoImages()).toHaveLength(0);
     expect(screen.queryByTestId("public-user-snapshot-u-1")).toBeNull();
-  });
-
-  it("名刺の下にジャンルを補助情報として出す", async () => {
-    mockItems = [
-      publicItem("u-1", { genres: ["SF", "アクション"] }),
-      publicItem("u-2", { genres: [] }),
-    ];
-    await render(<DiscoverUsers />);
-
-    expect(screen.getByText("SF・アクション")).toBeTruthy();
-    expect(screen.queryByTestId("public-user-genres-u-2")).toBeNull();
   });
 
   it("カードを押すと名刺（公開プロフィール）画面へ遷移する", async () => {

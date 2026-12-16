@@ -1,4 +1,4 @@
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { and, count, desc, eq, isNull } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import type { DrizzleDb } from "@api/db/client";
 import {
@@ -30,6 +30,8 @@ export type TierListItemWithCharacter = {
 };
 
 export type TierListItem = TierListItemWithWork | TierListItemWithCharacter;
+
+export type TierListSummary = TierList & { itemCount: number };
 
 export type TierListWithItems = TierList & { items: TierListItem[] };
 
@@ -204,10 +206,11 @@ export function tierListsRepository(db: DrizzleDb, currentUserId: string) {
       kind?: TierListKind | undefined;
       season?: string | undefined;
       annictWorkId?: number | undefined;
-    }): Promise<TierList[]> {
-      return db
-        .select()
+    }): Promise<TierListSummary[]> {
+      const rows = await db
+        .select({ list: tierLists, itemCount: count(tierListItems.id) })
         .from(tierLists)
+        .leftJoin(tierListItems, eq(tierListItems.tierListId, tierLists.id))
         .where(
           and(
             eq(tierLists.userId, currentUserId),
@@ -220,7 +223,12 @@ export function tierListsRepository(db: DrizzleDb, currentUserId: string) {
               : undefined,
           ),
         )
+        .groupBy(tierLists.id)
         .orderBy(desc(tierLists.updatedAt));
+      return rows.map((row) => ({
+        ...row.list,
+        itemCount: row.itemCount,
+      }));
     },
 
     async saveMyTierList(

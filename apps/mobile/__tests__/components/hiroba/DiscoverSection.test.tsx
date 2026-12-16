@@ -84,6 +84,7 @@ function publicItem(id: number, over: Partial<Item> = {}): Item {
 }
 
 let mockItems: Item[] = [];
+let mockTotalCount = 1;
 let mockLoading = false;
 let mockError = false;
 let mockHasNextPage = false;
@@ -94,7 +95,11 @@ const mockReportSubmit = jest.fn();
 
 jest.mock("@mobile/features/work-lists/useWorkLists", () => ({
   usePublicWorkLists: () => ({
-    data: { pages: [{ items: mockItems, nextCursor: null }] },
+    data: {
+      pages: [
+        { items: mockItems, nextCursor: null, totalCount: mockTotalCount },
+      ],
+    },
     isLoading: mockLoading,
     isError: mockError,
     hasNextPage: mockHasNextPage,
@@ -112,9 +117,44 @@ jest.mock("@mobile/features/work-lists/useReportWorkListFlow", () => ({
   }),
 }));
 
-const inertList = () => ({
-  data: undefined,
-  isLoading: true,
+const mockTierItems = [
+  {
+    kind: "season" as const,
+    id: 21,
+    title: "公開Tier表21",
+    description: null,
+    season: "2026-autumn",
+    annictWorkId: null,
+    workTitle: null,
+    createdAt: "2024-01-03T00:00:00.000Z",
+    owner: { userId: "tier-user", username: "ハル", profileImageUrl: null },
+    itemCount: 5,
+    likeCount: 42,
+    likedByMe: false,
+    thumbnails: [],
+  },
+];
+
+const mockUserItems = [
+  {
+    id: "u-yuki",
+    username: "ゆき",
+    profileImageUrl: null,
+    bio: "日常系が好き",
+    favoriteQuote: null,
+    meishiSnapshotUrl: null,
+    genres: [],
+    likeCount: 18,
+    likedByMe: false,
+    createdAt: "2024-01-02T00:00:00.000Z",
+  },
+];
+
+let mockAllExtraEnabled = false;
+
+const emptyLoadedList = () => ({
+  data: { pages: [{ items: [], nextCursor: null, totalCount: 0 }] },
+  isLoading: false,
   isError: false,
   hasNextPage: false,
   isFetchingNextPage: false,
@@ -123,7 +163,20 @@ const inertList = () => ({
 });
 
 jest.mock("@mobile/features/tier-lists/usePublicTierLists", () => ({
-  usePublicTierLists: () => inertList(),
+  usePublicTierLists: () =>
+    mockAllExtraEnabled
+      ? {
+          data: {
+            pages: [{ items: mockTierItems, nextCursor: null, totalCount: 30 }],
+          },
+          isLoading: false,
+          isError: false,
+          hasNextPage: false,
+          isFetchingNextPage: false,
+          fetchNextPage: jest.fn(),
+          refetch: jest.fn(async () => ({})),
+        }
+      : emptyLoadedList(),
   useToggleTierListLike: () => ({ mutate: jest.fn() }),
 }));
 
@@ -132,7 +185,20 @@ jest.mock("@mobile/features/tier-lists/useReportTierListFlow", () => ({
 }));
 
 jest.mock("@mobile/features/users/usePublicUsers", () => ({
-  usePublicUsers: () => inertList(),
+  usePublicUsers: () =>
+    mockAllExtraEnabled
+      ? {
+          data: {
+            pages: [{ items: mockUserItems, nextCursor: null, totalCount: 50 }],
+          },
+          isLoading: false,
+          isError: false,
+          hasNextPage: false,
+          isFetchingNextPage: false,
+          fetchNextPage: jest.fn(),
+          refetch: jest.fn(async () => ({})),
+        }
+      : emptyLoadedList(),
   useToggleUserLike: () => ({ mutate: jest.fn() }),
 }));
 
@@ -146,14 +212,17 @@ beforeEach(() => {
   loggedInUser();
   mockParams = {};
   mockItems = [publicItem(1)];
+  mockTotalCount = 1;
+  mockAllExtraEnabled = false;
   mockLoading = false;
   mockError = false;
   mockHasNextPage = false;
 });
 
 describe("DiscoverSection", () => {
-  it("対象切り替えの 3 つのセグメントを出す（issue #418）", async () => {
+  it("対象切り替えの 4 つのチップを出す", async () => {
     await render(<DiscoverSection />);
+    expect(screen.getByTestId("hiroba-discover-target-all")).toBeTruthy();
     expect(
       screen.getByTestId("hiroba-discover-target-work-lists"),
     ).toBeTruthy();
@@ -163,8 +232,15 @@ describe("DiscoverSection", () => {
     expect(screen.getByTestId("hiroba-discover-target-users")).toBeTruthy();
   });
 
-  it("初期表示は作品リストフィードで、Tier 表・名刺セグメントで切り替わる", async () => {
+  it("初期表示はすべてフィードで、チップ押下で各フィードに切り替わる", async () => {
     const { rerender } = await render(<DiscoverSection />);
+    expect(screen.getByTestId("hiroba-discover-all")).toBeTruthy();
+
+    await fireEvent.press(
+      screen.getByTestId("hiroba-discover-target-work-lists"),
+    );
+    expect(mockSetParams).toHaveBeenCalledWith({ target: "work-lists" });
+    await rerender(<DiscoverSection />);
     expect(screen.getByTestId("hiroba-discover-work-lists")).toBeTruthy();
 
     await fireEvent.press(
@@ -190,30 +266,61 @@ describe("DiscoverSection", () => {
     expect(screen.queryByTestId("hiroba-discover-work-lists")).toBeNull();
   });
 
-  it("未知の target 値は無視して作品リストフィードを開く", async () => {
+  it("未知の target 値は無視してすべてフィードを開く", async () => {
     mockParams = { target: "unknown" };
     await render(<DiscoverSection />);
 
-    expect(screen.getByTestId("hiroba-discover-work-lists")).toBeTruthy();
+    expect(screen.getByTestId("hiroba-discover-all")).toBeTruthy();
   });
 
-  it("ソート切り替えの 2 つのセグメントを出す", async () => {
+  it("すべてフィードでは 3 種の公開投稿を混在表示し、合計件数を出す", async () => {
+    mockAllExtraEnabled = true;
+    mockTotalCount = 48;
+    mockItems = [publicItem(1, { likeCount: 31 })];
     await render(<DiscoverSection />);
+
+    expect(screen.getByTestId("hiroba-discover-count")).toHaveTextContent(
+      "128 件",
+    );
+    expect(screen.getByTestId("public-tier-list-season-21")).toBeTruthy();
+    expect(screen.getByTestId("public-work-list-1")).toBeTruthy();
+    expect(screen.getByTestId("public-user-u-yuki")).toBeTruthy();
+    expect(screen.getByText("ゆきの名刺")).toBeTruthy();
+  });
+
+  it("件数表示に「公開中」を付けず「n 件」と出し、ソートメニューで並び順を切り替えられる", async () => {
+    mockParams = { target: "work-lists" };
+    mockTotalCount = 128;
+    await render(<DiscoverSection />);
+
+    expect(screen.getByTestId("hiroba-discover-count")).toHaveTextContent(
+      "128 件",
+    );
+    expect(screen.queryByText(/公開中/)).toBeNull();
+
+    await fireEvent.press(screen.getByTestId("hiroba-discover-sort-button"));
     expect(screen.getByTestId("hiroba-discover-sort-likes")).toBeTruthy();
     expect(screen.getByTestId("hiroba-discover-sort-new")).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId("hiroba-discover-sort-new"));
+    expect(screen.getByTestId("hiroba-discover-sort-button")).toHaveTextContent(
+      "新着順",
+    );
   });
 
-  it("公開リストのカードにタイトル・所有者・作品数・いいね数を出す", async () => {
+  it("公開リストのカードにタイトル・種別と所有者・いいね数を出す", async () => {
+    mockParams = { target: "work-lists" };
     mockItems = [publicItem(5, { likeCount: 42 })];
     await render(<DiscoverSection />);
 
     expect(screen.getByTestId("public-work-list-5")).toBeTruthy();
     expect(screen.getByText("公開リスト5")).toBeTruthy();
-    expect(screen.getByText("other ・ 3 作品")).toBeTruthy();
+    expect(screen.getByText("作品リスト · other")).toBeTruthy();
     expect(screen.getByText("42")).toBeTruthy();
   });
 
   it("カードを押すと公開リストの詳細画面へ遷移する", async () => {
+    mockParams = { target: "work-lists" };
     await render(<DiscoverSection />);
     await fireEvent.press(screen.getByTestId("public-work-list-open-1"));
     expect(mockPush).toHaveBeenCalledWith({
@@ -223,6 +330,7 @@ describe("DiscoverSection", () => {
   });
 
   it("いいねボタンで like ミューテーションを呼ぶ", async () => {
+    mockParams = { target: "work-lists" };
     await render(<DiscoverSection />);
     await fireEvent.press(screen.getByTestId("work-list-like-1"));
     expect(mockToggleMutate).toHaveBeenCalledWith(
@@ -232,6 +340,7 @@ describe("DiscoverSection", () => {
   });
 
   it("いいね済みは unlike を呼ぶ", async () => {
+    mockParams = { target: "work-lists" };
     mockItems = [publicItem(1, { likedByMe: true })];
     await render(<DiscoverSection />);
     await fireEvent.press(screen.getByTestId("work-list-like-1"));
@@ -242,6 +351,7 @@ describe("DiscoverSection", () => {
   });
 
   it("自分のリストはいいねボタンが無効で通報も出ない", async () => {
+    mockParams = { target: "work-lists" };
     mockItems = [
       publicItem(1, {
         owner: { userId: "user_test", username: "me", profileImageUrl: null },
@@ -255,6 +365,7 @@ describe("DiscoverSection", () => {
   });
 
   it("末尾到達で次ページを取る", async () => {
+    mockParams = { target: "work-lists" };
     mockHasNextPage = true;
     await render(<DiscoverSection />);
     const list = screen.getByTestId("hiroba-discover-list");
@@ -263,12 +374,14 @@ describe("DiscoverSection", () => {
   });
 
   it("読み込み中はカードを出さない", async () => {
+    mockParams = { target: "work-lists" };
     mockLoading = true;
     await render(<DiscoverSection />);
     expect(screen.queryByTestId("public-work-list-1")).toBeNull();
   });
 
   it("初回取得のエラー時は再読み込みボタンを出し、押すと refetch する", async () => {
+    mockParams = { target: "work-lists" };
     mockItems = [];
     mockError = true;
     await render(<DiscoverSection />);
@@ -277,6 +390,7 @@ describe("DiscoverSection", () => {
   });
 
   it("読み込み済みの一覧があるとき追加取得の失敗では一覧を残す", async () => {
+    mockParams = { target: "work-lists" };
     mockError = true;
     await render(<DiscoverSection />);
     expect(screen.getByTestId("public-work-list-1")).toBeTruthy();
@@ -284,6 +398,7 @@ describe("DiscoverSection", () => {
   });
 
   it("通報ボタンで理由選択シートを開き、選択で通報フローに渡す", async () => {
+    mockParams = { target: "work-lists" };
     await render(<DiscoverSection />);
     await fireEvent.press(screen.getByTestId("work-list-report-1"));
 
@@ -302,6 +417,7 @@ describe("DiscoverSection", () => {
   });
 
   it("いいね失敗はサーバーの文言をアラートに出す", async () => {
+    mockParams = { target: "work-lists" };
     mockToggleMutate.mockImplementation((input, options) => {
       options?.onError?.(
         new ApiRequestError(429, "いいねは1時間に10回までです"),

@@ -334,6 +334,7 @@ export const listPublicWorkListsRoute = createRoute({
               }),
             ),
             nextCursor: z.string().nullable(),
+            totalCount: z.number(),
           }),
         },
       },
