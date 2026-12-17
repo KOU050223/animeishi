@@ -12,6 +12,7 @@ import {
   DiscoverListEmpty,
   DiscoverListFooter,
 } from "@mobile/components/hiroba/DiscoverFeedContainer";
+import { useDiscoverGridLayout } from "@mobile/components/hiroba/discoverGrid";
 import {
   resolveDiscoverTotalCount,
   showDiscoverLikeError,
@@ -50,7 +51,16 @@ export function DiscoverUsers({
   const [refreshing, setRefreshing] = useState(false);
   const [reportTarget, setReportTarget] = useState<PublicUserItem | null>(null);
   const { width } = useWindowDimensions();
-  const grid = getRowListGridLayout(width);
+  const discoverGrid = useDiscoverGridLayout();
+  const fallbackGrid = getRowListGridLayout(width);
+  const grid = discoverGrid.showSidebar
+    ? {
+        numColumns: discoverGrid.numColumns,
+        contentWidth: discoverGrid.contentWidth,
+        columnWidth: discoverGrid.columnWidth ?? discoverGrid.contentWidth,
+        gap: discoverGrid.gap,
+      }
+    : { ...fallbackGrid, gap: GRID_GAP };
   const isGrid = grid.numColumns > 1;
 
   const list = usePublicUsers(sort);
@@ -129,16 +139,26 @@ export function DiscoverUsers({
           contentInsetAdjustmentBehavior="never"
           contentContainerStyle={[
             {
-              gap: 12,
+              gap: isGrid ? grid.gap : 12,
               paddingHorizontal: 16,
               // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
               paddingBottom: 32 + insets.bottom,
               paddingTop: 4,
             },
-            isGrid && { paddingHorizontal: 0, alignItems: "center" },
+            (isGrid || discoverGrid.showSidebar) && {
+              paddingHorizontal: 0,
+              alignItems: "center",
+            },
           ]}
           columnWrapperStyle={
-            isGrid ? { width: grid.contentWidth, gap: GRID_GAP } : undefined
+            isGrid
+              ? {
+                  width: grid.contentWidth,
+                  gap: grid.gap,
+                  justifyContent: "flex-start",
+                  alignItems: "flex-start",
+                }
+              : undefined
           }
           testID="hiroba-user-list"
           renderItem={({ item }) => (

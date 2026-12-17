@@ -16,6 +16,11 @@ import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Button } from "@mobile/components/ui";
 import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
+import {
+  PcPageContainer,
+  PcPageHeader,
+} from "@mobile/components/layout/PageContainer";
+import { useResponsiveLayout } from "@mobile/lib/responsive";
 import { useThemeColors } from "@mobile/lib/theme";
 import { alert } from "@mobile/lib/dialog";
 import { trackEvent } from "@mobile/lib/events";
@@ -104,6 +109,7 @@ function MeishiHomeSection() {
   const [previewWidth, setPreviewWidth] = useState(0);
   const [selectedWork, setSelectedWork] =
     useState<WorkDetailSheetTarget | null>(null);
+  const { showSidebar, isDesktop, contentWidth } = useResponsiveLayout();
 
   useFocusEffect(
     useCallback(() => {
@@ -152,134 +158,169 @@ function MeishiHomeSection() {
   const recentEarned = earnedList.slice(-3).reverse();
   const latestAchievement = recentEarned[0];
   const nowWatching = data.nowWatching ?? null;
+  const cardColumnWidth = contentWidth >= 880 ? 480 : 380;
+
+  const cardBlock = (
+    <View>
+      <ProfileMeishiHint />
+      <View
+        style={
+          isDesktop
+            ? styles.meishiPreviewFrameDesktop
+            : styles.meishiPreviewFrame
+        }
+        testID="meishi-preview-frame"
+        onLayout={(event) => setPreviewWidth(event.nativeEvent.layout.width)}
+      >
+        <ProfileMeishiPreview
+          username={data.username || t("ユーザー")}
+          bio={data.bio}
+          favoriteQuote={data.favoriteQuote}
+          profileImageUrl={data.profileImageUrl}
+          profileUrl={buildProfileUrl(data.id)}
+          document={meishiDoc}
+        />
+        {nowWatching && previewWidth > 0 ? (
+          <View
+            pointerEvents="box-none"
+            style={[
+              styles.nowWatchingAnchor,
+              nowWatchingAnchorFor(meishiDoc, previewWidth),
+            ]}
+          >
+            <NowWatchingBubble
+              nowWatching={nowWatching}
+              onPress={() => setSelectedWork(nowWatching)}
+              testID="now-watching-bubble"
+            />
+          </View>
+        ) : null}
+      </View>
+
+      <View className="mt-3 flex-row gap-2.5">
+        <View className="flex-1">
+          <Button
+            label={t("QR を見せる")}
+            icon="qr-code-outline"
+            onPress={() => router.push("/qr-exchange?mode=generate")}
+            testID="meishi-show-qr-button"
+          />
+        </View>
+        <View className="flex-1">
+          <Button
+            label={t("読み取る")}
+            variant="secondary"
+            icon="scan-outline"
+            onPress={() => router.push("/qr-exchange?mode=scan")}
+            testID="meishi-scan-qr-button"
+          />
+        </View>
+      </View>
+
+      <View className="mt-3 flex-row justify-center gap-6">
+        <Pressable
+          onPress={() => router.push("/meishi/edit")}
+          accessibilityRole="button"
+          accessibilityLabel={t("名刺を編集")}
+          hitSlop={8}
+          testID="meishi-edit-button"
+        >
+          <Text className="text-body font-medium text-primary-text">
+            {t("名刺を編集")}
+          </Text>
+        </Pressable>
+        <Pressable
+          onPress={() => router.push("/meishi")}
+          accessibilityRole="button"
+          accessibilityLabel={t("名刺一覧を開く")}
+          hitSlop={8}
+          testID="meishi-list-button"
+        >
+          <Text className="text-body font-medium text-primary-text">
+            {t("名刺一覧（{{count}} 枚）", { count: cards.length })}
+          </Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+
+  const achievementsCard =
+    totalAchievements > 0 ? (
+      <Pressable
+        className={`${isDesktop ? "" : "mt-6 "}flex-row items-center gap-3 rounded-control border border-border bg-surface px-4 py-3`}
+        onPress={() => router.push("/achievements")}
+        accessibilityRole="button"
+        accessibilityLabel={t("実績一覧を開く")}
+        testID="meishi-achievements-summary"
+      >
+        <RecentAchievementEmblems items={recentEarned} />
+        <View className="flex-1">
+          <Text className="text-body font-semibold text-foreground">
+            {t("実績 {{earned}} / {{total}}", {
+              earned: earnedAchievements,
+              total: totalAchievements,
+            })}
+          </Text>
+          {latestAchievement ? (
+            <Text className="mt-0.5 text-caption text-muted">
+              {t("最近：{{title}}", {
+                title: achievementName(t, latestAchievement),
+              })}
+            </Text>
+          ) : null}
+        </View>
+        <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+      </Pressable>
+    ) : null;
+
+  const friendsSection = (
+    <FriendPreviewSection
+      friends={friends.data}
+      isLoading={friends.isLoading}
+      isError={friends.isError}
+      onRetry={() => void friends.refetch()}
+      requestCount={friendRequests.data?.received.length ?? 0}
+      maxItems={isDesktop ? 8 : 3}
+      compactTopMargin={isDesktop}
+    />
+  );
 
   return (
     <>
       <ScrollView
         className="flex-1"
         contentInsetAdjustmentBehavior="never"
-        contentContainerClassName="pb-10 pt-4"
+        contentContainerClassName={showSidebar ? "pb-12" : "pb-10 pt-4"}
         testID="meishi-home-scroll"
       >
-        <View className="w-full max-w-md self-center px-4">
-          <ProfileMeishiHint />
-          <View
-            style={styles.meishiPreviewFrame}
-            testID="meishi-preview-frame"
-            onLayout={(event) =>
-              setPreviewWidth(event.nativeEvent.layout.width)
-            }
-          >
-            <ProfileMeishiPreview
-              username={data.username || t("ユーザー")}
-              bio={data.bio}
-              favoriteQuote={data.favoriteQuote}
-              profileImageUrl={data.profileImageUrl}
-              profileUrl={buildProfileUrl(data.id)}
-              document={meishiDoc}
-            />
-            {nowWatching && previewWidth > 0 ? (
-              <View
-                pointerEvents="box-none"
-                style={[
-                  styles.nowWatchingAnchor,
-                  nowWatchingAnchorFor(meishiDoc, previewWidth),
-                ]}
-              >
-                <NowWatchingBubble
-                  nowWatching={nowWatching}
-                  onPress={() => setSelectedWork(nowWatching)}
-                  testID="now-watching-bubble"
-                />
+        {showSidebar ? (
+          <PcPageContainer className={isDesktop ? "gap-6 pt-8" : "gap-6 pt-6"}>
+            <PcPageHeader title={t("名刺")} />
+            {isDesktop ? (
+              <View className="flex-row items-start gap-8">
+                <View style={{ width: cardColumnWidth }} className="shrink-0">
+                  {cardBlock}
+                </View>
+                <View className="min-w-0 flex-1 gap-8">
+                  {achievementsCard}
+                  {friendsSection}
+                </View>
               </View>
-            ) : null}
-          </View>
-
-          <View className="mt-3 flex-row gap-2.5">
-            <View className="flex-1">
-              <Button
-                label={t("QR を見せる")}
-                icon="qr-code-outline"
-                onPress={() => router.push("/qr-exchange?mode=generate")}
-                testID="meishi-show-qr-button"
-              />
-            </View>
-            <View className="flex-1">
-              <Button
-                label={t("読み取る")}
-                variant="secondary"
-                icon="scan-outline"
-                onPress={() => router.push("/qr-exchange?mode=scan")}
-                testID="meishi-scan-qr-button"
-              />
-            </View>
-          </View>
-
-          <View className="mt-3 flex-row justify-center gap-6">
-            <Pressable
-              onPress={() => router.push("/meishi/edit")}
-              accessibilityRole="button"
-              accessibilityLabel={t("名刺を編集")}
-              hitSlop={8}
-              testID="meishi-edit-button"
-            >
-              <Text className="text-body font-medium text-primary-text">
-                {t("名刺を編集")}
-              </Text>
-            </Pressable>
-            <Pressable
-              onPress={() => router.push("/meishi")}
-              accessibilityRole="button"
-              accessibilityLabel={t("名刺一覧を開く")}
-              hitSlop={8}
-              testID="meishi-list-button"
-            >
-              <Text className="text-body font-medium text-primary-text">
-                {t("名刺一覧（{{count}} 枚）", { count: cards.length })}
-              </Text>
-            </Pressable>
-          </View>
-
-          {totalAchievements > 0 ? (
-            <Pressable
-              className="mt-6 flex-row items-center gap-3 rounded-control border border-border bg-surface px-4 py-3"
-              onPress={() => router.push("/achievements")}
-              accessibilityRole="button"
-              accessibilityLabel={t("実績一覧を開く")}
-              testID="meishi-achievements-summary"
-            >
-              <RecentAchievementEmblems items={recentEarned} />
-              <View className="flex-1">
-                <Text className="text-body font-semibold text-foreground">
-                  {t("実績 {{earned}} / {{total}}", {
-                    earned: earnedAchievements,
-                    total: totalAchievements,
-                  })}
-                </Text>
-                {latestAchievement ? (
-                  <Text className="mt-0.5 text-caption text-muted">
-                    {t("最近：{{title}}", {
-                      title: achievementName(t, latestAchievement),
-                    })}
-                  </Text>
-                ) : null}
+            ) : (
+              <View className="w-full max-w-lg self-center">
+                {cardBlock}
+                {achievementsCard}
+                {friendsSection}
               </View>
-              <Ionicons
-                name="chevron-forward"
-                size={18}
-                color={colors.textMuted}
-              />
-            </Pressable>
-          ) : null}
-
-          <FriendPreviewSection
-            friends={friends.data}
-            isLoading={friends.isLoading}
-            isError={friends.isError}
-            onRetry={() => void friends.refetch()}
-            requestCount={friendRequests.data?.received.length ?? 0}
-          />
-        </View>
+            )}
+          </PcPageContainer>
+        ) : (
+          <View className="w-full max-w-md self-center px-4">
+            {cardBlock}
+            {achievementsCard}
+            {friendsSection}
+          </View>
+        )}
       </ScrollView>
       <ProfileWorkDetailSheet
         work={selectedWork}
@@ -350,19 +391,26 @@ function FriendPreviewSection({
   isError,
   onRetry,
   requestCount,
+  maxItems = 3,
+  compactTopMargin = false,
 }: {
   friends: ReturnType<typeof useFriends>["data"];
   isLoading: boolean;
   isError: boolean;
   onRetry: () => void;
   requestCount: number;
+  maxItems?: number;
+  compactTopMargin?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const colors = useThemeColors();
-  const visible = friends ? friends.slice(0, 3) : null;
+  const visible = friends ? friends.slice(0, maxItems) : null;
   return (
-    <View className="mt-7" testID="meishi-friends-preview">
+    <View
+      className={compactTopMargin ? undefined : "mt-7"}
+      testID="meishi-friends-preview"
+    >
       <View className="flex-row items-end justify-between">
         <View className="flex-row items-center gap-2">
           <Text className="text-title font-bold text-foreground">
@@ -584,6 +632,11 @@ const styles = StyleSheet.create({
   meishiPreviewFrame: {
     width: "100%",
     maxWidth: 420,
+    alignSelf: "center",
+  },
+  meishiPreviewFrameDesktop: {
+    width: "100%",
+    maxWidth: 480,
     alignSelf: "center",
   },
   nowWatchingAnchor: {

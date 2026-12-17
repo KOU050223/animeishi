@@ -17,6 +17,7 @@ import {
   DiscoverListEmpty,
   DiscoverListFooter,
 } from "@mobile/components/hiroba/DiscoverFeedContainer";
+import { useDiscoverGridLayout } from "@mobile/components/hiroba/discoverGrid";
 import {
   resolveDiscoverTotalCount,
   showDiscoverLikeError,
@@ -49,6 +50,7 @@ export function DiscoverWorkLists({
   const [reportTarget, setReportTarget] = useState<PublicWorkListItem | null>(
     null,
   );
+  const grid = useDiscoverGridLayout();
 
   const list = usePublicWorkLists(sort);
   const toggleLike = useToggleWorkListLike();
@@ -115,7 +117,9 @@ export function DiscoverWorkLists({
         onRetry={() => void list.refetch()}
       >
         <FlatList
+          key={`public-work-lists-${grid.numColumns}`}
           data={items}
+          numColumns={grid.numColumns}
           keyExtractor={(item) => String(item.id)}
           refreshing={refreshing}
           onRefresh={onRefresh}
@@ -125,15 +129,27 @@ export function DiscoverWorkLists({
           // 隠れないようタブバー分の inset を余白へ足す（issue #462）。
           contentInsetAdjustmentBehavior="never"
           contentContainerStyle={{
-            gap: 12,
-            paddingHorizontal: 16,
+            gap: grid.isGrid ? grid.gap : 12,
+            paddingHorizontal: grid.showSidebar ? 0 : 16,
             // react-doctor-disable-next-line react-doctor/rn-scrollview-dynamic-padding -- safe area の inset は表示中に変わらない
             paddingBottom: 32 + insets.bottom,
             paddingTop: 4,
+            ...(grid.showSidebar ? { alignItems: "center" as const } : null),
           }}
+          columnWrapperStyle={
+            grid.isGrid
+              ? {
+                  width: grid.contentWidth,
+                  gap: grid.gap,
+                  justifyContent: "flex-start",
+                  alignItems: "flex-start",
+                }
+              : undefined
+          }
           testID="hiroba-discover-list"
           renderItem={({ item }) => (
             <PublicWorkListCard
+              width={grid.columnWidth}
               item={item}
               isOwn={item.owner.userId === userId}
               likePending={toggleLike.isPending}
@@ -165,6 +181,7 @@ export function DiscoverWorkLists({
 }
 
 export function PublicWorkListCard({
+  width,
   item,
   isOwn,
   likePending,
@@ -172,6 +189,7 @@ export function PublicWorkListCard({
   onPressLike,
   onPressReport,
 }: {
+  width?: number | undefined;
   item: PublicWorkListItem;
   isOwn: boolean;
   likePending: boolean;
@@ -180,9 +198,12 @@ export function PublicWorkListCard({
   onPressReport: () => void;
 }) {
   const { t } = useTranslation();
+  const thumbWidth = width !== undefined ? 46 : 52;
+  const thumbHeight = width !== undefined ? 64 : 72;
   return (
     <View
       className="rounded-sheet border border-border bg-surface p-3.5"
+      style={width === undefined ? undefined : { width }}
       testID={`public-work-list-${item.id}`}
     >
       {/* カード本体は詳細画面へ遷移。サムネイル・いいね・通報は内側の
@@ -194,15 +215,15 @@ export function PublicWorkListCard({
         testID={`public-work-list-open-${item.id}`}
       >
         {item.thumbnails.length > 0 ? (
-          <View className="mb-3 flex-row gap-1.5 rounded-control bg-surface-muted p-2.5">
+          <View className="mb-3 flex-row gap-1.5 overflow-hidden rounded-control bg-surface-muted p-2.5">
             {item.thumbnails.map((thumb) => (
               <CardPressableAction key={thumb.annictWorkId}>
                 <WorkDetailPressable work={thumb}>
                   <WorkThumbnail
                     uri={thumb.hostedImageUrl}
                     title={thumb.title}
-                    width={52}
-                    height={72}
+                    width={thumbWidth}
+                    height={thumbHeight}
                   />
                 </WorkDetailPressable>
               </CardPressableAction>

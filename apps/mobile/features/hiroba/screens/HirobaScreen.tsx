@@ -4,8 +4,13 @@ import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { SegmentedControl } from "@mobile/components/ui";
+import {
+  PcPageContainer,
+  PcPageHeader,
+} from "@mobile/components/layout/PageContainer";
 import { CreateSection } from "@mobile/components/hiroba/CreateSection";
 import { DiscoverSection } from "@mobile/components/hiroba/DiscoverSection";
+import { useResponsiveLayout } from "@mobile/lib/responsive";
 import { useMarkScreenInteractive } from "@mobile/lib/observe";
 
 const SECTIONS = ["create", "discover"] as const;
@@ -28,8 +33,24 @@ export function HirobaScreen({ params }: { params: HirobaScreenParams }) {
   const headerHeight = useHeaderHeight();
   const contentTopPadding = Platform.OS === "ios" ? headerHeight : 0;
   const router = useRouter();
+  const { showSidebar, isDesktop } = useResponsiveLayout();
   const section = isSection(params.section) ? params.section : "create";
   const setSection = (next: Section) => router.setParams({ section: next });
+
+  const segmentItems = [
+    {
+      label: t("つくる"),
+      active: section === "create",
+      onPress: () => setSection("create"),
+      testID: "hiroba-section-create",
+    },
+    {
+      label: t("みつける"),
+      active: section === "discover",
+      onPress: () => setSection("discover"),
+      testID: "hiroba-section-discover",
+    },
+  ];
 
   return (
     <SafeAreaView
@@ -38,22 +59,19 @@ export function HirobaScreen({ params }: { params: HirobaScreenParams }) {
       style={{ paddingTop: contentTopPadding }}
       testID="hiroba-screen"
     >
-      <SegmentedControl
-        items={[
-          {
-            label: t("つくる"),
-            active: section === "create",
-            onPress: () => setSection("create"),
-            testID: "hiroba-section-create",
-          },
-          {
-            label: t("みつける"),
-            active: section === "discover",
-            onPress: () => setSection("discover"),
-            testID: "hiroba-section-discover",
-          },
-        ]}
-      />
+      {showSidebar ? (
+        <PcPageContainer className={isDesktop ? "pb-3 pt-8" : "pb-3 pt-6"}>
+          <PcPageHeader
+            title={t("ひろば")}
+            right=<SegmentedControl
+              items={segmentItems}
+              className="h-9 w-[240px] flex-row rounded-xl bg-surface-muted p-0.5"
+            />
+          />
+        </PcPageContainer>
+      ) : (
+        <SegmentedControl items={segmentItems} />
+      )}
       <View className="flex-1">
         {section === "create" ? <CreateSection /> : <DiscoverSection />}
       </View>

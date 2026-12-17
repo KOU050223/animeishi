@@ -9,6 +9,8 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
 import { haptics } from "@mobile/lib/haptics";
+import { PcPageContainer } from "@mobile/components/layout/PageContainer";
+import { useResponsiveLayout } from "@mobile/lib/responsive";
 import { DiscoverAll } from "@mobile/components/hiroba/DiscoverAll";
 import type { DiscoverSort } from "@mobile/components/hiroba/DiscoverHeader";
 import { DiscoverWorkLists } from "@mobile/features/work-lists/components/DiscoverWorkLists";
@@ -25,6 +27,7 @@ function isTarget(value: unknown): value is DiscoverTarget {
 export function DiscoverSection() {
   const { t } = useTranslation();
   const router = useRouter();
+  const { showSidebar } = useResponsiveLayout();
   const params = useLocalSearchParams<{ target?: string }>();
   const target: DiscoverTarget = isTarget(params.target)
     ? params.target
@@ -62,40 +65,50 @@ export function DiscoverSection() {
     },
   ];
 
+  const chipElements = chips.map((chip) => {
+    const active = target === chip.value;
+    return (
+      <TouchableOpacity
+        key={chip.value}
+        className={`h-8 items-center justify-center rounded-pill px-3 ${
+          active ? "bg-foreground" : "border border-border bg-surface"
+        }`}
+        onPress={() => setTarget(chip.value)}
+        accessibilityRole="button"
+        accessibilityLabel={chip.label}
+        accessibilityState={{ selected: active }}
+        {...selectionAccessibilityProps(active)}
+        testID={chip.testID}
+      >
+        <RNText
+          className={`text-label font-semibold ${
+            active ? "text-on-foreground" : "text-foreground"
+          }`}
+        >
+          {chip.label}
+        </RNText>
+      </TouchableOpacity>
+    );
+  });
+
   return (
     <View className="flex-1" testID="hiroba-discover-section">
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        className="grow-0"
-        contentContainerClassName="flex-row gap-2 px-4 py-2"
-      >
-        {chips.map((chip) => {
-          const active = target === chip.value;
-          return (
-            <TouchableOpacity
-              key={chip.value}
-              className={`h-8 items-center justify-center rounded-pill px-3 ${
-                active ? "bg-foreground" : "border border-border bg-surface"
-              }`}
-              onPress={() => setTarget(chip.value)}
-              accessibilityRole="button"
-              accessibilityLabel={chip.label}
-              accessibilityState={{ selected: active }}
-              {...selectionAccessibilityProps(active)}
-              testID={chip.testID}
-            >
-              <RNText
-                className={`text-label font-semibold ${
-                  active ? "text-on-foreground" : "text-foreground"
-                }`}
-              >
-                {chip.label}
-              </RNText>
-            </TouchableOpacity>
-          );
-        })}
-      </ScrollView>
+      {showSidebar ? (
+        <PcPageContainer className="pb-2 pt-2">
+          <View className="flex-row flex-wrap items-center gap-2">
+            {chipElements}
+          </View>
+        </PcPageContainer>
+      ) : (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          className="grow-0"
+          contentContainerClassName="flex-row gap-2 px-4 py-2"
+        >
+          {chipElements}
+        </ScrollView>
+      )}
       {target === "all" ? (
         <DiscoverAll sort={sort} onChangeSort={setSort} />
       ) : target === "work-lists" ? (
