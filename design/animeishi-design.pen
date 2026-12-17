@@ -8442,41 +8442,19 @@
                       ]
                     },
                     {
-                      "type": "frame",
-                      "id": "MxfmT",
-                      "name": "Status 視聴中",
-                      "fill": "#00000000",
-                      "cornerRadius": "$radius-full",
-                      "stroke": "$border",
-                      "strokeWidth": 1,
-                      "gap": "$space-0.5",
-                      "padding": [
-                        5,
-                        "$space-2"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "F6uZg8",
-                          "name": "Label",
-                          "fill": "$primary-text",
-                          "content": "視聴中",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-caption",
-                          "fontWeight": "600"
+                      "id": "Qkmv2",
+                      "type": "ref",
+                      "ref": "jMioS",
+                      "name": "Status Pill",
+                      "fill": "$status-watching",
+                      "descendants": {
+                        "nNUku": {
+                          "icon": "play"
                         },
-                        {
-                          "type": "icon",
-                          "id": "bhhT8",
-                          "name": "chevron-down",
-                          "width": 12,
-                          "height": 12,
-                          "icon": "chevron-down",
-                          "library": "lucide",
-                          "fill": "$primary"
+                        "wsqOm": {
+                          "content": "視聴中"
                         }
-                      ]
+                      }
                     }
                   ]
                 },
@@ -8543,41 +8521,19 @@
                       ]
                     },
                     {
-                      "type": "frame",
-                      "id": "aDYb4",
-                      "name": "Status 視聴済",
-                      "fill": "#00000000",
-                      "cornerRadius": "$radius-full",
-                      "stroke": "$border",
-                      "strokeWidth": 1,
-                      "gap": "$space-0.5",
-                      "padding": [
-                        5,
-                        "$space-2"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "LCpUN",
-                          "name": "Label",
-                          "fill": "$success-text",
-                          "content": "視聴済",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-caption",
-                          "fontWeight": "600"
+                      "id": "IXRBc",
+                      "type": "ref",
+                      "ref": "jMioS",
+                      "name": "Status Pill",
+                      "fill": "$status-watched",
+                      "descendants": {
+                        "nNUku": {
+                          "icon": "check"
                         },
-                        {
-                          "type": "icon",
-                          "id": "k7Bfeq",
-                          "name": "chevron-down",
-                          "width": 12,
-                          "height": 12,
-                          "icon": "chevron-down",
-                          "library": "lucide",
-                          "fill": "$success-text"
+                        "wsqOm": {
+                          "content": "視聴済"
                         }
-                      ]
+                      }
                     }
                   ]
                 },
@@ -8644,41 +8600,19 @@
                       ]
                     },
                     {
-                      "type": "frame",
-                      "id": "hMfed",
-                      "name": "Status 視聴済",
-                      "fill": "#00000000",
-                      "cornerRadius": "$radius-full",
-                      "stroke": "$border",
-                      "strokeWidth": 1,
-                      "gap": "$space-0.5",
-                      "padding": [
-                        5,
-                        "$space-2"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "G8wh3",
-                          "name": "Label",
-                          "fill": "$success-text",
-                          "content": "視聴済",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-caption",
-                          "fontWeight": "600"
+                      "id": "nUxzB",
+                      "type": "ref",
+                      "ref": "jMioS",
+                      "name": "Status Pill",
+                      "fill": "$status-watched",
+                      "descendants": {
+                        "nNUku": {
+                          "icon": "check"
                         },
-                        {
-                          "type": "icon",
-                          "id": "IXy8J",
-                          "name": "chevron-down",
-                          "width": 12,
-                          "height": 12,
-                          "icon": "chevron-down",
-                          "library": "lucide",
-                          "fill": "$success-text"
+                        "wsqOm": {
+                          "content": "視聴済"
                         }
-                      ]
+                      }
                     }
                   ]
                 },
@@ -8745,41 +8679,19 @@
                       ]
                     },
                     {
-                      "type": "frame",
-                      "id": "K8CNYu",
-                      "name": "Status 視聴予定",
-                      "fill": "#00000000",
-                      "cornerRadius": "$radius-full",
-                      "stroke": "$border",
-                      "strokeWidth": 1,
-                      "gap": "$space-0.5",
-                      "padding": [
-                        5,
-                        "$space-2"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "E71bJ",
-                          "name": "Label",
-                          "fill": "$secondary",
-                          "content": "視聴予定",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-caption",
-                          "fontWeight": "600"
+                      "id": "mi3HS",
+                      "type": "ref",
+                      "ref": "jMioS",
+                      "name": "Status Pill",
+                      "fill": "$status-wanna-watch",
+                      "descendants": {
+                        "nNUku": {
+                          "icon": "calendar-clock"
                         },
-                        {
-                          "type": "icon",
-                          "id": "c5v3oM",
-                          "name": "chevron-down",
-                          "width": 12,
-                          "height": 12,
-                          "icon": "chevron-down",
-                          "library": "lucide",
-                          "fill": "$secondary"
+                        "wsqOm": {
+                          "content": "視聴予定"
                         }
-                      ]
+                      }
                     }
                   ]
                 },
@@ -8846,41 +8758,19 @@
                       ]
                     },
                     {
-                      "type": "frame",
-                      "id": "a0gczv",
-                      "name": "Status 断念",
-                      "fill": "#00000000",
-                      "cornerRadius": "$radius-full",
-                      "stroke": "$border",
-                      "strokeWidth": 1,
-                      "gap": "$space-0.5",
-                      "padding": [
-                        5,
-                        "$space-2"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "QBTHc",
-                          "name": "Label",
-                          "fill": "$danger",
-                          "content": "断念",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-caption",
-                          "fontWeight": "600"
+                      "id": "ejt0E",
+                      "type": "ref",
+                      "ref": "jMioS",
+                      "name": "Status Pill",
+                      "fill": "$status-stop-watching",
+                      "descendants": {
+                        "nNUku": {
+                          "icon": "x"
                         },
-                        {
-                          "type": "icon",
-                          "id": "ULMS2",
-                          "name": "chevron-down",
-                          "width": 12,
-                          "height": 12,
-                          "icon": "chevron-down",
-                          "library": "lucide",
-                          "fill": "$danger"
+                        "wsqOm": {
+                          "content": "断念"
                         }
-                      ]
+                      }
                     }
                   ]
                 },
@@ -8947,41 +8837,19 @@
                       ]
                     },
                     {
-                      "type": "frame",
-                      "id": "T4Eti",
-                      "name": "Status 視聴済",
-                      "fill": "#00000000",
-                      "cornerRadius": "$radius-full",
-                      "stroke": "$border",
-                      "strokeWidth": 1,
-                      "gap": "$space-0.5",
-                      "padding": [
-                        5,
-                        "$space-2"
-                      ],
-                      "alignItems": "center",
-                      "children": [
-                        {
-                          "type": "text",
-                          "id": "s3AVZ",
-                          "name": "Label",
-                          "fill": "$success-text",
-                          "content": "視聴済",
-                          "fontFamily": "$font-sans",
-                          "fontSize": "$font-size-caption",
-                          "fontWeight": "600"
+                      "id": "DzuDF",
+                      "type": "ref",
+                      "ref": "jMioS",
+                      "name": "Status Pill",
+                      "fill": "$status-watched",
+                      "descendants": {
+                        "nNUku": {
+                          "icon": "check"
                         },
-                        {
-                          "type": "icon",
-                          "id": "KOrSN",
-                          "name": "chevron-down",
-                          "width": 12,
-                          "height": 12,
-                          "icon": "chevron-down",
-                          "library": "lucide",
-                          "fill": "$success-text"
+                        "wsqOm": {
+                          "content": "視聴済"
                         }
-                      ]
+                      }
                     }
                   ]
                 }
@@ -20819,7 +20687,7 @@
               "id": "gdhLn",
               "name": "Name",
               "fill": "$foreground",
-              "content": "アニメ名刺",
+              "content": "アニ名刺",
               "fontFamily": "$font-sans",
               "fontSize": "$font-size-headline",
               "fontWeight": "700"
@@ -21094,15 +20962,12 @@
       "fill": "$background",
       "children": [
         {
-          "id": "rDWaU",
+          "id": "hgxxf",
           "type": "ref",
           "ref": "RAGV5",
           "name": "Sidebar",
           "height": "fill_container",
           "descendants": {
-            "gdhLn": {
-              "content": "アニ名刺"
-            },
             "c0oMu": {
               "fill": "$primary-soft"
             },
@@ -21500,7 +21365,7 @@
                           "gap": "$space-3",
                           "children": [
                             {
-                              "id": "MS39t",
+                              "id": "fo0T9",
                               "type": "ref",
                               "ref": "EUI6b",
                               "name": "Work 氷の城壁 第2期",
@@ -21521,6 +21386,20 @@
                                 "EZzG6": {
                                   "width": 35
                                 },
+                                "buN5U": {
+                                  "fill": "$surface-translucent"
+                                },
+                                "buN5U/nNUku": {
+                                  "icon": "plus",
+                                  "fill": "$secondary"
+                                },
+                                "buN5U/wsqOm": {
+                                  "content": "未設定",
+                                  "fill": "$secondary"
+                                },
+                                "buN5U/NAOrU": {
+                                  "fill": "$secondary"
+                                },
                                 "TJdPf": {
                                   "content": "氷の城壁 第2期"
                                 },
@@ -21530,7 +21409,7 @@
                               }
                             },
                             {
-                              "id": "yl2uS",
+                              "id": "akx2C",
                               "type": "ref",
                               "ref": "EUI6b",
                               "name": "Work 僕の心のヤバイやつ",
@@ -21551,6 +21430,20 @@
                                 "EZzG6": {
                                   "width": 87
                                 },
+                                "buN5U": {
+                                  "fill": "$surface-translucent"
+                                },
+                                "buN5U/nNUku": {
+                                  "icon": "plus",
+                                  "fill": "$secondary"
+                                },
+                                "buN5U/wsqOm": {
+                                  "content": "未設定",
+                                  "fill": "$secondary"
+                                },
+                                "buN5U/NAOrU": {
+                                  "fill": "$secondary"
+                                },
                                 "TJdPf": {
                                   "content": "僕の心のヤバイやつ"
                                 },
@@ -21560,7 +21453,7 @@
                               }
                             },
                             {
-                              "id": "EAvkB",
+                              "id": "mgyNc",
                               "type": "ref",
                               "ref": "EUI6b",
                               "name": "Work 弱気MAX令嬢なのに、辣腕…",
@@ -21581,6 +21474,20 @@
                                 "EZzG6": {
                                   "width": 26
                                 },
+                                "buN5U": {
+                                  "fill": "$surface-translucent"
+                                },
+                                "buN5U/nNUku": {
+                                  "icon": "plus",
+                                  "fill": "$secondary"
+                                },
+                                "buN5U/wsqOm": {
+                                  "content": "未設定",
+                                  "fill": "$secondary"
+                                },
+                                "buN5U/NAOrU": {
+                                  "fill": "$secondary"
+                                },
                                 "TJdPf": {
                                   "content": "弱気MAX令嬢なのに、辣腕…"
                                 },
@@ -21590,7 +21497,7 @@
                               }
                             },
                             {
-                              "id": "AqHJ2",
+                              "id": "MWsj8",
                               "type": "ref",
                               "ref": "EUI6b",
                               "name": "Work 生徒会にも穴はある！",
@@ -21611,6 +21518,20 @@
                                 "EZzG6": {
                                   "width": 52
                                 },
+                                "buN5U": {
+                                  "fill": "$surface-translucent"
+                                },
+                                "buN5U/nNUku": {
+                                  "icon": "plus",
+                                  "fill": "$secondary"
+                                },
+                                "buN5U/wsqOm": {
+                                  "content": "未設定",
+                                  "fill": "$secondary"
+                                },
+                                "buN5U/NAOrU": {
+                                  "fill": "$secondary"
+                                },
                                 "TJdPf": {
                                   "content": "生徒会にも穴はある！"
                                 },
@@ -21620,7 +21541,7 @@
                               }
                             },
                             {
-                              "id": "WBzCe",
+                              "id": "pKQKA",
                               "type": "ref",
                               "ref": "EUI6b",
                               "name": "Work 彼女の友達",
@@ -21640,6 +21561,20 @@
                                 },
                                 "EZzG6": {
                                   "width": 17
+                                },
+                                "buN5U": {
+                                  "fill": "$surface-translucent"
+                                },
+                                "buN5U/nNUku": {
+                                  "icon": "plus",
+                                  "fill": "$secondary"
+                                },
+                                "buN5U/wsqOm": {
+                                  "content": "未設定",
+                                  "fill": "$secondary"
+                                },
+                                "buN5U/NAOrU": {
+                                  "fill": "$secondary"
                                 },
                                 "TJdPf": {
                                   "content": "彼女の友達"
@@ -23080,15 +23015,12 @@
       "fill": "$background",
       "children": [
         {
-          "id": "c9EQF5",
+          "id": "JO8zI",
           "type": "ref",
           "ref": "RAGV5",
           "name": "Sidebar",
           "height": "fill_container",
           "descendants": {
-            "gdhLn": {
-              "content": "アニ名刺"
-            },
             "i2khaM": {
               "fill": "$primary-soft"
             },
@@ -23488,7 +23420,7 @@
                   "gap": "$space-5",
                   "children": [
                     {
-                      "id": "WQvGw",
+                      "id": "i2hfqO",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 氷の城壁 第2期",
@@ -23505,19 +23437,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-wanna-watch"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "calendar-clock",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "calendar-clock"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴予定",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴予定"
                         },
                         "TJdPf": {
                           "content": "氷の城壁 第2期"
@@ -23533,7 +23460,7 @@
                       }
                     },
                     {
-                      "id": "Bd12a",
+                      "id": "gCiJj",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 彼女の友達",
@@ -23550,6 +23477,20 @@
                         "FX0eK": {
                           "enabled": true
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "彼女の友達"
                         },
@@ -23563,7 +23504,7 @@
                       }
                     },
                     {
-                      "id": "Vv4dT",
+                      "id": "G70zn",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 涼宮ハルヒの消失",
@@ -23580,19 +23521,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-watched"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "check",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "check"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴済",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴済"
                         },
                         "TJdPf": {
                           "content": "涼宮ハルヒの消失"
@@ -23608,7 +23544,7 @@
                       }
                     },
                     {
-                      "id": "SBgx4",
+                      "id": "ARO6V",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work ヤニねこ",
@@ -23625,19 +23561,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-watching"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "play",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "play"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴中",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴中"
                         },
                         "TJdPf": {
                           "content": "ヤニねこ"
@@ -23653,7 +23584,7 @@
                       }
                     },
                     {
-                      "id": "H2LEup",
+                      "id": "JZMuD",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 生徒会にも穴はある！",
@@ -23670,6 +23601,20 @@
                         "FX0eK": {
                           "enabled": true
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "生徒会にも穴はある！"
                         },
@@ -23683,7 +23628,7 @@
                       }
                     },
                     {
-                      "id": "y4N34",
+                      "id": "L9r3Pk",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work コードギアス 反逆のルルーシュ R2",
@@ -23700,19 +23645,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-wanna-watch"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "calendar-clock",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "calendar-clock"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴予定",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴予定"
                         },
                         "TJdPf": {
                           "content": "コードギアス 反逆のルルーシュ R2"
@@ -23737,7 +23677,7 @@
                   "gap": "$space-5",
                   "children": [
                     {
-                      "id": "jDPnk",
+                      "id": "AZfhL",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 僕の心のヤバイやつ",
@@ -23754,19 +23694,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-watching"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "play",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "play"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴中",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴中"
                         },
                         "TJdPf": {
                           "content": "僕の心のヤバイやつ"
@@ -23782,7 +23717,7 @@
                       }
                     },
                     {
-                      "id": "u6lVQr",
+                      "id": "l0Mlod",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work ガーリッシュ ナンバー",
@@ -23799,19 +23734,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-on-hold"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "pause",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "pause"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "一時停止",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "一時停止"
                         },
                         "TJdPf": {
                           "content": "ガーリッシュ ナンバー"
@@ -23843,6 +23773,20 @@
                         "FX0eK": {
                           "enabled": true
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "信者ゼロの女神サマと始める異世界…"
                         },
@@ -23856,7 +23800,7 @@
                       }
                     },
                     {
-                      "id": "gnENf",
+                      "id": "yoGl6",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 人付き合いが苦手な未亡人の雪女さ…",
@@ -23873,19 +23817,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-stop-watching"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "x",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "x"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "断念",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "断念"
                         },
                         "TJdPf": {
                           "content": "人付き合いが苦手な未亡人の雪女さ…"
@@ -23918,6 +23857,20 @@
                         "FX0eK": {
                           "enabled": true
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "弱気MAX令嬢なのに、辣腕婚約者様…"
                         },
@@ -23931,7 +23884,7 @@
                       }
                     },
                     {
-                      "id": "bCsTW",
+                      "id": "wGGxX",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work マジカル★エクスプローラー",
@@ -23948,19 +23901,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-watched"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "check",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "check"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴済",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴済"
                         },
                         "TJdPf": {
                           "content": "マジカル★エクスプローラー"
@@ -23998,15 +23946,12 @@
       "fill": "$background",
       "children": [
         {
-          "id": "KsPHY",
+          "id": "j2ebs",
           "type": "ref",
           "ref": "RAGV5",
           "name": "Sidebar",
           "height": "fill_container",
           "descendants": {
-            "gdhLn": {
-              "content": "アニ名刺"
-            },
             "xRxjy": {
               "fill": "$primary-soft"
             },
@@ -25343,15 +25288,12 @@
       "fill": "$background",
       "children": [
         {
-          "id": "Itkae",
+          "id": "k4nQj",
           "type": "ref",
           "ref": "RAGV5",
           "name": "Sidebar",
           "height": "fill_container",
           "descendants": {
-            "gdhLn": {
-              "content": "アニ名刺"
-            },
             "cbXoD": {
               "fill": "$primary-soft"
             },
@@ -26524,15 +26466,12 @@
       "fill": "$background",
       "children": [
         {
-          "id": "g1lib5",
+          "id": "rYqIJ",
           "type": "ref",
           "ref": "RAGV5",
           "name": "Sidebar",
           "height": "fill_container",
           "descendants": {
-            "gdhLn": {
-              "content": "アニ名刺"
-            },
             "i2khaM": {
               "fill": "$primary-soft"
             },
@@ -27162,40 +27101,19 @@
                               "width": 96,
                               "children": [
                                 {
-                                  "type": "frame",
-                                  "id": "g9Zq2u",
-                                  "name": "Status 視聴中",
-                                  "height": 28,
-                                  "fill": "$primary-soft",
-                                  "cornerRadius": "$radius-full",
-                                  "gap": "$space-1",
-                                  "padding": [
-                                    0,
-                                    "$space-2.5"
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "Oj2GY",
-                                      "name": "Label",
-                                      "fill": "$primary-text",
-                                      "content": "視聴中",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": "$font-size-caption",
-                                      "fontWeight": "600"
+                                  "id": "XjSmu",
+                                  "type": "ref",
+                                  "ref": "jMioS",
+                                  "name": "Status Pill",
+                                  "fill": "$status-watching",
+                                  "descendants": {
+                                    "nNUku": {
+                                      "icon": "play"
                                     },
-                                    {
-                                      "type": "icon",
-                                      "id": "V5ul68",
-                                      "name": "chevron-down",
-                                      "width": 12,
-                                      "height": 12,
-                                      "icon": "chevron-down",
-                                      "library": "lucide",
-                                      "fill": "$primary-text"
+                                    "wsqOm": {
+                                      "content": "視聴中"
                                     }
-                                  ]
+                                  }
                                 }
                               ]
                             }
@@ -27284,40 +27202,19 @@
                               "width": 96,
                               "children": [
                                 {
-                                  "type": "frame",
-                                  "id": "o2lY1O",
-                                  "name": "Status 視聴済",
-                                  "height": 28,
-                                  "fill": "$success-soft",
-                                  "cornerRadius": "$radius-full",
-                                  "gap": "$space-1",
-                                  "padding": [
-                                    0,
-                                    "$space-2.5"
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "OeRIr",
-                                      "name": "Label",
-                                      "fill": "$success-text",
-                                      "content": "視聴済",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": "$font-size-caption",
-                                      "fontWeight": "600"
+                                  "id": "PdyHA",
+                                  "type": "ref",
+                                  "ref": "jMioS",
+                                  "name": "Status Pill",
+                                  "fill": "$status-watched",
+                                  "descendants": {
+                                    "nNUku": {
+                                      "icon": "check"
                                     },
-                                    {
-                                      "type": "icon",
-                                      "id": "cOrjg",
-                                      "name": "chevron-down",
-                                      "width": 12,
-                                      "height": 12,
-                                      "icon": "chevron-down",
-                                      "library": "lucide",
-                                      "fill": "$success-text"
+                                    "wsqOm": {
+                                      "content": "視聴済"
                                     }
-                                  ]
+                                  }
                                 }
                               ]
                             }
@@ -27406,40 +27303,19 @@
                               "width": 96,
                               "children": [
                                 {
-                                  "type": "frame",
-                                  "id": "JGh0z",
-                                  "name": "Status 視聴済",
-                                  "height": 28,
-                                  "fill": "$success-soft",
-                                  "cornerRadius": "$radius-full",
-                                  "gap": "$space-1",
-                                  "padding": [
-                                    0,
-                                    "$space-2.5"
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "hSkj4",
-                                      "name": "Label",
-                                      "fill": "$success-text",
-                                      "content": "視聴済",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": "$font-size-caption",
-                                      "fontWeight": "600"
+                                  "id": "g2uhn",
+                                  "type": "ref",
+                                  "ref": "jMioS",
+                                  "name": "Status Pill",
+                                  "fill": "$status-watched",
+                                  "descendants": {
+                                    "nNUku": {
+                                      "icon": "check"
                                     },
-                                    {
-                                      "type": "icon",
-                                      "id": "De9uy",
-                                      "name": "chevron-down",
-                                      "width": 12,
-                                      "height": 12,
-                                      "icon": "chevron-down",
-                                      "library": "lucide",
-                                      "fill": "$success-text"
+                                    "wsqOm": {
+                                      "content": "視聴済"
                                     }
-                                  ]
+                                  }
                                 }
                               ]
                             }
@@ -27528,40 +27404,19 @@
                               "width": 96,
                               "children": [
                                 {
-                                  "type": "frame",
-                                  "id": "K7Nkux",
-                                  "name": "Status 視聴予定",
-                                  "height": 28,
-                                  "fill": "$surface-muted",
-                                  "cornerRadius": "$radius-full",
-                                  "gap": "$space-1",
-                                  "padding": [
-                                    0,
-                                    "$space-2.5"
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "tMH8A",
-                                      "name": "Label",
-                                      "fill": "$secondary",
-                                      "content": "視聴予定",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": "$font-size-caption",
-                                      "fontWeight": "600"
+                                  "id": "Kt5aI",
+                                  "type": "ref",
+                                  "ref": "jMioS",
+                                  "name": "Status Pill",
+                                  "fill": "$status-wanna-watch",
+                                  "descendants": {
+                                    "nNUku": {
+                                      "icon": "calendar-clock"
                                     },
-                                    {
-                                      "type": "icon",
-                                      "id": "k4WKaT",
-                                      "name": "chevron-down",
-                                      "width": 12,
-                                      "height": 12,
-                                      "icon": "chevron-down",
-                                      "library": "lucide",
-                                      "fill": "$secondary"
+                                    "wsqOm": {
+                                      "content": "視聴予定"
                                     }
-                                  ]
+                                  }
                                 }
                               ]
                             }
@@ -27650,40 +27505,19 @@
                               "width": 96,
                               "children": [
                                 {
-                                  "type": "frame",
-                                  "id": "s9phi",
-                                  "name": "Status 断念",
-                                  "height": 28,
-                                  "fill": "$danger-soft",
-                                  "cornerRadius": "$radius-full",
-                                  "gap": "$space-1",
-                                  "padding": [
-                                    0,
-                                    "$space-2.5"
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "Ei4uA",
-                                      "name": "Label",
-                                      "fill": "$danger",
-                                      "content": "断念",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": "$font-size-caption",
-                                      "fontWeight": "600"
+                                  "id": "MAGuz",
+                                  "type": "ref",
+                                  "ref": "jMioS",
+                                  "name": "Status Pill",
+                                  "fill": "$status-stop-watching",
+                                  "descendants": {
+                                    "nNUku": {
+                                      "icon": "x"
                                     },
-                                    {
-                                      "type": "icon",
-                                      "id": "s2h7vB",
-                                      "name": "chevron-down",
-                                      "width": 12,
-                                      "height": 12,
-                                      "icon": "chevron-down",
-                                      "library": "lucide",
-                                      "fill": "$danger"
+                                    "wsqOm": {
+                                      "content": "断念"
                                     }
-                                  ]
+                                  }
                                 }
                               ]
                             }
@@ -27772,40 +27606,19 @@
                               "width": 96,
                               "children": [
                                 {
-                                  "type": "frame",
-                                  "id": "kCurV",
-                                  "name": "Status 視聴済",
-                                  "height": 28,
-                                  "fill": "$success-soft",
-                                  "cornerRadius": "$radius-full",
-                                  "gap": "$space-1",
-                                  "padding": [
-                                    0,
-                                    "$space-2.5"
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "uII3t",
-                                      "name": "Label",
-                                      "fill": "$success-text",
-                                      "content": "視聴済",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": "$font-size-caption",
-                                      "fontWeight": "600"
+                                  "id": "QQGeS",
+                                  "type": "ref",
+                                  "ref": "jMioS",
+                                  "name": "Status Pill",
+                                  "fill": "$status-watched",
+                                  "descendants": {
+                                    "nNUku": {
+                                      "icon": "check"
                                     },
-                                    {
-                                      "type": "icon",
-                                      "id": "QASq7",
-                                      "name": "chevron-down",
-                                      "width": 12,
-                                      "height": 12,
-                                      "icon": "chevron-down",
-                                      "library": "lucide",
-                                      "fill": "$success-text"
+                                    "wsqOm": {
+                                      "content": "視聴済"
                                     }
-                                  ]
+                                  }
                                 }
                               ]
                             }
@@ -27894,40 +27707,19 @@
                               "width": 96,
                               "children": [
                                 {
-                                  "type": "frame",
-                                  "id": "rd4Lz",
-                                  "name": "Status 視聴中",
-                                  "height": 28,
-                                  "fill": "$primary-soft",
-                                  "cornerRadius": "$radius-full",
-                                  "gap": "$space-1",
-                                  "padding": [
-                                    0,
-                                    "$space-2.5"
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "E4kxc",
-                                      "name": "Label",
-                                      "fill": "$primary-text",
-                                      "content": "視聴中",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": "$font-size-caption",
-                                      "fontWeight": "600"
+                                  "id": "Kc7Pi",
+                                  "type": "ref",
+                                  "ref": "jMioS",
+                                  "name": "Status Pill",
+                                  "fill": "$status-watching",
+                                  "descendants": {
+                                    "nNUku": {
+                                      "icon": "play"
                                     },
-                                    {
-                                      "type": "icon",
-                                      "id": "dTsZj",
-                                      "name": "chevron-down",
-                                      "width": 12,
-                                      "height": 12,
-                                      "icon": "chevron-down",
-                                      "library": "lucide",
-                                      "fill": "$primary-text"
+                                    "wsqOm": {
+                                      "content": "視聴中"
                                     }
-                                  ]
+                                  }
                                 }
                               ]
                             }
@@ -28012,40 +27804,19 @@
                               "width": 96,
                               "children": [
                                 {
-                                  "type": "frame",
-                                  "id": "sDU4G",
-                                  "name": "Status 視聴済",
-                                  "height": 28,
-                                  "fill": "$success-soft",
-                                  "cornerRadius": "$radius-full",
-                                  "gap": "$space-1",
-                                  "padding": [
-                                    0,
-                                    "$space-2.5"
-                                  ],
-                                  "alignItems": "center",
-                                  "children": [
-                                    {
-                                      "type": "text",
-                                      "id": "Krx6Q",
-                                      "name": "Label",
-                                      "fill": "$success-text",
-                                      "content": "視聴済",
-                                      "fontFamily": "$font-sans",
-                                      "fontSize": "$font-size-caption",
-                                      "fontWeight": "600"
+                                  "id": "RYNIx",
+                                  "type": "ref",
+                                  "ref": "jMioS",
+                                  "name": "Status Pill",
+                                  "fill": "$status-watched",
+                                  "descendants": {
+                                    "nNUku": {
+                                      "icon": "check"
                                     },
-                                    {
-                                      "type": "icon",
-                                      "id": "bo450",
-                                      "name": "chevron-down",
-                                      "width": 12,
-                                      "height": 12,
-                                      "icon": "chevron-down",
-                                      "library": "lucide",
-                                      "fill": "$success-text"
+                                    "wsqOm": {
+                                      "content": "視聴済"
                                     }
-                                  ]
+                                  }
                                 }
                               ]
                             }
@@ -28664,15 +28435,12 @@
       "fill": "$background",
       "children": [
         {
-          "id": "z60zf",
+          "id": "pRLnM",
           "type": "ref",
           "ref": "RAGV5",
           "name": "Sidebar",
           "height": "fill_container",
           "descendants": {
-            "gdhLn": {
-              "content": "アニ名刺"
-            },
             "i2khaM": {
               "fill": "$primary-soft"
             },
@@ -29475,6 +29243,20 @@
                             "mode": "cover"
                           }
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "氷の城壁 第2期"
                         },
@@ -29497,6 +29279,20 @@
                             "url": "posters/17547-v2.png",
                             "mode": "cover"
                           }
+                        },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
                         },
                         "TJdPf": {
                           "content": "彼女の友達"
@@ -29521,6 +29317,20 @@
                             "mode": "cover"
                           }
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "涼宮ハルヒの消失"
                         },
@@ -29543,6 +29353,20 @@
                             "url": "posters/17088-v2.png",
                             "mode": "cover"
                           }
+                        },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
                         },
                         "TJdPf": {
                           "content": "ヤニねこ"
@@ -29567,6 +29391,20 @@
                             "mode": "cover"
                           }
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "生徒会にも穴はある！"
                         },
@@ -29589,6 +29427,20 @@
                             "url": "posters/752-v2.png",
                             "mode": "cover"
                           }
+                        },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
                         },
                         "TJdPf": {
                           "content": "コードギアス 反逆のルルーシュ R2"
@@ -29622,6 +29474,20 @@
                             "mode": "cover"
                           }
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "僕の心のヤバイやつ"
                         },
@@ -29644,6 +29510,20 @@
                             "url": "posters/4614-v2.png",
                             "mode": "cover"
                           }
+                        },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
                         },
                         "TJdPf": {
                           "content": "ガーリッシュ ナンバー"
@@ -29668,6 +29548,20 @@
                             "mode": "cover"
                           }
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "信者ゼロの女神サマと始める異世界…"
                         },
@@ -29690,6 +29584,20 @@
                             "url": "posters/17600-v2.png",
                             "mode": "cover"
                           }
+                        },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
                         },
                         "TJdPf": {
                           "content": "人付き合いが苦手な未亡人の雪女さ…"
@@ -29714,6 +29622,20 @@
                             "mode": "cover"
                           }
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "弱気MAX令嬢なのに、辣腕婚約者様…"
                         },
@@ -29736,6 +29658,20 @@
                             "url": "posters/11196-v2.png",
                             "mode": "cover"
                           }
+                        },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
                         },
                         "TJdPf": {
                           "content": "マジカル★エクスプローラー"
@@ -29768,15 +29704,12 @@
       "fill": "$background",
       "children": [
         {
-          "id": "v4KKdL",
+          "id": "xmBig",
           "type": "ref",
           "ref": "RAGV5",
           "name": "Sidebar",
           "height": "fill_container",
           "descendants": {
-            "gdhLn": {
-              "content": "アニ名刺"
-            },
             "xRxjy": {
               "fill": "$primary-soft"
             },
@@ -32426,15 +32359,12 @@
       "fill": "$background",
       "children": [
         {
-          "id": "kqmac",
+          "id": "jYDCQ",
           "type": "ref",
           "ref": "RAGV5",
           "name": "Sidebar",
           "height": "fill_container",
           "descendants": {
-            "gdhLn": {
-              "content": "アニ名刺"
-            },
             "n15Wig": {
               "fill": "$primary-soft"
             },
@@ -33936,15 +33866,12 @@
       "fill": "$background",
       "children": [
         {
-          "id": "i4Le2",
+          "id": "S8uaHr",
           "type": "ref",
           "ref": "RAGV5",
           "name": "Sidebar",
           "height": "fill_container",
           "descendants": {
-            "gdhLn": {
-              "content": "アニ名刺"
-            },
             "n15Wig": {
               "fill": "$primary-soft"
             },
@@ -35664,22 +35591,17 @@
               "alignItems": "center",
               "children": [
                 {
-                  "id": "APCmP",
+                  "id": "buN5U",
                   "type": "ref",
                   "ref": "jMioS",
                   "name": "Status Pill",
-                  "fill": "$surface-translucent",
+                  "fill": "$status-wanna-watch",
                   "descendants": {
                     "nNUku": {
-                      "icon": "plus",
-                      "fill": "$secondary"
+                      "icon": "calendar-clock"
                     },
                     "wsqOm": {
-                      "content": "未設定",
-                      "fill": "$secondary"
-                    },
-                    "NAOrU": {
-                      "fill": "$secondary"
+                      "content": "視聴予定"
                     }
                   }
                 }
@@ -37933,15 +37855,12 @@
       "fill": "$background",
       "children": [
         {
-          "id": "Lor2B",
+          "id": "egX8I",
           "type": "ref",
           "ref": "RAGV5",
           "name": "Sidebar",
           "height": "fill_container",
           "descendants": {
-            "gdhLn": {
-              "content": "アニ名刺"
-            },
             "i2khaM": {
               "fill": "$primary-soft"
             },
@@ -38341,7 +38260,7 @@
                   "gap": "$space-5",
                   "children": [
                     {
-                      "id": "R23EAg",
+                      "id": "K4kTkR",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 氷の城壁 第2期",
@@ -38358,19 +38277,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-wanna-watch"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "calendar-clock",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "calendar-clock"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴予定",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴予定"
                         },
                         "TJdPf": {
                           "content": "氷の城壁 第2期"
@@ -38403,6 +38317,20 @@
                         "FX0eK": {
                           "enabled": true
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "彼女の友達"
                         },
@@ -38416,7 +38344,7 @@
                       }
                     },
                     {
-                      "id": "N1f8xf",
+                      "id": "w3mCU0",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 涼宮ハルヒの消失",
@@ -38433,19 +38361,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-watched"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "check",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "check"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴済",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴済"
                         },
                         "TJdPf": {
                           "content": "涼宮ハルヒの消失"
@@ -38461,7 +38384,7 @@
                       }
                     },
                     {
-                      "id": "lgifV",
+                      "id": "p9Dpj",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work ヤニねこ",
@@ -38478,19 +38401,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-watching"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "play",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "play"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴中",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴中"
                         },
                         "TJdPf": {
                           "content": "ヤニねこ"
@@ -38523,6 +38441,20 @@
                         "FX0eK": {
                           "enabled": true
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "生徒会にも穴はある！"
                         },
@@ -38536,7 +38468,7 @@
                       }
                     },
                     {
-                      "id": "bIMZM",
+                      "id": "j7GFyu",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work コードギアス 反逆のルルーシュ R2",
@@ -38553,19 +38485,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-wanna-watch"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "calendar-clock",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "calendar-clock"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴予定",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴予定"
                         },
                         "TJdPf": {
                           "content": "コードギアス 反逆のルルーシュ R2"
@@ -38590,7 +38517,7 @@
                   "gap": "$space-5",
                   "children": [
                     {
-                      "id": "M9tBpG",
+                      "id": "jGqIz",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 僕の心のヤバイやつ",
@@ -38607,19 +38534,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-watching"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "play",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "play"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴中",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴中"
                         },
                         "TJdPf": {
                           "content": "僕の心のヤバイやつ"
@@ -38635,7 +38557,7 @@
                       }
                     },
                     {
-                      "id": "omYfH",
+                      "id": "OoVjC",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work ガーリッシュ ナンバー",
@@ -38652,19 +38574,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-on-hold"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "pause",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "pause"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "一時停止",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "一時停止"
                         },
                         "TJdPf": {
                           "content": "ガーリッシュ ナンバー"
@@ -38696,6 +38613,20 @@
                         "FX0eK": {
                           "enabled": true
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "信者ゼロの女神サマと始める異世界…"
                         },
@@ -38709,7 +38640,7 @@
                       }
                     },
                     {
-                      "id": "MwjE5",
+                      "id": "Y0ri5Y",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work 人付き合いが苦手な未亡人の雪女さ…",
@@ -38726,19 +38657,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-stop-watching"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "x",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "x"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "断念",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "断念"
                         },
                         "TJdPf": {
                           "content": "人付き合いが苦手な未亡人の雪女さ…"
@@ -38771,6 +38697,20 @@
                         "FX0eK": {
                           "enabled": true
                         },
+                        "buN5U": {
+                          "fill": "$surface-translucent"
+                        },
+                        "buN5U/nNUku": {
+                          "icon": "plus",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/wsqOm": {
+                          "content": "未設定",
+                          "fill": "$secondary"
+                        },
+                        "buN5U/NAOrU": {
+                          "fill": "$secondary"
+                        },
                         "TJdPf": {
                           "content": "弱気MAX令嬢なのに、辣腕婚約者様…"
                         },
@@ -38784,7 +38724,7 @@
                       }
                     },
                     {
-                      "id": "WQyja",
+                      "id": "X7Nxk0",
                       "type": "ref",
                       "ref": "EUI6b",
                       "name": "Work マジカル★エクスプローラー",
@@ -38801,19 +38741,14 @@
                         "FX0eK": {
                           "enabled": true
                         },
-                        "APCmP": {
+                        "buN5U": {
                           "fill": "$status-watched"
                         },
-                        "APCmP/nNUku": {
-                          "icon": "check",
-                          "fill": "$on-image"
+                        "buN5U/nNUku": {
+                          "icon": "check"
                         },
-                        "APCmP/wsqOm": {
-                          "content": "視聴済",
-                          "fill": "$on-image"
-                        },
-                        "APCmP/NAOrU": {
-                          "fill": "$on-image"
+                        "buN5U/wsqOm": {
+                          "content": "視聴済"
                         },
                         "TJdPf": {
                           "content": "マジカル★エクスプローラー"
