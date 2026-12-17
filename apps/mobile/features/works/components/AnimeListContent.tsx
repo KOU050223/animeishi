@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type RefObject } from "react";
 import type { TFunction } from "i18next";
 import {
   ActivityIndicator,
@@ -543,6 +543,290 @@ function AnimeListSheets({
   );
 }
 
+function animeRowAccessibilityLabel(
+  t: TFunction,
+  title: string,
+  state: WatchState | null,
+): string {
+  return state
+    ? t("{{title}}（{{state}}）の詳細を開く", {
+        title,
+        state: t(WATCH_STATUS_LABELS[state]),
+      })
+    : t("{{title}}の詳細を開く", { title });
+}
+
+function AnimePosterCardBody({
+  item,
+  cardWidth,
+  posterHeight,
+  broadcastSeason,
+  watchState,
+  isSaving,
+  isFavorite,
+  favoriteDisabled,
+  cardPressed,
+  pillAnchorRef,
+  watchedStampTrigger,
+  onWatchedStampDone,
+  onPressIn,
+  onPressOut,
+  onOpen,
+  onOpenStatusPicker,
+  onAddToList,
+  onToggleFavorite,
+}: {
+  item: AnimeTitle;
+  cardWidth: number;
+  posterHeight: number;
+  broadcastSeason: string;
+  watchState: WatchState | null;
+  isSaving: boolean;
+  isFavorite: boolean;
+  favoriteDisabled: boolean;
+  cardPressed: boolean;
+  pillAnchorRef: RefObject<ViewInstance | null>;
+  watchedStampTrigger: number;
+  onWatchedStampDone: () => void;
+  onPressIn: () => void;
+  onPressOut: () => void;
+  onOpen: () => void;
+  onOpenStatusPicker: () => void;
+  onAddToList: () => void;
+  onToggleFavorite: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={{ width: cardWidth }}>
+      <View className="relative overflow-hidden rounded-media">
+        <Pressable
+          testID={`anime-item-${item.annictWorkId}`}
+          onPress={onOpen}
+          onPressIn={onPressIn}
+          onPressOut={onPressOut}
+          accessibilityRole="button"
+          accessibilityLabel={animeRowAccessibilityLabel(
+            t,
+            item.title,
+            watchState,
+          )}
+          style={cardPressed ? rowStyles.pressed : undefined}
+        >
+          <WorkThumbnail
+            uri={item.hostedImageUrl}
+            title={item.title}
+            width={cardWidth}
+            height={posterHeight}
+            radius={radius.media}
+          />
+        </Pressable>
+
+        <View
+          pointerEvents="box-none"
+          className="absolute right-1.5 top-1.5 flex-row gap-1"
+        >
+          <CardPressableAction>
+            <View className="h-8 w-8 items-center justify-center rounded-full bg-surface-translucent shadow-floating">
+              <AddToWorkListButton
+                onPress={onAddToList}
+                title={item.title}
+                style={rowStyles.posterIconButton}
+                testID={`anime-item-add-to-list-${item.annictWorkId}`}
+              />
+            </View>
+          </CardPressableAction>
+          <CardPressableAction>
+            <View className="h-8 w-8 items-center justify-center rounded-full bg-surface-translucent shadow-floating">
+              <FavoriteButton
+                isFavorite={isFavorite}
+                disabled={favoriteDisabled}
+                onPress={onToggleFavorite}
+                title={item.title}
+              />
+            </View>
+          </CardPressableAction>
+        </View>
+
+        <View
+          pointerEvents="box-none"
+          className="absolute bottom-2 left-2"
+          testID={`anime-item-status-row-${item.annictWorkId}`}
+        >
+          <CardPressableAction>
+            <View ref={pillAnchorRef} collapsable={false}>
+              <WatchStatusPill
+                state={watchState}
+                title={item.title}
+                disabled={isSaving}
+                onImage
+                onPress={onOpenStatusPicker}
+                testID={`anime-item-status-${item.annictWorkId}`}
+              />
+            </View>
+          </CardPressableAction>
+        </View>
+
+        {watchedStampTrigger > 0 ? (
+          <WatchedStampOverlay
+            key={watchedStampTrigger}
+            onDone={onWatchedStampDone}
+            testID={`anime-item-watched-stamp-${item.annictWorkId}`}
+          />
+        ) : null}
+      </View>
+
+      <Pressable
+        onPress={onOpen}
+        accessibilityRole="button"
+        accessibilityLabel={t("{{title}}の詳細を開く", { title: item.title })}
+        className="mt-2 gap-0.5"
+      >
+        <Text variant="subhead" className="font-semibold" numberOfLines={2}>
+          {item.title}
+        </Text>
+        {broadcastSeason ? (
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            {broadcastSeason}
+          </Text>
+        ) : null}
+      </Pressable>
+    </View>
+  );
+}
+
+function AnimeListRowBody({
+  item,
+  isGrid,
+  cardWidth,
+  containerClassName,
+  broadcastSeason,
+  watchState,
+  isSaving,
+  isFavorite,
+  favoriteDisabled,
+  cardPressed,
+  pillAnchorRef,
+  watchedStampTrigger,
+  onWatchedStampDone,
+  onPressIn,
+  onPressOut,
+  onOpen,
+  onOpenStatusPicker,
+  onAddToList,
+  onToggleFavorite,
+}: {
+  item: AnimeTitle;
+  isGrid: boolean;
+  cardWidth: number;
+  containerClassName: string;
+  broadcastSeason: string;
+  watchState: WatchState | null;
+  isSaving: boolean;
+  isFavorite: boolean;
+  favoriteDisabled: boolean;
+  cardPressed: boolean;
+  pillAnchorRef: RefObject<ViewInstance | null>;
+  watchedStampTrigger: number;
+  onWatchedStampDone: () => void;
+  onPressIn: () => void;
+  onPressOut: () => void;
+  onOpen: () => void;
+  onOpenStatusPicker: () => void;
+  onAddToList: () => void;
+  onToggleFavorite: () => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={isGrid ? { width: cardWidth } : undefined}>
+      <View className={containerClassName}>
+        {/* カード全体のボタンをコンテンツと兄弟にすると、本文内のピルも
+            VoiceOver で個別にフォーカスできる。 */}
+        <Pressable
+          style={StyleSheet.absoluteFill}
+          testID={`anime-item-${item.annictWorkId}`}
+          onPress={onOpen}
+          onPressIn={onPressIn}
+          onPressOut={onPressOut}
+          accessibilityRole="button"
+          accessibilityLabel={animeRowAccessibilityLabel(
+            t,
+            item.title,
+            watchState,
+          )}
+        />
+        <View
+          pointerEvents="box-none"
+          className="flex-row items-center gap-3 px-3.5 py-2.5"
+          style={cardPressed ? rowStyles.pressed : undefined}
+        >
+          <View pointerEvents="none">
+            <WorkThumbnail
+              uri={item.hostedImageUrl}
+              title={item.title}
+              width={48}
+              height={68}
+              radius={8}
+            />
+          </View>
+          <View pointerEvents="box-none" className="min-w-0 flex-1 gap-1">
+            <Text pointerEvents="none" variant="subtitle" numberOfLines={2}>
+              {item.title}
+            </Text>
+            <View
+              pointerEvents="box-none"
+              className="min-h-6 flex-row items-center gap-2"
+              testID={`anime-item-status-row-${item.annictWorkId}`}
+            >
+              <CardPressableAction>
+                <View ref={pillAnchorRef} collapsable={false}>
+                  <WatchStatusPill
+                    state={watchState}
+                    title={item.title}
+                    disabled={isSaving}
+                    onPress={onOpenStatusPicker}
+                    testID={`anime-item-status-${item.annictWorkId}`}
+                  />
+                </View>
+              </CardPressableAction>
+              {broadcastSeason ? (
+                <Text
+                  pointerEvents="none"
+                  variant="caption"
+                  tone="muted"
+                  className="shrink"
+                  numberOfLines={1}
+                >
+                  {broadcastSeason}
+                </Text>
+              ) : null}
+            </View>
+          </View>
+          <CardPressableAction style={rowStyles.actions}>
+            <AddToWorkListButton
+              onPress={onAddToList}
+              title={item.title}
+              testID={`anime-item-add-to-list-${item.annictWorkId}`}
+            />
+            <FavoriteButton
+              isFavorite={isFavorite}
+              disabled={favoriteDisabled}
+              onPress={onToggleFavorite}
+              title={item.title}
+            />
+          </CardPressableAction>
+        </View>
+        {watchedStampTrigger > 0 ? (
+          <WatchedStampOverlay
+            key={watchedStampTrigger}
+            onDone={onWatchedStampDone}
+            testID={`anime-item-watched-stamp-${item.annictWorkId}`}
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
 function AnimeRow({
   item,
   isGrid,
@@ -656,196 +940,48 @@ function AnimeRow({
   return (
     <>
       {isPosterGrid ? (
-        <View style={{ width: cardWidth }}>
-          <View className="relative overflow-hidden rounded-media">
-            <Pressable
-              testID={`anime-item-${item.annictWorkId}`}
-              onPress={() => onOpen(item)}
-              onPressIn={() => setCardPressed(true)}
-              onPressOut={() => setCardPressed(false)}
-              accessibilityRole="button"
-              accessibilityLabel={
-                status.currentState
-                  ? t("{{title}}（{{state}}）の詳細を開く", {
-                      title: item.title,
-                      state: t(WATCH_STATUS_LABELS[status.currentState]),
-                    })
-                  : t("{{title}}の詳細を開く", { title: item.title })
-              }
-              style={cardPressed ? rowStyles.pressed : undefined}
-            >
-              <WorkThumbnail
-                uri={item.hostedImageUrl}
-                title={item.title}
-                width={cardWidth}
-                height={posterHeight}
-                radius={radius.media}
-              />
-            </Pressable>
-
-            <View
-              pointerEvents="box-none"
-              className="absolute right-1.5 top-1.5 flex-row gap-1"
-            >
-              <CardPressableAction>
-                <View className="h-8 w-8 items-center justify-center rounded-full bg-surface-translucent shadow-floating">
-                  <AddToWorkListButton
-                    onPress={() => onAddToList(item)}
-                    title={item.title}
-                    style={rowStyles.posterIconButton}
-                    testID={`anime-item-add-to-list-${item.annictWorkId}`}
-                  />
-                </View>
-              </CardPressableAction>
-              <CardPressableAction>
-                <View className="h-8 w-8 items-center justify-center rounded-full bg-surface-translucent shadow-floating">
-                  <FavoriteButton
-                    isFavorite={isFavorite}
-                    disabled={favoriteDisabled}
-                    onPress={() => onToggleFavorite(item.annictWorkId)}
-                    title={item.title}
-                  />
-                </View>
-              </CardPressableAction>
-            </View>
-
-            <View
-              pointerEvents="box-none"
-              className="absolute bottom-2 left-2"
-              testID={`anime-item-status-row-${item.annictWorkId}`}
-            >
-              <CardPressableAction>
-                <View ref={pillAnchorRef} collapsable={false}>
-                  <WatchStatusPill
-                    state={status.currentState}
-                    title={item.title}
-                    disabled={status.isSaving}
-                    onImage
-                    onPress={openStatusPicker}
-                    testID={`anime-item-status-${item.annictWorkId}`}
-                  />
-                </View>
-              </CardPressableAction>
-            </View>
-
-            {watchedStamp.trigger > 0 ? (
-              <WatchedStampOverlay
-                key={watchedStamp.trigger}
-                onDone={watchedStamp.complete}
-                testID={`anime-item-watched-stamp-${item.annictWorkId}`}
-              />
-            ) : null}
-          </View>
-
-          <Pressable
-            onPress={() => onOpen(item)}
-            accessibilityRole="button"
-            accessibilityLabel={t("{{title}}の詳細を開く", {
-              title: item.title,
-            })}
-            className="mt-2 gap-0.5"
-          >
-            <Text variant="subhead" className="font-semibold" numberOfLines={2}>
-              {item.title}
-            </Text>
-            {broadcastSeason ? (
-              <Text variant="caption" tone="muted" numberOfLines={1}>
-                {broadcastSeason}
-              </Text>
-            ) : null}
-          </Pressable>
-        </View>
+        <AnimePosterCardBody
+          item={item}
+          cardWidth={cardWidth}
+          posterHeight={posterHeight}
+          broadcastSeason={broadcastSeason}
+          watchState={status.currentState}
+          isSaving={status.isSaving}
+          isFavorite={isFavorite}
+          favoriteDisabled={favoriteDisabled}
+          cardPressed={cardPressed}
+          pillAnchorRef={pillAnchorRef}
+          watchedStampTrigger={watchedStamp.trigger}
+          onWatchedStampDone={watchedStamp.complete}
+          onPressIn={() => setCardPressed(true)}
+          onPressOut={() => setCardPressed(false)}
+          onOpen={() => onOpen(item)}
+          onOpenStatusPicker={openStatusPicker}
+          onAddToList={() => onAddToList(item)}
+          onToggleFavorite={() => onToggleFavorite(item.annictWorkId)}
+        />
       ) : (
-        <View style={isGrid ? { width: cardWidth } : undefined}>
-          <View className={containerClassName}>
-            {/* カード全体のボタンをコンテンツと兄弟にすると、本文内のピルも
-                VoiceOver で個別にフォーカスできる。 */}
-            <Pressable
-              style={StyleSheet.absoluteFill}
-              testID={`anime-item-${item.annictWorkId}`}
-              onPress={() => onOpen(item)}
-              onPressIn={() => setCardPressed(true)}
-              onPressOut={() => setCardPressed(false)}
-              accessibilityRole="button"
-              accessibilityLabel={
-                status.currentState
-                  ? t("{{title}}（{{state}}）の詳細を開く", {
-                      title: item.title,
-                      state: t(WATCH_STATUS_LABELS[status.currentState]),
-                    })
-                  : t("{{title}}の詳細を開く", { title: item.title })
-              }
-            />
-            <View
-              pointerEvents="box-none"
-              className="flex-row items-center gap-3 px-3.5 py-2.5"
-              style={cardPressed ? rowStyles.pressed : undefined}
-            >
-              <View pointerEvents="none">
-                <WorkThumbnail
-                  uri={item.hostedImageUrl}
-                  title={item.title}
-                  width={48}
-                  height={68}
-                  radius={8}
-                />
-              </View>
-              <View pointerEvents="box-none" className="min-w-0 flex-1 gap-1">
-                <Text pointerEvents="none" variant="subtitle" numberOfLines={2}>
-                  {item.title}
-                </Text>
-                <View
-                  pointerEvents="box-none"
-                  className="min-h-6 flex-row items-center gap-2"
-                  testID={`anime-item-status-row-${item.annictWorkId}`}
-                >
-                  <CardPressableAction>
-                    <View ref={pillAnchorRef} collapsable={false}>
-                      <WatchStatusPill
-                        state={status.currentState}
-                        title={item.title}
-                        disabled={status.isSaving}
-                        onPress={openStatusPicker}
-                        testID={`anime-item-status-${item.annictWorkId}`}
-                      />
-                    </View>
-                  </CardPressableAction>
-                  {broadcastSeason ? (
-                    <Text
-                      pointerEvents="none"
-                      variant="caption"
-                      tone="muted"
-                      className="shrink"
-                      numberOfLines={1}
-                    >
-                      {broadcastSeason}
-                    </Text>
-                  ) : null}
-                </View>
-              </View>
-              <CardPressableAction style={rowStyles.actions}>
-                <AddToWorkListButton
-                  onPress={() => onAddToList(item)}
-                  title={item.title}
-                  testID={`anime-item-add-to-list-${item.annictWorkId}`}
-                />
-                <FavoriteButton
-                  isFavorite={isFavorite}
-                  disabled={favoriteDisabled}
-                  onPress={() => onToggleFavorite(item.annictWorkId)}
-                  title={item.title}
-                />
-              </CardPressableAction>
-            </View>
-            {watchedStamp.trigger > 0 ? (
-              <WatchedStampOverlay
-                key={watchedStamp.trigger}
-                onDone={watchedStamp.complete}
-                testID={`anime-item-watched-stamp-${item.annictWorkId}`}
-              />
-            ) : null}
-          </View>
-        </View>
+        <AnimeListRowBody
+          item={item}
+          isGrid={isGrid}
+          cardWidth={cardWidth}
+          containerClassName={containerClassName}
+          broadcastSeason={broadcastSeason}
+          watchState={status.currentState}
+          isSaving={status.isSaving}
+          isFavorite={isFavorite}
+          favoriteDisabled={favoriteDisabled}
+          cardPressed={cardPressed}
+          pillAnchorRef={pillAnchorRef}
+          watchedStampTrigger={watchedStamp.trigger}
+          onWatchedStampDone={watchedStamp.complete}
+          onPressIn={() => setCardPressed(true)}
+          onPressOut={() => setCardPressed(false)}
+          onOpen={() => onOpen(item)}
+          onOpenStatusPicker={openStatusPicker}
+          onAddToList={() => onAddToList(item)}
+          onToggleFavorite={() => onToggleFavorite(item.annictWorkId)}
+        />
       )}
       {pickerMounted ? (
         <WatchStatusPicker
@@ -884,13 +1020,42 @@ function AnimeRow({
   );
 }
 
-function AnimeListHeader({
-  contentWidth,
-  hideSearchInput,
-  inlineFilterRow,
+function AnimeSearchBar({
   query,
   onChangeQuery,
-  countLabel,
+}: {
+  query: string;
+  onChangeQuery: (next: string) => void;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  return (
+    <View className="h-11 flex-row items-center gap-2 rounded-control bg-surface-muted px-3">
+      <Ionicons name="search" size={18} color={colors.textMuted} />
+      <Input
+        className="min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-subtitle text-foreground"
+        placeholder={t("タイトル・よみがな・英語名で検索")}
+        value={query}
+        onChangeText={onChangeQuery}
+        testID="search-input"
+        accessibilityLabel={t("アニメ検索")}
+      />
+      {query ? (
+        <TouchableOpacity
+          className="h-7 w-7 items-center justify-center rounded-full bg-surface-strong"
+          onPress={() => onChangeQuery("")}
+          accessibilityRole="button"
+          accessibilityLabel={t("検索語をクリア")}
+        >
+          <Ionicons name="close" size={15} color={colors.textSecondary} />
+        </TouchableOpacity>
+      ) : null}
+    </View>
+  );
+}
+
+function AnimeFilterChips({
+  hasQuery,
   seasonLabel,
   onOpenSeason,
   sort,
@@ -898,12 +1063,7 @@ function AnimeListHeader({
   filterCount,
   onOpenFilter,
 }: {
-  contentWidth: number | undefined;
-  hideSearchInput: boolean;
-  inlineFilterRow: boolean;
-  query: string;
-  onChangeQuery: (next: string) => void;
-  countLabel: string;
+  hasQuery: boolean;
   seasonLabel: string;
   onOpenSeason: () => void;
   sort: ReturnType<typeof useAnimeListSort>;
@@ -912,14 +1072,12 @@ function AnimeListHeader({
   onOpenFilter: () => void;
 }) {
   const { t } = useTranslation();
-  const router = useRouter();
   const colors = useThemeColors();
-  const hasQuery = query.trim().length > 0;
   const filterActive = filterCount > 0;
   const sortLabel = t(SORT_KEY_LABEL[sort.sortKey]);
   const sortDirectionLabel = sort.sortOrder === "asc" ? t("昇順") : t("降順");
 
-  const filterChips = (
+  return (
     <View className="flex-row flex-wrap items-center gap-2">
       {!hasQuery ? (
         <TouchableOpacity
@@ -983,27 +1141,57 @@ function AnimeListHeader({
       </TouchableOpacity>
     </View>
   );
+}
 
-  const countAndTier = (
-    <View className="flex-row items-center gap-4">
-      <Text variant="subhead" tone="muted" testID="anime-list-count">
-        {countLabel}
+function AnimeTierLink({ hasQuery }: { hasQuery: boolean }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useThemeColors();
+  return (
+    <Pressable
+      className="flex-row items-center gap-1"
+      hitSlop={8}
+      onPress={() => router.push("/tier-lists")}
+      accessibilityRole="button"
+      accessibilityLabel={t("Tier 表を作る")}
+      testID="open-tier-list"
+    >
+      <Ionicons name="trophy-outline" size={14} color={colors.primary} />
+      <Text variant="label" tone="primary" className="font-medium">
+        {hasQuery ? t("Tier 表") : t("今期の Tier 表")}
       </Text>
-      <Pressable
-        className="flex-row items-center gap-1"
-        hitSlop={8}
-        onPress={() => router.push("/tier-lists")}
-        accessibilityRole="button"
-        accessibilityLabel={t("Tier 表を作る")}
-        testID="open-tier-list"
-      >
-        <Ionicons name="trophy-outline" size={14} color={colors.primary} />
-        <Text variant="label" tone="primary" className="font-medium">
-          {hasQuery ? t("Tier 表") : t("今期の Tier 表")}
-        </Text>
-      </Pressable>
-    </View>
+    </Pressable>
   );
+}
+
+function AnimeListHeader({
+  contentWidth,
+  hideSearchInput,
+  inlineFilterRow,
+  query,
+  onChangeQuery,
+  countLabel,
+  seasonLabel,
+  onOpenSeason,
+  sort,
+  onOpenSort,
+  filterCount,
+  onOpenFilter,
+}: {
+  contentWidth: number | undefined;
+  hideSearchInput: boolean;
+  inlineFilterRow: boolean;
+  query: string;
+  onChangeQuery: (next: string) => void;
+  countLabel: string;
+  seasonLabel: string;
+  onOpenSeason: () => void;
+  sort: ReturnType<typeof useAnimeListSort>;
+  onOpenSort: () => void;
+  filterCount: number;
+  onOpenFilter: () => void;
+}) {
+  const hasQuery = query.trim().length > 0;
 
   return (
     <View
@@ -1015,33 +1203,26 @@ function AnimeListHeader({
       }
     >
       {!hideSearchInput ? (
-        <View className="h-11 flex-row items-center gap-2 rounded-control bg-surface-muted px-3">
-          <Ionicons name="search" size={18} color={colors.textMuted} />
-          <Input
-            className="min-w-0 flex-1 border-0 bg-transparent px-0 py-0 text-subtitle text-foreground"
-            placeholder={t("タイトル・よみがな・英語名で検索")}
-            value={query}
-            onChangeText={onChangeQuery}
-            testID="search-input"
-            accessibilityLabel={t("アニメ検索")}
-          />
-          {query ? (
-            <TouchableOpacity
-              className="h-7 w-7 items-center justify-center rounded-full bg-surface-strong"
-              onPress={() => onChangeQuery("")}
-              accessibilityRole="button"
-              accessibilityLabel={t("検索語をクリア")}
-            >
-              <Ionicons name="close" size={15} color={colors.textSecondary} />
-            </TouchableOpacity>
-          ) : null}
-        </View>
+        <AnimeSearchBar query={query} onChangeQuery={onChangeQuery} />
       ) : null}
 
       {inlineFilterRow ? (
         <View className="flex-row flex-wrap items-center justify-between gap-3">
-          {filterChips}
-          {countAndTier}
+          <AnimeFilterChips
+            hasQuery={hasQuery}
+            seasonLabel={seasonLabel}
+            onOpenSeason={onOpenSeason}
+            sort={sort}
+            onOpenSort={onOpenSort}
+            filterCount={filterCount}
+            onOpenFilter={onOpenFilter}
+          />
+          <View className="flex-row items-center gap-4">
+            <Text variant="subhead" tone="muted" testID="anime-list-count">
+              {countLabel}
+            </Text>
+            <AnimeTierLink hasQuery={hasQuery} />
+          </View>
         </View>
       ) : (
         <>
@@ -1051,30 +1232,22 @@ function AnimeListHeader({
             style={{ flexGrow: 0, flexShrink: 0 }}
             contentContainerStyle={{ gap: 8 }}
           >
-            {filterChips}
+            <AnimeFilterChips
+              hasQuery={hasQuery}
+              seasonLabel={seasonLabel}
+              onOpenSeason={onOpenSeason}
+              sort={sort}
+              onOpenSort={onOpenSort}
+              filterCount={filterCount}
+              onOpenFilter={onOpenFilter}
+            />
           </ScrollView>
 
           <View className="flex-row items-center justify-between pt-0.5">
             <Text variant="subhead" tone="muted" testID="anime-list-count">
               {countLabel}
             </Text>
-            <Pressable
-              className="flex-row items-center gap-1"
-              hitSlop={8}
-              onPress={() => router.push("/tier-lists")}
-              accessibilityRole="button"
-              accessibilityLabel={t("Tier 表を作る")}
-              testID="open-tier-list"
-            >
-              <Ionicons
-                name="trophy-outline"
-                size={14}
-                color={colors.primary}
-              />
-              <Text variant="label" tone="primary" className="font-medium">
-                {hasQuery ? t("Tier 表") : t("今期の Tier 表")}
-              </Text>
-            </Pressable>
+            <AnimeTierLink hasQuery={hasQuery} />
           </View>
         </>
       )}

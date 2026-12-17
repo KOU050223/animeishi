@@ -9,6 +9,8 @@ import { useAnalysis } from "@mobile/features/analysis/useAnalysis";
 import type { WatchHistoryItem } from "@mobile/features/watch-history/useWatchHistory";
 import { computeWatchHistorySummary } from "@mobile/features/watch-history/watchHistoryStats";
 
+const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
+
 export function WatchHistoryDesktopRail({
   histories,
   horizontal = false,
@@ -134,8 +136,8 @@ export function WatchHistoryDesktopRail({
           year: summary.currentYear,
         })}
       >
-        {summary.monthlyCounts.map((count, index) => {
-          const month = index + 1;
+        {MONTHS.map((month) => {
+          const count = summary.monthlyCounts[month - 1] ?? 0;
           const isCurrentMonth = month === summary.currentMonth;
           const heightPx =
             count === 0
@@ -143,7 +145,7 @@ export function WatchHistoryDesktopRail({
               : Math.max(8, Math.round((count / maxMonthCount) * 64));
           return (
             <View
-              key={month}
+              key={`month-${month}`}
               className={`flex-1 rounded-t ${
                 isCurrentMonth
                   ? "bg-primary"

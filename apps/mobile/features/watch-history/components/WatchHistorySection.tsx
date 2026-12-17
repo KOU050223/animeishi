@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import {
   View,
   FlatList,
@@ -1170,6 +1170,151 @@ function StatusUndoToastLayer({
   );
 }
 
+function watchHistoryRowContainerClass({
+  isTableRow,
+  isGrid,
+  isFirst,
+  isLast,
+}: {
+  isTableRow: boolean;
+  isGrid: boolean;
+  isFirst: boolean;
+  isLast: boolean;
+}): string {
+  if (isTableRow) {
+    return isLast
+      ? "overflow-hidden bg-surface"
+      : "overflow-hidden border-b border-border-muted bg-surface";
+  }
+  if (isGrid) {
+    return "overflow-hidden rounded-card border border-border bg-surface";
+  }
+  return [
+    "overflow-hidden border-x border-border bg-surface",
+    isFirst ? "rounded-t-media border-t" : "",
+    isLast ? "rounded-b-media border-b" : "border-b border-border-muted",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function WatchHistoryTableRowContent({
+  history,
+  broadcastSeason,
+  cardPressed,
+  pillAnchorRef,
+  onOpenStatusPicker,
+}: {
+  history: WatchHistoryItem;
+  broadcastSeason: string;
+  cardPressed: boolean;
+  pillAnchorRef: RefObject<ViewInstance | null>;
+  onOpenStatusPicker: () => void;
+}) {
+  return (
+    <View
+      pointerEvents="box-none"
+      className="flex-row items-center gap-4 px-4 py-2.5"
+      style={cardPressed ? rowStyles.pressed : undefined}
+    >
+      <View
+        pointerEvents="none"
+        className="min-w-0 flex-1 flex-row items-center gap-3"
+      >
+        <WorkThumbnail
+          uri={history.hostedImageUrl}
+          title={history.title}
+          width={40}
+          height={56}
+          radius={6}
+        />
+        <Text
+          variant="body"
+          className="min-w-0 flex-1 font-semibold"
+          numberOfLines={2}
+        >
+          {history.title}
+        </Text>
+      </View>
+      <Text
+        pointerEvents="none"
+        variant="subhead"
+        tone="muted"
+        className="w-[88px]"
+        numberOfLines={1}
+      >
+        {broadcastSeason || "—"}
+      </Text>
+      <View className="w-[116px] items-end">
+        <CardPressableAction>
+          <View ref={pillAnchorRef} collapsable={false}>
+            <WatchStatusPill
+              state={history.state}
+              title={history.title}
+              onPress={onOpenStatusPicker}
+              testID={`watch-history-status-${history.annictWorkId}`}
+            />
+          </View>
+        </CardPressableAction>
+      </View>
+    </View>
+  );
+}
+
+function WatchHistoryCompactRowContent({
+  history,
+  meta,
+  cardPressed,
+  pillAnchorRef,
+  onOpenStatusPicker,
+}: {
+  history: WatchHistoryItem;
+  meta: string;
+  cardPressed: boolean;
+  pillAnchorRef: RefObject<ViewInstance | null>;
+  onOpenStatusPicker: () => void;
+}) {
+  return (
+    <View
+      pointerEvents="box-none"
+      className="flex-row items-center gap-3 px-3.5 py-2.5"
+      style={cardPressed ? rowStyles.pressed : undefined}
+    >
+      <View pointerEvents="none">
+        <WorkThumbnail
+          uri={history.hostedImageUrl}
+          title={history.title}
+          width={40}
+          height={56}
+          radius={6}
+        />
+      </View>
+
+      <View pointerEvents="none" className="min-w-0 flex-1 gap-0.5">
+        <Text variant="body" className="font-semibold" numberOfLines={2}>
+          {history.title}
+        </Text>
+        {meta ? (
+          <Text variant="caption" tone="muted" numberOfLines={1}>
+            {meta}
+          </Text>
+        ) : null}
+      </View>
+
+      <CardPressableAction>
+        <View ref={pillAnchorRef} collapsable={false}>
+          <WatchStatusPill
+            state={history.state}
+            title={history.title}
+            onPress={onOpenStatusPicker}
+            testID={`watch-history-status-${history.annictWorkId}`}
+          />
+        </View>
+      </CardPressableAction>
+    </View>
+  );
+}
+
 function WatchHistoryRow({
   history,
   isGrid,
@@ -1250,21 +1395,12 @@ function WatchHistoryRow({
     closeStatusPicker();
   }
 
-  const broadcastSeason = formatWorkSeason(history, t);
-
-  const containerClassName = isTableRow
-    ? isLast
-      ? "overflow-hidden bg-surface"
-      : "overflow-hidden border-b border-border-muted bg-surface"
-    : isGrid
-      ? "overflow-hidden rounded-card border border-border bg-surface"
-      : [
-          "overflow-hidden border-x border-border bg-surface",
-          isFirst ? "rounded-t-media border-t" : "",
-          isLast ? "rounded-b-media border-b" : "border-b border-border-muted",
-        ]
-          .filter(Boolean)
-          .join(" ");
+  const containerClassName = watchHistoryRowContainerClass({
+    isTableRow,
+    isGrid,
+    isFirst,
+    isLast,
+  });
 
   return (
     <>
@@ -1285,94 +1421,21 @@ function WatchHistoryRow({
             testID={`watch-history-detail-${history.annictWorkId}`}
           />
           {isTableRow ? (
-            <View
-              pointerEvents="box-none"
-              className="flex-row items-center gap-4 px-4 py-2.5"
-              style={cardPressed ? rowStyles.pressed : undefined}
-            >
-              <View
-                pointerEvents="none"
-                className="min-w-0 flex-1 flex-row items-center gap-3"
-              >
-                <WorkThumbnail
-                  uri={history.hostedImageUrl}
-                  title={history.title}
-                  width={40}
-                  height={56}
-                  radius={6}
-                />
-                <Text
-                  variant="body"
-                  className="min-w-0 flex-1 font-semibold"
-                  numberOfLines={2}
-                >
-                  {history.title}
-                </Text>
-              </View>
-              <Text
-                pointerEvents="none"
-                variant="subhead"
-                tone="muted"
-                className="w-[88px]"
-                numberOfLines={1}
-              >
-                {broadcastSeason || "—"}
-              </Text>
-              <View className="w-[116px] items-end">
-                <CardPressableAction>
-                  <View ref={pillAnchorRef} collapsable={false}>
-                    <WatchStatusPill
-                      state={history.state}
-                      title={history.title}
-                      onPress={openStatusPicker}
-                      testID={`watch-history-status-${history.annictWorkId}`}
-                    />
-                  </View>
-                </CardPressableAction>
-              </View>
-            </View>
+            <WatchHistoryTableRowContent
+              history={history}
+              broadcastSeason={formatWorkSeason(history, t)}
+              cardPressed={cardPressed}
+              pillAnchorRef={pillAnchorRef}
+              onOpenStatusPicker={openStatusPicker}
+            />
           ) : (
-            <View
-              pointerEvents="box-none"
-              className="flex-row items-center gap-3 px-3.5 py-2.5"
-              style={cardPressed ? rowStyles.pressed : undefined}
-            >
-              <View pointerEvents="none">
-                <WorkThumbnail
-                  uri={history.hostedImageUrl}
-                  title={history.title}
-                  width={40}
-                  height={56}
-                  radius={6}
-                />
-              </View>
-
-              <View pointerEvents="none" className="min-w-0 flex-1 gap-0.5">
-                <Text
-                  variant="body"
-                  className="font-semibold"
-                  numberOfLines={2}
-                >
-                  {history.title}
-                </Text>
-                {meta ? (
-                  <Text variant="caption" tone="muted" numberOfLines={1}>
-                    {meta}
-                  </Text>
-                ) : null}
-              </View>
-
-              <CardPressableAction>
-                <View ref={pillAnchorRef} collapsable={false}>
-                  <WatchStatusPill
-                    state={history.state}
-                    title={history.title}
-                    onPress={openStatusPicker}
-                    testID={`watch-history-status-${history.annictWorkId}`}
-                  />
-                </View>
-              </CardPressableAction>
-            </View>
+            <WatchHistoryCompactRowContent
+              history={history}
+              meta={meta}
+              cardPressed={cardPressed}
+              pillAnchorRef={pillAnchorRef}
+              onOpenStatusPicker={openStatusPicker}
+            />
           )}
           {watchedStamp.trigger > 0 ? (
             <WatchedStampOverlay

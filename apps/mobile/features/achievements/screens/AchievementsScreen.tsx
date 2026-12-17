@@ -347,14 +347,92 @@ function AchievementsDesktopView({
   );
 }
 
+function AchievementBadgeEmblem({
+  achievement,
+  accent,
+  hasProgress,
+  shortLabel,
+}: {
+  achievement: Achievement;
+  accent: { main: string; soft: string };
+  hasProgress: boolean;
+  shortLabel: string;
+}) {
+  const colors = useThemeColors();
+  const showIcon = achievement.earned || hasProgress;
+  const borderColor = achievement.earned
+    ? accent.main
+    : hasProgress
+      ? accent.soft
+      : colors.border;
+
+  return (
+    <View
+      className="relative h-16 w-16 items-center justify-center rounded-full"
+      style={{
+        backgroundColor: achievement.earned ? accent.soft : colors.surfaceMuted,
+        borderWidth: 2,
+        borderColor,
+      }}
+    >
+      {showIcon ? (
+        <Ionicons
+          name={achievementIconName(achievement.kind)}
+          size={26}
+          color={achievement.earned ? accent.main : colors.textFaint}
+        />
+      ) : (
+        <Text variant="title" tone="muted">
+          ?
+        </Text>
+      )}
+      {showIcon && shortLabel ? (
+        <View
+          className="absolute -bottom-1 rounded-pill px-2 py-0.5"
+          style={{
+            backgroundColor: achievement.earned
+              ? accent.main
+              : colors.surfaceStrong,
+          }}
+        >
+          <Text
+            variant="micro"
+            style={{
+              color: achievement.earned
+                ? colors.onAchievement
+                : colors.textSecondary,
+            }}
+          >
+            {shortLabel}
+          </Text>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+function achievementSubLabel(
+  t: TFunction,
+  achievement: Achievement,
+): string | null {
+  if (achievement.earned) {
+    return achievement.work ? achievement.work.title : t("獲得済み");
+  }
+  if (!achievement.available) return t("未連携");
+  if (achievement.progress.target != null) {
+    return `${achievement.progress.current} / ${achievement.progress.target}`;
+  }
+  return null;
+}
+
 function AchievementBadgeTile({ achievement }: { achievement: Achievement }) {
   const { t } = useTranslation();
   const colors = useThemeColors();
   const name = achievementName(t, achievement);
   const accent = kindAccentColors(colors, achievement.kind);
-  const ratio = achievementProgressRatio(achievement);
-  const hasProgress = !achievement.earned && ratio > 0;
-  const shortLabel = badgeShortLabel(t, achievement);
+  const hasProgress =
+    !achievement.earned && achievementProgressRatio(achievement) > 0;
+  const subLabel = achievementSubLabel(t, achievement);
 
   return (
     <View
@@ -371,54 +449,12 @@ function AchievementBadgeTile({ achievement }: { achievement: Achievement }) {
         .join("、")}
       testID={`achievement-badge-${achievement.id}`}
     >
-      <View
-        className="relative h-16 w-16 items-center justify-center rounded-full"
-        style={{
-          backgroundColor: achievement.earned
-            ? accent.soft
-            : colors.surfaceMuted,
-          borderWidth: 2,
-          borderColor: achievement.earned
-            ? accent.main
-            : hasProgress
-              ? accent.soft
-              : colors.border,
-        }}
-      >
-        {achievement.earned || hasProgress ? (
-          <Ionicons
-            name={achievementIconName(achievement.kind)}
-            size={26}
-            color={achievement.earned ? accent.main : colors.textFaint}
-          />
-        ) : (
-          <Text variant="title" tone="muted">
-            ?
-          </Text>
-        )}
-        {(achievement.earned || hasProgress) && shortLabel ? (
-          <View
-            className="absolute -bottom-1 rounded-pill px-2 py-0.5"
-            style={{
-              backgroundColor: achievement.earned
-                ? accent.main
-                : colors.surfaceStrong,
-            }}
-          >
-            <Text
-              variant="micro"
-              style={{
-                color: achievement.earned
-                  ? colors.onAchievement
-                  : colors.textSecondary,
-              }}
-            >
-              {shortLabel}
-            </Text>
-          </View>
-        ) : null}
-      </View>
-
+      <AchievementBadgeEmblem
+        achievement={achievement}
+        accent={accent}
+        hasProgress={hasProgress}
+        shortLabel={badgeShortLabel(t, achievement)}
+      />
       <Text
         variant="caption"
         tone={achievement.earned ? "default" : "muted"}
@@ -427,18 +463,9 @@ function AchievementBadgeTile({ achievement }: { achievement: Achievement }) {
       >
         {name}
       </Text>
-
-      {achievement.earned ? (
+      {subLabel ? (
         <Text variant="caption2" tone="muted" className="mt-0.5 text-center">
-          {achievement.work ? achievement.work.title : t("獲得済み")}
-        </Text>
-      ) : !achievement.available ? (
-        <Text variant="caption2" tone="muted" className="mt-0.5 text-center">
-          {t("未連携")}
-        </Text>
-      ) : achievement.progress.target != null ? (
-        <Text variant="caption2" tone="muted" className="mt-0.5 text-center">
-          {`${achievement.progress.current} / ${achievement.progress.target}`}
+          {subLabel}
         </Text>
       ) : null}
     </View>

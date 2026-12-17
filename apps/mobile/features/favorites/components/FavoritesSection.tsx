@@ -47,7 +47,6 @@ export function FavoritesSection({
 } = {}) {
   const { t } = useTranslation();
   const colors = useThemeColors();
-  const router = useRouter();
   const openWork = useOpenWorkDetail();
   const [refreshing, setRefreshing] = useState(false);
   const [sortKey, setSortKey] = useState<FavoritesSortKey>("addedAt");
@@ -231,34 +230,7 @@ export function FavoritesSection({
               </TouchableOpacity>
             </View>
 
-            {!responsive.showSidebar ? (
-              <Pressable
-                className="flex-row items-center gap-3 rounded-control border border-border bg-surface px-3.5 py-3"
-                onPress={() => router.push("/work-lists")}
-                accessibilityRole="button"
-                accessibilityLabel={t("作品リストを開く")}
-                testID="favorites-open-work-lists"
-              >
-                <Ionicons
-                  name="list-outline"
-                  size={20}
-                  color={colors.primary}
-                />
-                <View className="min-w-0 flex-1 gap-0.5">
-                  <Text variant="body" className="font-semibold">
-                    {t("作品リスト")}
-                  </Text>
-                  <Text variant="caption" tone="secondary">
-                    {t("推しをテーマごとにまとめて名刺に載せる")}
-                  </Text>
-                </View>
-                <Ionicons
-                  name="chevron-forward"
-                  size={18}
-                  color={colors.textMuted}
-                />
-              </Pressable>
-            ) : null}
+            {!responsive.showSidebar ? <WorkListsEntryCard /> : null}
           </View>
         }
         renderItem={({ item }) => (
@@ -395,26 +367,35 @@ function FavoriteWorkListsStrip({ isDesktop }: { isDesktop: boolean }) {
           ))}
         </View>
       ) : (
-        <Pressable
-          className="flex-row items-center gap-3 rounded-control border border-border bg-surface px-3.5 py-3"
-          onPress={() => router.push("/work-lists")}
-          accessibilityRole="button"
-          accessibilityLabel={t("作品リストを開く")}
-          testID="favorites-open-work-lists"
-        >
-          <Ionicons name="list-outline" size={20} color={colors.primary} />
-          <View className="min-w-0 flex-1 gap-0.5">
-            <Text variant="body" className="font-semibold">
-              {t("作品リスト")}
-            </Text>
-            <Text variant="caption" tone="secondary">
-              {t("推しをテーマごとにまとめて名刺に載せる")}
-            </Text>
-          </View>
-          <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-        </Pressable>
+        <WorkListsEntryCard />
       )}
     </View>
+  );
+}
+
+function WorkListsEntryCard() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const colors = useThemeColors();
+  return (
+    <Pressable
+      className="flex-row items-center gap-3 rounded-control border border-border bg-surface px-3.5 py-3"
+      onPress={() => router.push("/work-lists")}
+      accessibilityRole="button"
+      accessibilityLabel={t("作品リストを開く")}
+      testID="favorites-open-work-lists"
+    >
+      <Ionicons name="list-outline" size={20} color={colors.primary} />
+      <View className="min-w-0 flex-1 gap-0.5">
+        <Text variant="body" className="font-semibold">
+          {t("作品リスト")}
+        </Text>
+        <Text variant="caption" tone="secondary">
+          {t("推しをテーマごとにまとめて名刺に載せる")}
+        </Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
+    </Pressable>
   );
 }
 
