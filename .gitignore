@@ -37,3 +37,6 @@ packages/api-contract/generated/
 # Pencil モック用の本番データ（著作物・本番画面）は公開リポジトリに置かない
 design/posters/
 design/screenshot-*.png
+# Pen の内蔵ブラウザで本番サイトを開いたときに保存される画像・フォントのキャッシュ
+design/images/
+design/fonts/animeishi.uomi.dev/
