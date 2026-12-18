@@ -37,6 +37,7 @@ import { useAppOpenTracking } from "@mobile/lib/useAppOpenTracking";
 import { useGuestCtaReturn } from "@mobile/features/auth/guestCta";
 import { useProfile } from "@mobile/features/me/useProfile";
 import { useExchangeQueueSync } from "@mobile/features/friends/useExchangeQueueSync";
+import { useMeishiSync } from "@mobile/features/meishi/useMeishiSync";
 import { guestLandingPath } from "@mobile/features/auth/guestLandingRoute";
 import { WorkDetailProvider } from "@mobile/features/works/components/WorkDetailProvider";
 import { ForceUpdateGate } from "@mobile/features/force-update";
@@ -69,6 +70,7 @@ function AuthGuard() {
   useAppOpenTracking();
   useGuestCtaReturn();
   useExchangeQueueSync();
+  useMeishiSync();
   useClearQueryCacheOnSignOut();
 
   useEffect(() => {

@@ -23,14 +23,19 @@ export const confirm: ConfirmDialog = (
   title,
   message,
   onConfirm,
-  { confirmLabel, cancelLabel, destructive = false },
+  { confirmLabel, cancelLabel, destructive = false, onCancel },
 ) => {
-  Alert.alert(title, message, [
-    { text: cancelLabel, style: "cancel" },
-    {
-      text: confirmLabel,
-      style: destructive ? "destructive" : "default",
-      onPress: onConfirm,
-    },
-  ]);
+  Alert.alert(
+    title,
+    message,
+    [
+      { text: cancelLabel, style: "cancel", onPress: onCancel },
+      {
+        text: confirmLabel,
+        style: destructive ? "destructive" : "default",
+        onPress: onConfirm,
+      },
+    ],
+    onCancel ? { cancelable: false } : undefined,
+  );
 };

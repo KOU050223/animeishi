@@ -414,6 +414,13 @@
       "when": 1797435861900,
       "tag": "0058_breezy_thunderbolt_ross",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "6",
+      "when": 1797558310300,
+      "tag": "0059_meishi_cards",
+      "breakpoints": true
     }
   ]
 }

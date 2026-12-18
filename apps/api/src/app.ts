@@ -25,6 +25,7 @@ import { health } from "./features/health";
 import { images } from "./features/images";
 import { importRoute } from "./features/import";
 import { avatar, me, meishiAssets } from "./features/me";
+import { meishiCardsRoute, meishiDefaultRoute } from "./features/meishi-cards";
 import {
   notificationSettingsRoute,
   pushTokensRoute,
@@ -100,6 +101,8 @@ const publicRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
 
 const authenticatedRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/me", me)
+  .route("/me/meishi-cards", meishiCardsRoute)
+  .route("/me/meishi-default", meishiDefaultRoute)
   .route("/me/annict", annict)
   .route("/me/import", importRoute)
   .route("/me/watch-histories", watchHistory)

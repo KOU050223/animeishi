@@ -1,3 +1,4 @@
+import { MEISHI_MAX_CARDS } from "@animeishi/shared";
 import { newId } from "./defaults";
 import type { MeishiCardData, MeishiDocument, MeishiLibrary } from "./types";
 
@@ -5,6 +6,15 @@ type AddOptions = { id?: string; name?: string; now?: number };
 
 export function emptyLibrary(): MeishiLibrary {
   return { version: 1, cards: [], defaultCardId: null };
+}
+
+export function sortCardsByUpdatedAt(
+  cards: readonly MeishiCardData[],
+): MeishiCardData[] {
+  return [...cards].sort(
+    (a, b) =>
+      b.updatedAtMs - a.updatedAtMs || (b.id < a.id ? -1 : b.id > a.id ? 1 : 0),
+  );
 }
 
 export function findCard(
@@ -41,13 +51,16 @@ export function addCard(
     document,
     createdAtMs: now,
     updatedAtMs: now,
+    pendingSync: true,
   };
+  const becameDefault = library.defaultCardId === null;
   return {
     card,
     library: {
       ...library,
-      cards: [...library.cards, card],
+      cards: sortCardsByUpdatedAt([...library.cards, card]),
       defaultCardId: library.defaultCardId ?? card.id,
+      ...(becameDefault ? { pendingDefaultSync: true } : {}),
     },
   };
 }
@@ -57,6 +70,7 @@ export function duplicateCard(
   id: string,
   options: { id?: string; now?: number } = {},
 ): { library: MeishiLibrary; card: MeishiCardData } | null {
+  if (library.cards.length >= MEISHI_MAX_CARDS) return null;
   const source = findCard(library, id);
   if (!source) return null;
   const now = options.now ?? Date.now();
@@ -66,25 +80,42 @@ export function duplicateCard(
     document: source.document,
     createdAtMs: now,
     updatedAtMs: now,
+    pendingSync: true,
   };
-  const sourceIndex = library.cards.findIndex((c) => c.id === id);
-  const cards = [...library.cards];
-  cards.splice(sourceIndex + 1, 0, card);
-  return { card, library: { ...library, cards } };
+  return {
+    card,
+    library: {
+      ...library,
+      cards: sortCardsByUpdatedAt([...library.cards, card]),
+    },
+  };
 }
 
 export function removeCard(library: MeishiLibrary, id: string): MeishiLibrary {
+  const target = findCard(library, id);
+  if (!target) return library;
   const cards = library.cards.filter((c) => c.id !== id);
-  if (cards.length === library.cards.length) return library;
   let defaultCardId = library.defaultCardId;
+  let defaultChanged = false;
   if (defaultCardId === id) {
     const oldest = cards.reduce<MeishiCardData | null>(
       (acc, c) => (acc === null || c.createdAtMs < acc.createdAtMs ? c : acc),
       null,
     );
     defaultCardId = oldest?.id ?? null;
+    defaultChanged = true;
   }
-  return { ...library, cards, defaultCardId };
+  const pendingDeletes =
+    target.revision !== undefined
+      ? Array.from(new Set([...(library.pendingDeletes ?? []), id]))
+      : library.pendingDeletes;
+  return {
+    ...library,
+    cards,
+    defaultCardId,
+    ...(pendingDeletes && pendingDeletes.length > 0 ? { pendingDeletes } : {}),
+    ...(defaultChanged ? { pendingDefaultSync: true } : {}),
+  };
 }
 
 export function setDefaultCard(
@@ -92,7 +123,7 @@ export function setDefaultCard(
   id: string,
 ): MeishiLibrary {
   if (!findCard(library, id)) return library;
-  return { ...library, defaultCardId: id };
+  return { ...library, defaultCardId: id, pendingDefaultSync: true };
 }
 
 export function updateCardDocument(
@@ -104,8 +135,12 @@ export function updateCardDocument(
   const now = options.now ?? Date.now();
   return {
     ...library,
-    cards: library.cards.map((c) =>
-      c.id === id ? { ...c, document, updatedAtMs: now } : c,
+    cards: sortCardsByUpdatedAt(
+      library.cards.map((c) =>
+        c.id === id
+          ? { ...c, document, updatedAtMs: now, pendingSync: true }
+          : c,
+      ),
     ),
   };
 }

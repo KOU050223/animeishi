@@ -10,8 +10,15 @@ export const alert: AlertDialog = (title, message, { onClose }) => {
   onClose?.();
 };
 
-export const confirm: ConfirmDialog = (title, message, onConfirm) => {
+export const confirm: ConfirmDialog = (
+  title,
+  message,
+  onConfirm,
+  { onCancel },
+) => {
   if (window.confirm(`${title}\n${message}`)) {
     onConfirm();
+  } else {
+    onCancel?.();
   }
 };

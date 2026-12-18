@@ -22,3 +22,4 @@ export * from "@api/features/credits/schema.db";
 export * from "@api/features/season-bests/schema.db";
 export * from "@api/features/notifications/schema.db";
 export * from "@api/features/announcements/schema.db";
+export * from "@api/features/meishi-cards/schema.db";

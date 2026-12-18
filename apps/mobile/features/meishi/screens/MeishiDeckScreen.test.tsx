@@ -130,12 +130,17 @@ const cards = [makeCard("card_a", "名刺A"), makeCard("card_b", "名刺B")];
 let mockCards: MeishiCardData[] = cards;
 let mockDefaultCard: MeishiCardData | null = cards[0] ?? null;
 let mockLoaded = true;
+let mockLimitExceededOnSync = false;
 
 jest.mock("@mobile/features/meishi/useMeishiLibrary", () => ({
   useMeishiLibrary: () => ({
     cards: mockCards,
     defaultCard: mockDefaultCard,
     loaded: mockLoaded,
+    isAtCardLimit: mockCards.length >= 20,
+    limitExceededOnSync: mockLimitExceededOnSync,
+    pendingSnapshotRepublish: false,
+    clearPendingSnapshotRepublish: jest.fn(),
     addCard: jest.fn(),
     duplicateCard: mockDuplicateCard,
     removeCard: mockRemoveCard,
@@ -154,6 +159,7 @@ beforeEach(() => {
   mockCards = cards;
   mockDefaultCard = cards[0] ?? null;
   mockLoaded = true;
+  mockLimitExceededOnSync = false;
   mockCanGoBack = true;
 });
 
@@ -305,5 +311,31 @@ describe("名刺一覧画面", () => {
 
     expect(mockBack).toHaveBeenCalledTimes(1);
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("20 枚に達すると新規作成と複製が無効になり理由を表示する", async () => {
+    mockCards = Array.from({ length: 20 }, (_, i) =>
+      makeCard(`card_${i + 1}`, `名刺 ${i + 1}`),
+    );
+    mockDefaultCard = mockCards[0] ?? null;
+    await render(<MeishiDeckScreen />);
+
+    const createTile = screen.getByLabelText("新しい名刺を作る");
+    expect(createTile.props.accessibilityState?.disabled).toBe(true);
+    expect(screen.getByText("上限（20 枚）に達しています")).toBeTruthy();
+
+    await fireEvent.press(createTile);
+    expect(mockPush).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByLabelText("名刺 1のメニュー"));
+    await fireEvent.press(screen.getByText("複製する"));
+    expect(mockDuplicateCard).not.toHaveBeenCalled();
+  });
+
+  it("初回同期で 20 枚上限を超えたときは通知バナーを表示する", async () => {
+    mockLimitExceededOnSync = true;
+    await render(<MeishiDeckScreen />);
+
+    expect(screen.getByTestId("meishi-limit-exceeded-banner")).toBeTruthy();
   });
 });

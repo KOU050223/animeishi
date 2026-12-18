@@ -1,4 +1,9 @@
 export const MEISHI_ASSET_MAX_BYTES = 500 * 1024;
+export const MEISHI_MAX_CARDS = 20;
+export const MEISHI_DOCUMENT_MAX_BYTES = 32 * 1024;
+export const MEISHI_CARD_ID_MAX_LENGTH = 64;
+export const MEISHI_CARD_NAME_MAX_LENGTH = 100;
+export const MEISHI_MAX_ELEMENTS = 100;
 export const WORKS_LOOKUP_MAX_IDS = 50;
 export const DANIME_MATCH_MAX_WORKS_PER_REQUEST = 100;
 export const WORK_IMAGE_RETRY_DELAYS_MS = [1500, 4000] as const;

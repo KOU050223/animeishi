@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { MEISHI_MAX_CARDS } from "@animeishi/shared";
 import {
   addCard,
   defaultCard,
@@ -77,12 +78,13 @@ describe("addCard", () => {
 
   it("削除で空いた番号を再利用せず、既存の最大番号の次を採番する", () => {
     let lib = emptyLibrary();
-    lib = addCard(lib, docA).library;
-    lib = addCard(lib, docA).library;
-    lib = addCard(lib, docA).library;
-    lib = removeCard(lib, lib.cards[1]!.id);
+    lib = addCard(lib, docA, { now: 1 }).library;
+    const second = addCard(lib, docA, { now: 2 });
+    lib = second.library;
+    lib = addCard(lib, docA, { now: 3 }).library;
+    lib = removeCard(lib, second.card.id);
 
-    const { card } = addCard(lib, docB);
+    const { card } = addCard(lib, docB, { now: 4 });
     expect(card.name).toBe("名刺 4");
   });
 });
@@ -112,6 +114,21 @@ describe("duplicateCard", () => {
 
   it("存在しないカードは複製できず null を返す", () => {
     expect(duplicateCard(emptyLibrary(), "missing")).toBeNull();
+  });
+
+  it("複製したカードは updatedAtMs の新しい順（先頭）に並ぶ", () => {
+    let lib = addCard(emptyLibrary(), docA, { id: "a", now: 1000 }).library;
+    lib = addCard(lib, docB, { id: "b", now: 2000 }).library;
+    const result = duplicateCard(lib, "a", { id: "copy", now: 3000 });
+    expect(result!.library.cards.map((c) => c.id)).toEqual(["copy", "b", "a"]);
+  });
+
+  it("20 枚に達しているときは複製できず null を返す", () => {
+    let lib = emptyLibrary();
+    for (let i = 1; i <= MEISHI_MAX_CARDS; i += 1) {
+      lib = addCard(lib, docA, { id: `c-${i}`, now: i }).library;
+    }
+    expect(duplicateCard(lib, "c-1")).toBeNull();
   });
 });
 

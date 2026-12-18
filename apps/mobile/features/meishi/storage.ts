@@ -7,6 +7,22 @@ const LEGACY_KEY = "meishi-document:v1";
 
 const LEGACY_MIGRATED_CARD_ID = "card-legacy";
 
+type LibraryListener = (library: MeishiLibrary) => void;
+const listeners = new Set<LibraryListener>();
+
+function notifyListeners(library: MeishiLibrary): void {
+  for (const listener of listeners) {
+    listener(library);
+  }
+}
+
+export function subscribeMeishiLibrary(listener: LibraryListener): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
 let meishiQueue: Promise<unknown> = Promise.resolve();
 
 function enqueueMeishiJob<T>(job: () => Promise<T>): Promise<T> {
@@ -37,6 +53,7 @@ export function clearMeishiDocument(): Promise<void> {
     try {
       await AsyncStorage.multiRemove([LEGACY_KEY, LIBRARY_KEY]);
     } catch {}
+    notifyListeners(emptyLibrary());
   });
 }
 
@@ -77,6 +94,7 @@ async function saveMeishiLibraryUnlocked(
 ): Promise<void> {
   await AsyncStorage.multiSet([[LIBRARY_KEY, JSON.stringify(library)]]);
   await AsyncStorage.removeItem(LEGACY_KEY);
+  notifyListeners(library);
 }
 
 export type MeishiLibraryUpdate<T> = {

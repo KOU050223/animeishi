@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useAuth } from "@clerk/expo";
 import { clearQueryCache } from "@mobile/lib/queryClient";
+import { clearMeishiDocument } from "@mobile/features/meishi/storage";
 import { unregisterThisDevice } from "@mobile/features/notifications/pushTokenRegistration";
 
 async function signOutAndClearQueryCache(
@@ -12,6 +13,7 @@ async function signOutAndClearQueryCache(
     await signOut();
   } finally {
     await clearQueryCache();
+    await clearMeishiDocument();
   }
 }
 
@@ -30,6 +32,7 @@ export function useClearQueryCacheOnSignOut(): void {
     previousUserId.current = userId ?? null;
     if (previous && previous !== userId) {
       void clearQueryCache();
+      void clearMeishiDocument();
     }
   }, [isLoaded, userId]);
 }
