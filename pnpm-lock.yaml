@@ -167,7 +167,7 @@ importers:
         version: 2.2.0(react-native@0.88.1(@babel/core@7.29.7)(@react-native/metro-config@0.88.1(@babel/core@7.29.7)(bufferutil@4.1.0)(utf-8-validate@6.0.6))(@types/react@19.3.0)(bufferutil@4.1.0)(react@19.3.0)(utf-8-validate@6.0.6))
       '@sentry/react-native':
         specifier: ~8.39.0
-        version: 8.39.0(73c386b33a1ac447f5429467639b93cd)
+        version: 8.39.0(2bb3560388e819306f362d18f4f898f5)
       '@tanstack/query-async-storage-persister':
         specifier: ^5.108.7
         version: 5.108.7
@@ -460,6 +460,10 @@ importers:
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.12)(@vitest/browser-preview@5.1.2)(@vitest/ui@5.1.2)(@voidzero-dev/vite-plus-core@8.4.0(@types/node@26.6.12)(@typescript/typescript6@6.0.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsrs@7.1.0-beta.tsrs7)(tsx@4.23.15)(yaml@2.9.1))(jsdom@31.2.0(@noble/hashes@1.8.2))
 
   packages/shared:
+    dependencies:
+      zod:
+        specifier: ^4.6.7
+        version: 4.6.7
     devDependencies:
       '@typescript/native':
         specifier: 'catalog:'
@@ -12392,7 +12396,7 @@ snapshots:
       '@sentry/conventions': 0.38.0
       '@sentry/core': 11.26.0
 
-  '@sentry/react-native@8.39.0(73c386b33a1ac447f5429467639b93cd)':
+  '@sentry/react-native@8.39.0(2bb3560388e819306f362d18f4f898f5)':
     dependencies:
       '@sentry/browser': 10.78.0
       '@sentry/bundler-plugins': 10.78.0

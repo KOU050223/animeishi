@@ -1,160 +1,43 @@
-import type { MeishiFontFamily, MeishiFontWeightKey } from "@animeishi/shared";
+import type {
+  AchievementBadgeElement,
+  AnalysisBadgeContent,
+  AnalysisBadgeElement,
+  AnimeCollageElement,
+  AnimeCountBadgeElement,
+  BackgroundStyle,
+  CollageStateFilter,
+  ImageElement,
+  MeishiDocument,
+  MeishiElement,
+  MeishiElementType,
+  MeishiFontFamily,
+  MeishiTransform,
+  QrElement,
+  ShapeElement,
+  TextElement,
+  TextSource,
+} from "@animeishi/shared";
 
-export type Transform = {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-  rotation: number;
+export type {
+  AchievementBadgeElement,
+  AnalysisBadgeContent,
+  AnalysisBadgeElement,
+  AnimeCollageElement,
+  AnimeCountBadgeElement,
+  BackgroundStyle,
+  CollageStateFilter,
+  ImageElement,
+  MeishiDocument,
+  MeishiElement,
+  MeishiElementType,
+  QrElement,
+  ShapeElement,
+  TextElement,
+  TextSource,
 };
 
-type FontWeight = MeishiFontWeightKey;
-type FontStyle = "normal" | "italic";
+export type Transform = MeishiTransform;
 export type FontFamily = MeishiFontFamily;
-
-export type BackgroundStyle =
-  | { kind: "solid"; color: string }
-  | { kind: "gradient"; from: string; to: string; angle?: number }
-  | {
-      kind: "pattern";
-      base: string;
-      accent: string;
-      pattern: "dots" | "stripes" | "grid";
-    };
-
-type TextAlign = "left" | "center" | "right";
-type ImageShape = "rect" | "circle" | "rounded";
-type ImageObjectFit = "cover" | "contain";
-type ShapeKind = "rectangle" | "circle";
-
-export type TextSource = "custom" | "username" | "bio" | "favoriteQuote";
-type ImageSource = "avatar" | "upload" | "anime";
-type QrSource = "profile" | "custom";
-type CountMetric = "watched" | "favorites";
-type AchievementBadgeKind =
-  | "watch_count"
-  | "record_streak"
-  | "season_completion";
-export type AnalysisBadgeContent = "epithetAndGenres" | "epithet" | "genres";
-type CollageSort = "recent" | "popular";
-
-type CollageListSource = "watchHistory" | "favorites";
-export type CollageStateFilter =
-  | "all"
-  | "WATCHING"
-  | "WATCHED"
-  | "ON_HOLD"
-  | "STOP_WATCHING"
-  | "WANNA_WATCH";
-
-export type TextElement = {
-  id: string;
-  type: "text";
-  transform: Transform;
-  text: string;
-  source: TextSource;
-  fontSize: number;
-  fontFamily: FontFamily;
-  fontWeight: FontWeight;
-  fontStyle: FontStyle;
-  color: string;
-  align: TextAlign;
-};
-
-export type ImageElement = {
-  id: string;
-  type: "image";
-  transform: Transform;
-  uri: string;
-  source: ImageSource;
-  shape: ImageShape;
-  objectFit: ImageObjectFit;
-  focus?: { x: number; y: number };
-};
-
-export type ShapeElement = {
-  id: string;
-  type: "shape";
-  transform: Transform;
-  shape: ShapeKind;
-  fill: string;
-  stroke: string;
-  strokeWidth: number;
-  cornerRadius: number;
-};
-
-export type QrElement = {
-  id: string;
-  type: "qr";
-  transform: Transform;
-  source: QrSource;
-  data: string;
-  fgColor: string;
-  bgColor: string;
-};
-
-export type AnimeCollageElement = {
-  id: string;
-  type: "animeCollage";
-  transform: Transform;
-  cols: number;
-  rows: number;
-  sortBy: CollageSort;
-  limit: number;
-  gap: number;
-  listSource?: CollageListSource;
-  state?: CollageStateFilter;
-};
-
-export type AnimeCountBadgeElement = {
-  id: string;
-  type: "animeCountBadge";
-  transform: Transform;
-  metric: CountMetric;
-  prefix: string;
-  suffix: string;
-  fontSize: number;
-  fontWeight: FontWeight;
-  fontFamily: FontFamily;
-  color: string;
-  bgColor: string;
-};
-
-export type AchievementBadgeElement = {
-  id: string;
-  type: "achievementBadge";
-  transform: Transform;
-  kind: AchievementBadgeKind;
-  fontSize: number;
-  fontWeight: FontWeight;
-  fontFamily: FontFamily;
-  color: string;
-  bgColor: string;
-};
-
-export type AnalysisBadgeElement = {
-  id: string;
-  type: "analysisBadge";
-  transform: Transform;
-  content: AnalysisBadgeContent;
-  fontSize: number;
-  fontWeight: FontWeight;
-  fontFamily: FontFamily;
-  color: string;
-  bgColor: string;
-};
-
-export type MeishiElement =
-  | TextElement
-  | ImageElement
-  | ShapeElement
-  | QrElement
-  | AnimeCollageElement
-  | AnimeCountBadgeElement
-  | AchievementBadgeElement
-  | AnalysisBadgeElement;
-
-export type MeishiElementType = MeishiElement["type"];
 
 type MeishiElementPatchFor<E> = {
   [K in keyof E]?: E[K] | undefined;
@@ -165,27 +48,30 @@ export type MeishiElementPatch = MeishiElement extends infer E
     : never
   : never;
 
-export type MeishiDocument = {
-  version: 1;
-  canvas: {
-    aspectRatio: number;
-    background: BackgroundStyle;
-  };
-  elements: MeishiElement[];
-};
-
 export type MeishiCardData = {
   id: string;
   name: string;
   document: MeishiDocument;
   createdAtMs: number;
   updatedAtMs: number;
+  /** 最後にサーバと合わせた revision。未同期（同期前・新規作成未送信）は undefined。 */
+  revision?: number | undefined;
+  /** 端末での変更がまだサーバへ届いていない印。 */
+  pendingSync?: boolean | undefined;
 };
 
 export type MeishiLibrary = {
   version: 1;
   cards: MeishiCardData[];
   defaultCardId: string | null;
+  /** サーバへの削除がまだ届いていない名刺 ID。 */
+  pendingDeletes?: string[] | undefined;
+  /** 既定の名刺の変更がまだサーバへ届いていない印。 */
+  pendingDefaultSync?: boolean | undefined;
+  /** 初回同期で 20 枚上限を超えてアップロードできなかった名刺がある印。 */
+  limitExceededOnSync?: boolean | undefined;
+  /** 初回同期でサーバに既定の名刺が無く、この端末の既定を送ったため公開スナップショットの撮り直しが必要。 */
+  pendingSnapshotRepublish?: boolean | undefined;
 };
 
 type AnimeCollageLists = {

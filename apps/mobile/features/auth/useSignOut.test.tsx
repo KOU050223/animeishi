@@ -30,10 +30,14 @@ beforeEach(async () => {
 });
 
 describe("useSignOut", () => {
-  it("Clerk のサインアウト後にメモリと端末のクエリキャッシュを消す", async () => {
+  it("Clerk のサインアウト後にメモリと端末のクエリキャッシュと名刺データを消す", async () => {
     const auth = loggedInUser({ userId: "user_a" });
     queryClient.setQueryData(["profile", "user_a"], { id: "user_a" });
     await AsyncStorage.setItem(QUERY_CACHE_STORAGE_KEY, PERSISTED);
+    await AsyncStorage.setItem(
+      "meishi-library:v1",
+      JSON.stringify({ version: 1, cards: [], defaultCardId: null }),
+    );
 
     const { result } = await renderHook(() => useSignOut());
     await act(() => result.current());
@@ -41,6 +45,7 @@ describe("useSignOut", () => {
     expect(auth.signOut).toHaveBeenCalledTimes(1);
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
     expect(await AsyncStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
+    expect(await AsyncStorage.getItem("meishi-library:v1")).toBeNull();
   });
 
   it("Clerk のサインアウトが失敗してもキャッシュは消し、失敗は呼び出し側へ返す", async () => {
@@ -88,18 +93,23 @@ describe("useSignOut", () => {
 });
 
 describe("useClearQueryCacheOnSignOut", () => {
-  it("セッション切れ等でサインアウト状態になったらキャッシュを消す", async () => {
+  it("セッション切れ等でサインアウト状態になったらキャッシュと名刺データを消す", async () => {
     loggedInUser({ userId: "user_a" });
     const { rerender } = await renderHook(() => useClearQueryCacheOnSignOut());
     queryClient.setQueryData(["profile", "user_a"], { id: "user_a" });
     await AsyncStorage.setItem(QUERY_CACHE_STORAGE_KEY, PERSISTED);
+    await AsyncStorage.setItem(
+      "meishi-library:v1",
+      JSON.stringify({ version: 1, cards: [], defaultCardId: null }),
+    );
 
     signedOutUser();
     await rerender({});
 
-    await waitFor(async () =>
-      expect(await AsyncStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull(),
-    );
+    await waitFor(async () => {
+      expect(await AsyncStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
+      expect(await AsyncStorage.getItem("meishi-library:v1")).toBeNull();
+    });
     expect(queryClient.getQueryCache().getAll()).toHaveLength(0);
   });
 

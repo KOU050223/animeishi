@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Platform,
   Image,
@@ -46,6 +46,8 @@ import type {
   MeishiDocument,
 } from "@mobile/features/meishi/types";
 import { useMeishiLibrary } from "@mobile/features/meishi/useMeishiLibrary";
+import { useMeishiRenderContext } from "@mobile/features/meishi/useMeishiRenderContext";
+import { usePublicMeishiSnapshot } from "@mobile/features/meishi/publicSnapshot/usePublicMeishiSnapshot";
 import { NowWatchingBubble } from "@mobile/features/user/components/NowWatchingBubble";
 import {
   AnimeWorkDetailSheet,
@@ -99,7 +101,13 @@ function MeishiHomeSection() {
   const colors = useThemeColors();
   const profile = useProfile();
   const { refetch: refetchProfile } = profile;
-  const { cards, defaultCard, reload } = useMeishiLibrary();
+  const {
+    cards,
+    defaultCard,
+    pendingSnapshotRepublish,
+    clearPendingSnapshotRepublish,
+    reload,
+  } = useMeishiLibrary();
   const friends = useFriends();
   const { refetch: refetchFriends } = friends;
   const friendRequests = useFriendRequests();
@@ -326,8 +334,57 @@ function MeishiHomeSection() {
         work={selectedWork}
         onClose={() => setSelectedWork(null)}
       />
+      {pendingSnapshotRepublish && defaultCard ? (
+        <InitialSyncSnapshotPublisher
+          document={defaultCard.document}
+          profile={data}
+          onPublished={() => {
+            void clearPendingSnapshotRepublish?.();
+          }}
+        />
+      ) : null}
     </>
   );
+}
+
+function InitialSyncSnapshotPublisher({
+  document,
+  profile,
+  onPublished,
+}: {
+  document: MeishiDocument;
+  profile: {
+    id: string;
+    username: string;
+    bio: string | null;
+    favoriteQuote: string | null;
+    profileImageUrl: string | null;
+  };
+  onPublished: () => void;
+}) {
+  const context = useMeishiRenderContext({
+    username: profile.username,
+    bio: profile.bio,
+    favoriteQuote: profile.favoriteQuote,
+    profileImageUrl: profile.profileImageUrl,
+    profileUrl: buildProfileUrl(profile.id),
+  });
+  const { publish, snapshotElement } = usePublicMeishiSnapshot(
+    document,
+    context,
+  );
+  const startedRef = useRef(false);
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    void publish()
+      .then(onPublished)
+      .catch((error: unknown) => {
+        startedRef.current = false;
+        console.warn("Public meishi snapshot upload failed", error);
+      });
+  }, [publish, onPublished]);
+  return snapshotElement;
 }
 
 function RecentAchievementEmblems({

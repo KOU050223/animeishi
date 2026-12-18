@@ -20,8 +20,9 @@ import { AnimeImagePicker } from "@mobile/features/meishi/components/AnimeImageP
 import { PropertyPanel } from "@mobile/features/meishi/components/PropertyPanel";
 import { TemplatePicker } from "@mobile/features/meishi/components/TemplatePicker";
 import { TextEditSheet } from "@mobile/features/meishi/components/TextEditSheet";
+import { MEISHI_MAX_CARDS } from "@animeishi/shared";
 import { BackButton } from "@mobile/components/ui";
-import { alert } from "@mobile/lib/dialog";
+import { alert, confirm } from "@mobile/lib/dialog";
 import { haptics } from "@mobile/lib/haptics";
 import { trackEvent } from "@mobile/lib/events";
 import { makeDefaultElement, newId } from "@mobile/features/meishi/defaults";
@@ -36,7 +37,11 @@ import {
   MEISHI_TEMPLATES,
 } from "@mobile/features/meishi/templates";
 import { useMeishiDocument } from "@mobile/features/meishi/useMeishiDocument";
-import type { UseMeishiDocument } from "@mobile/features/meishi/useMeishiDocument";
+import type {
+  SaveDocumentResult,
+  UseMeishiDocument,
+} from "@mobile/features/meishi/useMeishiDocument";
+import type { ServerMeishiCard } from "@mobile/features/meishi/sync";
 import { useMeishiImageShare } from "@mobile/features/meishi/imageShare";
 import { useMeishiPrintExport } from "@mobile/features/meishi/printExport";
 import { usePublicMeishiSnapshot } from "@mobile/features/meishi/publicSnapshot/usePublicMeishiSnapshot";
@@ -207,11 +212,103 @@ export function MeishiEditScreen({
     setSelectedId(el.id);
   };
 
+  const finishSaveSuccess = (savedId: string | null) => {
+    void loadMeishiLibrary()
+      .then((library) => {
+        if (savedId && savedId === library?.defaultCardId)
+          return publishSnapshot();
+      })
+      .catch((error: unknown) =>
+        console.warn("Public meishi snapshot upload failed", error),
+      );
+    haptics.success();
+    saveFeedback.show(t("名刺を保存しました"));
+  };
+
+  const showLimitAlert = () => {
+    haptics.warning();
+    alert(
+      t("名刺を保存できませんでした"),
+      t("名刺は最大 {{max}} 枚まで作成できます", { max: MEISHI_MAX_CARDS }),
+      { okLabel: "OK" },
+    );
+  };
+
+  const showTooLargeAlert = () => {
+    haptics.warning();
+    alert(
+      t("名刺を保存できませんでした"),
+      t("名刺のデータサイズが大きすぎます"),
+      { okLabel: "OK" },
+    );
+  };
+
+  const promptConflictDialog = (
+    conflictCardId: string,
+    serverCard: ServerMeishiCard | null,
+  ) => {
+    haptics.warning();
+    const message = serverCard
+      ? t(
+          "別の端末で保存された内容と競合しています。この端末の内容で上書きしますか？",
+        )
+      : t(
+          "この名刺は別の端末で削除されています。この端末の内容で保存し直しますか？",
+        );
+    confirm(
+      t("名刺が別の端末で更新されています"),
+      message,
+      () => {
+        void editor
+          .overwriteAfterConflict(conflictCardId, serverCard)
+          .then((outcome) => {
+            if (outcome.status === "conflict") {
+              promptConflictDialog(conflictCardId, outcome.serverCard);
+            } else if (outcome.status === "limit_exceeded") {
+              showLimitAlert();
+            } else if (outcome.status === "too_large") {
+              showTooLargeAlert();
+            } else {
+              finishSaveSuccess(conflictCardId);
+            }
+          })
+          .catch(() => {
+            haptics.warning();
+            alert(
+              t("名刺を保存できませんでした"),
+              t("処理に失敗しました。もう一度お試しください"),
+              { okLabel: "OK" },
+            );
+          });
+      },
+      {
+        confirmLabel: t("上書きする"),
+        cancelLabel: t("最新を読み込む"),
+        onCancel: () => {
+          void editor
+            .loadServerVersionAfterConflict(conflictCardId, serverCard)
+            .then(() => {
+              setSelectedId(null);
+              if (serverCard) {
+                alert(
+                  t("最新の名刺を読み込みました"),
+                  t("サーバに保存されている最新の内容に置き換えました"),
+                  { okLabel: "OK" },
+                );
+              } else {
+                handleBack();
+              }
+            });
+        },
+      },
+    );
+  };
+
   const onSave = async () => {
     trackEvent("meishi_save");
-    let savedId: string | null;
+    let saveResult: SaveDocumentResult;
     try {
-      savedId = await editor.saveDocument();
+      saveResult = await editor.saveDocument();
     } catch {
       haptics.warning();
       alert(
@@ -223,16 +320,19 @@ export function MeishiEditScreen({
       );
       return;
     }
-    void loadMeishiLibrary()
-      .then((library) => {
-        if (savedId && savedId === library?.defaultCardId)
-          return publishSnapshot();
-      })
-      .catch((error: unknown) =>
-        console.warn("Public meishi snapshot upload failed", error),
-      );
-    haptics.success();
-    saveFeedback.show(t("名刺を保存しました"));
+    if (saveResult?.status === "conflict") {
+      promptConflictDialog(saveResult.cardId, saveResult.serverCard);
+      return;
+    }
+    if (saveResult?.status === "limit_exceeded") {
+      showLimitAlert();
+      return;
+    }
+    if (saveResult?.status === "too_large") {
+      showTooLargeAlert();
+      return;
+    }
+    finishSaveSuccess(saveResult?.cardId ?? null);
   };
 
   const handleBack = () => {

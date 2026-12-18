@@ -17,10 +17,7 @@ import { BackButton, Button, Input } from "@mobile/components/ui";
 import { alert } from "@mobile/lib/dialog";
 import { haptics } from "@mobile/lib/haptics";
 import { annictTokenStorage } from "@mobile/lib/annictToken/storage";
-import {
-  clearMeishiDocument,
-  loadMeishiLibrary,
-} from "@mobile/features/meishi/storage";
+import { loadMeishiLibrary } from "@mobile/features/meishi/storage";
 import { queryClient } from "@mobile/lib/queryClient";
 import { useSignOut } from "@mobile/features/auth/useSignOut";
 import { useThemeColors } from "@mobile/lib/theme";
@@ -318,7 +315,6 @@ export function DeleteAccountScreen() {
     }
     queryClient.clear();
     await annictTokenStorage.remove().catch(() => {});
-    await clearMeishiDocument().catch(() => {});
     forgetRegisteredDevice();
     await signOut();
   }

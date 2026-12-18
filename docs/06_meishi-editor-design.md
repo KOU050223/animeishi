@@ -157,13 +157,19 @@ Google Fonts CSS を使う。
 - **前提が変わったとき**: 書体の追加・差し替えは `packages/shared/src/meishiFonts.ts` に定義を
   足して `fonts:upload:*` を再実行するだけで API の許可リスト・R2 配置・モバイル一覧に揃う
 
-### 保存フロー
+### 保存・同期フロー（issue #1036 で改定）
 
-- **編集中**: AsyncStorage 自動保存（コミット単位）→ ドラフト保護
-- **サーバ送信**: ヘッダー「保存」ボタン明示タップのみ
-  - `PUT /me/meishi` に JSON を送る
-  - 成功トースト「名刺を保存しました」
-- プロフィール画面のプレビューは AsyncStorage の最新状態を表示
+- **正とする場所**: サーバ（D1 の `meishi_cards` テーブルと `users.default_meishi_card_id`）。端末内（`meishi-library:v1`）はオフライン利用（QR 表示・オフライン交換等）のためのキャッシュ兼未送信キューとして使う
+- **編集中**: メモリ上の編集状態のみ（自動保存しない）。編集画面を開いている名刺は、裏で走った同期結果で上書きしない
+- **サーバ送信**:
+  - ヘッダー「保存」ボタン押下、名刺一覧での複製・削除・既定変更のたびに、まず端末内へ書き込んでからサーバへ送信する
+  - 送信に失敗した場合（オフライン等）は未送信フラグ（`pendingSync` / `pendingDeletes` / `pendingDefaultSync`）を残し、アプリが前面へ戻ったとき（AppState `"active"`）や名刺タブ・名刺一覧のフォーカス時に再送・同期する
+  - 保存時に `baseRevision` がサーバの `revision` と一致しなければ `409` を返し、ダイアログで「上書きする（サーバ最新 `revision` を基準に再送）」か「最新を読み込む（サーバ内容で端末を置き換え）」を選ぶ
+- **並び順と上限**:
+  - 一覧は `updated_at` の新しい順（同値時は ID 降順）で並べ、どの端末でも同じ順にする（複製もこの順に従う）
+  - 1 ユーザーあたり最大 20 枚。API で 21 枚目の作成を弾き、端末側でも作成・複製ボタンを無効にして理由を表示する。初回同期で複数端末の名刺を合わせた結果 20 枚を超える場合は、入らなかった名刺を未送信のまま端末に残して上限超過を表示する
+- **公開スナップショット**: 名刺の保存時・既定変更時、および初回同期でサーバに既定の名刺が無くこの端末の既定を送ったときに撮り直す
+- **サインアウト**: 端末内の名刺（`meishi-library:v1`）を消去し、別アカウントの名刺混在を防ぐ
 - **Undo履歴**: メモリのみ、アプリ再起動でリセット
 
 ### アセット（画像）
@@ -303,45 +309,46 @@ type MeishiDocument = {
 
 ---
 
-## サーバ設計
+## サーバ設計（issue #1036 で改定）
 
-### DBスキーマ変更
+当初案では `users` テーブルに `meishi_document` と `meishi_public` の 2 列を足して 1:1 で持つ予定だったが、複数名刺対応（`MeishiLibrary`）と公開スナップショット方式（#593）を経て、**1 枚 1 行の `meishi_cards` テーブル + `users.default_meishi_card_id`** に改めた。
 
-`users` テーブルに 2 カラム追加（別テーブルではなく1:1で持つ）:
+- 採らなかった案: `users` に名刺一式を 1 列の JSON で持つ案は、別の名刺を編集しただけでも競合扱いになるため採らなかった。また、公開閲覧は持ち主端末で描画した公開スナップショット PNG（`/me/meishi-snapshot`）で満たせるため `users.meishi_public` は作らない
+- 前提が変わったとき: 他人の端末で名刺のドキュメントを直接レンダリングする要件が出たら、公開読み取り用エンドポイントと公開単位（既定のみか名刺ごと公開か）を追加する
 
-```sql
-ALTER TABLE users ADD COLUMN meishi_document TEXT;
-ALTER TABLE users ADD COLUMN meishi_public INTEGER NOT NULL DEFAULT 0;
-```
+### DBスキーマ
 
-- `meishi_document`: JSON 文字列
-- `meishi_public`: 将来の公開フラグ（MVPでは常に 0 固定、UIから変更不可）
-  - 第2弾で「公開トグル」+ `/user/:id` HTMLへの名刺JSONレンダリングを追加するときに使う
-  - MVPからカラムを用意しておくことで、公開機能追加時にマイグレーション不要
+- `meishi_cards` テーブル（`apps/api/src/features/meishi-cards/schema.db.ts`）:
+  - 複合主キー: `(user_id, id)`（端末内で旧単一データから移行した名刺の ID が全員 `card-legacy` で共通のため `id` 単独を主キーにしない）
+  - `user_id` (`users.id` への `ON DELETE CASCADE` 外部キー。アカウント削除時に自動削除)
+  - `id` (TEXT)、`name` (TEXT)、`document` (TEXT、JSON 文字列・UTF-8 で 32KB まで)、`revision` (INTEGER、保存のたびに +1)、`created_at` / `updated_at` (INTEGER、ミリ秒 UNIX 時刻)
+  - インデックス: `(user_id, updated_at)`
+- `users` テーブル:
+  - `default_meishi_card_id` (TEXT、nullable): 既定の名刺 ID
 
 ### APIエンドポイント
 
-新規:
+- `GET /me/meishi-cards` — 自分の全名刺（`updated_at` 降順、`document`・`revision` 付き）と `defaultCardId` を返す
+- `PUT /me/meishi-cards/:id` — 名刺を作成・更新する
+  - リクエストボディ: `{ name, document, baseRevision? }`（新規作成は `baseRevision` なし）
+  - 1 ユーザー 20 枚上限（超過は 400 `meishi_card_limit`）、`document` は UTF-8 で 32KB 上限（超過は 400 `meishi_document_too_large`）
+  - `baseRevision` がサーバの `revision` と一致しない場合、または新規作成時に既存 ID と衝突した場合は 409 `meishi_card_conflict` とサーバ最新の `card`（削除済みなら `null`）を返す
+- `DELETE /me/meishi-cards/:id` — 名刺を削除する（べき等）。既定の名刺を消した場合は残りの最古の名刺（無ければ `null`）に繰り上げて `{ defaultCardId }` を返す
+- `PUT /me/meishi-default` — 既定の名刺を変更する（`{ cardId: string | null }`）
+- `POST /me/meishi-assets` — 名刺用画像を R2 にアップロード（上限 500KB、1 ユーザー 200 枚）
+- `POST /me/meishi-snapshot` / `DELETE /me/meishi-snapshot` — 公開スナップショット PNG のアップロード・削除
 
-- `PUT /me/meishi` — 名刺JSONを保存
-  - リクエストボディ: `MeishiDocument` の Zod validated JSON
-  - サイズ上限: **32KB**（超過は 413）
-  - レスポンス: 保存済み Document
-- `POST /me/meishi-assets` — 名刺用画像を R2 にアップロード
-  - リクエスト: multipart/form-data（既存 avatar と同流儀）
-  - サイズ上限: **500KB**（圧縮後）
-  - レスポンス: `{ url: string }`
-
-既存: `PUT /me`（プロフィール本体）はそのまま。名刺JSONとは別更新経路。
+既存: `PUT /me/profile`（プロフィール本体）はそのまま。名刺データとは別更新経路。
 
 ### バリデーション
 
-`services/api/src/schema/validators.ts` に `MeishiDocument` の Zod スキーマを追加:
+`packages/shared/src/meishiDocumentSchema.ts`（`@animeishi/shared/meishi-schema`）に `MeishiDocument` の厳密な Zod スキーマを定義し、API ルートで検証する（モバイルの Web バンドルに Zod を入れないようサブパス export に分離している）:
 
-- `z.discriminatedUnion("type", [...])` で要素の型安全性を担保
-- 色は `#[0-9a-fA-F]{6,8}` でバリデーション
-- 数値は `min/max` で異常値を弾く（座標 0〜1、角度 0〜360、fontSize 8〜200 等）
-- 文字列は URLインジェクション対策で既存の `commentSchema` の流儀を継承
+- `z.discriminatedUnion("type", [...])` で 8 種の要素と 3 種の背景を判別
+- 色は `#RRGGBB` / `#RRGGBBAA` のみ許可
+- 数値は `finite` と `min/max` で異常値を弾く（座標 0〜1、幅・高さ (0, 1]、回転 0〜360、fontSize 8〜200 / バッジ 8〜80 等）
+- 画像 URI は空文字または `http(s)://` のみ許可（`javascript:` 等を拒否）
+- JSON 化した UTF-8 バイト長が 32KB を超える場合は `meishi_document_too_large` で拒否
 
 ---
 

@@ -9,6 +9,7 @@ import {
   View,
 } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { MEISHI_MAX_CARDS } from "@animeishi/shared";
 import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
 import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { MeishiCard } from "@mobile/features/meishi/components/MeishiCard";
@@ -46,6 +47,10 @@ export function MeishiDeckScreen() {
     cards,
     defaultCard,
     loaded,
+    isAtCardLimit,
+    limitExceededOnSync,
+    pendingSnapshotRepublish,
+    clearPendingSnapshotRepublish,
     duplicateCard,
     removeCard,
     setDefault,
@@ -80,13 +85,36 @@ export function MeishiDeckScreen() {
     snapshotContext,
   );
   const publishPending = useRef(false);
+  const initialSnapshotStarted = useRef(false);
   useEffect(() => {
     if (!publishPending.current || !publishDocument) return;
     publishPending.current = false;
-    void publish().catch((error: unknown) =>
-      console.warn("Public meishi snapshot upload failed", error),
-    );
-  }, [publishDocument, publish]);
+    void publish()
+      .then(() => {
+        if (initialSnapshotStarted.current) {
+          initialSnapshotStarted.current = false;
+          return clearPendingSnapshotRepublish?.();
+        }
+      })
+      .catch((error: unknown) => {
+        initialSnapshotStarted.current = false;
+        console.warn("Public meishi snapshot upload failed", error);
+      });
+  }, [publishDocument, publish, clearPendingSnapshotRepublish]);
+
+  useEffect(() => {
+    if (
+      !pendingSnapshotRepublish ||
+      !defaultCard ||
+      !profile ||
+      initialSnapshotStarted.current
+    ) {
+      return;
+    }
+    initialSnapshotStarted.current = true;
+    publishPending.current = true;
+    setPublishDocument(defaultCard.document);
+  }, [pendingSnapshotRepublish, defaultCard, profile]);
 
   // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
   useFocusEffect(
@@ -188,11 +216,26 @@ export function MeishiDeckScreen() {
           keyExtractor={(card) => card.id}
           contentContainerStyle={styles.grid}
           ListHeaderComponent={
-            <Text style={styles.defaultHelp}>
-              {t(
-                "既定の名刺は名刺タブに表示されます。プロフィール用 QR は公開プロフィールを開き、画像共有は編集中の名刺を使います",
-              )}
-            </Text>
+            <View>
+              {limitExceededOnSync ? (
+                <View
+                  style={styles.limitNotice}
+                  testID="meishi-limit-exceeded-banner"
+                >
+                  <Text style={styles.limitNoticeText}>
+                    {t(
+                      "名刺の上限（{{max}} 枚）を超えたため、一部の名刺はこの端末にのみ保存されています。不要な名刺を削除すると同期されます",
+                      { max: MEISHI_MAX_CARDS },
+                    )}
+                  </Text>
+                </View>
+              ) : null}
+              <Text style={styles.defaultHelp}>
+                {t(
+                  "既定の名刺は名刺タブに表示されます。プロフィール用 QR は公開プロフィールを開き、画像共有は編集中の名刺を使います",
+                )}
+              </Text>
+            </View>
           }
           renderItem={({ item: card }) => (
             <View style={styles.cell}>
@@ -220,6 +263,13 @@ export function MeishiDeckScreen() {
                       <Text style={styles.defaultBadgeText}>{t("既定")}</Text>
                     </View>
                   ) : null}
+                  {card.revision === undefined && card.pendingSync ? (
+                    <View style={styles.unsyncedBadge}>
+                      <Text style={styles.unsyncedBadgeText}>
+                        {t("未同期")}
+                      </Text>
+                    </View>
+                  ) : null}
                 </View>
                 <Pressable
                   onPress={() => setMenuCard(card)}
@@ -243,12 +293,24 @@ export function MeishiDeckScreen() {
             <View style={styles.newCardCell}>
               <Pressable
                 onPress={createCard}
-                style={styles.newCardTile}
+                disabled={isAtCardLimit}
+                style={[
+                  styles.newCardTile,
+                  isAtCardLimit && styles.newCardTileDisabled,
+                ]}
                 accessibilityRole="button"
                 accessibilityLabel={t("新しい名刺を作る")}
+                accessibilityState={{ disabled: isAtCardLimit }}
               >
                 <Ionicons name="add" size={28} color={colors.textMuted} />
                 <Text style={styles.newCardText}>{t("新しい名刺")}</Text>
+                {isAtCardLimit ? (
+                  <Text style={styles.limitReasonText}>
+                    {t("上限（{{max}} 枚）に達しています", {
+                      max: MEISHI_MAX_CARDS,
+                    })}
+                  </Text>
+                ) : null}
               </Pressable>
             </View>
           }
@@ -283,6 +345,14 @@ export function MeishiDeckScreen() {
             />
             <SheetItem
               label={t("複製する")}
+              disabled={isAtCardLimit}
+              subtitle={
+                isAtCardLimit
+                  ? t("上限（{{max}} 枚）に達しています", {
+                      max: MEISHI_MAX_CARDS,
+                    })
+                  : undefined
+              }
               onPress={() => {
                 const card = menuCard;
                 setMenuCard(null);
@@ -324,26 +394,35 @@ export function MeishiDeckScreen() {
 
 function SheetItem({
   label,
+  subtitle,
   onPress,
   destructive,
+  disabled,
   styles,
 }: {
   label: string;
+  subtitle?: string | undefined;
   onPress: () => void;
   destructive?: boolean;
+  disabled?: boolean;
   styles: DeckStyles;
 }) {
   return (
     <Pressable
       onPress={onPress}
-      style={styles.sheetItem}
+      disabled={disabled}
+      style={[styles.sheetItem, disabled && styles.sheetItemDisabled]}
       accessibilityRole="button"
+      accessibilityState={{ disabled: Boolean(disabled) }}
     >
       <Text
         style={[styles.sheetItemText, destructive && styles.sheetItemDanger]}
       >
         {label}
       </Text>
+      {subtitle ? (
+        <Text style={styles.sheetItemSubtitle}>{subtitle}</Text>
+      ) : null}
     </Pressable>
   );
 }
@@ -372,6 +451,21 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 8,
       paddingVertical: 8,
     },
+    limitNotice: {
+      marginHorizontal: 8,
+      marginTop: 8,
+      paddingHorizontal: 12,
+      paddingVertical: 10,
+      borderRadius: 10,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.surfaceMuted,
+    },
+    limitNoticeText: {
+      color: colors.text,
+      fontSize: 12,
+      lineHeight: 18,
+    },
     cell: { flex: 1, padding: 8 },
     // ListFooterComponent は全幅になるため、1 セル分の見た目に合わせて半分に
     newCardCell: { width: "50%", padding: 8 },
@@ -399,6 +493,19 @@ function createStyles(colors: ThemeColors) {
       fontWeight: "700",
       color: colors.onPrimary,
     },
+    unsyncedBadge: {
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: 4,
+      backgroundColor: colors.surfaceMuted,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    unsyncedBadgeText: {
+      fontSize: 10,
+      fontWeight: "600",
+      color: colors.textMuted,
+    },
     menuButton: { padding: 4 },
     newCardTile: {
       aspectRatio: MEISHI_ASPECT_RATIO,
@@ -409,8 +516,17 @@ function createStyles(colors: ThemeColors) {
       alignItems: "center",
       justifyContent: "center",
       gap: 4,
+      paddingHorizontal: 8,
+    },
+    newCardTileDisabled: {
+      opacity: 0.45,
     },
     newCardText: { fontSize: 13, fontWeight: "600", color: colors.textMuted },
+    limitReasonText: {
+      fontSize: 11,
+      color: colors.textMuted,
+      textAlign: "center",
+    },
     emptyText: {
       fontSize: 14,
       color: colors.textMuted,
@@ -439,7 +555,13 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 20,
       paddingVertical: 14,
     },
+    sheetItemDisabled: { opacity: 0.45 },
     sheetItemText: { fontSize: 16, color: colors.text },
+    sheetItemSubtitle: {
+      fontSize: 12,
+      color: colors.textMuted,
+      marginTop: 2,
+    },
     sheetItemDanger: { color: colors.danger },
   });
 }

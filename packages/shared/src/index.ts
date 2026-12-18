@@ -6,11 +6,34 @@ export {
 export {
   DANIME_MATCH_MAX_WORKS_PER_REQUEST,
   MEISHI_ASSET_MAX_BYTES,
+  MEISHI_CARD_ID_MAX_LENGTH,
+  MEISHI_CARD_NAME_MAX_LENGTH,
+  MEISHI_DOCUMENT_MAX_BYTES,
+  MEISHI_MAX_CARDS,
+  MEISHI_MAX_ELEMENTS,
   WORK_IMAGE_MAX_RETRY_ATTEMPT,
   WATCH_HISTORY_BULK_MAX_ENTRIES,
   WORK_IMAGE_RETRY_DELAYS_MS,
   WORKS_LOOKUP_MAX_IDS,
 } from "./limits";
+export type {
+  AchievementBadgeElement,
+  AnalysisBadgeContent,
+  AnalysisBadgeElement,
+  AnimeCollageElement,
+  AnimeCountBadgeElement,
+  BackgroundStyle,
+  CollageStateFilter,
+  ImageElement,
+  MeishiDocument,
+  MeishiElement,
+  MeishiElementType,
+  MeishiTransform,
+  QrElement,
+  ShapeElement,
+  TextElement,
+  TextSource,
+} from "./meishiDocument";
 export { colors } from "./themeColors";
 export type { ThemeColors } from "./themeColors";
 export { SHARED_WATCH_HISTORY_SORTS } from "./sharedWatchHistory";

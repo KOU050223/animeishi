@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { MEISHI_MAX_CARDS } from "@animeishi/shared";
 import { addCard, defaultCard, findCard, updateCardDocument } from "./library";
 import { loadMeishiLibrary, updateMeishiLibrary } from "./storage";
+import {
+  markCardEditing,
+  pushCardToServer,
+  resolveCardConflictWithOverwrite,
+  resolveCardConflictWithServer,
+  unmarkCardEditing,
+  type PushCardOutcome,
+  type ServerMeishiCard,
+} from "./sync";
 import {
   emptyHistory,
   commit as commitHistory,
@@ -24,6 +34,17 @@ export type UseMeishiDocumentOptions = {
   fresh?: boolean;
 };
 
+export type SaveDocumentResult =
+  | { status: "saved"; cardId: string }
+  | {
+      status: "conflict";
+      cardId: string;
+      serverCard: ServerMeishiCard | null;
+    }
+  | { status: "limit_exceeded" }
+  | { status: "too_large" }
+  | null;
+
 function pickCard(
   library: Awaited<ReturnType<typeof loadMeishiLibrary>>,
   { cardId, fresh }: { cardId: string | undefined; fresh: boolean },
@@ -45,6 +66,14 @@ export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
   });
 
   const pendingHistorySnapshotRef = useRef<MeishiDocument | null>(null);
+
+  useEffect(() => {
+    if (!boundCardId) return;
+    markCardEditing(boundCardId);
+    return () => {
+      unmarkCardEditing(boundCardId);
+    };
+  }, [boundCardId]);
 
   const bumpHistoryVersion = useCallback(
     () =>
@@ -142,26 +171,81 @@ export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
     replaceDoc(result.doc);
   };
 
-  const saveDocument = async () => {
+  const saveDocument = async (): Promise<SaveDocumentResult> => {
     if (!doc) return null;
     const currentDoc = doc;
-    const { result } = await updateMeishiLibrary((library) => {
+    type LocalSaveResult =
+      | { kind: "updated"; id: string }
+      | { kind: "limit_exceeded" }
+      | { kind: "created"; id: string; isFirst: boolean };
+    const { result } = await updateMeishiLibrary<LocalSaveResult>((library) => {
       if (boundCardId && findCard(library, boundCardId)) {
         return {
           library: updateCardDocument(library, boundCardId, currentDoc),
-          result: null,
+          result: { kind: "updated", id: boundCardId },
+        };
+      }
+      if (library.cards.length >= MEISHI_MAX_CARDS) {
+        return {
+          library,
+          result: { kind: "limit_exceeded" },
         };
       }
       const added = addCard(library, currentDoc);
       return {
         library: added.library,
-        result: { id: added.card.id, isFirst: library.cards.length === 0 },
+        result: {
+          kind: "created",
+          id: added.card.id,
+          isFirst: library.cards.length === 0,
+        },
       };
     });
-    const newCardId = result?.id ?? null;
-    if (result?.isFirst) trackEvent("meishi_create");
-    if (newCardId) setBoundCardId(newCardId);
-    return newCardId ?? boundCardId;
+
+    if (result.kind === "limit_exceeded") {
+      return { status: "limit_exceeded" };
+    }
+    if (result.kind === "created") {
+      if (result.isFirst) trackEvent("meishi_create");
+      setBoundCardId(result.id);
+    }
+
+    const savedId = result.id;
+    const pushResult = await pushCardToServer(savedId);
+    if (pushResult.status === "conflict") {
+      return {
+        status: "conflict",
+        cardId: savedId,
+        serverCard: pushResult.serverCard,
+      };
+    }
+    if (pushResult.status === "limit_exceeded") {
+      return { status: "limit_exceeded" };
+    }
+    if (pushResult.status === "too_large") {
+      return { status: "too_large" };
+    }
+    return { status: "saved", cardId: savedId };
+  };
+
+  const overwriteAfterConflict = async (
+    targetCardId: string,
+    serverCard: ServerMeishiCard | null,
+  ): Promise<PushCardOutcome> => {
+    return resolveCardConflictWithOverwrite(targetCardId, serverCard);
+  };
+
+  const loadServerVersionAfterConflict = async (
+    targetCardId: string,
+    serverCard: ServerMeishiCard | null,
+  ): Promise<void> => {
+    await resolveCardConflictWithServer(targetCardId, serverCard);
+    if (serverCard) {
+      replaceWithoutHistory(serverCard.document);
+    } else {
+      replaceDoc(null);
+      setBoundCardId(null);
+    }
   };
 
   const updateElement = (id: string, patch: MeishiElementPatch) => {
@@ -249,6 +333,8 @@ export function useMeishiDocument(options: UseMeishiDocumentOptions = {}) {
     setDocFromTemplate: (next: MeishiDocument) => replaceWithoutHistory(next),
     reloadDocument,
     saveDocument,
+    overwriteAfterConflict,
+    loadServerVersionAfterConflict,
     commit,
     beginGesture,
     setElementTransformLive,

@@ -20,7 +20,11 @@ const mockReplace = jest.fn();
 const mockDismissTo = jest.fn();
 const mockCanGoBack = jest.fn();
 const mockSaveDocument = jest.fn();
+const mockOverwriteAfterConflict = jest.fn();
+const mockLoadServerVersionAfterConflict = jest.fn();
 const mockShareMeishiImage = jest.fn();
+const mockAlert = jest.fn();
+const mockConfirm = jest.fn();
 let mockSearchParams: { id?: string; create?: string } = {};
 
 jest.mock("expo-router", () => ({
@@ -208,6 +212,11 @@ let mockDoc: Record<string, unknown> | null = defaultDoc;
 let mockDocLoaded = true;
 
 const mockUseMeishiDocument = jest.fn();
+jest.mock("@mobile/lib/dialog", () => ({
+  alert: (...args: unknown[]) => mockAlert(...args),
+  confirm: (...args: unknown[]) => mockConfirm(...args),
+}));
+
 jest.mock("@mobile/features/meishi/useMeishiDocument", () => ({
   useMeishiDocument: (options?: unknown) => {
     mockUseMeishiDocument(options);
@@ -229,6 +238,8 @@ jest.mock("@mobile/features/meishi/useMeishiDocument", () => ({
       redo: jest.fn(),
       clear: jest.fn(),
       saveDocument: mockSaveDocument,
+      overwriteAfterConflict: mockOverwriteAfterConflict,
+      loadServerVersionAfterConflict: mockLoadServerVersionAfterConflict,
       reloadDocument: jest.fn(),
       canUndo: false,
       canRedo: false,
@@ -257,7 +268,11 @@ beforeEach(async () => {
   mockCanGoBack.mockReset();
   mockCanGoBack.mockReturnValue(true);
   mockSaveDocument.mockReset();
-  mockSaveDocument.mockResolvedValue(undefined);
+  mockSaveDocument.mockResolvedValue({ status: "saved", cardId: "card-1" });
+  mockOverwriteAfterConflict.mockReset();
+  mockLoadServerVersionAfterConflict.mockReset();
+  mockAlert.mockReset();
+  mockConfirm.mockReset();
   mockShareMeishiImage.mockReset();
 });
 
@@ -476,6 +491,100 @@ describe("MeishiEditScreen の要素選択解除（issue #494）", () => {
 
     await waitFor(() => {
       expect(screen.getByLabelText("要素を追加")).toBeTruthy();
+    });
+  });
+});
+
+describe("MeishiEditScreen の同期競合・上限ハンドリング", () => {
+  const serverCard = {
+    id: "card-1",
+    name: "名刺 1",
+    document: defaultDoc,
+    revision: 3,
+    createdAt: new Date(1_000).toISOString(),
+    updatedAt: new Date(2_000).toISOString(),
+  };
+
+  it("保存時に 409 競合が返ったらダイアログを出し、上書き選択でサーバ revision 基準の再送を行う", async () => {
+    mockSaveDocument.mockResolvedValue({
+      status: "conflict",
+      cardId: "card-1",
+      serverCard,
+    });
+    mockOverwriteAfterConflict.mockResolvedValue({
+      status: "ok",
+      card: { ...serverCard, revision: 4 },
+    });
+    mockConfirm.mockImplementation(
+      (_title: string, _msg: string, onConfirm: () => void) => onConfirm(),
+    );
+
+    await renderScreen();
+    await fireEvent.press(screen.getByLabelText("保存"));
+
+    await waitFor(() => {
+      expect(mockConfirm).toHaveBeenCalledWith(
+        "名刺が別の端末で更新されています",
+        expect.any(String),
+        expect.any(Function),
+        expect.objectContaining({
+          confirmLabel: "上書きする",
+          cancelLabel: "最新を読み込む",
+          onCancel: expect.any(Function),
+        }),
+      );
+      expect(mockOverwriteAfterConflict).toHaveBeenCalledWith(
+        "card-1",
+        serverCard,
+      );
+      expect(screen.getByText("名刺を保存しました")).toBeTruthy();
+    });
+  });
+
+  it("409 競合ダイアログで読み込みを選ぶとサーバ内容で端末を置き換える", async () => {
+    mockSaveDocument.mockResolvedValue({
+      status: "conflict",
+      cardId: "card-1",
+      serverCard,
+    });
+    mockLoadServerVersionAfterConflict.mockResolvedValue(undefined);
+    mockConfirm.mockImplementation(
+      (
+        _title: string,
+        _msg: string,
+        _onConfirm: () => void,
+        options: { onCancel?: () => void },
+      ) => options.onCancel?.(),
+    );
+
+    await renderScreen();
+    await fireEvent.press(screen.getByLabelText("保存"));
+
+    await waitFor(() => {
+      expect(mockLoadServerVersionAfterConflict).toHaveBeenCalledWith(
+        "card-1",
+        serverCard,
+      );
+      expect(mockAlert).toHaveBeenCalledWith(
+        "最新の名刺を読み込みました",
+        expect.any(String),
+        expect.anything(),
+      );
+    });
+  });
+
+  it("20 枚上限に当たったときはアラートで知らせる", async () => {
+    mockSaveDocument.mockResolvedValue({ status: "limit_exceeded" });
+
+    await renderScreen();
+    await fireEvent.press(screen.getByLabelText("保存"));
+
+    await waitFor(() => {
+      expect(mockAlert).toHaveBeenCalledWith(
+        "名刺を保存できませんでした",
+        "名刺は最大 20 枚まで作成できます",
+        expect.anything(),
+      );
     });
   });
 });

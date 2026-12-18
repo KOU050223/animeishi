@@ -19,6 +19,7 @@ export const users = sqliteTable(
     isPublic: integer("is_public", { mode: "boolean" }).notNull().default(true),
     publicListExclusion: text("public_list_exclusion"),
     profileImageUrl: text("profile_image_url"),
+    defaultMeishiCardId: text("default_meishi_card_id"),
     watchHistoryShareToken: text("watch_history_share_token"),
     createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
     updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),

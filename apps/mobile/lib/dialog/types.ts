@@ -15,5 +15,6 @@ export type ConfirmDialog = (
     confirmLabel: string;
     cancelLabel: string;
     destructive?: boolean;
+    onCancel?: () => void;
   },
 ) => void;
