@@ -11,6 +11,7 @@ import {
 import { achievementBadgeLabel } from "@mobile/features/achievements/definitions";
 import { imageContentPosition } from "@mobile/features/meishi/imageFocus";
 import { analysisBadgeLines } from "@mobile/features/meishi/analysisBadge";
+import { useMeishiFontStyle } from "@mobile/features/meishi/fonts";
 import type {
   AchievementBadgeElement,
   AnalysisBadgeElement,
@@ -23,25 +24,6 @@ import type {
   ShapeElement,
   TextElement,
 } from "@mobile/features/meishi/types";
-
-function resolveFontFamily(
-  family: TextElement["fontFamily"],
-): string | undefined {
-  switch (family) {
-    case "system":
-    case "notoSansJp":
-    case "notoSerifJp":
-    case "mPlusRounded":
-    case "rocknRoll":
-    case "shipporiMincho":
-    default:
-      return undefined;
-  }
-}
-
-function fontWeightToRn(w: TextElement["fontWeight"]): "400" | "700" | "900" {
-  return w === "black" ? "900" : w === "bold" ? "700" : "400";
-}
 
 function resolveTextValue(
   el: TextElement,
@@ -82,6 +64,11 @@ function TextRender({
   renderScale: number;
 }) {
   const value = resolveTextValue(el, ctx);
+  const fontStyle = useMeishiFontStyle(
+    el.fontFamily,
+    el.fontWeight,
+    value ?? undefined,
+  );
   if (value === null) return null;
   return (
     <View
@@ -94,8 +81,8 @@ function TextRender({
       <Text
         style={{
           fontSize: el.fontSize * renderScale,
-          fontFamily: resolveFontFamily(el.fontFamily),
-          fontWeight: fontWeightToRn(el.fontWeight),
+          fontFamily: fontStyle.fontFamily,
+          fontWeight: fontStyle.fontWeight,
           fontStyle: el.fontStyle,
           color: el.color,
           textAlign: el.align,
@@ -330,6 +317,8 @@ function AnimeCountBadgeRender({
     el.metric === "watched"
       ? (ctx.watchedCount ?? 0)
       : (ctx.favoritesCount ?? 0);
+  const label = `${el.prefix}${count}${el.suffix}`;
+  const fontStyle = useMeishiFontStyle(el.fontFamily, el.fontWeight, label);
   return (
     <View
       style={{
@@ -345,13 +334,13 @@ function AnimeCountBadgeRender({
       <Text
         style={{
           fontSize: el.fontSize * renderScale,
-          fontWeight: fontWeightToRn(el.fontWeight),
-          fontFamily: resolveFontFamily(el.fontFamily),
+          fontWeight: fontStyle.fontWeight,
+          fontFamily: fontStyle.fontFamily,
           color: el.color,
         }}
         numberOfLines={1}
       >
-        {`${el.prefix}${count}${el.suffix}`}
+        {label}
       </Text>
     </View>
   );
@@ -372,6 +361,7 @@ function AchievementBadgeRender({
 }) {
   const { t } = useTranslation();
   const label = achievementBadgeLabel(t, el.kind, ctx.achievements ?? []);
+  const fontStyle = useMeishiFontStyle(el.fontFamily, el.fontWeight, label);
   return (
     <View
       style={{
@@ -387,8 +377,8 @@ function AchievementBadgeRender({
       <Text
         style={{
           fontSize: el.fontSize * renderScale,
-          fontWeight: fontWeightToRn(el.fontWeight),
-          fontFamily: resolveFontFamily(el.fontFamily),
+          fontWeight: fontStyle.fontWeight,
+          fontFamily: fontStyle.fontFamily,
           color: el.color,
         }}
         numberOfLines={1}
@@ -417,11 +407,16 @@ function AnalysisBadgeRender({
   const primary =
     lines.kind === "lines" ? lines.primary : t("AI 視聴傾向（未分析）");
   const secondary = lines.kind === "lines" ? lines.secondary : null;
-  const textStyle = {
-    fontWeight: fontWeightToRn(el.fontWeight),
-    fontFamily: resolveFontFamily(el.fontFamily),
-    color: el.color,
-  } as const;
+  const primaryFontStyle = useMeishiFontStyle(
+    el.fontFamily,
+    el.fontWeight,
+    primary,
+  );
+  const secondaryFontStyle = useMeishiFontStyle(
+    el.fontFamily,
+    "normal",
+    secondary ?? undefined,
+  );
   return (
     <View
       style={{
@@ -436,7 +431,12 @@ function AnalysisBadgeRender({
       }}
     >
       <Text
-        style={{ ...textStyle, fontSize: el.fontSize * renderScale }}
+        style={{
+          fontWeight: primaryFontStyle.fontWeight,
+          fontFamily: primaryFontStyle.fontFamily,
+          color: el.color,
+          fontSize: el.fontSize * renderScale,
+        }}
         numberOfLines={1}
       >
         {primary}
@@ -444,8 +444,9 @@ function AnalysisBadgeRender({
       {secondary ? (
         <Text
           style={{
-            ...textStyle,
-            fontWeight: "400",
+            fontWeight: secondaryFontStyle.fontWeight,
+            fontFamily: secondaryFontStyle.fontFamily,
+            color: el.color,
             fontSize: el.fontSize * 0.75 * renderScale,
           }}
           numberOfLines={1}

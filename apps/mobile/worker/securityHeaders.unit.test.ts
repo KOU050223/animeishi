@@ -113,6 +113,19 @@ describe("buildContentSecurityPolicy", () => {
     expect(csp).not.toContain("posthog");
   });
 
+  it("名刺フォント用の Google Fonts CSS・woff2 の読み込みと取得を許可する", () => {
+    expect(directive(csp, "style-src")).toContain(
+      "https://fonts.googleapis.com",
+    );
+    expect(directive(csp, "font-src")).toContain("https://fonts.gstatic.com");
+    expect(directive(csp, "connect-src")).toEqual(
+      expect.arrayContaining([
+        "https://fonts.googleapis.com",
+        "https://fonts.gstatic.com",
+      ]),
+    );
+  });
+
   it("任意ホストの作品画像を表示できるよう img-src は https: を許可する", () => {
     expect(directive(csp, "img-src")).toContain("https:");
   });

@@ -89,6 +89,54 @@ jest.mock("expo-auth-session", () => ({
   makeRedirectUri: jest.fn(({ path } = {}) => `animeishi://${path ?? ""}`),
 }));
 
+jest.mock("expo-font", () => ({
+  isLoaded: jest.fn(() => false),
+  isLoading: jest.fn(() => false),
+  getLoadedFonts: jest.fn(() => []),
+  loadAsync: jest.fn(async () => {}),
+  unloadAsync: jest.fn(async () => {}),
+  unloadAllAsync: jest.fn(async () => {}),
+}));
+
+jest.mock("expo-file-system", () => {
+  class MockDirectory {
+    constructor(...uris) {
+      this.uri = uris.map((u) => (typeof u === "string" ? u : u.uri)).join("/");
+      this.exists = false;
+    }
+    create() {
+      this.exists = true;
+    }
+  }
+  class MockFile {
+    constructor(...uris) {
+      this.uri = uris.map((u) => (typeof u === "string" ? u : u.uri)).join("/");
+      this.exists = false;
+      this.size = 0;
+    }
+    delete() {
+      this.exists = false;
+      this.size = 0;
+    }
+    async move(dest) {
+      this.uri = dest.uri;
+    }
+    static async downloadFileAsync(_url, dest) {
+      dest.exists = true;
+      dest.size = 1;
+      return dest;
+    }
+  }
+  return {
+    Directory: MockDirectory,
+    File: MockFile,
+    Paths: {
+      cache: new MockDirectory("file:///mock-cache"),
+      document: new MockDirectory("file:///mock-document"),
+    },
+  };
+});
+
 Object.defineProperty(navigator, "languages", {
   get: () => ["ja"],
   configurable: true,

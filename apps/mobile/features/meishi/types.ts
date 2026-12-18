@@ -1,3 +1,5 @@
+import type { MeishiFontFamily, MeishiFontWeightKey } from "@animeishi/shared";
+
 export type Transform = {
   x: number;
   y: number;
@@ -6,15 +8,9 @@ export type Transform = {
   rotation: number;
 };
 
-type FontWeight = "normal" | "bold" | "black";
+type FontWeight = MeishiFontWeightKey;
 type FontStyle = "normal" | "italic";
-type FontFamily =
-  | "system"
-  | "notoSansJp"
-  | "notoSerifJp"
-  | "mPlusRounded"
-  | "rocknRoll"
-  | "shipporiMincho";
+export type FontFamily = MeishiFontFamily;
 
 export type BackgroundStyle =
   | { kind: "solid"; color: string }

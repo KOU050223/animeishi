@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   Text,
@@ -11,6 +12,8 @@ import { Image as ExpoImage } from "expo-image";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import { useTranslation } from "react-i18next";
 import { FONT_FAMILY_OPTIONS } from "@mobile/features/meishi/defaults";
+import { useMeishiFontPicker } from "@mobile/features/meishi/fonts";
+import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { haptics } from "@mobile/lib/haptics";
 import { useThemeColors } from "@mobile/lib/theme";
@@ -26,10 +29,12 @@ import type { TFunction } from "i18next";
 import type { TranslationKey } from "@mobile/lib/i18n/keys";
 import type {
   CollageStateFilter,
+  FontFamily,
   ImageElement,
   MeishiElementPatch,
   MeishiRenderContext,
   MeishiElement,
+  TextElement,
   TextSource,
 } from "@mobile/features/meishi/types";
 
@@ -361,12 +366,9 @@ function renderEditor(
             {contentHelp}
           </Text>
           <Row label={t("フォント")}>
-            <SegmentedControl
-              options={FONT_FAMILY_OPTIONS.map((f) => ({
-                value: f.value,
-                label: t(f.label, { defaultValue: f.label }),
-              }))}
+            <FontFamilyPicker
               value={element.fontFamily}
+              fontWeight={element.fontWeight}
               onChange={(v) =>
                 onChange({
                   fontFamily: v,
@@ -905,6 +907,76 @@ function Row({
         {children}
       </View>
     </View>
+  );
+}
+
+function FontFamilyPicker({
+  value,
+  fontWeight,
+  onChange,
+}: {
+  value: FontFamily;
+  fontWeight: TextElement["fontWeight"];
+  onChange: (v: FontFamily) => void;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const picker = useMeishiFontPicker();
+
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={{ gap: 6 }}
+    >
+      {/* react-doctor-disable-next-line react-doctor/rn-no-scrollview-mapped-list -- 選択肢は 15 件の固定値 */}
+      {FONT_FAMILY_OPTIONS.map((opt) => {
+        const active = opt.value === value;
+        const label = opt.value === "system" ? t("システム") : opt.label;
+        const fontStyle = picker.resolveOptionStyle(opt.value);
+        const loading = picker.isOptionLoading(opt.value, fontWeight);
+        return (
+          <Pressable
+            key={opt.value}
+            onPress={() => {
+              if (!active) haptics.selection();
+              picker.requestFont(opt.value, fontWeight);
+              onChange(opt.value);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            accessibilityState={{ selected: active }}
+            {...selectionAccessibilityProps(active)}
+            style={{
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 4,
+              paddingVertical: 6,
+              paddingHorizontal: 10,
+              borderRadius: 6,
+              backgroundColor: active ? colors.primary : colors.surfaceMuted,
+            }}
+          >
+            <Text
+              style={{
+                color: active ? colors.onPrimary : colors.text,
+                fontSize: 12,
+                fontFamily: fontStyle.fontFamily,
+                fontWeight: fontStyle.fontWeight,
+              }}
+            >
+              {label}
+            </Text>
+            {loading ? (
+              <ActivityIndicator
+                size="small"
+                color={active ? colors.onPrimary : colors.textMuted}
+              />
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </ScrollView>
   );
 }
 

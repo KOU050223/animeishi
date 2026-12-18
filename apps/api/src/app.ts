@@ -22,6 +22,7 @@ import { friendThanks } from "./features/friend-thanks";
 import { friends } from "./features/friends";
 import { socialLinks } from "./features/social-links";
 import { health } from "./features/health";
+import { fonts } from "./features/fonts";
 import { images } from "./features/images";
 import { importRoute } from "./features/import";
 import { avatar, me, meishiAssets } from "./features/me";
@@ -91,6 +92,7 @@ const publicRoutes = new OpenAPIHono<{ Bindings: AppBindings }>()
   .route("/app", appRequirements)
   .route("/announcements", announcements)
   .route("/share", share)
+  .route("/fonts", fonts)
   .route("/images", images)
   .route("/auth", demoSignIn)
   .route("/me", avatar)

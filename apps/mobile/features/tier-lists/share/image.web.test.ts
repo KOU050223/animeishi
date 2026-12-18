@@ -264,6 +264,24 @@ describe("captureTierListImageFile (web)", () => {
     });
     expect(file.type).toBe("image/png");
   });
+
+  it("fontEmbedCSS を渡したときは skipFonts ではなく fontEmbedCSS を toPng へ渡す", async () => {
+    const target = buildTarget("<span>custom font</span>");
+    const css =
+      "@font-face { font-family: 'Klee One'; src: url(data:font/woff2;base64,AAA); }";
+    await captureTierListImageFile(target, {
+      title: "meishi",
+      backgroundColor: "#ffffff",
+      fontEmbedCSS: css,
+    });
+    expect(mockToPng).toHaveBeenCalledWith(
+      target.current,
+      expect.objectContaining({
+        fontEmbedCSS: css,
+      }),
+    );
+    expect(mockToPng.mock.calls[0]?.[1]).not.toHaveProperty("skipFonts");
+  });
 });
 
 describe("canShareImageFile / shareImageFile / downloadImageFile (web)", () => {

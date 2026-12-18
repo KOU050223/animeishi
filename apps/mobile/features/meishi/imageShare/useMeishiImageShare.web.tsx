@@ -2,6 +2,10 @@ import { useRef, useState } from "react";
 import { StyleSheet, View, type ViewInstance } from "react-native";
 import { useTranslation } from "react-i18next";
 import { MeishiShareSnapshot } from "@mobile/features/meishi/components/MeishiShareSnapshot";
+import {
+  prepareMeishiDocumentFontsForExport,
+  useMeishiDocumentFonts,
+} from "@mobile/features/meishi/fonts";
 import { useThemeColors } from "@mobile/lib/theme";
 import { resolveMeishiDocument } from "../templates";
 import { runMeishiImageShare } from "./capture";
@@ -25,11 +29,19 @@ export const useMeishiImageShare: UseMeishiImageShare = ({
   const snapshotRef = useRef<ViewInstance>(null);
 
   const doc = resolveMeishiDocument(document);
+  const { ready: fontsReady, fontEmbedCss } = useMeishiDocumentFonts(
+    doc,
+    context,
+  );
 
   const shareImage = async () => {
     setIsSharing(true);
     await runMeishiImageShare({
       snapshotRef,
+      prepareFontEmbedCss: () =>
+        fontsReady
+          ? Promise.resolve(fontEmbedCss)
+          : prepareMeishiDocumentFontsForExport(doc, context),
       dialogTitle: t("名刺"),
       backgroundColor: colors.background,
       failureTitle: t("画像の共有に失敗しました"),

@@ -3,6 +3,7 @@ import { routes } from "@api/index";
 
 const NON_JSON_ROUTES = [
   /^GET \/share\//,
+  /^GET \/fonts\//,
   /^GET \/images\//,
   /^GET \/me\/profile\/avatar\/\*$/,
   /^GET \/me\/meishi-assets\/\*$/,
