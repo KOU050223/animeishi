@@ -1,4 +1,10 @@
-const PUBLIC_ROUTES = new Set(["welcome", "privacy", "terms", "support"]);
+const PUBLIC_ROUTES = new Set([
+  "welcome",
+  "privacy",
+  "terms",
+  "support",
+  "season",
+]);
 
 export function shouldDeferRouteRender(
   segment: string | undefined,

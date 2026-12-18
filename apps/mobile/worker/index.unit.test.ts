@@ -524,6 +524,26 @@ describe("プリレンダ HTML と SPA フォールバック", () => {
     },
   );
 
+  it("ビルド時生成されたシーズンページの HTML には noindex を付けない", async () => {
+    const html =
+      '<html><head><title>2026年秋アニメ一覧 - アニ名刺</title><link rel="canonical" href="https://animeishi.uomi.dev/season/2026-autumn"/></head><body>作品一覧</body></html>';
+    const env = makeEnv({ assetsResponse: () => shellResponse(html) });
+    const res = await worker.fetch(
+      req("https://animeishi.uomi.dev/season/2026-autumn"),
+      env,
+    );
+    expect(await res.text()).toBe(html);
+  });
+
+  it("生成されていない過去シーズン（SPA フォールバック）には noindex を付ける", async () => {
+    const env = makeEnv({ assetsResponse: () => shellResponse() });
+    const res = await worker.fetch(
+      req("https://animeishi.uomi.dev/season/2020-spring"),
+      env,
+    );
+    expect(await res.text()).toContain('name="robots" content="noindex"');
+  });
+
   it("HTML 以外のアセットは書き換えない", async () => {
     const env = makeEnv({
       assetsResponse: () =>

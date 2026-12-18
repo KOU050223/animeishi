@@ -23,7 +23,10 @@ import {
   sortAnimeList,
   type AnimeListSortOrder,
 } from "@mobile/features/works/animeListSortFilter";
-import { usePublicSeasonWorks } from "@mobile/features/works/usePublicSeasonWorks";
+import {
+  usePublicSeasonWorks,
+  type PublicSeasonInitialWorks,
+} from "@mobile/features/works/usePublicSeasonWorks";
 import { useOpenWorkDetail } from "@mobile/features/works/workDetailContext";
 import type { PublicSeasonWorksResponse } from "@mobile/lib/queries/works";
 import { AnimeListSkeleton } from "@mobile/features/works/components/AnimeListSkeleton";
@@ -42,10 +45,16 @@ type PublicSortKey = "watchersCount" | "title";
 
 export type PublicSeasonScreenParams = { season?: string };
 
+export type PublicSeasonInitialData = PublicSeasonInitialWorks & {
+  season: string;
+};
+
 export function PublicSeasonScreen({
   params,
+  initialData,
 }: {
   params: PublicSeasonScreenParams;
+  initialData?: PublicSeasonInitialData | undefined;
 }) {
   const { t } = useTranslation();
   const router = useRouter();
@@ -89,12 +98,19 @@ export function PublicSeasonScreen({
     setSortOrder(ANIME_LIST_SORT_DEFAULT_ORDER[key]);
   }
 
+  const seasonParam = toSeasonParam(parsed.year, parsed.key);
+  const initialForSeason =
+    initialData && initialData.season === seasonParam
+      ? { works: initialData.works, fetchedAt: initialData.fetchedAt }
+      : undefined;
+
   return (
     <View className="flex-1 bg-background">
       <Stack.Screen options={{ title: seasonLabel }} />
       <PublicSeasonList
-        season={toSeasonParam(parsed.year, parsed.key)}
+        season={seasonParam}
         seasonLabel={seasonLabel}
+        initial={initialForSeason}
         sortKey={sortKey}
         sortOrder={sortOrder}
         layout={layout}
@@ -148,6 +164,7 @@ export function PublicSeasonScreen({
 function PublicSeasonList({
   season,
   seasonLabel,
+  initial,
   sortKey,
   sortOrder,
   layout,
@@ -157,6 +174,7 @@ function PublicSeasonList({
 }: {
   season: string;
   seasonLabel: string;
+  initial?: PublicSeasonInitialWorks | undefined;
   sortKey: PublicSortKey;
   sortOrder: AnimeListSortOrder;
   layout: ReturnType<typeof getAnimeListLayout>;
@@ -166,18 +184,23 @@ function PublicSeasonList({
 }) {
   const { t } = useTranslation();
   const styles = useAnimeListStyles();
-  const list = usePublicSeasonWorks(season);
+  const list = usePublicSeasonWorks(season, initial);
   const loading = list.isLoading || (list.isPlaceholderData && list.isFetching);
   const works = loading
     ? []
     : sortAnimeList(list.works ?? [], sortKey, sortOrder);
   const { contentWidth, cardWidth, numColumns, isWide } = layout;
+  const showError = list.isError && works.length === 0;
 
   return (
     <FlatList
       key={`public-season-${numColumns}`}
-      data={list.isError ? [] : works}
+      data={showError ? [] : works}
       numColumns={numColumns}
+      // ビルド時データがある Web SSG では全作品を初期 HTML に出力する
+      initialNumToRender={
+        initial !== undefined && works.length > 0 ? works.length : undefined
+      }
       keyExtractor={(item) => String(item.annictWorkId)}
       contentContainerStyle={[
         styles.listContent,
@@ -224,7 +247,7 @@ function PublicSeasonList({
             contentWidth={contentWidth}
             numColumns={numColumns}
           />
-        ) : list.isError ? (
+        ) : showError ? (
           <PublicSeasonError onRetry={() => void list.refetch()} />
         ) : (
           <EmptyMessage
