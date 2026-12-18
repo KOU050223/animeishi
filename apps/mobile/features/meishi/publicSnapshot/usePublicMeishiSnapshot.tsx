@@ -1,6 +1,7 @@
 import { useCallback, useRef } from "react";
 import { StyleSheet, View, type ViewInstance } from "react-native";
 import { MeishiShareSnapshot } from "@mobile/features/meishi/components/MeishiShareSnapshot";
+import { prepareMeishiDocumentFontsForExport } from "@mobile/features/meishi/fonts";
 import { apiFetch } from "@mobile/lib/api";
 import { apiUrl } from "@mobile/lib/apiUrl";
 import { resolveMeishiDocument } from "../templates";
@@ -27,12 +28,16 @@ export function usePublicMeishiSnapshot(
             new Promise<void>((resolve) => {
               readyRef.current = resolve;
             }),
-            new Promise<void>((resolve) => setTimeout(resolve, 5000)),
+            new Promise<void>((resolve) => setTimeout(resolve, 15_000)),
           ]);
+        const fontEmbedCSS = await prepareMeishiDocumentFontsForExport(
+          resolved,
+          context,
+        );
         await new Promise<void>((resolve) =>
           requestAnimationFrame(() => resolve()),
         );
-        const blob = await capturePublicSnapshot(ref);
+        const blob = await capturePublicSnapshot(ref, fontEmbedCSS);
         await apiFetch({
           onHttpError: async (res) =>
             new Error(`Snapshot upload failed: ${res.status}`),
@@ -42,7 +47,7 @@ export function usePublicMeishiSnapshot(
           body: blob,
         });
       }),
-    [snapshotKey],
+    [snapshotKey, resolved, context],
   );
   const clear = () =>
     enqueueSnapshotOperation(async () => {

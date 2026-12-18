@@ -1,3 +1,4 @@
+import { MEISHI_CUSTOM_FONT_DEFINITIONS } from "@animeishi/shared";
 import type { TranslationKey } from "@mobile/lib/i18n/keys";
 import type {
   AchievementBadgeElement,
@@ -55,11 +56,10 @@ export const FONT_FAMILY_OPTIONS: {
   label: string;
 }[] = [
   { value: "system", label: "システム" },
-  { value: "notoSansJp", label: "Noto Sans JP" },
-  { value: "notoSerifJp", label: "Noto Serif JP" },
-  { value: "mPlusRounded", label: "M PLUS Rounded" },
-  { value: "rocknRoll", label: "RocknRoll One" },
-  { value: "shipporiMincho", label: "Shippori Mincho" },
+  ...MEISHI_CUSTOM_FONT_DEFINITIONS.map((def) => ({
+    value: def.id,
+    label: def.label,
+  })),
 ];
 
 export function newId(): string {

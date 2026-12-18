@@ -107,14 +107,55 @@ MVPで置ける要素は以下:
 
 ### フォント
 
-- **Expo Google Fonts で5書体組み込み**（可変フォント + 動的ロード）
-  - Noto Sans JP（ゴシック標準）
-  - Noto Serif JP（明朝・上品）
-  - M PLUS Rounded 1c（丸ゴシック）
-  - RocknRoll One（インパクト系）
-  - Shippori Mincho（伝統的明朝）
-- ロード中はシステムフォントで代替表示
-- Web/iOS/Android で同一書体を提供
+名刺の既定はシステムフォントとし、アプリ本体には書体ファイルを同梱しない（issue #1004）。
+`@expo-google-fonts` は `require` 経由で全書体がネイティブバイナリに同梱され、14 書体で
+60〜100MB 増えるため採らない。代わりにネイティブは R2 からオンデマンド取得し、Web は
+Google Fonts CSS を使う。
+
+**対応書体（システム + 14 書体、すべて SIL OFL）:**
+
+| ID | 書体名 | 対応ウェイト |
+| --- | --- | --- |
+| `system` | システム（既定） | OS 標準 |
+| `notoSansJp` | Noto Sans JP | 400 / 700 |
+| `notoSerifJp` | Noto Serif JP | 400 / 700 |
+| `mPlusRounded` | M PLUS Rounded 1c | 400 / 700 |
+| `rocknRoll` | RocknRoll One | 400 |
+| `shipporiMincho` | Shippori Mincho | 400 / 700 |
+| `zenMaruGothic` | Zen Maru Gothic | 400 / 700 |
+| `zenKakuGothicNew` | Zen Kaku Gothic New | 400 / 700 |
+| `kaiseiDecol` | Kaisei Decol | 400 / 700 |
+| `delaGothicOne` | Dela Gothic One | 400 |
+| `mochiyPopOne` | Mochiy Pop One | 400 |
+| `dotGothic16` | DotGothic16 | 400 |
+| `kleeOne` | Klee One | 400 / 600（太字に 600 を使用） |
+| `yuseiMagic` | Yusei Magic | 400 |
+| `hachiMaruPop` | Hachi Maru Pop | 400 |
+
+- **配信（ネイティブ）**: 各書体の静的 TTF（計 22 ファイル）と SIL OFL ライセンス文
+  （計 14 ファイル）を R2（`AVATARS` バケットの `fonts/` 配下）に置き、API の
+  `GET /fonts/:filename`（`Cache-Control: public, max-age=31536000, immutable`）から
+  取得して `expo-font` の `Font.loadAsync({ [name]: { uri } })` で登録する。
+  700 が無い書体は 400 だけを使い、`Klee One` は 600 を太字（`bold` / `black`）に使う
+- **キャッシュ（ネイティブ）**: 一度ダウンロードした TTF は `expo-file-system` の
+  キャッシュディレクトリ（`meishi-fonts/`）に保存し、2 回目以降は通信しない
+- **配信（Web）**: Google Fonts CSS2（`unicode-range` により必要な文字スライスだけ配信）
+  を `<link rel="stylesheet" crossorigin="anonymous">` で動的に読み込む。実装は
+  `apps/mobile/features/meishi/fonts/loader.{web,native,ts}` で拡張子分割する
+- **表示**: その書体を使う名刺を表示したときに初めて読み込み、完了まではシステムフォントで
+  表示する。名刺テンプレートの既定書体も `system` とし、書体を選ぶまで通信を発生させない
+- **エディタの書体一覧**: 各書体の名前をその書体で表示する。Web は `unicode-range` により
+  一覧ラベル（ASCII のみ）が 14 書体合計 ~110KB で済むため一覧表示時に先読みする。
+  ネイティブは全 14 書体の一斉取得で ~61MB の通信になるため、一覧表示時は端末キャッシュ済み
+  の書体だけをローカルから登録し、未取得の書体は選んだときに初めてダウンロードする
+- **共有・印刷・公開スナップショット書き出し（#425 / #665）**: ドキュメントで使われる書体の
+  読み込み完了を待ってから書き出す。Web の `html-to-image` ではカード内の使用文字だけに
+  サブセットした Google Fonts CSS2 を `fontEmbedCSS` として埋め込む
+- **R2 への書体配置**: `apps/api/scripts/upload-meishi-fonts.ts`（`pnpm task fonts:upload:prod` /
+  `fonts:upload:preview` / `fonts:upload:local`）で Google Fonts と `google/fonts` の `OFL.txt`
+  を取得して配置する（手順は `docs/runbook/production-tasks.md`）
+- **前提が変わったとき**: 書体の追加・差し替えは `packages/shared/src/meishiFonts.ts` に定義を
+  足して `fonts:upload:*` を再実行するだけで API の許可リスト・R2 配置・モバイル一覧に揃う
 
 ### 保存フロー
 
@@ -155,7 +196,16 @@ type FontFamily =
   | "notoSerifJp"
   | "mPlusRounded"
   | "rocknRoll"
-  | "shipporiMincho";
+  | "shipporiMincho"
+  | "zenMaruGothic"
+  | "zenKakuGothicNew"
+  | "kaiseiDecol"
+  | "delaGothicOne"
+  | "mochiyPopOne"
+  | "dotGothic16"
+  | "kleeOne"
+  | "yuseiMagic"
+  | "hachiMaruPop";
 
 type BackgroundStyle =
   | { kind: "solid"; color: string }
@@ -338,6 +388,6 @@ ALTER TABLE users ADD COLUMN meishi_public INTEGER NOT NULL DEFAULT 0;
 6. **Undo/Redo**: 履歴スタック
 7. **サーバAPI**: マイグレーション、`PUT /me/meishi`、`POST /me/meishi-assets`、Zod validation
 8. **保存フロー**: ヘッダー「保存」ボタン → サーバ送信
-9. **フォント**: Expo Google Fonts 5書体組み込み、動的ロード
+9. **フォント**: R2 オンデマンド TTF（ネイティブ）+ Google Fonts CSS（Web）による 14 書体対応（issue #1004）
 
 各フェーズを個別 PR に分割することを推奨（`docs/archive/02_pr-split-plan.md` の流儀）。

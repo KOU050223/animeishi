@@ -3,7 +3,7 @@ import type { ViewInstance } from "react-native";
 import { alert } from "@mobile/lib/dialog";
 import { trackEvent } from "@mobile/lib/events";
 
-const SNAPSHOT_WAIT_MAX_MS = 5000;
+const SNAPSHOT_WAIT_MAX_MS = 15_000;
 
 export type MeishiPrintExportFlowInput = {
   frontRef: RefObject<ViewInstance | null>;

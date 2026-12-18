@@ -71,7 +71,7 @@ function downloadBlob(blob: Blob, fileName: string) {
 
 export const captureTierListImageFile: CaptureTierListImageFile = async (
   target,
-  { title, backgroundColor, pixelRatio = 2 },
+  { title, backgroundColor, pixelRatio = 2, fontEmbedCSS },
 ) => {
   const node = target.current as unknown;
   if (!(node instanceof HTMLElement)) {
@@ -92,7 +92,7 @@ export const captureTierListImageFile: CaptureTierListImageFile = async (
   const dataUrl = await toPng(node, {
     pixelRatio,
     backgroundColor,
-    skipFonts: true,
+    ...(fontEmbedCSS ? { fontEmbedCSS } : { skipFonts: true }),
   });
 
   return new File([dataUrlToBlob(dataUrl)], toFileName(title), {
@@ -135,11 +135,12 @@ export function downloadImageFile(file: File): void {
 
 export const shareTierListImage: ShareTierListImage = async (
   target,
-  { dialogTitle, backgroundColor },
+  { dialogTitle, backgroundColor, fontEmbedCSS },
 ) => {
   const file = await captureTierListImageFile(target, {
     title: dialogTitle,
     backgroundColor,
+    fontEmbedCSS,
   });
   if (canShareImageFile(file)) {
     try {

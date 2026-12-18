@@ -334,6 +334,29 @@ describe("PropertyPanel", () => {
     expect(onChange).toHaveBeenCalledWith({ color: "#ffffff" });
   });
 
+  it("書体一覧にシステムと 14 書体を表示し、タップで書体を変更する", async () => {
+    const onChange = jest.fn();
+    await render(
+      <PropertyPanel
+        element={baseTextElement}
+        onChange={onChange}
+        onOpenTextEdit={jest.fn()}
+        onDelete={jest.fn()}
+        onDuplicate={jest.fn()}
+        onBringToFront={jest.fn()}
+        onSendToBack={jest.fn()}
+      />,
+    );
+
+    expect(screen.getByText("システム")).toBeTruthy();
+    expect(screen.getByText("Noto Sans JP")).toBeTruthy();
+    expect(screen.getByText("Klee One")).toBeTruthy();
+    expect(screen.getByText("Hachi Maru Pop")).toBeTruthy();
+
+    await fireEvent.press(screen.getByText("DotGothic16"));
+    expect(onChange).toHaveBeenCalledWith({ fontFamily: "dotGothic16" });
+  });
+
   describe("傾向バッジ", () => {
     const analysisBadge: AnalysisBadgeElement = {
       id: "analysis-1",

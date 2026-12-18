@@ -29,6 +29,9 @@ go-task に依存しているため Taskfile.yml に残している。go-task �
 * feedback:list:local:    ローカル D1 の不具合報告・ご意見を表示
 * images:backfill:        本番の未取り込み作品画像を画像プロキシ経由で一括取り込み
 * images:takedown:        本番の作品画像を削除し、以後の補完を止める（MAL の削除依頼対応。プロキシのキャッシュも Purge。確認プロンプト付き）
+* fonts:upload:prod:      本番 R2 に名刺用フォント（14 書体 TTF + OFL.txt）を配置（確認プロンプト付き）
+* fonts:upload:preview:   プレビュー R2 に名刺用フォント（14 書体 TTF + OFL.txt）を配置
+* fonts:upload:local:     ローカル R2 に名刺用フォント（14 書体 TTF + OFL.txt）を配置
 * review-account:seed:    本番にゲストアカウント（審査デモ・Explore 用）を作成・更新（確認プロンプト付き）
 ```
 
@@ -413,6 +416,50 @@ preview の API は `pr-<N>-animeishi-api-preview.*.workers.dev` で、
 
 使い方は `bash apps/api/scripts/takedown-work-images.sh --help`。プレビューは
 `--env preview`、ローカル（wrangler dev の D1・R2）は `--local` を直接付けて叩く。
+
+## 名刺フォントの R2 配置（fonts:upload:\*）
+
+ネイティブアプリの名刺エディタ・名刺表示で使う 14 書体の TTF（計 22 ファイル）と
+SIL OFL ライセンス文（計 14 ファイル）を、R2（`AVATARS` バケットの `fonts/` 配下）へ
+配置する（issue #1004）。Web 版は Google Fonts CSS から直接読むため R2 の配置は
+不要だが、ネイティブ版（iOS / Android）は `GET /fonts/:filename` から取得するため、
+初回デプロイ時および書体を追加・差し替えしたときに実行する。
+
+中身は `apps/api/scripts/upload-meishi-fonts.ts`（`node apps/api/scripts/upload-meishi-fonts.ts --help`）。
+書体一覧は `packages/shared/src/meishiFonts.ts` を参照し、Google Fonts から静的 TTF、
+`google/fonts` から各書体の `OFL.txt` を取得・検証してから `wrangler r2 object put` で
+書き込む。冪等なので何度実行しても上書きで揃う。
+
+### 実行
+
+事前に `wrangler login`（または `CLOUDFLARE_API_TOKEN` の設定）が済んでいること。
+
+```bash
+# 取得と署名検証だけ先に試す（R2 には書かない）
+pnpm task fonts:upload:preview -- --dry-run
+
+# プレビュー R2（animeishi-avatars-preview）へ配置
+pnpm task fonts:upload:preview
+
+# 本番 R2（animeishi-avatars）へ配置（確認プロンプト付き）
+pnpm task fonts:upload:prod
+
+# ローカルの wrangler dev 用 R2 へ配置
+pnpm task fonts:upload:local
+```
+
+特定の書体だけやり直すときは `-- --only notoSansJp,kleeOne` のように書体 ID をカンマ区切りで渡す。
+
+### 配置後の確認
+
+```bash
+# TTF が font/ttf + immutable キャッシュで 200 を返すこと
+curl -sI https://animeishi-api.uomi.dev/fonts/noto-sans-jp-400.ttf
+curl -sI https://animeishi-api.uomi.dev/fonts/klee-one-600.ttf
+
+# SIL OFL ライセンス文が返ること
+curl -s https://animeishi-api.uomi.dev/fonts/noto-sans-jp-OFL.txt | head -n 5
+```
 
 ## ゲストアカウント（review-account:seed）
 

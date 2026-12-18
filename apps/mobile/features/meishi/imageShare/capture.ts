@@ -4,7 +4,7 @@ import { alert } from "@mobile/lib/dialog";
 import { trackEvent } from "@mobile/lib/events";
 import { shareTierListImage } from "@mobile/features/tier-lists/share";
 
-const SNAPSHOT_WAIT_MAX_MS = 5000;
+const SNAPSHOT_WAIT_MAX_MS = 15_000;
 
 export type MeishiImageShareFlowInput = {
   snapshotRef: RefObject<ViewInstance | null>;
@@ -12,6 +12,7 @@ export type MeishiImageShareFlowInput = {
     mountSnapshot: () => void;
     snapshotReadyRef: MutableRefObject<(() => void) | null>;
   };
+  prepareFontEmbedCss?: () => Promise<string | undefined>;
   dialogTitle: string;
   backgroundColor: string;
   failureTitle: string;
@@ -44,9 +45,13 @@ export async function runMeishiImageShare(
     if (!input.snapshotRef.current) {
       throw new Error("スナップショットの描画に失敗しました");
     }
+    const fontEmbedCSS = input.prepareFontEmbedCss
+      ? await input.prepareFontEmbedCss()
+      : undefined;
     await shareTierListImage(input.snapshotRef, {
       dialogTitle: input.dialogTitle,
       backgroundColor: input.backgroundColor,
+      fontEmbedCSS,
     });
   } catch {
     alert(input.failureTitle, input.failureMessage, { okLabel: "OK" });

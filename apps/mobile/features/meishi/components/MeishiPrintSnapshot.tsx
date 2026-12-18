@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
 import { StyleSheet, Text, View, type ViewInstance } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { MeishiRenderer } from "./MeishiRenderer";
+import { useMeishiDocumentFonts } from "@mobile/features/meishi/fonts";
 import { countRenderableImages } from "@mobile/features/meishi/renderableImages";
 import {
   getCoverRect,
@@ -31,23 +32,21 @@ export function MeishiPrintSnapshot({
 }: MeishiPrintSnapshotProps) {
   const layout: PrintLayout = getPrintLayout();
   const imageCount = countRenderableImages(document, context);
-  const settledRef = useRef(0);
+  const { ready: fontsReady } = useMeishiDocumentFonts(document, context);
+  const [settledImages, setSettledImages] = useState(0);
   const firedRef = useRef(false);
+  const imagesReady = settledImages >= imageCount;
 
   const markImageSettled = () => {
-    settledRef.current += 1;
-    if (!firedRef.current && settledRef.current >= imageCount) {
-      firedRef.current = true;
-      onReady?.();
-    }
+    setSettledImages((count) => count + 1);
   };
 
   useEffect(() => {
-    if (imageCount === 0 && !firedRef.current) {
+    if (imagesReady && fontsReady && !firedRef.current) {
       firedRef.current = true;
       onReady?.();
     }
-  }, [imageCount, onReady]);
+  }, [imagesReady, fontsReady, onReady]);
 
   const cover = getCoverRect(
     { width: layout.widthPx, height: layout.heightPx },
