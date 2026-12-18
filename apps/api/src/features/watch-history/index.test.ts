@@ -961,6 +961,7 @@ describe("視聴履歴 API", () => {
                         episodesCount: 12,
                         noEpisodes: false,
                         episodes: {
+                          pageInfo: { hasNextPage: false, endCursor: "ep-3" },
                           nodes: [
                             { viewerDidTrack: true },
                             { viewerDidTrack: true },
@@ -988,6 +989,75 @@ describe("視聴履歴 API", () => {
       expect(await res.json()).toEqual({
         items: [
           { annictWorkId: 101, watchedEpisodesCount: 3, episodesCount: 12 },
+        ],
+      });
+    });
+
+    it("100 話を超える作品は続きのエピソードも集計して返す", async () => {
+      const tracked = (count: number) =>
+        Array.from({ length: count }, () => ({ viewerDidTrack: true }));
+      vi.spyOn(globalThis, "fetch")
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              data: {
+                viewer: {
+                  libraryEntries: {
+                    pageInfo: { hasNextPage: false, endCursor: null },
+                    nodes: [
+                      {
+                        work: {
+                          annictId: 101,
+                          episodesCount: 150,
+                          noEpisodes: false,
+                          episodes: {
+                            pageInfo: {
+                              hasNextPage: true,
+                              endCursor: "ep-100",
+                            },
+                            nodes: tracked(100),
+                          },
+                        },
+                      },
+                    ],
+                  },
+                },
+              },
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+        )
+        .mockResolvedValueOnce(
+          new Response(
+            JSON.stringify({
+              data: {
+                searchWorks: {
+                  nodes: [
+                    {
+                      annictId: 101,
+                      episodes: {
+                        pageInfo: { hasNextPage: false, endCursor: "ep-150" },
+                        nodes: tracked(23),
+                      },
+                    },
+                  ],
+                },
+              },
+            }),
+            { status: 200, headers: { "Content-Type": "application/json" } },
+          ),
+        );
+      const app = buildApp();
+      const res = await app.request(
+        "/me/watch-histories/progress?season=2026-autumn",
+        { method: "GET", headers: ANNICT_HEADER },
+        TEST_BINDINGS,
+      );
+
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({
+        items: [
+          { annictWorkId: 101, watchedEpisodesCount: 123, episodesCount: 150 },
         ],
       });
     });
