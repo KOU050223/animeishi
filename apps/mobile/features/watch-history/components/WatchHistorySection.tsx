@@ -27,6 +27,11 @@ import type {
   WatchHistoryItem,
   UpsertWatchHistoryError,
 } from "@mobile/features/watch-history/useWatchHistory";
+import { filterWatchingBySeason } from "@mobile/features/watch-history/currentSeasonWatching";
+import {
+  useSeasonWatchingProgress,
+  type SeasonWatchingProgressItem,
+} from "@mobile/features/watch-history/useSeasonWatchingProgress";
 import {
   useFavoriteIds,
   useToggleFavorite,
@@ -53,6 +58,7 @@ import {
 } from "@mobile/features/watch-history/components/watched-stamp";
 import {
   GRID_GAP,
+  currentSeason,
   formatWorkSeason,
   getRowListGridLayout,
 } from "@mobile/components/anime-list/animeListUtils";
@@ -161,6 +167,17 @@ function formatCompactWatchers(
     return `${k}K`;
   }
   return t("{{count}}人", { count: count.toLocaleString(language) });
+}
+
+function formatEpisodeProgress(
+  progress: SeasonWatchingProgressItem | undefined,
+  t: TFunction,
+): string | null {
+  if (!progress || progress.episodesCount <= 0) return null;
+  return t("{{watched}} / {{total}} 話", {
+    watched: progress.watchedEpisodesCount,
+    total: progress.episodesCount,
+  });
 }
 
 type StatusUndoToast = {
@@ -410,6 +427,15 @@ function WatchHistoryList({
   const isGrid = grid.numColumns > 1;
 
   const favoriteIds = useFavoriteIds();
+  const { year: currentSeasonYear, key: currentSeasonKey } = currentSeason();
+  const currentSeasonCode = `${currentSeasonYear}-${currentSeasonKey}`;
+  const hasCurrentSeasonWatching =
+    showSidebar &&
+    filterWatchingBySeason(histories, currentSeasonCode).length > 0;
+  const { byWorkId: progressByWorkId } = useSeasonWatchingProgress(
+    currentSeasonCode,
+    hasCurrentSeasonWatching,
+  );
   const { toggle: toggleFavorite, isPending: isTogglingFavorite } =
     useToggleFavorite(favoriteIds, {
       onError: (e) =>
@@ -580,6 +606,13 @@ function WatchHistoryList({
             <Text
               variant="caption"
               tone="muted"
+              className="w-[88px] font-medium"
+            >
+              {t("進み具合")}
+            </Text>
+            <Text
+              variant="caption"
+              tone="muted"
               className="w-[116px] text-right font-medium"
             >
               {t("状態")}
@@ -600,6 +633,7 @@ function WatchHistoryList({
               <WatchHistoryRow
                 key={item.annictWorkId}
                 history={item}
+                progress={progressByWorkId.get(item.annictWorkId)}
                 isGrid={false}
                 isTableRow
                 columnWidth={0}
@@ -1201,12 +1235,14 @@ function watchHistoryRowContainerClass({
 function WatchHistoryTableRowContent({
   history,
   broadcastSeason,
+  progressLabel,
   cardPressed,
   pillAnchorRef,
   onOpenStatusPicker,
 }: {
   history: WatchHistoryItem;
   broadcastSeason: string;
+  progressLabel: string | null;
   cardPressed: boolean;
   pillAnchorRef: RefObject<ViewInstance | null>;
   onOpenStatusPicker: () => void;
@@ -1244,6 +1280,16 @@ function WatchHistoryTableRowContent({
         numberOfLines={1}
       >
         {broadcastSeason || "—"}
+      </Text>
+      <Text
+        pointerEvents="none"
+        variant="subhead"
+        tone={progressLabel ? "secondary" : "muted"}
+        className="w-[88px]"
+        numberOfLines={1}
+        testID={`watch-history-progress-${history.annictWorkId}`}
+      >
+        {progressLabel ?? "—"}
       </Text>
       <View className="w-[116px] items-end">
         <CardPressableAction>
@@ -1317,6 +1363,7 @@ function WatchHistoryCompactRowContent({
 
 function WatchHistoryRow({
   history,
+  progress,
   isGrid,
   isTableRow = false,
   columnWidth,
@@ -1327,6 +1374,7 @@ function WatchHistoryRow({
   onOpenDetail,
 }: {
   history: WatchHistoryItem;
+  progress?: SeasonWatchingProgressItem | undefined;
   isGrid: boolean;
   isTableRow?: boolean;
   columnWidth: number;
@@ -1424,6 +1472,7 @@ function WatchHistoryRow({
             <WatchHistoryTableRowContent
               history={history}
               broadcastSeason={formatWorkSeason(history, t)}
+              progressLabel={formatEpisodeProgress(progress, t)}
               cardPressed={cardPressed}
               pillAnchorRef={pillAnchorRef}
               onOpenStatusPicker={openStatusPicker}

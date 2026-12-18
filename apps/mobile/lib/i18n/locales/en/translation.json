@@ -1725,5 +1725,7 @@
   "状態": "Status",
   "記録した作品": "Recorded",
   "通知とプライバシー": "Notifications & privacy",
-  "連携と取り込み": "Connections & import"
+  "連携と取り込み": "Connections & import",
+  "進み具合": "Progress",
+  "{{watched}} / {{total}} 話": "{{watched}} / {{total}} ep"
 }

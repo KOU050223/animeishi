@@ -7,6 +7,8 @@ import {
   within,
 } from "@testing-library/react-native";
 import { WatchHistorySection } from "@mobile/features/watch-history/components/WatchHistorySection";
+import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
+import type { SeasonWatchingProgressItem } from "@mobile/features/watch-history/useSeasonWatchingProgress";
 import { ApiRequestError } from "@mobile/lib/apiError";
 
 const mockPush = jest.fn();
@@ -52,6 +54,31 @@ jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
     STOP_WATCHING: "断念",
     WANNA_WATCH: "視聴予定",
   },
+}));
+
+let mockProgressMap = new Map<number, SeasonWatchingProgressItem>();
+const mockUseSeasonWatchingProgress = jest.fn(
+  (_season: string, _enabled?: boolean) => ({
+    byWorkId: mockProgressMap,
+    refetch: jest.fn(),
+  }),
+);
+jest.mock("@mobile/features/watch-history/useSeasonWatchingProgress", () => ({
+  useSeasonWatchingProgress: (season: string, enabled?: boolean) =>
+    mockUseSeasonWatchingProgress(season, enabled),
+}));
+
+let mockResponsiveLayout = {
+  breakpoint: "sm" as "sm" | "md" | "lg",
+  isTablet: false,
+  isDesktop: false,
+  showSidebar: false,
+  windowWidth: 390,
+  mainWidth: 390,
+  contentWidth: 390,
+};
+jest.mock("@mobile/lib/responsive", () => ({
+  useResponsiveLayout: () => mockResponsiveLayout,
 }));
 
 let mockFavoriteIds = new Set<number>();
@@ -152,6 +179,16 @@ beforeEach(async () => {
   mockHistoryLoading = false;
   mockHistoryError = false;
   mockHistories = [{ annictWorkId: 1, title: "テスト作品", state: "WATCHED" }];
+  mockProgressMap = new Map();
+  mockResponsiveLayout = {
+    breakpoint: "sm",
+    isTablet: false,
+    isDesktop: false,
+    showSidebar: false,
+    windowWidth: 390,
+    mainWidth: 390,
+    contentWidth: 390,
+  };
   mockFavoriteIds = new Set();
   mockUpsertMutateAsync.mockReset();
   mockRemoveMutateAsync.mockReset();
@@ -553,6 +590,134 @@ describe("WatchHistorySection", () => {
       expect(screen.getByTestId("watch-history-list").props.data).toHaveLength(
         45,
       );
+    });
+  });
+
+  describe("PC テーブルの進み具合列（issue #1035）", () => {
+    const { year, key } = currentSeason();
+    const currentSeasonCode = `${year}-${key}`;
+
+    function setDesktopLayout() {
+      mockResponsiveLayout = {
+        breakpoint: "lg",
+        isTablet: true,
+        isDesktop: true,
+        showSidebar: true,
+        windowWidth: 1280,
+        mainWidth: 1040,
+        contentWidth: 976,
+      };
+    }
+
+    it("今期視聴中の作品は進み具合を表示し、それ以外と全話数 0 の作品は — にする", async () => {
+      setDesktopLayout();
+      mockHistories = [
+        {
+          annictWorkId: 101,
+          title: "今期視聴中アニメ",
+          state: "WATCHING",
+          seasonYear: year,
+          seasonName: currentSeasonCode,
+        },
+        {
+          annictWorkId: 102,
+          title: "今期エピソードなし",
+          state: "WATCHING",
+          seasonYear: year,
+          seasonName: currentSeasonCode,
+        },
+        {
+          annictWorkId: 103,
+          title: "今期視聴済アニメ",
+          state: "WATCHED",
+          seasonYear: year,
+          seasonName: currentSeasonCode,
+        },
+        {
+          annictWorkId: 104,
+          title: "過去作視聴中アニメ",
+          state: "WATCHING",
+          seasonYear: year - 1,
+          seasonName: `${year - 1}-spring`,
+        },
+      ];
+      mockProgressMap = new Map([
+        [
+          101,
+          { annictWorkId: 101, watchedEpisodesCount: 10, episodesCount: 12 },
+        ],
+        [102, { annictWorkId: 102, watchedEpisodesCount: 0, episodesCount: 0 }],
+      ]);
+
+      await render(<WatchHistorySection />);
+
+      expect(mockUseSeasonWatchingProgress).toHaveBeenCalledWith(
+        currentSeasonCode,
+        true,
+      );
+      expect(screen.getByText("進み具合")).toBeTruthy();
+      expect(
+        screen.getByTestId("watch-history-progress-101"),
+      ).toHaveTextContent("10 / 12 話");
+      expect(
+        screen.getByTestId("watch-history-progress-102"),
+      ).toHaveTextContent("—");
+      expect(
+        screen.getByTestId("watch-history-progress-103"),
+      ).toHaveTextContent("—");
+      expect(
+        screen.getByTestId("watch-history-progress-104"),
+      ).toHaveTextContent("—");
+    });
+
+    it("PC 幅でも今期視聴中の作品がなければ進捗クエリを有効化しない", async () => {
+      setDesktopLayout();
+      mockHistories = [
+        {
+          annictWorkId: 201,
+          title: "過去作",
+          state: "WATCHED",
+          seasonYear: 2020,
+          seasonName: "2020-spring",
+        },
+      ];
+
+      await render(<WatchHistorySection />);
+
+      expect(mockUseSeasonWatchingProgress).toHaveBeenCalledWith(
+        currentSeasonCode,
+        false,
+      );
+      expect(
+        screen.getByTestId("watch-history-progress-201"),
+      ).toHaveTextContent("—");
+    });
+
+    it("スマホ幅では進捗クエリを有効化せず進み具合列も出さない", async () => {
+      mockHistories = [
+        {
+          annictWorkId: 301,
+          title: "今期視聴中アニメ",
+          state: "WATCHING",
+          seasonYear: year,
+          seasonName: currentSeasonCode,
+        },
+      ];
+      mockProgressMap = new Map([
+        [
+          301,
+          { annictWorkId: 301, watchedEpisodesCount: 5, episodesCount: 12 },
+        ],
+      ]);
+
+      await render(<WatchHistorySection />);
+
+      expect(mockUseSeasonWatchingProgress).toHaveBeenCalledWith(
+        currentSeasonCode,
+        false,
+      );
+      expect(screen.queryByText("進み具合")).toBeNull();
+      expect(screen.queryByTestId("watch-history-progress-301")).toBeNull();
     });
   });
 });
