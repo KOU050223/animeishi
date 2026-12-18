@@ -67,7 +67,7 @@ function normalizePagesParams(
   params: WatchHistoryPagesParams,
 ): NormalizedWatchHistoryPagesParams {
   const states = params.states
-    ? [...new Set(params.states)].toSorted().join(",")
+    ? [...new Set(params.states)].sort().join(",")
     : "";
   return {
     sort: params.sort ?? "updatedAt",
