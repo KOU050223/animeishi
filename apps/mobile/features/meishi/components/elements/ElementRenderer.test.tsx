@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet } from "react-native";
 import { render, screen } from "@testing-library/react-native";
 import { ElementRenderer } from "@mobile/features/meishi/components/elements/ElementRenderer";
+import { meishiFontLoader } from "@mobile/features/meishi/fonts/loader";
 import type {
   AchievementBadgeElement,
   AnimeCollageElement,
@@ -343,6 +344,82 @@ describe("ElementRenderer", () => {
       await renderElement(avatarElement, { profile: {} });
       expect(screen.getByText("画像")).toBeTruthy();
     });
+  });
+
+  it("カスタム書体は読み込み前システムフォントで描画し、読み込み完了後に実書体を反映する", async () => {
+    meishiFontLoader.resetForTest();
+    let resolveLoad!: (ok: boolean) => void;
+    const loadSpy = jest.spyOn(meishiFontLoader, "load").mockImplementation(
+      () =>
+        new Promise<boolean>((resolve) => {
+          resolveLoad = resolve;
+        }),
+    );
+    const isLoadedSpy = jest
+      .spyOn(meishiFontLoader, "isLoaded")
+      .mockReturnValue(false);
+    const resolveStyleSpy = jest
+      .spyOn(meishiFontLoader, "resolveStyle")
+      .mockImplementation(() => ({
+        fontFamily: undefined,
+        fontWeight: "700",
+      }));
+
+    try {
+      const kleeEl: TextElement = {
+        ...textElement,
+        fontFamily: "kleeOne",
+        fontWeight: "bold",
+      };
+      await render(
+        <ElementRenderer
+          element={kleeEl}
+          ctx={ctx}
+          boxWidth={200}
+          boxHeight={80}
+          renderScale={1}
+        />,
+      );
+
+      expect(loadSpy).toHaveBeenCalledWith(
+        expect.objectContaining({ family: "kleeOne", weight: 600 }),
+      );
+      const beforeText = screen.container.queryAll(
+        (node) => node.type === "Text",
+      )[0];
+      expect(
+        StyleSheet.flatten(beforeText?.props.style).fontFamily,
+      ).toBeUndefined();
+
+      resolveStyleSpy.mockImplementation(() => ({
+        fontFamily: "meishi-klee-one-600",
+        fontWeight: undefined,
+      }));
+      resolveLoad(true);
+      await render(
+        <ElementRenderer
+          element={kleeEl}
+          ctx={ctx}
+          boxWidth={200}
+          boxHeight={80}
+          renderScale={1}
+        />,
+      );
+      const afterText = screen.container.queryAll(
+        (node) => node.type === "Text",
+      )[0];
+      expect(StyleSheet.flatten(afterText?.props.style)).toEqual(
+        expect.objectContaining({
+          fontFamily: "meishi-klee-one-600",
+          fontWeight: undefined,
+        }),
+      );
+    } finally {
+      loadSpy.mockRestore();
+      isLoadedSpy.mockRestore();
+      resolveStyleSpy.mockRestore();
+      meishiFontLoader.resetForTest();
+    }
   });
 
   it("未知の要素種別は描画を省略してもエラーにしない", async () => {

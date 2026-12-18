@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { MEISHI_DOCUMENT_MAX_BYTES, type MeishiDocument, type MeishiElement } from "./index";
+import {
+  MEISHI_CUSTOM_FONT_DEFINITIONS,
+  MEISHI_DOCUMENT_MAX_BYTES,
+  type MeishiDocument,
+  type MeishiElement,
+  type MeishiFontFamily,
+} from "./index";
 import {
   meishiCardIdSchema,
   meishiCardNameSchema,
@@ -152,6 +158,54 @@ describe("meishiDocumentSchema", () => {
         },
       }).success,
     ).toBe(true);
+  });
+
+  it("システムフォントおよび全 14 書体を受け付け、未定義の書体を拒否する", () => {
+    const allFamilies: MeishiFontFamily[] = [
+      "system",
+      ...MEISHI_CUSTOM_FONT_DEFINITIONS.map((def) => def.id),
+    ];
+    expect(allFamilies).toHaveLength(15);
+
+    for (const fontFamily of allFamilies) {
+      const parsed = meishiDocumentSchema.safeParse(
+        baseDoc([
+          {
+            id: `font-${fontFamily}`,
+            type: "text",
+            transform: validTransform,
+            text: "あいう",
+            source: "custom",
+            fontSize: 18,
+            fontFamily,
+            fontWeight: "normal",
+            fontStyle: "normal",
+            color: "#111827",
+            align: "left",
+          },
+        ]),
+      );
+      expect(parsed.success).toBe(true);
+    }
+
+    const invalid = meishiDocumentSchema.safeParse(
+      baseDoc([
+        {
+          id: "font-unknown",
+          type: "text",
+          transform: validTransform,
+          text: "あいう",
+          source: "custom",
+          fontSize: 18,
+          fontFamily: "unknownFont" as MeishiFontFamily,
+          fontWeight: "normal",
+          fontStyle: "normal",
+          color: "#111827",
+          align: "left",
+        },
+      ]),
+    );
+    expect(invalid.success).toBe(false);
   });
 
   it("未知の要素 type や不正な version を拒否する", () => {

@@ -6,6 +6,7 @@ import {
   MEISHI_MAX_ELEMENTS,
 } from "./limits";
 import type { MeishiDocument } from "./meishiDocument";
+import { MEISHI_CUSTOM_FONT_DEFINITIONS, type MeishiFontFamily } from "./meishiFonts";
 
 const HEX_COLOR_PATTERN = /^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
 const IMAGE_URI_PATTERN = /^https?:\/\//i;
@@ -21,16 +22,14 @@ const transformSchema = z.object({
   rotation: z.number().finite().min(0).max(360),
 });
 
+const MEISHI_FONT_FAMILIES = ["system", ...MEISHI_CUSTOM_FONT_DEFINITIONS.map((def) => def.id)] as [
+  MeishiFontFamily,
+  ...MeishiFontFamily[],
+];
+
 const fontWeightSchema = z.enum(["normal", "bold", "black"]);
 const fontStyleSchema = z.enum(["normal", "italic"]);
-const fontFamilySchema = z.enum([
-  "system",
-  "notoSansJp",
-  "notoSerifJp",
-  "mPlusRounded",
-  "rocknRoll",
-  "shipporiMincho",
-]);
+const fontFamilySchema = z.enum(MEISHI_FONT_FAMILIES);
 
 const backgroundStyleSchema = z.discriminatedUnion("kind", [
   z.object({

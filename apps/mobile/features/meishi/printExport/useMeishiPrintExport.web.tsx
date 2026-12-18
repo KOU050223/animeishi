@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { StyleSheet, View, type ViewInstance } from "react-native";
 import { useTranslation } from "react-i18next";
 import { MeishiPrintSnapshot } from "@mobile/features/meishi/components/MeishiPrintSnapshot";
+import { prepareMeishiDocumentFontsForExport } from "@mobile/features/meishi/fonts";
 import { alert } from "@mobile/lib/dialog";
 import {
   captureTierListImageFile,
@@ -41,10 +42,15 @@ export const useMeishiPrintExport: UseMeishiPrintExport = ({
       mountSnapshot: () => setSnapshotRequested(true),
       snapshotReadyRef,
       deliver: async (front, back) => {
+        const fontEmbedCSS = await prepareMeishiDocumentFontsForExport(
+          doc,
+          context,
+        );
         const frontFile = await captureTierListImageFile(front, {
           title: "meishi-front",
           backgroundColor: "#ffffff",
           pixelRatio: 1,
+          fontEmbedCSS,
         });
         // react-doctor-disable-next-line react-doctor/server-sequential-independent-await -- 上記のとおり意図して逐次にしている
         const backFile = await captureTierListImageFile(back, {

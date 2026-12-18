@@ -28,7 +28,11 @@ export type UseTierUrlShare = (input?: {
 
 export type ShareTierListImage = (
   target: RefObject<ViewInstance | null>,
-  options: { dialogTitle: string; backgroundColor: string },
+  options: {
+    dialogTitle: string;
+    backgroundColor: string;
+    fontEmbedCSS?: string | undefined;
+  },
 ) => Promise<void>;
 
 export type CaptureTierListImageFile = (
@@ -37,5 +41,6 @@ export type CaptureTierListImageFile = (
     title: string;
     backgroundColor: string;
     pixelRatio?: number;
+    fontEmbedCSS?: string | undefined;
   },
 ) => Promise<File>;

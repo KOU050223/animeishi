@@ -1,3 +1,5 @@
+import type { MeishiFontFamily, MeishiFontWeightKey } from "./meishiFonts";
+
 export type MeishiTransform = {
   x: number;
   y: number;
@@ -6,15 +8,7 @@ export type MeishiTransform = {
   rotation: number;
 };
 
-type MeishiFontWeight = "normal" | "bold" | "black";
 type MeishiFontStyle = "normal" | "italic";
-type MeishiFontFamily =
-  | "system"
-  | "notoSansJp"
-  | "notoSerifJp"
-  | "mPlusRounded"
-  | "rocknRoll"
-  | "shipporiMincho";
 
 export type BackgroundStyle =
   | { kind: "solid"; color: string }
@@ -55,7 +49,7 @@ export type TextElement = {
   source: TextSource;
   fontSize: number;
   fontFamily: MeishiFontFamily;
-  fontWeight: MeishiFontWeight;
+  fontWeight: MeishiFontWeightKey;
   fontStyle: MeishiFontStyle;
   color: string;
   align: MeishiTextAlign;
@@ -114,7 +108,7 @@ export type AnimeCountBadgeElement = {
   prefix: string;
   suffix: string;
   fontSize: number;
-  fontWeight: MeishiFontWeight;
+  fontWeight: MeishiFontWeightKey;
   fontFamily: MeishiFontFamily;
   color: string;
   bgColor: string;
@@ -126,7 +120,7 @@ export type AchievementBadgeElement = {
   transform: MeishiTransform;
   kind: MeishiAchievementBadgeKind;
   fontSize: number;
-  fontWeight: MeishiFontWeight;
+  fontWeight: MeishiFontWeightKey;
   fontFamily: MeishiFontFamily;
   color: string;
   bgColor: string;
@@ -138,7 +132,7 @@ export type AnalysisBadgeElement = {
   transform: MeishiTransform;
   content: AnalysisBadgeContent;
   fontSize: number;
-  fontWeight: MeishiFontWeight;
+  fontWeight: MeishiFontWeightKey;
   fontFamily: MeishiFontFamily;
   color: string;
   bgColor: string;

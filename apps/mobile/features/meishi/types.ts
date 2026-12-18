@@ -10,6 +10,7 @@ import type {
   MeishiDocument,
   MeishiElement,
   MeishiElementType,
+  MeishiFontFamily,
   MeishiTransform,
   QrElement,
   ShapeElement,
@@ -36,6 +37,7 @@ export type {
 };
 
 export type Transform = MeishiTransform;
+export type FontFamily = MeishiFontFamily;
 
 type MeishiElementPatchFor<E> = {
   [K in keyof E]?: E[K] | undefined;

@@ -96,6 +96,9 @@ function originOf(url: string): string | undefined {
  * - PostHog: プロダクト計測の送信と機能フラグの取得（issue #758）
  * - expo-camera（Web の QR 読み取り）: barcode-detector が zxing-wasm を
  *   jsDelivr から取得して WebAssembly としてコンパイルする
+ * - 名刺フォント（issue #1004）: Web は Google Fonts CSS（fonts.googleapis.com）と
+ *   woff2（fonts.gstatic.com）を動的に読み込む。名刺画像書き出し時のサブセット埋め込み
+ *   （html-to-image の fontEmbedCSS 生成）のため connect-src にも両オリジンを許可する
  * - 画像: Annict 由来の作品画像は公式サイト等の任意ホストを指すためホストを
  *   列挙できず https: で許可する（Kitsu / MAL 由来は API の /images/works/:id が配信）
  * - style-src の 'unsafe-inline' は react-native-web が実行時に <style> を挿入するため
@@ -124,9 +127,12 @@ export function buildContentSecurityPolicy(
         "https://static.cloudflareinsights.com",
       ],
     ],
-    ["style-src", ["'self'", "'unsafe-inline'"]],
+    [
+      "style-src",
+      ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
+    ],
     ["img-src", ["'self'", "data:", "blob:", "https:"]],
-    ["font-src", ["'self'", "data:"]],
+    ["font-src", ["'self'", "data:", "https://fonts.gstatic.com"]],
     [
       "connect-src",
       [
@@ -139,6 +145,8 @@ export function buildContentSecurityPolicy(
         sentry,
         ...posthog,
         "https://fastly.jsdelivr.net",
+        "https://fonts.googleapis.com",
+        "https://fonts.gstatic.com",
         "data:",
         "blob:",
       ],

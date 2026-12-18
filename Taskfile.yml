@@ -88,6 +88,28 @@ tasks:
       - pnpm wrangler d1 migrations list animeishi-db-preview --remote --env preview
       - pnpm wrangler d1 migrations apply animeishi-db-preview --remote --env preview
 
+  # ---- 名刺フォント（issue #1004）----
+  # 14 書体の TTF（22 ファイル）と SIL OFL ライセンス文（14 ファイル）を
+  # Google Fonts から取得し、R2（AVATARS バケットの fonts/ 配下）へ配置する。
+  fonts:upload:prod:
+    desc: "本番 R2 に名刺用フォント（14 書体 TTF + OFL.txt）を配置（確認プロンプト付き）"
+    dir: apps/api
+    prompt: 本番 R2（animeishi-avatars の fonts/）に名刺用フォント 36 ファイルをアップロードします。続行しますか？
+    cmds:
+      - node scripts/upload-meishi-fonts.ts --env production {{.CLI_ARGS}}
+
+  fonts:upload:preview:
+    desc: "プレビュー R2 に名刺用フォント（14 書体 TTF + OFL.txt）を配置"
+    dir: apps/api
+    cmds:
+      - node scripts/upload-meishi-fonts.ts --env preview {{.CLI_ARGS}}
+
+  fonts:upload:local:
+    desc: "ローカル R2 に名刺用フォント（14 書体 TTF + OFL.txt）を配置"
+    dir: apps/api
+    cmds:
+      - node scripts/upload-meishi-fonts.ts --local {{.CLI_ARGS}}
+
   # ---- 作品画像 ----
   images:backfill:
     desc: "本番の未取り込み作品画像を画像プロキシ経由で一括取り込み（BACKFILL_LIMIT=N で件数制限）"

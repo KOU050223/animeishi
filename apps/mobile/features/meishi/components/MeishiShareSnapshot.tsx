@@ -1,7 +1,8 @@
-import { forwardRef, useEffect, useRef } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View, type ViewInstance } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 import { MeishiRenderer } from "./MeishiRenderer";
+import { useMeishiDocumentFonts } from "@mobile/features/meishi/fonts";
 import { countRenderableImages } from "@mobile/features/meishi/renderableImages";
 import { useThemeColors, type ThemeColors } from "@mobile/lib/theme";
 import type {
@@ -28,23 +29,21 @@ export const MeishiShareSnapshot = forwardRef<
   const colors = useThemeColors();
   const styles = createStyles(colors);
   const imageCount = countRenderableImages(document, context);
-  const settledRef = useRef(0);
+  const { ready: fontsReady } = useMeishiDocumentFonts(document, context);
+  const [settledImages, setSettledImages] = useState(0);
   const firedRef = useRef(false);
+  const imagesReady = settledImages >= imageCount;
 
   const markImageSettled = () => {
-    settledRef.current += 1;
-    if (!firedRef.current && settledRef.current >= imageCount) {
-      firedRef.current = true;
-      onReady?.();
-    }
+    setSettledImages((count) => count + 1);
   };
 
   useEffect(() => {
-    if (imageCount === 0 && !firedRef.current) {
+    if (imagesReady && fontsReady && !firedRef.current) {
       firedRef.current = true;
       onReady?.();
     }
-  }, [imageCount, onReady]);
+  }, [imagesReady, fontsReady, onReady]);
 
   const profileUrl = context.profile.profileUrl;
 

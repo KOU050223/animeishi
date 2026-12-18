@@ -35,9 +35,11 @@ binding = "DB"
 database_name = "animeishi-db"
 database_id = "00000000-0000-0000-0000-000000000000"
 
-# 画像保存用 R2 バケット。用途はオブジェクトキーのプレフィックスで分ける:
-#   avatars/ … プロフィール画像（アバター）
-#   works/   … 作品画像（GET /images/works/:id が表示時に外部から取り込む）
+# 画像・フォント保存用 R2 バケット。用途はオブジェクトキーのプレフィックスで分ける:
+#   avatars/       … プロフィール画像（アバター）
+#   meishi-assets/ … 名刺用アップロード画像・公開スナップショット
+#   works/         … 作品画像（GET /images/works/:id が表示時に外部から取り込む）
+#   fonts/         … 名刺用フォント TTF と SIL OFL ライセンス（GET /fonts/:filename）
 [[r2_buckets]]
 binding = "AVATARS"
 bucket_name = "animeishi-avatars-local"
