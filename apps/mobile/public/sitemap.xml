@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- 検索に出したい公開ページのみ。/user/:uid・/share/* は動的で
-     列挙できないため載せない。公開トップの正規 URL は /welcome
-     （/ はクライアント側リダイレクトで /welcome へ移る）。 -->
+<!-- 検索に出したい公開ページの基本一覧。build:web 実行時に
+     scripts/prune-web-html.mjs がビルド時生成した /season/<year>-<season> を
+     追加した dist/sitemap.xml を出力する。
+     /user/:uid・/share/* は動的で列挙できないため載せない。公開トップの正規 URL は
+     /welcome（/ はリダイレクトで /welcome へ移る）。 -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://animeishi.uomi.dev/welcome</loc></url>
   <url><loc>https://animeishi.uomi.dev/privacy</loc></url>

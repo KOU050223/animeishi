@@ -6,7 +6,15 @@ on:
     paths:
       - "apps/mobile/**"
       - ".github/workflows/deploy-web.yml"
+  schedule:
+    # シーズンページの SSG HTML・sitemap を 1 日 1 回（JST 05:00 = UTC 20:00）
+    # 最新化し、クール切り替え・作品追加を反映する（issue #1021）。
+    - cron: "0 20 * * *"
   workflow_dispatch:
+
+concurrency:
+  group: deploy-web
+  cancel-in-progress: false
 
 permissions:
   contents: read

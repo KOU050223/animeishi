@@ -88,13 +88,50 @@ jest.mock("@mobile/features/annict/useAnnictConnection", () => ({
 }));
 
 let mockWatchHistory: {
-  data: unknown[] | undefined;
+  data: Record<string, unknown>[] | undefined;
   isLoading: boolean;
   isError: boolean;
   refetch: jest.Mock;
 };
+const mockUseWatchHistoryPages = jest.fn(
+  (params?: { states?: readonly string[]; season?: string }) => {
+    const all = mockWatchHistory.data ?? [];
+    const filtered = all.filter((item) => {
+      if (params?.states?.length && !params.states.includes(String(item.state)))
+        return false;
+      if (params?.season) {
+        const seasonName =
+          typeof item.seasonName === "string" ? item.seasonName : null;
+        const normalized = seasonName?.replace(/-fall$/, "-autumn");
+        if (normalized !== params.season) return false;
+      }
+      return true;
+    });
+    return {
+      items: filtered,
+      totalCount: filtered.length,
+      allCount: all.length,
+      hasData: mockWatchHistory.data !== undefined,
+      isLoading: mockWatchHistory.isLoading,
+      isError: mockWatchHistory.isError,
+      hasNextPage: false,
+      isFetchingNextPage: false,
+      fetchNextPage: jest.fn(),
+      refetch: mockWatchHistory.refetch,
+    };
+  },
+);
 jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
-  useWatchHistory: () => mockWatchHistory,
+  useWatchHistoryIndex: () => ({
+    data: mockWatchHistory.data ? { items: mockWatchHistory.data } : undefined,
+    isLoading: mockWatchHistory.isLoading,
+    isError: mockWatchHistory.isError,
+    refetch: mockWatchHistory.refetch,
+  }),
+  useWatchHistoryPages: (params?: {
+    states?: readonly string[];
+    season?: string;
+  }) => mockUseWatchHistoryPages(params),
   WATCH_HISTORY_QUERY_KEY: ["watch-history"],
 }));
 

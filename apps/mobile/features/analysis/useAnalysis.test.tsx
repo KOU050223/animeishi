@@ -29,7 +29,9 @@ jest.mock("@mobile/lib/api", () => ({
         $post: (...args: unknown[]) => mockPost(...args),
       },
       "watch-histories": {
-        $get: (...args: unknown[]) => mockWatchHistoryGet(...args),
+        index: {
+          $get: (...args: unknown[]) => mockWatchHistoryGet(...args),
+        },
       },
     },
   },

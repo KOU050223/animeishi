@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
+  ActivityIndicator,
   View,
   FlatList,
   Pressable,
@@ -18,13 +19,17 @@ import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
 import { Text } from "@mobile/components/ui/Text";
 import { useThemeColors } from "@mobile/lib/theme";
 import {
-  useWatchHistory,
+  useWatchHistoryIndex,
+  useWatchHistoryPages,
+  useWatchHistorySummary,
   useUpsertWatchHistory,
   useDeleteWatchHistory,
   WATCH_STATUS_LABELS,
 } from "@mobile/features/watch-history/useWatchHistory";
 import type {
+  WatchHistoryIndexItem,
   WatchHistoryItem,
+  WatchHistorySummaryResponse,
   UpsertWatchHistoryError,
 } from "@mobile/features/watch-history/useWatchHistory";
 import { filterWatchingBySeason } from "@mobile/features/watch-history/currentSeasonWatching";
@@ -64,19 +69,14 @@ import {
 } from "@mobile/components/anime-list/animeListUtils";
 import { PcPageContainer } from "@mobile/components/layout/PageContainer";
 import { useResponsiveLayout } from "@mobile/lib/responsive";
+import { useDebouncedValue } from "@mobile/lib/useDebouncedValue";
 import { WatchHistoryDesktopRail } from "@mobile/features/watch-history/components/WatchHistoryDesktopRail";
-import {
-  computeWatchHistorySummary,
-  matchesWorkSearchQuery,
-} from "@mobile/features/watch-history/watchHistoryStats";
+import type { WatchHistorySummary } from "@mobile/features/watch-history/watchHistoryStats";
 import {
   NO_WATCH_HISTORY_FILTERS,
   WATCH_HISTORY_SORT_KEYS,
   WATCH_HISTORY_SORT_LABELS,
-  collectWatchHistoryDecades,
-  filterWatchHistory,
   isWatchHistoryFilterActive,
-  sortWatchHistory,
 } from "@mobile/features/watch-history/watchHistorySortFilter";
 import type {
   WatchHistoryDecade,
@@ -95,6 +95,60 @@ const WATCH_STATUSES = [
 type WatchStatus = (typeof WATCH_STATUSES)[number];
 
 const PAGE_SIZE = 30;
+const SEARCH_DEBOUNCE_MS = 250;
+
+function mergeWatchHistorySummary(
+  serverSummary: WatchHistorySummaryResponse | undefined,
+  indexItems: readonly WatchHistoryIndexItem[] | undefined,
+  fallbackAllCount: number,
+): WatchHistorySummary {
+  const now = new Date();
+  const currentYear = serverSummary?.currentYear ?? now.getFullYear();
+  const currentMonth = now.getMonth() + 1;
+
+  const statusCounts: Record<WatchStatus, number> = serverSummary
+    ? { ...serverSummary.statusCounts }
+    : {
+        WATCHING: 0,
+        WATCHED: 0,
+        WANNA_WATCH: 0,
+        ON_HOLD: 0,
+        STOP_WATCHING: 0,
+      };
+  let totalCount = serverSummary?.totalCount ?? fallbackAllCount;
+  let completionRate = serverSummary?.completionRate ?? null;
+
+  if (indexItems) {
+    statusCounts.WATCHING = 0;
+    statusCounts.WATCHED = 0;
+    statusCounts.WANNA_WATCH = 0;
+    statusCounts.ON_HOLD = 0;
+    statusCounts.STOP_WATCHING = 0;
+    for (const item of indexItems) {
+      statusCounts[item.state] += 1;
+    }
+    totalCount = indexItems.length;
+    const started =
+      statusCounts.WATCHED +
+      statusCounts.WATCHING +
+      statusCounts.ON_HOLD +
+      statusCounts.STOP_WATCHING;
+    completionRate =
+      started > 0 ? Math.round((statusCounts.WATCHED / started) * 100) : null;
+  }
+
+  return {
+    totalCount,
+    statusCounts,
+    completionRate,
+    topGenres: serverSummary?.topGenres ?? [],
+    currentYear,
+    currentMonth,
+    yearlyTotal: serverSummary?.yearlyTotal ?? 0,
+    monthlyCounts:
+      serverSummary?.monthlyCounts ?? Array.from({ length: 12 }, () => 0),
+  };
+}
 
 type FailureKind = "update" | "delete";
 type FailureNotice = { kind: FailureKind; title: string; message: string };
@@ -187,7 +241,10 @@ type StatusUndoToast = {
   toLabel: string;
 };
 
-function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
+function useWatchHistoryMutations(
+  histories: readonly WatchHistoryItem[],
+  indexItems: readonly WatchHistoryIndexItem[] | undefined,
+) {
   const { t } = useTranslation();
   const upsert = useUpsertWatchHistory();
   const remove = useDeleteWatchHistory();
@@ -309,9 +366,9 @@ function useWatchHistoryMutations(histories: WatchHistoryItem[]) {
     const toast = statusToast;
     dismissStatusToast();
     if (!toast) return;
-    const current = histories.find(
-      (h) => h.annictWorkId === toast.annictWorkId,
-    )?.state;
+    const current =
+      indexItems?.find((h) => h.annictWorkId === toast.annictWorkId)?.state ??
+      histories.find((h) => h.annictWorkId === toast.annictWorkId)?.state;
     if (current == null || current === toast.previousState) return;
     trackEvent(
       "watch_status_change",
@@ -338,10 +395,31 @@ export function WatchHistorySection({
 } = {}) {
   const { t } = useTranslation();
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
-  const { data: histories, isLoading, isError, refetch } = useWatchHistory();
   const view = useWatchHistoryView();
+  const trimmedQuery = externalQuery?.trim() ?? "";
+  const debouncedQuery = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
+  const searchQuery = trimmedQuery === "" ? "" : debouncedQuery;
 
-  if (isConnectionLoading || (isConnected && isLoading)) {
+  const indexQuery = useWatchHistoryIndex();
+  const initialSyncPending =
+    isConnected && indexQuery.data === undefined && indexQuery.isLoading;
+  const pagesQuery = useWatchHistoryPages({
+    sort: view.sortKey,
+    states: view.filters.states,
+    decade: view.filters.decade,
+    q: searchQuery,
+    limit: PAGE_SIZE,
+    enabled: !initialSyncPending,
+  });
+  const summaryQuery = useWatchHistorySummary({
+    enabled: !initialSyncPending,
+  });
+
+  if (
+    isConnectionLoading ||
+    (isConnected &&
+      (initialSyncPending || (pagesQuery.isLoading && !pagesQuery.hasData)))
+  ) {
     return (
       <View className="flex-1 bg-background">
         <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />
@@ -361,7 +439,10 @@ export function WatchHistorySection({
     );
   }
 
-  if (isError && !histories) {
+  if (
+    (pagesQuery.isError && !pagesQuery.hasData) ||
+    (indexQuery.isError && !indexQuery.data && !pagesQuery.hasData)
+  ) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-8">
         <Text tone="danger" className="mb-4 text-center">
@@ -369,7 +450,11 @@ export function WatchHistorySection({
         </Text>
         <TouchableOpacity
           className="rounded-control bg-primary px-6 py-3"
-          onPress={() => refetch()}
+          onPress={() => {
+            void indexQuery.refetch();
+            void pagesQuery.refetch();
+            void summaryQuery.refetch();
+          }}
           accessibilityRole="button"
           accessibilityLabel={t("視聴履歴を再取得")}
         >
@@ -381,12 +466,24 @@ export function WatchHistorySection({
     );
   }
 
+  const refetchAll = async () => {
+    await indexQuery.refetch();
+    await Promise.all([pagesQuery.refetch(), summaryQuery.refetch()]);
+  };
+
   return (
     <WatchHistoryList
-      histories={histories ?? []}
-      refetch={refetch}
+      histories={pagesQuery.items}
+      indexItems={indexQuery.data?.items}
+      summaryData={summaryQuery.data}
+      totalCount={pagesQuery.totalCount}
+      allCount={pagesQuery.allCount}
+      hasNextPage={Boolean(pagesQuery.hasNextPage)}
+      isFetchingNextPage={pagesQuery.isFetchingNextPage}
+      fetchNextPage={() => pagesQuery.fetchNextPage()}
+      refetch={refetchAll}
       view={view}
-      externalQuery={externalQuery}
+      searchQuery={searchQuery}
     />
   );
 }
@@ -401,14 +498,28 @@ function useWatchHistoryView() {
 
 function WatchHistoryList({
   histories,
+  indexItems,
+  summaryData,
+  totalCount,
+  allCount,
+  hasNextPage,
+  isFetchingNextPage,
+  fetchNextPage,
   refetch,
   view,
-  externalQuery,
+  searchQuery,
 }: {
   histories: WatchHistoryItem[];
+  indexItems: readonly WatchHistoryIndexItem[] | undefined;
+  summaryData: WatchHistorySummaryResponse | undefined;
+  totalCount: number;
+  allCount: number;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  fetchNextPage: () => Promise<unknown>;
   refetch: () => Promise<unknown>;
   view: ReturnType<typeof useWatchHistoryView>;
-  externalQuery?: string | undefined;
+  searchQuery: string;
 }) {
   const router = useRouter();
   const { t } = useTranslation();
@@ -420,18 +531,22 @@ function WatchHistoryList({
   const { sortKey, setSortKey, filters, setFilters } = view;
   const [sortSheetOpen, setSortSheetOpen] = useState(false);
   const [decadeSheetOpen, setDecadeSheetOpen] = useState(false);
-  const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
-  const mutations = useWatchHistoryMutations(histories);
+  const mutations = useWatchHistoryMutations(histories, indexItems);
   const { width } = useWindowDimensions();
   const grid = getRowListGridLayout(width);
   const isGrid = grid.numColumns > 1;
 
   const favoriteIds = useFavoriteIds();
+  const summary = useMemo(
+    () => mergeWatchHistorySummary(summaryData, indexItems, allCount),
+    [summaryData, indexItems, allCount],
+  );
   const { year: currentSeasonYear, key: currentSeasonKey } = currentSeason();
   const currentSeasonCode = `${currentSeasonYear}-${currentSeasonKey}`;
   const hasCurrentSeasonWatching =
     showSidebar &&
-    filterWatchingBySeason(histories, currentSeasonCode).length > 0;
+    (filterWatchingBySeason(histories, currentSeasonCode).length > 0 ||
+      (hasNextPage && summary.statusCounts.WATCHING > 0));
   const { byWorkId: progressByWorkId } = useSeasonWatchingProgress(
     currentSeasonCode,
     hasCurrentSeasonWatching,
@@ -448,31 +563,22 @@ function WatchHistoryList({
         ),
     });
 
-  const searchActive = Boolean(externalQuery?.trim());
+  const searchActive = Boolean(searchQuery);
   const filterActive = isWatchHistoryFilterActive(filters) || searchActive;
-  const searchFiltered = searchActive
-    ? histories.filter((item) => matchesWorkSearchQuery(item, externalQuery!))
-    : histories;
-  const visible = sortWatchHistory(
-    filterWatchHistory(searchFiltered, filters),
-    sortKey,
-  );
-  const displayed = visible.slice(0, displayCount);
-  const summary = showSidebar ? computeWatchHistorySummary(histories) : null;
+  const effectiveAllCount = indexItems ? indexItems.length : allCount;
+  const decades = summaryData?.decades ?? [];
 
   function updateSort(next: WatchHistorySortKey) {
     setSortKey(next);
-    setDisplayCount(PAGE_SIZE);
   }
 
   function updateFilters(next: WatchHistoryFilters) {
     setFilters(next);
-    setDisplayCount(PAGE_SIZE);
   }
 
   function handleEndReached() {
-    if (displayCount < visible.length) {
-      setDisplayCount((c) => Math.min(c + PAGE_SIZE, visible.length));
+    if (hasNextPage && !isFetchingNextPage) {
+      void fetchNextPage();
     }
   }
 
@@ -488,7 +594,7 @@ function WatchHistoryList({
     });
   };
 
-  if (showSidebar && summary) {
+  if (showSidebar) {
     const allStatesSelected = filters.states.length === 0;
     const toggleStatus = (state: WatchStatus) => {
       const nextStates = filters.states.includes(state)
@@ -618,10 +724,10 @@ function WatchHistoryList({
               {t("状態")}
             </Text>
           </View>
-          {displayed.length === 0 ? (
+          {histories.length === 0 ? (
             <View className="items-center justify-center py-16">
               <Text tone="muted" className="text-center">
-                {histories.length > 0 && filterActive
+                {effectiveAllCount > 0 && filterActive
                   ? t("絞り込み条件に一致する履歴がありません。")
                   : t(
                       "視聴履歴がありません。\nアニメ一覧から追加してください。",
@@ -629,7 +735,7 @@ function WatchHistoryList({
               </Text>
             </View>
           ) : (
-            displayed.map((item, index) => (
+            histories.map((item, index) => (
               <WatchHistoryRow
                 key={item.annictWorkId}
                 history={item}
@@ -638,7 +744,7 @@ function WatchHistoryList({
                 isTableRow
                 columnWidth={0}
                 isFirst={index === 0}
-                isLast={index === displayed.length - 1}
+                isLast={index === histories.length - 1}
                 onStatusChange={(next, onSaved) =>
                   mutations.changeStatus(item, next, onSaved)
                 }
@@ -649,17 +755,26 @@ function WatchHistoryList({
           )}
         </View>
 
-        {displayCount < visible.length ? (
+        {hasNextPage ? (
           <View className="items-center pt-1">
             <TouchableOpacity
               onPress={handleEndReached}
+              disabled={isFetchingNextPage}
               accessibilityRole="button"
               accessibilityLabel={t("さらに読み込む")}
               className="rounded-control border border-border bg-surface px-5 py-2.5"
             >
-              <Text variant="subhead" tone="primary" className="font-semibold">
-                {t("さらに読み込む")}
-              </Text>
+              {isFetchingNextPage ? (
+                <ActivityIndicator size="small" color={colors.primary} />
+              ) : (
+                <Text
+                  variant="subhead"
+                  tone="primary"
+                  className="font-semibold"
+                >
+                  {t("さらに読み込む")}
+                </Text>
+              )}
             </TouchableOpacity>
           </View>
         ) : null}
@@ -677,11 +792,11 @@ function WatchHistoryList({
             {isDesktop ? (
               <View className="flex-row items-start gap-6">
                 {listColumn}
-                <WatchHistoryDesktopRail histories={histories} />
+                <WatchHistoryDesktopRail summary={summary} />
               </View>
             ) : (
               <View className="gap-4">
-                <WatchHistoryDesktopRail histories={histories} horizontal />
+                <WatchHistoryDesktopRail summary={summary} horizontal />
                 {listColumn}
               </View>
             )}
@@ -701,7 +816,7 @@ function WatchHistoryList({
 
         {decadeSheetOpen ? (
           <DecadeFilterSheet
-            decades={collectWatchHistoryDecades(histories)}
+            decades={decades}
             selectedDecade={filters.decade}
             onSelect={(decade) => {
               updateFilters({ ...filters, decade });
@@ -740,7 +855,7 @@ function WatchHistoryList({
         // numColumns の途中変更は未対応なので、列数が変わるたびに再マウントする
         // （アニメ一覧と同じ対処）。
         key={`watch-history-${grid.numColumns}`}
-        data={displayed}
+        data={histories}
         numColumns={grid.numColumns}
         keyExtractor={(item) => String(item.annictWorkId)}
         // 下端はネイティブのタブバーに潜り込むため、最後の行がその下に
@@ -772,8 +887,8 @@ function WatchHistoryList({
         // 一覧と一緒に流す（issue #470）。要素として渡し、リマウントを避ける。
         ListHeaderComponent=<WatchHistoryListHeader
           contentWidth={isGrid ? grid.contentWidth : undefined}
-          visibleCount={visible.length}
-          totalCount={histories.length}
+          visibleCount={totalCount}
+          totalCount={effectiveAllCount}
           filterActive={filterActive}
           filters={filters}
           sortKey={sortKey}
@@ -787,7 +902,7 @@ function WatchHistoryList({
             isGrid={isGrid}
             columnWidth={grid.columnWidth}
             isFirst={index === 0}
-            isLast={index === displayed.length - 1}
+            isLast={index === histories.length - 1}
             onStatusChange={(next, onSaved) =>
               mutations.changeStatus(item, next, onSaved)
             }
@@ -795,10 +910,17 @@ function WatchHistoryList({
             onOpenDetail={() => setDetailWork(item)}
           />
         )}
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <View className="items-center py-4">
+              <ActivityIndicator size="small" color={colors.primary} />
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
           <View className="items-center justify-center py-16">
             <Text tone="muted" className="text-center">
-              {histories.length > 0 && filterActive
+              {effectiveAllCount > 0 && filterActive
                 ? t("絞り込み条件に一致する履歴がありません。")
                 : t("視聴履歴がありません。\nアニメ一覧から追加してください。")}
             </Text>
@@ -819,7 +941,7 @@ function WatchHistoryList({
 
       {decadeSheetOpen ? (
         <DecadeFilterSheet
-          decades={collectWatchHistoryDecades(histories)}
+          decades={decades}
           selectedDecade={filters.decade}
           onSelect={(decade) => {
             updateFilters({ ...filters, decade });

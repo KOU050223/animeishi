@@ -114,6 +114,24 @@ function addNoindex(html: string): string {
   );
 }
 
+const SEASON_PAGE_PATH_RE = /^\/season\/\d{4}-(winter|spring|summer|autumn)$/;
+
+/**
+ * ビルド時生成（SSG）されたシーズンページかどうかを HTML の canonical で判定する。
+ * 生成されていない過去シーズン等は ASSETS が SPA シェル（index.html）へ
+ * フォールバックするため canonical が無く、noindex 付与の対象に残る。
+ */
+function isPrerenderedSeasonHtml(pathname: string, html: string): boolean {
+  if (!SEASON_PAGE_PATH_RE.test(pathname)) return false;
+  const canonicalUrl = `https://animeishi.uomi.dev${pathname}`;
+  const linkTags = html.match(/<link\b[^>]*>/gi) ?? [];
+  return linkTags.some(
+    (tag) =>
+      /\brel=["']canonical["']/i.test(tag) &&
+      tag.includes(`href="${canonicalUrl}"`),
+  );
+}
+
 function withVary(res: Response, value: string): Response {
   const headers = new Headers(res.headers);
   const vary = new Set(
@@ -246,7 +264,18 @@ async function route(request: Request, env: Env): Promise<Response> {
   if (!(res.headers.get("content-type") ?? "").includes("text/html")) {
     return res;
   }
-  const html = addNoindex(await res.text());
+  const rawHtml = await res.text();
+  if (isPrerenderedSeasonHtml(pathname, rawHtml)) {
+    const headers = new Headers(res.headers);
+    headers.delete("content-length");
+    headers.delete("content-encoding");
+    return new Response(request.method === "HEAD" ? null : rawHtml, {
+      status: res.status,
+      statusText: res.statusText,
+      headers,
+    });
+  }
+  const html = addNoindex(rawHtml);
   const headers = new Headers(res.headers);
   headers.delete("content-length");
   headers.delete("etag");

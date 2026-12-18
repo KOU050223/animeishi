@@ -8,6 +8,35 @@ jest.mock("@mobile/features/works/useAnimeList", () => ({
   useAnimeList: (...args: unknown[]) => mockUseAnimeList(...args),
 }));
 
+jest.mock("@mobile/features/favorites/useFavorites", () => ({
+  useFavoritesPages: () => ({
+    items: [],
+    totalCount: 0,
+    allCount: 0,
+    hasData: true,
+    isLoading: false,
+    hasNextPage: false,
+    isFetchingNextPage: false,
+    fetchNextPage: jest.fn(),
+  }),
+}));
+
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
+  useWatchHistoryPages: () => ({
+    items: [],
+    totalCount: 0,
+    allCount: 0,
+    hasData: true,
+    isLoading: false,
+    hasNextPage: false,
+    isFetchingNextPage: false,
+    fetchNextPage: jest.fn(),
+  }),
+  WATCH_STATUS_LABELS: jest.requireActual(
+    "@mobile/features/watch-history/watchStatusLabels",
+  ).WATCH_STATUS_LABELS,
+}));
+
 let mockAnnictConnected = true;
 jest.mock("@mobile/features/annict/useAnnictConnection", () => ({
   useAnnictConnection: () => ({

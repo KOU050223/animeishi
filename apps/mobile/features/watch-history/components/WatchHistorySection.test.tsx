@@ -29,32 +29,117 @@ jest.mock("@mobile/features/analysis/useAnalysis", () => ({
 
 const mockUpsertMutateAsync = jest.fn();
 const mockRemoveMutateAsync = jest.fn();
-let mockHistories: unknown[] = [
-  { annictWorkId: 1, title: "テスト作品", state: "WATCHED" },
-];
+const mockFetchNextPage = jest.fn();
+const mockRefetchIndex = jest.fn();
+const mockRefetchPages = jest.fn();
+const mockRefetchSummary = jest.fn();
+let mockHistories: {
+  annictWorkId: number;
+  title: string;
+  state: "WATCHING" | "WATCHED" | "ON_HOLD" | "STOP_WATCHING" | "WANNA_WATCH";
+  seasonYear?: number | null;
+  seasonName?: string | null;
+  watchersCount?: number | null;
+  genres?: string[] | null;
+  updatedAt?: string;
+}[] = [{ annictWorkId: 1, title: "テスト作品", state: "WATCHED" }];
 let mockHistoryLoading = false;
 let mockHistoryError = false;
-jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
-  useWatchHistory: () => ({
-    data: mockHistories,
-    isLoading: mockHistoryLoading,
-    isError: mockHistoryError,
-    refetch: jest.fn(),
-  }),
-  useUpsertWatchHistory: () => ({
-    mutateAsync: (...args: unknown[]) => mockUpsertMutateAsync(...args),
-  }),
-  useDeleteWatchHistory: () => ({
-    mutateAsync: (...args: unknown[]) => mockRemoveMutateAsync(...args),
-  }),
-  WATCH_STATUS_LABELS: {
-    WATCHING: "視聴中",
-    WATCHED: "視聴済",
-    ON_HOLD: "一時停止",
-    STOP_WATCHING: "断念",
-    WANNA_WATCH: "視聴予定",
-  },
-}));
+let mockLoadedLimit = 30;
+const mockLastPageParams = jest.fn();
+
+jest.mock("@mobile/features/watch-history/useWatchHistory", () => {
+  const { filterWatchHistory, sortWatchHistory, collectWatchHistoryDecades } =
+    jest.requireActual("@mobile/features/watch-history/watchHistorySortFilter");
+  const { computeWatchHistorySummary, matchesWorkSearchQuery } =
+    jest.requireActual("@mobile/features/watch-history/watchHistoryStats");
+  return {
+    useWatchHistoryIndex: () => ({
+      data:
+        mockHistoryLoading || mockHistoryError
+          ? undefined
+          : { items: mockHistories },
+      isLoading: mockHistoryLoading,
+      isError: mockHistoryError,
+      refetch: mockRefetchIndex,
+    }),
+    useWatchHistoryPages: (params?: {
+      sort?: "updatedAt" | "seasonYear" | "watchersCount";
+      states?: readonly string[];
+      decade?: number | "unknown" | null;
+      q?: string;
+      limit?: number;
+    }) => {
+      mockLastPageParams(params);
+      const base = params?.q?.trim()
+        ? mockHistories.filter((h) => matchesWorkSearchQuery(h, params.q!))
+        : mockHistories;
+      const filtered = sortWatchHistory(
+        filterWatchHistory(
+          base.map((h) => ({
+            ...h,
+            seasonYear: h.seasonYear ?? null,
+            seasonName: h.seasonName ?? null,
+            watchersCount: h.watchersCount ?? null,
+          })),
+          {
+            states: (params?.states ?? []) as never,
+            decade: params?.decade ?? null,
+          },
+        ),
+        params?.sort ?? "updatedAt",
+      );
+      const sliced = filtered.slice(0, mockLoadedLimit);
+      return {
+        items: sliced,
+        totalCount: filtered.length,
+        allCount: mockHistories.length,
+        hasData:
+          !mockHistoryLoading &&
+          (!mockHistoryError || mockHistories.length > 0),
+        isLoading: mockHistoryLoading,
+        isError: mockHistoryError,
+        hasNextPage: sliced.length < filtered.length,
+        isFetchingNextPage: false,
+        fetchNextPage: mockFetchNextPage,
+        refetch: mockRefetchPages,
+      };
+    },
+    useWatchHistorySummary: () => {
+      const normalized = mockHistories.map((h) => ({
+        ...h,
+        seasonYear: h.seasonYear ?? null,
+        seasonName: h.seasonName ?? null,
+        watchersCount: h.watchersCount ?? null,
+        genres: h.genres ?? null,
+        updatedAt: h.updatedAt ?? "2026-01-01T00:00:00.000Z",
+      }));
+      const summary = computeWatchHistorySummary(normalized);
+      return {
+        data: {
+          ...summary,
+          decades: collectWatchHistoryDecades(normalized),
+        },
+        isLoading: false,
+        isError: false,
+        refetch: mockRefetchSummary,
+      };
+    },
+    useUpsertWatchHistory: () => ({
+      mutateAsync: (...args: unknown[]) => mockUpsertMutateAsync(...args),
+    }),
+    useDeleteWatchHistory: () => ({
+      mutateAsync: (...args: unknown[]) => mockRemoveMutateAsync(...args),
+    }),
+    WATCH_STATUS_LABELS: {
+      WATCHING: "視聴中",
+      WATCHED: "視聴済",
+      ON_HOLD: "一時停止",
+      STOP_WATCHING: "断念",
+      WANNA_WATCH: "視聴予定",
+    },
+  };
+});
 
 let mockProgressMap = new Map<number, SeasonWatchingProgressItem>();
 const mockUseSeasonWatchingProgress = jest.fn(
@@ -178,6 +263,7 @@ beforeEach(async () => {
   mockAnalysisResult = null;
   mockHistoryLoading = false;
   mockHistoryError = false;
+  mockLoadedLimit = 30;
   mockHistories = [{ annictWorkId: 1, title: "テスト作品", state: "WATCHED" }];
   mockProgressMap = new Map();
   mockResponsiveLayout = {
@@ -571,7 +657,7 @@ describe("WatchHistorySection", () => {
       expect(screen.queryByText(/アニメ一覧から追加してください/)).toBeNull();
     });
 
-    it("30 件を超える履歴は無限スクロールで段階的に追加表示する", async () => {
+    it("30 件を超える履歴は無限スクロールで次ページを取得する", async () => {
       mockHistories = Array.from({ length: 45 }, (_, i) => ({
         annictWorkId: i + 1,
         title: `作品 ${i + 1}`,
@@ -587,9 +673,7 @@ describe("WatchHistorySection", () => {
       );
 
       await fireEvent(screen.getByTestId("watch-history-list"), "endReached");
-      expect(screen.getByTestId("watch-history-list").props.data).toHaveLength(
-        45,
-      );
+      expect(mockFetchNextPage).toHaveBeenCalledTimes(1);
     });
   });
 

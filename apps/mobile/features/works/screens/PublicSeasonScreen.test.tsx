@@ -5,7 +5,10 @@ import {
   within,
 } from "@testing-library/react-native";
 import { WorkDetailContext } from "@mobile/features/works/workDetailContext";
-import { PublicSeasonScreen } from "./PublicSeasonScreen";
+import {
+  PublicSeasonScreen,
+  type PublicSeasonInitialData,
+} from "./PublicSeasonScreen";
 
 const mockSetParams = jest.fn();
 const mockUsePublicSeasonWorks = jest.fn();
@@ -66,10 +69,16 @@ function listState(overrides: Record<string, unknown> = {}) {
 
 const mockOpenWork = jest.fn();
 
-async function renderScreen(season: string | undefined) {
+async function renderScreen(
+  season: string | undefined,
+  initialData?: PublicSeasonInitialData,
+) {
   await render(
     <WorkDetailContext.Provider value={mockOpenWork}>
-      <PublicSeasonScreen params={season !== undefined ? { season } : {}} />
+      <PublicSeasonScreen
+        params={season !== undefined ? { season } : {}}
+        initialData={initialData}
+      />
     </WorkDetailContext.Provider>,
   );
 }
@@ -89,7 +98,10 @@ describe("PublicSeasonScreen", () => {
   it("指定シーズンの作品を人気順で出し、タイトル順に切り替えられる", async () => {
     await renderScreen("2025-spring");
 
-    expect(mockUsePublicSeasonWorks).toHaveBeenCalledWith("2025-spring");
+    expect(mockUsePublicSeasonWorks).toHaveBeenCalledWith(
+      "2025-spring",
+      undefined,
+    );
     expect(screen.getByTestId("screen-title")).toHaveTextContent("2025年 春");
     expect(renderedTitles()).toEqual([
       "public-season-item-2",
@@ -137,7 +149,7 @@ describe("PublicSeasonScreen", () => {
   it("年だけのシーズンも開ける", async () => {
     await renderScreen("2025");
 
-    expect(mockUsePublicSeasonWorks).toHaveBeenCalledWith("2025");
+    expect(mockUsePublicSeasonWorks).toHaveBeenCalledWith("2025", undefined);
     expect(screen.getByTestId("screen-title")).toHaveTextContent("2025年");
   });
 
@@ -157,5 +169,33 @@ describe("PublicSeasonScreen", () => {
 
     await fireEvent.press(screen.getByTestId("public-season-retry"));
     expect(refetch).toHaveBeenCalled();
+  });
+
+  it("同じシーズンの初期データがあれば usePublicSeasonWorks へ渡し、別シーズンには渡さない", async () => {
+    const initialData: PublicSeasonInitialData = {
+      season: "2025-spring",
+      works: WORKS,
+      fetchedAt: 1_700_000_000_000,
+    };
+    await renderScreen("2025-spring", initialData);
+    expect(mockUsePublicSeasonWorks).toHaveBeenCalledWith("2025-spring", {
+      works: WORKS,
+      fetchedAt: 1_700_000_000_000,
+    });
+
+    mockUsePublicSeasonWorks.mockClear();
+    await renderScreen("2025-winter", initialData);
+    expect(mockUsePublicSeasonWorks).toHaveBeenCalledWith(
+      "2025-winter",
+      undefined,
+    );
+  });
+
+  it("初期データの作品がある状態での再取得失敗では一覧を消さない", async () => {
+    mockUsePublicSeasonWorks.mockReturnValue(listState({ isError: true }));
+    await renderScreen("2025-spring");
+
+    expect(screen.queryByTestId("public-season-error")).toBeNull();
+    expect(renderedTitles()).toHaveLength(3);
   });
 });

@@ -2,7 +2,7 @@ import {
   ScrollViewStyleReset,
   useServerDocumentContext,
 } from "expo-router/html";
-import type { PropsWithChildren } from "react";
+import { isValidElement, type PropsWithChildren } from "react";
 import { smartAppBanner } from "@mobile/lib/featureFlags/smartAppBanner";
 
 const ORIGIN = "https://animeishi.uomi.dev";
@@ -12,6 +12,11 @@ const DESCRIPTION =
 export default function Html({ children }: PropsWithChildren) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } =
     useServerDocumentContext();
+  // generateMetadata がルート固有の <title> を返すページ（シーズンページ等）では
+  // 共通タイトルと二重にならないようフォールバックを省く。
+  const hasMetadataTitle =
+    Array.isArray(headNodes) &&
+    headNodes.some((node) => isValidElement(node) && node.type === "title");
 
   return (
     <html lang="ja" {...htmlAttributes}>
@@ -21,7 +26,7 @@ export default function Html({ children }: PropsWithChildren) {
           name="viewport"
           content="width=device-width, initial-scale=1, shrink-to-fit=no"
         />
-        <title>アニ名刺</title>
+        {hasMetadataTitle ? null : <title>アニ名刺</title>}
         <ScrollViewStyleReset />
         <meta name="theme-color" content="#4F46E5" />
         <link rel="manifest" href="/manifest.webmanifest" />

@@ -31,6 +31,7 @@ import {
   getInspectorHeight,
 } from "@mobile/features/meishi/inspectorLayout";
 import { buildMeishiAnimeContext } from "@mobile/features/meishi/animeContext";
+import { buildWorkImageUrl } from "@mobile/lib/workImageUrl";
 import {
   getTemplate,
   MEISHI_TEMPLATES,
@@ -49,13 +50,13 @@ import { buildProfileUrl } from "@mobile/lib/profileUrl";
 import { useAchievements } from "@mobile/features/achievements/useAchievements";
 import { useAnalysis } from "@mobile/features/analysis/useAnalysis";
 import { toMeishiAnalysis } from "@mobile/features/meishi/analysisBadge";
-import { useFavorites } from "@mobile/features/favorites/useFavorites";
+import { useFavoriteIdsQuery } from "@mobile/features/favorites/useFavorites";
 import {
   pickMeishiImage,
   useMeishiAssetUpload,
 } from "@mobile/features/meishi/useMeishiAssetUpload";
 import { useProfile } from "@mobile/features/me/useProfile";
-import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
+import { useWatchHistoryIndex } from "@mobile/features/watch-history/useWatchHistory";
 import { useThemeColors } from "@mobile/lib/theme";
 import type { ThemeColors } from "@mobile/lib/theme";
 import type {
@@ -74,8 +75,8 @@ function documentTarget(params: MeishiEditScreenParams) {
 
 function useMeishiRenderContext() {
   const { data: profile } = useProfile();
-  const { data: favorites } = useFavorites();
-  const { data: watchHistory } = useWatchHistory();
+  const { data: favorites } = useFavoriteIdsQuery();
+  const { data: watchHistory } = useWatchHistoryIndex();
   const { data: achievements } = useAchievements();
   const { data: analysis } = useAnalysis();
   const context: MeishiRenderContext = {
@@ -86,15 +87,19 @@ function useMeishiRenderContext() {
       profileImageUrl: profile?.profileImageUrl,
       profileUrl: buildProfileUrl(profile?.id),
     },
-    ...buildMeishiAnimeContext({ favorites, watchHistory }),
+    ...buildMeishiAnimeContext({
+      favorites: favorites?.annictWorkIds.map((id) => ({
+        hostedImageUrl: buildWorkImageUrl(id),
+      })),
+      watchHistory: watchHistory?.items.map((item) => ({
+        hostedImageUrl: buildWorkImageUrl(item.annictWorkId),
+        state: item.state,
+      })),
+    }),
     achievements: achievements?.achievements,
     analysis: toMeishiAnalysis(analysis?.analysis),
   };
-  return {
-    context,
-    favorites: favorites ?? [],
-    watchHistory: watchHistory ?? [],
-  };
+  return { context };
 }
 
 function useSaveFeedback() {
@@ -124,7 +129,7 @@ export function MeishiEditScreen({
   const colors = useThemeColors();
   const styles = createStyles(colors);
   const { height: windowHeight } = useWindowDimensions();
-  const { context, favorites, watchHistory } = useMeishiRenderContext();
+  const { context } = useMeishiRenderContext();
   const editor = useMeishiDocument(documentTarget(params));
   const { doc, loaded, setDocFromTemplate, addElement, updateElement } = editor;
 
@@ -410,8 +415,6 @@ export function MeishiEditScreen({
           visible
           onClose={() => setAnimePickerTarget(null)}
           onPick={pickAnimeImage}
-          favorites={favorites}
-          watchHistory={watchHistory}
         />
       ) : null}
 

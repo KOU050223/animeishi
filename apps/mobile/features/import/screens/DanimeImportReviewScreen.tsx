@@ -35,7 +35,7 @@ import {
   type DanimeMatchItem,
 } from "@animeishi/danime-core";
 import {
-  useWatchHistory,
+  useWatchHistoryIndex,
   WATCH_STATUS_LABELS,
 } from "@mobile/features/watch-history/useWatchHistory";
 import { useTranslation } from "react-i18next";
@@ -377,7 +377,9 @@ function useImportRegistration(episodeWorks: DanimeEpisodeJobWorkInput[]) {
 function useDanimeReviewRows(lists: DanimeExtractedLists | null) {
   // isLoading はクエリ無効化（Annict 未連携）時も false になるため、
   // 「ロード完了 or 無効 or 失敗」= !isLoading を待機条件に使う。
-  const { data: histories, isLoading: isHistoriesLoading } = useWatchHistory();
+  const { data: historyIndex, isLoading: isHistoriesLoading } =
+    useWatchHistoryIndex();
+  const histories = historyIndex?.items;
   const historyUnknown = histories === undefined;
 
   const currentStates = useMemo(() => {

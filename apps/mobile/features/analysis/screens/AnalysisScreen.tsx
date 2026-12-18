@@ -21,7 +21,7 @@ import {
 } from "@mobile/features/analysis/useRecommendations";
 import {
   useUpsertWatchHistory,
-  useWatchHistory,
+  useWatchHistoryIndex,
 } from "@mobile/features/watch-history/useWatchHistory";
 import { WATCH_STATUS_LABELS } from "@mobile/features/watch-history/watchStatusLabels";
 import {
@@ -56,7 +56,8 @@ export function AnalysisScreen() {
   const { t } = useTranslation();
   const router = useRouter();
   const { data, isLoading, isError, refetch } = useAnalysis();
-  const { data: currentWatchHistory } = useWatchHistory();
+  const { data: currentWatchHistoryIndex } = useWatchHistoryIndex();
+  const currentWatchHistory = currentWatchHistoryIndex?.items;
   const generate = useGenerateAnalysis();
 
   const analysis = data?.analysis ?? null;
@@ -316,7 +317,8 @@ function RecommendationsSection() {
   } = useRecommendations();
   const generate = useGenerateRecommendations();
   const upsertHistory = useUpsertWatchHistory();
-  const { data: watchHistory } = useWatchHistory();
+  const { data: watchHistoryIndex } = useWatchHistoryIndex();
+  const watchHistory = watchHistoryIndex?.items;
   const promptAnnictTokenError = useAnnictTokenErrorPrompt("analysis");
   const [selectedWork, setSelectedWork] = useState<RecommendedWork | null>(
     null,

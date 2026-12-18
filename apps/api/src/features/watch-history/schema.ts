@@ -115,23 +115,156 @@ export const getWatchHistoryProgressRoute = createRoute({
   },
 });
 
-export const listWatchHistoryRoute = createRoute({
+const watchHistoryIndexItemSchema = z.object({
+  annictWorkId: z.number().int(),
+  state: z.enum(WATCH_STATES),
+});
+
+const WATCH_HISTORY_SORT_KEYS = [
+  "updatedAt",
+  "seasonYear",
+  "watchersCount",
+] as const;
+export type WatchHistorySortKey = (typeof WATCH_HISTORY_SORT_KEYS)[number];
+
+const watchHistoryItemsQuerySchema = z.object({
+  cursor: z.string().min(1).optional(),
+  limit: z
+    .string()
+    .regex(/^[1-9]\d*$/, "limit must be a positive integer")
+    .optional(),
+  sort: z.enum(WATCH_HISTORY_SORT_KEYS).optional(),
+  states: z
+    .string()
+    .min(1)
+    .refine(
+      (val) =>
+        val
+          .split(",")
+          .every((part) =>
+            (WATCH_STATES as readonly string[]).includes(part.trim()),
+          ),
+      "Invalid states",
+    )
+    .optional(),
+  decade: z
+    .union([z.literal("unknown"), z.string().regex(/^\d{3}0$/)])
+    .optional(),
+  season: z
+    .string()
+    .regex(/^\d{4}-(winter|spring|summer|autumn)$/, "Invalid season format")
+    .optional(),
+  q: z.string().max(200).optional(),
+});
+
+const watchHistorySummaryQuerySchema = z.object({
+  year: z
+    .string()
+    .regex(/^\d{4}$/, "Invalid year")
+    .optional(),
+  tzOffsetMinutes: z
+    .string()
+    .regex(/^-?\d+$/, "Invalid tzOffsetMinutes")
+    .refine((val) => {
+      const n = Number(val);
+      return Number.isSafeInteger(n) && n >= -840 && n <= 840;
+    }, "tzOffsetMinutes out of range")
+    .optional(),
+});
+
+const watchHistoryGenreStatSchema = z.object({
+  genre: z.string(),
+  count: z.number().int().nonnegative(),
+  percent: z.number().int().min(0).max(100),
+  barPercent: z.number().int().min(0).max(100),
+});
+
+const watchHistorySummaryResponseSchema = z.object({
+  totalCount: z.number().int().nonnegative(),
+  statusCounts: z.object({
+    WATCHING: z.number().int().nonnegative(),
+    WATCHED: z.number().int().nonnegative(),
+    WANNA_WATCH: z.number().int().nonnegative(),
+    ON_HOLD: z.number().int().nonnegative(),
+    STOP_WATCHING: z.number().int().nonnegative(),
+  }),
+  completionRate: z.number().int().min(0).max(100).nullable(),
+  topGenres: z.array(watchHistoryGenreStatSchema),
+  decades: z.array(z.union([z.number().int(), z.literal("unknown")])),
+  currentYear: z.number().int(),
+  yearlyTotal: z.number().int().nonnegative(),
+  monthlyCounts: z.array(z.number().int().nonnegative()).length(12),
+});
+
+export const getWatchHistoryIndexRoute = createRoute({
   method: "get",
-  path: "/",
+  path: "/index",
   tags: ["watch-histories"],
-  summary: "自分の視聴記録を取得する（Annict のライブラリと同期してから返す）",
+  summary:
+    "自分の視聴履歴を軽量一覧で取得する（Annict のライブラリと同期してから返す）",
   security: bearerAuthWithAnnict,
   middleware: [requireAnnictToken] as const,
   responses: {
     200: {
       content: {
-        "application/json": { schema: z.array(watchHistoryWithWorkSchema) },
+        "application/json": {
+          schema: z.object({
+            items: z.array(watchHistoryIndexItemSchema),
+          }),
+        },
       },
-      description: "視聴記録（更新日時の降順）",
+      description: "作品 ID と視聴ステータスの一覧（更新日時の降順）",
     },
     401: jsonError("未認証・Annict 未連携"),
     429: annictRateLimitedResponse,
     502: annictUpstreamErrorResponse,
+  },
+});
+
+export const listWatchHistoryItemsRoute = createRoute({
+  method: "get",
+  path: "/items",
+  tags: ["watch-histories"],
+  summary: "自分の視聴履歴をカーソルページングで取得する",
+  security: bearerAuth,
+  request: { query: watchHistoryItemsQuerySchema },
+  responses: {
+    200: {
+      content: {
+        "application/json": {
+          schema: z.object({
+            items: z.array(watchHistoryWithWorkSchema),
+            nextCursor: z.string().nullable(),
+            totalCount: z.number().int().nonnegative(),
+            allCount: z.number().int().nonnegative(),
+          }),
+        },
+      },
+      description: "視聴履歴ページ",
+    },
+    400: jsonError("クエリが不正"),
+    401: jsonError("未認証"),
+  },
+});
+
+export const getWatchHistorySummaryRoute = createRoute({
+  method: "get",
+  path: "/summary",
+  tags: ["watch-histories"],
+  summary: "自分の視聴履歴の集計サマリーを取得する",
+  security: bearerAuth,
+  request: { query: watchHistorySummaryQuerySchema },
+  responses: {
+    200: {
+      content: {
+        "application/json": {
+          schema: watchHistorySummaryResponseSchema,
+        },
+      },
+      description: "視聴履歴の集計サマリー",
+    },
+    400: jsonError("クエリが不正"),
+    401: jsonError("未認証"),
   },
 });
 

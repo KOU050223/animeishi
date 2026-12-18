@@ -18,7 +18,11 @@ import {
 } from "@mobile/features/annict";
 import type { CollageStateFilter } from "@mobile/features/meishi/types";
 import { useAnimeList } from "@mobile/features/works/useAnimeList";
-import { WATCH_STATUS_LABELS } from "@mobile/features/watch-history/useWatchHistory";
+import {
+  useWatchHistoryPages,
+  WATCH_STATUS_LABELS,
+} from "@mobile/features/watch-history/useWatchHistory";
+import { useFavoritesPages } from "@mobile/features/favorites/useFavorites";
 import { AnnictSoftGate } from "@mobile/features/annict/components/AnnictSoftGate";
 import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
 import { formatYearSeason } from "@mobile/components/anime-list/animeListUtils";
@@ -116,6 +120,68 @@ function useRenderRow(
   );
 }
 
+function PagedLibraryFlatList({
+  listKey,
+  isConnected,
+  renderItem,
+}: {
+  listKey: LibraryKey;
+  isConnected: boolean;
+  renderItem: ListRenderItem<AnimePickItem>;
+}) {
+  const { t } = useTranslation();
+  const colors = useThemeColors();
+  const isFavorites = listKey === "favorites";
+  const favoritesQuery = useFavoritesPages({
+    limit: 30,
+    enabled: isFavorites,
+  });
+  const historyQuery = useWatchHistoryPages({
+    states: isFavorites ? undefined : [listKey],
+    limit: 30,
+    enabled: !isFavorites && isConnected,
+  });
+
+  const active = isFavorites ? favoritesQuery : historyQuery;
+  if (active.isLoading && !active.hasData) {
+    return <ActivityIndicator style={{ marginTop: 32 }} />;
+  }
+
+  return (
+    <FlatList
+      data={active.items}
+      keyExtractor={(item) => `${listKey}-${item.annictWorkId}`}
+      renderItem={renderItem}
+      keyboardShouldPersistTaps="handled"
+      onEndReached={() => {
+        if (active.hasNextPage && !active.isFetchingNextPage) {
+          void active.fetchNextPage();
+        }
+      }}
+      onEndReachedThreshold={0.5}
+      ListFooterComponent={
+        active.isFetchingNextPage ? (
+          <ActivityIndicator style={{ marginVertical: 12 }} />
+        ) : undefined
+      }
+      ListEmptyComponent={
+        <Text
+          style={{
+            color: colors.textMuted,
+            fontSize: 13,
+            textAlign: "center",
+            marginTop: 32,
+          }}
+        >
+          {isFavorites
+            ? t("推しに作品がありません")
+            : t("このリストに作品がありません")}
+        </Text>
+      }
+    />
+  );
+}
+
 function LibraryList({
   favorites,
   watchHistory,
@@ -123,8 +189,8 @@ function LibraryList({
   isConnectionLoading,
   onPick,
 }: {
-  favorites: AnimePickItem[];
-  watchHistory: (AnimePickItem & { state: string | null })[];
+  favorites?: AnimePickItem[] | undefined;
+  watchHistory?: (AnimePickItem & { state: string | null })[] | undefined;
   isConnected: boolean;
   isConnectionLoading: boolean;
   onPick: (uri: string) => void;
@@ -134,10 +200,11 @@ function LibraryList({
   const [listKey, setListKey] = useState<LibraryKey>("favorites");
   const renderItem = useRenderRow(onPick);
 
+  const useStaticList = favorites !== undefined || watchHistory !== undefined;
   const libraryItems =
     listKey === "favorites"
-      ? favorites
-      : watchHistory.filter((item) => item.state === listKey);
+      ? (favorites ?? [])
+      : (watchHistory ?? []).filter((item) => item.state === listKey);
 
   const needsAnnictLink = listKey !== "favorites" && !isConnected;
   return (
@@ -181,7 +248,7 @@ function LibraryList({
           surface="meishi_image_library"
           testID="anime-image-picker-library-soft-gate"
         />
-      ) : (
+      ) : useStaticList ? (
         <FlatList
           data={libraryItems}
           keyExtractor={(item) => `${listKey}-${item.annictWorkId}`}
@@ -201,6 +268,12 @@ function LibraryList({
                 : t("このリストに作品がありません")}
             </Text>
           }
+        />
+      ) : (
+        <PagedLibraryFlatList
+          listKey={listKey}
+          isConnected={isConnected}
+          renderItem={renderItem}
         />
       )}
     </>
@@ -307,14 +380,14 @@ export function AnimeImagePicker({
   visible,
   onClose,
   onPick,
-  favorites = [],
-  watchHistory = [],
+  favorites,
+  watchHistory,
 }: {
   visible: boolean;
   onClose: () => void;
   onPick: (uri: string) => void;
-  favorites?: AnimePickItem[];
-  watchHistory?: (AnimePickItem & { state: string | null })[];
+  favorites?: AnimePickItem[] | undefined;
+  watchHistory?: (AnimePickItem & { state: string | null })[] | undefined;
 }) {
   const { t } = useTranslation();
   const colors = useThemeColors();

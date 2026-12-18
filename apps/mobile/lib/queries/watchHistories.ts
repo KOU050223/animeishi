@@ -1,4 +1,4 @@
-import { queryOptions } from "@tanstack/react-query";
+import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import type {
   SharedWatchHistoryJson,
@@ -13,12 +13,28 @@ import {
   type WorkDetailResponse,
 } from "@mobile/lib/queries/works";
 import { invalidateCommonPoints } from "@mobile/features/users/useCommonPoints";
+import type { WatchState } from "@mobile/features/watch-history/watchStatusLabels";
+import type {
+  WatchHistoryDecade,
+  WatchHistorySortKey,
+} from "@mobile/features/watch-history/watchHistorySortFilter";
 
-export type WatchHistoriesResponse = InferResponseType<
-  (typeof apiClient.me)["watch-histories"]["$get"],
+export type WatchHistoryIndexResponse = InferResponseType<
+  (typeof apiClient.me)["watch-histories"]["index"]["$get"],
   200
 >;
-export type WatchHistoryItem = WatchHistoriesResponse[number];
+export type WatchHistoryIndexItem = WatchHistoryIndexResponse["items"][number];
+
+export type WatchHistoryPageResponse = InferResponseType<
+  (typeof apiClient.me)["watch-histories"]["items"]["$get"],
+  200
+>;
+export type WatchHistoryItem = WatchHistoryPageResponse["items"][number];
+
+export type WatchHistorySummaryResponse = InferResponseType<
+  (typeof apiClient.me)["watch-histories"]["summary"]["$get"],
+  200
+>;
 
 type SeasonWatchingProgressResponse = InferResponseType<
   (typeof apiClient.me)["watch-histories"]["progress"]["$get"],
@@ -27,17 +43,77 @@ type SeasonWatchingProgressResponse = InferResponseType<
 export type SeasonWatchingProgressItem =
   SeasonWatchingProgressResponse["items"][number];
 
+export type WatchHistoryPagesParams = {
+  sort?: WatchHistorySortKey | undefined;
+  states?: readonly WatchState[] | undefined;
+  decade?: WatchHistoryDecade | null | undefined;
+  season?: string | undefined;
+  q?: string | undefined;
+  limit?: number | undefined;
+};
+
+type NormalizedWatchHistoryPagesParams = {
+  sort: WatchHistorySortKey;
+  states: string;
+  decade: string;
+  season: string;
+  q: string;
+  limit: number;
+};
+
+const DEFAULT_PAGE_LIMIT = 30;
+
+function normalizePagesParams(
+  params: WatchHistoryPagesParams,
+): NormalizedWatchHistoryPagesParams {
+  const states = params.states
+    ? [...new Set(params.states)].sort().join(",")
+    : "";
+  return {
+    sort: params.sort ?? "updatedAt",
+    states,
+    decade: params.decade == null ? "" : String(params.decade),
+    season: params.season?.trim() ?? "",
+    q: params.q?.trim() ?? "",
+    limit: params.limit ?? DEFAULT_PAGE_LIMIT,
+  };
+}
+
+function isSameWatchHistoryIndex(
+  prev: WatchHistoryIndexResponse | undefined,
+  next: WatchHistoryIndexResponse,
+): boolean {
+  if (!prev) return false;
+  if (prev.items.length !== next.items.length) return false;
+  for (let i = 0; i < prev.items.length; i++) {
+    if (
+      prev.items[i]?.annictWorkId !== next.items[i]?.annictWorkId ||
+      prev.items[i]?.state !== next.items[i]?.state
+    ) {
+      return false;
+    }
+  }
+  return true;
+}
+
 export const watchHistoryQueries = {
   all: WATCH_HISTORY_QUERY_KEY,
-  key: (userId: string) => [...WATCH_HISTORY_QUERY_KEY, userId] as const,
-  list: {
+
+  index: {
+    all: [...WATCH_HISTORY_QUERY_KEY, "index"] as const,
+    key: (userId: string) =>
+      [...WATCH_HISTORY_QUERY_KEY, "index", userId] as const,
     query: (args: { userId: string | null }) =>
       queryOptions({
         queryKey: args.userId
-          ? watchHistoryQueries.key(args.userId)
-          : watchHistoryQueries.all,
+          ? watchHistoryQueries.index.key(args.userId)
+          : watchHistoryQueries.index.all,
         queryFn: async ({ client }) => {
-          const res = await apiClient.me["watch-histories"].$get(
+          const indexKey = args.userId
+            ? watchHistoryQueries.index.key(args.userId)
+            : watchHistoryQueries.index.all;
+          const prev = client.getQueryData<WatchHistoryIndexResponse>(indexKey);
+          const res = await apiClient.me["watch-histories"].index.$get(
             {},
             {
               fetch: apiFetch({
@@ -46,13 +122,13 @@ export const watchHistoryQueries = {
               }),
             },
           );
-          const items = await readOkJson(res);
+          const data = await readOkJson(res);
           void client.invalidateQueries({
             queryKey: ACHIEVEMENTS_QUERY_KEY,
           });
           invalidateCommonPoints(client);
           const syncedState = new Map(
-            items.map((item) => [item.annictWorkId, item.state]),
+            data.items.map((item) => [item.annictWorkId, item.state]),
           );
           for (const [key, detail] of client.getQueriesData<WorkDetailResponse>(
             {
@@ -67,7 +143,111 @@ export const watchHistoryQueries = {
               continue;
             void client.invalidateQueries({ queryKey: key, exact: true });
           }
-          return items;
+          if (!isSameWatchHistoryIndex(prev, data)) {
+            void client.invalidateQueries({
+              queryKey: args.userId
+                ? watchHistoryQueries.pages.userAll(args.userId)
+                : watchHistoryQueries.pages.all,
+            });
+            void client.invalidateQueries({
+              queryKey: args.userId
+                ? watchHistoryQueries.summary.userAll(args.userId)
+                : watchHistoryQueries.summary.all,
+            });
+          }
+          return data;
+        },
+      }),
+  },
+
+  pages: {
+    all: [...WATCH_HISTORY_QUERY_KEY, "pages"] as const,
+    userAll: (userId: string) =>
+      [...WATCH_HISTORY_QUERY_KEY, "pages", userId] as const,
+    key: (userId: string, params: WatchHistoryPagesParams) =>
+      [
+        ...WATCH_HISTORY_QUERY_KEY,
+        "pages",
+        userId,
+        normalizePagesParams(params),
+      ] as const,
+    query: (args: { userId: string | null } & WatchHistoryPagesParams) => {
+      const normalized = normalizePagesParams(args);
+      return infiniteQueryOptions({
+        queryKey: args.userId
+          ? watchHistoryQueries.pages.key(args.userId, args)
+          : ([...watchHistoryQueries.pages.all, normalized] as const),
+        initialPageParam: undefined as string | undefined,
+        queryFn: async ({ pageParam }) => {
+          const res = await apiClient.me["watch-histories"].items.$get(
+            {
+              query: {
+                sort: normalized.sort,
+                limit: String(normalized.limit),
+                ...(normalized.states ? { states: normalized.states } : {}),
+                ...(normalized.decade ? { decade: normalized.decade } : {}),
+                ...(normalized.season ? { season: normalized.season } : {}),
+                ...(normalized.q ? { q: normalized.q } : {}),
+                ...(pageParam ? { cursor: pageParam } : {}),
+              },
+            },
+            {
+              fetch: apiFetch({
+                errorMessage: "視聴履歴の取得に失敗しました",
+              }),
+            },
+          );
+          return readOkJson(res);
+        },
+        getNextPageParam: (last) => last.nextCursor ?? undefined,
+      });
+    },
+  },
+
+  summary: {
+    all: [...WATCH_HISTORY_QUERY_KEY, "summary"] as const,
+    userAll: (userId: string) =>
+      [...WATCH_HISTORY_QUERY_KEY, "summary", userId] as const,
+    key: (userId: string, year: number, tzOffsetMinutes: number) =>
+      [
+        ...WATCH_HISTORY_QUERY_KEY,
+        "summary",
+        userId,
+        year,
+        tzOffsetMinutes,
+      ] as const,
+    query: (args: {
+      userId: string | null;
+      year: number;
+      tzOffsetMinutes: number;
+    }) =>
+      queryOptions({
+        queryKey: args.userId
+          ? watchHistoryQueries.summary.key(
+              args.userId,
+              args.year,
+              args.tzOffsetMinutes,
+            )
+          : ([
+              ...watchHistoryQueries.summary.all,
+              args.year,
+              args.tzOffsetMinutes,
+            ] as const),
+        queryFn: async () => {
+          const res = await apiClient.me["watch-histories"].summary.$get(
+            {
+              query: {
+                year: String(args.year),
+                tzOffsetMinutes: String(args.tzOffsetMinutes),
+              },
+            },
+            {
+              fetch: apiFetch({
+                errorMessage: "視聴履歴の取得に失敗しました",
+              }),
+            },
+          );
+          return readOkJson(res);
         },
       }),
   },

@@ -19,6 +19,7 @@ jest.mock("@mobile/features/works/workDetailContext", () => ({
 }));
 
 const mockRemoveMutateAsync = jest.fn();
+const mockFetchNextPage = jest.fn();
 let mockFavoritesData: {
   annictWorkId: number;
   title: string;
@@ -39,17 +40,47 @@ const mockConfirm = jest.fn(
   ) => onConfirm(),
 );
 
-jest.mock("@mobile/features/favorites/useFavorites", () => ({
-  useFavorites: () => ({
-    data: mockFavoritesData,
-    isLoading: mockFavoritesLoading,
-    isError: mockFavoritesError,
-    refetch: jest.fn(),
-  }),
-  useRemoveFavorite: () => ({
-    mutateAsync: (...args: unknown[]) => mockRemoveMutateAsync(...args),
-  }),
-}));
+jest.mock("@mobile/features/favorites/useFavorites", () => {
+  const { sortFavorites } = jest.requireActual(
+    "@mobile/features/favorites/favoritesSort",
+  );
+  const { matchesWorkSearchQuery } = jest.requireActual(
+    "@mobile/features/watch-history/watchHistoryStats",
+  );
+  return {
+    useFavoritesPages: (params?: {
+      sort?: "addedAt" | "title" | "seasonYear" | "watchersCount";
+      q?: string;
+      limit?: number;
+    }) => {
+      const base = params?.q?.trim()
+        ? mockFavoritesData.filter((item) =>
+            matchesWorkSearchQuery(item, params.q!),
+          )
+        : mockFavoritesData;
+      const sorted = sortFavorites(base, params?.sort ?? "addedAt");
+      const limit = params?.limit ?? 30;
+      const sliced = sorted.slice(0, limit);
+      return {
+        items: sliced,
+        totalCount: sorted.length,
+        allCount: mockFavoritesData.length,
+        hasData:
+          !mockFavoritesLoading &&
+          (!mockFavoritesError || mockFavoritesData.length > 0),
+        isLoading: mockFavoritesLoading,
+        isError: mockFavoritesError,
+        hasNextPage: sliced.length < sorted.length,
+        isFetchingNextPage: false,
+        fetchNextPage: mockFetchNextPage,
+        refetch: jest.fn(),
+      };
+    },
+    useRemoveFavorite: () => ({
+      mutateAsync: (...args: unknown[]) => mockRemoveMutateAsync(...args),
+    }),
+  };
+});
 
 jest.mock("@mobile/lib/dialog", () => ({
   confirm: (
@@ -191,7 +222,7 @@ describe("FavoritesSection", () => {
     expect(renderedOrder()).toEqual(["1", "2"]);
   });
 
-  it("30 件を超える推しは無限スクロールで段階的に追加表示する", async () => {
+  it("30 件を超える推しは無限スクロールで次ページを取得する", async () => {
     mockFavoritesData = Array.from({ length: 45 }, (_, i) => ({
       annictWorkId: i + 1,
       title: `推し作品 ${i + 1}`,
@@ -206,6 +237,6 @@ describe("FavoritesSection", () => {
     expect(screen.getByTestId("favorites-list").props.data).toHaveLength(30);
 
     await fireEvent(screen.getByTestId("favorites-list"), "endReached");
-    expect(screen.getByTestId("favorites-list").props.data).toHaveLength(45);
+    expect(mockFetchNextPage).toHaveBeenCalledTimes(1);
   });
 });

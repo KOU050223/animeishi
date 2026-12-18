@@ -8,7 +8,7 @@ import {
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ExchangeSuccessOverlay } from "@mobile/features/friends/components/ExchangeSuccessOverlay";
 import { haptics } from "@mobile/lib/haptics";
-import { useFavorites } from "@mobile/features/favorites/useFavorites";
+import { useFavoriteIdsQuery } from "@mobile/features/favorites/useFavorites";
 import { useCommonPoints } from "@mobile/features/users/useCommonPoints";
 import { useFriends } from "@mobile/features/friends/useFriends";
 import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
@@ -47,7 +47,7 @@ jest.mock("@mobile/lib/haptics", () => ({
 }));
 
 jest.mock("@mobile/features/favorites/useFavorites", () => ({
-  useFavorites: jest.fn(() => ({ data: undefined })),
+  useFavoriteIdsQuery: jest.fn(() => ({ data: undefined })),
 }));
 jest.mock("@mobile/features/users/useCommonPoints", () => ({
   useCommonPoints: jest.fn(),
@@ -108,7 +108,7 @@ describe("ExchangeSuccessOverlay", () => {
       expect(screen.getByText("よろしく")).toBeTruthy();
       expect(screen.getByText("共通のアニメ")).toBeTruthy();
     });
-    expect(useFavorites).not.toHaveBeenCalled();
+    expect(useFavoriteIdsQuery).not.toHaveBeenCalled();
   });
 
   it("「プロフィールを見る」で相手の user/[uid] へ遷移し、オーバーレイを閉じる", async () => {
