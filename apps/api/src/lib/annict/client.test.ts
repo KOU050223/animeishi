@@ -1563,7 +1563,7 @@ describe("fetchAnnictWorkDetail のスタッフ役職", () => {
 });
 
 describe("fetchAnnictSeasonWatchingProgress", () => {
-  it("指定シーズンで視聴中の作品ごとに視聴話数と全話数を集計する", async () => {
+  it("指定シーズンで視聴中の作品ごとに視聴話数と全話数を集計し、100 話以下は追加リクエストしない", async () => {
     const fetchMock = vi.fn(async () =>
       jsonResponse({
         data: {
@@ -1577,6 +1577,7 @@ describe("fetchAnnictSeasonWatchingProgress", () => {
                     episodesCount: 12,
                     noEpisodes: false,
                     episodes: {
+                      pageInfo: { hasNextPage: false, endCursor: "ep-3" },
                       nodes: [
                         { viewerDidTrack: true },
                         { viewerDidTrack: true },
@@ -1590,7 +1591,10 @@ describe("fetchAnnictSeasonWatchingProgress", () => {
                     annictId: 20,
                     episodesCount: 1,
                     noEpisodes: true,
-                    episodes: { nodes: [] },
+                    episodes: {
+                      pageInfo: { hasNextPage: false, endCursor: null },
+                      nodes: [],
+                    },
                   },
                 },
               ],
@@ -1610,6 +1614,7 @@ describe("fetchAnnictSeasonWatchingProgress", () => {
       { annictWorkId: 10, watchedEpisodesCount: 2, episodesCount: 12 },
       { annictWorkId: 20, watchedEpisodesCount: 0, episodesCount: 0 },
     ]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     const body = JSON.parse(
       (vi.mocked(fetchMock).mock.calls[0]![1] as RequestInit).body as string,
     ) as { variables: { seasons: string[]; after: string | null } };
@@ -1634,7 +1639,10 @@ describe("fetchAnnictSeasonWatchingProgress", () => {
                       annictId: 1,
                       episodesCount: 12,
                       noEpisodes: false,
-                      episodes: { nodes: [{ viewerDidTrack: true }] },
+                      episodes: {
+                        pageInfo: { hasNextPage: false, endCursor: "ep-1" },
+                        nodes: [{ viewerDidTrack: true }],
+                      },
                     },
                   },
                 ],
@@ -1656,6 +1664,7 @@ describe("fetchAnnictSeasonWatchingProgress", () => {
                       episodesCount: 24,
                       noEpisodes: false,
                       episodes: {
+                        pageInfo: { hasNextPage: false, endCursor: "ep-2" },
                         nodes: [
                           { viewerDidTrack: true },
                           { viewerDidTrack: true },
@@ -1680,5 +1689,423 @@ describe("fetchAnnictSeasonWatchingProgress", () => {
       { annictWorkId: 1, watchedEpisodesCount: 1, episodesCount: 12 },
       { annictWorkId: 2, watchedEpisodesCount: 2, episodesCount: 24 },
     ]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("100 話を超える作品だけ続きのエピソードを追加取得して視聴話数を合算する", async () => {
+    const tracked = (count: number) =>
+      Array.from({ length: count }, () => ({ viewerDidTrack: true }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            viewer: {
+              libraryEntries: {
+                pageInfo: { hasNextPage: false, endCursor: null },
+                nodes: [
+                  {
+                    work: {
+                      annictId: 10,
+                      episodesCount: 12,
+                      noEpisodes: false,
+                      episodes: {
+                        pageInfo: { hasNextPage: false, endCursor: "s-12" },
+                        nodes: tracked(5),
+                      },
+                    },
+                  },
+                  {
+                    work: {
+                      annictId: 20,
+                      episodesCount: 250,
+                      noEpisodes: false,
+                      episodes: {
+                        pageInfo: { hasNextPage: true, endCursor: "ep-100" },
+                        nodes: tracked(100),
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            searchWorks: {
+              nodes: [
+                {
+                  annictId: 20,
+                  episodes: {
+                    pageInfo: { hasNextPage: true, endCursor: "ep-200" },
+                    nodes: tracked(100),
+                  },
+                },
+              ],
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            searchWorks: {
+              nodes: [
+                {
+                  annictId: 20,
+                  episodes: {
+                    pageInfo: { hasNextPage: false, endCursor: "ep-250" },
+                    nodes: [
+                      ...tracked(15),
+                      { viewerDidTrack: false },
+                      { viewerDidTrack: false },
+                    ],
+                  },
+                },
+              ],
+            },
+          },
+        }),
+      ) as unknown as typeof fetch;
+
+    const items = await fetchAnnictSeasonWatchingProgress(
+      "tok",
+      "2026-autumn",
+      fetchMock,
+    );
+
+    expect(items).toEqual([
+      { annictWorkId: 10, watchedEpisodesCount: 5, episodesCount: 12 },
+      { annictWorkId: 20, watchedEpisodesCount: 215, episodesCount: 250 },
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const secondBody = JSON.parse(
+      (vi.mocked(fetchMock).mock.calls[1]![1] as RequestInit).body as string,
+    ) as { variables: { annictIds: number[]; after: string } };
+    expect(secondBody.variables).toEqual({
+      annictIds: [20],
+      after: "ep-100",
+    });
+    const thirdBody = JSON.parse(
+      (vi.mocked(fetchMock).mock.calls[2]![1] as RequestInit).body as string,
+    ) as { variables: { annictIds: number[]; after: string } };
+    expect(thirdBody.variables).toEqual({
+      annictIds: [20],
+      after: "ep-200",
+    });
+  });
+
+  it("サブリクエスト予算の上限に達したら追加取得を打ち切り、取得できたページまでの数で返す", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const tracked = (count: number) =>
+      Array.from({ length: count }, () => ({ viewerDidTrack: true }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            viewer: {
+              libraryEntries: {
+                pageInfo: { hasNextPage: false, endCursor: null },
+                nodes: [
+                  {
+                    work: {
+                      annictId: 100,
+                      episodesCount: 350,
+                      noEpisodes: false,
+                      episodes: {
+                        pageInfo: { hasNextPage: true, endCursor: "a-100" },
+                        nodes: tracked(100),
+                      },
+                    },
+                  },
+                  {
+                    work: {
+                      annictId: 200,
+                      episodesCount: 150,
+                      noEpisodes: false,
+                      episodes: {
+                        pageInfo: { hasNextPage: true, endCursor: "b-100" },
+                        nodes: tracked(100),
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            searchWorks: {
+              nodes: [
+                {
+                  annictId: 100,
+                  episodes: {
+                    pageInfo: { hasNextPage: true, endCursor: "a-200" },
+                    nodes: tracked(80),
+                  },
+                },
+              ],
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            searchWorks: {
+              nodes: [
+                {
+                  annictId: 200,
+                  episodes: {
+                    pageInfo: { hasNextPage: false, endCursor: "b-150" },
+                    nodes: tracked(20),
+                  },
+                },
+              ],
+            },
+          },
+        }),
+      ) as unknown as typeof fetch;
+
+    try {
+      const items = await fetchAnnictSeasonWatchingProgress(
+        "tok",
+        "2026-autumn",
+        fetchMock,
+        { subrequestBudget: 3 },
+      );
+
+      expect(items).toEqual([
+        { annictWorkId: 100, watchedEpisodesCount: 180, episodesCount: 350 },
+        { annictWorkId: 200, watchedEpisodesCount: 120, episodesCount: 150 },
+      ]);
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      expect(JSON.parse(warnSpy.mock.calls[0]![0] as string)).toEqual({
+        level: "warn",
+        event: "season_watching_progress_budget_exhausted",
+        season: "2026-autumn",
+        budget: 3,
+        remainingWorks: 1,
+      });
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it("残予算がなければ追加取得を行わず 100 話までの数で返す", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const tracked = (count: number) =>
+      Array.from({ length: count }, () => ({ viewerDidTrack: true }));
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      jsonResponse({
+        data: {
+          viewer: {
+            libraryEntries: {
+              pageInfo: { hasNextPage: false, endCursor: null },
+              nodes: [
+                {
+                  work: {
+                    annictId: 100,
+                    episodesCount: 200,
+                    noEpisodes: false,
+                    episodes: {
+                      pageInfo: { hasNextPage: true, endCursor: "a-100" },
+                      nodes: tracked(100),
+                    },
+                  },
+                },
+              ],
+            },
+          },
+        },
+      }),
+    ) as unknown as typeof fetch;
+
+    try {
+      const items = await fetchAnnictSeasonWatchingProgress(
+        "tok",
+        "2026-autumn",
+        fetchMock,
+        { subrequestBudget: 1 },
+      );
+
+      expect(items).toEqual([
+        { annictWorkId: 100, watchedEpisodesCount: 100, episodesCount: 200 },
+      ]);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it("追加取得中に Workers のサブリクエスト上限エラーが出たら取得済みページまでの数で返す", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const tracked = (count: number) =>
+      Array.from({ length: count }, () => ({ viewerDidTrack: true }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            viewer: {
+              libraryEntries: {
+                pageInfo: { hasNextPage: false, endCursor: null },
+                nodes: [
+                  {
+                    work: {
+                      annictId: 100,
+                      episodesCount: 200,
+                      noEpisodes: false,
+                      episodes: {
+                        pageInfo: { hasNextPage: true, endCursor: "a-100" },
+                        nodes: tracked(100),
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      )
+      .mockRejectedValueOnce(
+        new Error("Too many subrequests"),
+      ) as unknown as typeof fetch;
+
+    try {
+      const items = await fetchAnnictSeasonWatchingProgress(
+        "tok",
+        "2026-autumn",
+        fetchMock,
+      );
+
+      expect(items).toEqual([
+        { annictWorkId: 100, watchedEpisodesCount: 100, episodesCount: 200 },
+      ]);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it("追加取得のリトライで予算が尽きたら取得済みページまでの数で返す", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const tracked = (count: number) =>
+      Array.from({ length: count }, () => ({ viewerDidTrack: true }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            viewer: {
+              libraryEntries: {
+                pageInfo: { hasNextPage: false, endCursor: null },
+                nodes: [
+                  {
+                    work: {
+                      annictId: 100,
+                      episodesCount: 200,
+                      noEpisodes: false,
+                      episodes: {
+                        pageInfo: { hasNextPage: true, endCursor: "a-100" },
+                        nodes: tracked(100),
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response("upstream error", { status: 502 }),
+      ) as unknown as typeof fetch;
+
+    try {
+      const items = await fetchAnnictSeasonWatchingProgress(
+        "tok",
+        "2026-autumn",
+        fetchMock,
+        { subrequestBudget: 2, retryOptions: { sleep: async () => {} } },
+      );
+
+      expect(items).toEqual([
+        { annictWorkId: 100, watchedEpisodesCount: 100, episodesCount: 200 },
+      ]);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      warnSpy.mockRestore();
+    }
+  });
+
+  it("追加取得で同じカーソルが返ったら無限ループせず打ち切る", async () => {
+    const tracked = (count: number) =>
+      Array.from({ length: count }, () => ({ viewerDidTrack: true }));
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            viewer: {
+              libraryEntries: {
+                pageInfo: { hasNextPage: false, endCursor: null },
+                nodes: [
+                  {
+                    work: {
+                      annictId: 100,
+                      episodesCount: 300,
+                      noEpisodes: false,
+                      episodes: {
+                        pageInfo: { hasNextPage: true, endCursor: "dup" },
+                        nodes: tracked(100),
+                      },
+                    },
+                  },
+                ],
+              },
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            searchWorks: {
+              nodes: [
+                {
+                  annictId: 100,
+                  episodes: {
+                    pageInfo: { hasNextPage: true, endCursor: "dup" },
+                    nodes: tracked(5),
+                  },
+                },
+              ],
+            },
+          },
+        }),
+      ) as unknown as typeof fetch;
+
+    const items = await fetchAnnictSeasonWatchingProgress(
+      "tok",
+      "2026-autumn",
+      fetchMock,
+    );
+
+    expect(items).toEqual([
+      { annictWorkId: 100, watchedEpisodesCount: 105, episodesCount: 300 },
+    ]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

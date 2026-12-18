@@ -9,7 +9,12 @@ function persistableStateOrNull(
 ): AnnictStatusState | null {
   return isPersistableState(state) ? state : null;
 }
-import { AnnictApiError, annictGraphQL, requireAnnictNodes } from "./graphql";
+import {
+  AnnictApiError,
+  AnnictBudgetExhaustedError,
+  annictGraphQL,
+  requireAnnictNodes,
+} from "./graphql";
 import { expandSeasonQuery } from "./seasons";
 import type { AnnictResult } from "./tada";
 import {
@@ -208,7 +213,8 @@ query SeasonWatchingProgress($seasons: [String!], $after: String) {
           annictId
           episodesCount
           noEpisodes
-          episodes(first: 100) {
+          episodes(first: 100, orderBy: { field: SORT_NUMBER, direction: ASC }) {
+            pageInfo { hasNextPage endCursor }
             nodes {
               viewerDidTrack
             }
@@ -223,6 +229,25 @@ type SeasonWatchingProgressResponse = AnnictResult<
   typeof SEASON_WATCHING_PROGRESS_QUERY
 >;
 
+const WORK_EPISODES_PROGRESS_QUERY = `
+query WorkEpisodesProgress($annictIds: [Int!], $after: String) {
+  searchWorks(annictIds: $annictIds, first: 1) {
+    nodes {
+      annictId
+      episodes(first: 100, after: $after, orderBy: { field: SORT_NUMBER, direction: ASC }) {
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          viewerDidTrack
+        }
+      }
+    }
+  }
+}`;
+
+type WorkEpisodesProgressResponse = AnnictResult<
+  typeof WORK_EPISODES_PROGRESS_QUERY
+>;
+
 export type AnnictSeasonWatchingProgressItem = {
   annictWorkId: number;
   watchedEpisodesCount: number;
@@ -230,25 +255,66 @@ export type AnnictSeasonWatchingProgressItem = {
 };
 
 const MAX_PROGRESS_PAGES = 10;
+// Workers Free の外部サブリクエスト上限（50 件）から、認証・観測用に 10 件残した予算。
+const SEASON_WATCHING_PROGRESS_SUBREQUEST_BUDGET = 40;
+
+function countTrackedEpisodes(
+  nodes: readonly ({ viewerDidTrack: boolean } | null)[] | null | undefined,
+): number {
+  let count = 0;
+  for (const ep of nodes ?? []) {
+    if (ep?.viewerDidTrack) count += 1;
+  }
+  return count;
+}
 
 export async function fetchAnnictSeasonWatchingProgress(
   accessToken: string,
   season: string,
   fetchImpl: typeof fetch = fetch,
+  options: {
+    subrequestBudget?: number;
+    retryOptions?: AnnictRetryOptions;
+  } = {},
 ): Promise<AnnictSeasonWatchingProgressItem[]> {
   const items: AnnictSeasonWatchingProgressItem[] = [];
+  type PendingWork = {
+    item: AnnictSeasonWatchingProgressItem;
+    trackedCount: number;
+    after: string;
+    seenCursors: Set<string>;
+  };
+  const pendingWorks: PendingWork[] = [];
   let after: string | null = null;
   const seenCursors = new Set<string>();
   const seasons = expandSeasonQuery(season);
+  const subrequestBudget =
+    options.subrequestBudget ?? SEASON_WATCHING_PROGRESS_SUBREQUEST_BUDGET;
+  let remainingSubrequests = subrequestBudget;
+
+  // libraryEntries のページング自体は常に完走させ、消費した回数だけ追加取得の予算から差し引く。
+  const countingFetch: typeof fetch = (input, init) => {
+    remainingSubrequests -= 1;
+    return fetchImpl(input, init);
+  };
+  const budgetedFetch: typeof fetch = (input, init) => {
+    if (remainingSubrequests <= 0) {
+      return Promise.reject(new AnnictBudgetExhaustedError("own_budget"));
+    }
+    remainingSubrequests -= 1;
+    return fetchImpl(input, init);
+  };
 
   for (let page = 0; page < MAX_PROGRESS_PAGES; page++) {
-    const data: SeasonWatchingProgressResponse = await withAnnictRetry(() =>
-      annictGraphQL<SeasonWatchingProgressResponse>(
-        accessToken,
-        SEASON_WATCHING_PROGRESS_QUERY,
-        { seasons, after },
-        fetchImpl,
-      ),
+    const data: SeasonWatchingProgressResponse = await withAnnictRetry(
+      () =>
+        annictGraphQL<SeasonWatchingProgressResponse>(
+          accessToken,
+          SEASON_WATCHING_PROGRESS_QUERY,
+          { seasons, after },
+          countingFetch,
+        ),
+      options.retryOptions,
     );
 
     const connection = data.viewer?.libraryEntries;
@@ -267,16 +333,27 @@ export async function fetchAnnictSeasonWatchingProgress(
         });
         continue;
       }
-      const episodeNodes = work.episodes?.nodes ?? [];
-      let trackedCount = 0;
-      for (const ep of episodeNodes) {
-        if (ep?.viewerDidTrack) trackedCount += 1;
-      }
-      items.push({
+      const trackedCount = countTrackedEpisodes(work.episodes?.nodes);
+      const item: AnnictSeasonWatchingProgressItem = {
         annictWorkId: work.annictId,
         watchedEpisodesCount: Math.min(trackedCount, work.episodesCount),
         episodesCount: work.episodesCount,
-      });
+      };
+      items.push(item);
+
+      const episodePageInfo = work.episodes?.pageInfo;
+      if (
+        episodePageInfo?.hasNextPage &&
+        episodePageInfo.endCursor &&
+        trackedCount < work.episodesCount
+      ) {
+        pendingWorks.push({
+          item,
+          trackedCount,
+          after: episodePageInfo.endCursor,
+          seenCursors: new Set([episodePageInfo.endCursor]),
+        });
+      }
     }
 
     const { hasNextPage, endCursor } = connection.pageInfo;
@@ -284,6 +361,66 @@ export async function fetchAnnictSeasonWatchingProgress(
     if (!endCursor || seenCursors.has(endCursor)) break;
     seenCursors.add(endCursor);
     after = endCursor;
+  }
+
+  // 1 つの超長期作品に予算を吸われて他作品が 100 話止まりにならないよう、作品ごとに 1 ページずつ進める。
+  while (pendingWorks.length > 0 && remainingSubrequests > 0) {
+    const pending = pendingWorks.shift()!;
+    let data: WorkEpisodesProgressResponse;
+    try {
+      data = await withAnnictRetry(
+        () =>
+          annictGraphQL<WorkEpisodesProgressResponse>(
+            accessToken,
+            WORK_EPISODES_PROGRESS_QUERY,
+            { annictIds: [pending.item.annictWorkId], after: pending.after },
+            budgetedFetch,
+          ),
+        options.retryOptions,
+      );
+    } catch (err) {
+      if (err instanceof AnnictBudgetExhaustedError) {
+        pendingWorks.unshift(pending);
+        break;
+      }
+      throw err;
+    }
+
+    const work = data.searchWorks?.nodes?.find(
+      (n) => n?.annictId === pending.item.annictWorkId,
+    );
+    if (!work?.episodes) continue;
+
+    pending.trackedCount += countTrackedEpisodes(work.episodes.nodes);
+    pending.item.watchedEpisodesCount = Math.min(
+      pending.trackedCount,
+      pending.item.episodesCount,
+    );
+
+    const episodePageInfo = work.episodes.pageInfo;
+    if (
+      !episodePageInfo?.hasNextPage ||
+      !episodePageInfo.endCursor ||
+      pending.seenCursors.has(episodePageInfo.endCursor) ||
+      pending.trackedCount >= pending.item.episodesCount
+    ) {
+      continue;
+    }
+    pending.seenCursors.add(episodePageInfo.endCursor);
+    pending.after = episodePageInfo.endCursor;
+    pendingWorks.push(pending);
+  }
+
+  if (pendingWorks.length > 0) {
+    console.warn(
+      JSON.stringify({
+        level: "warn",
+        event: "season_watching_progress_budget_exhausted",
+        season,
+        budget: subrequestBudget,
+        remainingWorks: pendingWorks.length,
+      }),
+    );
   }
 
   return items;
