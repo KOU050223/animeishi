@@ -54,7 +54,7 @@ jest.mock("@mobile/features/me/useProfile", () => ({
 }));
 
 jest.mock("@mobile/features/favorites/useFavorites", () => ({
-  useFavorites: () => ({ data: [] }),
+  useFavoriteIdsQuery: () => ({ data: { annictWorkIds: [] } }),
 }));
 
 jest.mock("@mobile/features/social-links/socialLinks", () => ({
@@ -62,7 +62,7 @@ jest.mock("@mobile/features/social-links/socialLinks", () => ({
 }));
 
 jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
-  useWatchHistory: () => ({ data: [] }),
+  useWatchHistoryIndex: () => ({ data: { items: [] } }),
 }));
 
 jest.mock("@mobile/features/achievements/useAchievements", () => ({

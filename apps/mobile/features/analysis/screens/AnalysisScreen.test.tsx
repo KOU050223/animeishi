@@ -105,7 +105,9 @@ jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
     mutateAsync: jest.fn(() => Promise.resolve({})),
     isPending: false,
   }),
-  useWatchHistory: () => ({ data: Array(mockWatchHistoryCount).fill({}) }),
+  useWatchHistoryIndex: () => ({
+    data: { items: Array(mockWatchHistoryCount).fill({}) },
+  }),
   WATCH_STATUS_LABELS: {
     WATCHING: "視聴中",
     WATCHED: "視聴済",

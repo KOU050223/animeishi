@@ -127,8 +127,8 @@ jest.mock("@mobile/features/watch-history/useWatchHistory", () => {
     "@mobile/test-utils/mockWatchHistoryMutations",
   );
   return {
-    useWatchHistory: () => ({
-      data: mockWatchHistory,
+    useWatchHistoryIndex: () => ({
+      data: mockWatchHistory ? { items: mockWatchHistory } : undefined,
       dataUpdatedAt: mockWatchHistoryUpdatedAt,
     }),
     useUpsertWatchHistory: () => ({

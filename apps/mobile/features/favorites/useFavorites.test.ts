@@ -2,33 +2,39 @@ import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { createTestQueryClient } from "@mobile/test-utils/queryClient";
-import type { QueryClient } from "@tanstack/react-query";
+import type { InfiniteData, QueryClient } from "@tanstack/react-query";
 import {
   nextFavoriteAction,
   matchesFavoriteQuery,
   useAddFavorite,
   useRemoveFavorite,
+  useFavoritesPages,
 } from "@mobile/features/favorites/useFavorites";
+import {
+  favoriteQueries,
+  type FavoriteIdsResponse,
+  type FavoritePageResponse,
+} from "@mobile/lib/queries/favorites";
 import { useCommonPoints } from "@mobile/features/users/useCommonPoints";
 import { loggedInUser, resetAuth } from "@mobile/test-utils/auth";
 import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 let mockFavoriteMatchCount = 0;
+const mockFavoritePost = jest.fn();
+const mockFavoriteDelete = jest.fn();
+const mockFavoriteItemsGet = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
 jest.mock("@mobile/lib/api", () => ({
   readOkJson: (res: { json(): Promise<unknown> }) => res.json(),
   apiClient: {
     me: {
       favorites: {
+        items: {
+          $get: (...args: unknown[]) => mockFavoriteItemsGet(...args),
+        },
         ":annictWorkId": {
-          $post: async () => {
-            mockFavoriteMatchCount = 1;
-            return { ok: true, json: async () => ({}) };
-          },
-          $delete: async () => {
-            mockFavoriteMatchCount = 0;
-            return { ok: true, headers: { get: () => "" } };
-          },
+          $post: (...args: unknown[]) => mockFavoritePost(...args),
+          $delete: (...args: unknown[]) => mockFavoriteDelete(...args),
         },
       },
     },
@@ -116,9 +122,18 @@ describe("推しを変更した後の共通点", () => {
   let client: QueryClient;
   beforeEach(async () => {
     resetAuth();
+    jest.clearAllMocks();
     loggedInUser({ userId: "user_me" });
     setMockClerkState({ getToken: async () => "test-token" });
     mockFavoriteMatchCount = 0;
+    mockFavoritePost.mockImplementation(async () => {
+      mockFavoriteMatchCount = 1;
+      return { ok: true, json: async () => ({}) };
+    });
+    mockFavoriteDelete.mockImplementation(async () => {
+      mockFavoriteMatchCount = 0;
+      return { ok: true, headers: { get: () => "" } };
+    });
     client = createTestQueryClient({
       defaultOptions: { queries: { retry: false } },
     });
@@ -149,6 +164,153 @@ describe("推しを変更した後の共通点", () => {
     });
     await waitFor(() =>
       expect(result.current.common.data?.favoriteTogether).toHaveLength(0),
+    );
+  });
+
+  it("推し追加・解除時に軽量キャッシュと一覧ページキャッシュの両方を楽観更新し、失敗時はロールバックする", async () => {
+    const idsKey = favoriteQueries.ids.key("user_me");
+    const pagesKey = favoriteQueries.pages.key("user_me", {});
+    client.setQueryData<FavoriteIdsResponse>(idsKey, {
+      annictWorkIds: [1],
+    });
+    client.setQueryData<InfiniteData<FavoritePageResponse>>(pagesKey, {
+      pageParams: [undefined],
+      pages: [
+        {
+          items: [
+            {
+              id: 10,
+              userId: "user_me",
+              annictWorkId: 1,
+              createdAt: "2026-01-01T00:00:00.000Z",
+              title: "推し1",
+              titleKana: null,
+              titleEn: null,
+              seasonName: null,
+              seasonYear: null,
+              imageUrl: null,
+              resolvedImageUrl: null,
+              imageSource: null,
+              imageR2Key: null,
+              watchersCount: null,
+              hostedImageUrl: null,
+            },
+          ],
+          nextCursor: null,
+          totalCount: 1,
+          allCount: 1,
+        },
+      ],
+    });
+
+    let rejectAdd: (err: unknown) => void = () => {};
+    mockFavoritePost.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectAdd = reject;
+        }),
+    );
+    let rejectRemove: (err: unknown) => void = () => {};
+    mockFavoriteDelete.mockImplementationOnce(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectRemove = reject;
+        }),
+    );
+
+    const wrapper = ({ children }: { children: React.ReactNode }) =>
+      React.createElement(QueryClientProvider, { client }, children);
+    const { result } = await renderHook(
+      () => ({
+        add: useAddFavorite(),
+        remove: useRemoveFavorite(),
+      }),
+      { wrapper },
+    );
+
+    await act(() => {
+      result.current.add.mutate(2);
+    });
+    await waitFor(() =>
+      expect(
+        client.getQueryData<FavoriteIdsResponse>(idsKey)?.annictWorkIds,
+      ).toEqual([2, 1]),
+    );
+
+    await act(async () => {
+      rejectAdd(new Error("failed"));
+    });
+    await waitFor(() => expect(result.current.add.isError).toBe(true));
+    expect(
+      client.getQueryData<FavoriteIdsResponse>(idsKey)?.annictWorkIds,
+    ).toEqual([1]);
+
+    await act(() => {
+      result.current.remove.mutate(1);
+    });
+    await waitFor(() => {
+      expect(
+        client.getQueryData<FavoriteIdsResponse>(idsKey)?.annictWorkIds,
+      ).toEqual([]);
+      expect(
+        client.getQueryData<InfiniteData<FavoritePageResponse>>(pagesKey)
+          ?.pages[0]?.items,
+      ).toEqual([]);
+    });
+
+    await act(async () => {
+      rejectRemove(new Error("failed"));
+    });
+    await waitFor(() => expect(result.current.remove.isError).toBe(true));
+    expect(
+      client.getQueryData<FavoriteIdsResponse>(idsKey)?.annictWorkIds,
+    ).toEqual([1]);
+    expect(
+      client
+        .getQueryData<InfiniteData<FavoritePageResponse>>(pagesKey)
+        ?.pages[0]?.items.map((i) => i.annictWorkId),
+    ).toEqual([1]);
+  });
+
+  it("useFavoritesPages: nextCursor で次ページを読み込んで結合する", async () => {
+    mockFavoriteItemsGet
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          items: [{ annictWorkId: 1, title: "推し1" }],
+          nextCursor: "100_1",
+          totalCount: 2,
+          allCount: 2,
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          items: [{ annictWorkId: 2, title: "推し2" }],
+          nextCursor: null,
+          totalCount: 2,
+          allCount: 2,
+        }),
+      });
+
+    const wrapper = ({ children }: { children: React.ReactNode }) =>
+      React.createElement(QueryClientProvider, { client }, children);
+    const { result } = await renderHook(
+      () => useFavoritesPages({ sort: "addedAt", limit: 1 }),
+      { wrapper },
+    );
+
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    expect(result.current.hasNextPage).toBe(true);
+
+    await act(async () => {
+      await result.current.fetchNextPage();
+    });
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+    expect(result.current.items.map((i) => i.annictWorkId)).toEqual([1, 2]);
+    expect(mockFavoriteItemsGet).toHaveBeenLastCalledWith(
+      { query: { sort: "addedAt", limit: "1", cursor: "100_1" } },
+      expect.any(Object),
     );
   });
 });

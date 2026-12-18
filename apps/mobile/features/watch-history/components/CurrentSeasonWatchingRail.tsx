@@ -12,12 +12,15 @@ import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
 import { currentSeason } from "@mobile/components/anime-list/animeListUtils";
 import type { SeasonKey } from "@mobile/components/anime-list/animeListUtils";
 import { useAnnictConnection } from "@mobile/features/annict";
-import { filterWatchingBySeason } from "@mobile/features/watch-history/currentSeasonWatching";
 import { WorkDetailPressable } from "@mobile/components/anime-list/WorkDetailPressable";
 import type { TranslationKey } from "@mobile/lib/i18n/keys";
 import { Text } from "@mobile/components/ui";
 import { Skeleton, SkeletonGroup } from "@mobile/components/ui/Skeleton";
-import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
+import {
+  useWatchHistoryIndex,
+  useWatchHistoryPages,
+  type WatchHistoryItem,
+} from "@mobile/features/watch-history/useWatchHistory";
 import {
   useSeasonWatchingProgress,
   type SeasonWatchingProgressItem,
@@ -42,10 +45,27 @@ export function CurrentSeasonWatchingRail({
   const { t } = useTranslation();
   const router = useRouter();
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
-  const { data, isLoading, isError, refetch } = useWatchHistory();
   const { year, key } = currentSeason();
   const seasonCode = `${year}-${key}`;
-  const works = filterWatchingBySeason(data ?? [], seasonCode);
+  const indexQuery = useWatchHistoryIndex();
+  const initialSyncPending =
+    isConnected && indexQuery.data === undefined && indexQuery.isLoading;
+  const pagesQuery = useWatchHistoryPages({
+    states: ["WATCHING"],
+    season: seasonCode,
+    limit: 100,
+    enabled: !initialSyncPending,
+  });
+  const works = pagesQuery.items;
+  const isLoading =
+    initialSyncPending || (pagesQuery.isLoading && !pagesQuery.hasData);
+  const isError =
+    (pagesQuery.isError && !pagesQuery.hasData) ||
+    (indexQuery.isError && !indexQuery.data && !pagesQuery.hasData);
+  const refetch = async () => {
+    await indexQuery.refetch();
+    await pagesQuery.refetch();
+  };
   const { byWorkId: progressByWorkId, refetch: refetchProgress } =
     useSeasonWatchingProgress(seasonCode, works.length > 0);
 
@@ -96,9 +116,7 @@ export function CurrentSeasonWatchingRail({
   );
 }
 
-type WatchingWork = NonNullable<
-  ReturnType<typeof useWatchHistory>["data"]
->[number];
+type WatchingWork = WatchHistoryItem;
 
 function WatchingRailBody({
   isConnectionLoading,

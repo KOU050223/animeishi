@@ -28,7 +28,7 @@ let mockProfile: {
   isError: boolean;
 };
 let mockFavorites: {
-  data: unknown[] | undefined;
+  data: { annictWorkIds: number[] } | undefined;
   isLoading: boolean;
   isError: boolean;
 };
@@ -38,7 +38,7 @@ jest.mock("@mobile/features/me/useProfile", () => ({
 }));
 
 jest.mock("@mobile/features/favorites/useFavorites", () => ({
-  useFavorites: () => mockFavorites,
+  useFavoriteIdsQuery: () => mockFavorites,
 }));
 
 beforeEach(async () => {
@@ -51,7 +51,11 @@ beforeEach(async () => {
     isLoading: false,
     isError: false,
   };
-  mockFavorites = { data: [1, 2, 3], isLoading: false, isError: false };
+  mockFavorites = {
+    data: { annictWorkIds: [1, 2, 3] },
+    isLoading: false,
+    isError: false,
+  };
 });
 
 describe("useMeishiCompletion", () => {

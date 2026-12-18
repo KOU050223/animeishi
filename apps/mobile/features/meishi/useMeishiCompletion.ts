@@ -4,7 +4,7 @@ import type { MeishiCompletionStep } from "./completion";
 import { defaultCard } from "./library";
 import { loadMeishiLibrary } from "./storage";
 import type { MeishiDocument } from "./types";
-import { useFavorites } from "@mobile/features/favorites/useFavorites";
+import { useFavoriteIdsQuery } from "@mobile/features/favorites/useFavorites";
 import { useProfile } from "@mobile/features/me/useProfile";
 
 export type MeishiCompletion = {
@@ -26,7 +26,7 @@ export function useMeishiCompletion(): MeishiCompletion {
     data: favorites,
     isLoading: favoritesLoading,
     isError: favoritesError,
-  } = useFavorites();
+  } = useFavoriteIdsQuery();
   const [document, setDocument] = useState<MeishiDocument | null>(null);
   const [docLoaded, setDocLoaded] = useState(false);
   const [docError, setDocError] = useState(false);
@@ -66,7 +66,7 @@ export function useMeishiCompletion(): MeishiCompletion {
   const input = {
     profileImageUrl: profile?.profileImageUrl,
     username: profile?.username,
-    favoritesCount: favorites?.length ?? 0,
+    favoritesCount: favorites?.annictWorkIds.length ?? 0,
     document,
   };
   const missing = missingMeishiCompletionSteps(input);

@@ -38,7 +38,7 @@ export function useGenerateAnalysis() {
   return useMutation({
     mutationFn: async (): Promise<GenerateAnalysisResponse> => {
       if (isConnected) {
-        await apiClient.me["watch-histories"].$get(
+        await apiClient.me["watch-histories"].index.$get(
           {},
           {
             fetch: apiFetch({
@@ -72,9 +72,7 @@ export function useGenerateAnalysis() {
         queryKey: userId ? analysisQueryKey(userId) : ANALYSIS_QUERY_KEY,
       });
       void queryClient.invalidateQueries({
-        queryKey: userId
-          ? [...WATCH_HISTORY_QUERY_KEY, userId]
-          : WATCH_HISTORY_QUERY_KEY,
+        queryKey: WATCH_HISTORY_QUERY_KEY,
       });
     },
   });

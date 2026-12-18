@@ -1,4 +1,8 @@
-import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import {
+  infiniteQueryOptions,
+  queryOptions,
+  type InfiniteData,
+} from "@tanstack/react-query";
 import type { InferResponseType } from "hono/client";
 import { WORKS_LOOKUP_MAX_IDS } from "@animeishi/shared";
 import { apiClient, apiFetch, readOkJson } from "@mobile/lib/api";
@@ -7,7 +11,10 @@ import {
   WATCH_HISTORY_QUERY_KEY,
   WATCH_HISTORY_WRITE_SCOPE,
 } from "@mobile/features/watch-history/watchHistoryKey";
-import type { WatchHistoryItem } from "@mobile/lib/queries/watchHistories";
+import type {
+  WatchHistoryIndexResponse,
+  WatchHistoryPageResponse,
+} from "@mobile/lib/queries/watchHistories";
 
 export function dedupeWorksById<T extends { annictWorkId: number }>(
   works: readonly T[],
@@ -166,35 +173,83 @@ export const workQueries = {
                 m.options.scope?.id === WATCH_HISTORY_WRITE_SCOPE,
             }) > 0;
           if (!writesPending && args.userId && args.isConnected) {
-            const historyKey = [
+            const indexKey = [
               ...WATCH_HISTORY_QUERY_KEY,
+              "index",
               args.userId,
             ] as const;
-            const updatedAt = client.getQueryState(historyKey)?.dataUpdatedAt;
-            client.setQueryData<WatchHistoryItem[]>(
-              historyKey,
+            const updatedAt = client.getQueryState(indexKey)?.dataUpdatedAt;
+            client.setQueryData<WatchHistoryIndexResponse>(
+              indexKey,
               (old) => {
                 if (!old) return undefined;
-                const index = old.findIndex(
+                const index = old.items.findIndex(
                   (item) => item.annictWorkId === args.annictWorkId,
                 );
-                const existing = old[index];
+                const existing = old.items[index];
                 // 変化が無いときは undefined を返して書き込み自体を行わない
                 // （setQueryData は同じ配列を返しても dataUpdatedAt を更新する）。
                 if (existing == null || json.work == null) return undefined;
                 if (existing.state === json.work.state) return undefined;
                 const state = json.work.state;
                 if (state == null) {
-                  return old.filter(
-                    (item) => item.annictWorkId !== args.annictWorkId,
-                  );
+                  return {
+                    ...old,
+                    items: old.items.filter(
+                      (item) => item.annictWorkId !== args.annictWorkId,
+                    ),
+                  };
                 }
-                return old.map((item, i) =>
-                  i === index ? { ...item, state } : item,
-                );
+                return {
+                  ...old,
+                  items: old.items.map((item, i) =>
+                    i === index ? { ...item, state } : item,
+                  ),
+                };
               },
               updatedAt == null ? undefined : { updatedAt },
             );
+
+            const pagesAllKey = [
+              ...WATCH_HISTORY_QUERY_KEY,
+              "pages",
+              args.userId,
+            ] as const;
+            const nextState = json.work?.state;
+            if (json.work != null) {
+              client.setQueriesData<InfiniteData<WatchHistoryPageResponse>>(
+                { queryKey: pagesAllKey },
+                (old) => {
+                  if (!old) return undefined;
+                  let changed = false;
+                  const pages = old.pages.map((page) => {
+                    const idx = page.items.findIndex(
+                      (item) => item.annictWorkId === args.annictWorkId,
+                    );
+                    if (idx < 0) return page;
+                    const existing = page.items[idx];
+                    if (!existing || existing.state === nextState) return page;
+                    changed = true;
+                    if (nextState == null) {
+                      return {
+                        ...page,
+                        items: page.items.filter(
+                          (item) => item.annictWorkId !== args.annictWorkId,
+                        ),
+                      };
+                    }
+                    return {
+                      ...page,
+                      items: page.items.map((item, i) =>
+                        i === idx ? { ...item, state: nextState } : item,
+                      ),
+                    };
+                  });
+                  if (!changed) return undefined;
+                  return { ...old, pages };
+                },
+              );
+            }
           }
           return json;
         },

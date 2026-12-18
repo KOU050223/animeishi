@@ -73,8 +73,8 @@ const mockHistories: {
   isLoading: boolean;
 } = { data: [], isLoading: false };
 jest.mock("@mobile/features/watch-history/useWatchHistory", () => ({
-  useWatchHistory: () => ({
-    data: mockHistories.data,
+  useWatchHistoryIndex: () => ({
+    data: mockHistories.data ? { items: mockHistories.data } : undefined,
     isLoading: mockHistories.isLoading,
   }),
   WATCH_STATUS_LABELS: jest.requireActual(

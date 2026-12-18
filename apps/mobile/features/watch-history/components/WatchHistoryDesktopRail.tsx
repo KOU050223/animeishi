@@ -1,4 +1,3 @@
-import { useMemo } from "react";
 import { Pressable, View } from "react-native";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
@@ -6,16 +5,15 @@ import { useTranslation } from "react-i18next";
 import { Text } from "@mobile/components/ui";
 import { useThemeColors } from "@mobile/lib/theme";
 import { useAnalysis } from "@mobile/features/analysis/useAnalysis";
-import type { WatchHistoryItem } from "@mobile/features/watch-history/useWatchHistory";
-import { computeWatchHistorySummary } from "@mobile/features/watch-history/watchHistoryStats";
+import type { WatchHistorySummary } from "@mobile/features/watch-history/watchHistoryStats";
 
 const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 
 export function WatchHistoryDesktopRail({
-  histories,
+  summary,
   horizontal = false,
 }: {
-  histories: readonly WatchHistoryItem[];
+  summary: WatchHistorySummary;
   horizontal?: boolean;
 }) {
   const { t } = useTranslation();
@@ -24,10 +22,6 @@ export function WatchHistoryDesktopRail({
   const { data: analysisData } = useAnalysis();
   const analysis = analysisData?.analysis ?? null;
 
-  const summary = useMemo(
-    () => computeWatchHistorySummary(histories),
-    [histories],
-  );
   const maxMonthCount = Math.max(...summary.monthlyCounts, 1);
 
   const noteText =

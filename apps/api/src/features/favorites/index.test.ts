@@ -4,7 +4,11 @@ import { Hono } from "hono";
 import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
 import { favorites } from "@api/features/favorites";
-import { users, annictWorks } from "@api/db/schema";
+import {
+  users,
+  annictWorks,
+  favorites as favoritesTable,
+} from "@api/db/schema";
 
 vi.mock("@clerk/hono", () => ({
   clerkMiddleware: () => async (_c: unknown, next: () => Promise<void>) => {
@@ -65,14 +69,29 @@ describe("お気に入り API", () => {
   });
 
   describe("認証なし", () => {
-    it("GET /me/favorites: 401 を返す", async () => {
+    it("GET /me/favorites/ids: 401 を返す", async () => {
       vi.mocked(getAuth).mockReturnValue(
         null as unknown as ReturnType<typeof getAuth>,
       );
 
       const app = buildApp();
       const res = await app.request(
-        "/me/favorites",
+        "/me/favorites/ids",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+
+      expect(res.status).toBe(401);
+    });
+
+    it("GET /me/favorites/items: 401 を返す", async () => {
+      vi.mocked(getAuth).mockReturnValue(
+        null as unknown as ReturnType<typeof getAuth>,
+      );
+
+      const app = buildApp();
+      const res = await app.request(
+        "/me/favorites/items",
         { method: "GET" },
         TEST_BINDINGS,
       );
@@ -88,17 +107,49 @@ describe("お気に入り API", () => {
       } as ReturnType<typeof getAuth>);
     });
 
-    it("GET /me/favorites: 初期状態は空配列", async () => {
+    it("旧 GET /me/favorites は削除済みで 404 を返す", async () => {
+      const res = await buildApp().request(
+        "/me/favorites",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(res.status).toBe(404);
+    });
+
+    it("GET /me/favorites/ids: 初期状態は空配列", async () => {
       const app = buildApp();
       const res = await app.request(
-        "/me/favorites",
+        "/me/favorites/ids",
         { method: "GET" },
         TEST_BINDINGS,
       );
 
       expect(res.status).toBe(200);
-      const body = await res.json<unknown[]>();
-      expect(body).toEqual([]);
+      const body = await res.json<{ annictWorkIds: number[] }>();
+      expect(body).toEqual({ annictWorkIds: [] });
+    });
+
+    it("GET /me/favorites/items: 初期状態は空ページ", async () => {
+      const app = buildApp();
+      const res = await app.request(
+        "/me/favorites/items",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+
+      expect(res.status).toBe(200);
+      const body = await res.json<{
+        items: unknown[];
+        nextCursor: string | null;
+        totalCount: number;
+        allCount: number;
+      }>();
+      expect(body).toEqual({
+        items: [],
+        nextCursor: null,
+        totalCount: 0,
+        allCount: 0,
+      });
     });
 
     it("POST /me/favorites/:annictWorkId: お気に入りに追加できる", async () => {
@@ -131,15 +182,15 @@ describe("お気に入り API", () => {
       expect(res.status).toBe(201);
 
       const getRes = await app.request(
-        "/me/favorites",
+        "/me/favorites/ids",
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = await getRes.json<unknown[]>();
-      expect(body).toHaveLength(1);
+      const body = await getRes.json<{ annictWorkIds: number[] }>();
+      expect(body.annictWorkIds).toEqual([ANNICT_WORK_ID]);
     });
 
-    it("POST /me/favorites/:annictWorkId: 追加後 GET で取得できる", async () => {
+    it("POST /me/favorites/:annictWorkId: 追加後 /ids と /items で取得できる", async () => {
       const app = buildApp();
 
       await app.request(
@@ -148,16 +199,36 @@ describe("お気に入り API", () => {
         TEST_BINDINGS,
       );
 
-      const res = await app.request(
-        "/me/favorites",
+      const idsRes = await app.request(
+        "/me/favorites/ids",
         { method: "GET" },
         TEST_BINDINGS,
       );
+      expect(idsRes.status).toBe(200);
+      expect(await idsRes.json<{ annictWorkIds: number[] }>()).toEqual({
+        annictWorkIds: [ANNICT_WORK_ID],
+      });
 
-      expect(res.status).toBe(200);
-      const body = await res.json<{ annictWorkId: number }[]>();
-      expect(body).toHaveLength(1);
-      expect(body[0]?.annictWorkId).toBe(ANNICT_WORK_ID);
+      const itemsRes = await app.request(
+        "/me/favorites/items",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(itemsRes.status).toBe(200);
+      const body = await itemsRes.json<{
+        items: { annictWorkId: number; hostedImageUrl: string | null }[];
+        nextCursor: string | null;
+        totalCount: number;
+        allCount: number;
+      }>();
+      expect(body.items).toHaveLength(1);
+      expect(body.items[0]?.annictWorkId).toBe(ANNICT_WORK_ID);
+      expect(body.items[0]?.hostedImageUrl).toContain(
+        `/images/works/${ANNICT_WORK_ID}`,
+      );
+      expect(body.totalCount).toBe(1);
+      expect(body.allCount).toBe(1);
+      expect(body.nextCursor).toBeNull();
     });
 
     it("DELETE /me/favorites/:annictWorkId: お気に入りを削除できる", async () => {
@@ -177,12 +248,153 @@ describe("お気に入り API", () => {
       expect(deleteRes.status).toBe(200);
 
       const getRes = await app.request(
-        "/me/favorites",
+        "/me/favorites/ids",
         { method: "GET" },
         TEST_BINDINGS,
       );
-      const body = await getRes.json<unknown[]>();
-      expect(body).toHaveLength(0);
+      const body = await getRes.json<{ annictWorkIds: number[] }>();
+      expect(body.annictWorkIds).toEqual([]);
+    });
+
+    it("GET /me/favorites/items: カーソルページングで重複・欠落なく全件取得できる（addedAt / title / seasonYear / watchersCount）", async () => {
+      const t1 = new Date("2026-01-01T00:00:00Z");
+      const t2 = new Date("2026-02-01T00:00:00Z");
+      const t3 = new Date("2026-03-01T00:00:00Z");
+      await db.insert(annictWorks).values([
+        {
+          annictWorkId: 401,
+          title: "いぬアニメ",
+          titleKana: "イヌアニメ",
+          seasonName: "2024-winter",
+          seasonYear: 2024,
+          watchersCount: 500,
+          updatedAt: t1,
+        },
+        {
+          annictWorkId: 402,
+          title: "あめアニメ",
+          titleKana: "アメアニメ",
+          seasonName: "2024-autumn",
+          seasonYear: 2024,
+          watchersCount: 2000,
+          updatedAt: t2,
+        },
+        {
+          annictWorkId: 403,
+          title: "うみアニメ",
+          titleKana: "ウミアニメ",
+          seasonName: null,
+          seasonYear: null,
+          watchersCount: null,
+          updatedAt: t2,
+        },
+        {
+          annictWorkId: 404,
+          title: "えきアニメ",
+          titleKana: "エキアニメ",
+          seasonName: "2018-summer",
+          seasonYear: 2018,
+          watchersCount: 5000,
+          updatedAt: t3,
+        },
+      ]);
+      await db.insert(favoritesTable).values([
+        { userId: USER_ID, annictWorkId: 401, createdAt: t1 },
+        { userId: USER_ID, annictWorkId: 402, createdAt: t2 },
+        { userId: USER_ID, annictWorkId: 403, createdAt: t2 },
+        { userId: USER_ID, annictWorkId: 404, createdAt: t3 },
+      ]);
+
+      const app = buildApp();
+      const collectAll = async (sort: string) => {
+        const ids: number[] = [];
+        let cursor: string | null = null;
+        for (let page = 0; page < 5; page++) {
+          const qs = new URLSearchParams({ sort, limit: "2" });
+          if (cursor) qs.set("cursor", cursor);
+          const res = await app.request(
+            `/me/favorites/items?${qs.toString()}`,
+            { method: "GET" },
+            TEST_BINDINGS,
+          );
+          expect(res.status).toBe(200);
+          const body = await res.json<{
+            items: { annictWorkId: number }[];
+            nextCursor: string | null;
+            totalCount: number;
+            allCount: number;
+          }>();
+          expect(body.totalCount).toBe(4);
+          expect(body.allCount).toBe(4);
+          ids.push(...body.items.map((item) => item.annictWorkId));
+          cursor = body.nextCursor;
+          if (!cursor) break;
+        }
+        expect(cursor).toBeNull();
+        return ids;
+      };
+
+      expect(await collectAll("addedAt")).toEqual([404, 403, 402, 401]);
+      expect(await collectAll("title")).toEqual([402, 401, 403, 404]);
+      expect(await collectAll("seasonYear")).toEqual([402, 401, 404, 403]);
+      expect(await collectAll("watchersCount")).toEqual([404, 402, 401, 403]);
+    });
+
+    it("GET /me/favorites/items: q でタイトル・ひらがな・英語タイトルを絞り込める", async () => {
+      const now = new Date();
+      await db.insert(annictWorks).values([
+        {
+          annictWorkId: 501,
+          title: "Re:ゼロから始める異世界生活",
+          titleKana: "リゼロカラハジメルイセカイセイカツ",
+          titleEn: "Re:Zero",
+          updatedAt: now,
+        },
+        {
+          annictWorkId: 502,
+          title: "鬼滅の刃",
+          titleKana: "キメツノヤイバ",
+          titleEn: "Demon Slayer",
+          updatedAt: now,
+        },
+      ]);
+      await db.insert(favoritesTable).values([
+        { userId: USER_ID, annictWorkId: 501, createdAt: now },
+        { userId: USER_ID, annictWorkId: 502, createdAt: now },
+      ]);
+
+      const app = buildApp();
+      const byKana = await app.request(
+        `/me/favorites/items?q=${encodeURIComponent("りぜろ")}`,
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      const byKanaBody = await byKana.json<{
+        items: { annictWorkId: number }[];
+        totalCount: number;
+        allCount: number;
+      }>();
+      expect(byKanaBody.items.map((i) => i.annictWorkId)).toEqual([501]);
+      expect(byKanaBody.totalCount).toBe(1);
+      expect(byKanaBody.allCount).toBe(2);
+
+      const byEn = await app.request(
+        `/me/favorites/items?q=${encodeURIComponent("demon")}`,
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      const byEnBody = await byEn.json<{ items: { annictWorkId: number }[] }>();
+      expect(byEnBody.items.map((i) => i.annictWorkId)).toEqual([502]);
+    });
+
+    it("GET /me/favorites/items: 不正なカーソルは 400 invalid_cursor を返す", async () => {
+      const res = await buildApp().request(
+        "/me/favorites/items?cursor=bad_cursor",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(res.status).toBe(400);
+      expect((await res.json<{ code: string }>()).code).toBe("invalid_cursor");
     });
 
     it("POST /me/favorites/:annictWorkId: 存在しない作品IDは 404", async () => {
