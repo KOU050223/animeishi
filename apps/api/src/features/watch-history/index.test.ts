@@ -183,14 +183,44 @@ describe("視聴履歴 API", () => {
   });
 
   describe("認証なし", () => {
-    it("GET /me/watch-histories: 401 を返す", async () => {
+    it("GET /me/watch-histories/index: 401 を返す", async () => {
       vi.mocked(getAuth).mockReturnValue(
         null as unknown as ReturnType<typeof getAuth>,
       );
 
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+
+      expect(res.status).toBe(401);
+    });
+
+    it("GET /me/watch-histories/items: 401 を返す", async () => {
+      vi.mocked(getAuth).mockReturnValue(
+        null as unknown as ReturnType<typeof getAuth>,
+      );
+
+      const app = buildApp();
+      const res = await app.request(
+        "/me/watch-histories/items",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+
+      expect(res.status).toBe(401);
+    });
+
+    it("GET /me/watch-histories/summary: 401 を返す", async () => {
+      vi.mocked(getAuth).mockReturnValue(
+        null as unknown as ReturnType<typeof getAuth>,
+      );
+
+      const app = buildApp();
+      const res = await app.request(
+        "/me/watch-histories/summary",
         { method: "GET" },
         TEST_BINDINGS,
       );
@@ -206,10 +236,19 @@ describe("視聴履歴 API", () => {
       } as ReturnType<typeof getAuth>);
     });
 
-    it("GET /me/watch-histories: X-Annict-Token が無ければ 401", async () => {
+    it("旧 GET /me/watch-histories は削除済みで 404 を返す", async () => {
+      const res = await buildApp().request(
+        "/me/watch-histories",
+        { method: "GET", headers: ANNICT_HEADER },
+        TEST_BINDINGS,
+      );
+      expect(res.status).toBe(404);
+    });
+
+    it("GET /me/watch-histories/index: X-Annict-Token が無ければ 401", async () => {
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET" },
         TEST_BINDINGS,
       );
@@ -219,21 +258,21 @@ describe("視聴履歴 API", () => {
       expect(body.code).toBe("annict_token_required");
     });
 
-    it("GET /me/watch-histories: Annict ライブラリが空なら空配列", async () => {
+    it("GET /me/watch-histories/index: Annict ライブラリが空なら空配列", async () => {
       mockAnnictLibrary([]);
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
 
       expect(res.status).toBe(200);
-      const body = await res.json<unknown[]>();
-      expect(body).toEqual([]);
+      const body = await res.json<{ items: unknown[] }>();
+      expect(body).toEqual({ items: [] });
     });
 
-    it("GET /me/watch-histories: Annict libraryEntries を read-through 全置換する", async () => {
+    it("GET /me/watch-histories/index: Annict libraryEntries を read-through 全置換し軽量一覧を返す", async () => {
       const app = buildApp();
       await db.insert(watchHistoryTable).values({
         userId: USER_ID,
@@ -249,28 +288,29 @@ describe("視聴履歴 API", () => {
       ]);
 
       const res = await app.request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
 
       expect(res.status).toBe(200);
-      const body = await res.json<
-        {
-          annictWorkId: number;
-          state: string;
-        }[]
-      >();
-      expect(body).toHaveLength(2);
-      expect(body.find((h) => h.annictWorkId === ANNICT_WORK_ID)?.state).toBe(
-        "WATCHED",
-      );
-      expect(body.find((h) => h.annictWorkId === NEW_WORK)?.state).toBe(
+      const body = await res.json<{
+        items: { annictWorkId: number; state: string }[];
+      }>();
+      expect(body.items).toHaveLength(2);
+      expect(
+        body.items.find((h) => h.annictWorkId === ANNICT_WORK_ID)?.state,
+      ).toBe("WATCHED");
+      expect(body.items.find((h) => h.annictWorkId === NEW_WORK)?.state).toBe(
         "WANNA_WATCH",
       );
+      expect(Object.keys(body.items[0]!).toSorted()).toEqual([
+        "annictWorkId",
+        "state",
+      ]);
     });
 
-    it("GET /me/watch-histories: Annict の viewer が欠けても既存履歴を消さない", async () => {
+    it("GET /me/watch-histories/index: Annict の viewer が欠けても既存履歴を消さない", async () => {
       await db.insert(watchHistoryTable).values({
         userId: USER_ID,
         annictWorkId: ANNICT_WORK_ID,
@@ -285,7 +325,7 @@ describe("視聴履歴 API", () => {
       );
 
       const res = await buildApp().request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -298,7 +338,7 @@ describe("視聴履歴 API", () => {
       expect(stored?.state).toBe("WATCHING");
     });
 
-    it("GET /me/watch-histories: 取得不能な作品を残して正常な作品を同期する", async () => {
+    it("GET /me/watch-histories/index: 取得不能な作品を残して正常な作品を同期する", async () => {
       await db.insert(watchHistoryTable).values({
         userId: USER_ID,
         annictWorkId: ANNICT_WORK_ID,
@@ -311,31 +351,25 @@ describe("視聴履歴 API", () => {
       ]);
 
       const res = await buildApp().request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
 
       expect(res.status).toBe(200);
-      const body = await res.json<
-        {
-          annictWorkId: number;
-          state: string;
-        }[]
-      >();
-      expect(body).toEqual(
+      const body = await res.json<{
+        items: { annictWorkId: number; state: string }[];
+      }>();
+      expect(body.items).toEqual(
         expect.arrayContaining([
-          expect.objectContaining({
-            annictWorkId: ANNICT_WORK_ID,
-            state: "WATCHED",
-          }),
-          expect.objectContaining({ annictWorkId: 67890, state: "WATCHING" }),
+          { annictWorkId: ANNICT_WORK_ID, state: "WATCHED" },
+          { annictWorkId: 67890, state: "WATCHING" },
         ]),
       );
-      expect(body).toHaveLength(2);
+      expect(body.items).toHaveLength(2);
     });
 
-    it("GET /me/watch-histories: 部分応答でも work が解決できたステータス解除は反映する", async () => {
+    it("GET /me/watch-histories/index: 部分応答でも work が解決できたステータス解除は反映する", async () => {
       const MISSING_WORK_ID = 67890;
       await db.insert(annictWorks).values({
         annictWorkId: MISSING_WORK_ID,
@@ -363,47 +397,44 @@ describe("視聴履歴 API", () => {
       ]);
 
       const res = await buildApp().request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
 
       expect(res.status).toBe(200);
-      const body = await res.json<
-        {
-          annictWorkId: number;
-          state: string;
-        }[]
-      >();
-      expect(body).toEqual([
-        expect.objectContaining({
-          annictWorkId: MISSING_WORK_ID,
-          state: "WATCHED",
-        }),
+      const body = await res.json<{
+        items: { annictWorkId: number; state: string }[];
+      }>();
+      expect(body.items).toEqual([
+        { annictWorkId: MISSING_WORK_ID, state: "WATCHED" },
       ]);
     });
 
-    it("GET /me/watch-histories: watchersCount をキャッシュして応答に載せる", async () => {
+    it("GET /me/watch-histories/index: watchersCount をキャッシュして /items の応答に載せる", async () => {
       mockAnnictLibrary([
         { annictId: ANNICT_WORK_ID, state: "WATCHED", watchersCount: 1234 },
       ]);
 
       const app = buildApp();
-      const res = await app.request(
-        "/me/watch-histories",
+      const indexRes = await app.request(
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
+      expect(indexRes.status).toBe(200);
 
-      expect(res.status).toBe(200);
-      const body = await res.json<
-        {
-          annictWorkId: number;
-          watchersCount: number | null;
-        }[]
-      >();
-      expect(body).toHaveLength(1);
-      expect(body[0]?.watchersCount).toBe(1234);
+      const itemsRes = await app.request(
+        "/me/watch-histories/items",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(itemsRes.status).toBe(200);
+      const body = await itemsRes.json<{
+        items: { annictWorkId: number; watchersCount: number | null }[];
+      }>();
+      expect(body.items).toHaveLength(1);
+      expect(body.items[0]?.watchersCount).toBe(1234);
 
       const row = await db.query.annictWorks.findFirst({
         where: (t, { eq }) => eq(t.annictWorkId, ANNICT_WORK_ID),
@@ -411,7 +442,7 @@ describe("視聴履歴 API", () => {
       expect(row?.watchersCount).toBe(1234);
     });
 
-    it("GET /me/watch-histories: NO_STATE の作品は履歴に含めない", async () => {
+    it("GET /me/watch-histories/index: NO_STATE の作品は履歴に含めない", async () => {
       mockAnnictLibrary([
         { annictId: ANNICT_WORK_ID, state: "WATCHING" },
         { annictId: 67890, state: "NO_STATE", title: "未設定作品" },
@@ -419,18 +450,18 @@ describe("視聴履歴 API", () => {
 
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
 
       expect(res.status).toBe(200);
-      const body = await res.json<{ annictWorkId: number }[]>();
-      expect(body).toHaveLength(1);
-      expect(body[0]?.annictWorkId).toBe(ANNICT_WORK_ID);
+      const body = await res.json<{ items: { annictWorkId: number }[] }>();
+      expect(body.items).toHaveLength(1);
+      expect(body.items[0]?.annictWorkId).toBe(ANNICT_WORK_ID);
     });
 
-    it("GET /me/watch-histories: 外部補完は直接実行せず、cron の解決対象として未解決行を残す", async () => {
+    it("GET /me/watch-histories/index: 外部補完は直接実行せず、cron の解決対象として未解決行を残す", async () => {
       const fetchMock = vi.spyOn(globalThis, "fetch");
       mockAnnictLibrary([
         {
@@ -444,7 +475,7 @@ describe("視聴履歴 API", () => {
       const app = buildApp();
 
       const res = await app.request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -458,14 +489,14 @@ describe("視聴履歴 API", () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    it("GET /me/watch-histories: Annict が 401 ならトークン無効として 401", async () => {
+    it("GET /me/watch-histories/index: Annict が 401 ならトークン無効として 401", async () => {
       vi.spyOn(globalThis, "fetch").mockResolvedValue(
         new Response("unauthorized", { status: 401 }),
       );
 
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -475,14 +506,14 @@ describe("視聴履歴 API", () => {
       expect(body.code).toBe("annict_token_invalid");
     });
 
-    it("GET /me/watch-histories: Annict が 5xx なら 502", async () => {
+    it("GET /me/watch-histories/index: Annict が 5xx なら 502", async () => {
       vi.spyOn(globalThis, "fetch").mockResolvedValue(
         new Response("server error", { status: 500 }),
       );
 
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -490,6 +521,310 @@ describe("視聴履歴 API", () => {
       expect(res.status).toBe(502);
       const body = await res.json<{ code: string }>();
       expect(body.code).toBe("annict_upstream");
+    });
+
+    it("GET /me/watch-histories/items: カーソルページングで重複・欠落なく全件取得できる（updatedAt / seasonYear / watchersCount）", async () => {
+      const t1 = new Date("2026-01-01T00:00:00Z");
+      const t2 = new Date("2026-02-01T00:00:00Z");
+      const t3 = new Date("2026-03-01T00:00:00Z");
+      await db.insert(annictWorks).values([
+        {
+          annictWorkId: 101,
+          title: "冬アニメ",
+          seasonName: "2024-winter",
+          seasonYear: 2024,
+          watchersCount: 500,
+          updatedAt: t1,
+        },
+        {
+          annictWorkId: 102,
+          title: "秋アニメ",
+          seasonName: "2024-autumn",
+          seasonYear: 2024,
+          watchersCount: 2000,
+          updatedAt: t2,
+        },
+        {
+          annictWorkId: 103,
+          title: "年不明アニメ",
+          seasonName: null,
+          seasonYear: null,
+          watchersCount: null,
+          updatedAt: t2,
+        },
+        {
+          annictWorkId: 104,
+          title: "旧作人気アニメ",
+          seasonName: "2018-summer",
+          seasonYear: 2018,
+          watchersCount: 5000,
+          updatedAt: t3,
+        },
+      ]);
+      await db.insert(watchHistoryTable).values([
+        { userId: USER_ID, annictWorkId: 101, state: "WATCHED", updatedAt: t1 },
+        { userId: USER_ID, annictWorkId: 102, state: "WATCHED", updatedAt: t2 },
+        {
+          userId: USER_ID,
+          annictWorkId: 103,
+          state: "WATCHING",
+          updatedAt: t2,
+        },
+        { userId: USER_ID, annictWorkId: 104, state: "WATCHED", updatedAt: t3 },
+      ]);
+
+      const app = buildApp();
+      const collectAll = async (sort: string) => {
+        const ids: number[] = [];
+        let cursor: string | null = null;
+        for (let page = 0; page < 5; page++) {
+          const qs = new URLSearchParams({ sort, limit: "2" });
+          if (cursor) qs.set("cursor", cursor);
+          const res = await app.request(
+            `/me/watch-histories/items?${qs.toString()}`,
+            { method: "GET" },
+            TEST_BINDINGS,
+          );
+          expect(res.status).toBe(200);
+          const body = await res.json<{
+            items: { annictWorkId: number }[];
+            nextCursor: string | null;
+            totalCount: number;
+            allCount: number;
+          }>();
+          expect(body.totalCount).toBe(4);
+          expect(body.allCount).toBe(4);
+          ids.push(...body.items.map((item) => item.annictWorkId));
+          cursor = body.nextCursor;
+          if (!cursor) break;
+        }
+        expect(cursor).toBeNull();
+        return ids;
+      };
+
+      expect(await collectAll("updatedAt")).toEqual([104, 103, 102, 101]);
+      expect(await collectAll("seasonYear")).toEqual([102, 101, 104, 103]);
+      expect(await collectAll("watchersCount")).toEqual([104, 102, 101, 103]);
+    });
+
+    it("GET /me/watch-histories/items: states / decade / season(fall含む) / q で絞り込める", async () => {
+      const now = new Date("2026-10-15T00:00:00Z");
+      await db.insert(annictWorks).values([
+        {
+          annictWorkId: 201,
+          title: "Re:ゼロから始める異世界生活",
+          titleKana: "リゼロカラハジメルイセカイセイカツ",
+          titleEn: "Re:Zero",
+          seasonName: "2026-fall",
+          seasonYear: 2026,
+          updatedAt: now,
+        },
+        {
+          annictWorkId: 202,
+          title: "進撃の巨人",
+          titleKana: "シンゲキノキョジン",
+          titleEn: "Attack on Titan",
+          seasonName: "2013-spring",
+          seasonYear: 2013,
+          updatedAt: now,
+        },
+        {
+          annictWorkId: 203,
+          title: "年不明作品",
+          seasonName: null,
+          seasonYear: null,
+          updatedAt: now,
+        },
+      ]);
+      await db.insert(watchHistoryTable).values([
+        {
+          userId: USER_ID,
+          annictWorkId: 201,
+          state: "WATCHING",
+          updatedAt: now,
+        },
+        {
+          userId: USER_ID,
+          annictWorkId: 202,
+          state: "WATCHED",
+          updatedAt: now,
+        },
+        {
+          userId: USER_ID,
+          annictWorkId: 203,
+          state: "ON_HOLD",
+          updatedAt: now,
+        },
+      ]);
+
+      const app = buildApp();
+
+      // states 複数指定
+      const byStates = await app.request(
+        "/me/watch-histories/items?states=WATCHING,ON_HOLD",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      const byStatesBody = await byStates.json<{
+        items: { annictWorkId: number }[];
+        totalCount: number;
+        allCount: number;
+      }>();
+      expect(
+        byStatesBody.items.map((i) => i.annictWorkId).toSorted((a, b) => a - b),
+      ).toEqual([201, 203]);
+      expect(byStatesBody.totalCount).toBe(2);
+      expect(byStatesBody.allCount).toBe(3);
+
+      // season: autumn 指定で fall 表記の作品もヒット
+      const bySeason = await app.request(
+        "/me/watch-histories/items?states=WATCHING&season=2026-autumn",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      const bySeasonBody = await bySeason.json<{
+        items: { annictWorkId: number }[];
+      }>();
+      expect(bySeasonBody.items.map((i) => i.annictWorkId)).toEqual([201]);
+
+      // decade: 2010 / unknown
+      const byDecade = await app.request(
+        "/me/watch-histories/items?decade=2010",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(
+        (
+          await byDecade.json<{ items: { annictWorkId: number }[] }>()
+        ).items.map((i) => i.annictWorkId),
+      ).toEqual([202]);
+
+      const byUnknown = await app.request(
+        "/me/watch-histories/items?decade=unknown",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(
+        (
+          await byUnknown.json<{ items: { annictWorkId: number }[] }>()
+        ).items.map((i) => i.annictWorkId),
+      ).toEqual([203]);
+
+      // q: ひらがな検索で titleKana に一致
+      const byKana = await app.request(
+        `/me/watch-histories/items?q=${encodeURIComponent("りぜろ")}`,
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(
+        (await byKana.json<{ items: { annictWorkId: number }[] }>()).items.map(
+          (i) => i.annictWorkId,
+        ),
+      ).toEqual([201]);
+
+      // q: 英語タイトル大文字小文字無視
+      const byEn = await app.request(
+        `/me/watch-histories/items?q=${encodeURIComponent("attack on")}`,
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(
+        (await byEn.json<{ items: { annictWorkId: number }[] }>()).items.map(
+          (i) => i.annictWorkId,
+        ),
+      ).toEqual([202]);
+    });
+
+    it("GET /me/watch-histories/items: 不正なカーソルは 400 invalid_cursor を返す", async () => {
+      const res = await buildApp().request(
+        "/me/watch-histories/items?cursor=invalid",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(res.status).toBe(400);
+      expect((await res.json<{ code: string }>()).code).toBe("invalid_cursor");
+    });
+
+    it("GET /me/watch-histories/summary: 件数・完走率・ジャンル・年代・月別集計を返す", async () => {
+      await db.insert(annictWorks).values([
+        {
+          annictWorkId: 301,
+          title: "作品1",
+          seasonYear: 2024,
+          genres: ["アクション", "SF"],
+          updatedAt: new Date("2026-03-10T00:00:00Z"),
+        },
+        {
+          annictWorkId: 302,
+          title: "作品2",
+          seasonYear: 2015,
+          genres: ["アクション"],
+          updatedAt: new Date("2026-03-20T00:00:00Z"),
+        },
+        {
+          annictWorkId: 303,
+          title: "作品3",
+          seasonYear: null,
+          genres: ["ドラマ"],
+          updatedAt: new Date("2026-05-01T00:00:00Z"),
+        },
+      ]);
+      await db.insert(watchHistoryTable).values([
+        {
+          userId: USER_ID,
+          annictWorkId: 301,
+          state: "WATCHED",
+          updatedAt: new Date("2026-03-10T00:00:00Z"),
+        },
+        {
+          userId: USER_ID,
+          annictWorkId: 302,
+          state: "WATCHING",
+          updatedAt: new Date("2026-03-20T00:00:00Z"),
+        },
+        {
+          userId: USER_ID,
+          annictWorkId: 303,
+          state: "WANNA_WATCH",
+          updatedAt: new Date("2026-05-01T00:00:00Z"),
+        },
+      ]);
+
+      const res = await buildApp().request(
+        "/me/watch-histories/summary?year=2026&tzOffsetMinutes=-540",
+        { method: "GET" },
+        TEST_BINDINGS,
+      );
+      expect(res.status).toBe(200);
+      const body = await res.json<{
+        totalCount: number;
+        statusCounts: Record<string, number>;
+        completionRate: number | null;
+        topGenres: { genre: string; count: number; percent: number }[];
+        decades: (number | "unknown")[];
+        currentYear: number;
+        yearlyTotal: number;
+        monthlyCounts: number[];
+      }>();
+      expect(body.totalCount).toBe(3);
+      expect(body.statusCounts).toEqual({
+        WATCHING: 1,
+        WATCHED: 1,
+        WANNA_WATCH: 1,
+        ON_HOLD: 0,
+        STOP_WATCHING: 0,
+      });
+      expect(body.completionRate).toBe(50);
+      expect(body.topGenres[0]).toMatchObject({
+        genre: "アクション",
+        count: 2,
+        percent: 100,
+      });
+      expect(body.decades).toEqual([2020, 2010, "unknown"]);
+      expect(body.currentYear).toBe(2026);
+      expect(body.yearlyTotal).toBe(2);
+      expect(body.monthlyCounts[2]).toBe(2);
+      expect(body.monthlyCounts[4]).toBe(0);
     });
 
     it("PUT /me/watch-histories/:annictWorkId: Annict updateStatus 成功でキャッシュに反映する", async () => {
@@ -924,11 +1259,11 @@ describe("視聴履歴 API", () => {
       ]);
     });
 
-    it("GET /me/watch-histories: read-through 同期では活動を記録しない", async () => {
+    it("GET /me/watch-histories/index: read-through 同期では活動を記録しない", async () => {
       mockAnnictLibrary([{ annictId: ANNICT_WORK_ID, state: "WATCHED" }]);
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories",
+        "/me/watch-histories/index",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );

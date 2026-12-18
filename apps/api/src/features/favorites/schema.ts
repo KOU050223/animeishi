@@ -30,7 +30,26 @@ const favoriteItemSchema = z.object({
   resolvedImageUrl: z.string().nullable(),
   imageSource: z.string().nullable(),
   imageR2Key: z.string().nullable(),
+  watchersCount: z.number().int().nullable(),
   hostedImageUrl: z.string().nullable(),
+});
+
+const FAVORITES_SORT_KEYS = [
+  "addedAt",
+  "title",
+  "seasonYear",
+  "watchersCount",
+] as const;
+export type FavoritesSortKey = (typeof FAVORITES_SORT_KEYS)[number];
+
+const favoritesItemsQuerySchema = z.object({
+  cursor: z.string().min(1).optional(),
+  limit: z
+    .string()
+    .regex(/^[1-9]\d*$/, "limit must be a positive integer")
+    .optional(),
+  sort: z.enum(FAVORITES_SORT_KEYS).optional(),
+  q: z.string().max(200).optional(),
 });
 
 const annictWorkIdParamSchema = z.object({
@@ -47,17 +66,49 @@ const addFavoriteUnauthorizedSchema = z.object({
   code: z.enum(["unauthorized", "annict_token_invalid"]),
 });
 
-export const getFavoritesRoute = createRoute({
+export const getFavoriteIdsRoute = createRoute({
   method: "get",
-  path: "/",
+  path: "/ids",
   tags: ["favorites"],
-  summary: "自分の推し一覧を取得する",
+  summary: "自分の推し作品 ID 一覧を軽量取得する（登録日時の降順）",
   security: bearerAuth,
   responses: {
     200: {
-      content: { "application/json": { schema: z.array(favoriteItemSchema) } },
-      description: "推し一覧（登録日時の降順）",
+      content: {
+        "application/json": {
+          schema: z.object({
+            annictWorkIds: z.array(z.number().int()),
+          }),
+        },
+      },
+      description: "推し作品 ID の一覧（登録日時の降順）",
     },
+    401: jsonError("未認証"),
+  },
+});
+
+export const listFavoriteItemsRoute = createRoute({
+  method: "get",
+  path: "/items",
+  tags: ["favorites"],
+  summary: "自分の推し一覧をカーソルページングで取得する",
+  security: bearerAuth,
+  request: { query: favoritesItemsQuerySchema },
+  responses: {
+    200: {
+      content: {
+        "application/json": {
+          schema: z.object({
+            items: z.array(favoriteItemSchema),
+            nextCursor: z.string().nullable(),
+            totalCount: z.number().int().nonnegative(),
+            allCount: z.number().int().nonnegative(),
+          }),
+        },
+      },
+      description: "推し一覧ページ",
+    },
+    400: jsonError("クエリが不正"),
     401: jsonError("未認証"),
   },
 });

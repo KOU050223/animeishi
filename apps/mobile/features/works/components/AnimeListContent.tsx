@@ -54,7 +54,7 @@ import {
 } from "@mobile/lib/responsive";
 import { useThemeColors } from "@mobile/lib/theme";
 import { radius } from "@mobile/lib/theme/radius";
-import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
+import { useWatchHistoryIndex } from "@mobile/features/watch-history/useWatchHistory";
 import { useWorkStatus } from "@mobile/features/watch-history/useWorkStatus";
 import { WatchStatusPill } from "@mobile/features/watch-history/components/WatchStatusPill";
 import { WatchStatusPicker } from "@mobile/features/watch-history/components/status-picker";
@@ -251,8 +251,8 @@ export function AnimeListContent({
     sort.sortKey,
     sort.sortOrder,
   );
-  const { data: watchHistory, dataUpdatedAt: watchStateUpdatedAt } =
-    useWatchHistory();
+  const { data: watchHistoryIndex, dataUpdatedAt: watchStateUpdatedAt } =
+    useWatchHistoryIndex();
   const {
     isConnected: isAnnictConnected,
     isLoading: isAnnictConnectionLoading,
@@ -261,9 +261,9 @@ export function AnimeListContent({
   const watchStateByWorkId = useMemo(
     () =>
       new Map<number, WatchState>(
-        (watchHistory ?? []).map((h) => [h.annictWorkId, h.state]),
+        (watchHistoryIndex?.items ?? []).map((h) => [h.annictWorkId, h.state]),
       ),
-    [watchHistory],
+    [watchHistoryIndex],
   );
 
   async function onRefresh() {
@@ -301,7 +301,7 @@ export function AnimeListContent({
       isFirst={index === 0}
       isLast={index === visibleData.length - 1}
       watchState={watchStateByWorkId.get(item.annictWorkId) ?? null}
-      watchStateKnown={watchHistory !== undefined}
+      watchStateKnown={watchHistoryIndex !== undefined}
       watchStateUpdatedAt={watchStateUpdatedAt}
       isAnnictConnected={isAnnictConnected}
       isAnnictConnectionLoading={isAnnictConnectionLoading}

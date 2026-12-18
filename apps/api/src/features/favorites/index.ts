@@ -1,14 +1,23 @@
 import type { Context } from "hono";
 import { requireAuth } from "@api/middleware/auth";
 import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
-import { favoritesRepository } from "./repository";
+import {
+  encodeFavoriteCursor,
+  favoritesRepository,
+  parseFavoriteCursor,
+} from "./repository";
 import { feedRepository } from "../feed/repository";
 import { worksRepository } from "../works/repository";
 import {
   addFavoriteRoute,
-  getFavoritesRoute,
+  getFavoriteIdsRoute,
+  listFavoriteItemsRoute,
   removeFavoriteRoute,
 } from "./schema";
+import {
+  PAGE_LIMIT_DEFAULT,
+  PAGE_LIMIT_MAX,
+} from "@api/lib/catalog/workFilter";
 import { createDb } from "@api/db/client";
 import { workImageUrl } from "@api/lib/catalog/workImage";
 import { resolveAnnictWorkCatalog } from "@api/lib/annict/middleware";
@@ -23,15 +32,55 @@ function getBindings(
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);
 const favorites = app
-  .openapi(getFavoritesRoute, async (c) => {
+  .openapi(getFavoriteIdsRoute, async (c) => {
     const db = createDb(getBindings(c).DB);
     const repo = favoritesRepository(db, c.var.clerkUserId);
-    const data = await repo.getMyFavorites();
+    const annictWorkIds = await repo.getMyFavoriteIds();
+    return c.json({ annictWorkIds }, 200);
+  })
+  .openapi(listFavoriteItemsRoute, async (c) => {
+    const {
+      cursor,
+      limit: rawLimit,
+      sort = "addedAt",
+      q,
+    } = c.req.valid("query");
+    const limit = Math.min(
+      Number(rawLimit ?? PAGE_LIMIT_DEFAULT),
+      PAGE_LIMIT_MAX,
+    );
+    const parsedCursor =
+      cursor !== undefined ? parseFavoriteCursor(sort, cursor) : undefined;
+    if (cursor !== undefined && parsedCursor === undefined) {
+      return c.json(
+        { error: "Invalid cursor format", code: "invalid_cursor" },
+        400,
+      );
+    }
+
+    const db = createDb(getBindings(c).DB);
+    const repo = favoritesRepository(db, c.var.clerkUserId);
+    const { items, hasMore, totalCount, allCount } =
+      await repo.listMyFavoritesPage({
+        sort,
+        cursor: parsedCursor,
+        limit,
+        q,
+      });
+    const last = items[items.length - 1];
+    const nextCursor =
+      hasMore && last ? encodeFavoriteCursor(sort, last) : null;
+
     return c.json(
-      data.map((row) => ({
-        ...row,
-        hostedImageUrl: workImageUrl(c.req.url, row.annictWorkId),
-      })),
+      {
+        items: items.map((row) => ({
+          ...row,
+          hostedImageUrl: workImageUrl(c.req.url, row.annictWorkId),
+        })),
+        nextCursor,
+        totalCount,
+        allCount,
+      },
       200,
     );
   })

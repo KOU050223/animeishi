@@ -20,12 +20,13 @@ import { MEISHI_ASPECT_RATIO } from "@mobile/features/meishi/defaults";
 import { useMeishiLibrary } from "@mobile/features/meishi/useMeishiLibrary";
 import { loadMeishiLibrary } from "@mobile/features/meishi/storage";
 import { usePublicMeishiSnapshot } from "@mobile/features/meishi/publicSnapshot/usePublicMeishiSnapshot";
-import { useFavorites } from "@mobile/features/favorites/useFavorites";
-import { useWatchHistory } from "@mobile/features/watch-history/useWatchHistory";
+import { useFavoriteIdsQuery } from "@mobile/features/favorites/useFavorites";
+import { useWatchHistoryIndex } from "@mobile/features/watch-history/useWatchHistory";
 import { useAchievements } from "@mobile/features/achievements/useAchievements";
 import { useAnalysis } from "@mobile/features/analysis/useAnalysis";
 import { toMeishiAnalysis } from "@mobile/features/meishi/analysisBadge";
 import { buildMeishiAnimeContext } from "@mobile/features/meishi/animeContext";
+import { buildWorkImageUrl } from "@mobile/lib/workImageUrl";
 import type { MeishiCardData } from "@mobile/features/meishi/types";
 import { useProfile } from "@mobile/features/me/useProfile";
 import { useThemeColors } from "@mobile/lib/theme";
@@ -37,8 +38,8 @@ export function MeishiDeckScreen() {
   const colors = useThemeColors();
   const styles = createStyles(colors);
   const { data: profile } = useProfile();
-  const { data: favorites } = useFavorites();
-  const { data: watchHistory } = useWatchHistory();
+  const { data: favorites } = useFavoriteIdsQuery();
+  const { data: watchHistory } = useWatchHistoryIndex();
   const { data: achievements } = useAchievements();
   const { data: analysis } = useAnalysis();
   const {
@@ -62,7 +63,15 @@ export function MeishiDeckScreen() {
       profileImageUrl: profile?.profileImageUrl,
       profileUrl: buildProfileUrl(profile?.id),
     },
-    ...buildMeishiAnimeContext({ favorites, watchHistory }),
+    ...buildMeishiAnimeContext({
+      favorites: favorites?.annictWorkIds.map((id) => ({
+        hostedImageUrl: buildWorkImageUrl(id),
+      })),
+      watchHistory: watchHistory?.items.map((item) => ({
+        hostedImageUrl: buildWorkImageUrl(item.annictWorkId),
+        state: item.state,
+      })),
+    }),
     achievements: achievements?.achievements,
     analysis: toMeishiAnalysis(analysis?.analysis),
   };

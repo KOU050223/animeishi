@@ -1,20 +1,31 @@
 import type { Context } from "hono";
 import { requireAuth } from "@api/middleware/auth";
 import type { AuthEnv, AuthVariables } from "@api/middleware/auth";
-import { watchHistoryRepository } from "./repository";
+import {
+  encodeWatchHistoryCursor,
+  parseWatchHistoryCursor,
+  watchHistoryRepository,
+} from "./repository";
 import { feedRepository } from "../feed/repository";
 import { worksRepository } from "../works/repository";
 import { createDb } from "@api/db/client";
 import {
   bulkWatchHistoryRoute,
   deleteWatchHistoryRoute,
+  getWatchHistoryIndexRoute,
   getWatchHistoryProgressRoute,
   getWatchHistoryShareRoute,
-  listWatchHistoryRoute,
+  getWatchHistorySummaryRoute,
+  listWatchHistoryItemsRoute,
   shareWatchHistoryRoute,
   unshareWatchHistoryRoute,
   upsertWatchHistoryRoute,
 } from "./schema";
+import {
+  PAGE_LIMIT_DEFAULT,
+  PAGE_LIMIT_MAX,
+} from "@api/lib/catalog/workFilter";
+import type { WatchHistory } from "@api/db/schema";
 import { createOpenApiApp } from "@api/lib/openapi";
 import {
   AnnictApiError,
@@ -81,7 +92,7 @@ async function resolveWorkNodeId(
 const app = createOpenApiApp<AuthVariables>();
 app.use("*", requireAuth);
 const watchHistory = app
-  .openapi(listWatchHistoryRoute, async (c) => {
+  .openapi(getWatchHistoryIndexRoute, async (c) => {
     const db = createDb(getBindings(c).DB);
     const repo = watchHistoryRepository(db, c.var.clerkUserId);
 
@@ -116,20 +127,92 @@ const watchHistory = app
       }
     }
 
-    const data = await repo.syncMyLibraryFromAnnict(
+    const items = await repo.syncMyLibraryFromAnnictIndex(
       [...works.values()],
       historyEntries,
       coverage === "full",
       clearedWorkIds,
     );
 
+    return c.json({ items }, 200);
+  })
+  .openapi(listWatchHistoryItemsRoute, async (c) => {
+    const {
+      cursor,
+      limit: rawLimit,
+      sort = "updatedAt",
+      states: rawStates,
+      decade: rawDecade,
+      season,
+      q,
+    } = c.req.valid("query");
+    const limit = Math.min(
+      Number(rawLimit ?? PAGE_LIMIT_DEFAULT),
+      PAGE_LIMIT_MAX,
+    );
+    const parsedCursor =
+      cursor !== undefined ? parseWatchHistoryCursor(sort, cursor) : undefined;
+    if (cursor !== undefined && parsedCursor === undefined) {
+      return c.json(
+        { error: "Invalid cursor format", code: "invalid_cursor" },
+        400,
+      );
+    }
+
+    const states = rawStates
+      ? (rawStates.split(",").map((s) => s.trim()) as WatchHistory["state"][])
+      : undefined;
+    const decade =
+      rawDecade === undefined
+        ? undefined
+        : rawDecade === "unknown"
+          ? ("unknown" as const)
+          : Number(rawDecade);
+
+    const db = createDb(getBindings(c).DB);
+    const repo = watchHistoryRepository(db, c.var.clerkUserId);
+    const { items, hasMore, totalCount, allCount } =
+      await repo.listMyWatchHistoryPage({
+        sort,
+        cursor: parsedCursor,
+        limit,
+        states,
+        decade,
+        season,
+        q,
+      });
+    const last = items[items.length - 1];
+    const nextCursor =
+      hasMore && last ? encodeWatchHistoryCursor(sort, last) : null;
+
     return c.json(
-      data.map((row) => ({
-        ...row,
-        hostedImageUrl: workImageUrl(c.req.url, row.annictWorkId),
-      })),
+      {
+        items: items.map((row) => ({
+          ...row,
+          hostedImageUrl: workImageUrl(c.req.url, row.annictWorkId),
+        })),
+        nextCursor,
+        totalCount,
+        allCount,
+      },
       200,
     );
+  })
+  .openapi(getWatchHistorySummaryRoute, async (c) => {
+    const { year: rawYear, tzOffsetMinutes: rawTzOffset } =
+      c.req.valid("query");
+    const tzOffsetMinutes = rawTzOffset !== undefined ? Number(rawTzOffset) : 0;
+    const year =
+      rawYear !== undefined
+        ? Number(rawYear)
+        : new Date(Date.now() - tzOffsetMinutes * 60_000).getUTCFullYear();
+    const db = createDb(getBindings(c).DB);
+    const repo = watchHistoryRepository(db, c.var.clerkUserId);
+    const summary = await repo.getMyWatchHistorySummary({
+      year,
+      tzOffsetMinutes,
+    });
+    return c.json(summary, 200);
   })
   .openapi(getWatchHistoryProgressRoute, async (c) => {
     const { season } = c.req.valid("query");

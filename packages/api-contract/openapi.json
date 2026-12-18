@@ -3636,12 +3636,12 @@
         }
       }
     },
-    "/me/watch-histories": {
+    "/me/watch-histories/index": {
       "get": {
         "tags": [
           "watch-histories"
         ],
-        "summary": "自分の視聴記録を取得する（Annict のライブラリと同期してから返す）",
+        "summary": "自分の視聴履歴を軽量一覧で取得する（Annict のライブラリと同期してから返す）",
         "security": [
           {
             "bearerAuth": [],
@@ -3653,129 +3653,41 @@
         ],
         "responses": {
           "200": {
-            "description": "視聴記録（更新日時の降順）",
+            "description": "作品 ID と視聴ステータスの一覧（更新日時の降順）",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
-                        "type": "number"
-                      },
-                      "userId": {
-                        "type": "string"
-                      },
-                      "annictWorkId": {
-                        "type": "number"
-                      },
-                      "state": {
-                        "type": "string",
-                        "enum": [
-                          "WATCHING",
-                          "WATCHED",
-                          "ON_HOLD",
-                          "STOP_WATCHING",
-                          "WANNA_WATCH"
-                        ]
-                      },
-                      "updatedAt": {
-                        "type": "string"
-                      },
-                      "title": {
-                        "type": "string"
-                      },
-                      "titleKana": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "titleEn": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "seasonName": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "seasonYear": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "imageUrl": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "resolvedImageUrl": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "imageSource": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "imageR2Key": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "watchersCount": {
-                        "type": [
-                          "number",
-                          "null"
-                        ]
-                      },
-                      "genres": {
-                        "type": [
-                          "array",
-                          "null"
-                        ],
-                        "items": {
-                          "type": "string"
-                        }
-                      },
-                      "hostedImageUrl": {
-                        "type": [
-                          "string",
-                          "null"
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "annictWorkId": {
+                            "type": "integer"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "WATCHING",
+                              "WATCHED",
+                              "ON_HOLD",
+                              "STOP_WATCHING",
+                              "WANNA_WATCH"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "annictWorkId",
+                          "state"
                         ]
                       }
-                    },
-                    "required": [
-                      "id",
-                      "userId",
-                      "annictWorkId",
-                      "state",
-                      "updatedAt",
-                      "title",
-                      "titleKana",
-                      "titleEn",
-                      "seasonName",
-                      "seasonYear",
-                      "imageUrl",
-                      "resolvedImageUrl",
-                      "imageSource",
-                      "imageR2Key",
-                      "watchersCount",
-                      "genres",
-                      "hostedImageUrl"
-                    ]
-                  }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
                 }
               }
             }
@@ -3834,6 +3746,503 @@
           },
           "502": {
             "description": "Annict の障害",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/watch-histories/items": {
+      "get": {
+        "tags": [
+          "watch-histories"
+        ],
+        "summary": "自分の視聴履歴をカーソルページングで取得する",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9]\\d*$"
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "updatedAt",
+                "seasonYear",
+                "watchersCount"
+              ]
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": false,
+            "name": "states",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "unknown"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "pattern": "^\\d{3}0$"
+                }
+              ]
+            },
+            "required": false,
+            "name": "decade",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-(winter|spring|summer|autumn)$"
+            },
+            "required": false,
+            "name": "season",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "視聴履歴ページ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "number"
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "annictWorkId": {
+                            "type": "number"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "WATCHING",
+                              "WATCHED",
+                              "ON_HOLD",
+                              "STOP_WATCHING",
+                              "WANNA_WATCH"
+                            ]
+                          },
+                          "updatedAt": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "titleKana": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "titleEn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "seasonName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "seasonYear": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "imageUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "resolvedImageUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "imageSource": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "imageR2Key": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "watchersCount": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "genres": {
+                            "type": [
+                              "array",
+                              "null"
+                            ],
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "hostedImageUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "annictWorkId",
+                          "state",
+                          "updatedAt",
+                          "title",
+                          "titleKana",
+                          "titleEn",
+                          "seasonName",
+                          "seasonYear",
+                          "imageUrl",
+                          "resolvedImageUrl",
+                          "imageSource",
+                          "imageR2Key",
+                          "watchersCount",
+                          "genres",
+                          "hostedImageUrl"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "totalCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "allCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "totalCount",
+                    "allCount"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クエリが不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/watch-histories/summary": {
+      "get": {
+        "tags": [
+          "watch-histories"
+        ],
+        "summary": "自分の視聴履歴の集計サマリーを取得する",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}$"
+            },
+            "required": false,
+            "name": "year",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^-?\\d+$"
+            },
+            "required": false,
+            "name": "tzOffsetMinutes",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "視聴履歴の集計サマリー",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "statusCounts": {
+                      "type": "object",
+                      "properties": {
+                        "WATCHING": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "WATCHED": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "WANNA_WATCH": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "ON_HOLD": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "STOP_WATCHING": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "WATCHING",
+                        "WATCHED",
+                        "WANNA_WATCH",
+                        "ON_HOLD",
+                        "STOP_WATCHING"
+                      ]
+                    },
+                    "completionRate": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "topGenres": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "genre": {
+                            "type": "string"
+                          },
+                          "count": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "percent": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "barPercent": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 100
+                          }
+                        },
+                        "required": [
+                          "genre",
+                          "count",
+                          "percent",
+                          "barPercent"
+                        ]
+                      }
+                    },
+                    "decades": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "integer"
+                          },
+                          {
+                            "type": "string",
+                            "enum": [
+                              "unknown"
+                            ]
+                          }
+                        ]
+                      }
+                    },
+                    "currentYear": {
+                      "type": "integer"
+                    },
+                    "yearlyTotal": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "monthlyCounts": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "required": [
+                    "totalCount",
+                    "statusCounts",
+                    "completionRate",
+                    "topGenres",
+                    "decades",
+                    "currentYear",
+                    "yearlyTotal",
+                    "monthlyCounts"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クエリが不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
             "content": {
               "application/json": {
                 "schema": {
@@ -8381,12 +8790,12 @@
         }
       }
     },
-    "/me/favorites": {
+    "/me/favorites/ids": {
       "get": {
         "tags": [
           "favorites"
         ],
-        "summary": "自分の推し一覧を取得する",
+        "summary": "自分の推し作品 ID 一覧を軽量取得する（登録日時の降順）",
         "security": [
           {
             "bearerAuth": []
@@ -8394,101 +8803,256 @@
         ],
         "responses": {
           "200": {
-            "description": "推し一覧（登録日時の降順）",
+            "description": "推し作品 ID の一覧（登録日時の降順）",
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "id": {
+                  "type": "object",
+                  "properties": {
+                    "annictWorkIds": {
+                      "type": "array",
+                      "items": {
                         "type": "integer"
-                      },
-                      "userId": {
-                        "type": "string"
-                      },
-                      "annictWorkId": {
-                        "type": "integer"
-                      },
-                      "createdAt": {
-                        "type": "string"
-                      },
-                      "title": {
-                        "type": "string"
-                      },
-                      "titleKana": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "titleEn": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "seasonName": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "seasonYear": {
-                        "type": [
-                          "integer",
-                          "null"
-                        ]
-                      },
-                      "imageUrl": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "resolvedImageUrl": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "imageSource": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "imageR2Key": {
-                        "type": [
-                          "string",
-                          "null"
-                        ]
-                      },
-                      "hostedImageUrl": {
-                        "type": [
-                          "string",
-                          "null"
+                      }
+                    }
+                  },
+                  "required": [
+                    "annictWorkIds"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "未認証",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/favorites/items": {
+      "get": {
+        "tags": [
+          "favorites"
+        ],
+        "summary": "自分の推し一覧をカーソルページングで取得する",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9]\\d*$"
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "addedAt",
+                "title",
+                "seasonYear",
+                "watchersCount"
+              ]
+            },
+            "required": false,
+            "name": "sort",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "推し一覧ページ",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "integer"
+                          },
+                          "userId": {
+                            "type": "string"
+                          },
+                          "annictWorkId": {
+                            "type": "integer"
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "titleKana": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "titleEn": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "seasonName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "seasonYear": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "imageUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "resolvedImageUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "imageSource": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "imageR2Key": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "watchersCount": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "hostedImageUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "userId",
+                          "annictWorkId",
+                          "createdAt",
+                          "title",
+                          "titleKana",
+                          "titleEn",
+                          "seasonName",
+                          "seasonYear",
+                          "imageUrl",
+                          "resolvedImageUrl",
+                          "imageSource",
+                          "imageR2Key",
+                          "watchersCount",
+                          "hostedImageUrl"
                         ]
                       }
                     },
-                    "required": [
-                      "id",
-                      "userId",
-                      "annictWorkId",
-                      "createdAt",
-                      "title",
-                      "titleKana",
-                      "titleEn",
-                      "seasonName",
-                      "seasonYear",
-                      "imageUrl",
-                      "resolvedImageUrl",
-                      "imageSource",
-                      "imageR2Key",
-                      "hostedImageUrl"
-                    ]
-                  }
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "totalCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "allCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor",
+                    "totalCount",
+                    "allCount"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "クエリが不正",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "error",
+                    "code"
+                  ]
                 }
               }
             }

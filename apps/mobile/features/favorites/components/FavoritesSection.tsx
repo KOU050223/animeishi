@@ -1,6 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ActivityIndicator,
   View,
   FlatList,
   Pressable,
@@ -11,7 +12,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
-  useFavorites,
+  useFavoritesPages,
   useRemoveFavorite,
 } from "@mobile/features/favorites/useFavorites";
 import type { FavoriteItem } from "@mobile/features/favorites/useFavorites";
@@ -19,7 +20,6 @@ import {
   FAVORITES_SORT_KEYS,
   FAVORITES_SORT_LABELS,
   getFavoritesPosterGridLayout,
-  sortFavorites,
   type FavoritesSortKey,
 } from "@mobile/features/favorites/favoritesSort";
 import { useOpenWorkDetail } from "@mobile/features/works/workDetailContext";
@@ -30,15 +30,16 @@ import { Text } from "@mobile/components/ui/Text";
 import { LibraryOptionSheet } from "@mobile/features/library/components/LibraryOptionSheet";
 import { WorkThumbnail } from "@mobile/components/anime-list/WorkThumbnail";
 import { useWorkLists } from "@mobile/features/work-lists/useWorkLists";
-import { matchesWorkSearchQuery } from "@mobile/features/watch-history/watchHistoryStats";
 import {
   getPosterGridColumns,
   useResponsiveLayout,
 } from "@mobile/lib/responsive";
+import { useDebouncedValue } from "@mobile/lib/useDebouncedValue";
 import { useThemeColors } from "@mobile/lib/theme";
 import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
 
 const PAGE_SIZE = 30;
+const SEARCH_DEBOUNCE_MS = 250;
 
 export function FavoritesSection({
   externalQuery,
@@ -51,7 +52,9 @@ export function FavoritesSection({
   const [refreshing, setRefreshing] = useState(false);
   const [sortKey, setSortKey] = useState<FavoritesSortKey>("addedAt");
   const [sortSheetOpen, setSortSheetOpen] = useState(false);
-  const [displayCount, setDisplayCount] = useState(PAGE_SIZE);
+  const trimmedQuery = externalQuery?.trim() ?? "";
+  const debouncedQuery = useDebouncedValue(trimmedQuery, SEARCH_DEBOUNCE_MS);
+  const searchQuery = trimmedQuery === "" ? "" : debouncedQuery;
   const { width } = useWindowDimensions();
   const responsive = useResponsiveLayout();
   const mobileGrid = getFavoritesPosterGridLayout(width);
@@ -75,19 +78,23 @@ export function FavoritesSection({
       })()
     : mobileGrid;
 
-  const { data: favorites, isLoading, isError, refetch } = useFavorites();
+  const {
+    items: favorites,
+    totalCount,
+    hasData,
+    isLoading,
+    isError,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+    refetch,
+  } = useFavoritesPages({
+    sort: sortKey,
+    q: searchQuery,
+    limit: PAGE_SIZE,
+  });
   const remove = useRemoveFavorite();
   const insets = useSafeAreaInsets();
-
-  const sorted = useMemo(() => {
-    const base = externalQuery?.trim()
-      ? (favorites ?? []).filter((item) =>
-          matchesWorkSearchQuery(item, externalQuery),
-        )
-      : (favorites ?? []);
-    return sortFavorites(base, sortKey);
-  }, [favorites, externalQuery, sortKey]);
-  const displayed = sorted.slice(0, displayCount);
 
   async function onRefresh() {
     setRefreshing(true);
@@ -96,12 +103,11 @@ export function FavoritesSection({
 
   function updateSort(next: FavoritesSortKey) {
     setSortKey(next);
-    setDisplayCount(PAGE_SIZE);
   }
 
   function handleEndReached() {
-    if (displayCount < sorted.length) {
-      setDisplayCount((c) => Math.min(c + PAGE_SIZE, sorted.length));
+    if (hasNextPage && !isFetchingNextPage) {
+      void fetchNextPage();
     }
   }
 
@@ -136,7 +142,7 @@ export function FavoritesSection({
     );
   }
 
-  if (isLoading) {
+  if (isLoading && !hasData) {
     return (
       <View className="flex-1 bg-background">
         <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />
@@ -144,7 +150,7 @@ export function FavoritesSection({
     );
   }
 
-  if (isError && !favorites) {
+  if (isError && !hasData) {
     return (
       <View className="flex-1 items-center justify-center bg-background px-8">
         <Text tone="danger" className="mb-4 text-center">
@@ -170,7 +176,7 @@ export function FavoritesSection({
         testID="favorites-list"
         // numColumns の途中変更は未対応なので、列数が変わるたびに再マウントする
         key={`favorites-${grid.numColumns}`}
-        data={displayed}
+        data={favorites}
         numColumns={grid.numColumns}
         keyExtractor={(item) => String(item.annictWorkId)}
         // 下端はネイティブのタブバーに潜り込むため、最後の行がその下に
@@ -205,7 +211,7 @@ export function FavoritesSection({
                 className="font-semibold"
                 testID="favorites-count"
               >
-                {t("推し {{count}} 作品", { count: sorted.length })}
+                {t("推し {{count}} 作品", { count: totalCount })}
               </Text>
               <TouchableOpacity
                 className="flex-row items-center gap-1 py-1"
@@ -242,6 +248,13 @@ export function FavoritesSection({
             onLongPress={() => confirmRemove(item)}
           />
         )}
+        ListFooterComponent={
+          isFetchingNextPage ? (
+            <View className="items-center py-4">
+              <ActivityIndicator size="small" color={colors.primary} />
+            </View>
+          ) : undefined
+        }
         ListEmptyComponent={
           <View
             className="items-center justify-center py-16"

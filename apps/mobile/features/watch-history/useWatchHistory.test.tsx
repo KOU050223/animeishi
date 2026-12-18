@@ -1,15 +1,23 @@
 import React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react-native";
-import { QueryClientProvider } from "@tanstack/react-query";
-import { createTestQueryClient } from "@mobile/test-utils/queryClient";
-import type { QueryClient } from "@tanstack/react-query";
 import {
-  WATCH_HISTORY_QUERY_KEY,
+  QueryClientProvider,
+  type InfiniteData,
+  type QueryClient,
+} from "@tanstack/react-query";
+import { createTestQueryClient } from "@mobile/test-utils/queryClient";
+import {
   WATCH_STATUS_LABELS,
   useDeleteWatchHistory,
   useUpsertWatchHistory,
-  useWatchHistory,
+  useWatchHistoryIndex,
+  useWatchHistoryPages,
 } from "@mobile/features/watch-history/useWatchHistory";
+import {
+  watchHistoryQueries,
+  type WatchHistoryIndexResponse,
+  type WatchHistoryPageResponse,
+} from "@mobile/lib/queries/watchHistories";
 import {
   WORK_DETAIL_QUERY_KEY,
   useWorkDetail,
@@ -24,7 +32,8 @@ import { setMockClerkState } from "@mobile/__mocks__/@clerk/expo";
 
 const mockPut = jest.fn();
 const mockDelete = jest.fn();
-const mockGetHistories = jest.fn();
+const mockGetHistoriesIndex = jest.fn();
+const mockGetHistoriesItems = jest.fn();
 const mockGetWork = jest.fn();
 const mockGetCommon = jest.fn();
 const mockApiFetch = jest.fn((..._args: unknown[]) => jest.fn());
@@ -33,7 +42,12 @@ jest.mock("@mobile/lib/api", () => ({
   apiClient: {
     me: {
       "watch-histories": {
-        $get: (...args: unknown[]) => mockGetHistories(...args),
+        index: {
+          $get: (...args: unknown[]) => mockGetHistoriesIndex(...args),
+        },
+        items: {
+          $get: (...args: unknown[]) => mockGetHistoriesItems(...args),
+        },
         ":annictWorkId": {
           $put: (...args: unknown[]) => mockPut(...args),
           $delete: (...args: unknown[]) => mockDelete(...args),
@@ -77,12 +91,66 @@ describe("WATCH_STATUS_LABELS", () => {
 
 describe("useUpsertWatchHistory の楽観的更新", () => {
   const userId = "user_test";
-  const queryKey = [...WATCH_HISTORY_QUERY_KEY, userId];
+  const queryKey = watchHistoryQueries.index.key(userId);
+  const pagesKey = watchHistoryQueries.pages.key(userId, {});
 
-  const seedHistory = () => [
-    { annictWorkId: 1, title: "作品A", state: "WATCHING" },
-    { annictWorkId: 2, title: "作品B", state: "ON_HOLD" },
-  ];
+  const seedHistory = (): WatchHistoryIndexResponse => ({
+    items: [
+      { annictWorkId: 1, state: "WATCHING" },
+      { annictWorkId: 2, state: "ON_HOLD" },
+    ],
+  });
+
+  const seedPages = (): InfiniteData<WatchHistoryPageResponse> => ({
+    pageParams: [undefined],
+    pages: [
+      {
+        items: [
+          {
+            id: 1,
+            userId,
+            annictWorkId: 1,
+            state: "WATCHING",
+            updatedAt: "2026-01-01T00:00:00.000Z",
+            title: "作品A",
+            titleKana: null,
+            titleEn: null,
+            seasonName: null,
+            seasonYear: null,
+            imageUrl: null,
+            resolvedImageUrl: null,
+            imageSource: null,
+            imageR2Key: null,
+            watchersCount: null,
+            genres: null,
+            hostedImageUrl: null,
+          },
+          {
+            id: 2,
+            userId,
+            annictWorkId: 2,
+            state: "ON_HOLD",
+            updatedAt: "2026-01-01T00:00:00.000Z",
+            title: "作品B",
+            titleKana: null,
+            titleEn: null,
+            seasonName: null,
+            seasonYear: null,
+            imageUrl: null,
+            resolvedImageUrl: null,
+            imageSource: null,
+            imageR2Key: null,
+            watchersCount: null,
+            genres: null,
+            hostedImageUrl: null,
+          },
+        ],
+        nextCursor: null,
+        totalCount: 2,
+        allCount: 2,
+      },
+    ],
+  });
 
   function createWrapper(client: QueryClient) {
     return function wrapper({ children }: { children: React.ReactNode }) {
@@ -93,9 +161,13 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
   }
 
   function getStates(client: QueryClient) {
-    return client.getQueryData<Array<{ annictWorkId: number; state: string }>>(
-      queryKey,
-    );
+    return client.getQueryData<WatchHistoryIndexResponse>(queryKey)?.items;
+  }
+
+  function getPageItems(client: QueryClient) {
+    return client
+      .getQueryData<InfiniteData<WatchHistoryPageResponse>>(pagesKey)
+      ?.pages.flatMap((p) => p.items);
   }
 
   let client: QueryClient;
@@ -436,20 +508,121 @@ describe("useUpsertWatchHistory の楽観的更新", () => {
     expect(getStates(client)?.map((item) => item.annictWorkId)).toEqual([
       999, 1, 2,
     ]);
-    expect(getStates(client)?.[0]).toEqual(
-      expect.objectContaining({ title: "作品C", state: "WATCHED" }),
+    expect(getStates(client)?.[0]).toEqual({
+      annictWorkId: 999,
+      state: "WATCHED",
+    });
+  });
+
+  it("軽量キャッシュと一覧ページキャッシュの両方を楽観更新し、失敗時は両方ロールバックする", async () => {
+    client.setQueryData(queryKey, seedHistory());
+    client.setQueryData(pagesKey, seedPages());
+    let rejectPut: (err: unknown) => void = () => {};
+    mockPut.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectPut = reject;
+        }),
+    );
+
+    const { result } = await renderHook(() => useUpsertWatchHistory(), {
+      wrapper: createWrapper(client),
+    });
+
+    await act(() => {
+      result.current.mutate({ annictWorkId: 1, data: { state: "WATCHED" } });
+    });
+
+    await waitFor(() => {
+      expect(getStates(client)?.[0]?.state).toBe("WATCHED");
+      expect(getPageItems(client)?.[0]?.state).toBe("WATCHED");
+    });
+
+    await act(async () => {
+      rejectPut(new ApiRequestError(500, "視聴履歴の更新に失敗しました"));
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    expect(getStates(client)?.[0]?.state).toBe("WATCHING");
+    expect(getPageItems(client)?.[0]?.state).toBe("WATCHING");
+    expect(client.getQueryState(pagesKey)?.isInvalidated).toBe(true);
+  });
+});
+
+describe("useWatchHistoryPages のカーソルページング", () => {
+  const userId = "user_test";
+
+  function createWrapper(client: QueryClient) {
+    return function wrapper({ children }: { children: React.ReactNode }) {
+      return (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      );
+    };
+  }
+
+  let client: QueryClient;
+  beforeEach(async () => {
+    resetAuth();
+    jest.clearAllMocks();
+    loggedInUser({ userId });
+    setMockClerkState({ getToken: async () => "test-token" });
+    client = createTestQueryClient();
+  });
+
+  it("nextCursor を使って次ページを読み込み、結果を結合する", async () => {
+    mockGetHistoriesItems
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          items: [{ annictWorkId: 1, title: "作品1", state: "WATCHED" }],
+          nextCursor: "100_1",
+          totalCount: 2,
+          allCount: 2,
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          items: [{ annictWorkId: 2, title: "作品2", state: "WATCHING" }],
+          nextCursor: null,
+          totalCount: 2,
+          allCount: 2,
+        }),
+      });
+
+    const { result } = await renderHook(
+      () => useWatchHistoryPages({ sort: "updatedAt", limit: 1 }),
+      { wrapper: createWrapper(client) },
+    );
+
+    await waitFor(() => expect(result.current.items).toHaveLength(1));
+    expect(result.current.hasNextPage).toBe(true);
+
+    await act(async () => {
+      await result.current.fetchNextPage();
+    });
+
+    await waitFor(() => expect(result.current.items).toHaveLength(2));
+    expect(result.current.items.map((i) => i.annictWorkId)).toEqual([1, 2]);
+    expect(result.current.hasNextPage).toBe(false);
+    expect(mockGetHistoriesItems).toHaveBeenLastCalledWith(
+      { query: { sort: "updatedAt", limit: "1", cursor: "100_1" } },
+      expect.any(Object),
     );
   });
 });
 
 describe("useDeleteWatchHistory の楽観的更新", () => {
   const userId = "user_test";
-  const queryKey = [...WATCH_HISTORY_QUERY_KEY, userId];
+  const queryKey = watchHistoryQueries.index.key(userId);
+  const pagesKey = watchHistoryQueries.pages.key(userId, {});
 
-  const seedHistory = () => [
-    { annictWorkId: 1, title: "作品A", state: "WATCHING" },
-    { annictWorkId: 2, title: "作品B", state: "ON_HOLD" },
-  ];
+  const seedHistory = (): WatchHistoryIndexResponse => ({
+    items: [
+      { annictWorkId: 1, state: "WATCHING" },
+      { annictWorkId: 2, state: "ON_HOLD" },
+    ],
+  });
 
   function createWrapper(client: QueryClient) {
     return function wrapper({ children }: { children: React.ReactNode }) {
@@ -460,9 +633,7 @@ describe("useDeleteWatchHistory の楽観的更新", () => {
   }
 
   function getStates(client: QueryClient) {
-    return client.getQueryData<Array<{ annictWorkId: number; state: string }>>(
-      queryKey,
-    );
+    return client.getQueryData<WatchHistoryIndexResponse>(queryKey)?.items;
   }
 
   let client: QueryClient;
@@ -619,6 +790,75 @@ describe("useDeleteWatchHistory の楽観的更新", () => {
     const error = result.current.error as { rolledBack?: boolean } | null;
     expect(error?.rolledBack).toBe(true);
   });
+
+  it("削除時にページキャッシュからも楽観除去し、失敗時は復元する", async () => {
+    client.setQueryData(queryKey, seedHistory());
+    client.setQueryData<InfiniteData<WatchHistoryPageResponse>>(pagesKey, {
+      pageParams: [undefined],
+      pages: [
+        {
+          items: [
+            {
+              id: 1,
+              userId,
+              annictWorkId: 1,
+              state: "WATCHING",
+              updatedAt: "2026-01-01T00:00:00.000Z",
+              title: "作品A",
+              titleKana: null,
+              titleEn: null,
+              seasonName: null,
+              seasonYear: null,
+              imageUrl: null,
+              resolvedImageUrl: null,
+              imageSource: null,
+              imageR2Key: null,
+              watchersCount: null,
+              genres: null,
+              hostedImageUrl: null,
+            },
+          ],
+          nextCursor: null,
+          totalCount: 1,
+          allCount: 2,
+        },
+      ],
+    });
+    let rejectDelete: (err: unknown) => void = () => {};
+    mockDelete.mockImplementation(
+      () =>
+        new Promise((_resolve, reject) => {
+          rejectDelete = reject;
+        }),
+    );
+
+    const { result } = await renderHook(() => useDeleteWatchHistory(), {
+      wrapper: createWrapper(client),
+    });
+
+    await act(() => {
+      result.current.mutate(1);
+    });
+
+    await waitFor(() => {
+      const page =
+        client.getQueryData<InfiniteData<WatchHistoryPageResponse>>(pagesKey)
+          ?.pages[0];
+      expect(page?.items).toHaveLength(0);
+      expect(page?.totalCount).toBe(0);
+    });
+
+    await act(async () => {
+      rejectDelete(new ApiRequestError(500, "視聴履歴の削除に失敗しました"));
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    const restored =
+      client.getQueryData<InfiniteData<WatchHistoryPageResponse>>(pagesKey)
+        ?.pages[0];
+    expect(restored?.items.map((i) => i.annictWorkId)).toEqual([1]);
+    expect(restored?.totalCount).toBe(1);
+  });
 });
 
 describe("視聴状態を変更した後の共通点", () => {
@@ -691,12 +931,12 @@ describe("視聴状態を変更した後の共通点", () => {
   it("履歴の read-through 同期でも共通点のキャッシュを無効化する", async () => {
     const commonKey = [...COMMON_POINTS_QUERY_KEY, userId, "user_friend"];
     client.setQueryData(commonKey, {});
-    mockGetHistories.mockResolvedValue({
+    mockGetHistoriesIndex.mockResolvedValue({
       ok: true,
-      json: async () => [],
+      json: async () => ({ items: [] }),
     });
 
-    const { result } = await renderHook(() => useWatchHistory(), {
+    const { result } = await renderHook(() => useWatchHistoryIndex(), {
       wrapper: createWrapper(client),
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -705,7 +945,7 @@ describe("視聴状態を変更した後の共通点", () => {
   });
 });
 
-describe("useWatchHistory 取得時の作品詳細キャッシュ整合", () => {
+describe("useWatchHistoryIndex 取得時の作品詳細キャッシュ整合", () => {
   const userId = "user_test";
   const detailKey = (annictWorkId: number) => [
     ...WORK_DETAIL_QUERY_KEY,
@@ -740,15 +980,17 @@ describe("useWatchHistory 取得時の作品詳細キャッシュ整合", () => 
     client.setQueryData([...WORK_DETAIL_QUERY_KEY, "other_user", 1], {
       work: { annictWorkId: 1, state: "WATCHED" },
     });
-    mockGetHistories.mockResolvedValue({
+    mockGetHistoriesIndex.mockResolvedValue({
       ok: true,
-      json: async () => [
-        { annictWorkId: 1, title: "作品A", state: "WATCHING" },
-        { annictWorkId: 2, title: "作品B", state: "WATCHED" },
-      ],
+      json: async () => ({
+        items: [
+          { annictWorkId: 1, state: "WATCHING" },
+          { annictWorkId: 2, state: "WATCHED" },
+        ],
+      }),
     });
 
-    const { result } = await renderHook(() => useWatchHistory(), {
+    const { result } = await renderHook(() => useWatchHistoryIndex(), {
       wrapper: createWrapper(client),
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -767,12 +1009,12 @@ describe("useWatchHistory 取得時の作品詳細キャッシュ整合", () => 
     client.setQueryData(detailKey(9), {
       work: { annictWorkId: 9, state: "WATCHING" },
     });
-    mockGetHistories.mockResolvedValue({
+    mockGetHistoriesIndex.mockResolvedValue({
       ok: true,
-      json: async () => [],
+      json: async () => ({ items: [] }),
     });
 
-    const { result } = await renderHook(() => useWatchHistory(), {
+    const { result } = await renderHook(() => useWatchHistoryIndex(), {
       wrapper: createWrapper(client),
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
@@ -783,7 +1025,7 @@ describe("useWatchHistory 取得時の作品詳細キャッシュ整合", () => 
 
 describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
   const userId = "user_test";
-  const queryKey = [...WATCH_HISTORY_QUERY_KEY, userId];
+  const queryKey = watchHistoryQueries.index.key(userId);
 
   function createWrapper(client: QueryClient) {
     return function wrapper({ children }: { children: React.ReactNode }) {
@@ -794,9 +1036,7 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
   }
 
   function getStates(client: QueryClient) {
-    return client.getQueryData<Array<{ annictWorkId: number; state: string }>>(
-      queryKey,
-    );
+    return client.getQueryData<WatchHistoryIndexResponse>(queryKey)?.items;
   }
 
   let client: QueryClient;
@@ -809,10 +1049,12 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
   });
 
   it("詳細の方が新しい state なら履歴キャッシュの該当行を書き換える", async () => {
-    client.setQueryData(queryKey, [
-      { annictWorkId: 1, title: "作品A", state: "WATCHED" },
-      { annictWorkId: 2, title: "作品B", state: "ON_HOLD" },
-    ]);
+    client.setQueryData<WatchHistoryIndexResponse>(queryKey, {
+      items: [
+        { annictWorkId: 1, state: "WATCHED" },
+        { annictWorkId: 2, state: "ON_HOLD" },
+      ],
+    });
     mockGetWork.mockResolvedValue({
       ok: true,
       json: async () => ({ work: { annictWorkId: 1, state: "WATCHING" } }),
@@ -828,10 +1070,12 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
   });
 
   it("詳細の state が null（解除済み）なら履歴キャッシュから行を除く", async () => {
-    client.setQueryData(queryKey, [
-      { annictWorkId: 1, title: "作品A", state: "WATCHED" },
-      { annictWorkId: 2, title: "作品B", state: "WATCHING" },
-    ]);
+    client.setQueryData<WatchHistoryIndexResponse>(queryKey, {
+      items: [
+        { annictWorkId: 1, state: "WATCHED" },
+        { annictWorkId: 2, state: "WATCHING" },
+      ],
+    });
     mockGetWork.mockResolvedValue({
       ok: true,
       json: async () => ({ work: { annictWorkId: 1, state: null } }),
@@ -846,9 +1090,9 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
   });
 
   it("履歴キャッシュに無い作品は行を捏造しない", async () => {
-    client.setQueryData(queryKey, [
-      { annictWorkId: 2, title: "作品B", state: "WATCHING" },
-    ]);
+    client.setQueryData<WatchHistoryIndexResponse>(queryKey, {
+      items: [{ annictWorkId: 2, state: "WATCHING" }],
+    });
     mockGetWork.mockResolvedValue({
       ok: true,
       json: async () => ({ work: { annictWorkId: 1, state: "WATCHING" } }),
@@ -864,9 +1108,9 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
 
   it("部分追従しても履歴クエリの取得時刻は維持される（全件同期の鮮度を上げない）", async () => {
     const past = Date.now() - 10 * 60 * 1000;
-    client.setQueryData(
+    client.setQueryData<WatchHistoryIndexResponse>(
       queryKey,
-      [{ annictWorkId: 1, title: "作品A", state: "WATCHED" }],
+      { items: [{ annictWorkId: 1, state: "WATCHED" }] },
       { updatedAt: past },
     );
     mockGetWork.mockResolvedValue({
@@ -885,9 +1129,9 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
 
   it("詳細と一致する履歴では取得時刻もデータも変えない", async () => {
     const past = Date.now() - 10 * 60 * 1000;
-    client.setQueryData(
+    client.setQueryData<WatchHistoryIndexResponse>(
       queryKey,
-      [{ annictWorkId: 1, title: "作品A", state: "WATCHING" }],
+      { items: [{ annictWorkId: 1, state: "WATCHING" }] },
       { updatedAt: past },
     );
     mockGetWork.mockResolvedValue({
@@ -905,9 +1149,9 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
 
   it("履歴キャッシュに無い作品の詳細でも取得時刻は変わらない", async () => {
     const past = Date.now() - 10 * 60 * 1000;
-    client.setQueryData(
+    client.setQueryData<WatchHistoryIndexResponse>(
       queryKey,
-      [{ annictWorkId: 2, title: "作品B", state: "WATCHING" }],
+      { items: [{ annictWorkId: 2, state: "WATCHING" }] },
       { updatedAt: past },
     );
     mockGetWork.mockResolvedValue({
@@ -924,9 +1168,9 @@ describe("useWorkDetail 取得時の履歴キャッシュ追従", () => {
   });
 
   it("履歴の書き込みミューテーション中は履歴キャッシュを上書きしない", async () => {
-    client.setQueryData(queryKey, [
-      { annictWorkId: 1, title: "作品A", state: "WATCHED" },
-    ]);
+    client.setQueryData<WatchHistoryIndexResponse>(queryKey, {
+      items: [{ annictWorkId: 1, state: "WATCHED" }],
+    });
     let resolvePut: (v: unknown) => void = () => {};
     mockPut.mockImplementation(
       () =>

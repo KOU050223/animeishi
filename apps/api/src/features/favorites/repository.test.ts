@@ -56,10 +56,14 @@ describe("favoritesRepository", () => {
       const repo = favoritesRepository(db, USER_ID);
       await repo.addFavorite(WORK_ID_1);
 
-      const favs = await repo.getMyFavorites();
-      expect(favs).toHaveLength(1);
-      expect(favs[0]?.annictWorkId).toBe(WORK_ID_1);
-      expect(favs[0]?.title).toBe("進撃の巨人");
+      expect(await repo.getMyFavoriteIds()).toEqual([WORK_ID_1]);
+      const page = await repo.listMyFavoritesPage({
+        sort: "addedAt",
+        limit: 30,
+      });
+      expect(page.items).toHaveLength(1);
+      expect(page.items[0]?.annictWorkId).toBe(WORK_ID_1);
+      expect(page.items[0]?.title).toBe("進撃の巨人");
     });
 
     it("同じ作品を重複追加しても1件のみ", async () => {
@@ -67,8 +71,7 @@ describe("favoritesRepository", () => {
       await repo.addFavorite(WORK_ID_1);
       await repo.addFavorite(WORK_ID_1);
 
-      const favs = await repo.getMyFavorites();
-      expect(favs).toHaveLength(1);
+      expect(await repo.getMyFavoriteIds()).toEqual([WORK_ID_1]);
     });
 
     it("お気に入りを削除できる", async () => {
@@ -76,8 +79,7 @@ describe("favoritesRepository", () => {
       await repo.addFavorite(WORK_ID_1);
       await repo.removeFavorite(WORK_ID_1);
 
-      const favs = await repo.getMyFavorites();
-      expect(favs).toHaveLength(0);
+      expect(await repo.getMyFavoriteIds()).toEqual([]);
     });
   });
 });
