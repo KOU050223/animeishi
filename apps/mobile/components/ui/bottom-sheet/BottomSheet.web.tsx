@@ -1,11 +1,15 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import { useThemeColors } from "@mobile/lib/theme";
+import { radius } from "@mobile/lib/theme/radius";
+import { shadow } from "@mobile/lib/theme/shadow";
 import type { BottomSheetProps } from "./types";
+
+const DEFAULT_DIALOG_MAX_WIDTH = 880;
 
 /**
  * Web: universal 層の Web 対応はまだ experimental のため、従来どおり
- * Modal + スクリム構成のボトムシートを使う（各シートで重複していた
+ * Modal + スクリム構成のシート／ダイアログを使う（各シートで重複していた
  * スクリム・カードの枠をここに集約する）。
  */
 export function BottomSheet({
@@ -15,22 +19,26 @@ export function BottomSheet({
   children,
   scrimAccessibilityLabel,
   closeButtonAccessibilityLabel,
+  webPresentation = "sheet",
+  webDialogMaxWidth = DEFAULT_DIALOG_MAX_WIDTH,
   testID,
 }: BottomSheetProps) {
   const colors = useThemeColors();
+  const isDialog = webPresentation === "dialog";
   return (
     <Modal
       transparent
       visible={visible}
-      animationType="slide"
+      animationType={isDialog ? "fade" : "slide"}
       onRequestClose={onClose}
       onDismiss={onClosed}
     >
       <View
         style={{
           flex: 1,
-          justifyContent: "flex-end",
+          justifyContent: isDialog ? "center" : "flex-end",
           alignItems: "center",
+          ...(isDialog ? { padding: 24 } : null),
         }}
       >
         {/* 背景（タップで閉じる）とカードは兄弟にする。背景 Pressable の
@@ -47,13 +55,26 @@ export function BottomSheet({
         />
         <View
           testID={testID}
-          style={{
-            backgroundColor: colors.surface,
-            borderTopLeftRadius: 16,
-            borderTopRightRadius: 16,
-            width: "100%",
-            maxWidth: 560,
-          }}
+          style={
+            isDialog
+              ? {
+                  backgroundColor: colors.surface,
+                  borderRadius: radius.sheet,
+                  borderWidth: 1,
+                  borderColor: colors.border,
+                  width: "100%",
+                  maxWidth: webDialogMaxWidth,
+                  overflow: "hidden",
+                  boxShadow: `${shadow.floating} ${colors.shadowFloating}`,
+                }
+              : {
+                  backgroundColor: colors.surface,
+                  borderTopLeftRadius: radius.sheet,
+                  borderTopRightRadius: radius.sheet,
+                  width: "100%",
+                  maxWidth: 560,
+                }
+          }
         >
           {closeButtonAccessibilityLabel ? (
             <Pressable
@@ -63,8 +84,8 @@ export function BottomSheet({
               testID={testID ? `${testID}-close` : undefined}
               style={{
                 position: "absolute",
-                top: 8,
-                right: 8,
+                top: isDialog ? 12 : 8,
+                right: isDialog ? 12 : 8,
                 zIndex: 1,
                 padding: 8,
               }}

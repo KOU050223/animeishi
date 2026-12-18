@@ -4,11 +4,13 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react-native";
 import { Linking } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { featureFlags } from "@mobile/lib/featureFlags";
+import type { ResponsiveLayout } from "@mobile/lib/responsive";
 import { loggedInUser, signedOutUser } from "@mobile/test-utils/auth";
 import { resetWatchMutations } from "@mobile/test-utils/mockWatchHistoryMutations";
 import { AnimeWorkDetailSheet } from "./AnimeWorkDetailSheet";
@@ -137,6 +139,42 @@ jest.mock("expo-router", () => ({
 jest.mock("@mobile/lib/dialog", () => ({
   alert: (...args: unknown[]) => mockAlert(...args),
   confirm: (...args: unknown[]) => mockConfirm(...args),
+}));
+
+const MOBILE_RESPONSIVE: ResponsiveLayout = {
+  breakpoint: "sm",
+  isTablet: false,
+  isDesktop: false,
+  showSidebar: false,
+  windowWidth: 390,
+  mainWidth: 390,
+  contentWidth: 358,
+};
+
+const DESKTOP_RESPONSIVE: ResponsiveLayout = {
+  breakpoint: "lg",
+  isTablet: true,
+  isDesktop: true,
+  showSidebar: true,
+  windowWidth: 1280,
+  mainWidth: 1040,
+  contentWidth: 976,
+};
+
+const TABLET_RESPONSIVE: ResponsiveLayout = {
+  breakpoint: "md",
+  isTablet: true,
+  isDesktop: false,
+  showSidebar: true,
+  windowWidth: 820,
+  mainWidth: 580,
+  contentWidth: 532,
+};
+
+let mockResponsive: ResponsiveLayout = MOBILE_RESPONSIVE;
+
+jest.mock("@mobile/lib/responsive", () => ({
+  useResponsiveLayout: () => mockResponsive,
 }));
 
 jest.mock("@mobile/components/ui/bottom-sheet", () => {
@@ -335,6 +373,7 @@ describe("AnimeWorkDetailSheet", () => {
   beforeEach(async () => {
     Object.defineProperty(featureFlags, "characterTierList", { value: true });
     jest.clearAllMocks();
+    mockResponsive = MOBILE_RESPONSIVE;
     loggedInUser();
     mockUsePathname.mockReturnValue("/");
     mockUseWorkDetail.mockReturnValue(detailState());
@@ -1730,5 +1769,118 @@ describe("AnimeWorkDetailSheet", () => {
     expect(
       screen.queryByText("評価するとおすすめの精度が上がります"),
     ).toBeNull();
+  });
+
+  describe("PC 幅の中央ダイアログ・2 列レイアウト（issue #1037）", () => {
+    it("スマホ幅・ネイティブではボトムシート表示を維持する", async () => {
+      mockResponsive = MOBILE_RESPONSIVE;
+      await render(sheetElement());
+
+      expect(
+        screen.getByTestId("anime-work-detail-sheet").props.webPresentation,
+      ).toBe("sheet");
+      expect(screen.queryByTestId("work-detail-dialog-layout")).toBeNull();
+    });
+
+    it("PC 幅では中央ダイアログで開き、左にキービジュアル・右に情報の 2 列で表示する", async () => {
+      mockResponsive = DESKTOP_RESPONSIVE;
+      await render(sheetElement());
+
+      const sheet = screen.getByTestId("anime-work-detail-sheet");
+      expect(sheet.props.webPresentation).toBe("dialog");
+      expect(sheet.props.webDialogMaxWidth).toBe(880);
+      expect(sheet.props.closeButtonAccessibilityLabel).toBe(
+        "作品詳細を閉じる",
+      );
+
+      const posterColumn = screen.getByTestId(
+        "work-detail-dialog-poster-column",
+      );
+      const infoColumn = screen.getByTestId("work-detail-dialog-info-column");
+
+      expect(
+        within(posterColumn).getByLabelText("テストアニメのサムネイル"),
+      ).toBeTruthy();
+      expect(
+        within(posterColumn).getByTestId("work-detail-open-page"),
+      ).toBeTruthy();
+
+      expect(within(infoColumn).getByText("テストアニメ")).toBeTruthy();
+      expect(within(infoColumn).getByText("Test Anime")).toBeTruthy();
+      expect(
+        within(infoColumn).getByTestId("work-detail-status-WATCHING"),
+      ).toBeTruthy();
+      expect(
+        within(infoColumn).getByTestId("episode-record-next"),
+      ).toBeTruthy();
+      expect(within(infoColumn).getByText("全12話")).toBeTruthy();
+      expect(screen.getByTestId("work-detail-dialog-info-scroll")).toBeTruthy();
+    });
+
+    it("タブレット幅（md）でも中央ダイアログの 2 列レイアウトで開く", async () => {
+      mockResponsive = TABLET_RESPONSIVE;
+      await render(sheetElement());
+
+      expect(
+        screen.getByTestId("anime-work-detail-sheet").props.webPresentation,
+      ).toBe("dialog");
+      expect(screen.getByTestId("work-detail-dialog-layout")).toBeTruthy();
+    });
+
+    it("PC ダイアログでステータス変更・判子演出・推し登録・話数記録が動作する", async () => {
+      jest.useFakeTimers();
+      try {
+        mockResponsive = DESKTOP_RESPONSIVE;
+        const onToggleFavorite = jest.fn();
+        await render(sheetElement({ onToggleFavorite }));
+
+        await fireEvent.press(screen.getByTestId("work-detail-status-WATCHED"));
+        await act(async () => {});
+        expect(mockMutateAsync).toHaveBeenCalledWith({
+          annictWorkId: 42,
+          data: { state: "WATCHED" },
+        });
+        expect(screen.getByTestId("work-detail-watched-stamp")).toBeTruthy();
+
+        await fireEvent.press(screen.getByTestId("work-detail-favorite"));
+        expect(onToggleFavorite).toHaveBeenCalledTimes(1);
+
+        await fireEvent.press(screen.getByTestId("episode-record-next"));
+        await act(async () => {});
+        expect(mockRecordEpisodeAsync).toHaveBeenCalledWith(102);
+
+        await act(async () => jest.advanceTimersByTime(600));
+        expect(screen.queryByTestId("work-detail-watched-stamp")).toBeNull();
+      } finally {
+        jest.useRealTimers();
+      }
+    });
+
+    it("未ログイン（ゲスト）でも PC 幅では 2 列ダイアログでゲスト向け操作を表示する", async () => {
+      mockResponsive = DESKTOP_RESPONSIVE;
+      signedOutUser();
+      await render(sheetElement());
+
+      expect(
+        screen.getByTestId("anime-work-detail-sheet").props.webPresentation,
+      ).toBe("dialog");
+      const posterColumn = screen.getByTestId(
+        "work-detail-dialog-poster-column",
+      );
+      const infoColumn = screen.getByTestId("work-detail-dialog-info-column");
+
+      expect(
+        within(posterColumn).getByLabelText("テストアニメのサムネイル"),
+      ).toBeTruthy();
+      expect(
+        within(posterColumn).queryByTestId("work-detail-open-page"),
+      ).toBeNull();
+      expect(
+        within(infoColumn).getByTestId("work-detail-guest-prompt"),
+      ).toBeTruthy();
+      expect(
+        within(infoColumn).getByTestId("work-detail-guest-sign-in"),
+      ).toBeTruthy();
+    });
   });
 });
