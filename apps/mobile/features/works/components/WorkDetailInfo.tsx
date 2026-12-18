@@ -18,6 +18,68 @@ import {
   workBroadcastSeason,
 } from "@mobile/components/anime-list/animeListUtils";
 
+export function WorkDetailTitleBlock({
+  work,
+  mediaLabel,
+  onOpenSeasonList,
+  variant = "sheet",
+}: {
+  work: WorkDetailSheetTarget;
+  mediaLabel: string | null;
+  onOpenSeasonList: (seasonParam: string) => void;
+  variant?: "sheet" | "dialog";
+}) {
+  const { t } = useTranslation();
+  const season = workBroadcastSeason(work);
+  const isDialog = variant === "dialog";
+  return (
+    <View
+      className={
+        isDialog ? "min-w-0 pr-8" : "flex-1 min-w-0 justify-center pr-6"
+      }
+    >
+      <Text
+        className={
+          isDialog
+            ? "text-xl font-bold text-foreground"
+            : "text-lg font-bold text-foreground"
+        }
+        numberOfLines={isDialog ? 4 : 3}
+      >
+        {work.title}
+      </Text>
+      {work.titleEn ? (
+        <Text className="mt-1 text-xs text-muted" numberOfLines={2}>
+          {work.titleEn}
+        </Text>
+      ) : null}
+      {work.seasonYear || mediaLabel ? (
+        <View className="mt-2 flex-row flex-wrap items-center gap-1.5">
+          {season ? (
+            <SeasonLinkChip
+              label={formatSeasonLabel(season.year, season.key, t)}
+              onPress={() =>
+                onOpenSeasonList(toSeasonParam(season.year, season.key))
+              }
+              testID="work-detail-season-chip"
+            />
+          ) : null}
+          {work.seasonYear ? (
+            <SeasonLinkChip
+              label={formatSeasonLabel(work.seasonYear, SEASON_FILTER_ALL, t)}
+              onPress={() => onOpenSeasonList(`${work.seasonYear}`)}
+              testID="work-detail-year-chip"
+            />
+          ) : null}
+          {mediaLabel ? (
+            <Text className="text-xs text-muted">{mediaLabel}</Text>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
 export function WorkDetailHeader({
   work,
   mediaLabel,
@@ -27,44 +89,15 @@ export function WorkDetailHeader({
   mediaLabel: string | null;
   onOpenSeasonList: (seasonParam: string) => void;
 }) {
-  const { t } = useTranslation();
-  const season = workBroadcastSeason(work);
   return (
     <View className="flex-row gap-4">
       <AnimePoster uri={work.hostedImageUrl} title={work.title} />
-      <View className="flex-1 min-w-0 justify-center pr-6">
-        <Text className="text-lg font-bold text-foreground" numberOfLines={3}>
-          {work.title}
-        </Text>
-        {work.titleEn ? (
-          <Text className="mt-1 text-xs text-muted" numberOfLines={2}>
-            {work.titleEn}
-          </Text>
-        ) : null}
-        {work.seasonYear || mediaLabel ? (
-          <View className="mt-2 flex-row flex-wrap items-center gap-1.5">
-            {season ? (
-              <SeasonLinkChip
-                label={formatSeasonLabel(season.year, season.key, t)}
-                onPress={() =>
-                  onOpenSeasonList(toSeasonParam(season.year, season.key))
-                }
-                testID="work-detail-season-chip"
-              />
-            ) : null}
-            {work.seasonYear ? (
-              <SeasonLinkChip
-                label={formatSeasonLabel(work.seasonYear, SEASON_FILTER_ALL, t)}
-                onPress={() => onOpenSeasonList(`${work.seasonYear}`)}
-                testID="work-detail-year-chip"
-              />
-            ) : null}
-            {mediaLabel ? (
-              <Text className="text-xs text-muted">{mediaLabel}</Text>
-            ) : null}
-          </View>
-        ) : null}
-      </View>
+      <WorkDetailTitleBlock
+        work={work}
+        mediaLabel={mediaLabel}
+        onOpenSeasonList={onOpenSeasonList}
+        variant="sheet"
+      />
     </View>
   );
 }

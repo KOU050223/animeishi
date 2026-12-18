@@ -14,7 +14,9 @@ import { usePathname, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { BottomSheet } from "@mobile/components/ui/bottom-sheet";
 import { selectionAccessibilityProps } from "@mobile/lib/accessibility";
+import { useResponsiveLayout } from "@mobile/lib/responsive";
 import { useThemeColors } from "@mobile/lib/theme";
+import { radius } from "@mobile/lib/theme/radius";
 import { useWorkDetail } from "@mobile/features/works/useWorkDetail";
 import {
   useWorkStatus,
@@ -68,11 +70,13 @@ import { trackEventAttributes } from "@animeishi/observability";
 import { Skeleton, SkeletonGroup } from "@mobile/components/ui/Skeleton";
 import { AddToWorkListSheet } from "@mobile/features/work-lists/components";
 import { buildDanimeWorkSearchUrl } from "@mobile/features/import/workSearchUrl";
+import { AnimePoster } from "./AnimePoster";
 import {
   DetailLink,
   SectionTitle,
   WorkDetailHeader,
   WorkDetailInfo,
+  WorkDetailTitleBlock,
 } from "./WorkDetailInfo";
 import {
   annictWorkUrl,
@@ -86,6 +90,25 @@ import { useAnimeListPalette } from "./animeListStyles";
 const WATCH_STATUSES = Object.keys(WATCH_STATUS_LABELS) as WatchState[];
 
 const WORK_RATINGS: WorkRating[] = ["bad", "good", "great"];
+
+const WORK_DETAIL_DIALOG_MAX_WIDTH = 880;
+const WORK_DETAIL_DIALOG_MAX_HEIGHT = 760;
+
+function computeDialogMetrics(windowHeight: number, isDesktop: boolean) {
+  const dialogMaxHeight = Math.min(
+    Math.round(windowHeight * 0.85),
+    WORK_DETAIL_DIALOG_MAX_HEIGHT,
+  );
+  const posterColumnWidth = isDesktop ? 288 : 232;
+  const posterWidth = isDesktop ? 240 : 184;
+  // 画面高さが低いウィンドウでも左列（ポスター + 作品ページボタン + 上下余白）が
+  // 見切れないよう、ポスター高さをダイアログ最大高さに応じて抑える。
+  const posterHeight = Math.min(
+    Math.round((posterWidth * 4) / 3),
+    Math.max(160, dialogMaxHeight - 136),
+  );
+  return { dialogMaxHeight, posterColumnWidth, posterWidth, posterHeight };
+}
 
 export type { WorkDetailSheetTarget } from "./workDetailFormat";
 
@@ -107,6 +130,7 @@ export function AnimeWorkDetailSheet({
   const router = useRouter();
   const { isSignedIn } = useAuth();
   const { height } = useWindowDimensions();
+  const { isTablet, isDesktop } = useResponsiveLayout();
   const { t } = useTranslation();
   const detail = useWorkDetail(work?.annictWorkId ?? null);
   const { isConnected, isLoading: isConnectionLoading } = useAnnictConnection();
@@ -172,6 +196,49 @@ export function AnimeWorkDetailSheet({
 
   const detailWork = detail.data?.work;
   const mediaLabel = workMediaLabel(detailWork?.media, t);
+  const isDialogLayout = isTablet;
+  const dialogMetrics = computeDialogMetrics(height, isDesktop);
+
+  const signedInSections = work ? (
+    <>
+      <WorkStatusArea
+        isConnectionLoading={isConnectionLoading}
+        isConnected={isConnected}
+        currentState={status.currentState}
+        disabled={status.isSaving}
+        onSelect={selectStatus}
+        feedback={status.feedback}
+      />
+      <RatingSection
+        work={work}
+        isWatched={status.currentState === "WATCHED"}
+      />
+
+      {isConnected ? (
+        <EpisodeSection
+          work={work}
+          isWatched={status.currentState === "WATCHED"}
+          onTokenError={promptAnnictTokenError}
+          onEpisodesRecorded={status.handleEpisodesRecorded}
+        />
+      ) : null}
+      <ActionRow
+        title={work.title}
+        isFavorite={isFavorite}
+        isTogglingFavorite={isTogglingFavorite}
+        onToggleFavorite={onToggleFavorite}
+        onOpenCharacterTierList={openCharacterTierList}
+      />
+      <WorkLinkRow
+        title={work.title}
+        onAddToList={() => {
+          pendingListTarget.current = work;
+          onClose();
+        }}
+      />
+      <WorkDetailInfo detail={detail} onOpenCredit={openCredit} />
+    </>
+  ) : null;
 
   return (
     <>
@@ -186,10 +253,69 @@ export function AnimeWorkDetailSheet({
         }}
         scrimAccessibilityLabel={t("背景をタップして作品詳細を閉じる")}
         closeButtonAccessibilityLabel={t("作品詳細を閉じる")}
+        webPresentation={isDialogLayout ? "dialog" : "sheet"}
+        webDialogMaxWidth={WORK_DETAIL_DIALOG_MAX_WIDTH}
         testID="anime-work-detail-sheet"
         snapPoints={[{ fraction: 0.8 }, "full"]}
       >
-        {work && !isSignedIn ? (
+        {work && isDialogLayout ? (
+          <View
+            className="flex-row"
+            style={{ maxHeight: dialogMetrics.dialogMaxHeight }}
+            testID="work-detail-dialog-layout"
+          >
+            <View
+              className="shrink-0 items-center gap-4 border-r border-border bg-background-muted p-6"
+              style={{ width: dialogMetrics.posterColumnWidth }}
+              testID="work-detail-dialog-poster-column"
+            >
+              <AnimePoster
+                uri={work.hostedImageUrl}
+                title={work.title}
+                width={dialogMetrics.posterWidth}
+                height={dialogMetrics.posterHeight}
+                borderRadius={radius.media}
+              />
+              {isSignedIn && work.annictWorkId ? (
+                <View className="w-full">
+                  <WorkPageLink work={work} onOpen={openWorkPage} />
+                </View>
+              ) : null}
+            </View>
+            <ScrollView
+              className="flex-1 min-w-0"
+              style={{ maxHeight: dialogMetrics.dialogMaxHeight }}
+              testID="work-detail-dialog-info-scroll"
+            >
+              <View
+                className={
+                  isDesktop ? "px-7 pt-7 pb-8 gap-5" : "px-6 pt-6 pb-8 gap-5"
+                }
+                testID="work-detail-dialog-info-column"
+              >
+                <WorkDetailTitleBlock
+                  work={work}
+                  mediaLabel={isSignedIn ? mediaLabel : null}
+                  onOpenSeasonList={
+                    isSignedIn ? openSeasonList : openPublicSeasonList
+                  }
+                  variant="dialog"
+                />
+                {isSignedIn ? (
+                  signedInSections
+                ) : (
+                  <GuestWorkDetailActions work={work} onClose={onClose} />
+                )}
+              </View>
+            </ScrollView>
+            {isSignedIn ? (
+              <DetailWatchedStamp
+                trigger={watchedStamp.trigger}
+                onDone={watchedStamp.complete}
+              />
+            ) : null}
+          </View>
+        ) : work && !isSignedIn ? (
           <ScrollView style={{ maxHeight: height * 0.8 }}>
             <View className="px-6 pt-6 pb-10 gap-5">
               <WorkDetailHeader
@@ -212,42 +338,7 @@ export function AnimeWorkDetailSheet({
                 {work.annictWorkId ? (
                   <WorkPageLink work={work} onOpen={openWorkPage} />
                 ) : null}
-                <WorkStatusArea
-                  isConnectionLoading={isConnectionLoading}
-                  isConnected={isConnected}
-                  currentState={status.currentState}
-                  disabled={status.isSaving}
-                  onSelect={selectStatus}
-                  feedback={status.feedback}
-                />
-                <RatingSection
-                  work={work}
-                  isWatched={status.currentState === "WATCHED"}
-                />
-
-                {isConnected ? (
-                  <EpisodeSection
-                    work={work}
-                    isWatched={status.currentState === "WATCHED"}
-                    onTokenError={promptAnnictTokenError}
-                    onEpisodesRecorded={status.handleEpisodesRecorded}
-                  />
-                ) : null}
-                <ActionRow
-                  title={work.title}
-                  isFavorite={isFavorite}
-                  isTogglingFavorite={isTogglingFavorite}
-                  onToggleFavorite={onToggleFavorite}
-                  onOpenCharacterTierList={openCharacterTierList}
-                />
-                <WorkLinkRow
-                  title={work.title}
-                  onAddToList={() => {
-                    pendingListTarget.current = work;
-                    onClose();
-                  }}
-                />
-                <WorkDetailInfo detail={detail} onOpenCredit={openCredit} />
+                {signedInSections}
               </View>
             </ScrollView>
             <DetailWatchedStamp

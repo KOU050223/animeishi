@@ -23,7 +23,9 @@ jest.doMock("@mobile/lib/theme", () => ({
   useThemeColors: () => ({
     scrim: "rgba(0, 0, 0, 0.5)",
     surface: "#fff",
+    border: "#e2e8f0",
     textMuted: "#666",
+    shadowFloating: "rgba(15, 23, 42, 0.1)",
   }),
 }));
 
@@ -60,7 +62,12 @@ beforeAll(() => {
 
 const renderSheet = async (
   onClose = jest.fn(),
-  props: { closeButtonAccessibilityLabel?: string } = {},
+  props: {
+    closeButtonAccessibilityLabel?: string;
+    webPresentation?: "sheet" | "dialog";
+    webDialogMaxWidth?: number;
+    onClosed?: () => void;
+  } = {},
 ) => {
   container = document.createElement("div");
   document.body.appendChild(container);
@@ -160,5 +167,67 @@ describe("BottomSheet (web DOM)", () => {
     await renderSheet();
     expect(closeButtonElement()).toBeNull();
     expect(scrimElement()).not.toBeNull();
+  });
+
+  it("webPresentation='dialog' のとき画面中央の広いダイアログとして描画し操作できる", async () => {
+    const onClose = await renderSheet(jest.fn(), {
+      webPresentation: "dialog",
+      webDialogMaxWidth: 880,
+      closeButtonAccessibilityLabel: "ダイアログを閉じる",
+    });
+
+    const card = document.querySelector<HTMLElement>(
+      '[data-testid="test-sheet"]',
+    );
+    expect(card).not.toBeNull();
+    expect(window.getComputedStyle(card!).maxWidth).toBe("880px");
+    expect(window.getComputedStyle(card!.parentElement!).justifyContent).toBe(
+      "center",
+    );
+
+    const interactive = "button, [role='button']";
+    const nested = [...document.querySelectorAll(interactive)].filter((el) =>
+      el.querySelector(interactive),
+    );
+    expect(nested).toHaveLength(0);
+
+    click(card!);
+    click(innerButtonElement()!);
+    expect(onClose).not.toHaveBeenCalled();
+
+    click(closeButtonElement()!);
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    click(scrimElement()!);
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("webPresentation='dialog' で Escape キーを押すと onClose が呼ばれる", async () => {
+    const onClose = await renderSheet(jest.fn(), {
+      webPresentation: "dialog",
+      closeButtonAccessibilityLabel: "ダイアログを閉じる",
+    });
+
+    // react-native-web の Modal は入場アニメーション完了（animationend）後に
+    // active になり Escape リスナーが有効になる。DOM 構造は
+    // ModalAnimation > ModalFocusTrap の View > ModalContent[aria-modal="true"]。
+    // jsdom は CSS アニメーションを実行しないため animationend を発火させて
+    // 表示完了状態を再現する。
+    const dialogRoot = document.querySelector('[aria-modal="true"]');
+    const animationWrapper = dialogRoot?.parentElement?.parentElement;
+    expect(animationWrapper).not.toBeNull();
+    act(() => {
+      animationWrapper!.dispatchEvent(
+        new window.Event("animationend", { bubbles: true }),
+      );
+    });
+
+    act(() => {
+      document.dispatchEvent(
+        new window.KeyboardEvent("keyup", { key: "Escape", bubbles: true }),
+      );
+    });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
