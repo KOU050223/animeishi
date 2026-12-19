@@ -20,6 +20,8 @@ appId: dev.uomi.animeishi
 
 # clearState だけでは Keychain（Clerk セッションの SecureStore）が残るため
 # clearKeychain も併せて指定して完全に未認証状態から開始する。
+- runFlow: ../subflows/seed-catalog.yaml
+
 - launchApp:
     clearState: true
     clearKeychain: true

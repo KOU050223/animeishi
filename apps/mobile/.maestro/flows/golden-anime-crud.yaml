@@ -7,6 +7,8 @@ appId: dev.uomi.animeishi
 - evalScript: ${output.username = 'e2e' + Date.now()}
 - evalScript: ${output.password = 'E2e' + Date.now() + 'x'}
 
+- runFlow: ../subflows/seed-catalog.yaml
+
 - launchApp:
     clearState: true
     clearKeychain: true
@@ -38,7 +40,10 @@ appId: dev.uomi.animeishi
     visible: .*E2E スタブ作品（未記録）.*
     timeout: 15000
 
-# 登録（見たい）
+# 登録（見たい）。前の回の記録が残っていると登録の操作を確かめられないので、未設定から始める
+- assertVisible:
+    id: anime-item-status-10083
+    text: .*未設定.*
 - tapOn:
     id: anime-item-status-10083
 - tapOn:

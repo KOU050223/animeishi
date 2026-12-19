@@ -61,6 +61,27 @@ describe("Annict スタブ", () => {
     expect(fetchImpl).not.toHaveBeenCalled();
   });
 
+  it("季節を指定していない作品は実行時点の今期の作品として返す", async () => {
+    setAnnictStubAllowed(true);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2027-01-15T00:00:00+09:00"));
+    try {
+      const result = await fetchAnnictLibraryEntries(
+        ANNICT_STUB_TOKEN,
+        vi.fn<typeof fetch>(),
+      );
+
+      expect(result.entries).toContainEqual(
+        expect.objectContaining({
+          title: "E2E スタブ作品（視聴中）",
+          seasonName: "2027-winter",
+        }),
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("固定データの無いクエリは空を返さずエラーにする", async () => {
     setAnnictStubAllowed(true);
 
@@ -108,5 +129,52 @@ describe("Annict スタブ", () => {
       "NO_STATE",
     );
     expect(await titles()).not.toContain(ANNICT_STUB_UNRECORDED_WORK.title);
+  });
+
+  it("コードに名前を付けると別アカウントとして記録を分けて持つ", async () => {
+    setAnnictStubAllowed(true);
+    const partner = await exchangeAnnictCode({
+      ...exchangeParams,
+      code: `${ANNICT_STUB_CODE}:partner`,
+    });
+    const titles = async (token: string) =>
+      JSON.stringify(await fetchAnnictLibraryEntries(token));
+
+    await updateAnnictStatus(
+      partner.access_token,
+      ANNICT_STUB_UNRECORDED_WORK.id,
+      "WATCHING",
+    );
+
+    expect(partner.access_token).toBe(`${ANNICT_STUB_TOKEN}:partner`);
+    expect(await titles(partner.access_token)).toContain(
+      ANNICT_STUB_UNRECORDED_WORK.title,
+    );
+    expect(await titles(ANNICT_STUB_TOKEN)).not.toContain(
+      ANNICT_STUB_UNRECORDED_WORK.title,
+    );
+  });
+
+  it("連携し直すと前の利用者が変えた記録を引き継がない", async () => {
+    setAnnictStubAllowed(true);
+    await updateAnnictStatus(
+      ANNICT_STUB_TOKEN,
+      ANNICT_STUB_UNRECORDED_WORK.id,
+      "WANNA_WATCH",
+    );
+
+    await exchangeAnnictCode(exchangeParams);
+
+    expect(
+      JSON.stringify(await fetchAnnictLibraryEntries(ANNICT_STUB_TOKEN)),
+    ).not.toContain(ANNICT_STUB_UNRECORDED_WORK.title);
+  });
+
+  it("固定データに無い作品の更新は成功にしない", async () => {
+    setAnnictStubAllowed(true);
+
+    await expect(
+      updateAnnictStatus(ANNICT_STUB_TOKEN, btoa("Work-99999"), "WATCHING"),
+    ).rejects.toThrow("Annict stub has no work");
   });
 });
