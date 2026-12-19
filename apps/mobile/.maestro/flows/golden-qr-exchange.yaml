@@ -1,0 +1,89 @@
+# ゴールデンルート G4: QR で名刺交換 → 共通点が見える（docs/development/golden-routes.md）。
+# 相手は UI を通さずに用意し（scripts/seed-annict-user.js）、その QR が指す
+# deep link（animeishi://user/<uid>?qt=<token>）をカメラの代わりに開く。
+# 双方ともスタブの Annict ライブラリ（issue #1047）を持つので共通点が出る。
+# 必要な env: CLERK_SECRET_KEY・API_URL（scripts/e2e-ios.sh が渡す）
+appId: dev.uomi.animeishi
+---
+- evalScript: ${output.email = 'e2e' + Date.now() + '+clerk_test@example.com'}
+- evalScript: ${output.username = 'e2e' + Date.now()}
+- evalScript: ${output.password = 'E2e' + Date.now() + 'x'}
+
+- runScript:
+    file: ../scripts/seed-annict-user.js
+    env:
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      API_URL: ${API_URL}
+
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible:
+      id: sign-in-button
+    timeout: 30000
+- runFlow:
+    file: ../subflows/sign-up.yaml
+    env:
+      EMAIL: ${output.email}
+      USERNAME: ${output.username}
+      PASSWORD: ${output.password}
+- runFlow:
+    file: ../subflows/onboarding-full.yaml
+    env:
+      USERNAME: ${output.username}
+- extendedWaitUntil:
+    visible:
+      id: home-current-season-show-all
+    timeout: 30000
+
+# QR の読み取り結果と同じ URL を開く
+- openLink: animeishi://user/${output.seeded.userId}?qt=${output.seeded.qrToken}
+# カスタムスキームを開くと iOS が「"Animeishi" で開きますか?」を出す。残すと後続のフローも塞ぐ
+- extendedWaitUntil:
+    visible: 開く
+    timeout: 10000
+    optional: true
+- tapOn:
+    text: 開く
+    optional: true
+    retryTapIfNoChange: false
+# 交換が成立すると通知の許可を求める（launchApp の permissions は iOS の通知に効かない）。
+# 残すと画面と後続のフローを塞ぐので閉じる
+- extendedWaitUntil:
+    visible: 許可しない
+    timeout: 15000
+    optional: true
+- tapOn:
+    text: 許可しない
+    optional: true
+    retryTapIfNoChange: false
+- extendedWaitUntil:
+    visible: .*${output.seeded.username}.*
+    timeout: 30000
+- extendedWaitUntil:
+    visible:
+      id: already-friends-badge
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: common-points
+    timeout: 15000
+- extendedWaitUntil:
+    visible: 今期どちらも見ている作品
+    timeout: 15000
+- assertVisible: .*E2E スタブ作品（視聴中）.*
+- assertVisible: .*1作品をどちらも視聴済み.*
+
+- runScript:
+    file: ../scripts/delete-seeded-user.js
+    env:
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      API_URL: ${API_URL}
+      SESSION_ID: ${output.seeded.sessionId}
+      FRIEND_USERNAME: ${output.username}
+
+- tapOn:
+    id: public-profile-back-button
+- runFlow:
+    file: ../subflows/delete-account.yaml

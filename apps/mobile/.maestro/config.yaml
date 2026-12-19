@@ -6,3 +6,4 @@ flows:
   - flows/auth-lifecycle.yaml
   - flows/golden-meishi-crud.yaml
   - flows/golden-anime-crud.yaml
+  - flows/golden-qr-exchange.yaml
