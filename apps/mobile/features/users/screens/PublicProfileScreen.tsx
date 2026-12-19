@@ -60,10 +60,16 @@ import {
   useSendFriendRequest,
 } from "@mobile/features/friend-requests/useFriendRequests";
 import type { FriendRequestItem } from "@mobile/features/friend-requests/useFriendRequests";
+import { useQrTokenExchange } from "@mobile/features/friends/useQrTokenExchange";
 import { useThemeColors } from "@mobile/lib/theme";
 import { SocialLinksList } from "@mobile/features/social-links/components/SocialLinksList";
 
-export type PublicProfileScreenParams = { uid?: string; handle?: string };
+export type PublicProfileScreenParams = {
+  uid?: string;
+  handle?: string;
+  /** QR の交換トークン。付いていれば開いた時点で交換する */
+  qt?: string;
+};
 
 export function PublicProfileScreen({
   params,
@@ -104,6 +110,17 @@ export function PublicProfileScreen({
     isSignedIn: !!isSignedIn,
     viewerId: userId,
     uid,
+  });
+  // 公開プロフィールの取得を待たない。非公開の相手でもアプリ内スキャナと同じく交換できるようにする
+  useQrTokenExchange({
+    uid,
+    qrToken: params.qt,
+    enabled:
+      !!isSignedIn &&
+      !!userId &&
+      userId !== uid &&
+      !relation.isLoading &&
+      !relation.isFriend,
   });
 
   const handleBack = () => {
