@@ -1,0 +1,81 @@
+name: Web E2E
+
+# ゴールデンルートの Web E2E（Playwright、docs/development/golden-routes.md）。
+# アプリか API に変更がある PR と main への push で回す。ローカル API（wrangler dev + ローカル D1）と
+# web エクスポートを配信する Worker をジョブ内で起動し、Clerk は開発インスタンス（テストモード）を使う。
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - apps/mobile/**
+      - apps/api/**
+      - apps/web-e2e/**
+      - packages/**
+      - pnpm-lock.yaml
+      - .github/workflows/web-e2e.yml
+  pull_request:
+    paths:
+      - apps/mobile/**
+      - apps/api/**
+      - apps/web-e2e/**
+      - packages/**
+      - pnpm-lock.yaml
+      - .github/workflows/web-e2e.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-e2e-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  web-e2e:
+    name: Web E2E
+    # フォーク PR には Secret が渡らず Clerk を使えない
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "true"
+      CLERK_SECRET_KEY: ${{ secrets.E2E_CLERK_SECRET_KEY }}
+      EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY: ${{ vars.EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY_PREVIEW }}
+      EXPO_PUBLIC_ANNICT_CLIENT_ID: e2e-dummy-client-id
+      # API の AI バインディングは wrangler dev でもリモートに繋ぐ
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: voidzero-dev/setup-vp@12ac3887d08942687c0a9b09c59b320aacd7bf11 # v1.22.1
+        with:
+          cache: true
+
+      # Annict はスタブ（issue #1047）を使うので値はダミーでよい
+      - name: Write API .dev.vars
+        run: |
+          {
+            echo "CLERK_SECRET_KEY=$CLERK_SECRET_KEY"
+            echo "CLERK_PUBLISHABLE_KEY=$EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY"
+            echo "ANNICT_CLIENT_ID=e2e-dummy-client-id"
+            echo "ANNICT_CLIENT_SECRET=e2e-dummy-client-secret"
+            echo "ANNICT_ENCRYPTION_KEY=$(openssl rand -base64 32)"
+            echo "QR_TOKEN_SECRET=$(openssl rand -hex 32)"
+          } > apps/api/.dev.vars
+
+      - name: Apply local D1 migrations
+        run: vp run @animeishi/api#db:migrate:local
+
+      - name: Install Chromium
+        run: vp run @animeishi/web-e2e#e2e:install
+
+      - name: Run Playwright
+        run: vp run @animeishi/web-e2e#e2e
+
+      - name: Upload report
+        if: failure()
+        uses: actions/upload-artifact@v5
+        with:
+          name: playwright-report
+          path: apps/web-e2e/playwright-report
+          retention-days: 7
