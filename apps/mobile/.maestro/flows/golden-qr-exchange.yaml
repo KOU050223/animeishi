@@ -1,7 +1,8 @@
-# ゴールデンルート G4: QR で名刺交換 → 共通点が見える（docs/development/golden-routes.md）。
+# ゴールデンルート G4: QR で名刺交換 → 共通点と相手だけのアニメが見える（docs/development/golden-routes.md）。
 # 相手は UI を通さずに用意し（scripts/seed-annict-user.js）、その QR が指す
 # deep link（animeishi://user/<uid>?qt=<token>）をカメラの代わりに開く。
 # 双方ともスタブの Annict ライブラリ（issue #1047）を持つので共通点が出る。
+# 相手だけはもう 1 作品を視聴中にしておき、それが相手の近況に出ることを確かめる。
 # 必要な env: CLERK_SECRET_KEY・API_URL（scripts/e2e-ios.sh が渡す）
 appId: dev.uomi.animeishi
 ---
@@ -14,6 +15,8 @@ appId: dev.uomi.animeishi
     env:
       CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
       API_URL: ${API_URL}
+      # 相手だけが視聴中の作品（スタブの ANNICT_STUB_PARTNER_ONLY_WORK）
+      WATCHING_WORK_ID: "10085"
 
 - launchApp:
     clearState: true
@@ -74,6 +77,15 @@ appId: dev.uomi.animeishi
     timeout: 15000
 - assertVisible: .*E2E スタブ作品（視聴中）.*
 - assertVisible: .*1作品をどちらも視聴済み.*
+
+# 相手だけのアニメは、フレンドの「最近」に相手の視聴ステータスとして出る
+- scrollUntilVisible:
+    element:
+      id: friend-updates-section
+    timeout: 15000
+- scrollUntilVisible:
+    element: .*E2E スタブ作品（相手だけ）.*視聴中.*
+    timeout: 15000
 
 - runScript:
     file: ../scripts/delete-seeded-user.js

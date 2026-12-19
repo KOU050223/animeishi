@@ -111,10 +111,16 @@ export function PublicProfileScreen({
     viewerId: userId,
     uid,
   });
+  // 公開プロフィールの取得を待たない。非公開の相手でもアプリ内スキャナと同じく交換できるようにする
   useQrTokenExchange({
     uid,
     qrToken: params.qt,
-    enabled: showFriendAction && !relation.isLoading && !relation.isFriend,
+    enabled:
+      !!isSignedIn &&
+      !!userId &&
+      userId !== uid &&
+      !relation.isLoading &&
+      !relation.isFriend,
   });
 
   const handleBack = () => {
