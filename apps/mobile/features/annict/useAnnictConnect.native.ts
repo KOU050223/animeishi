@@ -7,7 +7,12 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { apiClient, apiFetch, clerkSessionToken } from "@mobile/lib/api";
 import { ApiRequestError } from "@mobile/lib/apiError";
 import { annictTokenStorage } from "@mobile/lib/annictToken/storage";
-import { buildAuthorizeUrl, parseAuthCallback } from "./oauth";
+import {
+  buildAnnictStubCallbackUrl,
+  buildAuthorizeUrl,
+  isAnnictE2eStub,
+  parseAuthCallback,
+} from "./oauth";
 import { ANNICT_CONNECTION_QUERY_KEY } from "./connectionKey";
 import { trackAnnictFunnel } from "./funnel";
 import { refetchWorksAfterAnnictConnect } from "./afterConnect";
@@ -96,10 +101,12 @@ async function runNativeAnnictConnect({
       state,
     });
 
-    const result = await WebBrowser.openAuthSessionAsync(
-      authorizeUrl,
-      redirectUri,
-    );
+    const result = isAnnictE2eStub()
+      ? {
+          type: "success" as const,
+          url: buildAnnictStubCallbackUrl(redirectUri, state),
+        }
+      : await WebBrowser.openAuthSessionAsync(authorizeUrl, redirectUri);
 
     if (result.type === "cancel" || result.type === "dismiss") {
       return finish({ status: "cancelled" });

@@ -3,6 +3,10 @@ import { cors } from "hono/cors";
 import { requestId } from "hono/request-id";
 import { parseAllowedOrigins, resolveAllowedOrigin } from "./cors";
 import { securityHeaders } from "./securityHeaders";
+import {
+  isAnnictStubAllowed,
+  setAnnictStubAllowed,
+} from "./lib/annict/client/stub";
 import type { Env } from "./db/client";
 import { registerOpenApiDocs } from "./lib/openapi";
 import { handleError, type ObservabilityBindings } from "./observability";
@@ -64,6 +68,11 @@ export type AppBindings = Env &
 const app = new OpenAPIHono<{ Bindings: AppBindings }>();
 
 app.use("*", requestId());
+
+app.use("*", (c, next) => {
+  setAnnictStubAllowed(isAnnictStubAllowed(c.env));
+  return next();
+});
 
 // CORS のプリフライト応答（cors が next を呼ばずに返す）にも付くよう cors より先に置く。
 app.use("*", securityHeaders());

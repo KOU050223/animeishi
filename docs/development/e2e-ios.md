@@ -82,6 +82,20 @@ E2E は CI では回さない（macOS ランナーのコストのため。issue 
   不足する（高負荷時はドライバ起動だけで 3 分以上かかることを確認済み）
   ため、未設定ならスクリプトが `300000` を設定する（issue #320）
 
+## Annict 連携のスタブ（issue #1047）
+
+E2E では本物の Annict に繋がない。`e2e-ios.sh` はバンドルに `EXPO_PUBLIC_ANNICT_E2E_STUB=1` を
+埋め込み、アプリは連携ボタンで認可画面を開かずに固定の認可コードを API に送る。
+
+- API は、ローカル（`ENVIRONMENT` 未設定）でそのコードか、それと交換した固定トークンが
+  使われたときだけ固定データを返す（`apps/api/src/lib/annict/client/stub.ts`）。
+  フラグで切り替えないので、起動済みの API を使い回してもよい
+- 本番・プレビューは `ENVIRONMENT` が設定されているので、スタブは効かない
+- 固定データが無い GraphQL クエリは `Annict stub has no fixture for <クエリ名>` で失敗する。
+  E2E で新しい画面を通すときは、`stub.ts` の `GRAPHQL_FIXTURES` にそのクエリの固定データを足す
+- 連携に使う `ANNICT_CLIENT_ID` / `ANNICT_CLIENT_SECRET` / `ANNICT_ENCRYPTION_KEY` は
+  API で設定されている必要がある（値はダミーでよい）。アプリ側も `EXPO_PUBLIC_ANNICT_CLIENT_ID` が要る
+
 ## Clerk のテストモード
 
 Clerk 認証は dev インスタンスのテストモードを使う。毎回ユニークな
