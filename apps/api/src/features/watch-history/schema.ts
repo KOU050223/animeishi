@@ -198,7 +198,7 @@ const watchHistorySummaryResponseSchema = z.object({
 
 export const getWatchHistoryIndexRoute = createRoute({
   method: "get",
-  path: "/index",
+  path: "/states",
   tags: ["watch-histories"],
   summary:
     "自分の視聴履歴を軽量一覧で取得する（Annict のライブラリと同期してから返す）",

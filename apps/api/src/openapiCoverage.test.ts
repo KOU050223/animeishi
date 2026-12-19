@@ -62,3 +62,15 @@ describe("OpenAPI ドキュメントの網羅", () => {
     expect(stale).toEqual([]);
   });
 });
+
+describe("Hono RPC クライアントから呼べるパス", () => {
+  // hc は URL 末尾の /index を取り除く（removeIndexString）ので、`.index.$get` は
+  // 親のパスを叩いてしまう（issue #1046）。
+  it("パスの末尾が index のルートを登録しない", () => {
+    const indexRoutes = registeredOperations().filter((operation) =>
+      operation.endsWith("/index"),
+    );
+
+    expect(indexRoutes).toEqual([]);
+  });
+});

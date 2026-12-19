@@ -9128,7 +9128,7 @@
         }
       }
     },
-    "/me/watch-histories/index": {
+    "/me/watch-histories/states": {
       "get": {
         "tags": [
           "watch-histories"

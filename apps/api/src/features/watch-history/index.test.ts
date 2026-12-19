@@ -183,14 +183,14 @@ describe("視聴履歴 API", () => {
   });
 
   describe("認証なし", () => {
-    it("GET /me/watch-histories/index: 401 を返す", async () => {
+    it("GET /me/watch-histories/states: 401 を返す", async () => {
       vi.mocked(getAuth).mockReturnValue(
         null as unknown as ReturnType<typeof getAuth>,
       );
 
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET" },
         TEST_BINDINGS,
       );
@@ -245,10 +245,10 @@ describe("視聴履歴 API", () => {
       expect(res.status).toBe(404);
     });
 
-    it("GET /me/watch-histories/index: X-Annict-Token が無ければ 401", async () => {
+    it("GET /me/watch-histories/states: X-Annict-Token が無ければ 401", async () => {
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET" },
         TEST_BINDINGS,
       );
@@ -258,11 +258,11 @@ describe("視聴履歴 API", () => {
       expect(body.code).toBe("annict_token_required");
     });
 
-    it("GET /me/watch-histories/index: Annict ライブラリが空なら空配列", async () => {
+    it("GET /me/watch-histories/states: Annict ライブラリが空なら空配列", async () => {
       mockAnnictLibrary([]);
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -272,7 +272,7 @@ describe("視聴履歴 API", () => {
       expect(body).toEqual({ items: [] });
     });
 
-    it("GET /me/watch-histories/index: Annict libraryEntries を read-through 全置換し軽量一覧を返す", async () => {
+    it("GET /me/watch-histories/states: Annict libraryEntries を read-through 全置換し軽量一覧を返す", async () => {
       const app = buildApp();
       await db.insert(watchHistoryTable).values({
         userId: USER_ID,
@@ -288,7 +288,7 @@ describe("視聴履歴 API", () => {
       ]);
 
       const res = await app.request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -310,7 +310,7 @@ describe("視聴履歴 API", () => {
       ]);
     });
 
-    it("GET /me/watch-histories/index: Annict の viewer が欠けても既存履歴を消さない", async () => {
+    it("GET /me/watch-histories/states: Annict の viewer が欠けても既存履歴を消さない", async () => {
       await db.insert(watchHistoryTable).values({
         userId: USER_ID,
         annictWorkId: ANNICT_WORK_ID,
@@ -325,7 +325,7 @@ describe("視聴履歴 API", () => {
       );
 
       const res = await buildApp().request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -338,7 +338,7 @@ describe("視聴履歴 API", () => {
       expect(stored?.state).toBe("WATCHING");
     });
 
-    it("GET /me/watch-histories/index: 取得不能な作品を残して正常な作品を同期する", async () => {
+    it("GET /me/watch-histories/states: 取得不能な作品を残して正常な作品を同期する", async () => {
       await db.insert(watchHistoryTable).values({
         userId: USER_ID,
         annictWorkId: ANNICT_WORK_ID,
@@ -351,7 +351,7 @@ describe("視聴履歴 API", () => {
       ]);
 
       const res = await buildApp().request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -369,7 +369,7 @@ describe("視聴履歴 API", () => {
       expect(body.items).toHaveLength(2);
     });
 
-    it("GET /me/watch-histories/index: 部分応答でも work が解決できたステータス解除は反映する", async () => {
+    it("GET /me/watch-histories/states: 部分応答でも work が解決できたステータス解除は反映する", async () => {
       const MISSING_WORK_ID = 67890;
       await db.insert(annictWorks).values({
         annictWorkId: MISSING_WORK_ID,
@@ -397,7 +397,7 @@ describe("視聴履歴 API", () => {
       ]);
 
       const res = await buildApp().request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -411,14 +411,14 @@ describe("視聴履歴 API", () => {
       ]);
     });
 
-    it("GET /me/watch-histories/index: watchersCount をキャッシュして /items の応答に載せる", async () => {
+    it("GET /me/watch-histories/states: watchersCount をキャッシュして /items の応答に載せる", async () => {
       mockAnnictLibrary([
         { annictId: ANNICT_WORK_ID, state: "WATCHED", watchersCount: 1234 },
       ]);
 
       const app = buildApp();
       const indexRes = await app.request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -442,7 +442,7 @@ describe("視聴履歴 API", () => {
       expect(row?.watchersCount).toBe(1234);
     });
 
-    it("GET /me/watch-histories/index: NO_STATE の作品は履歴に含めない", async () => {
+    it("GET /me/watch-histories/states: NO_STATE の作品は履歴に含めない", async () => {
       mockAnnictLibrary([
         { annictId: ANNICT_WORK_ID, state: "WATCHING" },
         { annictId: 67890, state: "NO_STATE", title: "未設定作品" },
@@ -450,7 +450,7 @@ describe("視聴履歴 API", () => {
 
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -461,7 +461,7 @@ describe("視聴履歴 API", () => {
       expect(body.items[0]?.annictWorkId).toBe(ANNICT_WORK_ID);
     });
 
-    it("GET /me/watch-histories/index: 外部補完は直接実行せず、cron の解決対象として未解決行を残す", async () => {
+    it("GET /me/watch-histories/states: 外部補完は直接実行せず、cron の解決対象として未解決行を残す", async () => {
       const fetchMock = vi.spyOn(globalThis, "fetch");
       mockAnnictLibrary([
         {
@@ -475,7 +475,7 @@ describe("視聴履歴 API", () => {
       const app = buildApp();
 
       const res = await app.request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -489,14 +489,14 @@ describe("視聴履歴 API", () => {
       expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
-    it("GET /me/watch-histories/index: Annict が 401 ならトークン無効として 401", async () => {
+    it("GET /me/watch-histories/states: Annict が 401 ならトークン無効として 401", async () => {
       vi.spyOn(globalThis, "fetch").mockResolvedValue(
         new Response("unauthorized", { status: 401 }),
       );
 
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -506,14 +506,14 @@ describe("視聴履歴 API", () => {
       expect(body.code).toBe("annict_token_invalid");
     });
 
-    it("GET /me/watch-histories/index: Annict が 5xx なら 502", async () => {
+    it("GET /me/watch-histories/states: Annict が 5xx なら 502", async () => {
       vi.spyOn(globalThis, "fetch").mockResolvedValue(
         new Response("server error", { status: 500 }),
       );
 
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );
@@ -1259,11 +1259,11 @@ describe("視聴履歴 API", () => {
       ]);
     });
 
-    it("GET /me/watch-histories/index: read-through 同期では活動を記録しない", async () => {
+    it("GET /me/watch-histories/states: read-through 同期では活動を記録しない", async () => {
       mockAnnictLibrary([{ annictId: ANNICT_WORK_ID, state: "WATCHED" }]);
       const app = buildApp();
       const res = await app.request(
-        "/me/watch-histories/index",
+        "/me/watch-histories/states",
         { method: "GET", headers: ANNICT_HEADER },
         TEST_BINDINGS,
       );

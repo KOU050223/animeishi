@@ -44,7 +44,7 @@ export function useGenerateRecommendations() {
   return useMutation({
     mutationFn: async (): Promise<GenerateRecommendationsResponse> => {
       if (isConnected) {
-        await apiClient.me["watch-histories"].index.$get(
+        await apiClient.me["watch-histories"].states.$get(
           {},
           {
             fetch: apiFetch({
