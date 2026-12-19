@@ -6,6 +6,7 @@
 | --- | --- |
 | ツールチェーン（vp・Oxlint/Oxfmt・TypeScript 7・キャッシュ・Git フック）の版上げ・設定変更 | `docs/development/toolchain.md` |
 | テスト設定の変更、テストがどの環境で動くかの確認 | `docs/development/testing.md` |
+| E2E を足す・変えるとき、テストをどの層で書くか迷ったとき | `docs/development/golden-routes.md` |
 | E2E の初回実行・失敗調査・スクリプト変更 | `docs/development/e2e-ios.md` |
 | 色・角丸・文字スタイルの変更、UI 部品（`components/ui`）の追加 | `docs/development/design-system.md` |
 | Web バンドルサイズの計測・上限の変更 | `docs/development/web-bundle-size.md` |
@@ -124,9 +125,14 @@ vp -C apps/mobile exec vitest run --since-last-run   # 前回実行以降に変�
 
 ### E2E
 
-E2E は CI では回さない。**`apps/mobile` の認証・ナビゲーション・ホーム周りなど
-E2E フローが通る画面を触る PR は、マージ前にローカルで `vp run @animeishi/mobile#e2e:ios` を通し、
-結果（PASS / 失敗時の原因）を PR にコメントで残す。** 前提と仕組みは `docs/development/e2e-ios.md`。
+E2E はゴールデンルート（`docs/development/golden-routes.md`）にだけ書く。それ以外は API / unit テストで担保する。
+
+- iOS（Maestro）は PR ごとには回さない。main へのマージ後とリリース前にオーナーがまとめて回す。
+  ただし `apps/mobile/.maestro/` を変える PR は、変えたフローをローカルの
+  `vp run @animeishi/mobile#e2e:ios` で通し、結果（PASS / 失敗時の原因）を PR にコメントする
+- **落ちた E2E を assertion を弱めて通さない**
+- ゴールデンルートの E2E を変える PR には `needs-owner-review` が自動で付く。**このラベルの PR はエージェントがマージしない**
+- 前提と仕組みは `docs/development/e2e-ios.md`
 
 ## 本番運用
 
