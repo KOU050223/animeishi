@@ -1,0 +1,22 @@
+{
+  "name": "@animeishi/web-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "e2e": "playwright test",
+    "e2e:install": "playwright install --with-deps chromium",
+    "lint": "vp lint . --deny-warnings",
+    "lint:fix": "vp lint . --fix --deny-warnings",
+    "fmt": "vp fmt --ignore-path ../../.oxfmtignore .",
+    "fmt:check": "vp fmt --check --ignore-path ../../.oxfmtignore ."
+  },
+  "devDependencies": {
+    "@clerk/testing": "2.3.22",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^25.9.13",
+    "@typescript/native": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:"
+  }
+}
