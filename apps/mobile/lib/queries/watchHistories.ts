@@ -20,7 +20,7 @@ import type {
 } from "@mobile/features/watch-history/watchHistorySortFilter";
 
 export type WatchHistoryIndexResponse = InferResponseType<
-  (typeof apiClient.me)["watch-histories"]["index"]["$get"],
+  (typeof apiClient.me)["watch-histories"]["states"]["$get"],
   200
 >;
 export type WatchHistoryIndexItem = WatchHistoryIndexResponse["items"][number];
@@ -113,7 +113,7 @@ export const watchHistoryQueries = {
             ? watchHistoryQueries.index.key(args.userId)
             : watchHistoryQueries.index.all;
           const prev = client.getQueryData<WatchHistoryIndexResponse>(indexKey);
-          const res = await apiClient.me["watch-histories"].index.$get(
+          const res = await apiClient.me["watch-histories"].states.$get(
             {},
             {
               fetch: apiFetch({

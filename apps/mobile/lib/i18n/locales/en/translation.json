@@ -290,6 +290,8 @@
   "視聴ステータスの選択を閉じる": "Close status selection",
   "未設定": "Not set",
   "{{title}}の視聴ステータス：{{state}}。タップで変更": "Watch status for {{title}}: {{state}}. Tap to change",
+  "{{title}}の視聴ステータスを読み込んでいます": "Loading watch status for {{title}}",
+  "{{title}}の視聴ステータスを読み込めませんでした。タップで再読み込み": "Couldn't load watch status for {{title}}. Tap to reload",
   "ステータスを外す": "Remove status",
   "作品の詳細を開く": "Open work details",
   "Annict 連携の案内を閉じる": "Close Annict connection guidance",
