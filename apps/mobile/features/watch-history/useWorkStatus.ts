@@ -307,6 +307,7 @@ export function useWorkStatus({
 
   return {
     currentState,
+    currentStateKnown,
     isSaving,
     feedback: resolveStatusFeedback({
       workId,

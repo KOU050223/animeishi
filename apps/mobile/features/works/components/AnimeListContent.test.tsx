@@ -119,6 +119,9 @@ jest.mock("@mobile/features/works/useWorkEpisodes", () => ({
 
 let mockWatchHistory: { annictWorkId: number; state: string }[] | undefined;
 let mockWatchHistoryUpdatedAt = 0;
+let mockWatchHistoryIsLoading = false;
+let mockWatchHistoryIsError = false;
+const mockRefetchWatchHistory = jest.fn();
 let mockDetailState: string | null | undefined;
 let mockDetailUpdatedAt = 0;
 
@@ -130,6 +133,9 @@ jest.mock("@mobile/features/watch-history/useWatchHistory", () => {
     useWatchHistoryIndex: () => ({
       data: mockWatchHistory ? { items: mockWatchHistory } : undefined,
       dataUpdatedAt: mockWatchHistoryUpdatedAt,
+      isLoading: mockWatchHistoryIsLoading,
+      isError: mockWatchHistoryIsError,
+      refetch: mockRefetchWatchHistory,
     }),
     useUpsertWatchHistory: () => ({
       mutateAsync: (variables: { annictWorkId: number; data: unknown }) =>
@@ -256,6 +262,8 @@ describe("AnimeListContent", () => {
     mockMutateAsync.mockResolvedValue({});
     mockWatchHistory = undefined;
     mockWatchHistoryUpdatedAt = 0;
+    mockWatchHistoryIsLoading = false;
+    mockWatchHistoryIsError = false;
     mockDetailState = undefined;
     mockDetailUpdatedAt = 0;
     mockAnnictConnection = { isConnected: true, isLoading: false };
@@ -295,6 +303,31 @@ describe("AnimeListContent", () => {
     ).toBeTruthy();
     expect(screen.getByLabelText("テストアニメの詳細を開く")).toBeTruthy();
   });
+
+  it("視聴履歴の読み込み中は未設定と断定せず、押せないスケルトンを出す", async () => {
+    mockWatchHistoryIsLoading = true;
+    await render(contentElement());
+
+    expect(
+      screen.getByLabelText("テストアニメの視聴ステータスを読み込んでいます"),
+    ).toBeTruthy();
+    expect(screen.queryByText("未設定")).toBeNull();
+  });
+
+  it("視聴履歴の取得に失敗したら再読み込みピルを出し、押すと取り直す", async () => {
+    mockWatchHistoryIsError = true;
+    await render(contentElement());
+
+    expect(screen.queryByText("未設定")).toBeNull();
+    await fireEvent.press(
+      screen.getByLabelText(
+        "テストアニメの視聴ステータスを読み込めませんでした。タップで再読み込み",
+      ),
+    );
+
+    expect(mockRefetchWatchHistory).toHaveBeenCalledTimes(1);
+  });
+
   it("ピルは本文のメタ行に置き、放送時期を右に並べてラベルを省略しない", async () => {
     mockWatchHistory = [{ annictWorkId: 42, state: "WANNA_WATCH" }];
     await render(contentElement());

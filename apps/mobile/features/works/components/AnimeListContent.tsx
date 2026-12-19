@@ -56,7 +56,10 @@ import { useThemeColors } from "@mobile/lib/theme";
 import { radius } from "@mobile/lib/theme/radius";
 import { useWatchHistoryIndex } from "@mobile/features/watch-history/useWatchHistory";
 import { useWorkStatus } from "@mobile/features/watch-history/useWorkStatus";
-import { WatchStatusPill } from "@mobile/features/watch-history/components/WatchStatusPill";
+import {
+  WatchStatusPill,
+  type WatchStatusPillPhase,
+} from "@mobile/features/watch-history/components/WatchStatusPill";
 import { WatchStatusPicker } from "@mobile/features/watch-history/components/status-picker";
 import {
   WATCH_STATUS_LABELS,
@@ -174,6 +177,20 @@ function listDisplayState(
   };
 }
 
+function watchStatusPillPhase({
+  hasData,
+  isError,
+  isLoading,
+}: {
+  hasData: boolean;
+  isError: boolean;
+  isLoading: boolean;
+}): WatchStatusPillPhase {
+  if (hasData) return "ready";
+  if (isError) return "error";
+  return isLoading ? "loading" : "ready";
+}
+
 export function AnimeListContent({
   favoriteIds,
   toggleFavorite,
@@ -251,12 +268,22 @@ export function AnimeListContent({
     sort.sortKey,
     sort.sortOrder,
   );
-  const { data: watchHistoryIndex, dataUpdatedAt: watchStateUpdatedAt } =
-    useWatchHistoryIndex();
+  const {
+    data: watchHistoryIndex,
+    dataUpdatedAt: watchStateUpdatedAt,
+    isError: isWatchHistoryIndexError,
+    isLoading: isWatchHistoryIndexLoading,
+    refetch: refetchWatchHistoryIndex,
+  } = useWatchHistoryIndex();
   const {
     isConnected: isAnnictConnected,
     isLoading: isAnnictConnectionLoading,
   } = useAnnictConnection();
+  const watchStatePhase = watchStatusPillPhase({
+    hasData: watchHistoryIndex !== undefined,
+    isError: isWatchHistoryIndexError,
+    isLoading: isWatchHistoryIndexLoading || isAnnictConnectionLoading,
+  });
   const promptAnnictTokenError = useAnnictTokenErrorPrompt("anime_list");
   const watchStateByWorkId = useMemo(
     () =>
@@ -303,6 +330,8 @@ export function AnimeListContent({
       watchState={watchStateByWorkId.get(item.annictWorkId) ?? null}
       watchStateKnown={watchHistoryIndex !== undefined}
       watchStateUpdatedAt={watchStateUpdatedAt}
+      watchStatePhase={watchStatePhase}
+      onRetryWatchState={() => void refetchWatchHistoryIndex()}
       isAnnictConnected={isAnnictConnected}
       isAnnictConnectionLoading={isAnnictConnectionLoading}
       onWatchStatusTokenError={promptAnnictTokenError}
@@ -562,7 +591,9 @@ function AnimePosterCardBody({
   posterHeight,
   broadcastSeason,
   watchState,
+  watchStatePhase,
   isSaving,
+  onRetryWatchState,
   isFavorite,
   favoriteDisabled,
   cardPressed,
@@ -581,7 +612,9 @@ function AnimePosterCardBody({
   posterHeight: number;
   broadcastSeason: string;
   watchState: WatchState | null;
+  watchStatePhase: WatchStatusPillPhase;
   isSaving: boolean;
+  onRetryWatchState: () => void;
   isFavorite: boolean;
   favoriteDisabled: boolean;
   cardPressed: boolean;
@@ -659,7 +692,9 @@ function AnimePosterCardBody({
                 title={item.title}
                 disabled={isSaving}
                 onImage
+                phase={watchStatePhase}
                 onPress={onOpenStatusPicker}
+                onRetry={onRetryWatchState}
                 testID={`anime-item-status-${item.annictWorkId}`}
               />
             </View>
@@ -701,7 +736,9 @@ function AnimeListRowBody({
   containerClassName,
   broadcastSeason,
   watchState,
+  watchStatePhase,
   isSaving,
+  onRetryWatchState,
   isFavorite,
   favoriteDisabled,
   cardPressed,
@@ -721,7 +758,9 @@ function AnimeListRowBody({
   containerClassName: string;
   broadcastSeason: string;
   watchState: WatchState | null;
+  watchStatePhase: WatchStatusPillPhase;
   isSaving: boolean;
+  onRetryWatchState: () => void;
   isFavorite: boolean;
   favoriteDisabled: boolean;
   cardPressed: boolean;
@@ -783,7 +822,9 @@ function AnimeListRowBody({
                     state={watchState}
                     title={item.title}
                     disabled={isSaving}
+                    phase={watchStatePhase}
                     onPress={onOpenStatusPicker}
+                    onRetry={onRetryWatchState}
                     testID={`anime-item-status-${item.annictWorkId}`}
                   />
                 </View>
@@ -838,6 +879,8 @@ function AnimeRow({
   watchState,
   watchStateKnown,
   watchStateUpdatedAt,
+  watchStatePhase,
+  onRetryWatchState,
   isAnnictConnected,
   isAnnictConnectionLoading,
   onWatchStatusTokenError,
@@ -857,6 +900,8 @@ function AnimeRow({
   watchState: WatchState | null;
   watchStateKnown: boolean;
   watchStateUpdatedAt: number;
+  watchStatePhase: WatchStatusPillPhase;
+  onRetryWatchState: () => void;
   isAnnictConnected: boolean;
   isAnnictConnectionLoading: boolean;
   onWatchStatusTokenError: (error: unknown) => boolean;
@@ -946,7 +991,9 @@ function AnimeRow({
           posterHeight={posterHeight}
           broadcastSeason={broadcastSeason}
           watchState={status.currentState}
+          watchStatePhase={status.currentStateKnown ? "ready" : watchStatePhase}
           isSaving={status.isSaving}
+          onRetryWatchState={onRetryWatchState}
           isFavorite={isFavorite}
           favoriteDisabled={favoriteDisabled}
           cardPressed={cardPressed}
@@ -968,7 +1015,9 @@ function AnimeRow({
           containerClassName={containerClassName}
           broadcastSeason={broadcastSeason}
           watchState={status.currentState}
+          watchStatePhase={status.currentStateKnown ? "ready" : watchStatePhase}
           isSaving={status.isSaving}
+          onRetryWatchState={onRetryWatchState}
           isFavorite={isFavorite}
           favoriteDisabled={favoriteDisabled}
           cardPressed={cardPressed}
