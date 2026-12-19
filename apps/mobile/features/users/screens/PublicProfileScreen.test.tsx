@@ -52,6 +52,7 @@ const mockConfirm = jest.fn(
   ) => onConfirm(),
 );
 const mockPush = jest.fn();
+let mockParams: { uid: string; qt?: string } = { uid: "user_target" };
 
 jest.mock("expo-router", () => ({
   Stack: {
@@ -65,7 +66,7 @@ jest.mock("expo-router", () => ({
       );
     },
   },
-  useLocalSearchParams: () => ({ uid: "user_target" }),
+  useLocalSearchParams: () => mockParams,
   useRouter: () => ({
     canGoBack: () => mockCanGoBack,
     back: mockBack,
@@ -92,6 +93,7 @@ jest.mock("@mobile/features/users/useModeration", () => ({
 }));
 
 const mockFriendsRefetch = jest.fn();
+const mockAddFriendMutate = jest.fn();
 let mockFriendsData: { friendId: string }[] | undefined = [];
 let mockFriendsError = false;
 jest.mock("@mobile/features/friends/useFriends", () => ({
@@ -101,7 +103,7 @@ jest.mock("@mobile/features/friends/useFriends", () => ({
     isError: mockFriendsError,
     refetch: mockFriendsRefetch,
   }),
-  useAddFriend: () => ({ mutate: jest.fn() }),
+  useAddFriend: () => ({ mutate: mockAddFriendMutate }),
 }));
 
 const mockSendMutate = jest.fn();
@@ -217,6 +219,7 @@ beforeEach(async () => {
   resetAuth();
   mockProfileFetch();
   mockCanGoBack = true;
+  mockParams = { uid: "user_target" };
   mockFriendsData = [];
   mockFriendsError = false;
   mockRequestsData = { received: [], sent: [] };
@@ -910,6 +913,20 @@ describe("PublicProfilePage", () => {
         ),
       );
     });
+  });
+
+  it("QR トークン付きで開くと、非公開で見られない相手とも交換する", async () => {
+    loggedInUser({ userId: "user_me" });
+    mockParams = { uid: "user_target", qt: "qr-token" };
+    mockProfileFetch({ error: "User not found" }, 404);
+    await render(<PublicProfilePage />, { wrapper });
+
+    await waitFor(() =>
+      expect(mockAddFriendMutate).toHaveBeenCalledWith({
+        friendId: "user_target",
+        qrToken: "qr-token",
+      }),
+    );
   });
 
   it("404 のときは見つからない旨を表示する", async () => {

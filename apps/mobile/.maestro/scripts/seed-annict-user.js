@@ -4,7 +4,7 @@
 // 同期でスタブの作品が D1 の作品カタログに入るので、空の D1 でもオンボーディングの
 // 推し作品候補が出る（seed-catalog.yaml）。Annict はユーザーごとに別アカウントとして
 // 連携するので、ここで変えた記録はアプリの利用者のライブラリに混ざらない。
-// 入力: CLERK_SECRET_KEY（sk_test_ のみ）、API_URL
+// 入力: CLERK_SECRET_KEY（sk_test_ のみ）、API_URL、WATCHING_WORK_ID（任意）
 // 出力: output.seeded = { userId, sessionId, username, qrToken }
 if (!String(CLERK_SECRET_KEY).startsWith("sk_test_")) {
   throw new Error("CLERK_SECRET_KEY (sk_test_) is required to seed users");
@@ -69,6 +69,16 @@ const annict = api("POST", "/me/annict/exchange/native", {
 api("GET", "/me/watch-histories/states", undefined, {
   "X-Annict-Token": annict.accessToken,
 });
+// WATCHING_WORK_ID を渡すと、その作品をこのユーザーだけ視聴中にする（G4 の「相手だけのアニメ」）。
+// アプリと同じ API で記録するので、フレンドの「最近」に出る
+if (typeof WATCHING_WORK_ID !== "undefined" && WATCHING_WORK_ID) {
+  api(
+    "PUT",
+    "/me/watch-histories/" + WATCHING_WORK_ID,
+    { state: "WATCHING" },
+    { "X-Annict-Token": annict.accessToken },
+  );
+}
 
 // 推し作品は 3 つ選ぶ。スタブの作品が 3 つ未満なのは、古い版の API が動いたままのとき
 const candidates = api("GET", "/works/candidates").works;
