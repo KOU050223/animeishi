@@ -3,9 +3,9 @@
 E2E を初めて動かすとき、失敗の原因を調べるとき、`apps/mobile/scripts/e2e-ios.sh` を
 変えるときに読む。実行コマンドと運用ルールはルートの AGENTS.md を参照。
 
-Maestro による E2E を `apps/mobile/.maestro/` に置く。
-第 1 弾の対象は認証ライフサイクル（サインアップ→ホーム→サインアウト→
-サインイン→アカウント削除）で、`flows/auth-lifecycle.yaml` がエントリポイント。
+Maestro による E2E を `apps/mobile/.maestro/` に置く。対象はゴールデンルートだけで、
+どのルートを iOS で回すかは `docs/development/golden-routes.md` にある。
+実行するフローは `config.yaml` の `flows` に並べる。
 `subflows/` は `runFlow` から呼ばれる部品なので直接実行しない。
 
 E2E は CI では回さない（macOS ランナーのコストのため。issue #180）。

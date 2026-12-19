@@ -1,0 +1,29 @@
+name: Golden route label
+
+# ゴールデンルートの E2E とその定義を変える PR に needs-owner-review を付ける。
+# シナリオはオーナーがレビューする方針（docs/development/golden-routes.md）。
+# PR の作者とオーナーが同じアカウントなので CODEOWNERS ではレビューを必須にできず、ラベルで止める。
+# Web E2E（Playwright）のディレクトリができたら paths に足す（issue #1048）。
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - apps/mobile/.maestro/**
+      - docs/development/golden-routes.md
+
+permissions:
+  pull-requests: write
+  issues: write
+
+jobs:
+  label:
+    # フォーク PR はトークンが読み取り専用でラベルを付けられない
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add needs-owner-review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr edit "$PR" --repo "$GITHUB_REPOSITORY" --add-label needs-owner-review
