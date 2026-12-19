@@ -28,8 +28,10 @@ vp run @animeishi/web-e2e#e2e
 ```
 
 - `CLERK_SECRET_KEY` は環境変数か `apps/api/.dev.vars` から読む。`sk_test_` 以外は拒否する
-- web は起動のたびに `expo export` するので、2 回目以降は `wrangler dev --port 8790` を
-  別端末で起動しておくと速い（`reuseExistingServer`）
+- web は起動のたびに `expo export` するので、何度も回すときは API と web を別端末で起動しておくと速い
+  （`reuseExistingServer`）。web は `apps/mobile` で
+  `pnpm exec wrangler dev --port 8790 --inspector-port 9330 --var API_ORIGIN:http://localhost:8787`
+  （`--inspector-port` は API の wrangler dev と衝突しないように変える）
 - 失敗したら `apps/web-e2e/test-results/` のトレースを `vp -C apps/web-e2e exec playwright show-trace <zip>` で開く
 
 ## CI
