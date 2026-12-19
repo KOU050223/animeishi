@@ -1,6 +1,7 @@
-# 認証ライフサイクル E2E（issue #42 第1弾スコープ）。
+# ゴールデンルート G1 と認証ライフサイクル（docs/development/golden-routes.md、issue #42）。
 # Clerk 開発インスタンス (pk_test) + `+clerk_test` メール + 固定コード 424242 で
-# サインアップ → ホーム → サインアウト → サインイン → アカウント削除までを通す。
+# サインアップ → オンボーディング（名刺完成・Annict 連携）→ ホーム → サインアウト →
+# サインイン → アカウント削除までを通す。Annict はスタブ（issue #1047）。
 #
 # 前提:
 #   - localhost:8787 で API (wrangler dev) が起動していること
@@ -36,11 +37,18 @@ appId: dev.uomi.animeishi
       USERNAME: ${output.username}
       PASSWORD: ${output.password}
 
+- runFlow:
+    file: ../subflows/onboarding-full.yaml
+    env:
+      USERNAME: ${output.username}
+
 # ホーム到達を確認
 - extendedWaitUntil:
     visible:
       id: home-current-season-show-all
     timeout: 30000
+# Annict 連携で取り込んだ視聴中の作品（スタブの固定データ）がホームに出る
+- assertVisible: .*E2E スタブ作品（視聴中）.*
 
 - runFlow:
     file: ../subflows/sign-out.yaml

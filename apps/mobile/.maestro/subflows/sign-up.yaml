@@ -53,7 +53,5 @@ appId: dev.uomi.animeishi
     optional: true
     retryTapIfNoChange: false
 
-# 新規登録直後は初回オンボーディング（issue #412）が出る。
-# スキップで通過してから呼び出し側のホーム待機へ戻る。
-- runFlow:
-    file: onboarding.yaml
+# 新規登録直後は初回オンボーディング（issue #412）が出る。呼び出し側で
+# onboarding.yaml（飛ばす）か onboarding-full.yaml（通す）を続けて呼ぶ。

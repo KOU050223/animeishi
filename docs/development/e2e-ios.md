@@ -91,6 +91,9 @@ E2E では本物の Annict に繋がない。`e2e-ios.sh` はバンドルに `EX
   使われたときだけ固定データを返す（`apps/api/src/lib/annict/client/stub.ts`）。
   フラグで切り替えないので、起動済みの API を使い回してもよい
 - 本番・プレビューは `ENVIRONMENT` が設定されているので、スタブは効かない
+- 固定データは視聴済み・視聴中の 2 作品（連携直後にホームの「今期視聴中」に出る）と、
+  記録の無い 1 作品（G3 が検索して登録する）。`UpdateStatus` で変えた記録は API のプロセスが
+  生きている間だけ覚え、ライブラリと記録状態の応答に反映する（利用者は区別しない）
 - 固定データが無い GraphQL クエリは `Annict stub has no fixture for <クエリ名>` で失敗する。
   E2E で新しい画面を通すときは、`stub.ts` の `GRAPHQL_FIXTURES` にそのクエリの固定データを足す
 - 連携に使う `ANNICT_CLIENT_ID` / `ANNICT_CLIENT_SECRET` / `ANNICT_ENCRYPTION_KEY` は

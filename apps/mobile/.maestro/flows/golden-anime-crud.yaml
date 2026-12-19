@@ -1,0 +1,75 @@
+# ゴールデンルート G3: アニメの登録 → ステータス変更 → 削除（docs/development/golden-routes.md）。
+# 記録は Annict に書き込むので、オンボーディングで Annict と連携（スタブ、issue #1047）してから行う。
+# 対象はスタブの「E2E スタブ作品（未記録）」（annictId 10083）。
+appId: dev.uomi.animeishi
+---
+- evalScript: ${output.email = 'e2e' + Date.now() + '+clerk_test@example.com'}
+- evalScript: ${output.username = 'e2e' + Date.now()}
+- evalScript: ${output.password = 'E2e' + Date.now() + 'x'}
+
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible:
+      id: sign-in-button
+    timeout: 30000
+- runFlow:
+    file: ../subflows/sign-up.yaml
+    env:
+      EMAIL: ${output.email}
+      USERNAME: ${output.username}
+      PASSWORD: ${output.password}
+- runFlow:
+    file: ../subflows/onboarding-full.yaml
+    env:
+      USERNAME: ${output.username}
+- extendedWaitUntil:
+    visible:
+      id: home-current-season-show-all
+    timeout: 30000
+
+- tapOn: ライブラリ.*
+- tapOn:
+    id: search-input
+- inputText: 未記録
+- hideKeyboard
+- extendedWaitUntil:
+    visible: .*E2E スタブ作品（未記録）.*
+    timeout: 15000
+
+# 登録（見たい）
+- tapOn:
+    id: anime-item-status-10083
+- tapOn:
+    id: anime-status-picker-10083-option-WANNA_WATCH
+- extendedWaitUntil:
+    visible:
+      id: anime-item-status-10083
+      text: .*視聴予定.*
+    timeout: 15000
+
+# ステータス変更（見てる）
+- tapOn:
+    id: anime-item-status-10083
+- tapOn:
+    id: anime-status-picker-10083-option-WATCHING
+- extendedWaitUntil:
+    visible:
+      id: anime-item-status-10083
+      text: .*視聴中.*
+    timeout: 15000
+
+# 削除
+- tapOn:
+    id: anime-item-status-10083
+- tapOn:
+    id: anime-status-picker-10083-clear
+- extendedWaitUntil:
+    visible:
+      id: anime-item-status-10083
+      text: .*未設定.*
+    timeout: 15000
+
+- runFlow:
+    file: ../subflows/delete-account.yaml

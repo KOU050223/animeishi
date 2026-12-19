@@ -75,6 +75,74 @@ export const ANNICT_STUB_LIBRARY = [
   },
 ] as const;
 
+/** 記録の無い作品。ゴールデンルート G3 が検索して登録する */
+export const ANNICT_STUB_UNRECORDED_WORK = {
+  id: "V29yay0xMDA4Mw==",
+  annictId: 10083,
+  malAnimeId: null,
+  title: "E2E スタブ作品（未記録）",
+  titleKana: "いーつーいー すたぶさくひん みきろく",
+  titleEn: "",
+  seasonName: "AUTUMN",
+  seasonYear: 2026,
+  watchersCount: 1,
+  image: STUB_IMAGE,
+} as const;
+
+const STUB_CATALOG = [
+  ...ANNICT_STUB_LIBRARY.map(({ work }) => work),
+  ANNICT_STUB_UNRECORDED_WORK,
+].map((work) => ({ ...work, media: "TV" }));
+
+function searchWorks(match: (work: (typeof STUB_CATALOG)[number]) => boolean) {
+  return {
+    searchWorks: {
+      pageInfo: { hasNextPage: false, endCursor: null },
+      nodes: STUB_CATALOG.filter(match),
+    },
+  };
+}
+
+function byTitles(variables: Record<string, unknown>) {
+  const titles = (variables.titles as string[] | undefined) ?? [];
+  return searchWorks((work) =>
+    titles.some(
+      (title) => work.title.includes(title) || work.titleKana.includes(title),
+    ),
+  );
+}
+
+function byAnnictIds(variables: Record<string, unknown>) {
+  const ids = new Set((variables.annictIds as number[] | undefined) ?? []);
+  return searchWorks((work) => ids.has(work.annictId));
+}
+
+/**
+ * UpdateStatus で変えた記録。一覧 API は Annict のライブラリから状態を取り直すので、
+ * 覚えておかないと登録した記録が画面から消える。isolate の寿命だけ残り、利用者を区別しない
+ * （E2E は 1 本ずつ回し、登録した記録はフローの最後に外す）。
+ */
+const stateOverrides = new Map<number, string>();
+
+export function resetAnnictStubState(): void {
+  stateOverrides.clear();
+}
+
+function annictIdFromNodeId(nodeId: string): number | null {
+  const match = /^Work-(\d+)$/.exec(atob(nodeId));
+  return match ? Number(match[1]) : null;
+}
+
+function currentLibrary() {
+  return STUB_CATALOG.flatMap((work) => {
+    const base = ANNICT_STUB_LIBRARY.find(
+      (entry) => entry.work.annictId === work.annictId,
+    )?.state;
+    const state = stateOverrides.get(work.annictId) ?? base;
+    return state && state !== "NO_STATE" ? [{ state, work }] : [];
+  });
+}
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -82,22 +150,67 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
-function graphQLOperationName(body: RequestInit["body"]): string | null {
-  if (typeof body !== "string") return null;
+type GraphQLRequest = {
+  operation: string | null;
+  variables: Record<string, unknown>;
+};
+
+function parseGraphQLRequest(body: RequestInit["body"]): GraphQLRequest {
+  if (typeof body !== "string") return { operation: null, variables: {} };
   try {
-    const { query } = JSON.parse(body) as { query?: string };
-    return /\b(?:query|mutation)\s+(\w+)/.exec(query ?? "")?.[1] ?? null;
+    const { query, variables } = JSON.parse(body) as {
+      query?: string;
+      variables?: Record<string, unknown>;
+    };
+    return {
+      operation: /\b(?:query|mutation)\s+(\w+)/.exec(query ?? "")?.[1] ?? null,
+      variables: variables ?? {},
+    };
   } catch {
-    return null;
+    return { operation: null, variables: {} };
   }
 }
 
-const GRAPHQL_FIXTURES: Record<string, () => unknown> = {
+const EMPTY_LIBRARY_ENTRIES = {
+  pageInfo: { hasNextPage: false, endCursor: null },
+  nodes: [],
+};
+
+const GRAPHQL_FIXTURES: Record<
+  string,
+  (variables: Record<string, unknown>) => unknown
+> = {
+  SearchWorksByTitle: byTitles,
+  SearchWorksByTitleRelevance: byTitles,
+  SearchWorkNodeId: byAnnictIds,
+  SearchWorksByAnnictIds: byAnnictIds,
+  UpdateStatus: (variables) => {
+    const annictId = annictIdFromNodeId(String(variables.workId));
+    if (annictId !== null)
+      stateOverrides.set(annictId, String(variables.state));
+    return { updateStatus: { clientMutationId: null } };
+  },
+  SeasonWatchingProgress: () => ({
+    viewer: { libraryEntries: EMPTY_LIBRARY_ENTRIES },
+  }),
+  WorksViewerStatus: (variables) => {
+    const ids = new Set((variables.annictIds as number[] | undefined) ?? []);
+    return {
+      searchWorks: {
+        nodes: currentLibrary()
+          .filter(({ work }) => ids.has(work.annictId))
+          .map(({ state, work }) => ({
+            annictId: work.annictId,
+            viewerStatusState: state,
+          })),
+      },
+    };
+  },
   MyLibrary: () => ({
     viewer: {
       libraryEntries: {
         pageInfo: { hasNextPage: false, endCursor: null },
-        nodes: ANNICT_STUB_LIBRARY.map(({ state, work }) => ({
+        nodes: currentLibrary().map(({ state, work }) => ({
           status: { state },
           work,
         })),
@@ -128,9 +241,9 @@ export async function annictStubFetch(
     });
   }
   if (pathname === "/graphql") {
-    const operation = graphQLOperationName(init.body);
+    const { operation, variables } = parseGraphQLRequest(init.body);
     const fixture = operation ? GRAPHQL_FIXTURES[operation] : undefined;
-    if (fixture) return json({ data: fixture() });
+    if (fixture) return json({ data: fixture(variables) });
     // 足りない固定データは黙って空を返さず、E2E が落ちて気づけるようにする。
     // GraphQL のエラーとして返すと、この文言がそのまま AnnictApiError の message になる
     return json({

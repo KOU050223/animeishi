@@ -8,8 +8,11 @@ import {
   exchangeAnnictCode,
   fetchAnnictLibraryEntries,
   fetchAnnictTokenInfo,
+  ANNICT_STUB_UNRECORDED_WORK,
   isAnnictStubAllowed,
+  resetAnnictStubState,
   setAnnictStubAllowed,
+  updateAnnictStatus,
 } from "./client";
 
 const exchangeParams = {
@@ -19,7 +22,10 @@ const exchangeParams = {
   redirectUri: "animeishi://annict",
 };
 
-afterEach(() => setAnnictStubAllowed(false));
+afterEach(() => {
+  setAnnictStubAllowed(false);
+  resetAnnictStubState();
+});
 
 describe("isAnnictStubAllowed", () => {
   it("ENVIRONMENT が未設定のローカルだけ許可する", () => {
@@ -82,5 +88,25 @@ describe("Annict スタブ", () => {
 
     await annictGraphQL("real-token", "query Q { ok }", {}, fetchImpl);
     expect(fetchImpl).toHaveBeenCalledOnce();
+  });
+
+  it("UpdateStatus で変えた記録をライブラリに反映し、NO_STATE で外す", async () => {
+    setAnnictStubAllowed(true);
+    const titles = async () =>
+      JSON.stringify(await fetchAnnictLibraryEntries(ANNICT_STUB_TOKEN));
+
+    await updateAnnictStatus(
+      ANNICT_STUB_TOKEN,
+      ANNICT_STUB_UNRECORDED_WORK.id,
+      "WANNA_WATCH",
+    );
+    expect(await titles()).toContain(ANNICT_STUB_UNRECORDED_WORK.title);
+
+    await updateAnnictStatus(
+      ANNICT_STUB_TOKEN,
+      ANNICT_STUB_UNRECORDED_WORK.id,
+      "NO_STATE",
+    );
+    expect(await titles()).not.toContain(ANNICT_STUB_UNRECORDED_WORK.title);
   });
 });
