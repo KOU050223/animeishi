@@ -101,6 +101,7 @@ jest.mock("@mobile/features/friends/useFriends", () => ({
     isError: mockFriendsError,
     refetch: mockFriendsRefetch,
   }),
+  useAddFriend: () => ({ mutate: jest.fn() }),
 }));
 
 const mockSendMutate = jest.fn();
