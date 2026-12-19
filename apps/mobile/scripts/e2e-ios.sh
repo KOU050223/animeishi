@@ -677,6 +677,7 @@ rebundle_app() {
   # 解決されるため、Xcode 側と同じく絶対パスで渡す
   EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY="$EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY" \
   EXPO_PUBLIC_API_URL="$EXPO_PUBLIC_API_URL" \
+  EXPO_PUBLIC_ANNICT_E2E_STUB=1 \
     pnpm expo export:embed \
       --entry-file "$PWD/index.js" \
       --platform ios \
@@ -715,6 +716,7 @@ rebundle_app() {
     # .env.production 系の読み込みを Xcode フェーズと揃えるため渡す
     EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY="$EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY" \
     EXPO_PUBLIC_API_URL="$EXPO_PUBLIC_API_URL" \
+    EXPO_PUBLIC_ANNICT_E2E_STUB=1 \
       node ../../node_modules/expo-updates/utils/build/createUpdatesResources.js \
         ios "$PWD" "$app/EXUpdates.bundle" all "$PWD/index.js" production
   fi
@@ -756,6 +758,7 @@ elif [ "$SKIP_BUILD" != "1" ]; then
   echo "Release 相当ビルド中 (iphonesimulator) ..."
   EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY="$EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY" \
     EXPO_PUBLIC_API_URL="$EXPO_PUBLIC_API_URL" \
+    EXPO_PUBLIC_ANNICT_E2E_STUB=1 \
     SENTRY_DISABLE_AUTO_UPLOAD=true \
     xcodebuild \
       -workspace ios/Animeishi.xcworkspace \

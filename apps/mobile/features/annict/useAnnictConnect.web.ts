@@ -9,8 +9,10 @@ import {
   type AnnictFunnelSurface,
 } from "@animeishi/observability";
 import {
+  buildAnnictStubCallbackUrl,
   buildAuthorizeUrl,
   encodeWebOAuthState,
+  isAnnictE2eStub,
   parseAuthCallback,
 } from "./oauth";
 import { ANNICT_CONNECTION_QUERY_KEY } from "./connectionKey";
@@ -178,7 +180,9 @@ async function runWebAnnictConnect({
         new Promise((resolve) => setTimeout(resolve, 2000)),
       ]);
     } catch {}
-    window.location.href = authorizeUrl;
+    window.location.href = isAnnictE2eStub()
+      ? buildAnnictStubCallbackUrl(redirectUri, state)
+      : authorizeUrl;
     didNavigate = true;
     return { status: "success" };
   } catch {

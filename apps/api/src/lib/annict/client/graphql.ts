@@ -1,3 +1,5 @@
+import { annictStubFetch, isAnnictStubRequest } from "./stub";
+
 export const ANNICT_GRAPHQL_ENDPOINT = "https://api.annict.com/graphql";
 
 export type AnnictErrorKind = "upstream" | "network" | "budget_exhausted";
@@ -70,6 +72,7 @@ export async function annictFetch(
   context: string,
 ): Promise<Response> {
   try {
+    if (isAnnictStubRequest(init)) return await annictStubFetch(input, init);
     return await fetchImpl(input, init);
   } catch (err) {
     if (err instanceof AnnictApiError) throw err;

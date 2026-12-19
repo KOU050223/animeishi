@@ -27,6 +27,23 @@ export function buildAuthorizeUrl({
   return `${ANNICT_AUTHORIZE_ENDPOINT}?${params.toString()}`;
 }
 
+// E2E 用（issue #1047）。認可画面を飛ばして API のスタブが受け付ける固定コードを返す。
+// 値は apps/api/src/lib/annict/client/stub.ts の ANNICT_STUB_CODE と揃える。
+export const ANNICT_E2E_STUB_CODE = "e2e-annict-stub-code";
+
+export function isAnnictE2eStub(): boolean {
+  return process.env.EXPO_PUBLIC_ANNICT_E2E_STUB === "1";
+}
+
+export function buildAnnictStubCallbackUrl(
+  redirectUri: string,
+  state: string,
+): string {
+  const params = new URLSearchParams({ code: ANNICT_E2E_STUB_CODE, state });
+  const separator = redirectUri.includes("?") ? "&" : "?";
+  return `${redirectUri}${separator}${params.toString()}`;
+}
+
 // Annict に登録できる redirect_uri は正規の 1 URL（<正規オリジン>/annict）だけなので、
 // PR プレビュー等の未登録オリジンは code/state を直接受け取れない。
 // そこで state に本来の戻り先オリジンを埋め込み、正規オリジン上の /annict が

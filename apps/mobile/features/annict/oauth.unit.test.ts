@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
+  ANNICT_E2E_STUB_CODE,
+  buildAnnictStubCallbackUrl,
   buildAuthorizeUrl,
   encodeWebOAuthState,
   parseAuthCallback,
@@ -171,5 +173,16 @@ describe("resolveAnnictRelayTarget", () => {
   it("state 欠落・不正 URL は null", () => {
     expect(resolveAnnictRelayTarget(`${PROD}/annict?code=x`, PROD)).toBeNull();
     expect(resolveAnnictRelayTarget("not a url", PROD)).toBeNull();
+  });
+});
+
+describe("buildAnnictStubCallbackUrl", () => {
+  it("parseAuthCallback が E2E 用の固定コードとして読み取れる URL を作る", () => {
+    const url = buildAnnictStubCallbackUrl("animeishi://annict", "s1");
+
+    expect(parseAuthCallback(url, "s1")).toEqual({
+      ok: true,
+      code: ANNICT_E2E_STUB_CODE,
+    });
   });
 });

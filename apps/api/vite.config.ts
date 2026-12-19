@@ -26,6 +26,7 @@ const SHARED_INCLUDE = [
 const NODE_POOL_TESTS = [
   "src/cors.test.ts",
   "src/lib/annict/client.test.ts",
+  "src/lib/annict/stub.test.ts",
   "src/features/*/schema.test.ts",
   "src/features/works/titleSearchRanking.test.ts",
   "src/features/works/titleAliases.test.ts",
