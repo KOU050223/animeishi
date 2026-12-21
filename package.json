@@ -7,7 +7,7 @@
   "devDependencies": {
     "@go-task/cli": "3.55.0",
     "@typescript/native": "catalog:",
-    "knip": "^6.55.0",
+    "knip": "^6.56.2",
     "oxlint-config-universe": "0.2.0",
     "vite-plus": "catalog:"
   },
