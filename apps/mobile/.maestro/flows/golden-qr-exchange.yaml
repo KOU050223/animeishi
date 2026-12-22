@@ -1,7 +1,7 @@
 # ゴールデンルート G4: QR で名刺交換 → 共通点と相手だけのアニメが見える（docs/development/golden-routes.md）。
 # 相手は UI を通さずに用意し（scripts/seed-annict-user.js）、その QR が指す
 # deep link（animeishi://user/<uid>?qt=<token>）をカメラの代わりに開く。
-# 双方ともスタブの Annict ライブラリ（issue #1047）を持つので共通点が出る。
+# 開いた先の「交換する」で交換が成立する。双方ともスタブの Annict ライブラリ（issue #1047）を持つので共通点が出る。
 # 相手だけはもう 1 作品を視聴中にしておき、それが相手の近況に出ることを確かめる。
 # 必要な env: CLERK_SECRET_KEY・API_URL（scripts/e2e-ios.sh が渡す）
 appId: dev.uomi.animeishi
@@ -51,6 +51,12 @@ appId: dev.uomi.animeishi
     text: 開く
     optional: true
     retryTapIfNoChange: false
+# リンクは転送されうるので、開いただけでは交換せず確認を挟む
+- extendedWaitUntil:
+    visible: .*${output.seeded.username}さんと名刺を交換しますか？.*
+    timeout: 30000
+- tapOn:
+    id: qr-exchange-confirm-button
 # 交換が成立すると通知の許可を求める（launchApp の permissions は iOS の通知に効かない）。
 # 残すと画面と後続のフローを塞ぐので閉じる
 - extendedWaitUntil:
@@ -61,9 +67,6 @@ appId: dev.uomi.animeishi
     text: 許可しない
     optional: true
     retryTapIfNoChange: false
-- extendedWaitUntil:
-    visible: .*${output.seeded.username}.*
-    timeout: 30000
 - extendedWaitUntil:
     visible:
       id: already-friends-badge

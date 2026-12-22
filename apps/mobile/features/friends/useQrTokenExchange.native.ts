@@ -1,25 +1,36 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useState } from "react";
 import { useAddFriend } from "./useFriends";
-import type { UseQrTokenExchangeParams } from "./useQrTokenExchange";
+import type {
+  QrTokenExchange,
+  UseQrTokenExchangeParams,
+} from "./useQrTokenExchange";
 
 /**
  * QR の中身（`/user/<uid>?qt=...`）をリンクとして開いたときも、アプリ内スキャナと同じく
- * その場で交換を成立させる（issue #1052）。期限切れなどで失敗したら何もせず、
- * プロフィールのフレンド申請に任せる。
+ * 交換を成立させる（issue #1052）。リンクは転送されうるので、開いただけでは交換せず
+ * 本人の確認を挟む。期限切れなどで失敗したら理由を出し、フレンド申請に任せる。
  */
 export function useQrTokenExchange({
   uid,
   qrToken,
   enabled,
-}: UseQrTokenExchangeParams): void {
-  const { mutate } = useAddFriend();
-  const attemptedRef = useRef<string | null>(null);
+}: UseQrTokenExchangeParams): QrTokenExchange {
+  const { mutate, isPending, error } = useAddFriend();
+  const [exchangedKey, setExchangedKey] = useState<string | null>(null);
+  const key = uid && qrToken ? `${uid}:${qrToken}` : null;
 
-  useEffect(() => {
-    if (!enabled || !uid || !qrToken) return;
-    const key = `${uid}:${qrToken}`;
-    if (attemptedRef.current === key) return;
-    attemptedRef.current = key;
-    mutate({ friendId: uid, qrToken });
-  }, [enabled, uid, qrToken, mutate]);
+  const confirm = useCallback(() => {
+    if (!key || !qrToken) return;
+    mutate(
+      { friendId: uid, qrToken },
+      { onSuccess: () => setExchangedKey(key) },
+    );
+  }, [key, uid, qrToken, mutate]);
+
+  return {
+    canConfirm: enabled && key !== null && exchangedKey !== key && !error,
+    isExchanging: isPending,
+    errorMessage: error ? error.message : null,
+    confirm,
+  };
 }

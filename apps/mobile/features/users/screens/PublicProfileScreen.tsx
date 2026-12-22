@@ -60,7 +60,11 @@ import {
   useSendFriendRequest,
 } from "@mobile/features/friend-requests/useFriendRequests";
 import type { FriendRequestItem } from "@mobile/features/friend-requests/useFriendRequests";
-import { useQrTokenExchange } from "@mobile/features/friends/useQrTokenExchange";
+import {
+  useQrTokenExchange,
+  type QrTokenExchange,
+} from "@mobile/features/friends/useQrTokenExchange";
+import { QrExchangeConfirmCard } from "@mobile/features/friends/components/QrExchangeConfirmCard";
 import { useThemeColors } from "@mobile/lib/theme";
 import { SocialLinksList } from "@mobile/features/social-links/components/SocialLinksList";
 
@@ -112,7 +116,7 @@ export function PublicProfileScreen({
     uid,
   });
   // 公開プロフィールの取得を待たない。非公開の相手でもアプリ内スキャナと同じく交換できるようにする
-  useQrTokenExchange({
+  const qrExchange = useQrTokenExchange({
     uid,
     qrToken: params.qt,
     enabled:
@@ -167,6 +171,7 @@ export function PublicProfileScreen({
         notFound={error instanceof ApiRequestError && error.status === 404}
         friend={relation.friend}
         screenOptions={screenOptions}
+        qrExchange={qrExchange}
       />
     );
   }
@@ -181,6 +186,10 @@ export function PublicProfileScreen({
             <ReceivedMeishiCard profile={data} />
           ) : null}
           <ProfileHeader profile={data} onPressNowWatching={setSelectedWork} />
+          <QrExchangeConfirmCard
+            username={data.username}
+            exchange={qrExchange}
+          />
 
           {showFriendAction ? (
             <FriendActionArea
@@ -255,11 +264,13 @@ function PublicProfileUnavailable({
   notFound,
   friend,
   screenOptions,
+  qrExchange,
 }: {
   uid: string;
   notFound: boolean;
   friend: FriendItem | undefined;
   screenOptions: ReactNode;
+  qrExchange: QrTokenExchange;
 }) {
   const { t } = useTranslation();
   if (notFound && friend) {
@@ -297,6 +308,7 @@ function PublicProfileUnavailable({
       {screenOptions}
       <View className="flex-1 items-center justify-center px-6">
         <Text className="text-muted text-center">{message}</Text>
+        <QrExchangeConfirmCard username={undefined} exchange={qrExchange} />
       </View>
     </SafeAreaView>
   );

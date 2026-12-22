@@ -103,7 +103,11 @@ jest.mock("@mobile/features/friends/useFriends", () => ({
     isError: mockFriendsError,
     refetch: mockFriendsRefetch,
   }),
-  useAddFriend: () => ({ mutate: mockAddFriendMutate }),
+  useAddFriend: () => ({
+    mutate: mockAddFriendMutate,
+    isPending: false,
+    error: null,
+  }),
 }));
 
 const mockSendMutate = jest.fn();
@@ -915,17 +919,21 @@ describe("PublicProfilePage", () => {
     });
   });
 
-  it("QR トークン付きで開くと、非公開で見られない相手とも交換する", async () => {
+  it("QR トークン付きで開くと、確認してから非公開で見られない相手とも交換する", async () => {
     loggedInUser({ userId: "user_me" });
     mockParams = { uid: "user_target", qt: "qr-token" };
     mockProfileFetch({ error: "User not found" }, 404);
     await render(<PublicProfilePage />, { wrapper });
 
     await waitFor(() =>
-      expect(mockAddFriendMutate).toHaveBeenCalledWith({
-        friendId: "user_target",
-        qrToken: "qr-token",
-      }),
+      expect(screen.getByText("この人と名刺を交換しますか？")).toBeTruthy(),
+    );
+    expect(mockAddFriendMutate).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId("qr-exchange-confirm-button"));
+    expect(mockAddFriendMutate).toHaveBeenCalledWith(
+      { friendId: "user_target", qrToken: "qr-token" },
+      expect.anything(),
     );
   });
 
