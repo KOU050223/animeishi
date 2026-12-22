@@ -120,6 +120,18 @@ export const ANNICT_STUB_UNRECORDED_WORK = {
   image: STUB_IMAGE,
 } as const;
 
+/** 記録の無い作品。G4 では交換相手だけがこれを視聴中にし、「相手だけのアニメ」として出す */
+const ANNICT_STUB_PARTNER_ONLY_WORK = {
+  id: "V29yay0xMDA4NQ==",
+  annictId: 10085,
+  malAnimeId: null,
+  title: "E2E スタブ作品（相手だけ）",
+  titleKana: "いーつーいー すたぶさくひん あいてだけ",
+  titleEn: "",
+  watchersCount: 1,
+  image: STUB_IMAGE,
+} as const;
+
 /**
  * シーズンを書いていない作品は今期の作品にする。固定の季節にすると、季節が変わった日から
  * ホームの今期一覧や共通点（今期どちらも見ている作品）に出なくなり E2E が落ちる。
@@ -134,6 +146,7 @@ function stubCatalog() {
   return [
     ...ANNICT_STUB_LIBRARY.map(({ work }) => work),
     ANNICT_STUB_UNRECORDED_WORK,
+    ANNICT_STUB_PARTNER_ONLY_WORK,
   ].map((work) => ({ ...currentSeason, ...work, media: "TV" }));
 }
 

@@ -1521,6 +1521,8 @@
   "{{name}}さんに交換を申し込む": "Ask {{name}} to exchange cards",
   "交換する": "Exchange",
   "{{name}}さんと名刺を交換しますか？": "Exchange cards with {{name}}?",
+  "この人と名刺を交換しますか？": "Exchange cards with this person?",
+  "{{message}}。フレンド申請を送ってください。": "{{message}} Send a friend request instead.",
   "交換すると、お互いの名刺が相手に届きます": "You'll each receive the other's card",
   "やめておく": "Not now",
   "相手をタップして交換を申し込めます": "Tap someone to ask to exchange cards",
