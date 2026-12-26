@@ -1,0 +1,61 @@
+# オンボーディングを飛ばさずに通す（ゴールデンルート G1）。
+# ハンドル → 推し作品 3 つ → テンプレート → 名刺完成 → Annict 連携（スタブ、issue #1047）。
+# 推し作品の候補は API 経由の作品検索なので、先頭から 3 つ選ぶ。
+appId: dev.uomi.animeishi
+---
+- extendedWaitUntil:
+    visible:
+      id: onboarding-handle-next
+    timeout: 15000
+- tapOn:
+    id: onboarding-handle-input
+    retryTapIfNoChange: false
+- eraseText
+- inputText: ${USERNAME}
+- hideKeyboard
+- waitForAnimationToEnd:
+    timeout: 3000
+- tapOn:
+    id: onboarding-handle-next
+    retryTapIfNoChange: true
+
+- extendedWaitUntil:
+    visible:
+      id: onboarding-work-[0-9]+
+    timeout: 30000
+- tapOn:
+    id: onboarding-work-[0-9]+
+    index: 0
+- tapOn:
+    id: onboarding-work-[0-9]+
+    index: 1
+- tapOn:
+    id: onboarding-work-[0-9]+
+    index: 2
+- tapOn:
+    id: onboarding-favorites-next
+
+- extendedWaitUntil:
+    visible:
+      id: onboarding-template-next
+    timeout: 15000
+- tapOn: クラシック
+- tapOn:
+    id: onboarding-template-next
+
+- extendedWaitUntil:
+    visible:
+      id: onboarding-done-next
+    timeout: 15000
+- tapOn:
+    id: onboarding-done-next
+
+- extendedWaitUntil:
+    visible: Annict と連携する
+    timeout: 15000
+- tapOn: Annict と連携する
+- extendedWaitUntil:
+    visible: Annict と連携済み
+    timeout: 30000
+- tapOn:
+    id: onboarding-annict-later

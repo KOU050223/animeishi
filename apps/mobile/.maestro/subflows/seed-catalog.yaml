@@ -1,0 +1,16 @@
+# オンボーディングの推し作品候補は D1 の作品カタログから出るので、空の D1（新しい worktree）
+# でも候補が 3 つ以上出るように、スタブ連携のユーザーを作って同期させ、すぐ消す。
+# 作品カタログは利用者を消しても残る。必要な env: CLERK_SECRET_KEY・API_URL
+appId: dev.uomi.animeishi
+---
+- runScript:
+    file: ../scripts/seed-annict-user.js
+    env:
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      API_URL: ${API_URL}
+- runScript:
+    file: ../scripts/delete-seeded-user.js
+    env:
+      CLERK_SECRET_KEY: ${CLERK_SECRET_KEY}
+      API_URL: ${API_URL}
+      SESSION_ID: ${output.seeded.sessionId}

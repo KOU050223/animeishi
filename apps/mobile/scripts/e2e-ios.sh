@@ -895,7 +895,11 @@ while :; do
     | sort >"$STATE_DIR/maestro-tests-before"
   [ "$maestro_attempt" -gt 1 ] \
     && echo "maestro test を再実行します ($maestro_attempt/$MAESTRO_ATTEMPTS)"
-  if maestro test --device "$UDID" .maestro 2>&1 | tee "$MAESTRO_LOG"; then
+  # シード（.maestro/scripts/seed-annict-user.js）は Clerk と API に直接ユーザーを作るので鍵と URL を渡す
+  if maestro test --device "$UDID" \
+    -e CLERK_SECRET_KEY="$CLERK_SECRET_KEY" \
+    -e API_URL="$EXPO_PUBLIC_API_URL" \
+    .maestro 2>&1 | tee "$MAESTRO_LOG"; then
     break
   fi
   if ! maestro_driver_failure "$MAESTRO_LOG"; then
@@ -905,20 +909,26 @@ while :; do
   # ユーザーを消してから次の試行（または終了）に進む。メールは新しく
   # できた実行ディレクトリの maestro.log（inputText のログに出る）から
   # 拾う。ドライバが起動前に死んだ試行ではユーザー未作成なので素通りになる
-  while IFS= read -r run_dir; do
-    [ -f "$run_dir/maestro.log" ] || continue
-    while IFS= read -r e2e_email; do
-      if [ -z "$CLERK_SECRET_KEY" ]; then
-        echo "前の試行のテストユーザーが残っています: $e2e_email（Clerk dev ダッシュボードから手動削除してください）" >&2
-      elif delete_clerk_test_user "$e2e_email"; then
-        echo "前の試行のテストユーザー $e2e_email を削除しました"
-      else
-        echo "テストユーザー $e2e_email の削除に失敗しました。Clerk dev ダッシュボードから手動削除してください" >&2
-      fi
-    done < <(grep -oE 'e2e[0-9]+\+clerk_test@example\.com' \
-      "$run_dir/maestro.log" | sort -u)
-  done < <(comm -13 "$STATE_DIR/maestro-tests-before" \
-    <(find "$HOME/.maestro/tests" -mindepth 1 -maxdepth 1 2>/dev/null | sort))
+  # e2e-seed-<時刻> は .maestro/scripts/seed-annict-user.js が UI を通さずに作るユーザーで、
+  # runScript の console.log が出る maestro test の出力（$MAESTRO_LOG）から拾う
+  while IFS= read -r e2e_email; do
+    if [ -z "$CLERK_SECRET_KEY" ]; then
+      echo "前の試行のテストユーザーが残っています: $e2e_email（Clerk dev ダッシュボードから手動削除してください）" >&2
+    elif delete_clerk_test_user "$e2e_email"; then
+      echo "前の試行のテストユーザー $e2e_email を削除しました"
+    else
+      echo "テストユーザー $e2e_email の削除に失敗しました。Clerk dev ダッシュボードから手動削除してください" >&2
+    fi
+  done < <(
+    {
+      cat "$MAESTRO_LOG"
+      comm -13 "$STATE_DIR/maestro-tests-before" \
+        <(find "$HOME/.maestro/tests" -mindepth 1 -maxdepth 1 2>/dev/null | sort) \
+        | while IFS= read -r run_dir; do
+          [ -f "$run_dir/maestro.log" ] && cat "$run_dir/maestro.log"
+        done
+    } | grep -oE 'e2e(-seed-[0-9a-z]+|[0-9]+)\+clerk_test@example\.com' | sort -u
+  )
   if [ "$maestro_attempt" -ge "$MAESTRO_ATTEMPTS" ]; then
     exit 1
   fi
