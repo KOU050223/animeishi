@@ -7,7 +7,7 @@
 | ツールチェーン（vp・Oxlint/Oxfmt・TypeScript 7・キャッシュ・Git フック）の版上げ・設定変更 | `docs/development/toolchain.md` |
 | テスト設定の変更、テストがどの環境で動くかの確認 | `docs/development/testing.md` |
 | E2E を足す・変えるとき、テストをどの層で書くか迷ったとき | `docs/development/golden-routes.md` |
-| E2E の初回実行・失敗調査・スクリプト変更 | `docs/development/e2e-ios.md` |
+| E2E の初回実行・失敗調査・スクリプト変更 | `docs/development/e2e-ios.md`（iOS）/ `docs/development/e2e-web.md`（Web） |
 | 色・角丸・文字スタイルの変更、UI 部品（`components/ui`）の追加 | `docs/development/design-system.md` |
 | Web バンドルサイズの計測・上限の変更 | `docs/development/web-bundle-size.md` |
 | 未使用コード・依存の検出（knip）と検出結果への対処 | `docs/development/knip.md` |
@@ -50,6 +50,7 @@ vp run dev         # 全アプリの開発サーバを並列起動
 vp run @animeishi/mobile#dev                   # Expo モバイルアプリを起動
 vp run @animeishi/mobile#annict-redirect-uri   # Expo Go 実機用の Annict redirect_uri を表示
 vp run @animeishi/mobile#e2e:ios               # iOS シミュレーターで Maestro E2E を実行
+vp run @animeishi/web-e2e#e2e                  # Web の E2E（Playwright）を実行
 vp run @animeishi/mobile#ios:device:release    # 実機に Release ビルドを入れる（Metro 不要・本番 API 向き）
 vp run @animeishi/api#dev                      # Cloudflare Workers API を起動 (wrangler dev)
 vp run @animeishi/api#dev:scheduled            # Cron を手動トリガーできる状態で API を起動
