@@ -52,6 +52,7 @@ const mockConfirm = jest.fn(
   ) => onConfirm(),
 );
 const mockPush = jest.fn();
+let mockParams: { uid: string; qt?: string } = { uid: "user_target" };
 
 jest.mock("expo-router", () => ({
   Stack: {
@@ -65,7 +66,7 @@ jest.mock("expo-router", () => ({
       );
     },
   },
-  useLocalSearchParams: () => ({ uid: "user_target" }),
+  useLocalSearchParams: () => mockParams,
   useRouter: () => ({
     canGoBack: () => mockCanGoBack,
     back: mockBack,
@@ -92,14 +93,21 @@ jest.mock("@mobile/features/users/useModeration", () => ({
 }));
 
 const mockFriendsRefetch = jest.fn();
+const mockAddFriendMutate = jest.fn();
 let mockFriendsData: { friendId: string }[] | undefined = [];
 let mockFriendsError = false;
+let mockAddFriendError: Error | null = null;
 jest.mock("@mobile/features/friends/useFriends", () => ({
   useFriends: () => ({
     data: mockFriendsData,
     isLoading: false,
     isError: mockFriendsError,
     refetch: mockFriendsRefetch,
+  }),
+  useAddFriend: () => ({
+    mutate: mockAddFriendMutate,
+    isPending: false,
+    error: mockAddFriendError,
   }),
 }));
 
@@ -216,8 +224,10 @@ beforeEach(async () => {
   resetAuth();
   mockProfileFetch();
   mockCanGoBack = true;
+  mockParams = { uid: "user_target" };
   mockFriendsData = [];
   mockFriendsError = false;
+  mockAddFriendError = null;
   mockRequestsData = { received: [], sent: [] };
   mockRequestsError = false;
   mockDeleteMutateAsync.mockResolvedValue(null);
@@ -909,6 +919,56 @@ describe("PublicProfilePage", () => {
         ),
       );
     });
+  });
+
+  it("QR トークン付きで開くと、確認してから非公開で見られない相手とも交換する", async () => {
+    loggedInUser({ userId: "user_me" });
+    mockParams = { uid: "user_target", qt: "qr-token" };
+    mockProfileFetch({ error: "User not found" }, 404);
+    await render(<PublicProfilePage />, { wrapper });
+
+    await waitFor(() =>
+      expect(screen.getByText("この人と名刺を交換しますか？")).toBeTruthy(),
+    );
+    expect(mockAddFriendMutate).not.toHaveBeenCalled();
+
+    await fireEvent.press(screen.getByTestId("qr-exchange-confirm-button"));
+    expect(mockAddFriendMutate).toHaveBeenCalledWith(
+      { friendId: "user_target", qrToken: "qr-token" },
+      expect.anything(),
+    );
+  });
+
+  it("フレンド関係を取得できないときは、既にフレンドかもしれないので交換を確認しない", async () => {
+    loggedInUser({ userId: "user_me" });
+    mockParams = { uid: "user_target", qt: "qr-token" };
+    mockFriendsData = undefined;
+    mockFriendsError = true;
+    mockProfileFetch({ error: "User not found" }, 404);
+    await render(<PublicProfilePage />, { wrapper });
+
+    await waitFor(() =>
+      expect(
+        screen.getByText("このプロフィールは存在しないか、非公開です。"),
+      ).toBeTruthy(),
+    );
+    expect(screen.queryByTestId("qr-exchange-confirm")).toBeNull();
+  });
+
+  it("非公開の相手と交換できなかったら、申請ではなく QR の出し直しを案内する", async () => {
+    loggedInUser({ userId: "user_me" });
+    mockParams = { uid: "user_target", qt: "qr-token" };
+    mockAddFriendError = new Error("QR の有効期限が切れています");
+    mockProfileFetch({ error: "User not found" }, 404);
+    await render(<PublicProfilePage />, { wrapper });
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          "QR の有効期限が切れています。相手にもう一度 QR を見せてもらってください。",
+        ),
+      ).toBeTruthy(),
+    );
   });
 
   it("404 のときは見つからない旨を表示する", async () => {
