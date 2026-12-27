@@ -71,7 +71,7 @@ const publicUserCardSchema = z.object({
   nowWatching: nowWatchingSchema.nullable(),
   /** 推しが見られないときは null */
   favorites: favoritesSummarySchema.nullable(),
-  /** 称号が見られないときは null。獲得済みのものだけを返す */
+  /** 実績が見られないときは null。獲得済みのものだけを返す */
   achievements: z.array(earnedAchievementSchema).nullable(),
 });
 

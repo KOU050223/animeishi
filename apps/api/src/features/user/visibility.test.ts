@@ -162,7 +162,7 @@ describe("GET /user/:uid の公開範囲", () => {
     ).toBe(true);
   });
 
-  it("称号は獲得済みのものだけ返し、今期完走は本人の判定結果を使う", async () => {
+  it("実績は獲得済みのものだけ返し、今期完走は本人の判定結果を使う", async () => {
     await seed(db);
     await db.insert(seasonCompletions).values({
       userId: OWNER,
@@ -183,7 +183,7 @@ describe("GET /user/:uid の公開範囲", () => {
     ]);
   });
 
-  it("称号を非公開にした人の称号は返さない", async () => {
+  it("実績を非公開にした人の実績は返さない", async () => {
     await seed(db, { achievementsVisibility: "private" });
 
     const body = await (await view(FRIEND)).json<Body>();

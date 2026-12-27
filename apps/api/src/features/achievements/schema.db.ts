@@ -8,7 +8,7 @@ import { users } from "../users/schema.db";
 
 /**
  * 今期完走は Annict の話数マスタが要り、本人のトークンでしか判定できない。
- * 本人が称号を開いて判定したときの結果を残し、他人にはこれを見せる。
+ * 本人が実績の画面を開いて判定したときの結果を残し、他人にはこれを見せる。
  */
 export const seasonCompletions = sqliteTable(
   "season_completions",

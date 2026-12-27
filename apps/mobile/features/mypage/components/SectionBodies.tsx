@@ -22,7 +22,7 @@ export function EarnedAchievementsBody({
   const { t } = useTranslation();
   const colors = useThemeColors();
   if (achievements.length === 0) {
-    return <EmptyText>{t("まだ称号はありません")}</EmptyText>;
+    return <EmptyText>{t("まだ実績はありません")}</EmptyText>;
   }
   return (
     <View className="flex-row flex-wrap gap-2">

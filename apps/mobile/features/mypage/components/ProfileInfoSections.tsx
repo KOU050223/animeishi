@@ -15,7 +15,7 @@ type OwnVisibility = {
   oshi: SectionVisibility;
 };
 
-/** 称号・視聴履歴・推し。自分のページと他人のページで同じ並びで出す */
+/** 実績・視聴履歴・推し。自分のページと他人のページで同じ並びで出す */
 export function ProfileInfoSections({
   profile,
   own,
@@ -37,7 +37,7 @@ export function ProfileInfoSections({
   return (
     <>
       <ProfileSection
-        title={t("称号")}
+        title={t("実績")}
         access={sections.achievements}
         ownVisibility={own?.achievements}
         action={achievementsAction}
