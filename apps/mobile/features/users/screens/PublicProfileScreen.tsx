@@ -124,6 +124,7 @@ export function PublicProfileScreen({
       !!userId &&
       userId !== uid &&
       !relation.isLoading &&
+      !relation.hasError &&
       !relation.isFriend,
   });
 
@@ -189,6 +190,7 @@ export function PublicProfileScreen({
           <QrExchangeConfirmCard
             username={data.username}
             exchange={qrExchange}
+            canSendRequest={showFriendAction}
           />
 
           {showFriendAction ? (
@@ -308,7 +310,11 @@ function PublicProfileUnavailable({
       {screenOptions}
       <View className="flex-1 items-center justify-center px-6">
         <Text className="text-muted text-center">{message}</Text>
-        <QrExchangeConfirmCard username={undefined} exchange={qrExchange} />
+        <QrExchangeConfirmCard
+          username={undefined}
+          exchange={qrExchange}
+          canSendRequest={false}
+        />
       </View>
     </SafeAreaView>
   );

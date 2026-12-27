@@ -96,6 +96,7 @@ const mockFriendsRefetch = jest.fn();
 const mockAddFriendMutate = jest.fn();
 let mockFriendsData: { friendId: string }[] | undefined = [];
 let mockFriendsError = false;
+let mockAddFriendError: Error | null = null;
 jest.mock("@mobile/features/friends/useFriends", () => ({
   useFriends: () => ({
     data: mockFriendsData,
@@ -106,7 +107,7 @@ jest.mock("@mobile/features/friends/useFriends", () => ({
   useAddFriend: () => ({
     mutate: mockAddFriendMutate,
     isPending: false,
-    error: null,
+    error: mockAddFriendError,
   }),
 }));
 
@@ -226,6 +227,7 @@ beforeEach(async () => {
   mockParams = { uid: "user_target" };
   mockFriendsData = [];
   mockFriendsError = false;
+  mockAddFriendError = null;
   mockRequestsData = { received: [], sent: [] };
   mockRequestsError = false;
   mockDeleteMutateAsync.mockResolvedValue(null);
@@ -934,6 +936,38 @@ describe("PublicProfilePage", () => {
     expect(mockAddFriendMutate).toHaveBeenCalledWith(
       { friendId: "user_target", qrToken: "qr-token" },
       expect.anything(),
+    );
+  });
+
+  it("フレンド関係を取得できないときは、既にフレンドかもしれないので交換を確認しない", async () => {
+    loggedInUser({ userId: "user_me" });
+    mockParams = { uid: "user_target", qt: "qr-token" };
+    mockFriendsData = undefined;
+    mockFriendsError = true;
+    mockProfileFetch({ error: "User not found" }, 404);
+    await render(<PublicProfilePage />, { wrapper });
+
+    await waitFor(() =>
+      expect(
+        screen.getByText("このプロフィールは存在しないか、非公開です。"),
+      ).toBeTruthy(),
+    );
+    expect(screen.queryByTestId("qr-exchange-confirm")).toBeNull();
+  });
+
+  it("非公開の相手と交換できなかったら、申請ではなく QR の出し直しを案内する", async () => {
+    loggedInUser({ userId: "user_me" });
+    mockParams = { uid: "user_target", qt: "qr-token" };
+    mockAddFriendError = new Error("QR の有効期限が切れています");
+    mockProfileFetch({ error: "User not found" }, 404);
+    await render(<PublicProfilePage />, { wrapper });
+
+    await waitFor(() =>
+      expect(
+        screen.getByText(
+          "QR の有効期限が切れています。相手にもう一度 QR を見せてもらってください。",
+        ),
+      ).toBeTruthy(),
     );
   });
 

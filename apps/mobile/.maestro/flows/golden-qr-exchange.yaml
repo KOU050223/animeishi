@@ -90,6 +90,26 @@ appId: dev.uomi.animeishi
     element: .*E2E スタブ作品（相手だけ）.*視聴中.*
     timeout: 15000
 
+# 自分（A）のフレンド一覧にも相手（B）が出る
+- tapOn:
+    id: public-profile-back-button
+- tapOn:
+    id: card-tab-button
+    retryTapIfNoChange: false
+- scrollUntilVisible:
+    element:
+      id: meishi-friends-show-all
+    timeout: 15000
+- tapOn:
+    id: meishi-friends-show-all
+- extendedWaitUntil:
+    visible:
+      id: friend-card-${output.seeded.userId}
+    timeout: 15000
+- assertVisible: .*${output.seeded.username}.*
+- tapOn:
+    id: friends-back-button
+
 - runScript:
     file: ../scripts/delete-seeded-user.js
     env:
@@ -98,7 +118,5 @@ appId: dev.uomi.animeishi
       SESSION_ID: ${output.seeded.sessionId}
       FRIEND_USERNAME: ${output.username}
 
-- tapOn:
-    id: public-profile-back-button
 - runFlow:
     file: ../subflows/delete-account.yaml

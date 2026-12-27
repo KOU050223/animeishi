@@ -6,19 +6,29 @@ import type { QrTokenExchange } from "../useQrTokenExchange";
 export function QrExchangeConfirmCard({
   username,
   exchange,
+  canSendRequest,
 }: {
   /** 非公開の相手は名前が分からない */
   username: string | undefined;
   exchange: QrTokenExchange;
+  /** 同じ画面にフレンド申請の操作があるか（非公開の相手には出せない） */
+  canSendRequest: boolean;
 }) {
   const { t } = useTranslation();
   if (exchange.errorMessage) {
     return (
       <Card tone="muted" className="w-full mt-4" testID="qr-exchange-error">
         <Text tone="secondary" className="text-center">
-          {t("{{message}}。フレンド申請を送ってください。", {
-            message: exchange.errorMessage,
-          })}
+          {t(
+            canSendRequest
+              ? "{{message}}。フレンド申請を送ってください。"
+              : "{{message}}。相手にもう一度 QR を見せてもらってください。",
+            {
+              message: t(exchange.errorMessage, {
+                defaultValue: exchange.errorMessage,
+              }),
+            },
+          )}
         </Text>
       </Card>
     );
