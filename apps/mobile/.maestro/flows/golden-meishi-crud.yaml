@@ -1,0 +1,72 @@
+# ゴールデンルート G2: 名刺の作成 → 編集 → 削除（docs/development/golden-routes.md）。
+# オンボーディングは飛ばし、名刺が 1 枚も無い状態から名刺一覧で操作する。
+appId: dev.uomi.animeishi
+---
+- evalScript: ${output.email = 'e2e' + Date.now() + '+clerk_test@example.com'}
+- evalScript: ${output.username = 'e2e' + Date.now()}
+- evalScript: ${output.password = 'E2e' + Date.now() + 'x'}
+
+- launchApp:
+    clearState: true
+    clearKeychain: true
+- extendedWaitUntil:
+    visible:
+      id: sign-in-button
+    timeout: 30000
+- runFlow:
+    file: ../subflows/sign-up.yaml
+    env:
+      EMAIL: ${output.email}
+      USERNAME: ${output.username}
+      PASSWORD: ${output.password}
+- runFlow:
+    file: ../subflows/onboarding.yaml
+    env:
+      USERNAME: ${output.username}
+- extendedWaitUntil:
+    visible:
+      id: home-current-season-show-all
+    timeout: 30000
+
+- tapOn:
+    id: card-tab-button
+- tapOn:
+    id: meishi-list-button
+- extendedWaitUntil:
+    visible: まだ名刺がありません
+    timeout: 15000
+
+# 作成
+- tapOn: 新しい名刺を作る
+- tapOn: クラシックテンプレートを選ぶ.*
+- tapOn: 保存
+- extendedWaitUntil:
+    visible: 名刺を保存しました
+    timeout: 15000
+- tapOn: 戻る
+- extendedWaitUntil:
+    visible: 名刺 1
+    timeout: 15000
+
+# 編集（テンプレートを変えて保存）
+- tapOn: 名刺 1のメニュー
+- tapOn: 編集する
+- tapOn: テンプレートを選ぶ
+- tapOn: 白紙テンプレートを選ぶ.*
+- tapOn: 保存
+- extendedWaitUntil:
+    visible: 名刺を保存しました
+    timeout: 15000
+- tapOn: 戻る
+
+# 削除
+- tapOn: 名刺 1のメニュー
+- tapOn: 削除する
+- tapOn: 削除する
+- extendedWaitUntil:
+    visible: まだ名刺がありません
+    timeout: 15000
+
+- tapOn: 戻る
+- runFlow:
+    file: ../subflows/delete-account.yaml

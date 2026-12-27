@@ -1,5 +1,8 @@
 # Maestro ワークスペース設定。
 # `maestro test apps/mobile/.maestro` で flows/ 配下の E2E が実行される。
 # subflows/ は runFlow から呼ばれる部品で、直接は実行対象にしない。
+# 並べるのはゴールデンルートだけ（docs/development/golden-routes.md）。
 flows:
   - flows/auth-lifecycle.yaml
+  - flows/golden-meishi-crud.yaml
+  - flows/golden-anime-crud.yaml
