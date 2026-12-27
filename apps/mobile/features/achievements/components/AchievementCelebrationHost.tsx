@@ -18,11 +18,16 @@ import {
 import { shareAchievementMessage } from "@mobile/features/achievements/share";
 import { useAchievements } from "@mobile/features/achievements/useAchievements";
 import type { Achievement } from "@mobile/features/achievements/types";
+import { useProfile } from "@mobile/features/me/useProfile";
+import { buildShareProfileUrl } from "@mobile/lib/profileUrl";
+import { webUrl } from "@mobile/lib/webUrl";
 
 export function AchievementCelebrationHost() {
   const { isSignedIn, userId } = useAuth();
   const { data } = useAchievements();
-  const [queue, setQueue] = useState<Achievement[]>([]);
+  const [queue, setQueue] = useState<
+    { achievement: Achievement; season: string; userId: string }[]
+  >([]);
   const processedSignature = useRef<string | null>(null);
 
   useEffect(() => {
@@ -45,7 +50,15 @@ export function AchievementCelebrationHost() {
       const fresh = diffNewlyEarned(data, seen.keys);
       await saveSeenAchievementKeys(userId, mergeSeenKeys(seen.keys, keys));
       if (cancelled) return;
-      if (fresh.length > 0) setQueue(fresh);
+      if (fresh.length > 0) {
+        setQueue(
+          fresh.map((achievement) => ({
+            achievement,
+            season: data.season,
+            userId,
+          })),
+        );
+      }
     })();
     return () => {
       cancelled = true;
@@ -53,11 +66,14 @@ export function AchievementCelebrationHost() {
   }, [isSignedIn, userId, data]);
 
   const current = queue[0] ?? null;
-  if (!current) return null;
+  // アカウントを切り替えた後に、前の利用者の実績を出さない。
+  if (!current || current.userId !== userId) return null;
 
   return (
     <AchievementCelebrationOverlay
-      achievement={current}
+      achievement={current.achievement}
+      season={current.season}
+      userId={current.userId}
       onClose={() => setQueue((q) => q.slice(1))}
     />
   );
@@ -65,15 +81,28 @@ export function AchievementCelebrationHost() {
 
 function AchievementCelebrationOverlay({
   achievement,
+  season,
+  userId,
   onClose,
 }: {
   achievement: Achievement;
+  season: string;
+  userId: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const [copiedFeedback, setCopiedFeedback] = useState(false);
   const name = achievementName(t, achievement);
-  const message = achievementShareMessage(t, achievement);
+  const { data: profile } = useProfile();
+  const message = achievementShareMessage(t, {
+    achievement,
+    season,
+    profileUrl:
+      profile?.basicVisibility === "public"
+        ? buildShareProfileUrl(userId, profile.handle)
+        : null,
+    appUrl: webUrl,
+  });
 
   const onShare = async () => {
     const result = await shareAchievementMessage(message);

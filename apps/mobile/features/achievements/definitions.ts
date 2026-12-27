@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 import type Ionicons from "@expo/vector-icons/Ionicons";
 import type { TFunction } from "i18next";
+import { seasonBestLabel } from "@mobile/features/season-best/seasonLabel";
 import type {
   Achievement,
   AchievementKind,
@@ -103,11 +104,52 @@ export function achievementBadgeLabel(
   return earned ? name : t("{{name}}（未獲得）", { name });
 }
 
-export function achievementShareMessage(
+function achievementShareHeadline(
   t: TFunction,
-  achievement: Pick<Achievement, "kind" | "threshold">,
+  achievement: Pick<Achievement, "kind" | "threshold" | "work">,
+  season: string,
 ): string {
-  return t("アニ名刺で実績「{{name}}」を獲得したよ！ #アニ名刺", {
+  const { kind, threshold, work } = achievement;
+  if (kind === "season_completion" && work) {
+    return t("{{season}}アニメ「{{title}}」を全話完走しました！", {
+      season: seasonBestLabel(season, t),
+      title: work.title,
+    });
+  }
+  if (kind === "watch_count" && threshold != null) {
+    return t("これまでに見たアニメが {{count}} 作品になりました！", {
+      count: threshold,
+    });
+  }
+  if (kind === "record_streak" && threshold != null) {
+    return t("{{count}} 週連続でアニメを記録しました！", { count: threshold });
+  }
+  return t("実績「{{name}}」を獲得しました！", {
     name: achievementName(t, achievement),
   });
+}
+
+export function achievementShareMessage(
+  t: TFunction,
+  {
+    achievement,
+    season,
+    profileUrl,
+    appUrl,
+  }: {
+    achievement: Pick<Achievement, "kind" | "threshold" | "work">;
+    season: string;
+    /** 誰でも見られる自分の名刺の URL。公開していなければ null。 */
+    profileUrl: string | null;
+    appUrl: string;
+  },
+): string {
+  return [
+    achievementShareHeadline(t, achievement, season),
+    profileUrl
+      ? t("私のアニメ名刺はこちら")
+      : t("アニメの記録と名刺交換は「アニ名刺」で"),
+    profileUrl ?? appUrl,
+    t("#アニ名刺"),
+  ].join("\n");
 }
