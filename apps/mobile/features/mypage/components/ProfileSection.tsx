@@ -46,7 +46,13 @@ export function ProfileSection({
             testID={`${testID}-visibility`}
           >
             <Ionicons
-              name={ownVisibility === "private" ? "lock-closed" : "people"}
+              name={
+                ownVisibility === "public"
+                  ? "globe-outline"
+                  : ownVisibility === "friends"
+                    ? "people"
+                    : "lock-closed"
+              }
               size={11}
               color={colors.textMuted}
             />
