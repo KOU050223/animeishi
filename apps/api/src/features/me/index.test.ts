@@ -739,7 +739,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
       ).not.toBeNull();
     });
 
-    it("名刺が全体公開なら誰にでも、交換した相手だけなら署名付き URL にだけ配信し、非公開なら配信しない", async () => {
+    it("名刺が全体公開なら誰にでも、交換した相手だけなら署名付き URL にだけ配信し、非公開なら本人用の URL にだけ配信する", async () => {
       const app = buildApp();
       const bindings = { ...testBindings(), QR_TOKEN_SECRET: "test_qr_secret" };
       const key = `meishi-assets/${USER_ID}/public-snapshot.png`;
@@ -757,7 +757,16 @@ describe("GET /me/profile & PUT /me/profile", () => {
         app.request(url, { method: "GET" }, bindings);
       const setMeishi = (meishiVisibility: "public" | "friends" | "private") =>
         db.update(users).set({ meishiVisibility }).where(eq(users.id, USER_ID));
-      const token = await issueMeishiViewToken("test_qr_secret", USER_ID);
+      const token = await issueMeishiViewToken(
+        "test_qr_secret",
+        USER_ID,
+        "friends",
+      );
+      const ownerToken = await issueMeishiViewToken(
+        "test_qr_secret",
+        USER_ID,
+        "owner",
+      );
 
       expect((await get(path)).status).toBe(200);
 
@@ -767,11 +776,13 @@ describe("GET /me/profile & PUT /me/profile", () => {
       const otherToken = await issueMeishiViewToken(
         "test_qr_secret",
         "user_other",
+        "friends",
       );
       expect((await get(`${path}?t=${otherToken}`)).status).toBe(404);
 
       await setMeishi("private");
       expect((await get(`${path}?t=${token}`)).status).toBe(404);
+      expect((await get(`${path}?t=${ownerToken}`)).status).toBe(200);
     });
 
     it("公開スナップショットは任意画像の200件上限に数えない", async () => {

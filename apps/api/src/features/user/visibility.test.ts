@@ -13,6 +13,7 @@ import {
   annictWorks,
 } from "@api/db/schema";
 import { currentAnnictSeason } from "@api/lib/annict/client";
+import { verifyMeishiViewToken } from "../friends/qrExchangeToken";
 
 const OWNER = "user_vis_owner";
 const FRIEND = "user_vis_friend";
@@ -141,6 +142,24 @@ describe("GET /user/:uid の公開範囲", () => {
     expect(
       new URL(friend.meishiSnapshotUrl ?? "").searchParams.get("t"),
     ).toMatch(/^\d+\./);
+  });
+
+  it("非公開の名刺も、本人には本人用の署名付き URL で返す", async () => {
+    await seed(db, { meishiVisibility: "private" });
+    await env.AVATARS.put(
+      `meishi-assets/${OWNER}/public-snapshot.png`,
+      new Uint8Array([1]),
+      { customMetadata: { version: "v1" } },
+    );
+
+    const friend = await (await view(FRIEND)).json<Body>();
+    expect(friend.meishiSnapshotUrl).toBeNull();
+
+    const self = await (await view(OWNER)).json<Body>();
+    const t = new URL(self.meishiSnapshotUrl ?? "").searchParams.get("t");
+    expect(
+      await verifyMeishiViewToken(QR_TOKEN_SECRET, OWNER, t ?? "", "owner"),
+    ).toBe(true);
   });
 
   it("称号は獲得済みのものだけ返し、今期完走は本人の判定結果を使う", async () => {

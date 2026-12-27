@@ -17,12 +17,18 @@ export type UserWatchSummary = {
   syncedAt: Date | null;
 };
 
+/** 視聴履歴と推しは公開範囲が別なので、更新日時も分けて返す */
+type UserWatchStats = Omit<UserWatchSummary, "syncedAt"> & {
+  watchSyncedAt: Date | null;
+  favoriteSyncedAt: Date | null;
+};
+
 const FAVORITE_TITLES_MAX = 3;
 
 export async function findUserWatchSummary(
   db: DrizzleDb,
   userId: string,
-): Promise<UserWatchSummary> {
+): Promise<UserWatchStats> {
   // updated_at / created_at は unix 秒（drizzle timestamp mode）。max() を
   // 通した値は Date 変換されず生の秒値で返るため、受け取ってから変換する。
   const [stateRows, favoriteAggregate, favoriteTitleRows] = await db.batch([
@@ -57,11 +63,9 @@ export async function findUserWatchSummary(
   const countOf = (state: WatchHistory["state"]) =>
     stateRows.find((r) => r.state === state)?.count ?? 0;
 
-  const syncedAtSec = Math.max(
-    0,
-    ...stateRows.map((r) => r.latest ?? 0),
-    favoriteAggregate[0]?.latest ?? 0,
-  );
+  const watchSyncedAtSec = Math.max(0, ...stateRows.map((r) => r.latest ?? 0));
+  const favoriteSyncedAtSec = favoriteAggregate[0]?.latest ?? 0;
+  const toDate = (sec: number) => (sec > 0 ? new Date(sec * 1000) : null);
 
   return {
     watchedCount: countOf("WATCHED"),
@@ -69,7 +73,8 @@ export async function findUserWatchSummary(
     wannaWatchCount: countOf("WANNA_WATCH"),
     favoriteCount: favoriteAggregate[0]?.count ?? 0,
     favoriteTitles: favoriteTitleRows.map((r) => r.title),
-    syncedAt: syncedAtSec > 0 ? new Date(syncedAtSec * 1000) : null,
+    watchSyncedAt: toDate(watchSyncedAtSec),
+    favoriteSyncedAt: toDate(favoriteSyncedAtSec),
   };
 }
 

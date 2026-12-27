@@ -465,11 +465,14 @@ const meishiAssets = new Hono<{
     );
     const user = await findUserById(createDb(c.env.DB), userId);
     const secret = c.env.QR_TOKEN_SECRET;
+    const token = c.req.query("t");
     const viewable =
       user?.meishiVisibility === "public" ||
-      (user?.meishiVisibility === "friends" &&
+      (!!user &&
         !!secret &&
-        (await verifyMeishiViewToken(secret, userId, c.req.query("t"))));
+        ((user.meishiVisibility === "friends" &&
+          (await verifyMeishiViewToken(secret, userId, token, "friends"))) ||
+          (await verifyMeishiViewToken(secret, userId, token, "owner"))));
     if (!viewable)
       return c.json({ error: "Not found", code: "not_found" }, 404);
   }

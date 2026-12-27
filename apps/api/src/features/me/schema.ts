@@ -250,7 +250,8 @@ const profileVisibilitySchema = z
   })
   .refine((v) => Object.values(v).some((x) => x !== undefined), {
     error: "At least one visibility is required",
-  });
+  })
+  .openapi({ minProperties: 1 });
 
 export const updateVisibilityRoute = createRoute({
   method: "put",

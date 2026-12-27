@@ -88,14 +88,22 @@ async function respondPublicProfile(c: Context<UserRouteEnv>, uid: string) {
         watchedCount: summary.watchedCount,
         watchingCount: summary.watchingCount,
         wannaWatchCount: summary.wannaWatchCount,
-        syncedAt: summary.syncedAt,
+        syncedAt: summary.watchSyncedAt,
       }
     : null;
   const favorites = canSee("oshi")
     ? { count: summary.favoriteCount, titles: summary.favoriteTitles }
     : null;
   const meishiSnapshotUrl = canSee("meishi")
-    ? await meishiSnapshotUrlFor(c, uid, visibility.meishi === "public")
+    ? await meishiSnapshotUrlFor(
+        c,
+        uid,
+        relation === "self"
+          ? "owner"
+          : visibility.meishi === "public"
+            ? "public"
+            : "friends",
+      )
     : null;
 
   if (wantsHtml) {
@@ -115,13 +123,17 @@ async function respondPublicProfile(c: Context<UserRouteEnv>, uid: string) {
         wannaWatchCount: watchSummary?.wannaWatchCount ?? 0,
         favoriteCount: favorites?.count ?? 0,
         favoriteTitles: favorites?.titles ?? [],
-        syncedAt: summary.syncedAt,
+        syncedAt: latestOf(
+          watchSummary?.syncedAt,
+          favorites ? summary.favoriteSyncedAt : null,
+        ),
       },
       webProfileUrl,
       meishiSnapshotUrl,
     );
     return c.html(html, 200, {
-      "Cache-Control": "private, max-age=60",
+      // 閲覧者との関係で中身が変わる。端末内で別アカウントに切り替えたときに前の内容を出さない
+      "Cache-Control": "no-store",
     });
   }
 
@@ -171,10 +183,15 @@ function sectionsFor(visibility: ProfileVisibility, relation: ViewerRelation) {
   };
 }
 
+function latestOf(...dates: (Date | null | undefined)[]): Date | null {
+  const times = dates.filter((d): d is Date => !!d).map((d) => d.getTime());
+  return times.length > 0 ? new Date(Math.max(...times)) : null;
+}
+
 async function meishiSnapshotUrlFor(
   c: Context<UserRouteEnv>,
   uid: string,
-  isPublic: boolean,
+  viewer: "public" | "friends" | "owner",
 ): Promise<string | null> {
   const snapshot = await c.env.AVATARS.head(publicMeishiSnapshotKey(uid));
   if (!snapshot) return null;
@@ -185,10 +202,10 @@ async function meishiSnapshotUrlFor(
       snapshot.customMetadata?.version ?? snapshot.uploaded.toISOString(),
     ),
   );
-  if (!isPublic) {
+  if (viewer !== "public") {
     const secret = c.env.QR_TOKEN_SECRET;
     if (!secret) return null;
-    url.searchParams.set("t", await issueMeishiViewToken(secret, uid));
+    url.searchParams.set("t", await issueMeishiViewToken(secret, uid, viewer));
   }
   return url.toString();
 }

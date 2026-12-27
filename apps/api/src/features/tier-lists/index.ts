@@ -192,7 +192,8 @@ const tierListsRoute = app
       isPublic: input.isPublic,
       items: withPositions(input.items),
     });
-    if (created) {
+    // 非公開のティア表はタイトルごとフレンドの近況に載せない
+    if (created && saved.isPublic) {
       const feedInput: RecordActivityInput = {
         type: "tier_list_created",
         meta: feedMeta(input.kind, target, input.title),

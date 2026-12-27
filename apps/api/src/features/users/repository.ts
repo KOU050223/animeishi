@@ -382,27 +382,34 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
       const visibility = Object.fromEntries(
         Object.entries(input).filter(([, value]) => value !== undefined),
       ) as Partial<Pick<User, keyof typeof input>>;
-      const now = new Date();
-      // 行がまだ無い（プロフィール未登録）ならユーザー ID を仮の名前にして作る。退会済みは作らない
-      const deleted = await db.query.deletedUsers.findFirst({
-        where: eq(deletedUsers.userId, currentUserId),
-        columns: { userId: true },
-      });
-      if (!deleted) {
-        await db
-          .insert(users)
-          .values({
-            id: currentUserId,
-            username: currentUserId,
-            ...visibility,
-            createdAt: now,
-            updatedAt: now,
-          })
-          .onConflictDoUpdate({
-            target: users.id,
-            set: { ...visibility, updatedAt: now },
-          });
-      }
+      const columns = Object.entries(visibility).map(([key, value]) => ({
+        name: sql.identifier(users[key as keyof typeof visibility].name),
+        value,
+      }));
+      const now = toUnixSeconds();
+      // 行がまだ無い（プロフィール未登録）ならユーザー ID を仮の名前にして作る。
+      // 退会処理と競合しても行を作り直さないよう、退会済みの判定は同じ文で行う
+      await db.run(sql`
+        INSERT INTO ${users} (
+          id, username, ${sql.join(
+            columns.map((c) => c.name),
+            sql`, `,
+          )}, created_at, updated_at
+        )
+        SELECT
+          ${currentUserId}, ${currentUserId}, ${sql.join(
+            columns.map((c) => sql`${c.value}`),
+            sql`, `,
+          )}, ${now}, ${now}
+        WHERE NOT EXISTS (
+          SELECT 1 FROM ${deletedUsers}
+          WHERE ${deletedUsers.userId} = ${currentUserId}
+        )
+        ON CONFLICT(id) DO UPDATE SET ${sql.join(
+          columns.map((c) => sql`${c.name} = excluded.${c.name}`),
+          sql`, `,
+        )}, updated_at = excluded.updated_at
+      `);
       return readMyProfileOrThrow();
     },
 

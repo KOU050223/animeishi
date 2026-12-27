@@ -124,7 +124,15 @@ export async function verifyOfflineExchangeToken(
   return verifyToken(secret, OFFLINE_EXCHANGE_PURPOSE, userId, token, nowSec);
 }
 
-const MEISHI_VIEW_PURPOSE = "animeishi-meishi-view-v1";
+/**
+ * friends: 交換した相手に渡す（「交換した相手だけ」の名刺にだけ効く）
+ * owner: 本人に渡す（非公開にした名刺も見られる）
+ */
+type MeishiViewer = "friends" | "owner";
+const MEISHI_VIEW_PURPOSE: Record<MeishiViewer, string> = {
+  friends: "animeishi-meishi-view-v1",
+  owner: "animeishi-meishi-owner-view-v1",
+};
 const DAY_SEC = 24 * 60 * 60;
 
 /**
@@ -135,10 +143,14 @@ const DAY_SEC = 24 * 60 * 60;
 export async function issueMeishiViewToken(
   secret: string,
   ownerId: string,
+  viewer: MeishiViewer,
   nowSec = Math.floor(Date.now() / 1000),
 ): Promise<string> {
   const exp = (Math.floor(nowSec / DAY_SEC) + 2) * DAY_SEC;
-  const sig = await hmac(secret, message(MEISHI_VIEW_PURPOSE, ownerId, exp));
+  const sig = await hmac(
+    secret,
+    message(MEISHI_VIEW_PURPOSE[viewer], ownerId, exp),
+  );
   return `${exp}.${base64url(sig)}`;
 }
 
@@ -146,7 +158,14 @@ export async function verifyMeishiViewToken(
   secret: string,
   ownerId: string,
   token: string | undefined,
+  viewer: MeishiViewer,
   nowSec = Math.floor(Date.now() / 1000),
 ): Promise<boolean> {
-  return verifyToken(secret, MEISHI_VIEW_PURPOSE, ownerId, token, nowSec);
+  return verifyToken(
+    secret,
+    MEISHI_VIEW_PURPOSE[viewer],
+    ownerId,
+    token,
+    nowSec,
+  );
 }

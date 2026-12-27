@@ -300,7 +300,8 @@ describe("GET /user/:uid", () => {
         watchedCount: 2,
         watchingCount: 1,
         wannaWatchCount: 0,
-        syncedAt: "2026-10-13T00:00:00.000Z",
+        // 推しの登録日（10/13）は混ぜない
+        syncedAt: "2026-10-12T00:00:00.000Z",
       });
       expect(body.favorites).toEqual({ count: 1, titles: ["作品A"] });
     });
@@ -511,7 +512,7 @@ describe("GET /user/:uid", () => {
       expect(res.headers.get("vary")).toContain("Accept");
     });
 
-    it("HTML レスポンスの Cache-Control は private（閲覧者依存のブロック判定があるため共有キャッシュ不可）", async () => {
+    it("HTML レスポンスは閲覧者との関係で中身が変わるので保存させない", async () => {
       await insertPublicUser(db, "user_cache001");
 
       const app = buildApp();
@@ -521,9 +522,7 @@ describe("GET /user/:uid", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const cacheControl = res.headers.get("cache-control") ?? "";
-      expect(cacheControl).toContain("private");
-      expect(cacheControl).not.toContain("public");
+      expect(res.headers.get("cache-control")).toBe("no-store");
     });
   });
 
