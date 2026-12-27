@@ -16,16 +16,10 @@ import type { User } from "@api/db/schema";
 export const SECTION_VISIBILITIES = ["public", "friends", "private"] as const;
 export const BASIC_VISIBILITIES = ["public", "friends"] as const;
 export type SectionVisibility = (typeof SECTION_VISIBILITIES)[number];
-export type BasicVisibility = (typeof BASIC_VISIBILITIES)[number];
+type BasicVisibility = (typeof BASIC_VISIBILITIES)[number];
 
 /** 基本情報以外の、公開範囲を持つセクション */
-export const PROFILE_SECTIONS = [
-  "meishi",
-  "achievements",
-  "watchHistory",
-  "oshi",
-] as const;
-export type ProfileSection = (typeof PROFILE_SECTIONS)[number];
+type ProfileSection = "meishi" | "achievements" | "watchHistory" | "oshi";
 
 export type ProfileVisibility = {
   basic: BasicVisibility;
@@ -57,13 +51,6 @@ export function sectionAccess(
     return relation === "friend" ? "visible" : "friends_only";
   }
   return "hidden";
-}
-
-export function canView(
-  visibility: SectionVisibility,
-  relation: ViewerRelation,
-): boolean {
-  return sectionAccess(visibility, relation) === "visible";
 }
 
 /** フレンド（交換した相手）に見せてよい。近況・ダイジェストなど相手がフレンドに限られる場面で使う */
