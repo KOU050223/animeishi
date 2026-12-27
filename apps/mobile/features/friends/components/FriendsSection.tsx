@@ -51,33 +51,20 @@ export function FriendsSection({
   const { t } = useTranslation();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
-  const params = useLocalSearchParams<{
-    requests?: string;
-    openedAt?: string;
-  }>();
-  const [requestVisibility, setRequestVisibility] = useState<{
-    param: string | undefined;
-    open: boolean;
-  } | null>(null);
-  const requestsOpenKey =
-    params.requests === "open" ? (params.openedAt ?? "initial") : undefined;
   const { data: friends, isLoading, isError, refetch } = useFriends();
   const { data: exchangeRecords, refetch: refetchRecords } =
     useExchangeRecords();
   const [eventFilter, setEventFilter] = useState<string | null>(null);
   const { data: friendRequests, refetch: refetchRequests } =
     useFriendRequests();
-  const showRequests =
-    requestVisibility !== null && requestVisibility.param === requestsOpenKey
-      ? requestVisibility.open
-      : params.requests === "open" ||
-        (openRequestsWhenReceived &&
-          (friendRequests?.received.length ?? 0) > 0);
   const unreadThanksCount = useUnreadThanksCount();
   const { refetch: refetchThanks } = useFriendThanks();
   const received = friendRequests?.received ?? [];
   const sent = friendRequests?.sent ?? [];
-  const remove = useRemoveFriend();
+  const requests = useRequestsExpanded(
+    openRequestsWhenReceived && received.length > 0,
+  );
+  const confirmRemove = useConfirmRemoveFriend();
   const insets = useSafeAreaInsets();
 
   function openProfile(userId: string) {
@@ -85,10 +72,13 @@ export function FriendsSection({
   }
 
   // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
+  // タブに置くと画面がマウントされたまま戻ってくるので、交換・承認の結果をフォーカスのたびに取り直す
   useFocusEffect(
     useCallback(() => {
+      void refetch();
+      void refetchRequests();
       void refetchThanks();
-    }, [refetchThanks]),
+    }, [refetch, refetchRequests, refetchThanks]),
   );
 
   function onRefresh() {
@@ -103,31 +93,6 @@ export function FriendsSection({
     ]).finally(() => {
       setRefreshing(false);
     });
-  }
-
-  function confirmRemove(friendId: string, name: string) {
-    confirm(
-      t("フレンドを削除"),
-      t("{{username}} をフレンドから削除しますか？", { username: name }),
-      () => {
-        // 呼び出し別コールバックは連続 mutate で前の呼び出し分が発火しない
-        // ため、mutateAsync の promise で失敗を個別に拾う。
-        void remove
-          .mutateAsync(friendId)
-          .catch(() =>
-            alert(
-              t("フレンドを削除できませんでした"),
-              t("フレンドの削除に失敗しました"),
-              { okLabel: "OK" },
-            ),
-          );
-      },
-      {
-        confirmLabel: t("削除"),
-        cancelLabel: t("キャンセル"),
-        destructive: true,
-      },
-    );
   }
 
   if (isLoading) {
@@ -176,13 +141,8 @@ export function FriendsSection({
         friendCount={list.length}
         visibleCount={visibleList.length}
         friendRequestCount={received.length}
-        requestsExpanded={showRequests}
-        onToggleRequests={() =>
-          setRequestVisibility({
-            param: requestsOpenKey,
-            open: !showRequests,
-          })
-        }
+        requestsExpanded={requests.expanded}
+        onToggleRequests={requests.toggle}
         eventNames={eventNames}
         effectiveFilter={effectiveFilter}
         onChangeFilter={setEventFilter}
@@ -199,8 +159,8 @@ export function FriendsSection({
         refreshing={refreshing}
         onRefresh={onRefresh}
         ListHeaderComponent=<FriendRequestsHeader
-          received={showRequests ? received : []}
-          sent={showRequests ? sent : []}
+          received={requests.expanded ? received : []}
+          sent={requests.expanded ? sent : []}
           onPressRequest={openProfile}
         />
         renderItem={({ item }) => (
@@ -222,6 +182,60 @@ export function FriendsSection({
       />
     </View>
   );
+}
+
+/**
+ * 申請一覧を開いているか。通知から `?requests=open` で来たら開き、`openedAt` が変わるたびに開き直す。
+ * 一度自分で開け閉めしたら、次に通知から来るまではその状態を保つ
+ */
+function useRequestsExpanded(openByDefault: boolean) {
+  const params = useLocalSearchParams<{
+    requests?: string;
+    openedAt?: string;
+  }>();
+  const [toggled, setToggled] = useState<{
+    param: string | undefined;
+    open: boolean;
+  } | null>(null);
+  const requestsOpenKey =
+    params.requests === "open" ? (params.openedAt ?? "initial") : undefined;
+  const expanded =
+    toggled !== null && toggled.param === requestsOpenKey
+      ? toggled.open
+      : params.requests === "open" || openByDefault;
+  return {
+    expanded,
+    toggle: () => setToggled({ param: requestsOpenKey, open: !expanded }),
+  };
+}
+
+function useConfirmRemoveFriend() {
+  const { t } = useTranslation();
+  const remove = useRemoveFriend();
+  return function confirmRemove(friendId: string, name: string) {
+    confirm(
+      t("フレンドを削除"),
+      t("{{username}} をフレンドから削除しますか？", { username: name }),
+      () => {
+        // 呼び出し別コールバックは連続 mutate で前の呼び出し分が発火しない
+        // ため、mutateAsync の promise で失敗を個別に拾う。
+        void remove
+          .mutateAsync(friendId)
+          .catch(() =>
+            alert(
+              t("フレンドを削除できませんでした"),
+              t("フレンドの削除に失敗しました"),
+              { okLabel: "OK" },
+            ),
+          );
+      },
+      {
+        confirmLabel: t("削除"),
+        cancelLabel: t("キャンセル"),
+        destructive: true,
+      },
+    );
+  };
 }
 
 type ExchangeRecord = NonNullable<

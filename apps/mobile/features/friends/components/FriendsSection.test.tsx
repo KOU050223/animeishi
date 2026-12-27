@@ -96,13 +96,15 @@ const mockFriend = {
 };
 
 let mockFriendsData: (typeof mockFriend)[] = [mockFriend];
+const mockFriendsRefetch = jest.fn();
+const mockRequestsRefetch = jest.fn();
 
 jest.mock("@mobile/features/friends/useFriends", () => ({
   useFriends: () => ({
     data: mockFriendsData,
     isLoading: mockFriendsLoading,
     isError: mockFriendsError,
-    refetch: jest.fn(),
+    refetch: mockFriendsRefetch,
   }),
   useRemoveFriend: () => ({
     mutateAsync: (...args: unknown[]) => mockRemoveMutateAsync(...args),
@@ -112,7 +114,7 @@ jest.mock("@mobile/features/friends/useFriends", () => ({
 jest.mock("@mobile/features/friend-requests/useFriendRequests", () => ({
   useFriendRequests: () => ({
     data: mockRequestsData,
-    refetch: jest.fn(),
+    refetch: mockRequestsRefetch,
   }),
 }));
 
@@ -493,5 +495,18 @@ describe("通知からの遷移", () => {
     expect(
       screen.getByTestId("friend-request-item-user_requester"),
     ).toBeTruthy();
+  });
+
+  it("画面に戻るたびにフレンドと申請を取り直す（名刺帳タブはマウントされたまま戻る）", async () => {
+    await render(<FriendsSection />);
+    mockFriendsRefetch.mockClear();
+    mockRequestsRefetch.mockClear();
+
+    await act(async () => {
+      mockFocusCallback?.();
+    });
+
+    expect(mockFriendsRefetch).toHaveBeenCalledTimes(1);
+    expect(mockRequestsRefetch).toHaveBeenCalledTimes(1);
   });
 });
