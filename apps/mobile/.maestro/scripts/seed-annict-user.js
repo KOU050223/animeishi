@@ -43,50 +43,59 @@ const user = clerk("POST", "/users", {
   password: "Animeishi-e2e-Passw0rd!",
   skip_password_checks: true,
 });
-const session = clerk("POST", "/sessions", { user_id: user.id });
-const token = clerk("POST", "/sessions/" + session.id + "/tokens", {}).jwt;
+// ここから先で落ちると delete-seeded-user.js まで進まないので、作ったユーザーをその場で消す
+try {
+  const session = clerk("POST", "/sessions", { user_id: user.id });
+  const token = clerk("POST", "/sessions/" + session.id + "/tokens", {}).jwt;
 
-function api(method, path, body, extraHeaders) {
-  return call(
-    method,
-    API_URL + path,
-    Object.assign({ Authorization: "Bearer " + token }, extraHeaders || {}),
-    body,
-  );
+  const api = (method, path, body, extraHeaders) =>
+    call(
+      method,
+      API_URL + path,
+      Object.assign({ Authorization: "Bearer " + token }, extraHeaders || {}),
+      body,
+    );
+
+  const username = "e2e相手" + suffix;
+  api("PUT", "/me/profile", {
+    username,
+    handle: "e2e_seed_" + suffix,
+    isPublic: true,
+  });
+  // 交換した側も同じスタブのライブラリを持つので、G4 では共通点が必ず出る
+  const annict = api("POST", "/me/annict/exchange/native", {
+    code: "e2e-annict-stub-code:" + suffix,
+    redirectUri: "animeishi://annict",
+  });
+  api("GET", "/me/watch-histories/states", undefined, {
+    "X-Annict-Token": annict.accessToken,
+  });
+
+  // 推し作品は 3 つ選ぶ。スタブの作品が 3 つ未満なのは、古い版の API が動いたままのとき
+  const candidates = api("GET", "/works/candidates").works;
+  if (candidates.length < 3) {
+    throw new Error(
+      "Only " +
+        candidates.length +
+        " candidate works. Restart the local API (" +
+        API_URL +
+        ") on this branch",
+    );
+  }
+
+  const qr = api("GET", "/me/friends/qr-token");
+
+  output.seeded = {
+    userId: user.id,
+    sessionId: session.id,
+    username,
+    qrToken: qr.token,
+  };
+} catch (error) {
+  try {
+    clerk("DELETE", "/users/" + user.id);
+  } catch (cleanupError) {
+    console.log("failed to delete seeded user " + email + ": " + cleanupError);
+  }
+  throw error;
 }
-
-const username = "e2e相手" + suffix;
-api("PUT", "/me/profile", {
-  username,
-  handle: "e2e_seed_" + suffix,
-  isPublic: true,
-});
-// 交換した側も同じスタブのライブラリを持つので、G4 では共通点が必ず出る
-const annict = api("POST", "/me/annict/exchange/native", {
-  code: "e2e-annict-stub-code:" + suffix,
-  redirectUri: "animeishi://annict",
-});
-api("GET", "/me/watch-histories/states", undefined, {
-  "X-Annict-Token": annict.accessToken,
-});
-
-// 推し作品は 3 つ選ぶ。スタブの作品が 3 つ未満なのは、古い版の API が動いたままのとき
-const candidates = api("GET", "/works/candidates").works;
-if (candidates.length < 3) {
-  throw new Error(
-    "Only " +
-      candidates.length +
-      " candidate works. Restart the local API (" +
-      API_URL +
-      ") on this branch",
-  );
-}
-
-const qr = api("GET", "/me/friends/qr-token");
-
-output.seeded = {
-  userId: user.id,
-  sessionId: session.id,
-  username,
-  qrToken: qr.token,
-};
