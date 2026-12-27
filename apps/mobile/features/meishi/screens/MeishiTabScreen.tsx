@@ -50,8 +50,7 @@ import { useMeishiRenderContext } from "@mobile/features/meishi/useMeishiRenderC
 import { usePublicMeishiSnapshot } from "@mobile/features/meishi/publicSnapshot/usePublicMeishiSnapshot";
 import { NowWatchingBubble } from "@mobile/features/user/components/NowWatchingBubble";
 import { useMyPage } from "@mobile/features/mypage/useMyPage";
-import { BasicInfo } from "@mobile/features/mypage/components/BasicInfo";
-import { ProfileInfoSections } from "@mobile/features/mypage/components/ProfileInfoSections";
+import { MyInfoSections } from "@mobile/features/mypage/components/MyInfoSections";
 import { ProfileSection } from "@mobile/features/mypage/components/ProfileSection";
 import {
   AnimeWorkDetailSheet,
@@ -295,55 +294,18 @@ function MeishiHomeSection() {
       </Pressable>
     ) : null;
 
-  const page = selfPage.data;
-  const hasBasicInfo =
-    !!page &&
-    (!!page.bio ||
-      !!page.favoriteQuote ||
-      page.genres.length > 0 ||
-      (page.socialLinks?.length ?? 0) > 0);
-  const infoSections = page ? (
-    <>
-      <ProfileSection
-        title={t("基本情報")}
-        access="visible"
-        ownVisibility={data.basicVisibility}
-        first={isDesktop}
-        action={
-          <Pressable
-            onPress={() => router.push("/profile-edit")}
-            accessibilityRole="button"
-            accessibilityLabel={t("プロフィールを編集")}
-            hitSlop={8}
-            testID="mypage-edit-basic-button"
-          >
-            <Text className="text-body font-medium text-primary-text">
-              {t("編集")}
-            </Text>
-          </Pressable>
-        }
-        testID="profile-section-basic"
-      >
-        {hasBasicInfo ? (
-          <View className="items-center">
-            <BasicInfo profile={page} />
-          </View>
-        ) : (
-          <Text className="text-body text-muted">
-            {t("自己紹介・好きなジャンル・SNS リンクを追加できます")}
-          </Text>
-        )}
-      </ProfileSection>
-      <ProfileInfoSections
-        profile={page}
-        own={{
-          achievements: data.achievementsVisibility,
-          watchHistory: data.watchHistoryVisibility,
-          oshi: data.oshiVisibility,
-        }}
-        achievementsBody={achievementsCard ?? undefined}
-      />
-    </>
+  const infoSections = selfPage.data ? (
+    <MyInfoSections
+      page={selfPage.data}
+      own={{
+        basic: data.basicVisibility,
+        achievements: data.achievementsVisibility,
+        watchHistory: data.watchHistoryVisibility,
+        oshi: data.oshiVisibility,
+      }}
+      achievementsBody={achievementsCard ?? undefined}
+      first={isDesktop}
+    />
   ) : null;
 
   const friendsSection = (
