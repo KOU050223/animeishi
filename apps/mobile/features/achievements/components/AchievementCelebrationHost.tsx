@@ -25,7 +25,9 @@ import { webUrl } from "@mobile/lib/webUrl";
 export function AchievementCelebrationHost() {
   const { isSignedIn, userId } = useAuth();
   const { data } = useAchievements();
-  const [queue, setQueue] = useState<Achievement[]>([]);
+  const [queue, setQueue] = useState<
+    { achievement: Achievement; season: string; userId: string }[]
+  >([]);
   const processedSignature = useRef<string | null>(null);
 
   useEffect(() => {
@@ -48,7 +50,15 @@ export function AchievementCelebrationHost() {
       const fresh = diffNewlyEarned(data, seen.keys);
       await saveSeenAchievementKeys(userId, mergeSeenKeys(seen.keys, keys));
       if (cancelled) return;
-      if (fresh.length > 0) setQueue(fresh);
+      if (fresh.length > 0) {
+        setQueue(
+          fresh.map((achievement) => ({
+            achievement,
+            season: data.season,
+            userId,
+          })),
+        );
+      }
     })();
     return () => {
       cancelled = true;
@@ -56,13 +66,14 @@ export function AchievementCelebrationHost() {
   }, [isSignedIn, userId, data]);
 
   const current = queue[0] ?? null;
-  if (!current || !data) return null;
+  // アカウントを切り替えた後に、前の利用者の実績を出さない。
+  if (!current || current.userId !== userId) return null;
 
   return (
     <AchievementCelebrationOverlay
-      achievement={current}
-      season={data.season}
-      userId={userId}
+      achievement={current.achievement}
+      season={current.season}
+      userId={current.userId}
       onClose={() => setQueue((q) => q.slice(1))}
     />
   );
@@ -76,7 +87,7 @@ function AchievementCelebrationOverlay({
 }: {
   achievement: Achievement;
   season: string;
-  userId: string | null | undefined;
+  userId: string;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
