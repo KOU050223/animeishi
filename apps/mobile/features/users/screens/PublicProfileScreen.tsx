@@ -66,7 +66,9 @@ import {
 } from "@mobile/features/friends/useQrTokenExchange";
 import { QrExchangeConfirmCard } from "@mobile/features/friends/components/QrExchangeConfirmCard";
 import { useThemeColors } from "@mobile/lib/theme";
-import { SocialLinksList } from "@mobile/features/social-links/components/SocialLinksList";
+import { BasicInfo } from "@mobile/features/mypage/components/BasicInfo";
+import { ProfileInfoSections } from "@mobile/features/mypage/components/ProfileInfoSections";
+import { ProfileSection } from "@mobile/features/mypage/components/ProfileSection";
 
 export type PublicProfileScreenParams = {
   uid?: string;
@@ -183,7 +185,15 @@ export function PublicProfileScreen({
       <ExchangeLayers uid={uid} friendActions={friendActions} />
       <ScrollView className="flex-1">
         <View className="items-center pt-4 pb-6 px-6">
-          {data.meishiSnapshotUrl ? (
+          {data.sections.meishi === "friends_only" ? (
+            <ProfileSection
+              title={t("名刺")}
+              access="friends_only"
+              testID="profile-section-meishi"
+            >
+              {null}
+            </ProfileSection>
+          ) : data.meishiSnapshotUrl ? (
             <ReceivedMeishiCard profile={data} />
           ) : null}
           <ProfileHeader profile={data} onPressNowWatching={setSelectedWork} />
@@ -212,8 +222,8 @@ export function PublicProfileScreen({
             />
           ) : null}
 
-          <ProfileDetails profile={data} />
-          <SocialLinksList links={data.socialLinks ?? []} />
+          <BasicInfo profile={data} />
+          <ProfileInfoSections profile={data} />
           {relation.isFriend ? <FriendOnlySections uid={uid} /> : null}
 
           {canModerate ? (
@@ -771,43 +781,6 @@ function ProfileHeader({
       <Text className="text-2xl font-bold text-foreground mt-4">
         {profile.username}
       </Text>
-    </>
-  );
-}
-
-function ProfileDetails({ profile }: { profile: PublicProfile }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      {profile.bio ? (
-        <Text className="text-secondary text-center mt-2">{profile.bio}</Text>
-      ) : null}
-
-      {profile.favoriteQuote ? (
-        <View className="mt-4 border-l-4 border-purple-400 pl-3 self-start">
-          <Text className="text-muted italic">{profile.favoriteQuote}</Text>
-        </View>
-      ) : null}
-
-      {profile.genres.length > 0 ? (
-        <View className="mt-6 self-start w-full">
-          <Text className="text-sm font-semibold text-secondary mb-2">
-            {t("好きなジャンル")}
-          </Text>
-          <View className="flex-row flex-wrap gap-2">
-            {profile.genres.map((g) => (
-              <View
-                key={g}
-                className="bg-purple-100 dark:bg-purple-900 rounded-full px-3 py-1"
-              >
-                <Text className="text-purple-700 dark:text-purple-300 text-sm">
-                  {g}
-                </Text>
-              </View>
-            ))}
-          </View>
-        </View>
-      ) : null}
     </>
   );
 }

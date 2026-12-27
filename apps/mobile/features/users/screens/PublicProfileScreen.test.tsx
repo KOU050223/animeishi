@@ -36,6 +36,15 @@ const PROFILE = {
   meishiSnapshotUrl: null as string | null,
   genres: [],
   nowWatching: null as typeof NOW_WATCHING | null,
+  sections: {
+    meishi: "visible",
+    achievements: "visible",
+    watchHistory: "visible",
+    oshi: "visible",
+  } as Record<string, "visible" | "friends_only" | "hidden">,
+  watchSummary: null,
+  favorites: null,
+  achievements: null,
 };
 
 const mockReportMutate = jest.fn();
@@ -741,6 +750,80 @@ describe("PublicProfilePage", () => {
 
     expect(mockBack).not.toHaveBeenCalled();
     expect(mockReplace).toHaveBeenCalledWith("/");
+  });
+
+  describe("セクションの公開範囲", () => {
+    it("見られるセクションは中身を出す", async () => {
+      loggedInUser({ userId: "user_me" });
+      mockProfileFetch({
+        ...PROFILE,
+        watchSummary: {
+          watchedCount: 7,
+          watchingCount: 1,
+          wannaWatchCount: 0,
+          syncedAt: null,
+        },
+        favorites: { count: 1, titles: ["推し作品"] },
+        achievements: [{ id: "watch-1", kind: "watch_count", threshold: 1 }],
+      });
+      await render(<PublicProfilePage />, { wrapper });
+
+      await waitFor(() =>
+        expect(
+          screen.getByTestId("profile-section-watch-history"),
+        ).toBeTruthy(),
+      );
+      expect(screen.getByText("7")).toBeTruthy();
+      expect(screen.getByText("推し作品")).toBeTruthy();
+      expect(screen.getByTestId("earned-achievement-watch-1")).toBeTruthy();
+    });
+
+    it("交換した相手だけのセクションは、見出しと「交換すると見られます」だけを出す", async () => {
+      loggedInUser({ userId: "user_me" });
+      mockProfileFetch({
+        ...PROFILE,
+        sections: { ...PROFILE.sections, watchHistory: "friends_only" },
+      });
+      await render(<PublicProfilePage />, { wrapper });
+
+      await waitFor(() =>
+        expect(
+          screen.getByTestId("profile-section-watch-history-locked"),
+        ).toBeTruthy(),
+      );
+      expect(screen.getByText("視聴履歴")).toBeTruthy();
+      expect(screen.queryByTestId("watch-history-stats")).toBeNull();
+    });
+
+    it("非公開のセクションは見出しも出さない", async () => {
+      loggedInUser({ userId: "user_me" });
+      mockProfileFetch({
+        ...PROFILE,
+        sections: { ...PROFILE.sections, oshi: "hidden" },
+      });
+      await render(<PublicProfilePage />, { wrapper });
+
+      await waitFor(() =>
+        expect(screen.getByTestId("profile-section-achievements")).toBeTruthy(),
+      );
+      expect(screen.queryByTestId("profile-section-oshi")).toBeNull();
+    });
+
+    it("交換した相手だけの名刺は、名刺の代わりに「交換すると見られます」を出す", async () => {
+      loggedInUser({ userId: "user_me" });
+      mockProfileFetch({
+        ...PROFILE,
+        sections: { ...PROFILE.sections, meishi: "friends_only" },
+      });
+      await render(<PublicProfilePage />, { wrapper });
+
+      await waitFor(() =>
+        expect(
+          screen.getByTestId("profile-section-meishi-locked"),
+        ).toBeTruthy(),
+      );
+      expect(screen.queryByTestId("received-meishi")).toBeNull();
+    });
   });
 
   describe("いま見ている吹き出し", () => {

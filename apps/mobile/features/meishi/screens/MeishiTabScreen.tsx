@@ -49,6 +49,9 @@ import { useMeishiLibrary } from "@mobile/features/meishi/useMeishiLibrary";
 import { useMeishiRenderContext } from "@mobile/features/meishi/useMeishiRenderContext";
 import { usePublicMeishiSnapshot } from "@mobile/features/meishi/publicSnapshot/usePublicMeishiSnapshot";
 import { NowWatchingBubble } from "@mobile/features/user/components/NowWatchingBubble";
+import { useMyPage } from "@mobile/features/mypage/useMyPage";
+import { MyInfoSections } from "@mobile/features/mypage/components/MyInfoSections";
+import { ProfileSection } from "@mobile/features/mypage/components/ProfileSection";
 import {
   AnimeWorkDetailSheet,
   type WorkDetailSheetTarget,
@@ -101,6 +104,8 @@ function MeishiHomeSection() {
   const colors = useThemeColors();
   const profile = useProfile();
   const { refetch: refetchProfile } = profile;
+  const selfPage = useMyPage(profile.data?.id);
+  const { refetch: refetchSelfPage } = selfPage;
   const {
     cards,
     defaultCard,
@@ -122,12 +127,14 @@ function MeishiHomeSection() {
   useFocusEffect(
     useCallback(() => {
       void refetchProfile();
+      void refetchSelfPage();
       void reload();
       void refetchAchievements();
       void refetchFriends();
       void refetchFriendRequests();
     }, [
       refetchProfile,
+      refetchSelfPage,
       reload,
       refetchAchievements,
       refetchFriends,
@@ -169,7 +176,13 @@ function MeishiHomeSection() {
   const cardColumnWidth = contentWidth >= 880 ? 480 : 380;
 
   const cardBlock = (
-    <View>
+    <ProfileSection
+      title={t("名刺")}
+      access="visible"
+      ownVisibility={data.meishiVisibility}
+      first
+      testID="profile-section-meishi"
+    >
       <ProfileMeishiHint />
       <View
         style={
@@ -249,13 +262,13 @@ function MeishiHomeSection() {
           </Text>
         </Pressable>
       </View>
-    </View>
+    </ProfileSection>
   );
 
   const achievementsCard =
     totalAchievements > 0 ? (
       <Pressable
-        className={`${isDesktop ? "" : "mt-6 "}flex-row items-center gap-3 rounded-control border border-border bg-surface px-4 py-3`}
+        className="flex-row items-center gap-3 rounded-control border border-border bg-surface px-4 py-3"
         onPress={() => router.push("/achievements")}
         accessibilityRole="button"
         accessibilityLabel={t("実績一覧を開く")}
@@ -281,6 +294,20 @@ function MeishiHomeSection() {
       </Pressable>
     ) : null;
 
+  const infoSections = selfPage.data ? (
+    <MyInfoSections
+      page={selfPage.data}
+      own={{
+        basic: data.basicVisibility,
+        achievements: data.achievementsVisibility,
+        watchHistory: data.watchHistoryVisibility,
+        oshi: data.oshiVisibility,
+      }}
+      achievementsBody={achievementsCard ?? undefined}
+      first={isDesktop}
+    />
+  ) : null;
+
   const friendsSection = (
     <FriendPreviewSection
       friends={friends.data}
@@ -289,7 +316,6 @@ function MeishiHomeSection() {
       onRetry={() => void friends.refetch()}
       requestCount={friendRequests.data?.received.length ?? 0}
       maxItems={isDesktop ? 8 : 3}
-      compactTopMargin={isDesktop}
     />
   );
 
@@ -309,15 +335,15 @@ function MeishiHomeSection() {
                 <View style={{ width: cardColumnWidth }} className="shrink-0">
                   {cardBlock}
                 </View>
-                <View className="min-w-0 flex-1 gap-8">
-                  {achievementsCard}
+                <View className="min-w-0 flex-1">
+                  {infoSections}
                   {friendsSection}
                 </View>
               </View>
             ) : (
               <View className="w-full max-w-lg self-center">
                 {cardBlock}
-                {achievementsCard}
+                {infoSections}
                 {friendsSection}
               </View>
             )}
@@ -325,7 +351,7 @@ function MeishiHomeSection() {
         ) : (
           <View className="w-full max-w-md self-center px-4">
             {cardBlock}
-            {achievementsCard}
+            {infoSections}
             {friendsSection}
           </View>
         )}
@@ -449,7 +475,6 @@ function FriendPreviewSection({
   onRetry,
   requestCount,
   maxItems = 3,
-  compactTopMargin = false,
 }: {
   friends: ReturnType<typeof useFriends>["data"];
   isLoading: boolean;
@@ -457,17 +482,13 @@ function FriendPreviewSection({
   onRetry: () => void;
   requestCount: number;
   maxItems?: number;
-  compactTopMargin?: boolean;
 }) {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const colors = useThemeColors();
   const visible = friends ? friends.slice(0, maxItems) : null;
   return (
-    <View
-      className={compactTopMargin ? undefined : "mt-7"}
-      testID="meishi-friends-preview"
-    >
+    <View className="mt-7" testID="meishi-friends-preview">
       <View className="flex-row items-end justify-between">
         <View className="flex-row items-center gap-2">
           <Text className="text-title font-bold text-foreground">

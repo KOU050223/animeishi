@@ -47,7 +47,8 @@ export function CommonPoints({
   const { t } = useTranslation();
   const colors = useThemeColors();
   const { data, isPending, isError, refetch } = useCommonPoints(uid, enabled);
-  if (!enabled) return null;
+  // どちらかが視聴履歴を非公開にしていると、共通点から履歴が分かるので出さない
+  if (!enabled || data?.available === false) return null;
 
   return (
     <View
