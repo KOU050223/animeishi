@@ -34,7 +34,10 @@ describe("sidebarRoutes", () => {
     expect(resolveActiveSidebarNav(["(tabs)", "hiroba"])).toBe("hiroba");
     expect(resolveActiveSidebarNav(["(tabs)", "card"])).toBe("card");
     expect(resolveActiveSidebarNav(["achievements"])).toBe("card");
-    expect(resolveActiveSidebarNav(["friends"])).toBe("card");
+    expect(resolveActiveSidebarNav(["(tabs)", "meishicho"])).toBe("meishicho");
+    expect(resolveActiveSidebarNav(["friends"])).toBe("meishicho");
+    expect(resolveActiveSidebarNav(["qr-exchange"])).toBe("meishicho");
+    expect(resolveActiveSidebarNav(["user"])).toBe("meishicho");
     expect(resolveActiveSidebarNav(["settings"])).toBe("settings");
     expect(resolveActiveSidebarNav(["profile-edit"])).toBe("settings");
     expect(resolveActiveSidebarNav(["changelog"])).toBe("changelog");

@@ -9,7 +9,7 @@ export default function CardLayout() {
     <Stack
       screenOptions={{ headerLargeTitle: true, headerShown: !showSidebar }}
     >
-      <Stack.Screen name="index" options={{ title: t("名刺") }} />
+      <Stack.Screen name="index" options={{ title: t("マイページ") }} />
     </Stack>
   );
 }

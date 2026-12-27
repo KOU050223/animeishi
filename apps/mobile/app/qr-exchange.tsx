@@ -10,7 +10,7 @@ export default function QrExchangeRoute() {
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const handleBack = () => {
     if (router.canGoBack()) router.back();
-    else router.replace("/(tabs)/card");
+    else router.replace("/(tabs)/meishicho");
   };
   return (
     <SafeAreaView className="flex-1 bg-background" edges={[]}>

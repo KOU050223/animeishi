@@ -2,6 +2,7 @@ export type SidebarNavKey =
   | "home"
   | "library"
   | "hiroba"
+  | "meishicho"
   | "card"
   | "settings"
   | "changelog";
@@ -42,6 +43,7 @@ export function resolveActiveSidebarNav(
     if (second === "(home)" || !second) return "home";
     if (second === "library") return "library";
     if (second === "hiroba") return "hiroba";
+    if (second === "meishicho") return "meishicho";
     if (second === "card") return "card";
     return null;
   }
@@ -65,14 +67,15 @@ export function resolveActiveSidebarNav(
     case "public-tier-list":
     case "public-work-list":
       return "hiroba";
-    case "achievements":
     case "friends":
-    case "meishi":
     case "qr-exchange":
     case "qr":
     case "user":
     case "[handle]":
     case "thanks":
+      return "meishicho";
+    case "achievements":
+    case "meishi":
       return "card";
     case "settings":
     case "profile-edit":

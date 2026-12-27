@@ -34,6 +34,9 @@ describe("PcSidebar", () => {
     await fireEvent.press(screen.getByTestId("pc-sidebar-hiroba"));
     expect(mockNavigate).toHaveBeenCalledWith("/(tabs)/hiroba");
 
+    await fireEvent.press(screen.getByTestId("pc-sidebar-meishicho"));
+    expect(mockNavigate).toHaveBeenCalledWith("/(tabs)/meishicho");
+
     await fireEvent.press(screen.getByTestId("pc-sidebar-card"));
     expect(mockNavigate).toHaveBeenCalledWith("/(tabs)/card");
 
@@ -44,13 +47,13 @@ describe("PcSidebar", () => {
     expect(mockNavigate).toHaveBeenCalledWith("/changelog");
   });
 
-  it("フレンド申請があるときだけ名刺項目にバッジを表示する", async () => {
+  it("フレンド申請があるときだけ名刺帳の項目にバッジを表示する", async () => {
     const { rerender } = await render(<PcSidebar activeKey="home" />);
-    expect(screen.queryByTestId("pc-sidebar-card-badge")).toBeNull();
+    expect(screen.queryByTestId("pc-sidebar-meishicho-badge")).toBeNull();
 
     mockFriendRequestCount = 3;
     await rerender(<PcSidebar activeKey="card" />);
-    expect(screen.getByTestId("pc-sidebar-card-badge")).toBeTruthy();
+    expect(screen.getByTestId("pc-sidebar-meishicho-badge")).toBeTruthy();
     expect(screen.getByText("3")).toBeTruthy();
   });
 });

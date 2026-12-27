@@ -328,6 +328,35 @@ describe("FriendsSection", () => {
     expect(screen.getByText("届いたフレンド申請")).toBeTruthy();
   });
 
+  it("名刺帳タブでは、届いた申請があれば最初から開き、畳むこともできる", async () => {
+    mockRequestsData = {
+      received: [
+        {
+          id: 3,
+          userId: "requester_1",
+          username: "申請者B",
+          bio: null,
+          favoriteQuote: null,
+          profileImageUrl: null,
+        },
+      ],
+      sent: [],
+    };
+    await render(<FriendsSection openRequestsWhenReceived />);
+
+    expect(screen.getByText("届いたフレンド申請")).toBeTruthy();
+
+    await fireEvent.press(screen.getByTestId("friend-requests-toggle"));
+    expect(screen.queryByText("届いたフレンド申請")).toBeNull();
+  });
+
+  it("一覧の上に渡したものを出す", async () => {
+    const { Text } = require("react-native");
+    await render(<FriendsSection header={<Text>上の部品</Text>} />);
+
+    expect(screen.getByText("上の部品")).toBeTruthy();
+  });
+
   it("申請が無ければ申請一覧は出さない", async () => {
     await render(<FriendsSection />);
 

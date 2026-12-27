@@ -42,6 +42,7 @@ export const RESERVED_HANDLES = [
   "login",
   "me",
   "meishi",
+  "meishicho",
   "new",
   "notification-settings",
   "notifications",

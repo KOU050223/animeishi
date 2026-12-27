@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import {
   View,
   Text,
@@ -39,7 +39,15 @@ function formatExchangedAt(iso: string, language: string): string {
   }).format(date);
 }
 
-export function FriendsSection() {
+export function FriendsSection({
+  header,
+  openRequestsWhenReceived = false,
+}: {
+  /** 一覧の上に固定で出すもの（名刺帳タブの QR ボタンなど） */
+  header?: ReactNode;
+  /** 届いた申請があれば最初から開いておく */
+  openRequestsWhenReceived?: boolean;
+} = {}) {
   const { t } = useTranslation();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
@@ -53,17 +61,18 @@ export function FriendsSection() {
   } | null>(null);
   const requestsOpenKey =
     params.requests === "open" ? (params.openedAt ?? "initial") : undefined;
-  const showRequests =
-    requestVisibility !== null && requestVisibility.param === requestsOpenKey
-      ? requestVisibility.open
-      : params.requests === "open";
-
   const { data: friends, isLoading, isError, refetch } = useFriends();
   const { data: exchangeRecords, refetch: refetchRecords } =
     useExchangeRecords();
   const [eventFilter, setEventFilter] = useState<string | null>(null);
   const { data: friendRequests, refetch: refetchRequests } =
     useFriendRequests();
+  const showRequests =
+    requestVisibility !== null && requestVisibility.param === requestsOpenKey
+      ? requestVisibility.open
+      : params.requests === "open" ||
+        (openRequestsWhenReceived &&
+          (friendRequests?.received.length ?? 0) > 0);
   const unreadThanksCount = useUnreadThanksCount();
   const { refetch: refetchThanks } = useFriendThanks();
   const received = friendRequests?.received ?? [];
@@ -124,6 +133,7 @@ export function FriendsSection() {
   if (isLoading) {
     return (
       <View className="flex-1 bg-background">
+        {header}
         <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />
       </View>
     );
@@ -131,18 +141,21 @@ export function FriendsSection() {
 
   if (isError && !friends) {
     return (
-      <View className="flex-1 items-center justify-center bg-background px-8">
-        <Text className="text-danger text-center mb-4">
-          {t("フレンド一覧の取得に失敗しました")}
-        </Text>
-        <TouchableOpacity
-          className="bg-primary rounded-lg px-6 py-3"
-          onPress={() => refetch()}
-          accessibilityRole="button"
-          accessibilityLabel={t("フレンド一覧を再取得")}
-        >
-          <Text className="text-on-primary font-semibold">{t("再試行")}</Text>
-        </TouchableOpacity>
+      <View className="flex-1 bg-background">
+        {header}
+        <View className="flex-1 items-center justify-center px-8">
+          <Text className="text-danger text-center mb-4">
+            {t("フレンド一覧の取得に失敗しました")}
+          </Text>
+          <TouchableOpacity
+            className="bg-primary rounded-lg px-6 py-3"
+            onPress={() => refetch()}
+            accessibilityRole="button"
+            accessibilityLabel={t("フレンド一覧を再取得")}
+          >
+            <Text className="text-on-primary font-semibold">{t("再試行")}</Text>
+          </TouchableOpacity>
+        </View>
       </View>
     );
   }
@@ -157,6 +170,7 @@ export function FriendsSection() {
 
   return (
     <View className="flex-1 bg-background">
+      {header}
       <FriendsListHeader
         unreadThanksCount={unreadThanksCount}
         friendCount={list.length}

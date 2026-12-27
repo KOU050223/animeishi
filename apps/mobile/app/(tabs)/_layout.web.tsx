@@ -78,15 +78,24 @@ export default function TabsLayout() {
           }}
         />
         <Tabs.Screen
-          name="card"
+          name="meishicho"
           options={{
-            title: t("名刺"),
-            tabBarAccessibilityLabel: t("名刺タブ"),
-            tabBarButtonTestID: "card-tab-button",
+            title: t("名刺帳"),
+            tabBarAccessibilityLabel: t("名刺帳タブ"),
+            tabBarButtonTestID: "meishicho-tab-button",
             ...(friendRequestCount > 0
               ? { tabBarBadge: friendRequestCount }
               : {}),
-            tabBarIcon: tabIcon("id-card-outline"),
+            tabBarIcon: tabIcon("people-outline"),
+          }}
+        />
+        <Tabs.Screen
+          name="card"
+          options={{
+            title: t("マイページ"),
+            tabBarAccessibilityLabel: t("マイページタブ"),
+            tabBarButtonTestID: "card-tab-button",
+            tabBarIcon: tabIcon("person-circle-outline"),
           }}
         />
       </Tabs>

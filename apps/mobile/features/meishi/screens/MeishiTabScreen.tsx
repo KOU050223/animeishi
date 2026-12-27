@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Platform,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -14,7 +13,6 @@ import { Stack, useFocusEffect, useRouter } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "@mobile/components/ui/SafeAreaView";
-import { Button } from "@mobile/components/ui";
 import { ListLoadingSkeleton } from "@mobile/components/ui/ListLoadingSkeleton";
 import {
   PcPageContainer,
@@ -35,8 +33,6 @@ import {
   useFavoriteIds,
   useToggleFavorite,
 } from "@mobile/features/favorites/useFavorites";
-import { useFriendRequests } from "@mobile/features/friend-requests/useFriendRequests";
-import { useFriends } from "@mobile/features/friends/useFriends";
 import { ProfileMeishiHint } from "@mobile/features/me/components/ProfileMeishiHint";
 import { ProfileMeishiPreview } from "@mobile/features/me/components/ProfileMeishiPreview";
 import { useProfile } from "@mobile/features/me/useProfile";
@@ -113,10 +109,6 @@ function MeishiHomeSection() {
     clearPendingSnapshotRepublish,
     reload,
   } = useMeishiLibrary();
-  const friends = useFriends();
-  const { refetch: refetchFriends } = friends;
-  const friendRequests = useFriendRequests();
-  const { refetch: refetchFriendRequests } = friendRequests;
   const achievements = useAchievements();
   const { refetch: refetchAchievements } = achievements;
   const [previewWidth, setPreviewWidth] = useState(0);
@@ -130,16 +122,7 @@ function MeishiHomeSection() {
       void refetchSelfPage();
       void reload();
       void refetchAchievements();
-      void refetchFriends();
-      void refetchFriendRequests();
-    }, [
-      refetchProfile,
-      refetchSelfPage,
-      reload,
-      refetchAchievements,
-      refetchFriends,
-      refetchFriendRequests,
-    ]),
+    }, [refetchProfile, refetchSelfPage, reload, refetchAchievements]),
   );
 
   if (profile.isLoading) {
@@ -218,26 +201,6 @@ function MeishiHomeSection() {
         ) : null}
       </View>
 
-      <View className="mt-3 flex-row gap-2.5">
-        <View className="flex-1">
-          <Button
-            label={t("QR を見せる")}
-            icon="qr-code-outline"
-            onPress={() => router.push("/qr-exchange?mode=generate")}
-            testID="meishi-show-qr-button"
-          />
-        </View>
-        <View className="flex-1">
-          <Button
-            label={t("読み取る")}
-            variant="secondary"
-            icon="scan-outline"
-            onPress={() => router.push("/qr-exchange?mode=scan")}
-            testID="meishi-scan-qr-button"
-          />
-        </View>
-      </View>
-
       <View className="mt-3 flex-row justify-center gap-6">
         <Pressable
           onPress={() => router.push("/meishi/edit")}
@@ -308,17 +271,6 @@ function MeishiHomeSection() {
     />
   ) : null;
 
-  const friendsSection = (
-    <FriendPreviewSection
-      friends={friends.data}
-      isLoading={friends.isLoading}
-      isError={friends.isError}
-      onRetry={() => void friends.refetch()}
-      requestCount={friendRequests.data?.received.length ?? 0}
-      maxItems={isDesktop ? 8 : 3}
-    />
-  );
-
   return (
     <>
       <ScrollView
@@ -329,22 +281,18 @@ function MeishiHomeSection() {
       >
         {showSidebar ? (
           <PcPageContainer className={isDesktop ? "gap-6 pt-8" : "gap-6 pt-6"}>
-            <PcPageHeader title={t("名刺")} />
+            <PcPageHeader title={t("マイページ")} />
             {isDesktop ? (
               <View className="flex-row items-start gap-8">
                 <View style={{ width: cardColumnWidth }} className="shrink-0">
                   {cardBlock}
                 </View>
-                <View className="min-w-0 flex-1">
-                  {infoSections}
-                  {friendsSection}
-                </View>
+                <View className="min-w-0 flex-1">{infoSections}</View>
               </View>
             ) : (
               <View className="w-full max-w-lg self-center">
                 {cardBlock}
                 {infoSections}
-                {friendsSection}
               </View>
             )}
           </PcPageContainer>
@@ -352,7 +300,6 @@ function MeishiHomeSection() {
           <View className="w-full max-w-md self-center px-4">
             {cardBlock}
             {infoSections}
-            {friendsSection}
           </View>
         )}
       </ScrollView>
@@ -465,185 +412,6 @@ function RecentAchievementEmblems({
         </View>
       ))}
     </View>
-  );
-}
-
-function FriendPreviewSection({
-  friends,
-  isLoading,
-  isError,
-  onRetry,
-  requestCount,
-  maxItems = 3,
-}: {
-  friends: ReturnType<typeof useFriends>["data"];
-  isLoading: boolean;
-  isError: boolean;
-  onRetry: () => void;
-  requestCount: number;
-  maxItems?: number;
-}) {
-  const { t, i18n } = useTranslation();
-  const router = useRouter();
-  const colors = useThemeColors();
-  const visible = friends ? friends.slice(0, maxItems) : null;
-  return (
-    <View className="mt-7" testID="meishi-friends-preview">
-      <View className="flex-row items-end justify-between">
-        <View className="flex-row items-center gap-2">
-          <Text className="text-title font-bold text-foreground">
-            {friends != null
-              ? t("フレンド {{count}} 人", { count: friends.length })
-              : t("フレンド")}
-          </Text>
-          {requestCount > 0 ? (
-            <Pressable
-              onPress={() => router.push("/friends?requests=open")}
-              accessibilityRole="button"
-              accessibilityLabel={t("フレンド申請 {{count}} 件を確認する", {
-                count: requestCount,
-              })}
-              hitSlop={8}
-              className="min-w-5 items-center rounded-full bg-badge px-2 py-0.5"
-              testID="meishi-friend-request-pill"
-            >
-              <Text className="text-caption font-bold text-on-primary">
-                {t("申請 {{count}}", { count: requestCount })}
-              </Text>
-            </Pressable>
-          ) : null}
-        </View>
-        <Pressable
-          onPress={() => router.push("/friends")}
-          accessibilityRole="button"
-          accessibilityLabel={t("フレンド一覧を開く")}
-          hitSlop={8}
-          testID="meishi-friends-show-all"
-        >
-          <Text className="text-body font-medium text-primary-text">
-            {t("すべて")}
-          </Text>
-        </Pressable>
-      </View>
-      <View className="mt-3 overflow-hidden rounded-sheet border border-border bg-surface">
-        {visible === null ? (
-          isLoading ? (
-            <Text className="px-4 py-6 text-center text-sm text-muted">
-              {t("読み込み中...")}
-            </Text>
-          ) : isError ? (
-            <View className="items-center px-4 py-6">
-              <Text className="mb-3 text-center text-sm text-danger">
-                {t("フレンド一覧の取得に失敗しました")}
-              </Text>
-              <Pressable
-                className="rounded-control bg-primary px-4 py-2"
-                onPress={onRetry}
-                accessibilityRole="button"
-                accessibilityLabel={t("フレンド一覧を再取得")}
-                testID="meishi-friends-retry-button"
-              >
-                <Text className="text-sm font-semibold text-on-primary">
-                  {t("再試行")}
-                </Text>
-              </Pressable>
-            </View>
-          ) : null
-        ) : (
-          <>
-            {visible.map((friend, index) => {
-              const date = formatExchangeMonthDay(
-                friend.createdAt,
-                i18n.language,
-              );
-              return (
-                <Pressable
-                  key={friend.friendId}
-                  className={`flex-row items-center px-4 py-3${
-                    index === visible.length - 1
-                      ? ""
-                      : " border-b border-border-muted"
-                  }`}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/user/[uid]",
-                      params: { uid: friend.friendId },
-                    })
-                  }
-                  accessibilityRole="button"
-                  accessibilityLabel={t("「{{name}}」の名刺を開く", {
-                    name: friend.username,
-                  })}
-                  testID={`meishi-friend-item-${friend.friendId}`}
-                >
-                  {friend.profileImageUrl ? (
-                    <Image
-                      source={{ uri: friend.profileImageUrl }}
-                      className="h-10 w-10 rounded-full bg-surface-muted"
-                    />
-                  ) : (
-                    <View className="h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
-                      <Text className="text-subtitle font-bold text-primary-text">
-                        {friend.username.slice(0, 1)}
-                      </Text>
-                    </View>
-                  )}
-                  <View className="ml-3 flex-1">
-                    <Text className="text-subtitle font-semibold text-foreground">
-                      {friend.username}
-                    </Text>
-                    <Text className="text-subhead text-muted">
-                      {isToday(friend.createdAt)
-                        ? t("今日 名刺を交換")
-                        : t("{{date}}に交換", { date })}
-                    </Text>
-                  </View>
-                  <Ionicons
-                    name="chevron-forward"
-                    size={18}
-                    color={colors.textMuted}
-                  />
-                </Pressable>
-              );
-            })}
-            {visible.length === 0 ? (
-              <Text className="px-4 py-6 text-center text-sm text-muted">
-                {t(
-                  "フレンドがいません。QR コードをスキャンして追加してください。",
-                )}
-              </Text>
-            ) : null}
-          </>
-        )}
-      </View>
-    </View>
-  );
-}
-
-const monthDayFormatters = new Map<string, Intl.DateTimeFormat>();
-
-function formatExchangeMonthDay(iso: string, language: string): string {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return "";
-  let formatter = monthDayFormatters.get(language);
-  if (!formatter) {
-    formatter = new Intl.DateTimeFormat(language, {
-      month: "long",
-      day: "numeric",
-    });
-    monthDayFormatters.set(language, formatter);
-  }
-  return formatter.format(date);
-}
-
-function isToday(iso: string): boolean {
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) return false;
-  const now = new Date();
-  return (
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate()
   );
 }
 
