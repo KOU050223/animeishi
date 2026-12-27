@@ -1,6 +1,11 @@
 import React from "react";
 import { Platform } from "react-native";
-import { fireEvent, render, screen } from "@testing-library/react-native";
+import {
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react-native";
 import MeishiTabRoute from "@mobile/app/(tabs)/card/index";
 
 const mockPush = jest.fn();
@@ -87,9 +92,42 @@ jest.mock("@mobile/features/me/useProfile", () => ({
       favoriteQuote: null,
       profileImageUrl: null,
       nowWatching: null,
+      basicVisibility: "public",
+      meishiVisibility: "public",
+      achievementsVisibility: "public",
+      watchHistoryVisibility: "friends",
+      oshiVisibility: "private",
     },
     isLoading: false,
     isError: false,
+    refetch: jest.fn(),
+  }),
+}));
+
+jest.mock("@mobile/features/mypage/useMyPage", () => ({
+  useMyPage: () => ({
+    data: {
+      id: "user_1",
+      username: "テストユーザー",
+      bio: "よろしく",
+      favoriteQuote: null,
+      genres: [],
+      socialLinks: [],
+      sections: {
+        meishi: "visible",
+        achievements: "visible",
+        watchHistory: "visible",
+        oshi: "visible",
+      },
+      watchSummary: {
+        watchedCount: 12,
+        watchingCount: 3,
+        wannaWatchCount: 0,
+        syncedAt: null,
+      },
+      favorites: { count: 2, titles: ["作品A", "作品B"] },
+      achievements: [],
+    },
     refetch: jest.fn(),
   }),
 }));
@@ -179,6 +217,32 @@ beforeEach(() => {
 });
 
 describe("MeishiTabScreen", () => {
+  it("他人のページと同じセクションを、自分の公開範囲つきで出す", async () => {
+    await render(<MeishiTabRoute />);
+
+    expect(screen.getByTestId("profile-section-basic")).toBeTruthy();
+    expect(screen.getByText("よろしく")).toBeTruthy();
+    expect(
+      within(screen.getByTestId("profile-section-watch-history")).getByText(
+        "交換した相手だけ",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("12")).toBeTruthy();
+    expect(
+      within(screen.getByTestId("profile-section-oshi")).getByText(
+        "自分だけに表示",
+      ),
+    ).toBeTruthy();
+    expect(screen.getByText("作品A")).toBeTruthy();
+  });
+
+  it("基本情報の編集からプロフィール編集を開く", async () => {
+    await render(<MeishiTabRoute />);
+
+    await fireEvent.press(screen.getByTestId("mypage-edit-basic-button"));
+    expect(mockPush).toHaveBeenCalledWith("/profile-edit");
+  });
+
   it("名刺・QR導線・編集リンク・実績・フレンドを1画面に出す", async () => {
     await render(<MeishiTabRoute />);
 

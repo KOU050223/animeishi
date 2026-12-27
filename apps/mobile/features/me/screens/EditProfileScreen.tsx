@@ -20,13 +20,15 @@ import { ApiRequestError } from "@mobile/lib/apiError";
 import { haptics } from "@mobile/lib/haptics";
 import { useThemeColors } from "@mobile/lib/theme";
 import { PublicSettingsSection } from "@mobile/features/me/components/PublicSettingsSection";
-import type {
-  PublicSettingItem,
-  PublicSettingVisibility,
-} from "@mobile/features/me/components/PublicSettingsSection";
+import type { PublicSettingItem } from "@mobile/features/me/components/PublicSettingsSection";
 import { useProfile, useUpdateProfile } from "@mobile/features/me/useProfile";
 import { useProfileAvatarUpload } from "@mobile/features/me/useProfileAvatar";
-import { usePublicSettings } from "@mobile/features/me/usePublicSettings";
+import { useUpdateSectionVisibility } from "@mobile/features/mypage/useSectionVisibility";
+import {
+  SECTION_VISIBILITIES,
+  VISIBILITY_FIELD,
+  type SectionVisibility,
+} from "@mobile/features/mypage/visibility";
 import { useSocialLinks } from "@mobile/features/social-links/socialLinks";
 
 type Profile = NonNullable<ReturnType<typeof useProfile>["data"]>;
@@ -154,7 +156,10 @@ export function EditProfileScreen() {
                 <AvatarChangeButton showToast={showToast} />
               </View>
               <ProfileEditForm draft={draft} showToast={showToast} />
-              <ProfilePublicSettings showToast={showToast} />
+              <ProfilePublicSettings
+                profile={profile.data}
+                showToast={showToast}
+              />
             </View>
           </ScrollView>
         )}
@@ -320,23 +325,62 @@ function ProfileEditForm({
   );
 }
 
-function ProfilePublicSettings({ showToast }: { showToast: ShowToast }) {
+function ProfilePublicSettings({
+  profile,
+  showToast,
+}: {
+  profile: Profile;
+  showToast: ShowToast;
+}) {
   const { t } = useTranslation();
   const router = useRouter();
-  const publicSettings = usePublicSettings();
+  const updateVisibility = useUpdateSectionVisibility();
   const { data: socialLinks } = useSocialLinks();
-  const countLinks = (visibility: PublicSettingVisibility) =>
+  const countLinks = (visibility: SectionVisibility) =>
     socialLinks?.items.filter((item) => item.visibility === visibility)
       .length ?? 0;
 
   const items: PublicSettingItem[] = [
     {
-      key: "profile",
-      label: t("基本情報を全体公開"),
+      key: "basic",
+      label: t("基本情報"),
       description: t(
-        "オンにすると、ひろばの「みつける」に載り、共有リンクから誰でもプロフィールを見られます。オフにすると、名前や自己紹介は交換した相手だけが見られます。名刺画像・視聴履歴・推しの公開範囲は別に決まります",
+        "名前・アイコン・自己紹介・好きなジャンル。全体公開にすると、ひろばの「みつける」に載り、共有リンクから誰でも見られます。交換した相手には必ず見えます",
       ),
-      visibility: publicSettings.profileVisibility,
+      choices: ["public", "friends"],
+      value: profile.basicVisibility,
+    },
+    {
+      key: "meishi",
+      label: t("名刺"),
+      description: t("名刺の画像。共有リンクから開いた人にも見えます"),
+      choices: SECTION_VISIBILITIES,
+      value: profile.meishiVisibility,
+    },
+    {
+      key: "achievements",
+      label: t("称号"),
+      description: t("獲得した称号"),
+      choices: SECTION_VISIBILITIES,
+      value: profile.achievementsVisibility,
+    },
+    {
+      key: "watchHistory",
+      label: t("視聴履歴"),
+      description: t(
+        "いま見ている作品と視聴数。非公開にすると、フレンドの近況に視聴の記録が流れず、共通点も出なくなります",
+      ),
+      choices: SECTION_VISIBILITIES,
+      value: profile.watchHistoryVisibility,
+    },
+    {
+      key: "oshi",
+      label: t("推し・ティア表"),
+      description: t(
+        "推しの作品・ティア表・作品リスト。ティア表や作品リストごとの公開設定と厳しいほうが使われます",
+      ),
+      choices: SECTION_VISIBILITIES,
+      value: profile.oshiVisibility,
     },
     {
       key: "social-links",
@@ -349,7 +393,6 @@ function ProfilePublicSettings({ showToast }: { showToast: ShowToast }) {
           private: countLinks("private"),
         },
       ),
-      visibility: "friends",
       onPress: () => router.push("/social-links"),
     },
   ];
@@ -357,19 +400,23 @@ function ProfilePublicSettings({ showToast }: { showToast: ShowToast }) {
   return (
     <PublicSettingsSection
       items={items}
-      pendingKey={publicSettings.pendingKey}
+      disabled={updateVisibility.isPending}
       onChange={(key, visibility) => {
-        void publicSettings.toggle(key, visibility).then(
-          () =>
-            showToast({
-              type: "success",
-              message: t("公開設定を更新しました"),
-            }),
-          () =>
-            showToast({
-              type: "error",
-              message: t("公開設定の更新に失敗しました"),
-            }),
+        const field = VISIBILITY_FIELD[key as keyof typeof VISIBILITY_FIELD];
+        updateVisibility.mutate(
+          { [field]: visibility },
+          {
+            onSuccess: () =>
+              showToast({
+                type: "success",
+                message: t("公開設定を更新しました"),
+              }),
+            onError: () =>
+              showToast({
+                type: "error",
+                message: t("公開設定の更新に失敗しました"),
+              }),
+          },
         );
       }}
     />

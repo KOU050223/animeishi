@@ -62,3 +62,20 @@ it("取得に失敗したら控えめな再試行導線を表示する", async (
   await fireEvent.press(screen.getByText("共通点を再読み込み"));
   expect(refetch).toHaveBeenCalled();
 });
+
+it("どちらかが視聴履歴を非公開にしているときは共通点を出さない", async () => {
+  jest.mocked(useCommonPoints).mockReturnValue({
+    data: {
+      available: false,
+      watchingTogether: [],
+      watchedTogetherCount: 0,
+      favoriteTogether: [],
+      conversationStarters: [],
+    },
+    isPending: false,
+    isError: false,
+    refetch: jest.fn(),
+  } as unknown as ReturnType<typeof useCommonPoints>);
+  await render(<CommonPoints uid="friend" />);
+  expect(screen.queryByTestId("common-points")).toBeNull();
+});

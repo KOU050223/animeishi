@@ -15,6 +15,10 @@ let mockProfileState: {
         favoriteQuote: string;
         profileImageUrl: string | null;
         basicVisibility: "public" | "friends";
+        meishiVisibility: "public" | "friends" | "private";
+        achievementsVisibility: "public" | "friends" | "private";
+        watchHistoryVisibility: "public" | "friends" | "private";
+        oshiVisibility: "public" | "friends" | "private";
       }
     | undefined;
   isLoading: boolean;
@@ -28,6 +32,10 @@ let mockProfileState: {
     favoriteQuote: "セリフ",
     profileImageUrl: null,
     basicVisibility: "public",
+    meishiVisibility: "public",
+    achievementsVisibility: "public",
+    watchHistoryVisibility: "friends",
+    oshiVisibility: "public",
   },
   isLoading: false,
   isError: false,
@@ -62,11 +70,11 @@ jest.mock("@mobile/features/me/useProfileAvatar", () => ({
   useProfileAvatarUpload: () => ({ isPending: false, mutate: jest.fn() }),
 }));
 
-jest.mock("@mobile/features/me/usePublicSettings", () => ({
-  usePublicSettings: () => ({
-    profileVisibility: "public",
-    pendingKey: null,
-    toggle: jest.fn(async () => {}),
+const mockUpdateVisibility = jest.fn();
+jest.mock("@mobile/features/mypage/useSectionVisibility", () => ({
+  useUpdateSectionVisibility: () => ({
+    isPending: false,
+    mutate: mockUpdateVisibility,
   }),
 }));
 
@@ -77,8 +85,10 @@ jest.mock("@mobile/features/social-links/socialLinks", () => ({
 jest.mock("@mobile/features/me/components/PublicSettingsSection", () => ({
   PublicSettingsSection: ({
     items,
+    onChange,
   }: {
     items: { key: string; onPress?: () => void }[];
+    onChange: (key: string, visibility: string) => void;
   }) => {
     const ActualReact = require("react");
     const { Text, TouchableOpacity, View } = require("react-native");
@@ -99,6 +109,19 @@ jest.mock("@mobile/features/me/components/PublicSettingsSection", () => ({
             ActualReact.createElement(Text, null, item.key),
           ),
         ),
+      items
+        .filter((item) => !item.onPress)
+        .map((item) =>
+          ActualReact.createElement(
+            TouchableOpacity,
+            {
+              key: item.key,
+              onPress: () => onChange(item.key, "private"),
+              testID: `choose-${item.key}-private`,
+            },
+            ActualReact.createElement(Text, null, item.key),
+          ),
+        ),
     );
   },
 }));
@@ -114,6 +137,10 @@ beforeEach(() => {
       favoriteQuote: "セリフ",
       profileImageUrl: null,
       basicVisibility: "public",
+      meishiVisibility: "public",
+      achievementsVisibility: "public",
+      watchHistoryVisibility: "friends",
+      oshiVisibility: "public",
     },
     isLoading: false,
     isError: false,
@@ -160,6 +187,17 @@ describe("EditProfileScreen", () => {
         onSuccess: expect.any(Function),
         onError: expect.any(Function),
       }),
+    );
+  });
+
+  it("セクションの公開範囲を選ぶと、その列だけを更新する", async () => {
+    await render(<EditProfileRoute />);
+
+    await fireEvent.press(screen.getByTestId("choose-watchHistory-private"));
+
+    expect(mockUpdateVisibility).toHaveBeenCalledWith(
+      { watchHistoryVisibility: "private" },
+      expect.anything(),
     );
   });
 
