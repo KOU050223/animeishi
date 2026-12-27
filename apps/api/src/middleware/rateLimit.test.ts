@@ -122,14 +122,12 @@ describe("ユーザー単位の流量制限（issue #715）", () => {
       {
         id: USER_A,
         username: "ユーザーA",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_B,
         username: "ユーザーB",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },

@@ -156,21 +156,18 @@ describe("活動フィード API", () => {
       {
         id: USER_A,
         username: "ユーザーA",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_B,
         username: "ユーザーB",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_C,
         username: "ユーザーC",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -270,9 +267,12 @@ describe("活動フィード API", () => {
     expect(body.items).toEqual([]);
   });
 
-  it("GET /me/feed: 非公開（is_public=false）のフレンドの活動は返さない", async () => {
+  it("GET /me/feed: 推しを非公開にしたフレンドの推し追加は返さない", async () => {
     await makeFriends(db, USER_A, USER_B);
-    await db.update(users).set({ isPublic: false }).where(eq(users.id, USER_B));
+    await db
+      .update(users)
+      .set({ oshiVisibility: "private" })
+      .where(eq(users.id, USER_B));
     await addActivity(db, {
       userId: USER_B,
       type: "favorite_added",
@@ -383,21 +383,18 @@ describe("視聴ストーリー API", () => {
       {
         id: USER_A,
         username: "ユーザーA",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_B,
         username: "ユーザーB",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_C,
         username: "ユーザーC",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -510,9 +507,12 @@ describe("視聴ストーリー API", () => {
     expect(body.friends).toEqual([]);
   });
 
-  it("GET /me/feed/stories: 非公開（is_public=false）のフレンドは返さない", async () => {
+  it("GET /me/feed/stories: 視聴履歴を非公開にしたフレンドは返さない", async () => {
     await makeFriends(db, USER_A, USER_B);
-    await db.update(users).set({ isPublic: false }).where(eq(users.id, USER_B));
+    await db
+      .update(users)
+      .set({ watchHistoryVisibility: "private" })
+      .where(eq(users.id, USER_B));
     await addActivity(db, {
       userId: USER_B,
       type: "watch_status",

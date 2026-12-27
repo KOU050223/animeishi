@@ -14,7 +14,7 @@ let mockProfileState: {
         bio: string;
         favoriteQuote: string;
         profileImageUrl: string | null;
-        isPublic: boolean;
+        basicVisibility: "public" | "friends";
       }
     | undefined;
   isLoading: boolean;
@@ -27,7 +27,7 @@ let mockProfileState: {
     bio: "自己紹介",
     favoriteQuote: "セリフ",
     profileImageUrl: null,
-    isPublic: true,
+    basicVisibility: "public",
   },
   isLoading: false,
   isError: false,
@@ -113,7 +113,7 @@ beforeEach(() => {
       bio: "自己紹介",
       favoriteQuote: "セリフ",
       profileImageUrl: null,
-      isPublic: true,
+      basicVisibility: "public",
     },
     isLoading: false,
     isError: false,

@@ -139,7 +139,6 @@ describe("AI おすすめ生成 API", () => {
       await db.insert(users).values({
         id,
         username: name,
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       });

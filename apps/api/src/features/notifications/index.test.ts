@@ -96,11 +96,14 @@ describe("プッシュ通知", () => {
   let db: Awaited<ReturnType<typeof setupTestDb>>;
   const now = new Date("2026-12-14T11:00:00Z");
 
-  async function seedUser(id: string, opts: { isPublic?: boolean } = {}) {
+  async function seedUser(
+    id: string,
+    opts: { watchHistoryVisibility?: "public" | "friends" | "private" } = {},
+  ) {
     await db.insert(users).values({
       id,
       username: id.replace("user_push_", ""),
-      isPublic: opts.isPublic ?? true,
+      ...opts,
       createdAt: now,
       updatedAt: now,
     });
@@ -295,9 +298,11 @@ describe("プッシュ通知", () => {
       ]);
     });
 
-    it("ブロック関係・非公開のフレンドの活動は数えず、設定でオフにした人には送らない", async () => {
+    it("ブロック関係・視聴履歴を非公開にしたフレンドの活動は数えず、設定でオフにした人には送らない", async () => {
       await seedUser("user_push_blocked");
-      await seedUser("user_push_private", { isPublic: false });
+      await seedUser("user_push_private", {
+        watchHistoryVisibility: "private",
+      });
       await seedUser("user_push_optout");
       await befriend(ME, "user_push_blocked");
       await befriend(ME, "user_push_private");

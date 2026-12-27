@@ -128,6 +128,17 @@ const achievements = app.openapi(getAchievementsRoute, async (c) => {
     }
   }
 
+  const completion = items.find(
+    (a) => a.kind === "season_completion" && a.earned,
+  );
+  if (completion?.work) {
+    await repo.recordSeasonCompletion({
+      seasonName: season,
+      ...completion.work,
+      earnedAt: new Date(now),
+    });
+  }
+
   return c.json(
     {
       achievements: items,

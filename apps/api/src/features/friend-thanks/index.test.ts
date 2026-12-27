@@ -125,21 +125,18 @@ describe("名刺交換後のお礼 API（issue #694）", () => {
       {
         id: USER_A,
         username: "ユーザーA",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_B,
         username: "ユーザーB",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_C,
         username: "ユーザーC",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },

@@ -87,21 +87,18 @@ describe("フレンド申請 API", () => {
       {
         id: USER_A,
         username: "ユーザーA",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_B,
         username: "ユーザーB",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_C,
         username: "ユーザーC",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },

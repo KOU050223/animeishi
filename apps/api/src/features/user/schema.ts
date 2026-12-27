@@ -4,14 +4,32 @@ import {
   socialLinkKinds,
   socialLinkVisibilities,
 } from "../social-links/schema";
+import { ACHIEVEMENT_KINDS } from "../achievements/definitions";
 
 const watchSummarySchema = z.object({
   watchedCount: z.number(),
   watchingCount: z.number(),
   wannaWatchCount: z.number(),
-  favoriteCount: z.number(),
-  favoriteTitles: z.array(z.string()),
   syncedAt: z.string().nullable(),
+});
+
+const favoritesSummarySchema = z.object({
+  count: z.number(),
+  titles: z.array(z.string()),
+});
+
+const sectionAccessSchema = z
+  .enum(["visible", "friends_only", "hidden"])
+  .openapi({
+    description:
+      "visible: 中身を返す / friends_only: 交換すると見られる（見出しだけ出す） / hidden: 見出しも出さない",
+  });
+
+const earnedAchievementSchema = z.object({
+  id: z.string(),
+  kind: z.enum(ACHIEVEMENT_KINDS),
+  threshold: z.number().nullable(),
+  work: z.object({ annictWorkId: z.number(), title: z.string() }).optional(),
 });
 
 const nowWatchingSchema = z.object({
@@ -42,8 +60,19 @@ const publicUserCardSchema = z.object({
       url: z.string(),
     }),
   ),
-  watchSummary: watchSummarySchema,
+  sections: z.object({
+    meishi: sectionAccessSchema,
+    achievements: sectionAccessSchema,
+    watchHistory: sectionAccessSchema,
+    oshi: sectionAccessSchema,
+  }),
+  /** 視聴履歴が見られないときは null（nowWatching も同じ） */
+  watchSummary: watchSummarySchema.nullable(),
   nowWatching: nowWatchingSchema.nullable(),
+  /** 推しが見られないときは null */
+  favorites: favoritesSummarySchema.nullable(),
+  /** 称号が見られないときは null。獲得済みのものだけを返す */
+  achievements: z.array(earnedAchievementSchema).nullable(),
 });
 
 const htmlPage = z.string().openapi({ format: "html" });
@@ -61,7 +90,8 @@ const publicUserResponses = {
       "application/json": { schema: errorResponseSchema },
       "text/html": { schema: htmlPage },
     },
-    description: "存在しない・非公開・ブロック関係にある",
+    description:
+      "存在しない・基本情報が交換した相手だけで未交換・ブロック関係にある",
   },
 } as const;
 

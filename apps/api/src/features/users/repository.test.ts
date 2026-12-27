@@ -21,14 +21,12 @@ describe("usersRepository", () => {
       {
         id: USER_ID,
         username: "テストユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: ANOTHER_USER_ID,
         username: "別のユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -65,11 +63,9 @@ describe("usersRepository", () => {
       const updated = await repo.upsertMyProfile({
         username: "更新後ユーザー",
         bio: "自己紹介文",
-        isPublic: false,
       });
       expect(updated.username).toBe("更新後ユーザー");
       expect(updated.bio).toBe("自己紹介文");
-      expect(updated.isPublic).toBe(false);
     });
 
     it("raw SQL 経路でも createdAt/updatedAt が正しい単位（秒）で保存される", async () => {
@@ -77,7 +73,6 @@ describe("usersRepository", () => {
       const repo = usersRepository(db, USER_ID);
       const updated = await repo.upsertMyProfile({
         username: "時刻確認",
-        isPublic: true,
       });
       const after = Date.now();
       expect(updated.updatedAt.getTime()).toBeGreaterThanOrEqual(before - 1000);
@@ -90,7 +85,6 @@ describe("usersRepository", () => {
         username: "更新前",
         bio: "自己紹介",
         favoriteQuote: "名言",
-        isPublic: false,
         profileImageUrl: "https://example.com/icon.webp",
       });
 
@@ -98,7 +92,6 @@ describe("usersRepository", () => {
       expect(updated.username).toBe("名前だけ更新");
       expect(updated.bio).toBe("自己紹介");
       expect(updated.favoriteQuote).toBe("名言");
-      expect(updated.isPublic).toBe(false);
       expect(updated.profileImageUrl).toBe("https://example.com/icon.webp");
     });
 
@@ -106,10 +99,9 @@ describe("usersRepository", () => {
       const repo = usersRepository(db, USER_ID);
       const anotherRepo = usersRepository(db, ANOTHER_USER_ID);
 
-      await repo.upsertMyProfile({ username: "ユーザー1", isPublic: true });
+      await repo.upsertMyProfile({ username: "ユーザー1" });
       await anotherRepo.upsertMyProfile({
         username: "ユーザー2",
-        isPublic: true,
       });
 
       const profile1 = await repo.getMyProfile();
@@ -173,7 +165,7 @@ describe("usersRepository", () => {
 
       const repo = usersRepository(db, DELETED_ID);
       await expect(
-        repo.upsertMyProfile({ username: "復活しない", isPublic: true }),
+        repo.upsertMyProfile({ username: "復活しない" }),
       ).rejects.toThrow(DeletedUserError);
       expect(
         await db.select().from(users).where(eq(users.id, DELETED_ID)),

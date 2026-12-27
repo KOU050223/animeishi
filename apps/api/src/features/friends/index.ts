@@ -231,7 +231,7 @@ const friends = app
     };
 
     try {
-      const { friendIsPublic, items } = await repo.getFriendUpdates(friendId);
+      const { meishiVisible, items } = await repo.getFriendUpdates(friendId);
       const updates: UpdateItem[] = items.map((row) => ({
         id: row.id,
         type: row.type,
@@ -247,7 +247,7 @@ const friends = app
           : null,
       }));
 
-      if (friendIsPublic) {
+      if (meishiVisible) {
         const snapshot = await getBindings(c).AVATARS.head(
           publicMeishiSnapshotKey(friendId),
         );

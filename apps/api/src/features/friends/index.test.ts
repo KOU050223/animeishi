@@ -125,14 +125,12 @@ describe("フレンド API", () => {
       {
         id: USER_A,
         username: "ユーザーA",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_B,
         username: "ユーザーB",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -287,10 +285,10 @@ describe("フレンド API", () => {
       );
     });
 
-    it("POST /me/friends: 相手が非公開なら残存する公開スナップショットはコピーしない", async () => {
+    it("POST /me/friends: 相手が名刺を非公開にしていれば残存する公開スナップショットはコピーしない", async () => {
       await db
         .update(users)
-        .set({ isPublic: false })
+        .set({ meishiVisibility: "private" })
         .where(eq(users.id, USER_B));
       await env.AVATARS.put(
         `meishi-assets/${USER_B}/public-snapshot.png`,
@@ -749,7 +747,6 @@ describe("フレンド API", () => {
       await db.insert(users).values({
         id: USER_C,
         username: "ユーザーC",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       });
@@ -967,12 +964,12 @@ describe("フレンド API", () => {
       expect((await getUpdates(app, "user_nonexistent")).status).toBe(404);
     });
 
-    it("非公開（is_public=false）の相手の近況は返さない", async () => {
+    it("推しと名刺を非公開にした相手の、推し追加と名刺更新は近況に出さない", async () => {
       const app = buildApp();
       await postFriend(app, USER_B);
       await db
         .update(users)
-        .set({ isPublic: false })
+        .set({ oshiVisibility: "private", meishiVisibility: "private" })
         .where(eq(users.id, USER_B));
       await addActivity({
         userId: USER_B,

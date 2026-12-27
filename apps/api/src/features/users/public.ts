@@ -52,9 +52,9 @@ const publicUsersRoute = app
         : null;
     const responseItems = await Promise.all(
       items.map(async (item) => {
-        const snapshot = await getBindings(c).AVATARS.head(
-          publicMeishiSnapshotKey(item.id),
-        );
+        const snapshot = item.meishiPublic
+          ? await getBindings(c).AVATARS.head(publicMeishiSnapshotKey(item.id))
+          : null;
         return {
           ...listItemResponse(item),
           meishiSnapshotUrl: snapshot

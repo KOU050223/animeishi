@@ -130,6 +130,8 @@ export type PublicUserSummary = {
   genres: string[];
   likeCount: number;
   likedByMe: boolean;
+  /** 名刺が全体公開なら、ひろばの一覧に名刺画像を出してよい */
+  meishiPublic: boolean;
   createdAt: Date;
 };
 
@@ -309,7 +311,17 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
     },
 
     async upsertMyProfile(
-      data: Omit<NewUser, "id" | "createdAt" | "updatedAt">,
+      data: Omit<
+        NewUser,
+        | "id"
+        | "createdAt"
+        | "updatedAt"
+        | "basicVisibility"
+        | "meishiVisibility"
+        | "achievementsVisibility"
+        | "watchHistoryVisibility"
+        | "oshiVisibility"
+      >,
     ): Promise<User> {
       const now = toUnixSeconds();
       const updateFragments = [sql`updated_at = excluded.updated_at`];
@@ -325,9 +337,6 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
       if (data.favoriteQuote !== undefined) {
         updateFragments.push(sql`favorite_quote = excluded.favorite_quote`);
       }
-      if (data.isPublic !== undefined) {
-        updateFragments.push(sql`is_public = excluded.is_public`);
-      }
       if (data.profileImageUrl !== undefined) {
         updateFragments.push(
           sql`profile_image_url = excluded.profile_image_url`,
@@ -336,13 +345,12 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
       try {
         await db.run(sql`
           INSERT INTO ${users} (
-            id, username, handle, bio, favorite_quote, is_public,
+            id, username, handle, bio, favorite_quote,
             profile_image_url, created_at, updated_at
           )
           SELECT
             ${currentUserId}, ${data.username ?? null}, ${data.handle ?? null},
             ${data.bio ?? null}, ${data.favoriteQuote ?? null},
-            ${data.isPublic === false ? 0 : 1},
             ${data.profileImageUrl ?? null}, ${now}, ${now}
           WHERE NOT EXISTS (
             SELECT 1 FROM ${deletedUsers}
@@ -361,21 +369,40 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
       return readMyProfileOrThrow();
     },
 
-    async setMyProfileVisibility(isPublic: boolean): Promise<User> {
-      const now = toUnixSeconds();
-      await db.run(sql`
-        INSERT INTO ${users} (id, username, is_public, created_at, updated_at)
-        SELECT
-          ${currentUserId}, ${currentUserId}, ${isPublic ? 1 : 0},
-          ${now}, ${now}
-        WHERE NOT EXISTS (
-          SELECT 1 FROM ${deletedUsers}
-          WHERE ${deletedUsers.userId} = ${currentUserId}
-        )
-        ON CONFLICT(id) DO UPDATE SET
-          is_public = excluded.is_public,
-          updated_at = excluded.updated_at
-      `);
+    async setMyProfileVisibility(input: {
+      [
+        K in
+          | "basicVisibility"
+          | "meishiVisibility"
+          | "achievementsVisibility"
+          | "watchHistoryVisibility"
+          | "oshiVisibility"
+      ]?: User[K] | undefined;
+    }): Promise<User> {
+      const visibility = Object.fromEntries(
+        Object.entries(input).filter(([, value]) => value !== undefined),
+      ) as Partial<Pick<User, keyof typeof input>>;
+      const now = new Date();
+      // 行がまだ無い（プロフィール未登録）ならユーザー ID を仮の名前にして作る。退会済みは作らない
+      const deleted = await db.query.deletedUsers.findFirst({
+        where: eq(deletedUsers.userId, currentUserId),
+        columns: { userId: true },
+      });
+      if (!deleted) {
+        await db
+          .insert(users)
+          .values({
+            id: currentUserId,
+            username: currentUserId,
+            ...visibility,
+            createdAt: now,
+            updatedAt: now,
+          })
+          .onConflictDoUpdate({
+            target: users.id,
+            set: { ...visibility, updatedAt: now },
+          });
+      }
       return readMyProfileOrThrow();
     },
 
@@ -432,9 +459,9 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
 
       const now = toUnixSeconds();
       const inserted = await db.run(sql`
-        INSERT INTO ${users} (id, username, is_public, created_at, updated_at)
+        INSERT INTO ${users} (id, username, created_at, updated_at)
         SELECT
-          ${currentUserId}, ${displayName?.trim() || currentUserId}, 1,
+          ${currentUserId}, ${displayName?.trim() || currentUserId},
           ${now}, ${now}
         WHERE NOT EXISTS (
           SELECT 1 FROM ${deletedUsers}
@@ -653,7 +680,7 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
         .from(users)
         .where(
           and(
-            eq(users.isPublic, true),
+            eq(users.basicVisibility, "public"),
             isNull(users.publicListExclusion),
             notBlockedCondition,
           ),
@@ -703,6 +730,7 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
           profileImageUrl: users.profileImageUrl,
           bio: users.bio,
           favoriteQuote: users.favoriteQuote,
+          meishiVisibility: users.meishiVisibility,
           createdAt: users.createdAt,
           // 相関サブクエリを持つ sql フラグメントは .as() で包まないと
           // SELECT 句側でカラム参照が非修飾名に潰れ、内側テーブルの
@@ -713,7 +741,7 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
         .from(users)
         .where(
           and(
-            eq(users.isPublic, true),
+            eq(users.basicVisibility, "public"),
             isNull(users.publicListExclusion),
             notBlockedCondition,
             cursorCondition,
@@ -724,7 +752,11 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
 
       const items = rows
         .slice(0, input.limit)
-        .map((row) => ({ ...row, likedByMe: row.likedByMe === 1 }));
+        .map(({ meishiVisibility, ...row }) => ({
+          ...row,
+          likedByMe: row.likedByMe === 1,
+          meishiPublic: meishiVisibility === "public",
+        }));
       return {
         items: await withGenres(db, items),
         hasMore: rows.length > input.limit,
@@ -737,7 +769,7 @@ export function usersRepository(db: DrizzleDb, currentUserId: string) {
       const row = await db.query.users.findFirst({
         where: and(
           eq(users.id, userId),
-          eq(users.isPublic, true),
+          eq(users.basicVisibility, "public"),
           notBlockedBetween(db, currentUserId, users.id),
         ),
         columns: { id: true, username: true },

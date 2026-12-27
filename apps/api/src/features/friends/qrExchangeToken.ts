@@ -123,3 +123,30 @@ export async function verifyOfflineExchangeToken(
 ): Promise<boolean> {
   return verifyToken(secret, OFFLINE_EXCHANGE_PURPOSE, userId, token, nowSec);
 }
+
+const MEISHI_VIEW_PURPOSE = "animeishi-meishi-view-v1";
+const DAY_SEC = 24 * 60 * 60;
+
+/**
+ * 「交換した相手だけ」の名刺画像は認証なしの画像リクエストで取りに来るので、
+ * 見てよい相手にだけ署名付き URL を渡す。期限を日の境目に揃え、同じ日のあいだは
+ * URL が変わらないようにして画像キャッシュを効かせる。
+ */
+export async function issueMeishiViewToken(
+  secret: string,
+  ownerId: string,
+  nowSec = Math.floor(Date.now() / 1000),
+): Promise<string> {
+  const exp = (Math.floor(nowSec / DAY_SEC) + 2) * DAY_SEC;
+  const sig = await hmac(secret, message(MEISHI_VIEW_PURPOSE, ownerId, exp));
+  return `${exp}.${base64url(sig)}`;
+}
+
+export async function verifyMeishiViewToken(
+  secret: string,
+  ownerId: string,
+  token: string | undefined,
+  nowSec = Math.floor(Date.now() / 1000),
+): Promise<boolean> {
+  return verifyToken(secret, MEISHI_VIEW_PURPOSE, ownerId, token, nowSec);
+}

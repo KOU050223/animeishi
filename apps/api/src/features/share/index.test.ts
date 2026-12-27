@@ -104,7 +104,6 @@ describe("tier 表の共有", () => {
     await db.insert(users).values({
       id: USER_ID,
       username: "テストユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -496,7 +495,6 @@ describe("自由作成 tier 表の共有（issue #348）", () => {
     await db.insert(users).values({
       id: USER_ID,
       username: "テストユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -688,7 +686,6 @@ describe("作品リストの共有（issue #349）", () => {
     await db.insert(users).values({
       id: USER_ID,
       username: "テストユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -1218,7 +1215,6 @@ describe("視聴履歴の共有", () => {
     await db.insert(users).values({
       id: WH_USER_ID,
       username: "履歴テストユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -1577,7 +1573,7 @@ describe("視聴履歴の共有", () => {
     const db = drizzle(env.DB, { schema });
     await db
       .update(users)
-      .set({ isPublic: false })
+      .set({ basicVisibility: "friends" })
       .where(eq(users.id, WH_USER_ID));
 
     const token = await issueToken(app);
@@ -1655,7 +1651,6 @@ describe("共有ページの og:url / canonical（issue #408）", () => {
     await db.insert(users).values({
       id: USER_ID,
       username: "テストユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });

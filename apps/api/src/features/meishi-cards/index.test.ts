@@ -112,14 +112,12 @@ describe("名刺同期 API (/me/meishi-cards, /me/meishi-default)", () => {
       {
         id: USER_A,
         username: "UserA",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_B,
         username: "UserB",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },

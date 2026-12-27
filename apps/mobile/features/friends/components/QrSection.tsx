@@ -221,7 +221,9 @@ function GenerateView() {
       >
         <QRCode value={qrValue ?? permanentProfileUrl} size={240} />
       </View>
-      {profile?.isPublic === false ? <PrivateProfileWarning /> : null}
+      {profile?.basicVisibility === "friends" ? (
+        <PrivateProfileWarning />
+      ) : null}
       <Text className="text-muted text-sm mt-6 text-center">
         {t("この QR コードを相手に読み取ってもらうと")}
         {"\n"}

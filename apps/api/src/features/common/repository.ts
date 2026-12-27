@@ -20,7 +20,36 @@ export function commonRepository(db: DrizzleDb, viewerId: string) {
       return !!row;
     },
 
-    async getCommon(otherId: string) {
+    /** 共通点は相手の記録から計算するので、どちらかが非公開にしたセクションは使わない */
+    async sharedSections(otherId: string) {
+      const rows = await db.all<{
+        watchHistoryVisibility: string;
+        oshiVisibility: string;
+      }>(sql`
+        SELECT watch_history_visibility AS watchHistoryVisibility,
+               oshi_visibility AS oshiVisibility
+        FROM users WHERE id IN (${viewerId}, ${otherId})
+      `);
+      const both = (pick: (r: (typeof rows)[number]) => string) =>
+        rows.length === 2 && rows.every((r) => pick(r) !== "private");
+      return {
+        watchHistory: both((r) => r.watchHistoryVisibility),
+        oshi: both((r) => r.oshiVisibility),
+      };
+    },
+
+    async getCommon(
+      otherId: string,
+      shared: { watchHistory: boolean; oshi: boolean },
+    ) {
+      if (!shared.watchHistory) {
+        return {
+          watchingTogether: [],
+          watchedTogetherCount: 0,
+          favoriteTogether: [],
+          conversationStarters: [],
+        };
+      }
       const season = currentAnnictSeason();
       const alternateSeason = season.replace(/-autumn$/, "-fall");
       const watchingTogether = await db.all<WorkRow>(sql`
@@ -39,7 +68,9 @@ export function commonRepository(db: DrizzleDb, viewerId: string) {
         WHERE mine.user_id = ${viewerId} AND theirs.user_id = ${otherId}
           AND mine.state = 'WATCHED' AND theirs.state = 'WATCHED'
       `);
-      const favoriteTogether = await db.all<WorkRow>(sql`
+      const favoriteTogether = !shared.oshi
+        ? []
+        : await db.all<WorkRow>(sql`
         SELECT w.annict_work_id AS annictWorkId, w.title AS title
         FROM favorites mine
         JOIN favorites theirs ON theirs.annict_work_id = mine.annict_work_id

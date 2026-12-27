@@ -1,10 +1,33 @@
 import { and, eq, sql } from "drizzle-orm";
+import { seasonCompletions } from "./schema.db";
 import type { DrizzleDb } from "@api/db/client";
 import { episodeRecords, watchHistory, annictWorks } from "@api/db/schema";
 import type { SeasonCandidate } from "./service";
 
 export function achievementsRepository(db: DrizzleDb, currentUserId: string) {
   return {
+    async recordSeasonCompletion(input: {
+      seasonName: string;
+      annictWorkId: number;
+      title: string;
+      earnedAt: Date;
+    }): Promise<void> {
+      await db
+        .insert(seasonCompletions)
+        .values({ userId: currentUserId, ...input })
+        .onConflictDoNothing();
+    },
+
+    async findSeasonCompletion(seasonName: string) {
+      return db.query.seasonCompletions.findFirst({
+        where: and(
+          eq(seasonCompletions.userId, currentUserId),
+          eq(seasonCompletions.seasonName, seasonName),
+        ),
+        columns: { annictWorkId: true, title: true },
+      });
+    },
+
     async countWatched(): Promise<number> {
       const rows = await db
         .select({ n: sql<number>`count(*)` })

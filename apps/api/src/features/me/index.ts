@@ -1,3 +1,4 @@
+import { verifyMeishiViewToken } from "../friends/qrExchangeToken";
 import { AVATAR_PATH_PREFIX, validateHandle } from "@animeishi/shared";
 import { Hono } from "hono";
 import type { Context } from "hono";
@@ -248,7 +249,6 @@ const me = app
           data.favoriteQuote !== undefined
             ? data.favoriteQuote
             : (existing?.favoriteQuote ?? null),
-        isPublic: data.isPublic ?? existing?.isPublic ?? true,
         profileImageUrl: existing?.profileImageUrl ?? null,
       });
     } catch (e) {
@@ -268,10 +268,10 @@ const me = app
     return c.json(profile, 200);
   })
   .openapi(updateVisibilityRoute, async (c) => {
-    const { isPublic } = c.req.valid("json");
+    const visibility = c.req.valid("json");
     const db = createDb(getBindings(c).DB);
     const repo = usersRepository(db, c.var.clerkUserId);
-    const profile = await repo.setMyProfileVisibility(isPublic);
+    const profile = await repo.setMyProfileVisibility(visibility);
     return c.json(profile, 200);
   })
   .openapi(getBlocksRoute, async (c) => {
@@ -330,7 +330,6 @@ const me = app
         username: existing?.username ?? userId,
         bio: existing?.bio ?? null,
         favoriteQuote: existing?.favoriteQuote ?? null,
-        isPublic: existing?.isPublic ?? true,
         profileImageUrl: avatarUrl.toString(),
       })
       .catch(async (err) => {
@@ -453,7 +452,7 @@ const avatar = new Hono<{
 });
 
 const meishiAssets = new Hono<{
-  Bindings: { AVATARS: R2Bucket; DB: D1Database };
+  Bindings: { AVATARS: R2Bucket; DB: D1Database; QR_TOKEN_SECRET?: string };
 }>().get("/meishi-assets/*", async (c) => {
   const key = meishiAssetKeyFromUrl(c.req.url);
   if (!key) {
@@ -465,7 +464,13 @@ const meishiAssets = new Hono<{
       -"/public-snapshot.png".length,
     );
     const user = await findUserById(createDb(c.env.DB), userId);
-    if (!user?.isPublic)
+    const secret = c.env.QR_TOKEN_SECRET;
+    const viewable =
+      user?.meishiVisibility === "public" ||
+      (user?.meishiVisibility === "friends" &&
+        !!secret &&
+        (await verifyMeishiViewToken(secret, userId, c.req.query("t"))));
+    if (!viewable)
       return c.json({ error: "Not found", code: "not_found" }, 404);
   }
 

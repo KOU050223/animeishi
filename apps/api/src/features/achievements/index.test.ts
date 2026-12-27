@@ -5,6 +5,7 @@ import { setupTestDb } from "../../test-utils/setup-db";
 import { applyApiErrorHandling } from "../../test-utils/apiApp";
 import { achievements } from "@api/features/achievements";
 import {
+  seasonCompletions,
   users,
   annictWorks,
   watchHistory,
@@ -166,7 +167,6 @@ describe("実績 API", () => {
     await db.insert(users).values({
       id: USER_ID,
       username: "テストユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -318,6 +318,15 @@ describe("実績 API", () => {
       expect(a?.earned).toBe(true);
       expect(a?.work).toEqual({ annictWorkId: 4000, title: "今期の作品" });
       expect(a?.progress).toEqual({ current: 3, target: 3 });
+      // 他人には本人の判定結果を見せるので残しておく（issue #1068）
+      expect(await db.select().from(seasonCompletions)).toEqual([
+        expect.objectContaining({
+          userId: USER_ID,
+          seasonName: currentAnnictSeason(),
+          annictWorkId: 4000,
+          title: "今期の作品",
+        }),
+      ]);
     });
 
     it("今期の作品が未完なら、最も完走に近い作品の n/N を返す", async () => {

@@ -1,4 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
+import { BASIC_VISIBILITIES, SECTION_VISIBILITIES } from "../users/visibility";
 import { validateHandle } from "@animeishi/shared";
 import { bearerAuth, errorResponseSchema } from "@api/lib/openapi";
 import { requireAuth, requireAuthAllowDeleted } from "@api/middleware/auth";
@@ -104,7 +105,6 @@ export const profileUpdateSchema = z.object({
     .optional(),
   bio: commentSchema,
   favoriteQuote: commentSchema,
-  isPublic: z.boolean().optional(),
 });
 
 const userProfileSchema = z.object({
@@ -113,7 +113,11 @@ const userProfileSchema = z.object({
   handle: z.string().nullable(),
   bio: z.string().nullable(),
   favoriteQuote: z.string().nullable(),
-  isPublic: z.boolean(),
+  basicVisibility: z.enum(BASIC_VISIBILITIES),
+  meishiVisibility: z.enum(SECTION_VISIBILITIES),
+  achievementsVisibility: z.enum(SECTION_VISIBILITIES),
+  watchHistoryVisibility: z.enum(SECTION_VISIBILITIES),
+  oshiVisibility: z.enum(SECTION_VISIBILITIES),
   profileImageUrl: z.string().nullable(),
   createdAt: z.string(),
   updatedAt: z.string(),
@@ -236,15 +240,24 @@ export const updateProfileRoute = createRoute({
   },
 });
 
-const profileVisibilitySchema = z.object({
-  isPublic: z.boolean(),
-});
+const profileVisibilitySchema = z
+  .object({
+    basicVisibility: z.enum(BASIC_VISIBILITIES).optional(),
+    meishiVisibility: z.enum(SECTION_VISIBILITIES).optional(),
+    achievementsVisibility: z.enum(SECTION_VISIBILITIES).optional(),
+    watchHistoryVisibility: z.enum(SECTION_VISIBILITIES).optional(),
+    oshiVisibility: z.enum(SECTION_VISIBILITIES).optional(),
+  })
+  .refine((v) => Object.values(v).some((x) => x !== undefined), {
+    error: "At least one visibility is required",
+  });
 
 export const updateVisibilityRoute = createRoute({
   method: "put",
   path: "/profile/visibility",
   tags: ["me"],
-  summary: "プロフィールの公開設定を更新する",
+  summary:
+    "マイページのセクションごとの公開範囲を更新する（指定したものだけ変える）",
   security: bearerAuth,
   middleware: [requireAuth] as const,
   request: {

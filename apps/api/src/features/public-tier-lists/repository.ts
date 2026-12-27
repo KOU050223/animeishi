@@ -1,3 +1,4 @@
+import { sectionVisibleTo } from "../users/visibility";
 import {
   and,
   count,
@@ -56,10 +57,22 @@ export class OwnTierListError extends Error {
   }
 }
 
+/** 1 件を開くとき。推しが「交換した相手だけ」の人のリストも、フレンドなら見える */
+function singleVisibilityCondition(db: DrizzleDb, currentUserId: string) {
+  return and(
+    eq(tierLists.isPublic, true),
+    sectionVisibleTo(db, users.basicVisibility, users.id, currentUserId),
+    sectionVisibleTo(db, users.oshiVisibility, users.id, currentUserId),
+    notBlockedBetween(db, currentUserId, tierLists.userId),
+  );
+}
+
 function visibilityCondition(db: DrizzleDb, currentUserId: string) {
   return and(
     eq(tierLists.isPublic, true),
-    eq(users.isPublic, true),
+    // 一覧には作者名も出るので、基本情報と推しがどちらも全体公開の人だけ
+    eq(users.basicVisibility, "public"),
+    eq(users.oshiVisibility, "public"),
     notBlockedBetween(db, currentUserId, tierLists.userId),
   );
 }
@@ -111,7 +124,9 @@ export function publicTierListsRepository(
       })
       .from(tierLists)
       .innerJoin(users, eq(tierLists.userId, users.id))
-      .where(and(eq(tierLists.id, id), visibilityCondition(db, currentUserId)))
+      .where(
+        and(eq(tierLists.id, id), singleVisibilityCondition(db, currentUserId)),
+      )
       .limit(1);
     return rows[0] ?? null;
   }
@@ -146,7 +161,9 @@ export function publicTierListsRepository(
         annictWorks,
         eq(tierLists.annictWorkId, annictWorks.annictWorkId),
       )
-      .where(and(eq(tierLists.id, id), visibilityCondition(db, currentUserId)))
+      .where(
+        and(eq(tierLists.id, id), singleVisibilityCondition(db, currentUserId)),
+      )
       .limit(1);
     const r = rows[0];
     return r ? { ...r, likedByMe: r.likedByMe === 1 } : null;

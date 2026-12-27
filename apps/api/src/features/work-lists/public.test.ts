@@ -13,6 +13,7 @@ import {
   workLists,
   workListLikes,
   blocks,
+  friends,
 } from "@api/db/schema";
 
 vi.mock("@clerk/hono", () => ({
@@ -122,21 +123,18 @@ describe("公開作品リスト API", () => {
       {
         id: USER_ID,
         username: "見る側ユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: OTHER_USER_ID,
         username: "リスト所有者",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: THIRD_USER_ID,
         username: "3人目",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -184,11 +182,11 @@ describe("公開作品リスト API", () => {
       ]);
     });
 
-    it("所有者が非公開（users.is_public=false）のリストは出ない", async () => {
+    it("所有者の基本情報が交換した相手だけのリストは出ない", async () => {
       const app = buildApp();
       await db
         .update(users)
-        .set({ isPublic: false })
+        .set({ basicVisibility: "friends" })
         .where(eq(users.id, OTHER_USER_ID));
       asUser(OTHER_USER_ID);
       await createList(app, { title: "公開リスト" });
@@ -402,6 +400,37 @@ describe("公開作品リスト API", () => {
       expect(body.likedByMe).toBe(true);
     });
 
+    it("推しが交換した相手だけの人の公開リストは、一覧に出さず、詳細はフレンドだけが開ける", async () => {
+      const app = buildApp();
+      await db
+        .update(users)
+        .set({ oshiVisibility: "friends" })
+        .where(eq(users.id, OTHER_USER_ID));
+      asUser(OTHER_USER_ID);
+      const listId = await createList(app, { title: "フレンド向け" });
+      const now = new Date();
+      await db.insert(friends).values([
+        { userId: USER_ID, friendId: OTHER_USER_ID, createdAt: now },
+        { userId: OTHER_USER_ID, friendId: USER_ID, createdAt: now },
+      ]);
+      const detail = (userId: string) => {
+        asUser(userId);
+        return app.request(
+          `/work-lists/${listId}`,
+          { method: "GET" },
+          TEST_BINDINGS,
+        );
+      };
+
+      expect((await detail(USER_ID)).status).toBe(200);
+      expect((await detail(THIRD_USER_ID)).status).toBe(404);
+      asUser(USER_ID);
+      const body = await (
+        await getPublic(app)
+      ).json<{ items: PublicListItem[] }>();
+      expect(body.items).toHaveLength(0);
+    });
+
     it("未公開・所有者非公開・ブロック関係・未存在は 404", async () => {
       const app = buildApp();
       asUser(OTHER_USER_ID);
@@ -446,7 +475,7 @@ describe("公開作品リスト API", () => {
       await db.delete(blocks);
       await db
         .update(users)
-        .set({ isPublic: false })
+        .set({ basicVisibility: "friends" })
         .where(eq(users.id, OTHER_USER_ID));
       expect(
         (

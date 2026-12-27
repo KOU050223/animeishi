@@ -169,7 +169,6 @@ describe("視聴履歴 API", () => {
     await db.insert(users).values({
       id: USER_ID,
       username: "テストユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });

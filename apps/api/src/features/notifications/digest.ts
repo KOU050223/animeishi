@@ -1,3 +1,4 @@
+import { activityVisibleToFriends } from "../users/visibility";
 import { and, count, eq, gte, inArray, max, notExists, sql } from "drizzle-orm";
 import type { DrizzleDb } from "@api/db/client";
 import {
@@ -89,7 +90,7 @@ export async function sendFriendActivityDigests(
       )
       .where(
         and(
-          eq(users.isPublic, true),
+          activityVisibleToFriends(activities.type),
           inArray(
             friends.userId,
             db.select({ userId: pushTokens.userId }).from(pushTokens),

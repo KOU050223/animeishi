@@ -25,8 +25,12 @@ jest.mock("@mobile/lib/api", () => ({
 }));
 
 const mockUseProfile = jest.fn(
-  (): { data?: { username: string; isPublic: boolean } | undefined } => ({
-    data: { username: "testuser", isPublic: true },
+  (): {
+    data?:
+      | { username: string; basicVisibility: "public" | "friends" }
+      | undefined;
+  } => ({
+    data: { username: "testuser", basicVisibility: "public" },
   }),
 );
 jest.mock("@mobile/features/me/useProfile", () => ({
@@ -48,23 +52,23 @@ beforeEach(() => {
   mockVisibilityPut.mockReset();
   mockVisibilityPut.mockResolvedValue({ ok: true, status: 200 });
   mockUseProfile.mockReturnValue({
-    data: { username: "testuser", isPublic: true },
+    data: { username: "testuser", basicVisibility: "public" },
   });
   loggedInUser({ userId: "user_test" });
   setMockClerkState({ getToken });
 });
 
 describe("usePublicSettings", () => {
-  it("プロフィールが公開のとき profileVisibility は public を返す", async () => {
+  it("基本情報が全体公開のとき profileVisibility は public を返す", async () => {
     const q = await renderHook(() => usePublicSettings(), {
       wrapper: createWrapper(),
     });
     expect(q.result.current.profileVisibility).toBe("public");
   });
 
-  it("プロフィールが非公開のとき profileVisibility は private を返す", async () => {
+  it("基本情報が交換した相手だけのとき profileVisibility は private を返す", async () => {
     mockUseProfile.mockReturnValue({
-      data: { username: "testuser", isPublic: false },
+      data: { username: "testuser", basicVisibility: "friends" },
     });
     const q = await renderHook(() => usePublicSettings(), {
       wrapper: createWrapper(),
@@ -80,7 +84,7 @@ describe("usePublicSettings", () => {
     expect(q.result.current.profileVisibility).toBe("public");
   });
 
-  it("public への切り替えは isPublic: true だけを送る", async () => {
+  it("public への切り替えは基本情報を全体公開にする", async () => {
     const q = await renderHook(() => usePublicSettings(), {
       wrapper: createWrapper(),
     });
@@ -88,12 +92,12 @@ describe("usePublicSettings", () => {
       await q.result.current.toggle("profile", "public");
     });
     expect(mockVisibilityPut).toHaveBeenCalledWith(
-      { json: { isPublic: true } },
+      { json: { basicVisibility: "public" } },
       { fetch: expect.any(Function) },
     );
   });
 
-  it("private への切り替えは isPublic: false だけを送る", async () => {
+  it("private への切り替えは基本情報を交換した相手だけにする", async () => {
     const q = await renderHook(() => usePublicSettings(), {
       wrapper: createWrapper(),
     });
@@ -101,7 +105,7 @@ describe("usePublicSettings", () => {
       await q.result.current.toggle("profile", "private");
     });
     expect(mockVisibilityPut).toHaveBeenCalledWith(
-      { json: { isPublic: false } },
+      { json: { basicVisibility: "friends" } },
       { fetch: expect.any(Function) },
     );
   });

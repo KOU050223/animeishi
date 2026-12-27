@@ -171,7 +171,6 @@ describe("POST /me/watch-histories/bulk", () => {
     await db.insert(users).values({
       id: USER_ID,
       username: "テストユーザー",
-      isPublic: true,
       createdAt: new Date(),
       updatedAt: new Date(),
     });

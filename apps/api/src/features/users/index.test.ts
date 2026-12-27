@@ -118,21 +118,18 @@ describe("ユーザー通報・ブロック API", () => {
       {
         id: USER_A,
         username: "ユーザーA",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_B,
         username: "ユーザーB",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: USER_C,
         username: "ユーザーC",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -348,7 +345,6 @@ describe("ユーザー通報・ブロック API", () => {
           targets.map((id) => ({
             id,
             username: id,
-            isPublic: true,
             createdAt: now,
             updatedAt: now,
           })),

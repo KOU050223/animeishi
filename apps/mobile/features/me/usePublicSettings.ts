@@ -9,8 +9,9 @@ export function usePublicSettings() {
   const queryClient = useQueryClient();
   const [pendingKey, setPendingKey] = useState<string | null>(null);
 
+  // セクションごとの公開範囲の設定画面（#1069）までは、基本情報の公開範囲だけを切り替える
   const profileVisibility: PublicSettingVisibility =
-    profile.data?.isPublic === false ? "private" : "public";
+    profile.data?.basicVisibility === "friends" ? "private" : "public";
 
   async function toggle(key: string, visibility: PublicSettingVisibility) {
     if (pendingKey) return;
@@ -20,7 +21,11 @@ export function usePublicSettings() {
     await (async () => {
       if (key === "profile") {
         await apiClient.me.profile.visibility.$put(
-          { json: { isPublic: visibility === "public" } },
+          {
+            json: {
+              basicVisibility: visibility === "public" ? "public" : "friends",
+            },
+          },
           {
             fetch: apiFetch({
               errorMessage: "公開設定の更新に失敗しました",
