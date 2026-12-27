@@ -18,6 +18,9 @@ import {
 import { shareAchievementMessage } from "@mobile/features/achievements/share";
 import { useAchievements } from "@mobile/features/achievements/useAchievements";
 import type { Achievement } from "@mobile/features/achievements/types";
+import { useProfile } from "@mobile/features/me/useProfile";
+import { buildShareProfileUrl } from "@mobile/lib/profileUrl";
+import { webUrl } from "@mobile/lib/webUrl";
 
 export function AchievementCelebrationHost() {
   const { isSignedIn, userId } = useAuth();
@@ -53,11 +56,13 @@ export function AchievementCelebrationHost() {
   }, [isSignedIn, userId, data]);
 
   const current = queue[0] ?? null;
-  if (!current) return null;
+  if (!current || !data) return null;
 
   return (
     <AchievementCelebrationOverlay
       achievement={current}
+      season={data.season}
+      userId={userId}
       onClose={() => setQueue((q) => q.slice(1))}
     />
   );
@@ -65,15 +70,28 @@ export function AchievementCelebrationHost() {
 
 function AchievementCelebrationOverlay({
   achievement,
+  season,
+  userId,
   onClose,
 }: {
   achievement: Achievement;
+  season: string;
+  userId: string | null | undefined;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const [copiedFeedback, setCopiedFeedback] = useState(false);
   const name = achievementName(t, achievement);
-  const message = achievementShareMessage(t, achievement);
+  const { data: profile } = useProfile();
+  const message = achievementShareMessage(t, {
+    achievement,
+    season,
+    profileUrl:
+      profile?.basicVisibility === "public"
+        ? buildShareProfileUrl(userId, profile.handle)
+        : null,
+    appUrl: webUrl,
+  });
 
   const onShare = async () => {
     const result = await shareAchievementMessage(message);

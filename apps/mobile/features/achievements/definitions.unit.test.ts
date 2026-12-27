@@ -4,6 +4,7 @@ import {
   achievementBadgeLabel,
   achievementEarnedKey,
   achievementName,
+  achievementShareMessage,
   diffNewlyEarned,
   earnedAchievementKeys,
   mergeSeenKeys,
@@ -165,5 +166,61 @@ describe("achievementBadgeLabel", () => {
       ...items,
     ];
     expect(achievementBadgeLabel(t, "watch_count", mixed)).toBe("視聴 50 作品");
+  });
+});
+
+describe("achievementShareMessage", () => {
+  const completion = achievement({
+    kind: "season_completion",
+    threshold: null,
+    work: { annictWorkId: 1, title: "作品A" },
+  });
+  const base = {
+    season: "2026-autumn",
+    profileUrl: "https://example.com/mio",
+    appUrl: "https://example.com",
+  };
+
+  it("今期完走は作品名とクール、名刺の URL を載せる", () => {
+    expect(
+      achievementShareMessage(t, { ...base, achievement: completion }),
+    ).toBe(
+      [
+        "2026年秋アニメ「作品A」を全話完走しました！",
+        "私のアニメ名刺はこちら",
+        "https://example.com/mio",
+        "#アニ名刺",
+      ].join("\n"),
+    );
+  });
+
+  it("名刺を公開していなければアプリの URL を載せる", () => {
+    const lines = achievementShareMessage(t, {
+      ...base,
+      achievement: completion,
+      profileUrl: null,
+    }).split("\n");
+    expect(lines.slice(1, 3)).toEqual([
+      "アニメの記録と名刺交換は「アニ名刺」で",
+      "https://example.com",
+    ]);
+  });
+
+  it.each([
+    [
+      { kind: "watch_count", threshold: 100 },
+      "これまでに見たアニメが 100 作品になりました！",
+    ],
+    [
+      { kind: "record_streak", threshold: 4 },
+      "4 週連続でアニメを記録しました！",
+    ],
+    [
+      { kind: "season_completion", threshold: null },
+      "実績「今期完走」を獲得しました！",
+    ],
+  ] as const)("%o の書き出しは「%s」", (item, headline) => {
+    const message = achievementShareMessage(t, { ...base, achievement: item });
+    expect(message.split("\n")[0]).toBe(headline);
   });
 });
