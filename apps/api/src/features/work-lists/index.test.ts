@@ -82,14 +82,12 @@ describe("作品リスト API", () => {
       {
         id: USER_ID,
         username: "テストユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: OTHER_USER_ID,
         username: "別ユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },

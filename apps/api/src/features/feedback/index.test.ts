@@ -65,7 +65,6 @@ describe("POST /feedback", () => {
     await db.insert(users).values({
       id: USER_A,
       username: "ユーザーA",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });

@@ -178,21 +178,18 @@ describe("公開 Tier 表 API", () => {
       {
         id: USER_ID,
         username: "見る側ユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: OTHER_USER_ID,
         username: "リスト所有者",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: THIRD_USER_ID,
         username: "3人目",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -321,7 +318,7 @@ describe("公開 Tier 表 API", () => {
       });
       await db
         .update(users)
-        .set({ isPublic: false })
+        .set({ basicVisibility: "friends" })
         .where(eq(users.id, OTHER_USER_ID));
       await insertCustomList(db, {
         userId: THIRD_USER_ID,
@@ -624,7 +621,7 @@ describe("公開 Tier 表 API", () => {
       await db.delete(blocks);
       await db
         .update(users)
-        .set({ isPublic: false })
+        .set({ basicVisibility: "friends" })
         .where(eq(users.id, OTHER_USER_ID));
       expect(
         (

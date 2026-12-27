@@ -1,3 +1,4 @@
+import { issueMeishiViewToken } from "../friends/qrExchangeToken";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
@@ -229,7 +230,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
       await db.insert(users).values({
         id: USER_ID,
         username: "既存ユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       });
@@ -283,7 +283,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
         await db.insert(users).values({
           id: USER_ID,
           username: "ユーザー",
-          isPublic: true,
           createdAt: now,
           updatedAt: now,
         });
@@ -327,7 +326,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
         await db.insert(users).values({
           id: USER_ID,
           username: "ユーザー",
-          isPublic: true,
           createdAt: now,
           updatedAt: now,
         });
@@ -355,7 +353,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
       await db.insert(users).values({
         id: USER_ID,
         username: "旧ユーザー名",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       });
@@ -366,10 +363,7 @@ describe("GET /me/profile & PUT /me/profile", () => {
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            username: "新ユーザー名",
-            isPublic: false,
-          }),
+          body: JSON.stringify({ username: "新ユーザー名" }),
         },
         {
           DB: env.DB,
@@ -379,20 +373,16 @@ describe("GET /me/profile & PUT /me/profile", () => {
       );
 
       expect(res.status).toBe(200);
-      const body = await res.json<{
-        username: string;
-        isPublic: boolean;
-      }>();
+      const body = await res.json<{ username: string }>();
       expect(body.username).toBe("新ユーザー名");
-      expect(body.isPublic).toBe(false);
     });
 
-    it("PUT /me/profile: isPublic 未指定の更新は既存の公開設定を維持する", async () => {
+    it("PUT /me/profile: プロフィールの更新では公開範囲を変えない", async () => {
       const now = new Date();
       await db.insert(users).values({
         id: USER_ID,
         username: "非公開ユーザー",
-        isPublic: false,
+        basicVisibility: "friends",
         createdAt: now,
         updatedAt: now,
       });
@@ -416,21 +406,20 @@ describe("GET /me/profile & PUT /me/profile", () => {
       const body = await res.json<{
         username: string;
         bio: string | null;
-        isPublic: boolean;
+        basicVisibility: string;
       }>();
       expect(body.bio).toBe("自己紹介を更新");
-      expect(body.isPublic).toBe(false);
+      expect(body.basicVisibility).toBe("friends");
     });
 
     describe("PUT /me/profile/visibility", () => {
-      it("is_public だけを更新し、他のプロフィール項目は変えない", async () => {
+      it("指定した公開範囲だけを更新し、他の公開範囲とプロフィール項目は変えない", async () => {
         const now = new Date();
         await db.insert(users).values({
           id: USER_ID,
           username: "表示名そのまま",
           bio: "自己紹介そのまま",
           favoriteQuote: "名セリフそのまま",
-          isPublic: true,
           profileImageUrl: "http://localhost/avatar.png",
           createdAt: now,
           updatedAt: now,
@@ -442,7 +431,10 @@ describe("GET /me/profile & PUT /me/profile", () => {
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ isPublic: false }),
+            body: JSON.stringify({
+              basicVisibility: "friends",
+              watchHistoryVisibility: "private",
+            }),
           },
           testBindings(),
         );
@@ -452,22 +444,32 @@ describe("GET /me/profile & PUT /me/profile", () => {
           username: string;
           bio: string | null;
           favoriteQuote: string | null;
-          isPublic: boolean;
+          basicVisibility: string;
+          meishiVisibility: string;
+          achievementsVisibility: string;
+          watchHistoryVisibility: string;
+          oshiVisibility: string;
           profileImageUrl: string | null;
         }>();
-        expect(body.isPublic).toBe(false);
+        expect(body).toMatchObject({
+          basicVisibility: "friends",
+          meishiVisibility: "public",
+          achievementsVisibility: "public",
+          watchHistoryVisibility: "private",
+          oshiVisibility: "public",
+        });
         expect(body.username).toBe("表示名そのまま");
         expect(body.bio).toBe("自己紹介そのまま");
         expect(body.favoriteQuote).toBe("名セリフそのまま");
         expect(body.profileImageUrl).toBe("http://localhost/avatar.png");
       });
 
-      it("非公開から公開に切り替えられる", async () => {
+      it("基本情報を交換した相手だけから全体公開に戻せる", async () => {
         const now = new Date();
         await db.insert(users).values({
           id: USER_ID,
           username: "ユーザー",
-          isPublic: false,
+          basicVisibility: "friends",
           createdAt: now,
           updatedAt: now,
         });
@@ -478,24 +480,28 @@ describe("GET /me/profile & PUT /me/profile", () => {
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ isPublic: true }),
+            body: JSON.stringify({ basicVisibility: "public" }),
           },
           testBindings(),
         );
 
         expect(res.status).toBe(200);
-        const body = await res.json<{ isPublic: boolean }>();
-        expect(body.isPublic).toBe(true);
+        const body = await res.json<{ basicVisibility: string }>();
+        expect(body.basicVisibility).toBe("public");
       });
 
-      it("isPublic が boolean でなければ 400", async () => {
+      it.each([
+        ["基本情報を非公開", { basicVisibility: "private" }],
+        ["未知の値", { watchHistoryVisibility: "everyone" }],
+        ["何も指定しない", {}],
+      ])("%sは 400", async (_label, payload) => {
         const app = buildApp();
         const res = await app.request(
           "/me/profile/visibility",
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ isPublic: "yes" }),
+            body: JSON.stringify(payload),
           },
           testBindings(),
         );
@@ -509,7 +515,6 @@ describe("GET /me/profile & PUT /me/profile", () => {
       await db.insert(users).values({
         id: USER_ID,
         username: "kou050223@メイン垢",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       });
@@ -734,39 +739,50 @@ describe("GET /me/profile & PUT /me/profile", () => {
       ).not.toBeNull();
     });
 
-    it("公開プロフィールでは配信し、非公開化後は同じ URL に 404 を返す", async () => {
+    it("名刺が全体公開なら誰にでも、交換した相手だけなら署名付き URL にだけ配信し、非公開なら本人用の URL にだけ配信する", async () => {
       const app = buildApp();
+      const bindings = { ...testBindings(), QR_TOKEN_SECRET: "test_qr_secret" };
       const key = `meishi-assets/${USER_ID}/public-snapshot.png`;
       await env.AVATARS.put(key, new Uint8Array([1]), {
         httpMetadata: { contentType: "image/png" },
       });
-      await db
-        .insert(users)
-        .values({
-          id: USER_ID,
-          username: "public",
-          isPublic: true,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        })
-        .onConflictDoUpdate({ target: users.id, set: { isPublic: true } });
+      await db.insert(users).values({
+        id: USER_ID,
+        username: "public",
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      });
       const path = `/me/meishi-assets/${key}`;
-      const publicRes = await app.request(
-        path,
-        { method: "GET" },
-        testBindings(),
+      const get = (url: string) =>
+        app.request(url, { method: "GET" }, bindings);
+      const setMeishi = (meishiVisibility: "public" | "friends" | "private") =>
+        db.update(users).set({ meishiVisibility }).where(eq(users.id, USER_ID));
+      const token = await issueMeishiViewToken(
+        "test_qr_secret",
+        USER_ID,
+        "friends",
       );
-      expect(publicRes.status).toBe(200);
-      await db
-        .update(users)
-        .set({ isPublic: false })
-        .where(eq(users.id, USER_ID));
-      const privateRes = await app.request(
-        path,
-        { method: "GET" },
-        testBindings(),
+      const ownerToken = await issueMeishiViewToken(
+        "test_qr_secret",
+        USER_ID,
+        "owner",
       );
-      expect(privateRes.status).toBe(404);
+
+      expect((await get(path)).status).toBe(200);
+
+      await setMeishi("friends");
+      expect((await get(path)).status).toBe(404);
+      expect((await get(`${path}?t=${token}`)).status).toBe(200);
+      const otherToken = await issueMeishiViewToken(
+        "test_qr_secret",
+        "user_other",
+        "friends",
+      );
+      expect((await get(`${path}?t=${otherToken}`)).status).toBe(404);
+
+      await setMeishi("private");
+      expect((await get(`${path}?t=${token}`)).status).toBe(404);
+      expect((await get(`${path}?t=${ownerToken}`)).status).toBe(200);
     });
 
     it("公開スナップショットは任意画像の200件上限に数えない", async () => {
@@ -1058,14 +1074,12 @@ describe("DELETE /me（アカウント削除）", () => {
       {
         id: USER_ID,
         username: "削除する本人",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: OTHER_ID,
         username: "他ユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -1588,14 +1602,12 @@ describe("GET /me/deletion-summary（削除対象データの件数）", () => {
       {
         id: USER_ID,
         username: "本人",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: OTHER_ID,
         username: "他人",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -1810,7 +1822,6 @@ describe("ハンドル", () => {
       username: "既存の表示名",
       bio: "既存の自己紹介",
       favoriteQuote: "既存のセリフ",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -1839,7 +1850,6 @@ describe("ハンドル", () => {
       id: "user_other_handle",
       username: "別ユーザー",
       handle: "taken_handle",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -1858,7 +1868,6 @@ describe("ハンドル", () => {
         id: USER_ID,
         username: "自分",
         handle: "my_handle",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -1866,7 +1875,6 @@ describe("ハンドル", () => {
         id: "user_other_availability",
         username: "別ユーザー",
         handle: "taken_handle",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },

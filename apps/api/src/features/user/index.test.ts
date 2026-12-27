@@ -60,12 +60,13 @@ const TEST_BINDINGS = { DB: env.DB, AVATARS: env.AVATARS };
 async function insertPublicUser(
   db: Awaited<ReturnType<typeof setupTestDb>>,
   uid: string,
+  visibility: Partial<typeof users.$inferInsert> = {},
 ) {
   const now = new Date();
   await db.insert(users).values({
+    ...visibility,
     id: uid,
     username: "公開ユーザー",
-    isPublic: true,
     createdAt: now,
     updatedAt: now,
   });
@@ -130,7 +131,7 @@ describe("GET /user/:uid", () => {
     await db.insert(users).values({
       id: "user_private001",
       username: "秘密のユーザー",
-      isPublic: false,
+      basicVisibility: "friends",
       createdAt: now,
       updatedAt: now,
     });
@@ -151,7 +152,6 @@ describe("GET /user/:uid", () => {
       username: "公開ユーザー",
       bio: "自己紹介です",
       favoriteQuote: "好きな言葉",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -187,7 +187,6 @@ describe("GET /user/:uid", () => {
       id: "user_ogp001",
       username: "OGPユーザー",
       bio: "HTML確認用",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -219,7 +218,6 @@ describe("GET /user/:uid", () => {
     await db.insert(users).values({
       id: "user_ogp002",
       username: "Web正規ユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -254,7 +252,9 @@ describe("GET /user/:uid", () => {
 
   describe("視聴サマリ", () => {
     it("OGP HTML に視聴サマリとスナップショット注記を含める", async () => {
-      await insertPublicUser(db, "user_summary001");
+      await insertPublicUser(db, "user_summary001", {
+        watchHistoryVisibility: "public",
+      });
       await insertWatchData(db, "user_summary001");
 
       const app = buildApp();
@@ -275,7 +275,9 @@ describe("GET /user/:uid", () => {
     });
 
     it("JSON レスポンスに watchSummary を含める", async () => {
-      await insertPublicUser(db, "user_summary002");
+      await insertPublicUser(db, "user_summary002", {
+        watchHistoryVisibility: "public",
+      });
       await insertWatchData(db, "user_summary002");
 
       const app = buildApp();
@@ -290,17 +292,18 @@ describe("GET /user/:uid", () => {
           watchedCount: number;
           watchingCount: number;
           wannaWatchCount: number;
-          favoriteCount: number;
-          favoriteTitles: string[];
           syncedAt: string | null;
         };
+        favorites: { count: number; titles: string[] };
       }>();
-      expect(body.watchSummary.watchedCount).toBe(2);
-      expect(body.watchSummary.watchingCount).toBe(1);
-      expect(body.watchSummary.wannaWatchCount).toBe(0);
-      expect(body.watchSummary.favoriteCount).toBe(1);
-      expect(body.watchSummary.favoriteTitles).toEqual(["作品A"]);
-      expect(body.watchSummary.syncedAt).toBe("2026-10-13T00:00:00.000Z");
+      expect(body.watchSummary).toEqual({
+        watchedCount: 2,
+        watchingCount: 1,
+        wannaWatchCount: 0,
+        // 推しの登録日（10/13）は混ぜない
+        syncedAt: "2026-10-12T00:00:00.000Z",
+      });
+      expect(body.favorites).toEqual({ count: 1, titles: ["作品A"] });
     });
 
     it("キャッシュが無いユーザーはサマリを出さず従来どおりの OGP を返す", async () => {
@@ -366,7 +369,9 @@ describe("GET /user/:uid", () => {
     }
 
     it("直近 24 時間以内の記録があれば最新 1 件を返す", async () => {
-      await insertPublicUser(db, "user_nw001");
+      await insertPublicUser(db, "user_nw001", {
+        watchHistoryVisibility: "public",
+      });
       const now = new Date();
       await db.insert(annictWorks).values([
         {
@@ -438,7 +443,9 @@ describe("GET /user/:uid", () => {
     });
 
     it("24 時間より古い記録しか無ければ nowWatching は null", async () => {
-      await insertPublicUser(db, "user_nw002");
+      await insertPublicUser(db, "user_nw002", {
+        watchHistoryVisibility: "public",
+      });
       await db.insert(annictWorks).values({
         annictWorkId: 3001,
         title: "旧作",
@@ -462,7 +469,9 @@ describe("GET /user/:uid", () => {
     });
 
     it("記録が無ければ nowWatching は null", async () => {
-      await insertPublicUser(db, "user_nw003");
+      await insertPublicUser(db, "user_nw003", {
+        watchHistoryVisibility: "public",
+      });
 
       const app = buildApp();
       const res = await app.request(
@@ -503,7 +512,7 @@ describe("GET /user/:uid", () => {
       expect(res.headers.get("vary")).toContain("Accept");
     });
 
-    it("HTML レスポンスの Cache-Control は private（閲覧者依存のブロック判定があるため共有キャッシュ不可）", async () => {
+    it("HTML レスポンスは閲覧者との関係で中身が変わるので保存させない", async () => {
       await insertPublicUser(db, "user_cache001");
 
       const app = buildApp();
@@ -513,9 +522,7 @@ describe("GET /user/:uid", () => {
         TEST_BINDINGS,
       );
       expect(res.status).toBe(200);
-      const cacheControl = res.headers.get("cache-control") ?? "";
-      expect(cacheControl).toContain("private");
-      expect(cacheControl).not.toContain("public");
+      expect(res.headers.get("cache-control")).toBe("no-store");
     });
   });
 
@@ -549,7 +556,6 @@ describe("GET /user/:uid", () => {
         id: uid,
         username: "名刺持ちユーザー",
         profileImageUrl: "https://img.example/avatar.png",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       });
@@ -587,7 +593,6 @@ describe("GET /user/:uid", () => {
         id: uid,
         username: "アバターのみ",
         profileImageUrl: "https://img.example/avatar.png",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       });
@@ -709,7 +714,6 @@ describe("GET /user/by-handle/:handle", () => {
       id: "user_handle_json",
       username: "ハンドルユーザー",
       handle: "public_handle",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
@@ -736,7 +740,6 @@ describe("GET /user/by-handle/:handle", () => {
       id: "user_handle_ogp",
       username: "ハンドルユーザー",
       handle: "ogp_handle",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });

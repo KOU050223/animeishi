@@ -21,14 +21,12 @@ describe("worksRepository", () => {
       {
         id: USER_ID,
         username: "テストユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: ANOTHER_USER_ID,
         username: "別のユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },

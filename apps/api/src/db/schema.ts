@@ -23,3 +23,4 @@ export * from "@api/features/season-bests/schema.db";
 export * from "@api/features/notifications/schema.db";
 export * from "@api/features/announcements/schema.db";
 export * from "@api/features/meishi-cards/schema.db";
+export * from "@api/features/achievements/schema.db";

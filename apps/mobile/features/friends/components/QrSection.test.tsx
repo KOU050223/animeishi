@@ -204,7 +204,7 @@ let mockProfile:
   | {
       username: string;
       handle?: string | undefined;
-      isPublic?: boolean | undefined;
+      basicVisibility?: "public" | "friends" | undefined;
     }
   | undefined = {
   username: "テストユーザー",
@@ -705,8 +705,8 @@ describe("マイQR（QR コード生成）", () => {
     );
   });
 
-  it("プロフィールが非公開のとき警告を出し、「公開設定を開く」でプロフィール編集へ遷移する（issue #676）", async () => {
-    mockProfile = { username: "テストユーザー", isPublic: false };
+  it("基本情報が交換した相手だけのとき警告を出し、「公開設定を開く」でプロフィール編集へ遷移する（issue #676）", async () => {
+    mockProfile = { username: "テストユーザー", basicVisibility: "friends" };
     loggedInUser({ userId: USER_ID });
     await render(<QrSection />, { wrapper });
 
@@ -724,10 +724,10 @@ describe("マイQR（QR コード生成）", () => {
     expect(mockPush).toHaveBeenCalledWith("/profile-edit");
   });
 
-  it.each([true, undefined])(
-    "プロフィールの isPublic が %s のとき警告は出さない",
-    async (isPublic) => {
-      mockProfile = { username: "テストユーザー", isPublic };
+  it.each(["public" as const, undefined])(
+    "基本情報の公開範囲が %s のとき警告は出さない",
+    async (basicVisibility) => {
+      mockProfile = { username: "テストユーザー", basicVisibility };
       loggedInUser({ userId: USER_ID });
       await render(<QrSection />, { wrapper });
 

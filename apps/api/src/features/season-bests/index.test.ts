@@ -91,7 +91,6 @@ describe("今期のマイベスト API", () => {
     await db.insert(users).values({
       id: USER_ID,
       username: "ベスト選者",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });

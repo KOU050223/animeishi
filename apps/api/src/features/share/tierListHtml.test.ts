@@ -79,7 +79,6 @@ describe("tier 表共有ページ HTML の固定", () => {
     await db.insert(users).values({
       id: OWNER_ID,
       username: "tier-owner",
-      isPublic: true,
       createdAt: NOW,
       updatedAt: NOW,
     });

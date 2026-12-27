@@ -332,9 +332,9 @@ function ProfilePublicSettings({ showToast }: { showToast: ShowToast }) {
   const items: PublicSettingItem[] = [
     {
       key: "profile",
-      label: t("プロフィールと名刺"),
+      label: t("基本情報を全体公開"),
       description: t(
-        "公開にすると、ひろばの「みつける」に名刺が掲載され、共有リンクや名刺の公開画像から誰でもプロフィールを見られるようになります。非公開にするとこれらはすべて見られなくなります",
+        "オンにすると、ひろばの「みつける」に載り、共有リンクから誰でもプロフィールを見られます。オフにすると、名前や自己紹介は交換した相手だけが見られます。名刺画像・視聴履歴・推しの公開範囲は別に決まります",
       ),
       visibility: publicSettings.profileVisibility,
     },

@@ -1,3 +1,4 @@
+import { sectionVisibleTo } from "../users/visibility";
 import {
   and,
   count,
@@ -71,13 +72,25 @@ export type PublicWorkListDetail = PublicWorkListRow & {
 
 export const PUBLIC_LIST_THUMBNAILS = 3;
 
+/** 1 件を開くとき。推しが「交換した相手だけ」の人のリストも、フレンドなら見える */
+function singleListVisibility(db: DrizzleDb, currentUserId: string) {
+  return and(
+    eq(workLists.isPublic, true),
+    sectionVisibleTo(db, users.basicVisibility, users.id, currentUserId),
+    sectionVisibleTo(db, users.oshiVisibility, users.id, currentUserId),
+    notBlockedBetween(db, currentUserId, workLists.userId),
+  );
+}
+
 function publicListVisibility(
   db: DrizzleDb,
   currentUserId: string,
 ): ReturnType<typeof and> {
   return and(
     eq(workLists.isPublic, true),
-    eq(users.isPublic, true),
+    // 一覧には作者名も出るので、基本情報と推しがどちらも全体公開の人だけ
+    eq(users.basicVisibility, "public"),
+    eq(users.oshiVisibility, "public"),
     notBlockedBetween(db, currentUserId, workLists.userId),
   );
 }
@@ -162,7 +175,7 @@ export function workListsRepository(db: DrizzleDb, currentUserId: string) {
       .from(workLists)
       .innerJoin(users, eq(workLists.userId, users.id))
       .where(
-        and(eq(workLists.id, id), publicListVisibility(db, currentUserId)),
+        and(eq(workLists.id, id), singleListVisibility(db, currentUserId)),
       );
     return rows[0];
   }

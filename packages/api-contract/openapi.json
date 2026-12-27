@@ -477,8 +477,58 @@
                         ]
                       }
                     },
-                    "watchSummary": {
+                    "sections": {
                       "type": "object",
+                      "properties": {
+                        "meishi": {
+                          "type": "string",
+                          "enum": [
+                            "visible",
+                            "friends_only",
+                            "hidden"
+                          ],
+                          "description": "visible: 中身を返す / friends_only: 交換すると見られる（見出しだけ出す） / hidden: 見出しも出さない"
+                        },
+                        "achievements": {
+                          "type": "string",
+                          "enum": [
+                            "visible",
+                            "friends_only",
+                            "hidden"
+                          ],
+                          "description": "visible: 中身を返す / friends_only: 交換すると見られる（見出しだけ出す） / hidden: 見出しも出さない"
+                        },
+                        "watchHistory": {
+                          "type": "string",
+                          "enum": [
+                            "visible",
+                            "friends_only",
+                            "hidden"
+                          ],
+                          "description": "visible: 中身を返す / friends_only: 交換すると見られる（見出しだけ出す） / hidden: 見出しも出さない"
+                        },
+                        "oshi": {
+                          "type": "string",
+                          "enum": [
+                            "visible",
+                            "friends_only",
+                            "hidden"
+                          ],
+                          "description": "visible: 中身を返す / friends_only: 交換すると見られる（見出しだけ出す） / hidden: 見出しも出さない"
+                        }
+                      },
+                      "required": [
+                        "meishi",
+                        "achievements",
+                        "watchHistory",
+                        "oshi"
+                      ]
+                    },
+                    "watchSummary": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "properties": {
                         "watchedCount": {
                           "type": "number"
@@ -488,15 +538,6 @@
                         },
                         "wannaWatchCount": {
                           "type": "number"
-                        },
-                        "favoriteCount": {
-                          "type": "number"
-                        },
-                        "favoriteTitles": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
                         },
                         "syncedAt": {
                           "type": [
@@ -509,8 +550,6 @@
                         "watchedCount",
                         "watchingCount",
                         "wannaWatchCount",
-                        "favoriteCount",
-                        "favoriteTitles",
                         "syncedAt"
                       ]
                     },
@@ -567,6 +606,75 @@
                         "hostedImageUrl",
                         "recordedAt"
                       ]
+                    },
+                    "favorites": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "count": {
+                          "type": "number"
+                        },
+                        "titles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "count",
+                        "titles"
+                      ]
+                    },
+                    "achievements": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "watch_count",
+                              "record_streak",
+                              "season_completion"
+                            ]
+                          },
+                          "threshold": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "work": {
+                            "type": "object",
+                            "properties": {
+                              "annictWorkId": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "annictWorkId",
+                              "title"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "threshold"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -579,8 +687,11 @@
                     "meishiSnapshotUrl",
                     "genres",
                     "socialLinks",
+                    "sections",
                     "watchSummary",
-                    "nowWatching"
+                    "nowWatching",
+                    "favorites",
+                    "achievements"
                   ]
                 }
               },
@@ -593,7 +704,7 @@
             }
           },
           "404": {
-            "description": "存在しない・非公開・ブロック関係にある",
+            "description": "存在しない・基本情報が交換した相手だけで未交換・ブロック関係にある",
             "content": {
               "application/json": {
                 "schema": {
@@ -738,8 +849,58 @@
                         ]
                       }
                     },
-                    "watchSummary": {
+                    "sections": {
                       "type": "object",
+                      "properties": {
+                        "meishi": {
+                          "type": "string",
+                          "enum": [
+                            "visible",
+                            "friends_only",
+                            "hidden"
+                          ],
+                          "description": "visible: 中身を返す / friends_only: 交換すると見られる（見出しだけ出す） / hidden: 見出しも出さない"
+                        },
+                        "achievements": {
+                          "type": "string",
+                          "enum": [
+                            "visible",
+                            "friends_only",
+                            "hidden"
+                          ],
+                          "description": "visible: 中身を返す / friends_only: 交換すると見られる（見出しだけ出す） / hidden: 見出しも出さない"
+                        },
+                        "watchHistory": {
+                          "type": "string",
+                          "enum": [
+                            "visible",
+                            "friends_only",
+                            "hidden"
+                          ],
+                          "description": "visible: 中身を返す / friends_only: 交換すると見られる（見出しだけ出す） / hidden: 見出しも出さない"
+                        },
+                        "oshi": {
+                          "type": "string",
+                          "enum": [
+                            "visible",
+                            "friends_only",
+                            "hidden"
+                          ],
+                          "description": "visible: 中身を返す / friends_only: 交換すると見られる（見出しだけ出す） / hidden: 見出しも出さない"
+                        }
+                      },
+                      "required": [
+                        "meishi",
+                        "achievements",
+                        "watchHistory",
+                        "oshi"
+                      ]
+                    },
+                    "watchSummary": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
                       "properties": {
                         "watchedCount": {
                           "type": "number"
@@ -749,15 +910,6 @@
                         },
                         "wannaWatchCount": {
                           "type": "number"
-                        },
-                        "favoriteCount": {
-                          "type": "number"
-                        },
-                        "favoriteTitles": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
                         },
                         "syncedAt": {
                           "type": [
@@ -770,8 +922,6 @@
                         "watchedCount",
                         "watchingCount",
                         "wannaWatchCount",
-                        "favoriteCount",
-                        "favoriteTitles",
                         "syncedAt"
                       ]
                     },
@@ -828,6 +978,75 @@
                         "hostedImageUrl",
                         "recordedAt"
                       ]
+                    },
+                    "favorites": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "count": {
+                          "type": "number"
+                        },
+                        "titles": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "count",
+                        "titles"
+                      ]
+                    },
+                    "achievements": {
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "watch_count",
+                              "record_streak",
+                              "season_completion"
+                            ]
+                          },
+                          "threshold": {
+                            "type": [
+                              "number",
+                              "null"
+                            ]
+                          },
+                          "work": {
+                            "type": "object",
+                            "properties": {
+                              "annictWorkId": {
+                                "type": "number"
+                              },
+                              "title": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "annictWorkId",
+                              "title"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "threshold"
+                        ]
+                      }
                     }
                   },
                   "required": [
@@ -840,8 +1059,11 @@
                     "meishiSnapshotUrl",
                     "genres",
                     "socialLinks",
+                    "sections",
                     "watchSummary",
-                    "nowWatching"
+                    "nowWatching",
+                    "favorites",
+                    "achievements"
                   ]
                 }
               },
@@ -854,7 +1076,7 @@
             }
           },
           "404": {
-            "description": "存在しない・非公開・ブロック関係にある",
+            "description": "存在しない・基本情報が交換した相手だけで未交換・ブロック関係にある",
             "content": {
               "application/json": {
                 "schema": {
@@ -1320,8 +1542,44 @@
                         "null"
                       ]
                     },
-                    "isPublic": {
-                      "type": "boolean"
+                    "basicVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends"
+                      ]
+                    },
+                    "meishiVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "achievementsVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "watchHistoryVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "oshiVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
                     },
                     "profileImageUrl": {
                       "type": [
@@ -1396,7 +1654,11 @@
                     "handle",
                     "bio",
                     "favoriteQuote",
-                    "isPublic",
+                    "basicVisibility",
+                    "meishiVisibility",
+                    "achievementsVisibility",
+                    "watchHistoryVisibility",
+                    "oshiVisibility",
                     "profileImageUrl",
                     "createdAt",
                     "updatedAt",
@@ -1504,9 +1766,6 @@
                   },
                   "favoriteQuote": {
                     "type": "string"
-                  },
-                  "isPublic": {
-                    "type": "boolean"
                   }
                 }
               }
@@ -1545,8 +1804,44 @@
                         "null"
                       ]
                     },
-                    "isPublic": {
-                      "type": "boolean"
+                    "basicVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends"
+                      ]
+                    },
+                    "meishiVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "achievementsVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "watchHistoryVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "oshiVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
                     },
                     "profileImageUrl": {
                       "type": [
@@ -1567,7 +1862,11 @@
                     "handle",
                     "bio",
                     "favoriteQuote",
-                    "isPublic",
+                    "basicVisibility",
+                    "meishiVisibility",
+                    "achievementsVisibility",
+                    "watchHistoryVisibility",
+                    "oshiVisibility",
                     "profileImageUrl",
                     "createdAt",
                     "updatedAt"
@@ -1754,7 +2053,7 @@
         "tags": [
           "me"
         ],
-        "summary": "プロフィールの公開設定を更新する",
+        "summary": "マイページのセクションごとの公開範囲を更新する（指定したものだけ変える）",
         "security": [
           {
             "bearerAuth": []
@@ -1767,13 +2066,47 @@
               "schema": {
                 "type": "object",
                 "properties": {
-                  "isPublic": {
-                    "type": "boolean"
+                  "basicVisibility": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "friends"
+                    ]
+                  },
+                  "meishiVisibility": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "friends",
+                      "private"
+                    ]
+                  },
+                  "achievementsVisibility": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "friends",
+                      "private"
+                    ]
+                  },
+                  "watchHistoryVisibility": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "friends",
+                      "private"
+                    ]
+                  },
+                  "oshiVisibility": {
+                    "type": "string",
+                    "enum": [
+                      "public",
+                      "friends",
+                      "private"
+                    ]
                   }
                 },
-                "required": [
-                  "isPublic"
-                ]
+                "minProperties": 1
               }
             }
           }
@@ -1810,8 +2143,44 @@
                         "null"
                       ]
                     },
-                    "isPublic": {
-                      "type": "boolean"
+                    "basicVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends"
+                      ]
+                    },
+                    "meishiVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "achievementsVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "watchHistoryVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "oshiVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
                     },
                     "profileImageUrl": {
                       "type": [
@@ -1832,7 +2201,11 @@
                     "handle",
                     "bio",
                     "favoriteQuote",
-                    "isPublic",
+                    "basicVisibility",
+                    "meishiVisibility",
+                    "achievementsVisibility",
+                    "watchHistoryVisibility",
+                    "oshiVisibility",
                     "profileImageUrl",
                     "createdAt",
                     "updatedAt"
@@ -2013,8 +2386,44 @@
                         "null"
                       ]
                     },
-                    "isPublic": {
-                      "type": "boolean"
+                    "basicVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends"
+                      ]
+                    },
+                    "meishiVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "achievementsVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "watchHistoryVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
+                    },
+                    "oshiVisibility": {
+                      "type": "string",
+                      "enum": [
+                        "public",
+                        "friends",
+                        "private"
+                      ]
                     },
                     "profileImageUrl": {
                       "type": [
@@ -2035,7 +2444,11 @@
                     "handle",
                     "bio",
                     "favoriteQuote",
-                    "isPublic",
+                    "basicVisibility",
+                    "meishiVisibility",
+                    "achievementsVisibility",
+                    "watchHistoryVisibility",
+                    "oshiVisibility",
                     "profileImageUrl",
                     "createdAt",
                     "updatedAt"
@@ -24470,6 +24883,10 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "available": {
+                      "type": "boolean",
+                      "description": "どちらかが視聴履歴を非公開にしていると false。共通点のセクションごと出さない"
+                    },
                     "watchingTogether": {
                       "type": "array",
                       "items": {
@@ -24550,6 +24967,7 @@
                     }
                   },
                   "required": [
+                    "available",
                     "watchingTogether",
                     "watchedTogetherCount",
                     "favoriteTogether",

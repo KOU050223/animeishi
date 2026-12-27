@@ -1,3 +1,4 @@
+import { activityVisibleToFriends } from "../users/visibility";
 import { and, desc, eq, exists, inArray, or, sql } from "drizzle-orm";
 import type { DrizzleDb } from "@api/db/client";
 import {
@@ -279,7 +280,7 @@ export function friendsRepository(
     },
 
     async getFriendUpdates(friendId: string): Promise<{
-      friendIsPublic: boolean;
+      meishiVisible: boolean;
       items: FriendUpdateActivityRow[];
     }> {
       const friendRow = await db.query.friends.findFirst({
@@ -294,11 +295,9 @@ export function friendsRepository(
 
       const target = await db.query.users.findFirst({
         where: eq(users.id, friendId),
-        columns: { isPublic: true },
+        columns: { meishiVisibility: true },
       });
-      if (!target?.isPublic) {
-        return { friendIsPublic: false, items: [] };
-      }
+      const meishiVisible = !!target && target.meishiVisibility !== "private";
 
       const season = currentAnnictSeason();
       const alternateSeason = season.replace(/-autumn$/, "-fall");
@@ -331,7 +330,12 @@ export function friendsRepository(
               db
                 .select({ one: sql`1` })
                 .from(users)
-                .where(and(eq(users.id, friendId), eq(users.isPublic, true))),
+                .where(
+                  and(
+                    eq(users.id, friendId),
+                    activityVisibleToFriends(activities.type),
+                  ),
+                ),
             ),
             exists(
               db
@@ -351,7 +355,7 @@ export function friendsRepository(
         .limit(FRIEND_UPDATES_LIMIT);
 
       return {
-        friendIsPublic: true,
+        meishiVisible,
         items: rows.flatMap((row) => {
           const type = row.type;
           if (!isFriendUpdateActivityType(type)) return [];

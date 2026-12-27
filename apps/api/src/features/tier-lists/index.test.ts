@@ -121,14 +121,12 @@ describe("tier 表 API", () => {
       {
         id: USER_ID,
         username: "テストユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: OTHER_USER_ID,
         username: "別ユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -598,10 +596,19 @@ describe("tier 表 API", () => {
     });
 
     describe("活動フィードへの記録", () => {
-      it("POST: 新規作成時に活動（tier_list_created）を記録し、upsert では重複記録しない", async () => {
+      it("POST: 公開で新規作成したときに活動（tier_list_created）を記録し、upsert では重複記録しない", async () => {
         const app = buildApp();
-        await createSeasonList(app);
-        await createSeasonList(app);
+        const body = { ...seasonBody(), isPublic: true };
+        await app.request(
+          "/me/tier-lists",
+          jsonBody("POST", body),
+          TEST_BINDINGS,
+        );
+        await app.request(
+          "/me/tier-lists",
+          jsonBody("POST", body),
+          TEST_BINDINGS,
+        );
 
         const acts = await db.query.activities.findMany();
         const created = acts.filter((a) => a.type === "tier_list_created");
@@ -610,6 +617,13 @@ describe("tier 表 API", () => {
           kind: "season",
           season: SEASON,
         });
+      });
+
+      it("POST: 非公開で作成したティア表はタイトルを近況に載せないので記録しない", async () => {
+        await createSeasonList(buildApp());
+
+        const acts = await db.query.activities.findMany();
+        expect(acts.filter((a) => a.type === "tier_list_created")).toEqual([]);
       });
 
       it("POST /:id/share: 共有発行時に活動（tier_list_shared）を記録し、再発行では記録しない", async () => {

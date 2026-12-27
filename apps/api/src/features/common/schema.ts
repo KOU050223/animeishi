@@ -21,6 +21,10 @@ export const getCommonRoute = createRoute({
       content: {
         "application/json": {
           schema: z.object({
+            available: z.boolean().openapi({
+              description:
+                "どちらかが視聴履歴を非公開にしていると false。共通点のセクションごと出さない",
+            }),
             watchingTogether: z.array(workSchema),
             watchedTogetherCount: z.number().int(),
             favoriteTogether: z.array(workSchema),

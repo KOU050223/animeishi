@@ -13,7 +13,8 @@ export const common = app.openapi(getCommonRoute, async (c) => {
   if (!(await repo.isAllowed(id))) {
     return c.json({ error: "Forbidden", code: "forbidden" }, 403);
   }
-  const data = await repo.getCommon(id);
+  const shared = await repo.sharedSections(id);
+  const data = await repo.getCommon(id, shared);
   const withImage = (works: { annictWorkId: number; title: string }[]) =>
     works.map((work) => ({
       ...work,
@@ -21,6 +22,7 @@ export const common = app.openapi(getCommonRoute, async (c) => {
     }));
   return c.json(
     {
+      available: shared.watchHistory,
       watchingTogether: withImage(data.watchingTogether),
       watchedTogetherCount: data.watchedTogetherCount,
       favoriteTogether: withImage(data.favoriteTogether),

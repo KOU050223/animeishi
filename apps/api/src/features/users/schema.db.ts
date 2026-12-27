@@ -16,7 +16,33 @@ export const users = sqliteTable(
     handle: text("handle"),
     bio: text("bio"),
     favoriteQuote: text("favorite_quote"),
-    isPublic: integer("is_public", { mode: "boolean" }).notNull().default(true),
+    // 公開範囲はセクションごと（docs/17_mypage-design.md）。基本情報に private が無いのは、
+    // 交換した相手のフレンド一覧や申請にも名前を出せなくなり、交換が成り立たないため。
+    // CHECK 制約をテーブルに足すと drizzle-kit が users を作り直す SQL を出し、
+    // 参照する子テーブルが ON DELETE CASCADE で消えうるので、列の CHECK はマイグレーションに手で書く
+    basicVisibility: text("basic_visibility", { enum: ["public", "friends"] })
+      .notNull()
+      .default("public"),
+    meishiVisibility: text("meishi_visibility", {
+      enum: ["public", "friends", "private"],
+    })
+      .notNull()
+      .default("public"),
+    achievementsVisibility: text("achievements_visibility", {
+      enum: ["public", "friends", "private"],
+    })
+      .notNull()
+      .default("public"),
+    watchHistoryVisibility: text("watch_history_visibility", {
+      enum: ["public", "friends", "private"],
+    })
+      .notNull()
+      .default("friends"),
+    oshiVisibility: text("oshi_visibility", {
+      enum: ["public", "friends", "private"],
+    })
+      .notNull()
+      .default("public"),
     publicListExclusion: text("public_list_exclusion"),
     profileImageUrl: text("profile_image_url"),
     defaultMeishiCardId: text("default_meishi_card_id"),

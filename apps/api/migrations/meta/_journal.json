@@ -421,6 +421,20 @@
       "when": 1797558310300,
       "tag": "0059_meishi_cards",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "6",
+      "when": 1798379477773,
+      "tag": "0060_section_visibility",
+      "breakpoints": true
+    },
+    {
+      "idx": 61,
+      "version": "6",
+      "when": 1798379487053,
+      "tag": "0061_drop_users_is_public",
+      "breakpoints": true
     }
   ]
 }

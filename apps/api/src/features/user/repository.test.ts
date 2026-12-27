@@ -29,21 +29,19 @@ describe("findUserWatchSummary", () => {
       {
         id: USER_ID,
         username: "テストユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: ANOTHER_USER_ID,
         username: "別のユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
     ]);
   });
 
-  it("キャッシュが無いユーザーは全て 0 件・syncedAt は null", async () => {
+  it("キャッシュが無いユーザーは全て 0 件・更新日時は null", async () => {
     const summary = await findUserWatchSummary(db, USER_ID);
     expect(summary).toEqual({
       watchedCount: 0,
@@ -51,7 +49,8 @@ describe("findUserWatchSummary", () => {
       wannaWatchCount: 0,
       favoriteCount: 0,
       favoriteTitles: [],
-      syncedAt: null,
+      watchSyncedAt: null,
+      favoriteSyncedAt: null,
     });
   });
 
@@ -115,7 +114,7 @@ describe("findUserWatchSummary", () => {
     ]);
   });
 
-  it("syncedAt は watch_history / favorites の最新時刻のうち新しい方", async () => {
+  it("視聴履歴と推しの更新日時を別々に返す", async () => {
     await insertWork(db, 1001, "作品1001");
     await db.insert(watchHistory).values({
       userId: USER_ID,
@@ -130,6 +129,7 @@ describe("findUserWatchSummary", () => {
     });
 
     const summary = await findUserWatchSummary(db, USER_ID);
-    expect(summary.syncedAt).toEqual(new Date("2026-10-12T00:00:00Z"));
+    expect(summary.watchSyncedAt).toEqual(new Date("2026-10-10T00:00:00Z"));
+    expect(summary.favoriteSyncedAt).toEqual(new Date("2026-10-12T00:00:00Z"));
   });
 });

@@ -1,3 +1,7 @@
+import {
+  activityVisibleToFriends,
+  visibleToFriends,
+} from "../users/visibility";
 import { and, desc, eq, gte, inArray, lt, lte, sql } from "drizzle-orm";
 import type { DrizzleDb } from "@api/db/client";
 import { activities, annictWorks, friends, users } from "@api/db/schema";
@@ -93,7 +97,7 @@ export function feedRepository(db: DrizzleDb, currentUserId: string) {
         .where(
           and(
             inArray(activities.userId, friendIds),
-            eq(users.isPublic, true),
+            activityVisibleToFriends(activities.type),
             notBlockedBetween(db, currentUserId, activities.userId),
             opts.cursor !== undefined
               ? lt(activities.id, opts.cursor)
@@ -145,7 +149,7 @@ export function feedRepository(db: DrizzleDb, currentUserId: string) {
         .where(
           and(
             inArray(activities.userId, friendIds),
-            eq(users.isPublic, true),
+            visibleToFriends(users.watchHistoryVisibility),
             notBlocked,
             eq(activities.type, "watch_status"),
             gte(activities.createdAt, opts.since),
@@ -184,7 +188,7 @@ export function feedRepository(db: DrizzleDb, currentUserId: string) {
         .where(
           and(
             inArray(activities.userId, friendIdList),
-            eq(users.isPublic, true),
+            visibleToFriends(users.watchHistoryVisibility),
             notBlocked,
             eq(activities.type, "watch_status"),
             gte(activities.createdAt, opts.since),

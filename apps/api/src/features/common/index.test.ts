@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { env } from "cloudflare:workers";
 import { Hono } from "hono";
@@ -48,7 +49,7 @@ describe("共通点 API", () => {
       {
         id: FRIEND,
         username: "フレンド",
-        isPublic: false,
+        basicVisibility: "friends",
         createdAt: now,
         updatedAt: now,
       },
@@ -96,6 +97,7 @@ describe("共通点 API", () => {
     expect(res.status).toBe(200);
     const body = await res.json<Record<string, unknown>>();
     expect(body).toMatchObject({
+      available: true,
       watchingTogether: [{ annictWorkId: 1, title: "一緒に視聴中" }],
       watchedTogetherCount: 1,
       favoriteTogether: [{ annictWorkId: 3, title: "共通の推し" }],
@@ -119,6 +121,56 @@ describe("共通点 API", () => {
       watchedTogetherCount: 0,
       favoriteTogether: [],
       conversationStarters: [{ annictWorkId: 1 }, { annictWorkId: 4 }],
+    });
+  });
+
+  it.each([
+    ["相手", FRIEND],
+    ["自分", ME],
+  ])(
+    "%sが視聴履歴を非公開にしていれば、共通点も話のきっかけも返さない",
+    async (_label, privateUser) => {
+      await db
+        .insert(friends)
+        .values({ userId: ME, friendId: FRIEND, createdAt: now });
+      await db
+        .update(users)
+        .set({ watchHistoryVisibility: "private" })
+        .where(eq(users.id, privateUser));
+      signInAs(ME);
+      const res = await app().request(
+        `/users/${FRIEND}/common`,
+        {},
+        { DB: env.DB },
+      );
+      expect(await res.json()).toEqual({
+        available: false,
+        watchingTogether: [],
+        watchedTogetherCount: 0,
+        favoriteTogether: [],
+        conversationStarters: [],
+      });
+    },
+  );
+
+  it("相手が推しを非公開にしていれば、共通の推しだけ返さない", async () => {
+    await db
+      .insert(friends)
+      .values({ userId: ME, friendId: FRIEND, createdAt: now });
+    await db
+      .update(users)
+      .set({ oshiVisibility: "private" })
+      .where(eq(users.id, FRIEND));
+    signInAs(ME);
+    const res = await app().request(
+      `/users/${FRIEND}/common`,
+      {},
+      { DB: env.DB },
+    );
+    expect(await res.json()).toMatchObject({
+      available: true,
+      watchedTogetherCount: 1,
+      favoriteTogether: [],
     });
   });
 

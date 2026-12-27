@@ -84,14 +84,12 @@ describe("作品評価 API", () => {
     await db.insert(users).values({
       id: USER_ID,
       username: "テストユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });
     await db.insert(users).values({
       id: OTHER_USER_ID,
       username: "別ユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });

@@ -16,7 +16,8 @@ export async function copyPublicCardSnapshot(
 ): Promise<string | null> {
   try {
     const sourceUser = await findUserById(db, friendId);
-    if (!sourceUser?.isPublic) return null;
+    // 交換が成り立つ相手なので「交換した相手だけ」の名刺も写してよい
+    if (!sourceUser || sourceUser.meishiVisibility === "private") return null;
     const source = await avatars.get(publicMeishiSnapshotKey(friendId));
     if (!source) return null;
     const key = exchangeCardSnapshotKey(ownerId);

@@ -106,7 +106,6 @@ describe("Annict ルート (Web 連携)", () => {
     await db.insert(users).values({
       id: USER_ID,
       username: "テストユーザー",
-      isPublic: true,
       createdAt: now,
       updatedAt: now,
     });

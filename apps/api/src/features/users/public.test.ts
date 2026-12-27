@@ -78,7 +78,6 @@ describe("公開名刺 API", () => {
       {
         id: USER_ID,
         username: "見る側ユーザー",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
@@ -87,21 +86,19 @@ describe("公開名刺 API", () => {
         username: "名刺の人",
         bio: "アニメ好きです",
         favoriteQuote: "好きなセリフ",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: THIRD_USER_ID,
         username: "3人目",
-        isPublic: true,
         createdAt: now,
         updatedAt: now,
       },
       {
         id: PRIVATE_USER_ID,
         username: "非公開の人",
-        isPublic: false,
+        basicVisibility: "friends",
         createdAt: now,
         updatedAt: now,
       },
@@ -370,7 +367,7 @@ describe("公開名刺 API", () => {
       );
       await db
         .update(users)
-        .set({ isPublic: false })
+        .set({ basicVisibility: "friends" })
         .where(eq(users.id, OTHER_USER_ID));
       const res = await app.request(
         `/users/${OTHER_USER_ID}/like`,
