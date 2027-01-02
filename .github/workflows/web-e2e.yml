@@ -33,8 +33,8 @@ concurrency:
 jobs:
   web-e2e:
     name: Web E2E
-    # フォーク PR には Secret が渡らず Clerk を使えない
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    # フォークと Dependabot の PR には Secret が渡らず Clerk を使えない
+    if: github.event_name == 'push' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
