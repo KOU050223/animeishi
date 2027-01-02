@@ -108,3 +108,8 @@ updates:
       # lightningcss 1.33 は react-native-css のコンパイラと噛み合わず、
       # Metro バンドルが "failed to deserialize ... Specifier" で落ちる。
       - dependency-name: "lightningcss"
+      # @react-native/babel-preset と metro が @babel/core ^7 に依存しており、
+      # 8 に上げると Metro バンドルと jest が落ちる（#1067）。
+      - dependency-name: "@babel/core"
+        update-types:
+          - "version-update:semver-major"

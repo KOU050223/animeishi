@@ -38,5 +38,5 @@ vp run @animeishi/web-e2e#e2e
 
 - Secret `E2E_CLERK_SECRET_KEY`（sk_test）と Variable `EXPO_PUBLIC_CLERK_PUBLISHABLE_KEY_PREVIEW`（pk_test）を使う
 - API の `.dev.vars` はジョブ内で書き出す。Annict はスタブ（issue #1047）を使うので値はダミー
-- フォーク PR では Secret が渡らないのでスキップする
+- フォークと Dependabot の PR では Secret が渡らないのでスキップする
 - 失敗時は Playwright のレポートを artifact に上げる
