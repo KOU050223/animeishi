@@ -8,7 +8,7 @@ import { BasicInfo } from "./BasicInfo";
 import { ProfileInfoSections } from "./ProfileInfoSections";
 import { ProfileSection } from "./ProfileSection";
 
-/** 自分のページの基本情報・称号・視聴履歴・推し。他人のページと同じ部品に、公開範囲と編集ボタンを足す */
+/** 自分のページの基本情報・実績・視聴履歴・推し。他人のページと同じ部品に、公開範囲と編集ボタンを足す */
 export function MyInfoSections({
   page,
   own,

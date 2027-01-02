@@ -15,8 +15,8 @@ export type EarnedAchievement = Pick<
 >;
 
 /**
- * 他人に見せる獲得済みの称号。視聴数と連続記録は D1 から計算し、今期完走は
- * 本人が称号を開いたときに残した判定結果（season_completions）を使う。
+ * 他人に見せる獲得済みの実績。視聴数と連続記録は D1 から計算し、今期完走は
+ * 本人が実績の画面を開いたときに残した判定結果（season_completions）を使う。
  */
 export async function earnedAchievementsOf(
   db: DrizzleDb,

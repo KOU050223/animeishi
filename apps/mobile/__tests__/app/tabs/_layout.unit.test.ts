@@ -24,7 +24,7 @@ describe("(tabs) layout", () => {
   });
 
   test.each(["_layout.tsx", "_layout.web.tsx"] as const)(
-    "%s のタブは ホーム / ライブラリ / ひろば / 名刺 の 4 つだけ",
+    "%s のタブは ホーム / ライブラリ / ひろば / 名刺帳 / マイページ の 5 つ",
     (file) => {
       const names = [
         ...layoutSource(file).matchAll(
@@ -32,23 +32,40 @@ describe("(tabs) layout", () => {
         ),
       ].map((m) => m[1]);
 
-      expect(names).toEqual(["(home)", "library", "hiroba", "card"]);
+      expect(names).toEqual([
+        "(home)",
+        "library",
+        "hiroba",
+        "meishicho",
+        "card",
+      ]);
     },
   );
 
-  test.each(["ライブラリタブ", "ひろばタブ", "名刺タブ"] as const)(
-    "%s のアクセシビリティラベルが両レイアウトにある",
-    (label) => {
-      expect(layoutSource("_layout.tsx")).toContain(
-        `accessibilityLabel={t("${label}")}`,
-      );
-      expect(layoutSource("_layout.web.tsx")).toContain(
-        `tabBarAccessibilityLabel: t("${label}")`,
-      );
-    },
-  );
+  test.each([
+    "ライブラリタブ",
+    "ひろばタブ",
+    "名刺帳タブ",
+    "マイページタブ",
+  ] as const)("%s のアクセシビリティラベルが両レイアウトにある", (label) => {
+    expect(layoutSource("_layout.tsx")).toContain(
+      `accessibilityLabel={t("${label}")}`,
+    );
+    expect(layoutSource("_layout.web.tsx")).toContain(
+      `tabBarAccessibilityLabel: t("${label}")`,
+    );
+  });
 
-  test("ネイティブの名刺タブのバッジは常に描画し 0 件で children を渡さない", () => {
+  test("名刺帳タブも Maestro E2E 用の testID を持つ", () => {
+    expect(layoutSource("_layout.tsx")).toContain(
+      'testID="meishicho-tab-button"',
+    );
+    expect(layoutSource("_layout.web.tsx")).toContain(
+      'tabBarButtonTestID: "meishicho-tab-button"',
+    );
+  });
+
+  test("ネイティブの名刺帳タブのバッジは常に描画し 0 件で children を渡さない", () => {
     const source = layoutSource("_layout.tsx");
     expect(source).toContain("<NativeTabs.Trigger.Badge");
     expect(source).toContain("hidden={friendRequestCount === 0}");

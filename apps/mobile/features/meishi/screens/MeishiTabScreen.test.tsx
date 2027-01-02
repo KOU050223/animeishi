@@ -9,40 +9,6 @@ import {
 import MeishiTabRoute from "@mobile/app/(tabs)/card/index";
 
 const mockPush = jest.fn();
-const mockRefetchFriends = jest.fn();
-let mockRequestCount = 0;
-let mockFriendsState: {
-  data:
-    | {
-        friendId: string;
-        createdAt: string;
-        source: string;
-        username: string;
-        bio: string | null;
-        favoriteQuote: string | null;
-        profileImageUrl: string | null;
-        meishiSnapshotUrl: string | null;
-      }[]
-    | undefined;
-  isLoading: boolean;
-  isError: boolean;
-} = {
-  data: [
-    {
-      friendId: "friend_1",
-      createdAt: "2026-11-10T09:00:00.000Z",
-      source: "qr",
-      username: "友達A",
-      bio: null,
-      favoriteQuote: null,
-      profileImageUrl: null,
-      meishiSnapshotUrl: null,
-    },
-  ],
-  isLoading: false,
-  isError: false,
-};
-
 jest.mock("expo-router/react-navigation", () => ({
   useHeaderHeight: () => 96,
 }));
@@ -140,25 +106,6 @@ jest.mock("@mobile/features/meishi/useMeishiLibrary", () => ({
   }),
 }));
 
-jest.mock("@mobile/features/friends/useFriends", () => ({
-  useFriends: () => ({
-    ...mockFriendsState,
-    refetch: mockRefetchFriends,
-  }),
-}));
-
-jest.mock("@mobile/features/friend-requests/useFriendRequests", () => ({
-  useFriendRequests: () => ({
-    data: {
-      received: Array.from({ length: mockRequestCount }, (_, index) => ({
-        id: index + 1,
-      })),
-      sent: [],
-    },
-    refetch: jest.fn(),
-  }),
-}));
-
 jest.mock("@mobile/features/achievements/useAchievements", () => ({
   useAchievements: () => ({
     data: {
@@ -194,25 +141,7 @@ jest.mock("@mobile/features/achievements/useAchievements", () => ({
 }));
 
 beforeEach(() => {
-  mockRequestCount = 0;
   mockPush.mockClear();
-  mockRefetchFriends.mockClear();
-  mockFriendsState = {
-    data: [
-      {
-        friendId: "friend_1",
-        createdAt: "2026-11-10T09:00:00.000Z",
-        source: "qr",
-        username: "友達A",
-        bio: null,
-        favoriteQuote: null,
-        profileImageUrl: null,
-        meishiSnapshotUrl: null,
-      },
-    ],
-    isLoading: false,
-    isError: false,
-  };
   Object.defineProperty(Platform, "OS", { value: "ios" });
 });
 
@@ -243,16 +172,14 @@ describe("MeishiTabScreen", () => {
     expect(mockPush).toHaveBeenCalledWith("/profile-edit");
   });
 
-  it("名刺・QR導線・編集リンク・実績・フレンドを1画面に出す", async () => {
+  it("名刺・編集リンク・実績を出し、交換とフレンドは名刺帳に任せる", async () => {
     await render(<MeishiTabRoute />);
 
     expect(screen.getByTestId("meishi-card-preview")).toBeTruthy();
-    expect(screen.getByTestId("meishi-show-qr-button")).toBeTruthy();
-    expect(screen.getByTestId("meishi-scan-qr-button")).toBeTruthy();
     expect(screen.getByText("名刺一覧（3 枚）")).toBeTruthy();
     expect(screen.getByTestId("meishi-achievements-summary")).toBeTruthy();
-    expect(screen.getByTestId("meishi-friends-preview")).toBeTruthy();
-    expect(screen.queryByTestId("meishi-tab-section-qr")).toBeNull();
+    expect(screen.queryByText("QR を見せる")).toBeNull();
+    expect(screen.queryByTestId("meishi-friends-preview")).toBeNull();
   });
 
   it("設定アイコンから設定画面を開く", async () => {
@@ -262,48 +189,12 @@ describe("MeishiTabScreen", () => {
     expect(mockPush).toHaveBeenCalledWith("/settings");
   });
 
-  it("QR を見せる・読み取るボタンから QR 交換画面を開く", async () => {
-    await render(<MeishiTabRoute />);
-
-    await fireEvent.press(screen.getByTestId("meishi-show-qr-button"));
-    expect(mockPush).toHaveBeenCalledWith("/qr-exchange?mode=generate");
-
-    await fireEvent.press(screen.getByTestId("meishi-scan-qr-button"));
-    expect(mockPush).toHaveBeenCalledWith("/qr-exchange?mode=scan");
-  });
-
-  it("フレンド見出し・申請ピル・すべて導線を出す", async () => {
-    mockRequestCount = 2;
-    await render(<MeishiTabRoute />);
-
-    expect(screen.getByText("フレンド 1 人")).toBeTruthy();
-    expect(screen.getByText("申請 2")).toBeTruthy();
-    expect(screen.getByText("友達A")).toBeTruthy();
-
-    await fireEvent.press(screen.getByTestId("meishi-friend-request-pill"));
-    expect(mockPush).toHaveBeenCalledWith("/friends?requests=open");
-
-    await fireEvent.press(screen.getByTestId("meishi-friends-show-all"));
-    expect(mockPush).toHaveBeenCalledWith("/friends");
-  });
-
   it("実績件数・最近の達成実績・エンブレムを出す", async () => {
     await render(<MeishiTabRoute />);
 
     expect(screen.getByTestId("meishi-achievement-emblems")).toBeTruthy();
     expect(screen.getByText("実績 2 / 3")).toBeTruthy();
     expect(screen.getByText("最近：視聴 10 作品")).toBeTruthy();
-  });
-
-  it("フレンド一覧の取得失敗時は 0 人として扱わず再試行を出す", async () => {
-    mockFriendsState = { data: undefined, isLoading: false, isError: true };
-    await render(<MeishiTabRoute />);
-
-    expect(screen.queryByText("フレンド 0 人")).toBeNull();
-    expect(screen.getByText("フレンド一覧の取得に失敗しました")).toBeTruthy();
-    mockRefetchFriends.mockClear();
-    await fireEvent.press(screen.getByTestId("meishi-friends-retry-button"));
-    expect(mockRefetchFriends).toHaveBeenCalledTimes(1);
   });
 
   it("透過ヘッダー分の上端余白を取る（iOS）", async () => {

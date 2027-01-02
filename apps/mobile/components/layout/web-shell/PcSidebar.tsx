@@ -44,9 +44,16 @@ const PRIMARY_ITEMS: readonly NavItemConfig[] = [
     testID: "pc-sidebar-hiroba",
   },
   {
+    key: "meishicho",
+    labelKey: "名刺帳",
+    icon: "people-outline",
+    href: "/(tabs)/meishicho",
+    testID: "pc-sidebar-meishicho",
+  },
+  {
     key: "card",
-    labelKey: "名刺",
-    icon: "id-card-outline",
+    labelKey: "マイページ",
+    icon: "person-circle-outline",
     href: "/(tabs)/card",
     testID: "pc-sidebar-card",
   },
@@ -103,7 +110,7 @@ export function PcSidebar({ activeKey }: { activeKey: SidebarNavKey | null }) {
             key={item.key}
             item={item}
             active={activeKey === item.key}
-            badgeCount={item.key === "card" ? friendRequestCount : 0}
+            badgeCount={item.key === "meishicho" ? friendRequestCount : 0}
             onPress={() => router.navigate(item.href)}
           />
         ))}

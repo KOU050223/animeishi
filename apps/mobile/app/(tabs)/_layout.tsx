@@ -48,18 +48,26 @@ export default function TabsLayout() {
           {tabIcon("compass-outline")}
         </NativeTabs.Trigger>
         <NativeTabs.Trigger
-          name="card"
-          accessibilityLabel={t("名刺タブ")}
-          testID="card-tab-button"
+          name="meishicho"
+          accessibilityLabel={t("名刺帳タブ")}
+          testID="meishicho-tab-button"
         >
-          <NativeTabs.Trigger.Label>{t("名刺")}</NativeTabs.Trigger.Label>
-          {tabIcon("id-card-outline")}
+          <NativeTabs.Trigger.Label>{t("名刺帳")}</NativeTabs.Trigger.Label>
+          {tabIcon("people-outline")}
           <NativeTabs.Trigger.Badge
             hidden={friendRequestCount === 0}
             {...(friendRequestBadgeText !== undefined
               ? { children: friendRequestBadgeText }
               : {})}
           />
+        </NativeTabs.Trigger>
+        <NativeTabs.Trigger
+          name="card"
+          accessibilityLabel={t("マイページタブ")}
+          testID="card-tab-button"
+        >
+          <NativeTabs.Trigger.Label>{t("マイページ")}</NativeTabs.Trigger.Label>
+          {tabIcon("person-circle-outline")}
         </NativeTabs.Trigger>
       </NativeTabs>
       <AnnouncementHost />

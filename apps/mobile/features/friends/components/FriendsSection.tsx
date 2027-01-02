@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import {
   View,
   Text,
@@ -39,25 +39,18 @@ function formatExchangedAt(iso: string, language: string): string {
   }).format(date);
 }
 
-export function FriendsSection() {
+export function FriendsSection({
+  header,
+  openRequestsWhenReceived = false,
+}: {
+  /** 一覧の上に固定で出すもの（名刺帳タブの QR ボタンなど） */
+  header?: ReactNode;
+  /** 届いた申請があれば最初から開いておく */
+  openRequestsWhenReceived?: boolean;
+} = {}) {
   const { t } = useTranslation();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
-  const params = useLocalSearchParams<{
-    requests?: string;
-    openedAt?: string;
-  }>();
-  const [requestVisibility, setRequestVisibility] = useState<{
-    param: string | undefined;
-    open: boolean;
-  } | null>(null);
-  const requestsOpenKey =
-    params.requests === "open" ? (params.openedAt ?? "initial") : undefined;
-  const showRequests =
-    requestVisibility !== null && requestVisibility.param === requestsOpenKey
-      ? requestVisibility.open
-      : params.requests === "open";
-
   const { data: friends, isLoading, isError, refetch } = useFriends();
   const { data: exchangeRecords, refetch: refetchRecords } =
     useExchangeRecords();
@@ -68,7 +61,10 @@ export function FriendsSection() {
   const { refetch: refetchThanks } = useFriendThanks();
   const received = friendRequests?.received ?? [];
   const sent = friendRequests?.sent ?? [];
-  const remove = useRemoveFriend();
+  const requests = useRequestsExpanded(
+    openRequestsWhenReceived && received.length > 0,
+  );
+  const confirmRemove = useConfirmRemoveFriend();
   const insets = useSafeAreaInsets();
 
   function openProfile(userId: string) {
@@ -76,10 +72,13 @@ export function FriendsSection() {
   }
 
   // useFocusEffect はコールバックの参照変化で購読し直すため、useCallback を残す。
+  // タブに置くと画面がマウントされたまま戻ってくるので、交換・承認の結果をフォーカスのたびに取り直す
   useFocusEffect(
     useCallback(() => {
+      void refetch();
+      void refetchRequests();
       void refetchThanks();
-    }, [refetchThanks]),
+    }, [refetch, refetchRequests, refetchThanks]),
   );
 
   function onRefresh() {
@@ -96,7 +95,124 @@ export function FriendsSection() {
     });
   }
 
-  function confirmRemove(friendId: string, name: string) {
+  if (isLoading) {
+    return (
+      <View className="flex-1 bg-background">
+        {header}
+        <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />
+      </View>
+    );
+  }
+
+  if (isError && !friends) {
+    return (
+      <View className="flex-1 bg-background">
+        {header}
+        <View className="flex-1 items-center justify-center px-8">
+          <Text className="text-danger text-center mb-4">
+            {t("フレンド一覧の取得に失敗しました")}
+          </Text>
+          <TouchableOpacity
+            className="bg-primary rounded-lg px-6 py-3"
+            onPress={() => refetch()}
+            accessibilityRole="button"
+            accessibilityLabel={t("フレンド一覧を再取得")}
+          >
+            <Text className="text-on-primary font-semibold">{t("再試行")}</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  }
+
+  const list = friends ?? [];
+
+  const { eventNames, effectiveFilter, visibleList } = filterFriendsByEvent(
+    list,
+    exchangeRecords ?? [],
+    eventFilter,
+  );
+
+  return (
+    <View className="flex-1 bg-background">
+      {header}
+      <FriendsListHeader
+        unreadThanksCount={unreadThanksCount}
+        friendCount={list.length}
+        visibleCount={visibleList.length}
+        friendRequestCount={received.length}
+        requestsExpanded={requests.expanded}
+        onToggleRequests={requests.toggle}
+        eventNames={eventNames}
+        effectiveFilter={effectiveFilter}
+        onChangeFilter={setEventFilter}
+      />
+
+      <FlatList
+        data={visibleList}
+        keyExtractor={(item) => item.friendId}
+        contentInsetAdjustmentBehavior="never"
+        contentContainerStyle={[
+          styles.listContent,
+          { paddingBottom: 32 + insets.bottom },
+        ]}
+        refreshing={refreshing}
+        onRefresh={onRefresh}
+        ListHeaderComponent=<FriendRequestsHeader
+          received={requests.expanded ? received : []}
+          sent={requests.expanded ? sent : []}
+          onPressRequest={openProfile}
+        />
+        renderItem={({ item }) => (
+          <FriendCard
+            friend={item}
+            onPress={() => openProfile(item.friendId)}
+            onRemove={() => confirmRemove(item.friendId, item.username)}
+          />
+        )}
+        ListEmptyComponent={
+          <View className="items-center justify-center py-16">
+            <Text className="text-muted text-center">
+              {t(
+                "フレンドがいません。QR コードをスキャンして追加してください。",
+              )}
+            </Text>
+          </View>
+        }
+      />
+    </View>
+  );
+}
+
+/**
+ * 申請一覧を開いているか。通知から `?requests=open` で来たら開き、`openedAt` が変わるたびに開き直す。
+ * 一度自分で開け閉めしたら、次に通知から来るまではその状態を保つ
+ */
+function useRequestsExpanded(openByDefault: boolean) {
+  const params = useLocalSearchParams<{
+    requests?: string;
+    openedAt?: string;
+  }>();
+  const [toggled, setToggled] = useState<{
+    param: string | undefined;
+    open: boolean;
+  } | null>(null);
+  const requestsOpenKey =
+    params.requests === "open" ? (params.openedAt ?? "initial") : undefined;
+  const expanded =
+    toggled !== null && toggled.param === requestsOpenKey
+      ? toggled.open
+      : params.requests === "open" || openByDefault;
+  return {
+    expanded,
+    toggle: () => setToggled({ param: requestsOpenKey, open: !expanded }),
+  };
+}
+
+function useConfirmRemoveFriend() {
+  const { t } = useTranslation();
+  const remove = useRemoveFriend();
+  return function confirmRemove(friendId: string, name: string) {
     confirm(
       t("フレンドを削除"),
       t("{{username}} をフレンドから削除しますか？", { username: name }),
@@ -119,95 +235,7 @@ export function FriendsSection() {
         destructive: true,
       },
     );
-  }
-
-  if (isLoading) {
-    return (
-      <View className="flex-1 bg-background">
-        <ListLoadingSkeleton accessibilityLabel={t("読み込み中")} />
-      </View>
-    );
-  }
-
-  if (isError && !friends) {
-    return (
-      <View className="flex-1 items-center justify-center bg-background px-8">
-        <Text className="text-danger text-center mb-4">
-          {t("フレンド一覧の取得に失敗しました")}
-        </Text>
-        <TouchableOpacity
-          className="bg-primary rounded-lg px-6 py-3"
-          onPress={() => refetch()}
-          accessibilityRole="button"
-          accessibilityLabel={t("フレンド一覧を再取得")}
-        >
-          <Text className="text-on-primary font-semibold">{t("再試行")}</Text>
-        </TouchableOpacity>
-      </View>
-    );
-  }
-
-  const list = friends ?? [];
-
-  const { eventNames, effectiveFilter, visibleList } = filterFriendsByEvent(
-    list,
-    exchangeRecords ?? [],
-    eventFilter,
-  );
-
-  return (
-    <View className="flex-1 bg-background">
-      <FriendsListHeader
-        unreadThanksCount={unreadThanksCount}
-        friendCount={list.length}
-        visibleCount={visibleList.length}
-        friendRequestCount={received.length}
-        requestsExpanded={showRequests}
-        onToggleRequests={() =>
-          setRequestVisibility({
-            param: requestsOpenKey,
-            open: !showRequests,
-          })
-        }
-        eventNames={eventNames}
-        effectiveFilter={effectiveFilter}
-        onChangeFilter={setEventFilter}
-      />
-
-      <FlatList
-        data={visibleList}
-        keyExtractor={(item) => item.friendId}
-        contentInsetAdjustmentBehavior="never"
-        contentContainerStyle={[
-          styles.listContent,
-          { paddingBottom: 32 + insets.bottom },
-        ]}
-        refreshing={refreshing}
-        onRefresh={onRefresh}
-        ListHeaderComponent=<FriendRequestsHeader
-          received={showRequests ? received : []}
-          sent={showRequests ? sent : []}
-          onPressRequest={openProfile}
-        />
-        renderItem={({ item }) => (
-          <FriendCard
-            friend={item}
-            onPress={() => openProfile(item.friendId)}
-            onRemove={() => confirmRemove(item.friendId, item.username)}
-          />
-        )}
-        ListEmptyComponent={
-          <View className="items-center justify-center py-16">
-            <Text className="text-muted text-center">
-              {t(
-                "フレンドがいません。QR コードをスキャンして追加してください。",
-              )}
-            </Text>
-          </View>
-        }
-      />
-    </View>
-  );
+  };
 }
 
 type ExchangeRecord = NonNullable<

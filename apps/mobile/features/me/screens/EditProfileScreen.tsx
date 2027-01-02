@@ -359,8 +359,8 @@ function ProfilePublicSettings({
     },
     {
       key: "achievements",
-      label: t("称号"),
-      description: t("獲得した称号"),
+      label: t("実績"),
+      description: t("獲得した実績"),
       choices: SECTION_VISIBILITIES,
       value: profile.achievementsVisibility,
     },

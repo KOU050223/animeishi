@@ -232,7 +232,7 @@ export function MeishiDeckScreen() {
               ) : null}
               <Text style={styles.defaultHelp}>
                 {t(
-                  "既定の名刺は名刺タブに表示されます。プロフィール用 QR は公開プロフィールを開き、画像共有は編集中の名刺を使います",
+                  "既定の名刺はマイページに表示されます。プロフィール用 QR は公開プロフィールを開き、画像共有は編集中の名刺を使います",
                 )}
               </Text>
             </View>

@@ -46,7 +46,7 @@ export function ThanksScreen() {
       router.back();
       return;
     }
-    router.replace("/friends");
+    router.replace("/(tabs)/meishicho");
   };
 
   const screenOptions = (
